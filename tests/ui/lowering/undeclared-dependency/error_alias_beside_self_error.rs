@@ -2,15 +2,12 @@
 //!
 //! The component requires `HasErrorType` of the context. One import,
 //! `#[use_type(HasErrorType.Error)]`, fixes both uses. The tool reports `Self::Error` as
-//! `[CGP-E035]`, and that report explains the requirement. So the tool never looks for the bare
-//! `Error`, which keeps rustc's `E0425` and its wrong suggestion of `std::error::Error`.
-//! `error_alias_without_use_type` shows the bare `Error` alone, which the tool does reword.
+//! `[CGP-E035]` with that import, and drops rustc's `E0425` on the bare `Error`, whose suggestion
+//! of `std::error::Error` is wrong. `error_alias_without_use_type` shows the bare `Error` alone.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E035
 
 use cgp::prelude::*;

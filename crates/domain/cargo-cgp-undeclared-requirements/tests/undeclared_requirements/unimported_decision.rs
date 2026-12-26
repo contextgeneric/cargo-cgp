@@ -19,6 +19,7 @@ fn a_type_is_reported_on_the_context_alone() {
         },
         item: PROVIDER_IMPL,
         trait_did: "cgp::HasErrorType",
+        bare_uses: Vec::new(),
     };
     let classify = |caret, qself| shop().classify_unimported_abstract_type(caret, "Error", qself);
     for qself in ["Self", "__Context__"] {
@@ -28,6 +29,48 @@ fn a_type_is_reported_on_the_context_alone() {
     for qself in ["Inner", "Context", ""] {
         assert_eq!(classify(IN_METHOD, qself), None, "on `{qself}`");
     }
+}
+
+// Property: the postcondition of `bare_uses`: for a use in a trait or in an impl, the bare uses of
+//   the same type in it and in each impl that the same macro call wrote, and no other.
+// Concern: a program can write an impl of a definition's trait by hand, beside the macro's.
+#[test]
+fn the_bare_uses_are_those_that_one_import_fixes() {
+    let call = at(400, 410);
+    let mut program = shop();
+    program.traits.push(declares("fns::Load", Kind::Plain, &[]));
+    program
+        .context_impls
+        .push(context_impl("impl Load", 420, call));
+    program
+        .context_impls
+        .push(context_impl("impl Hidden", 520, call));
+    program.blanket = vec![
+        ("fns::Load", "impl Load by hand"),
+        ("fns::Load", "impl Load"),
+    ];
+    program.around = vec![
+        (at(700, 710), ItemAround::<ProgramCx>::Trait("fns::Load")),
+        (at(430, 440), ItemAround::<ProgramCx>::Impl("impl Load")),
+        (at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL)),
+    ];
+    program.bare = vec![
+        ("fns::Load", "Error", at(701, 702)),
+        ("impl Load", "Error", at(431, 432)),
+        ("impl Load", "Failure", at(433, 434)),
+        ("impl Hidden", "Error", at(531, 532)),
+        ("impl Load by hand", "Error", at(800, 801)),
+        (PROVIDER_IMPL, "Error", at(170, 175)),
+    ];
+    let uses = |caret| {
+        let found = program.classify_unimported_abstract_type(caret, "Error", "Self");
+        found.expect("the type is not imported").bare_uses
+    };
+    let of_impls = [at(431, 432), at(531, 532)];
+    assert_eq!(uses(at(435, 436)), of_impls);
+    let of_trait = [at(701, 702), at(431, 432), at(531, 532)];
+    assert_eq!(uses(at(705, 706)), of_trait);
+    assert_eq!(uses(IN_METHOD), [at(170, 175)]);
 }
 
 // Property: the import has the name that the module around the definition has for the trait, and

@@ -13,13 +13,13 @@ use cargo_cgp_facts::{
     TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, ErrorBound,
-    ErrorBoundPrinter, ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround,
-    ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent,
-    PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
+    BlanketImplLister, BlanketImplListerComponent, ContextBoundPrinter,
+    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
+    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
+    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 
@@ -66,6 +66,9 @@ pub struct ProgramCx {
     /// The impls for a type parameter: the trait, and the impl.
     pub blanket: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The types that a definition writes by a name that nothing declares: the definition, the
+    /// name, and its place.
+    pub bare: Vec<(&'static str, &'static str, ByteRange)>,
     /// The last name of each path through a trait, by its place, with the trait.
     pub paths: Vec<(ByteRange, &'static str)>,
     /// The names that the module around a definition has: the definition, the trait, and the name.
@@ -180,6 +183,7 @@ pub fn shop() -> ProgramCx {
             declares("shop::HasName", Kind::Plain, &[]),
             declares("cgp::HasErrorType", Kind::AbstractType, &["Error"]),
         ],
+        bare: Vec::new(),
         paths: Vec::new(),
         module_names: Vec::new(),
         source: None,
@@ -376,6 +380,22 @@ impl PathTraitReader {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl BareTypeLister {
+    fn bare_types(
+        &self,
+        #[implicit] bare: &Vec<(&'static str, &'static str, ByteRange)>,
+        item: DefId,
+        name: &str,
+    ) -> Vec<ByteRange> {
+        let found = bare
+            .iter()
+            .filter(|(of, named, _)| (*of, *named) == (item, name));
+        found.map(|(_, _, place)| *place).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasSpanType.{Span = ByteRange})]
 impl PrecedingTextReader {
     fn text_before(&self, #[implicit] source: Option<&str>, span: Span) -> Option<String> {
@@ -504,6 +524,7 @@ delegate_components! {
             BlanketImplListerComponent,
             ContextParamFinderComponent,
             AssociatedTypeListerComponent,
+            BareTypeListerComponent,
             TraitSearcherComponent,
             PathTraitReaderComponent,
             PrecedingTextReaderComponent,

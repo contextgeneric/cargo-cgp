@@ -2,8 +2,9 @@
 //! A `#[cgp_module]` that writes one unimported abstract type as `Error` and as `Self::Error`.
 //!
 //! One `#[use_type(HasErrorType.Error)]` on the module fixes every use in it. The tool reports
-//! `Self::Error` as `[CGP-E035]`. The bare `Error` keeps rustc's `E0425` in another public
-//! function, in a private one, and in a struct of the module.
+//! `Self::Error` as `[CGP-E035]`, which stands for the bare `Error` in the other functions too,
+//! public or private. In a struct of the module, the bare `Error` keeps rustc's `E0425`, since the
+//! tool looks for it in the traits and the impls that the macro writes.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

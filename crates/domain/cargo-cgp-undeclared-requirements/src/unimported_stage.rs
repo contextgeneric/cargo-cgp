@@ -1,11 +1,12 @@
 //! The stage for an abstract type that a definition uses without `#[use_type]`.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_facts::{CanReadByteRange, HasDefIdType, HasSpanType};
 use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_stage::{
-    CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
-    Stage, StageComponent, report_once,
+    CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasFactCx,
+    HasReshapeType, ReshapeOf, Stage, StageComponent, report_once,
 };
 use cgp::prelude::*;
 
@@ -16,7 +17,8 @@ use crate::{
 
 /// Rewords the `E0220` that an abstract type used without its `#[use_type(…)]` import produces on
 /// the generated context, naming the type and carrying the import, once for each type in a
-/// definition.
+/// definition. The import fixes each bare use of the type in the definition too, so the error of
+/// name resolution on such a use is dropped.
 ///
 /// The stage collects the type before any diagnostic is transformed, so
 /// [`UndeclaredRequirementStage`](crate::UndeclaredRequirementStage) leaves out the
@@ -25,6 +27,7 @@ use crate::{
 #[uses(
     HasUnimportedMemory,
     DetectUnimported<Handle>,
+    DropUnresolvedTypes,
     CanPlanClass<UnimportedAbstractType>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasDefIdType.DefId, HasReshapeType.Reshape)]
@@ -44,10 +47,23 @@ impl<Handle> Stage<Handle> {
             trait_did: detected.trait_did,
             item: detected.item,
         };
+        self.drop_unresolved_types(&detected.bare_uses);
         let reshape = self.reshape_of(&detected.unimported);
         let reported = &mut self.unimported_memory().reported;
         Some(report_once(reported, used, reshape))
     }
+}
+
+/// Drop each buffered `E0425`, "cannot find type", whose caret is one of `places`.
+#[cgp_fn]
+#[uses(CanReadDiagnostic, CanReadByteRange, CanEditBuffer)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span)]
+pub fn drop_unresolved_types(&mut self, places: &[ByteRange]) {
+    let is_use = |diag: &Diagnostic| {
+        Self::code(diag) == Some(425)
+            && Self::primary_span(diag).is_some_and(|span| places.contains(&Self::byte_range(span)))
+    };
+    self.drop_where(&is_use);
 }
 
 /// The abstract type that `diag` reports as used without its import: an `E0220` on the generated

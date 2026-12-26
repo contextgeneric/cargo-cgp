@@ -1,196 +1,196 @@
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:19:43
+  --> src/main.rs:16:43
    |
-19 | pub fn load_text(&self) -> Result<String, Error> {
+16 | pub fn load_text(&self) -> Result<String, Error> {
    |                                           ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:26:24
+  --> src/main.rs:23:24
    |
-26 |     let _error: Option<Error> = None;
+23 |     let _error: Option<Error> = None;
    |                        ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:39:29
+  --> src/main.rs:36:29
    |
-39 |         let _second: Option<Error> = None;
+36 |         let _second: Option<Error> = None;
    |                             ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:45:14
+  --> src/main.rs:42:14
    |
-45 | impl Checker<Error> {
+42 | impl Checker<Error> {
    |              ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:54:5
+  --> src/main.rs:51:5
    |
-54 |     Error: Clone,
+51 |     Error: Clone,
    |     ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:64:34
+  --> src/main.rs:61:34
    |
-64 |     fn load(&self) -> Result<u8, Error>;
+61 |     fn load(&self) -> Result<u8, Error>;
    |                                  ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:71:33
+  --> src/main.rs:68:33
    |
-71 |     fn first_failure(&self) -> &Error;
+68 |     fn first_failure(&self) -> &Error;
    |                                 ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:84:29
+  --> src/main.rs:81:29
    |
-84 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
+81 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
    |                             ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:84:50
+  --> src/main.rs:81:50
    |
-84 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
+81 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
    |                                                  ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-16 + use std::error::Error;
+13 + use std::error::Error;
    |
-16 + use std::fmt::Error;
+13 + use std::fmt::Error;
    |
-16 + use std::io::Error;
+13 + use std::io::Error;
    |
 
 error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:25:49
+  --> src/main.rs:22:49
    |
-25 | pub fn load_more(&self) -> Result<String, Self::Error> {
+22 | pub fn load_more(&self) -> Result<String, Self::Error> {
    |                                                 ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:83:19
+  --> src/main.rs:80:19
    |
-83 | impl Sender<Self::Error> {
+80 | impl Sender<Self::Error> {
    |                   ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:66:35
+  --> src/main.rs:63:35
    |
-66 |     fn last_error(&self) -> Self::Error;
+63 |     fn last_error(&self) -> Self::Error;
    |                                   ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:66:35
+  --> src/main.rs:63:35
    |
-66 |     fn last_error(&self) -> Self::Error;
+63 |     fn last_error(&self) -> Self::Error;
    |                                   ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:73:38
+  --> src/main.rs:70:38
    |
-73 |     fn last_failure(&self) -> &Self::Error;
+70 |     fn last_failure(&self) -> &Self::Error;
    |                                      ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:46:36
+  --> src/main.rs:43:36
    |
-46 |     fn check(&self, _value: &Self::Error) -> bool {
+43 |     fn check(&self, _value: &Self::Error) -> bool {
    |                                    ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:73:38
+  --> src/main.rs:70:38
    |
-73 |     fn last_failure(&self) -> &Self::Error;
+70 |     fn last_failure(&self) -> &Self::Error;
    |                                      ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:20:30
+  --> src/main.rs:17:30
    |
-20 |     let _error: Option<Self::Error> = None;
+17 |     let _error: Option<Self::Error> = None;
    |                              ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:38:34
+  --> src/main.rs:35:34
    |
-38 |         let _first: Option<Self::Error> = None;
+35 |         let _first: Option<Self::Error> = None;
    |                                  ^^^^^ associated type `Error` not found
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:57:34
+  --> src/main.rs:54:34
    |
-57 |         let _error: Option<Self::Error> = None;
+54 |         let _error: Option<Self::Error> = None;
    |                                  ^^^^^ associated type `Error` not found
 
 Some errors have detailed explanations: E0220, E0425.

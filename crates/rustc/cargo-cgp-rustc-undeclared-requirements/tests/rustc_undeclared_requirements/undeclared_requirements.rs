@@ -5,10 +5,10 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
-    CanListAssociatedTypes as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
-    CanListItemsAround as _, CanListTraitRequirements as _, CanPrintContextBound as _,
-    CanPrintErrorBounds as _, CanReadPathTrait as _, CanReadPrecedingText as _,
-    CanSearchTraits as _, ItemAround,
+    CanListAssociatedTypes as _, CanListBareTypes as _, CanListBlanketImpls as _,
+    CanListContextParamImpls as _, CanListItemsAround as _, CanListTraitRequirements as _,
+    CanPrintContextBound as _, CanPrintErrorBounds as _, CanReadPathTrait as _,
+    CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
@@ -547,4 +547,76 @@ fn the_text_before_a_place_ends_at_it() {
             assert!(before.ends_with("std::vec::"));
         },
     );
+}
+
+// Property: the postcondition of `bare_types`, for a trait and for an impl: the places of the name
+//   in each part of the item, and none of a name that resolves, has arguments, stands behind a
+//   path, is no type, or is in an item inside a body.
+// Concern: a definition inside a method cannot use the context, so the import leaves its names.
+#[test]
+fn a_bare_type_is_listed_by_its_place() {
+    let items = "
+        pub struct Known;
+        pub trait Load<T> { type Out; fn load(&self, out: Gone) -> [Gone; 1] { loop {} } }
+        pub struct Bag;
+        impl Load<(u8, Gone)> for Bag
+        where
+            Vec<Gone>: Clone,
+        {
+            type Out = Option<Gone>;
+            fn load(&self, known: Known) -> Gone {
+                let nested = || { let inner: &Gone = loop {}; };
+                let other: Gone<u8> = loop {};
+                let behind: self::Gone = loop {};
+                let another: Lost = loop {};
+                let value = Gone;
+                fn helper(late: Gone) {}
+                loop {}
+            }
+        }
+    ";
+    with_unresolved_items(items, |cx, source| {
+        let places = |item, name| -> Vec<(u32, u32)> {
+            let mut found: Vec<_> = cx.bare_types(item, name).into_iter().collect();
+            found.sort_by_key(|place| place.lo);
+            found
+                .into_iter()
+                .map(|place| (place.lo, place.hi))
+                .collect()
+        };
+        let expected = |texts: &[(&str, &str)]| -> Vec<(u32, u32)> {
+            let each = texts.iter().map(|(text, name)| {
+                let whole = bytes(cx, source, text);
+                let start = text.find(name).expect("the text has the name");
+                let lo = whole.lo + u32::try_from(start).expect("a short text");
+                (lo, lo + u32::try_from(name.len()).expect("a short name"))
+            });
+            each.collect()
+        };
+        let trait_did = definition_of(cx.tcx, "Load");
+        assert_eq!(
+            places(trait_did, "Gone"),
+            expected(&[("out: Gone", "Gone"), ("[Gone; 1]", "Gone")])
+        );
+        let mut impls = cx.tcx.hir_crate_items(()).free_items();
+        let impl_did = impls
+            .find(|id| matches!(cx.tcx.hir_item(*id).kind, rustc_hir::ItemKind::Impl(_)))
+            .expect("the program has an impl")
+            .owner_id
+            .to_def_id();
+        assert_eq!(
+            places(impl_did, "Gone"),
+            expected(&[
+                ("(u8, Gone)", "Gone"),
+                ("Vec<Gone>", "Gone"),
+                ("Option<Gone>", "Gone"),
+                ("-> Gone {", "Gone"),
+                ("&Gone", "Gone"),
+            ])
+        );
+        assert_eq!(places(impl_did, "Lost"), expected(&[("Lost", "Lost")]));
+        for name in ["Known", "Never"] {
+            assert_eq!(places(impl_did, name), [], "`{name}`");
+        }
+    });
 }

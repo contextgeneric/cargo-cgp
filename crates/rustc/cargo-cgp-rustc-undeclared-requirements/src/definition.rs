@@ -15,18 +15,20 @@ use cargo_cgp_rustc_impls::local_trait_impls;
 use cargo_cgp_rustc_macro_impls::context_param_span;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, ErrorBound,
-    ErrorBoundPrinter, ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround,
-    ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent,
-    PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
+    BlanketImplLister, BlanketImplListerComponent, ContextBoundPrinter,
+    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
+    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
+    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::intravisit::{self, Visitor};
-use rustc_hir::{HirId, Impl, ImplItemKind, ItemKind, Path, PathSegment};
+use rustc_hir::{
+    self as hir, AmbigArg, HirId, Impl, ImplItemKind, ItemKind, Path, PathSegment, QPath, TyKind,
+};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::elaborate::elaborate;
@@ -237,6 +239,16 @@ impl<'tcx> PathTraitReader {
     }
 }
 
+/// Reads the item from the HIR, where a path that name resolution did not find keeps its names.
+#[cgp_impl(new ReadUnresolvedTypes)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> BareTypeLister {
+    fn bare_types(&self, item: DefId, name: &str) -> Vec<ByteRange> {
+        bare_types(self.tcx(), item.expect_local(), Symbol::intern(name))
+    }
+}
+
 /// Reads the text from the compiler's source map.
 #[cgp_impl(new ReadSourceBefore)]
 #[uses(HasTcx<'tcx>)]
@@ -309,6 +321,56 @@ fn trait_of_path(tcx: TyCtxt<'_>, caret: Span) -> Option<DefId> {
     let mut find = FindPath { tcx, caret };
     tcx.hir_visit_all_item_likes_in_crate(&mut find)
         .break_value()
+}
+
+/// The places of the type `name` in the trait or impl `item`, by itself, without arguments, and not
+/// found by name resolution.
+fn bare_types(tcx: TyCtxt<'_>, item: LocalDefId, name: Symbol) -> Vec<ByteRange> {
+    struct ListTypes<'tcx> {
+        tcx: TyCtxt<'tcx>,
+        name: Symbol,
+        found: Vec<ByteRange>,
+    }
+    impl<'tcx> Visitor<'tcx> for ListTypes<'tcx> {
+        type NestedFilter = nested_filter::OnlyBodies;
+
+        fn maybe_tcx(&mut self) -> TyCtxt<'tcx> {
+            self.tcx
+        }
+
+        fn visit_ty(&mut self, ty: &'tcx hir::Ty<'tcx, AmbigArg>) {
+            if let TyKind::Path(QPath::Resolved(None, path)) = ty.kind
+                && let [segment] = path.segments
+                && path.res == Res::Err
+                && segment.args.is_none()
+                && segment.ident.name == self.name
+            {
+                self.found.push(byte_range(segment.ident.span));
+            }
+            intravisit::walk_ty(self, ty);
+        }
+    }
+    let mut list = ListTypes {
+        tcx,
+        name,
+        found: Vec::new(),
+    };
+    let whole = tcx.hir_expect_item(item);
+    list.visit_item(whole);
+    match whole.kind {
+        ItemKind::Trait { items, .. } => {
+            for &member in items {
+                list.visit_trait_item(tcx.hir_trait_item(member));
+            }
+        }
+        ItemKind::Impl(imp) => {
+            for &member in imp.items {
+                list.visit_impl_item(tcx.hir_impl_item(member));
+            }
+        }
+        _ => {}
+    }
+    list.found
 }
 
 /// Whether the item `member` of a trait or an impl holds `caret`, in its signature or its body.

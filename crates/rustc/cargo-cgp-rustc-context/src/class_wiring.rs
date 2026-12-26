@@ -47,7 +47,7 @@ use cargo_cgp_rustc_trait_misuse::{
 use cargo_cgp_rustc_undeclared_requirements::{
     PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
     ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, SearchTraits,
+    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
@@ -67,10 +67,10 @@ use cargo_cgp_trait_misuse::{
     TypeParamCounterComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
-    PathTraitReaderComponent, PrecedingTextReaderComponent, TraitRequirementListerComponent,
-    TraitSearcherComponent,
+    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
+    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
+    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
+    TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
@@ -169,6 +169,7 @@ delegate_components! {
         ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
         AssociatedTypeListerComponent: ReadAssociatedTypes,
+        BareTypeListerComponent: ReadUnresolvedTypes,
         TraitSearcherComponent: SearchTraits,
         PathTraitReaderComponent: ReadResolvedPaths,
         PrecedingTextReaderComponent: ReadSourceBefore,
@@ -250,6 +251,7 @@ check_components! {
         ItemsAroundListerComponent,
         BlanketImplListerComponent,
         AssociatedTypeListerComponent,
+        BareTypeListerComponent,
         PathTraitReaderComponent,
         TraitSearcherComponent,
         PrecedingTextReaderComponent,

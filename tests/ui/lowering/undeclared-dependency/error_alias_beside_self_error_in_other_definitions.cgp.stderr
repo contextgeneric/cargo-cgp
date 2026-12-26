@@ -1,201 +1,65 @@
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:19:43
-   |
-19 | pub fn load_text(&self) -> Result<String, Error> {
-   |                                           ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:20:30
+  --> src/main.rs:17:30
    |
-20 |     let _error: Option<Self::Error> = None;
+17 |     let _error: Option<Self::Error> = None;
    |                              ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:25:49
+  --> src/main.rs:22:49
    |
-25 | pub fn load_more(&self) -> Result<String, Self::Error> {
+22 | pub fn load_more(&self) -> Result<String, Self::Error> {
    |                                                 ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:26:24
-   |
-26 |     let _error: Option<Error> = None;
-   |                        ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:38:34
+  --> src/main.rs:35:34
    |
-38 |         let _first: Option<Self::Error> = None;
+35 |         let _first: Option<Self::Error> = None;
    |                                  ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:39:29
-   |
-39 |         let _second: Option<Error> = None;
-   |                             ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:45:14
-   |
-45 | impl Checker<Error> {
-   |              ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:46:36
+  --> src/main.rs:43:36
    |
-46 |     fn check(&self, _value: &Self::Error) -> bool {
+43 |     fn check(&self, _value: &Self::Error) -> bool {
    |                                    ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:54:5
-   |
-54 |     Error: Clone,
-   |     ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:57:34
+  --> src/main.rs:54:34
    |
-57 |         let _error: Option<Self::Error> = None;
+54 |         let _error: Option<Self::Error> = None;
    |                                  ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:64:34
-   |
-64 |     fn load(&self) -> Result<u8, Error>;
-   |                                  ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:66:35
+  --> src/main.rs:63:35
    |
-66 |     fn last_error(&self) -> Self::Error;
+63 |     fn last_error(&self) -> Self::Error;
    |                                   ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:71:33
-   |
-71 |     fn first_failure(&self) -> &Error;
-   |                                 ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:73:38
+  --> src/main.rs:70:38
    |
-73 |     fn last_failure(&self) -> &Self::Error;
+70 |     fn last_failure(&self) -> &Self::Error;
    |                                      ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:83:19
+  --> src/main.rs:80:19
    |
-83 | impl Sender<Self::Error> {
+80 | impl Sender<Self::Error> {
    |                   ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:84:29
-   |
-84 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
-   |                             ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
-error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:84:50
-   |
-84 |     fn send(&self, _value: &Error) -> Result<u8, Error> {
-   |                                                  ^^^^^ not found in this scope
-   |
-help: consider importing one of these items
-   |
-16 + use std::error::Error;
-   |
-16 + use std::fmt::Error;
-   |
-16 + use std::io::Error;
-   |
-
-Some errors have detailed explanations: E0220, E0425.
-For more information about an error, try `rustc --explain E0220`.
+For more information about this error, try `rustc --explain E0220`.

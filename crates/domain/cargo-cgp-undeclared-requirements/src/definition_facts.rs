@@ -1,5 +1,6 @@
 //! What the decisions on an undeclared requirement or abstract type ask of the compiler.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
 use cgp::prelude::*;
 
@@ -174,6 +175,20 @@ pub trait CanReadPathTrait {
     /// A macro can copy a path into more than one item. The first one that goes through a trait
     /// decides then.
     fn trait_of_path(&self, caret: Span) -> Option<DefId>;
+}
+
+/// Finding the names of an item that nothing declares.
+#[cgp_component(BareTypeLister)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanListBareTypes {
+    /// The places where the trait or impl `item` writes `name` as a type, by itself and without
+    /// arguments, and name resolution found nothing of that name.
+    ///
+    /// The whole item is read, with its header, its bounds, and the bodies of its functions. An
+    /// item inside such a body is not, since it cannot use the parameters of `item`.
+    ///
+    /// Precondition: `item` is of this crate.
+    fn bare_types(&self, item: DefId, name: &str) -> Vec<ByteRange>;
 }
 
 /// Reading what the program has before a place.

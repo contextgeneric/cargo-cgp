@@ -3,13 +3,10 @@
 //!
 //! No requirement names the type here, apart from the last provider's. The two forms stand in the
 //! signature and the body of a `#[cgp_fn]`, in a provider's method, header, and `where` clause, in
-//! a component, and in a getter trait. One import on each definition fixes both forms. The tool
-//! reports `Self::Error` as `[CGP-E035]`, and the bare `Error` keeps rustc's `E0425` beside it,
-//! with its wrong suggestion of `std::error::Error`.
+//! a component, and in a getter trait. One import on each definition fixes both forms, so the tool
+//! reports each definition once, as a `[CGP-E035]` at `Self::Error`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

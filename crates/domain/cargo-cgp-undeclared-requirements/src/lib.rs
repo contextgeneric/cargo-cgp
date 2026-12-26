@@ -18,15 +18,16 @@ mod use_type_misspelling;
 
 pub use code::{ABSTRACT_TYPE_NOT_IMPORTED, UNDECLARED_REQUIREMENT};
 pub use definition_facts::{
-    AssociatedTypeLister, AssociatedTypeListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, CanListAssociatedTypes, CanListBlanketImpls,
-    CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements, CanPrintContextBound,
-    CanPrintErrorBounds, CanReadPathTrait, CanReadPrecedingText, CanSearchTraits,
-    ContextBoundPrinter, ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
-    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
-    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
-    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
-    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
+    BlanketImplLister, BlanketImplListerComponent, CanListAssociatedTypes, CanListBareTypes,
+    CanListBlanketImpls, CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements,
+    CanPrintContextBound, CanPrintErrorBounds, CanReadPathTrait, CanReadPrecedingText,
+    CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent, ContextParamImpl,
+    ContextParamImplLister, ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter,
+    ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround, ItemsAroundLister,
+    ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent, PrecedingTextReader,
+    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
+    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
 pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
@@ -45,8 +46,8 @@ pub use unimported::{
     unimported_abstract_type_help,
 };
 pub use unimported_decision::{
-    ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
+    BareUses, ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
 };
 pub use unimported_memory::{AbstractTypeUse, HasUnimportedMemory, UnimportedMemory};
-pub use unimported_stage::{DetectUnimported, UnimportedAbstractTypeStage};
+pub use unimported_stage::{DetectUnimported, DropUnresolvedTypes, UnimportedAbstractTypeStage};
 pub use use_type_misspelling::{UseTypeMisspelling, use_type_misspelling_help};

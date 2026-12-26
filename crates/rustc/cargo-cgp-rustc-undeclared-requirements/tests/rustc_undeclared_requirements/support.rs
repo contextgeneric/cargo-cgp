@@ -12,13 +12,13 @@ use cargo_cgp_rustc_testing::{with_expanded_tcx, with_tcx};
 use cargo_cgp_rustc_undeclared_requirements::{
     PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
     ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, SearchTraits,
+    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
-    PathTraitReaderComponent, PrecedingTextReaderComponent, TraitRequirementListerComponent,
-    TraitSearcherComponent,
+    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
+    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
+    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
+    TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
@@ -39,6 +39,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<Span>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         AssociatedTypeListerComponent: ReadAssociatedTypes,
+        BareTypeListerComponent: ReadUnresolvedTypes,
         BlanketImplListerComponent: ReadBlanketImpls,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ContextBoundPrinterComponent: PrintBoundOnSelf,

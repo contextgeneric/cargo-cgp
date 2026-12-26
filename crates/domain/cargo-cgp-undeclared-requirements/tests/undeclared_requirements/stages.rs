@@ -73,8 +73,8 @@ delegate_components! {
 }
 
 impl CanEditBuffer for TestEmitter {
-    fn drop_where(&mut self, _is_sibling: &dyn Fn(&TestDiag) -> bool) {
-        unreachable!("no stage here drops a buffered diagnostic by itself");
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+        self.buffered.retain(|diag| !is_sibling(diag));
     }
 
     /// Takes the reshaped diagnostic out of the buffer, and the later ones with it.
@@ -319,6 +319,46 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
         1,
         "of {PROVIDER_IMPL}"
     );
+}
+
+// Property: the report of a type drops the buffered unresolved names at its bare uses, and no other
+//   diagnostic, whether or not a requirement names the type.
+// Concern: an unresolved name elsewhere, which the import leaves, would show only in the next run.
+#[test]
+fn a_report_drops_the_bare_uses_of_its_type() {
+    const ERROR: &str = "cannot find type `Error` in this scope";
+    let kept = [
+        unresolved(ERROR, at(300, 305)),
+        unresolved("cannot find type `Failure` in this scope", IN_METHOD),
+        TestDiag {
+            code: Some(412),
+            ..unresolved(ERROR, at(190, 195))
+        },
+        TestDiag {
+            caret: None,
+            ..unresolved(ERROR, IN_METHOD)
+        },
+    ];
+    let mut program = shop();
+    program.required.clear();
+    program.bare = vec![
+        (PROVIDER_IMPL, "Error", at(110, 115)),
+        (PROVIDER_IMPL, "Error", at(190, 195)),
+    ];
+    let mut emitter = emitter(program);
+    emitter.buffered = kept.to_vec();
+    emitter.buffered.push(unresolved(ERROR, at(110, 115)));
+    emitter.buffered.push(unresolved(ERROR, at(190, 195)));
+    let use_of_error = missing_type("Error", IN_METHOD);
+    emitter.collect_stage(Some(()), &use_of_error);
+    assert_eq!(
+        emitter.buffered.len(),
+        kept.len() + 2,
+        "nothing is reported yet"
+    );
+    let claim = emitter.run_stage(Some(()), &use_of_error);
+    assert_eq!(plan_of(claim, SpanPolicy::Primary).helps, [IMPORT]);
+    assert_eq!(emitter.buffered, kept);
 }
 
 // Property: a diagnostic outside both gates is left, and no fact is asked about it, neither when it
