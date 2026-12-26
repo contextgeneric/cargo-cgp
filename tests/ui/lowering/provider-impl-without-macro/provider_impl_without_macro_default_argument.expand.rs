@@ -3,8 +3,9 @@
 //! argument and checked for two types.
 //!
 //! The impl is `[CGP-E039]`. `ShowAs` stands for `ShowAs<u8>`, so the check for a `u8` fails for
-//! the missing macro alone. The check for a `u16` fails with the macro too. rustc leaves the
-//! default argument out, and the tool lets it stand for any type, so it drops both checks.
+//! the missing macro alone, and the check for a `u16` fails with the macro too. rustc's text leaves
+//! the default argument out, so the tool cannot tell the two apart. Both stay beside the report, as
+//! the `[CGP-E002]` of the text rewrite.
 //!
 //! CGP error class: provider impl without the macro (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/provider-impl-without-macro.md).
 //!

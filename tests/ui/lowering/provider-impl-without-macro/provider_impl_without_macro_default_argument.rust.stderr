@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `ShowAs<Value>: IsProviderFor<ShowerComponent, Context, Value>` is not satisfied
-  --> src/main.rs:24:49
+  --> src/main.rs:25:49
    |
-24 | impl<Context, Value> Shower<Context, Value> for ShowAs<Value> {
+25 | impl<Context, Value> Shower<Context, Value> for ShowAs<Value> {
    |                                                 ^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, Context, Value>` is not implemented for `ShowAs<Value>`
-  --> src/main.rs:22:1
+  --> src/main.rs:23:1
    |
-22 | pub struct ShowAs<Value = u8>(pub Value);
+23 | pub struct ShowAs<Value = u8>(pub Value);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -20,22 +20,22 @@ help: the trait `IsProviderFor<ShowerComponent, Context, Value>` is not implemen
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
            and 231 others
 note: required by a bound in `Shower`
-  --> src/main.rs:17:1
+  --> src/main.rs:18:1
    |
-17 | #[cgp_component(Shower)]
+18 | #[cgp_component(Shower)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Shower`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ShowAs: IsProviderFor<ShowerComponent, App, u8>` is not satisfied
-  --> src/main.rs:39:13
+  --> src/main.rs:40:13
    |
-39 |             u8,
+40 |             u8,
    |             ^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for `ShowAs`
-  --> src/main.rs:22:1
+  --> src/main.rs:23:1
    |
-22 | pub struct ShowAs<Value = u8>(pub Value);
+23 | pub struct ShowAs<Value = u8>(pub Value);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -49,27 +49,27 @@ help: the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for
            and 231 others
    = note: required for `App` to implement `CanUseComponent<ShowerComponent, u8>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:36:1
+  --> src/main.rs:37:1
    |
-36 | / check_components! {
-37 | |     App {
-38 | |         ShowerComponent: [
-39 | |             u8,
+37 | / check_components! {
+38 | |     App {
+39 | |         ShowerComponent: [
+40 | |             u8,
 ...  |
-43 | | }
+44 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ShowAs: IsProviderFor<ShowerComponent, App, u16>` is not satisfied
-  --> src/main.rs:40:13
+  --> src/main.rs:41:13
    |
-40 |             u16,
+41 |             u16,
    |             ^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<ShowerComponent, App, u16>` is not implemented for `ShowAs`
-  --> src/main.rs:22:1
+  --> src/main.rs:23:1
    |
-22 | pub struct ShowAs<Value = u8>(pub Value);
+23 | pub struct ShowAs<Value = u8>(pub Value);
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
              `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
@@ -83,14 +83,14 @@ help: the trait `IsProviderFor<ShowerComponent, App, u16>` is not implemented fo
            and 231 others
    = note: required for `App` to implement `CanUseComponent<ShowerComponent, u16>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:36:1
+  --> src/main.rs:37:1
    |
-36 | / check_components! {
-37 | |     App {
-38 | |         ShowerComponent: [
-39 | |             u8,
+37 | / check_components! {
+38 | |     App {
+39 | |         ShowerComponent: [
+40 | |             u8,
 ...  |
-43 | | }
+44 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

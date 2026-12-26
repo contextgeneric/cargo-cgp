@@ -9,6 +9,8 @@ use cargo_cgp_rewrite::{split_generics, split_top_level};
 /// Postcondition: the two are the same text once each parameter stands for one text of its own in
 /// all of its places. Two rules soften this. Lifetimes are not compared. The compiler leaves out a
 /// last argument that is its parameter's default, so a parameter there may be missing in `bound`.
+/// The text does not say what the default is, so the answer is `false` when the same parameter is
+/// written in another place.
 ///
 /// A parameter counts as the argument of a type or a trait, in a tuple, and behind a reference. In
 /// a type of another form, such as an array, it stands for itself alone, so the answer is `false`
@@ -25,6 +27,9 @@ pub fn is_instance_of_bound(bound: &str, general: &str, params: &[String]) -> bo
     };
     matcher.takes(general_ty, ty) && matcher.takes(general_trait, trait_ref)
 }
+
+/// The text of an argument that the compiler leaves out. Only a parameter takes it.
+const OMITTED: &str = "";
 
 /// What each parameter stands for, as the comparison goes on.
 struct Matcher<'a> {
@@ -75,7 +80,7 @@ impl<'a> Matcher<'a> {
             && self.takes_each(&general_args, &args)
             && general_args[args.len()..]
                 .iter()
-                .all(|omitted| self.is_param(omitted.trim()))
+                .all(|omitted| self.takes(omitted, OMITTED))
     }
 
     /// Whether each of `texts` is an instance of the one of `generals` at its place.

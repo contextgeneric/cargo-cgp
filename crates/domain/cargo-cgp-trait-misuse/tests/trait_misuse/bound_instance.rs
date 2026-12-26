@@ -117,7 +117,10 @@ fn a_bound_with_another_argument_is_no_instance() {
 }
 
 // Property: the last arguments of a type or a trait may be missing exactly where the general bound
-//   has a parameter for each, since the compiler leaves out an argument that is the default.
+//   has a parameter for each, since the compiler leaves out an argument that is the default. The
+//   same parameter is then missing in all of its places.
+// Concern: a provider that is wired by its default argument, and checked for another type.
+// Handled: the default is unknown, so a written argument for the same parameter does not match it.
 #[test]
 fn an_argument_that_is_the_default_may_be_missing() {
     for (bound, general, is_instance) in [
@@ -135,6 +138,21 @@ fn an_argument_that_is_the_default_may_be_missing() {
             "ShowAny: IsProviderFor<ShowerComponent, App>",
             "ShowAny: IsProviderFor<ShowerComponent, C, T>",
             true,
+        ),
+        (
+            "ShowAs: IsProviderFor<ShowerComponent, App, ShowAs>",
+            "ShowAs<T>: IsProviderFor<ShowerComponent, C, ShowAs<T>>",
+            true,
+        ),
+        (
+            "ShowAs: IsProviderFor<ShowerComponent, App, u16>",
+            "ShowAs<T>: IsProviderFor<ShowerComponent, C, T>",
+            false,
+        ),
+        (
+            "ShowAs<u8>: IsProviderFor<ShowerComponent, App>",
+            "ShowAs<T>: IsProviderFor<ShowerComponent, C, T>",
+            false,
         ),
         (
             "GreetVia: IsProviderFor<GreeterComponent, App>",
