@@ -1,16 +1,14 @@
 //! A provider that looks an ordinary type up in a namespace, which has no entry for it.
 //!
 //! `u8` has an entry neither in `TypeTable`, whose entries are for types alone, nor in
-//! `MixedTable`. The tool words each as wiring that `App` lacks for `u8`, and its help asks for an
-//! entry in the wiring of `App`. That does not fix the program, since the provider asks for the
-//! entry in the namespace.
+//! `MixedTable`. The bound on the type is one that the provider writes, and an entry in the wiring
+//! of the context does not meet it. So the tool states the bound as it is, with the chain that
+//! leads to it, and offers no wiring.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E101 CGP-E102 CGP-E117
 
 use cgp::prelude::*;
 

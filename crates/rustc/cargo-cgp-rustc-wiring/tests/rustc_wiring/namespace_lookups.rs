@@ -29,3 +29,27 @@ fn a_bound_on_a_namespace_is_a_look_up() {
         assert_eq!(cx.namespace_lookup(bound_on(cx.tcx, "Plain", types)), None);
     });
 }
+
+// Property: a bound on a namespace is a look-up exactly when its key is a path or a component's.
+// Concern: a bound on an ordinary type read as wiring that the table lacks, whose fix does not
+//   help.
+// Handled: the key decides, whatever entries the namespace has.
+#[test]
+fn a_look_up_is_for_a_path_or_a_component() {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 pub struct Any;\n\
+                 cgp_namespace! { new ShopNs { GreeterComponent: Any, String: Any } }\n\
+                 pub struct App;";
+    for (key, expected) in [
+        ("GreeterComponent", true),
+        ("Path!(@app.String)", true),
+        ("u8", false),
+        ("Vec<GreeterComponent>", false),
+    ] {
+        with_subject(items, &format!("Subject = ({key}, App)"), |cx, tuple, _| {
+            let bound = bound_on(cx.tcx, "ShopNs", tuple.tuple_fields());
+            assert_eq!(cx.namespace_lookup(bound).is_some(), expected, "`{key}`");
+        });
+    }
+}

@@ -1,8 +1,10 @@
 //! Reading an unmet bound as a lookup in a namespace, as a fact.
 
 use cargo_cgp_facts::{HasTraitRefType, HasTyType};
+use cargo_cgp_rustc_components::is_component_marker;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
+use cargo_cgp_rustc_spine::is_path_cons;
 use cargo_cgp_wiring::{
     HasNamespaceLookupType, NamespaceLookup, NamespaceLookupReader, NamespaceLookupReaderComponent,
 };
@@ -20,13 +22,16 @@ use rustc_middle::ty::{self, Ty};
 impl<'tcx> NamespaceLookupReader {
     fn namespace_lookup(&self, bound: TraitRef) -> Option<NamespaceLookup> {
         let tcx = self.tcx();
-        if !is_namespace_lookup_trait(tcx, bound.def_id) {
+        let key = bound.self_ty();
+        if !is_namespace_lookup_trait(tcx, bound.def_id)
+            || !(is_path_cons(tcx, key) || is_component_marker(tcx, key))
+        {
             return None;
         }
         // The arguments start with the key, so there is always a last type.
         let table = bound.args.types().last()?;
         Some(NamespaceLookup {
-            key: bound.self_ty(),
+            key,
             table: tcx.erase_and_anonymize_regions(table),
         })
     }

@@ -1,64 +1,64 @@
 error[E0277]: the trait bound `u8: TypeTable<App>` is not satisfied
-  --> src/main.rs:68:37
+  --> src/main.rs:66:37
    |
-68 |         ShowImplComponent: [String, u8],
+66 |         ShowImplComponent: [String, u8],
    |                                     ^^ the trait `TypeTable<App>` is not implemented for `u8`
    |
 help: the trait `TypeTable<__Table__>` is implemented for `String`
-  --> src/main.rs:26:9
+  --> src/main.rs:24:9
    |
-26 |         String: First,
+24 |         String: First,
    |         ^^^^^^
 note: required for `ShowByType` to implement `IsProviderFor<ShowImplComponent, App, u8>`
-  --> src/main.rs:37:1
+  --> src/main.rs:35:1
    |
-37 | #[cgp_impl(new ShowByType)]
+35 | #[cgp_impl(new ShowByType)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-40 |     T: TypeTable<Self>,
+38 |     T: TypeTable<Self>,
    |        --------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ShowImplComponent, u8>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:66:1
+  --> src/main.rs:64:1
    |
-66 | / check_components! {
-67 | |     App {
-68 | |         ShowImplComponent: [String, u8],
-69 | |     }
-70 | | }
+64 | / check_components! {
+65 | |     App {
+66 | |         ShowImplComponent: [String, u8],
+67 | |     }
+68 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `u8: MixedTable<Shop>` is not satisfied
-  --> src/main.rs:83:37
+  --> src/main.rs:81:37
    |
-83 |         ShowImplComponent: [String, u8],
+81 |         ShowImplComponent: [String, u8],
    |                                     ^^ the trait `MixedTable<Shop>` is not implemented for `u8`
    |
 help: the following other types implement trait `MixedTable<__Table__>`
-  --> src/main.rs:32:9
+  --> src/main.rs:30:9
    |
-32 |         ShowImplComponent: First,
+30 |         ShowImplComponent: First,
    |         ^^^^^^^^^^^^^^^^^ `ShowImplComponent`
-33 |         String: First,
+31 |         String: First,
    |         ^^^^^^ `String`
 note: required for `ShowByMixed` to implement `IsProviderFor<ShowImplComponent, Shop, u8>`
-  --> src/main.rs:47:1
+  --> src/main.rs:45:1
    |
-47 | #[cgp_impl(new ShowByMixed)]
+45 | #[cgp_impl(new ShowByMixed)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-50 |     T: MixedTable<Self>,
+48 |     T: MixedTable<Self>,
    |        ---------------- unsatisfied trait bound introduced here
    = note: required for `Shop` to implement `CanUseComponent<ShowImplComponent, u8>`
 note: required by a bound in `__CheckShop`
-  --> src/main.rs:81:1
+  --> src/main.rs:79:1
    |
-81 | / check_components! {
-82 | |     Shop {
-83 | |         ShowImplComponent: [String, u8],
-84 | |     }
-85 | | }
+79 | / check_components! {
+80 | |     Shop {
+81 | |         ShowImplComponent: [String, u8],
+82 | |     }
+83 | | }
    | |_^ required by this bound in `__CheckShop`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

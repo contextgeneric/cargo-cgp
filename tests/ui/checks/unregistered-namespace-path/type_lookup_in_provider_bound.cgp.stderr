@@ -1,27 +1,23 @@
-error[E0277]: [CGP-E001] missing wiring for `u8` on `App`
-  --> src/main.rs:68:37
+error[E0277]: the trait bound `u8: TypeTable<App>` is not satisfied
+  --> src/main.rs:66:37
    |
-68 |         ShowImplComponent: [String, u8],
-   |                                     ^^
+66 |         ShowImplComponent: [String, u8],
+   |                                     ^^ the trait `TypeTable<App>` is not implemented for `u8`
    |
-   = note: root cause: [CGP-E113] missing wiring for `u8` on `App`
-           this is required through the dependency chain:
+   = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
              └─ [CGP-E102] provider trait impl `ShowImpl<u8>` with context `App` for provider `ShowByType`
-               └─ [CGP-E113] missing wiring for `u8` on `App`
-   = help: wire `u8` to a provider in the wiring of `App`
+               └─ [CGP-E117] the trait bound `u8: TypeTable<App>` is not satisfied
 
-error[E0277]: [CGP-E001] missing wiring for `u8` on `Shop`
-  --> src/main.rs:83:37
+error[E0277]: the trait bound `u8: MixedTable<Shop>` is not satisfied
+  --> src/main.rs:81:37
    |
-83 |         ShowImplComponent: [String, u8],
-   |                                     ^^
+81 |         ShowImplComponent: [String, u8],
+   |                                     ^^ the trait `MixedTable<Shop>` is not implemented for `u8`
    |
-   = note: root cause: [CGP-E113] missing wiring for `u8` on `Shop`
-           this is required through the dependency chain:
+   = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<u8>` for context `Shop`
              └─ [CGP-E102] provider trait impl `ShowImpl<u8>` with context `Shop` for provider `ShowByMixed`
-               └─ [CGP-E113] missing wiring for `u8` on `Shop`
-   = help: wire `u8` to a provider in the wiring of `Shop`
+               └─ [CGP-E117] the trait bound `u8: MixedTable<Shop>` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

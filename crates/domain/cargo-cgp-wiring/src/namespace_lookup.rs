@@ -26,7 +26,11 @@ pub mod namespace_lookup_types {
 #[use_type(HasTraitRefType.TraitRef, HasNamespaceLookupType.NamespaceLookup)]
 pub trait CanReadNamespaceLookup {
     /// The lookup that `bound` makes, or `None` when its trait is no namespace, as
-    /// [`CanRecognizeNamespace`](cargo_cgp_facts::CanRecognizeNamespace) tells.
+    /// [`CanRecognizeNamespace`](cargo_cgp_facts::CanRecognizeNamespace) tells, or when it is on
+    /// neither a path nor a component's key.
+    ///
+    /// A table looks an ordinary type up in a namespace only by a bound that the program writes.
+    /// The entry is then missing from the namespace, and wiring the table for the type adds none.
     ///
     /// The table is the last type of the bound. A trait that counts as a namespace and takes no
     /// table therefore gives the key as the table too.
