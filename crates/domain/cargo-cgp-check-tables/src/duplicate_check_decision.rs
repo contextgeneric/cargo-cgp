@@ -1,4 +1,4 @@
-//! Deciding whether two conflicting impls are an entry that a check table lists twice.
+//! Deciding whether two conflicting impls are an entry that a check table repeats.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
@@ -22,7 +22,8 @@ use crate::{
 /// also where the two impls only overlap, as those of `ShowerComponent: T` and
 /// `ShowerComponent: u8` do, and where the program writes the other one by hand.
 ///
-/// Postcondition: the first check at `caret` decides, in the order of
+/// Postcondition: the mistake holds the count that [`CheckImpl`] gives, which is one in both of
+/// those cases. The first check at `caret` decides, in the order of
 /// [`CanListLocalImpls::local_impls_at`], and any other one there is passed over.
 ///
 /// - A check that no table gives is left. No table is then at fault.
@@ -58,5 +59,6 @@ pub fn classify_duplicate_check(&self, caret: Span) -> Option<Claim<DuplicateChe
     Some(Claim::Take(DuplicateCheck {
         context: self.print_ty_with_lifetimes(check.context),
         entry,
+        times: check.times,
     }))
 }

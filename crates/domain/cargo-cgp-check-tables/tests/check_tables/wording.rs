@@ -15,6 +15,7 @@ fn a_duplicate_check_names_the_entry_and_the_context() {
     let mistake = DuplicateCheck {
         context: "App".to_owned(),
         entry: "GreeterComponent".to_owned(),
+        times: 2,
     };
     assert_eq!(
         plan_duplicate_check(&mistake),
@@ -31,10 +32,11 @@ fn a_duplicate_check_names_a_generic_entry_as_the_table_wrote_it() {
     let mistake = DuplicateCheck {
         context: "App".to_owned(),
         entry: "ShowerComponent: u32".to_owned(),
+        times: 3,
     };
     assert_eq!(
         plan_duplicate_check(&mistake),
-        "[CGP-E015] `check_components!` checks `ShowerComponent: u32` twice for `App`",
+        "[CGP-E015] `check_components!` checks `ShowerComponent: u32` 3 times for `App`",
     );
 }
 

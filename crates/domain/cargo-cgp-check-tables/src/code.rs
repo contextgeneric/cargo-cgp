@@ -1,7 +1,7 @@
 //! The codes of the mistakes in a check table. See `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
-/// `CGP-E015`: one `check_components!` table checks the same entry twice. Stamped on the `E0119`
-/// between the two identical check impls the table generates.
+/// `CGP-E015`: one `check_components!` table repeats an entry. Stamped on the `E0119` between
+/// two identical check impls that the table generates.
 pub const DUPLICATE_CHECK: &str = "CGP-E015";
 
 /// `CGP-E016`: two check tables in one module, written with `check_components!` or

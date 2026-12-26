@@ -77,6 +77,16 @@ fn read_check<'tcx>(
     asserted: ty::Clause<'tcx>,
 ) -> Option<CheckImpl<RustcFactTypes<'tcx>>> {
     let can_use = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    let trait_ref = |did| {
+        tcx.impl_trait_ref(did)
+            .instantiate_identity()
+            .skip_norm_wip()
+    };
+    let checked = trait_ref(impl_did);
+    // A repeated entry gives an equal impl, whose parameters have the same names and places.
+    let repeats = tcx
+        .all_impls(checked.def_id)
+        .filter(|&other| trait_ref(other) == checked && is_table_check(tcx, other));
     // The args are `[Context, Component, Params]`.
     let params = can_use.args.type_at(2);
     Some(CheckImpl::<RustcFactTypes<'tcx>> {
@@ -85,6 +95,7 @@ fn read_check<'tcx>(
         component: can_use.args.type_at(1),
         params: (!params.is_unit()).then_some(params),
         form: check_macro_at(tcx.def_span(tcx.impl_trait_id(impl_did))),
+        times: repeats.count(),
     })
 }
 
@@ -94,14 +105,18 @@ fn read_check<'tcx>(
 #[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> TableCheckRecognizer {
     fn is_table_check(&self, impl_did: DefId) -> bool {
-        let tcx = self.tcx();
-        is_from_macro_of_cgp(tcx, tcx.def_span(impl_did), |name| {
-            matches!(
-                name,
-                CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
-            )
-        })
+        is_table_check(self.tcx(), impl_did)
     }
+}
+
+/// Whether one of CGP's check macros wrote the impl `impl_did`, known by the macro's definition.
+fn is_table_check(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+    is_from_macro_of_cgp(tcx, tcx.def_span(impl_did), |name| {
+        matches!(
+            name,
+            CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
+        )
+    })
 }
 
 /// Counts the generics of the consumer trait, whose first is the context.

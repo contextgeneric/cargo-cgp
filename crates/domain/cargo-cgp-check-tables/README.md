@@ -10,8 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 table asks the compiler to confirm that a type's wiring provides the traits that it lists. A mistake
 in the table itself gives an error about code that the macro generates. `cargo-cgp` names the entry
 or the tables instead. This crate holds those mistakes with their codes, messages, and suggested
-fixes: an entry checked twice, two tables whose check traits share a name, and an entry that leaves
-out the parameters of its component:
+fixes: a repeated entry, two tables whose check traits share a name, and an entry that leaves out
+the parameters of its component:
 
 ```rust
 use cargo_cgp_check_tables::{DuplicateCheck, PlanDuplicateCheck};
@@ -30,6 +30,7 @@ delegate_components! {
 let mistake = DuplicateCheck {
     context: "App".to_owned(),
     entry: "GreeterComponent".to_owned(),
+    times: 2,
 };
 let plan = App.plan_class(&mistake);
 

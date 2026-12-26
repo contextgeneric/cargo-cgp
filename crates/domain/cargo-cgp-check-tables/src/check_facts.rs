@@ -26,6 +26,10 @@ pub mod check_impl_types {
         pub params: Option<Ty>,
         /// The macro that wrote the check trait, or `None` when no check macro did.
         pub form: Option<CheckForm>,
+        /// How many impls of the check trait are for the same types and come from a check macro of
+        /// CGP's, this one included when it does. So it is one for an entry that is listed once,
+        /// and each repeat gives one more. An impl that the program writes by hand does not count.
+        pub times: usize,
     }
 }
 

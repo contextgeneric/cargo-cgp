@@ -17,7 +17,7 @@ const SECOND_CHECK_TABLE_LABEL: &str = "the second table";
 /// A mistake in a check table, as the decisions read it off the generated items an error lands on.
 #[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum CheckMistake {
-    /// `[CGP-E015]`: one table checks an entry twice.
+    /// `[CGP-E015]`: one table checks an entry more than once.
     DuplicateCheck(DuplicateCheck),
     /// `[CGP-E016]`: two tables generate check traits of the same name.
     DuplicateCheckTrait(DuplicateCheckTrait),
@@ -26,13 +26,16 @@ pub enum CheckMistake {
 }
 
 /// One `check_components!` table checks `entry` (a component, with its parameters when the entry
-/// names any) twice for `context`.
+/// names any) more than once for `context`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DuplicateCheck {
     /// The context the table checks.
     pub context: String,
-    /// The entry checked twice, in the form of a table, with each type as the compiler prints it.
+    /// The repeated entry, in the form of a table, with each type as the compiler prints it.
     pub entry: String,
+    /// How many times the table lists it. One stands for an entry whose check conflicts with
+    /// another impl than its own repeat, and reads as two.
+    pub times: usize,
 }
 
 /// Two check tables in one module generate check traits of the same name, either both derived
@@ -100,15 +103,27 @@ pub enum CheckTraitName {
     },
 }
 
-/// The header that replaces the compiler's message for an entry checked twice.
+/// The header that replaces the compiler's message for a repeated entry.
 pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
-    let DuplicateCheck { context, entry } = mistake;
-    format!("[{DUPLICATE_CHECK}] `check_components!` checks `{entry}` twice for `{context}`")
+    let DuplicateCheck {
+        context,
+        entry,
+        times,
+    } = mistake;
+    let count = match times {
+        0..=2 => "twice".to_owned(),
+        more => format!("{more} times"),
+    };
+    format!("[{DUPLICATE_CHECK}] `check_components!` checks `{entry}` {count} for `{context}`")
 }
 
-/// The `help` naming the fix for an entry checked twice.
+/// The `help` naming the fix for a repeated entry.
 pub fn duplicate_check_help(mistake: &DuplicateCheck) -> String {
-    format!("remove one of the two `{}` entries", mistake.entry)
+    let DuplicateCheck { entry, times, .. } = mistake;
+    match times {
+        0..=2 => format!("remove one of the two `{entry}` entries"),
+        more => format!("remove all but one of the {more} `{entry}` entries"),
+    }
 }
 
 /// The header that replaces the compiler's message for two check tables that share a check trait's
@@ -188,7 +203,7 @@ fn check_tables(first: &CheckForm, second: &CheckForm) -> String {
     }
 }
 
-/// Plans an entry that one table checks twice (`[CGP-E015]`).
+/// Plans an entry that one table checks more than once (`[CGP-E015]`).
 #[cgp_impl(new PlanDuplicateCheck)]
 impl ClassPlanner<DuplicateCheck> {
     fn plan_class(&self, class: &DuplicateCheck) -> ClassPlan {

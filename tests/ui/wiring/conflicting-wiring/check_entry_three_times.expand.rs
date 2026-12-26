@@ -2,7 +2,8 @@
 //! The same component listed three times in one `check_components!` table.
 //!
 //! rustc reports an `E0119` for each check impl after the first. The first becomes `[CGP-E015]`,
-//! and the second, which states the same mistake, is dropped.
+//! which counts the three entries and asks to keep one. The second states the same mistake and is
+//! dropped.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;

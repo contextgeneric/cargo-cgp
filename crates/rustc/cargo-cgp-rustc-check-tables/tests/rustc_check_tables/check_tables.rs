@@ -10,6 +10,7 @@ use cargo_cgp_check_tables::{
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_check_tables::check_macro_at;
+use cargo_cgp_rustc_testing::with_resolved_tcx;
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -481,6 +482,91 @@ fn the_first_check_at_a_place_is_the_first_written() {
                 let (context, _) = found_beside(cx, check_trait, None);
                 assert_eq!(context, first, "`{order}`: `{check_trait}`");
             }
+        });
+    }
+}
+
+// Property: the count of a check is that of the entries for its types that check macros of CGP's
+//   wrote, for a context with a type parameter or a lifetime too.
+// Concern: an entry can conflict with an impl that is no repeat of it, such as one for overlapping
+//   types, or one of the check trait that the program writes by hand.
+// Handled: only an equal impl counts, and only one of a check macro.
+#[test]
+fn a_check_counts_the_entries_for_its_types() {
+    let by_hand = "check_components! {\n\
+                       #[check_trait(CheckApp)]\n\
+                       App { ShowerComponent: u8, ShowerComponent: u8 }\n\
+                   }\n\
+                   impl CheckApp<ShowerComponent, u8> for App {}";
+    for (table, check_trait, params, expected) in [
+        (
+            "check_components! { App { ShowerComponent } }",
+            "__CheckApp",
+            None,
+            1,
+        ),
+        (
+            "check_components! { App { ShowerComponent, ShowerComponent } }",
+            "__CheckApp",
+            None,
+            2,
+        ),
+        (
+            "check_components! { App { ShowerComponent: [u8, u16, u8], ShowerComponent: u8 } }",
+            "__CheckApp",
+            Some("u8"),
+            3,
+        ),
+        (
+            "check_components! { App { ShowerComponent: [u8, u16, u8], ShowerComponent: u8 } }",
+            "__CheckApp",
+            Some("u16"),
+            1,
+        ),
+        (
+            "check_components! { <T> Shop<T> { ShowerComponent: T, ShowerComponent: u8 } }",
+            "__CheckShop",
+            Some("u8"),
+            1,
+        ),
+        (
+            "check_components! { <T> Shop<T> { ShowerComponent: T, ShowerComponent: T } }",
+            "__CheckShop",
+            Some("T"),
+            2,
+        ),
+        (
+            "check_components! { <'a> View<'a> { ShowerComponent, ShowerComponent } }",
+            "__CheckView",
+            None,
+            2,
+        ),
+        (by_hand, "CheckApp", Some("u8"), 2),
+    ] {
+        let source = format!(
+            "use cgp::prelude::*;\n\
+             {SHOWER}\
+             pub struct App;\n\
+             pub struct Shop<T>(pub T);\n\
+             pub struct View<'a>(pub &'a str);\n\
+             {table}"
+        );
+        // Two impls for the same types do not type-check, so the program is read before that.
+        with_resolved_tcx(&source, |tcx| {
+            let cx = ReaderCx { tcx };
+            let mut counts = Vec::new();
+            for impl_did in tcx.all_impls(trait_named(tcx, check_trait)) {
+                let check = cx.check_impl_of(impl_did).expect("a check");
+                let named = check.params.map(|params| cx.print_ty_by_own_name(params));
+                if named.as_deref() == params {
+                    counts.push(check.times);
+                }
+            }
+            assert!(!counts.is_empty(), "`{table}` has no check at {params:?}");
+            assert!(
+                counts.iter().all(|&count| count == expected),
+                "`{table}`: {counts:?}"
+            );
         });
     }
 }

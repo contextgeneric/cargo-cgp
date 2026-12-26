@@ -26,7 +26,20 @@ fn mistake(context: &str, entry: &str) -> Option<Claim<DuplicateCheck>> {
     Some(Claim::Take(DuplicateCheck {
         context: context.to_owned(),
         entry: entry.to_owned(),
+        times: 2,
     }))
+}
+
+// Property: the mistake keeps the count of the check at the caret.
+#[test]
+fn an_entry_listed_three_times_is_counted() {
+    let mut found = repeated();
+    found.check.as_mut().expect("a check").times = 3;
+    let claim = program(vec![found]).classify_duplicate_check(CONFLICT);
+    let Some(Claim::Take(mistake)) = claim else {
+        panic!("no mistake");
+    };
+    assert_eq!(mistake.times, 3);
 }
 
 // Property: a repeated entry is named as a table writes it, with its parameters when it has any,

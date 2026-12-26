@@ -64,6 +64,7 @@ pub fn table_check(
             component,
             params,
             form: Some(CheckForm::CheckComponents),
+            times: 2,
         }),
         is_of_table: true,
     }
@@ -79,6 +80,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
             component: "shop::ShowerComponent",
             params: None,
             form: Some(CheckForm::CheckComponents),
+            times: 2,
         },
         parameterized: vec!["shop::ShowerComponent"],
         passing: passing.to_vec(),
