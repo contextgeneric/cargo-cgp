@@ -3,7 +3,8 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_fields::{
-    CanNameCopiedField as _, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch,
+    CanNameCopiedField as _, CanTellReadSource as _, CopiedFieldFix, CopiedFieldNotCopy,
+    FieldTypeMismatch, ReadSource,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_context::{RustcCache, RustcCx};
@@ -125,6 +126,52 @@ fn a_read_states_no_other_cause() {
     ] {
         assert_eq!(cause_at(READ, failing), None, "{failing:?}");
     }
+}
+
+/// A context and a request that each hold a lifetime, a provider that reads from both, and a
+/// function that does.
+const LIFETIMES: &str = "pub struct App<'a>(pub &'a str);\n\
+                         pub struct Request<'a>(pub &'a str);\n\
+                         #[cgp_component(RequestReader)]\n\
+                         pub trait CanReadRequest<R> { fn read(&self, request: &R); }\n\
+                         pub struct ReadBoth;\n\
+                         pub trait ReadTitle<R> { fn read_title(&self, request: &R); }";
+
+// Concern: the type that has the field comes without its lifetimes, and the impl that asks for the
+//   read is given with them. A context with a lifetime would then differ from itself, and a read
+//   of its field would be told as one of an argument.
+// Handled: both answers that give the context erase its lifetimes.
+// Property: the postcondition of read_source, over types that hold a lifetime.
+#[test]
+fn a_lifetime_does_not_change_the_source_of_a_read() {
+    let alias = "Subject<'a> = (App<'a>, Request<'a>, ReadBoth)";
+    with_subject(LIFETIMES, alias, |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let (app, request, provider) = (types[0], types[1], types[2]);
+        let bound = |name, args: [_; 2]| {
+            ty::TraitRef::new(
+                cx.tcx,
+                trait_named(cx.tcx, name),
+                args.map(ty::GenericArg::from),
+            )
+        };
+        let on_provider = ty::TraitRef::new(
+            cx.tcx,
+            trait_named(cx.tcx, "RequestReader"),
+            [provider, app, request],
+        );
+        for parent in [bound("ReadTitle", [app, request]), on_provider] {
+            for (owner, source) in [(app, ReadSource::Context), (request, ReadSource::Argument)] {
+                let erased = cx.tcx.erase_and_anonymize_regions(owner);
+                assert_ne!(erased, owner, "the subject keeps its lifetime");
+                assert_eq!(
+                    cx.read_source(erased, Some(parent)),
+                    Some(source),
+                    "{owner:?}"
+                );
+            }
+        }
+    });
 }
 
 // Property: only CGP's `CopyField` over `UseContext` reads the field that its tag spells. Another
