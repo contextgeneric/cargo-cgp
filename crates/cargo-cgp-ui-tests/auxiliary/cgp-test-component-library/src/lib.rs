@@ -21,6 +21,8 @@
 //! The private module `freights` holds a component that requires a getter and an abstract type of
 //! the context. The provider trait, the getter's trait, and the abstract type's trait are
 //! re-exported under new names, which a downstream crate can name them by alone.
+//!
+//! The public module `badges` holds the types of a `#[cgp_module]`, which a downstream crate opens.
 
 pub use cgp_test_crate_a as core;
 
@@ -154,3 +156,41 @@ mod internals {
 }
 
 pub use internals::{CanStamp, StampNothing};
+
+/// A `#[cgp_module]` with a type that holds another, and a function that takes the inner one.
+pub mod badges {
+    use cgp::prelude::*;
+
+    /// The abstract type of a badge's code.
+    #[cgp_type]
+    pub trait HasCodeType {
+        /// The code.
+        type Code;
+    }
+
+    /// The types of a badge.
+    #[cgp_module(HasBadgeTypes)]
+    #[use_type(HasCodeType.Code)]
+    pub mod badge_types {
+        use super::HasCodeType;
+
+        /// A badge.
+        pub struct Badge {
+            /// Its code.
+            pub code: Code,
+        }
+
+        /// A lanyard with a badge.
+        pub struct Lanyard {
+            /// The badge.
+            pub badge: Badge,
+        }
+    }
+
+    /// Gives the code of a badge.
+    #[cgp_fn]
+    #[use_type(HasBadgeTypes.{open Badge}, HasCodeType.Code)]
+    pub fn read_badge(&self, badge: Badge) -> Code {
+        badge.code
+    }
+}

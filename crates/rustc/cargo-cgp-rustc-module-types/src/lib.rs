@@ -10,6 +10,8 @@ extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod alias_use;
 mod module_type;
 
+pub use alias_use::ReadAliasPaths;
 pub use module_type::{ReadAliasOfModule, ScanModuleTraits};

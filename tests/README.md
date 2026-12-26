@@ -176,6 +176,8 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`](ui/lowering/undeclared-dependency/self_type_reexported_trait.rs),
   [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
   [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
+  Its public module `badges` holds a `#[cgp_module]` whose one type holds the other, for
+  [`ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)

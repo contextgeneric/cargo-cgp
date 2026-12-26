@@ -1,25 +1,28 @@
-error[E0284]: type annotations needed
-  --> src/main.rs:35:20
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:33:20
    |
-35 |     matches!(slot, Slot::Inside { .. })
-   |                    ^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+33 |     matches!(slot, Slot::Inside { .. })
+   |                    ^^^^
    |
-   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `matches!`
+   = help: write the context after the type's name, as `Slot::<Self>`
 
-error[E0284]: type annotations needed
-  --> src/main.rs:41:10
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:39:10
    |
-41 |     vec![Slot::Inside { unit }]
-   |          ^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+39 |     vec![Slot::Inside { unit }]
+   |          ^^^^
    |
-   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `vec!`
+   = help: write the context after the type's name, as `Slot::<Self>`
 
-error[E0284]: type annotations needed
-  --> src/main.rs:54:24
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:52:24
    |
-54 |         matches!(slot, Slot::Inside { .. })
-   |                        ^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+52 |         matches!(slot, Slot::Inside { .. })
+   |                        ^^^^
    |
-   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `matches!`
+   = help: write the context after the type's name, as `Slot::<Self>`
 
 For more information about this error, try `rustc --explain E0284`.

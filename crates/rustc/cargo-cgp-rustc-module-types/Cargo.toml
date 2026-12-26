@@ -16,6 +16,7 @@ cgp = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-module-types = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
 

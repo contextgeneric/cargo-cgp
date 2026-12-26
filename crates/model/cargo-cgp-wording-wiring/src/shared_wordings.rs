@@ -58,7 +58,10 @@ use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
     ResolvedClass, WrapperFailure,
 };
-use cargo_cgp_module_types::{ModuleTypeNotOpen, PlanModuleTypeNotOpen};
+use cargo_cgp_module_types::{
+    ModuleTypeNotOpen, ModuleTypeWithoutContext, PlanModuleTypeNotOpen,
+    PlanModuleTypeWithoutContext,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
@@ -391,6 +394,7 @@ delegate_components! {
         @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
         @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
         @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
+        @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
         @ClassPlannerComponent.GetterReturnsNonCopy: PlanGetterReturnsNonCopy,
         @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
         @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,

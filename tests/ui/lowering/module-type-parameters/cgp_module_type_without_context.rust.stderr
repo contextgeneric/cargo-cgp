@@ -1,31 +1,31 @@
 error[E0284]: type annotations needed
-  --> src/main.rs:46:19
+  --> src/main.rs:44:19
    |
-46 |     let doubled = Amount {
+44 |     let doubled = Amount {
    |                   ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
    |
    = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
 
 error[E0284]: type annotations needed
-  --> src/main.rs:53:19
+  --> src/main.rs:51:19
    |
-53 |     let balance = Balance::Held(quantity);
+51 |     let balance = Balance::Held(quantity);
    |                   ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
    |
    = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
 
 error[E0284]: type annotations needed
-  --> src/main.rs:58:12
+  --> src/main.rs:56:12
    |
-58 |     if let Balance::Held(_) = balance {
+56 |     if let Balance::Held(_) = balance {
    |            ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
    |
    = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
 
 error[E0284]: type annotations needed
-  --> src/main.rs:66:18
+  --> src/main.rs:64:18
    |
-66 |     let amount = Amount { quantity: 3u64 };
+64 |     let amount = Amount { quantity: 3u64 };
    |                  ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
    |
    = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`

@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! Plain code names a variant of a module's `Slot` inside `matches!`. No `#[use_type]` opens the
 //! type here, so the macro's call has no part in the mistake: the same pattern fails outside of it.
-//! The message must read as for any plain code, with the fix `Slot::<App>::Inside`, and must not
-//! blame `matches!`. Today, rustc's `E0284` speaks of a parameter `Context`, which the program does
-//! not declare.
+//! `[CGP-E074]` must read as for any plain code, with the context of the signature in its `help`,
+//! as `Slot::<App>`, and must not blame `matches!`.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

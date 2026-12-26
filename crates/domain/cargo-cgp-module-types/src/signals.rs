@@ -20,3 +20,12 @@ fn first_quoted(line: &str) -> Option<&str> {
     let (_, rest) = line.split_once('`')?;
     Some(rest.split_once('`')?.0)
 }
+
+/// Whether a label can be the one of an `E0284` on the context of a module's type:
+/// ``cannot infer type for type parameter `Context` declared on the type alias `Slot` ``. rustc
+/// leaves out the parameter for a name in the text of a macro. An alias that the program writes
+/// itself can have the parameter too, so the alias is confirmed by its definition.
+pub fn is_context_of_alias_text(text: &str) -> bool {
+    text == "cannot infer type"
+        || text.contains("type parameter `Context` declared on the type alias `")
+}

@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! A function of a `#[cgp_module]` names a variant of the module's own `Slot` inside `matches!`.
-//! The module's macro rewrites its own types in a body without an import, and it does not read the
-//! tokens of a macro's call either. The message must say that the variant lacks its context there,
-//! and that the fix is `Slot::<Self>::Inside`. Today, rustc's `E0284` speaks of a parameter
-//! `Context`, which the module does not declare.
+//! The module's macro writes the context into its own types in a body without an import, and it
+//! does not read the tokens of a macro's call either. `[CGP-E074]` must say so in a note, and the
+//! `help` must write the context, as `Slot::<Self>`.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

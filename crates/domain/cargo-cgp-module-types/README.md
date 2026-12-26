@@ -14,7 +14,7 @@ associated type `Label` of the module's trait. When a body uses the type in a wr
 compiler's error names these items, and the program has only `Label`. This crate decides which
 mistake such an error is about, and says it in the program's own terms.
 
-One is a function that uses `Label` without opening it. The compiler then compares the
+A function that uses `Label` without opening it is one of them. The compiler then compares the
 associated type with the hidden item, as if they were two types, and the decision needs no more than
 its text and a list of the program's module types:
 
@@ -55,9 +55,14 @@ assert_eq!(
 );
 ```
 
-`ModuleTypeNotOpenStage` runs the decision on an error before the other parts of `cargo-cgp` do.
-What it asks of the compiler are traits here, such as `CanListModuleTypes`, and
-`cargo-cgp-rustc-module-types` answers them for a real program.
+The other mistake is a type that a body names without its context, as `Label::Blank` in place of
+`Label::<App>::Blank`. The decision takes the context from the signature around the name, and says
+when the call of another macro, such as `matches!`, kept CGP's own macros from writing it.
+
+Each mistake has a stage, `ModuleTypeNotOpenStage` and `ModuleTypeWithoutContextStage`, which
+`cargo-cgp` runs on an error before its other parts. What the decisions ask of the compiler are
+traits here, such as `CanListModuleTypes`, and `cargo-cgp-rustc-module-types` answers them for a
+real program.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

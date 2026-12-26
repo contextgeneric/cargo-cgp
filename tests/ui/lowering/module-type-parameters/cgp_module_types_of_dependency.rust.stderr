@@ -1,0 +1,30 @@
+error[E0308]: mismatched types
+   --> src/main.rs:21:21
+    |
+ 21 |     self.read_badge(lanyard.badge)
+    |          ---------- ^^^^^^^^^^^^^ expected associated type, found `__Badge<_>`
+    |          |
+    |          arguments to this method are incorrect
+    |
+    = note: expected associated type `<__Context__ as HasBadgeTypes>::Badge`
+                        found struct `cgp_test_component_library::badges::__Badge<<__Context__ as HasCodeType>::Code>`
+    = help: consider constraining the associated type `<__Context__ as HasBadgeTypes>::Badge` to `cgp_test_component_library::badges::__Badge<<__Context__ as HasCodeType>::Code>` or calling a method that returns `<__Context__ as HasBadgeTypes>::Badge`
+    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+   --> $AUX/cgp-test-component-library/src/lib.rs:193:12
+    |
+191 |     #[cgp_fn]
+192 |     #[use_type(HasBadgeTypes.{open Badge}, HasCodeType.Code)]
+193 |     pub fn read_badge(&self, badge: Badge) -> Code {
+    |            ^^^^^^^^^^
+
+error[E0284]: type annotations needed
+  --> src/main.rs:33:19
+   |
+33 |     let renewed = Badge {
+   |                   ^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Badge`
+   |
+   = note: cannot satisfy `<_ as HasCodeType>::Code == u64`
+
+Some errors have detailed explanations: E0284, E0308.
+For more information about an error, try `rustc --explain E0284`.

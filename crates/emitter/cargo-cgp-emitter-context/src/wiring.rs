@@ -28,7 +28,7 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_getters::GetterReturnsNonCopyStage;
 use cargo_cgp_leaf::Leaf;
-use cargo_cgp_module_types::ModuleTypeNotOpenStage;
+use cargo_cgp_module_types::{ModuleTypeNotOpenStage, ModuleTypeWithoutContextStage};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
@@ -130,6 +130,7 @@ delegate_components! {
             UntypedRaiseStage,
             LogFieldNotLogValueStage,
             ModuleTypeNotOpenStage,
+            ModuleTypeWithoutContextStage,
             QuestionMarkCascade,
         ]>,
     }

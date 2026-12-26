@@ -1,6 +1,6 @@
 //! The phrasings that the stages read.
 
-use cargo_cgp_module_types::compared_types_in_text;
+use cargo_cgp_module_types::{compared_types_in_text, is_context_of_alias_text};
 
 // Property: the two types of an `E0308`'s note are read, the expected one first, whatever kind each
 //   line names and however it is indented. Any other text has none.
@@ -23,5 +23,29 @@ fn the_types_of_a_mismatch_are_read_off_its_note() {
         ("method defined here", None),
     ] {
         assert_eq!(compared_types_in_text(text), types, "{text}");
+    }
+}
+
+// Property: the label on the context of an alias is recognized, and the one that names no
+//   parameter. One on another parameter, or on a type that is no alias, is not.
+#[test]
+fn the_label_on_a_context_is_recognized() {
+    for (text, expected) in [
+        (
+            "cannot infer type for type parameter `Context` declared on the type alias `Slot`",
+            true,
+        ),
+        ("cannot infer type", true),
+        (
+            "cannot infer type for type parameter `T` declared on the type alias `Tag`",
+            false,
+        ),
+        (
+            "cannot infer type for type parameter `Context` declared on the struct `Slot`",
+            false,
+        ),
+        ("cannot infer type of the type parameter `B`", false),
+    ] {
+        assert_eq!(is_context_of_alias_text(text), expected, "{text}");
     }
 }

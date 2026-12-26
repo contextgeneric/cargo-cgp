@@ -2,13 +2,11 @@
 //! Plain code outside any CGP macro names types of a module without their context: a struct in a
 //! literal, a variant in an expression and in a pattern, and a struct that nothing else ties to a
 //! context. The alias `Amount<Context>` is a projection of its context, so the compiler cannot
-//! infer the context, also where the signature names it. The messages must say that the context of
-//! the module type cannot be inferred, and that it is written as `Amount::<App>` and
-//! `Balance::<App>::Held`. Today, rustc's `E0284` speaks of a parameter `Context`, which the
-//! program does not declare, and says nothing about its place.
+//! infer the context, also where the signature names it. Each `[CGP-E074]` must name the type. The
+//! `help` must write the context that the signature gives, as `Amount::<App>`, and leave a gap for
+//! it in `three`, whose signature gives none.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -1,33 +1,33 @@
-error[E0284]: type annotations needed
-  --> src/main.rs:46:19
+error[E0284]: [CGP-E074] the context of the module type `Amount` cannot be inferred
+  --> src/main.rs:44:19
    |
-46 |     let doubled = Amount {
-   |                   ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
+44 |     let doubled = Amount {
+   |                   ^^^^^^
    |
-   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
+   = help: write the context after the type's name, as `Amount::<App>`
 
-error[E0284]: type annotations needed
-  --> src/main.rs:53:19
+error[E0284]: [CGP-E074] the context of the module type `Balance` cannot be inferred
+  --> src/main.rs:51:19
    |
-53 |     let balance = Balance::Held(quantity);
-   |                   ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
+51 |     let balance = Balance::Held(quantity);
+   |                   ^^^^^^^
    |
-   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
+   = help: write the context after the type's name, as `Balance::<App>`
 
-error[E0284]: type annotations needed
-  --> src/main.rs:58:12
+error[E0284]: [CGP-E074] the context of the module type `Balance` cannot be inferred
+  --> src/main.rs:56:12
    |
-58 |     if let Balance::Held(_) = balance {
-   |            ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
+56 |     if let Balance::Held(_) = balance {
+   |            ^^^^^^^
    |
-   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
+   = help: write the context after the type's name, as `Balance::<App>`
 
-error[E0284]: type annotations needed
-  --> src/main.rs:66:18
+error[E0284]: [CGP-E074] the context of the module type `Amount` cannot be inferred
+  --> src/main.rs:64:18
    |
-66 |     let amount = Amount { quantity: 3u64 };
-   |                  ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
+64 |     let amount = Amount { quantity: 3u64 };
+   |                  ^^^^^^
    |
-   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
+   = help: write the context after the type's name, as `Amount::<…>` with the context in place of `…`
 
 For more information about this error, try `rustc --explain E0284`.

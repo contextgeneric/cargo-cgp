@@ -1168,6 +1168,7 @@ dependencies = [
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-module-types",
+ "cargo-cgp-rustc-bodies",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-testing",

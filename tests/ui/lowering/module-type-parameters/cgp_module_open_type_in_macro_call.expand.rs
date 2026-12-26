@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
 //! Three bodies open the module type `Slot` and name its variant inside the call of another macro:
 //! `matches!` in a `#[cgp_fn]`, `vec!` in a second one, and `matches!` in a `#[cgp_impl]`.
-//! `#[use_type]` rewrites the names of an open type to carry the context, and it does not read the
-//! tokens of a macro's call, so the variant stays without its context. The messages must say so,
-//! and that the fix is `Slot::<Self>::Inside`. Today, rustc's `E0284` reads like one on a type that
-//! was never opened.
+//! `#[use_type]` writes the context into the names of an open type, and it does not read the tokens
+//! of a macro's call, so the variant stays without its context. Each `[CGP-E074]` must say so in a
+//! note that names the macro, and the `help` must write the context, as `Slot::<Self>`.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

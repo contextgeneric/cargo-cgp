@@ -1,9 +1,10 @@
-error[E0284]: type annotations needed
-  --> src/main.rs:31:24
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:29:24
    |
-31 |         matches!(slot, Slot::Inside { .. })
-   |                        ^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+29 |         matches!(slot, Slot::Inside { .. })
+   |                        ^^^^
    |
-   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `matches!`
+   = help: write the context after the type's name, as `Slot::<Self>`
 
 For more information about this error, try `rustc --explain E0284`.
