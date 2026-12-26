@@ -1,7 +1,7 @@
 error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
-  --> src/main.rs:32:44
+  --> src/main.rs:31:44
    |
-32 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+31 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E124] variant `Circle` of `Shape` is already extracted
@@ -9,15 +9,47 @@ error[E0308]: [CGP-E050] variant `Circle` of `Shape` is already extracted
              [CGP-E104] trait impl `ExtractField<Symbol!("Circle")>` for the extractor of `Shape` with `Circle` ruled out
              └─ [CGP-E124] variant `Circle` of `Shape` is already extracted
 
-error[E0308]: [CGP-E050] variant `Square` of `Shape` is already extracted
-  --> src/main.rs:39:51
+error[E0308]: mismatched types
+  --> src/main.rs:31:20
    |
-39 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
+31 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+   |         ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `String`, found `Result<u64, _>`
+   |         |
+   |         arguments to this function are incorrect
+   |
+   = note: expected struct `String`
+                found enum `Result<u64, __PartialShape<IsVoid, IsVoid>>`
+note: function defined here
+  --> src/main.rs:22:4
+   |
+22 | fn takes_text(_text: String) {}
+   |    ^^^^^^^^^^ -------------
+
+error[E0308]: [CGP-E050] variant `Square` of `Shape` is already extracted
+  --> src/main.rs:38:51
+   |
+38 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E124] variant `Square` of `Shape` is already extracted
            this is required through the dependency chain:
              [CGP-E104] trait impl `ExtractField<Symbol!("Square")>` for the extractor of `Shape` with `Square` ruled out
              └─ [CGP-E124] variant `Square` of `Shape` is already extracted
+
+error[E0308]: mismatched types
+  --> src/main.rs:38:22
+   |
+38 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
+   |         ------------ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&mut String`, found `&mut Result<u32, _>`
+   |         |
+   |         arguments to this function are incorrect
+   |
+   = note: expected mutable reference `&mut String`
+              found mutable reference `&mut Result<u32, __PartialShape<IsVoid, IsVoid>>`
+note: function defined here
+  --> src/main.rs:24:4
+   |
+24 | fn borrows_text(_text: &mut String) {}
+   |    ^^^^^^^^^^^^ ------------------
 
 For more information about this error, try `rustc --explain E0308`.

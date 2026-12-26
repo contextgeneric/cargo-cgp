@@ -1,7 +1,7 @@
 error[E0308]: mismatched types
-  --> src/main.rs:32:44
+  --> src/main.rs:31:44
    |
-32 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+31 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |                              ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'S'`, found `'C'`
    |                              |
    |                              arguments to this method are incorrect
@@ -17,9 +17,9 @@ note: method defined here
    |        ^^^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:32:20
+  --> src/main.rs:31:20
    |
-32 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
+31 |         takes_text(remainder.extract_field(PhantomData::<Symbol!("Circle")>));
    |         ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `String`, found `Result<u64, _>`
    |         |
    |         arguments to this function are incorrect
@@ -27,15 +27,15 @@ error[E0308]: mismatched types
    = note: expected struct `String`
                 found enum `Result<u64, __PartialShape<IsVoid, IsVoid>>`
 note: function defined here
-  --> src/main.rs:23:4
+  --> src/main.rs:22:4
    |
-23 | fn takes_text(_text: String) {}
+22 | fn takes_text(_text: String) {}
    |    ^^^^^^^^^^ -------------
 
 error[E0308]: mismatched types
-  --> src/main.rs:39:51
+  --> src/main.rs:38:51
    |
-39 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
+38 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
    |                                     ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `'C'`, found `'S'`
    |                                     |
    |                                     arguments to this method are incorrect
@@ -51,9 +51,9 @@ note: method defined here
    |        ^^^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:39:22
+  --> src/main.rs:38:22
    |
-39 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
+38 |         borrows_text(&mut remainder.extract_field(PhantomData::<Symbol!("Square")>));
    |         ------------ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&mut String`, found `&mut Result<u32, _>`
    |         |
    |         arguments to this function are incorrect
@@ -61,9 +61,9 @@ error[E0308]: mismatched types
    = note: expected mutable reference `&mut String`
               found mutable reference `&mut Result<u32, __PartialShape<IsVoid, IsVoid>>`
 note: function defined here
-  --> src/main.rs:25:4
+  --> src/main.rs:24:4
    |
-25 | fn borrows_text(_text: &mut String) {}
+24 | fn borrows_text(_text: &mut String) {}
    |    ^^^^^^^^^^^^ ------------------
 
 For more information about this error, try `rustc --explain E0308`.

@@ -2,12 +2,11 @@
 //! The result of a variant's second extraction, given to a function of another type.
 //!
 //! rustc reports two `E0308`s: one on the tag, since the variant is already ruled out, and one on
-//! the argument of the function, which is the whole call or a borrow of it. The second is a mistake
-//! of its own. The tool reads both as the variant that is already extracted, so the second is
-//! dropped as a repeat of the first.
+//! the argument of the function, which is the whole call or a borrow of it. The first reads as the
+//! variant that is already extracted. The second is about the call's result, a mistake of its own,
+//! so it stays as rustc wrote it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
