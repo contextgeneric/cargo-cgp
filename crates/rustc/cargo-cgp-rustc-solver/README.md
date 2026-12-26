@@ -40,9 +40,11 @@ with_subject(program, "Subject = u8", |tcx, byte, _| {
 ```
 
 An impl for the type itself is read before one for a type parameter, as the wiring of a provider
-needs. `projected_type` gives the type that an associated type stands for, and `projection_mismatch`
-finds one that is another type than the impl requires. `holds_under` asks with the bounds that a
-definition declares. Every other question is asked without any. No answer depends on a lifetime.
+needs. `projected_type` gives the type that an associated type stands for, and
+`projection_mismatch` finds one that is another type than the impl requires. `holds_under` asks
+with the bounds that a definition declares. Every other question is asked without any. `overflows`
+tells whether the solver gives up before it has an answer, as it does for a requirement that leads
+to ever larger ones. No answer depends on a lifetime.
 
 A call can leave a type open. `unknowns_to_placeholders` puts a stand-in in its place, so that a
 requirement can be carried from one question to the next. `may_hold_for_some_unknown` asks whether
