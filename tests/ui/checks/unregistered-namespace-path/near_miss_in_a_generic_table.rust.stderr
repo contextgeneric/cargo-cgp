@@ -1,0 +1,127 @@
+error[E0277]: the trait bound `RedirectLookup<Store<u8>, PathCons<_, _>>: IsProviderFor<_, Store<u8>>` is not satisfied
+  --> src/main.rs:73:9
+   |
+73 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<GreeterComponent, Store<u8>>` is not implemented for `RedirectLookup<Store<u8>, PathCons<Symbol<3, Chars<..>>, _>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+   = note: required for `Store<u8>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `CheckStore`
+  --> src/main.rs:70:1
+   |
+70 | / check_components! {
+71 | |     #[check_trait(CheckStore)]
+72 | |     Store<u8> {
+73 | |         GreeterComponent,
+...  |
+90 | | }
+   | |_^ required by this bound in `CheckStore`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<Nested<Vec<u8>>, PathCons<_, _>>: IsProviderFor<_, _>` is not satisfied
+  --> src/main.rs:78:9
+   |
+78 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<GreeterComponent, Nested<Vec<u8>>>` is not implemented for `RedirectLookup<Nested<Vec<u8>>, PathCons<Symbol<3, Chars<..>>, _>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+   = note: required for `Nested<Vec<u8>>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `CheckNested`
+  --> src/main.rs:70:1
+   |
+70 | / check_components! {
+71 | |     #[check_trait(CheckStore)]
+72 | |     Store<u8> {
+73 | |         GreeterComponent,
+...  |
+76 | |     #[check_trait(CheckNested)]
+...  |
+90 | | }
+   | |_^ required by this bound in `CheckNested`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<Nested<u8>, _>: IsProviderFor<_, Nested<u8>>` is not satisfied
+  --> src/main.rs:83:9
+   |
+83 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<GreeterComponent, Nested<u8>>` is not implemented for `RedirectLookup<Nested<u8>, PathCons<Symbol<3, Chars<..>>, _>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+   = note: required for `Nested<u8>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `CheckOtherNested`
+  --> src/main.rs:70:1
+   |
+70 | / check_components! {
+71 | |     #[check_trait(CheckStore)]
+72 | |     Store<u8> {
+73 | |         GreeterComponent,
+...  |
+81 | |     #[check_trait(CheckOtherNested)]
+...  |
+90 | | }
+   | |_^ required by this bound in `CheckOtherNested`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<View<'static>, _>: IsProviderFor<_, View<'static>>` is not satisfied
+  --> src/main.rs:88:9
+   |
+88 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<GreeterComponent, View<'static>>` is not implemented for `RedirectLookup<View<'static>, PathCons<Symbol<3, Chars<..>>, _>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+   = note: required for `View<'static>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `CheckView`
+  --> src/main.rs:70:1
+   |
+70 | / check_components! {
+71 | |     #[check_trait(CheckStore)]
+72 | |     Store<u8> {
+73 | |         GreeterComponent,
+...  |
+86 | |     #[check_trait(CheckView)]
+...  |
+90 | | }
+   | |_^ required by this bound in `CheckView`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

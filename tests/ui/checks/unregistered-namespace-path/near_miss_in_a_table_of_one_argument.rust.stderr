@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `RedirectLookup<Pair<u8, u16>, PathCons<_, _>>: IsProviderFor<_, _>` is not satisfied
+  --> src/main.rs:51:9
+   |
+51 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<GreeterComponent, Pair<u8, u16>>` is not implemented for `RedirectLookup<Pair<u8, u16>, PathCons<Symbol<3, Chars<..>>, _>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+   = note: required for `Pair<u8, u16>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckPair`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     Pair<u8, u16> {
+51 | |         GreeterComponent,
+52 | |     }
+53 | | }
+   | |_^ required by this bound in `__CheckPair`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

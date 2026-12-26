@@ -1,0 +1,57 @@
+error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Store<u8>`
+  --> src/main.rs:73:9
+   |
+73 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Store<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Store<u8>`
+             └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `Store<u8>`
+               └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `Store<u8>`
+   = help: a similar key exists in the wiring of `Store<u8>`: `@App.GreeterComponent`
+   = help: wire `@app.GreeterComponent` to a provider in the wiring of `Store<u8>`
+
+error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<Vec<u8>>`
+  --> src/main.rs:78:9
+   |
+78 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<Vec<u8>>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Nested<Vec<u8>>`
+             └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `Nested<Vec<u8>>`
+               └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<Vec<u8>>`
+   = help: a similar key exists in the wiring of `Nested<Vec<u8>>`: `@App.GreeterComponent`
+   = help: wire `@app.GreeterComponent` to a provider in the wiring of `Nested<Vec<u8>>`
+
+error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
+  --> src/main.rs:83:9
+   |
+83 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Nested<u8>`
+             └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `Nested<u8>`
+               └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `Nested<u8>`
+   = help: a similar key exists in the wiring of `Nested<u8>`: `@App.GreeterComponent`
+   = help: wire `@app.GreeterComponent` to a provider in the wiring of `Nested<u8>`
+
+error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `View<'_>`
+  --> src/main.rs:88:9
+   |
+88 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `View<'_>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `View<'_>`
+             └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `View<'_>`
+               └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `View<'_>`
+   = help: a similar key exists in the wiring of `View<'_>`: `@App.GreeterComponent`
+   = help: wire `@app.GreeterComponent` to a provider in the wiring of `View<'_>`
+
+For more information about this error, try `rustc --explain E0277`.
