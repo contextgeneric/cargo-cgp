@@ -85,7 +85,7 @@ pub fn class_for<'tcx>(tcx: TyCtxt<'tcx>, top: ty::PolyTraitClause<'tcx>) -> See
 /// diamond reached from several parents, so each distinct obligation is resolved once and reused.
 /// See `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
 ///
-/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+/// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
 pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Resolved> {
@@ -106,7 +106,7 @@ pub fn resolve_leaves<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Res
 /// without the provider and the context), and its class holds that provider. `None` when no branch
 /// reaches a resolvable leaf, and for a seed holding a type parameter.
 ///
-/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+/// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ComputeLeaves<'tcx>)]
 pub fn resolve_provider_leaves<'tcx>(
@@ -131,11 +131,11 @@ pub fn resolve_provider_leaves<'tcx>(
 }
 
 /// Why walking `top` was cut short, when a guard cut it: the obligation met again (a cycle in the
-/// wiring) or the depth cap reached without a repeat (a lookup that grows). `None` when the walk
+/// wiring), or only ever larger ones (a lookup that grows). `None` when the walk
 /// ran to its leaves, as it does through a type the compiler could not resolve, and for a seed
 /// holding a type parameter.
 ///
-/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+/// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, CanWalk)]
 #[use_type(
@@ -155,7 +155,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = trait_ref_outside_binder(tcx, top).self_ty();
-    self.resolve_node(top, None, context, &[], 0).cut
+    self.resolve_seed(top, context).cut
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
@@ -165,7 +165,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
 /// type. `None` for a seed holding a type parameter, as well as for a walk that reaches no
 /// resolvable leaf.
 ///
-/// Precondition: that of [`resolve_node`](CanWalk::resolve_node) on the compiler's paths.
+/// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, CanWalk, CanMergeCauses, CanOmitStepOfCauses)]
 #[use_type(
@@ -189,7 +189,7 @@ pub fn compute_leaves<'tcx>(
     if top.has_param() {
         return None;
     }
-    let sub = self.resolve_node(top, None, context, &[], 0);
+    let sub = self.resolve_seed(top, context);
 
     // One cause per distinct leaf; a leaf reached by several paths keeps each path, so the graph
     // can render the convergence rather than dropping every path but the first.

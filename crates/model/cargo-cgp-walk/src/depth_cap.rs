@@ -12,8 +12,10 @@ use cgp::prelude::*;
 /// trait solver at every frame for a long time before giving up. A divergent wiring's obligations
 /// keep growing without ever exactly repeating, so the cycle guard cannot catch it.
 ///
-/// It bounds the depth, and not the work. A wiring that grows in two branches is walked through
-/// both again at each step, since a subtree that a guard cuts is never kept.
+/// It is the last of the guards, and bounds the depth alone. A lookup on which the compiler gives
+/// up too is cut long before ([`grows_without_end`](crate::CanFollowGrowth::grows_without_end)),
+/// and one that grows in two branches goes through no loop a third time
+/// ([`KnownLoops`](crate::KnownLoops)).
 pub const MAX_DEPTH: u32 = 256;
 
 /// Limiting how deep the walk goes.

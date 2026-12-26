@@ -66,9 +66,9 @@ pub mod name_cut {
         })
     }
 
-    /// The growing lookup a depth cut ends: the first obligation in `prefix`, from the start of the
-    /// loop, that a later one repeats for the same trait with other arguments, its `Self` type
-    /// included. The later one is the first larger requirement, and the step is that of the
+    /// The growing lookup that a guard's cut ends: the first obligation in `prefix`, from the start
+    /// of the loop, that a later one repeats for the same trait with other arguments, its `Self`
+    /// type included. The later one is the first larger requirement, and the step is that of the
     /// provider just above it. The requirement is named by its trait and arguments when it grows in
     /// its arguments (`CanShow<Vec<u32>>`), and by its `Self` type when the `Self` type grows
     /// (`Vec<u32>`).

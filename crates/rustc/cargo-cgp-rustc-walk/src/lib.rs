@@ -15,6 +15,7 @@ mod identity;
 mod machinery;
 mod node_key;
 mod open_lookup;
+mod type_shape;
 mod unsettled;
 
 pub use entry::{ResolveLeaves, ResolveProviderLeaves, SeedClass, WalkOverflow, class_for};
@@ -22,4 +23,5 @@ pub use identity::{EraseRegions, HashNode, HashObligation};
 pub use machinery::{RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField};
 pub use node_key::{NodeKey, pred_fingerprint};
 pub use open_lookup::{TrimUnknownTail, trim_open_lookup};
+pub use type_shape::{CountParts, ReadAdtHead, written_size};
 pub use unsettled::{FindErrorType, FindPlaceholder};

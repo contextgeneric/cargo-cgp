@@ -84,7 +84,7 @@ pub fn walk(items: &str, name: &str, types: &str) -> Walked {
         let types = tuple.tuple_fields();
         let seed = clause(cx, name, types);
         let context = types[0];
-        let found = with_forced_trimmed_paths!(cx.resolve_node(seed, None, context, &[], 0));
+        let found = with_forced_trimmed_paths!(cx.resolve_seed(seed, context));
         walked = Some(Walked {
             paths: paths(&found),
             cut: found.cut,

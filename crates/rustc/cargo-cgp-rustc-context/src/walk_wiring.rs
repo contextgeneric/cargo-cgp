@@ -2,10 +2,11 @@
 
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
-use cargo_cgp_rustc_solver::CheckProjectionsOfImpl;
+use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl};
 use cargo_cgp_rustc_walk::{
-    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
+    ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField,
+    TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
@@ -13,9 +14,10 @@ use cargo_cgp_walk::{
     FingerprintTypeProviderComponent, KeepInCache, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeperComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
-    OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, UseMaxDepth,
+    ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
+    OverflowCheckerComponent, ProjectionMismatchFinderComponent, ProviderCheckRecognizerComponent,
+    TableLookupRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
+    TypeHeadReaderComponent, UseMaxDepth,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -42,6 +44,9 @@ delegate_components! {
         TraitRendererComponent: RenderTraitGenerics,
         NodeKeeperComponent: KeepInCache,
         DepthCapGetterComponent: UseMaxDepth,
+        TypeHeadReaderComponent: ReadAdtHead,
+        ObligationMeasurerComponent: CountParts,
+        OverflowCheckerComponent: AskSolverForOverflow,
     }
 }
 
@@ -65,5 +70,8 @@ check_components! {
         TraitRendererComponent,
         NodeKeeperComponent,
         DepthCapGetterComponent,
+        TypeHeadReaderComponent,
+        ObligationMeasurerComponent,
+        OverflowCheckerComponent,
     }
 }

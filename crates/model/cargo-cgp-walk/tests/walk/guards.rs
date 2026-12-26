@@ -1,7 +1,7 @@
 //! The guards of the walk, and what it keeps in the cache.
 
 use cargo_cgp_cause::ChainNode;
-use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, SubResult};
+use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, KnownLoops, SubResult};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Error, Named, Nested, Pair};
@@ -79,12 +79,16 @@ fn a_cycle_is_found_whatever_its_lifetimes() {
     };
     assert!(walk(&cx, lent).cut.is_some());
     for (below, above) in [(node, lent), (lent, node)] {
-        let result = cx.resolve_node(below, None, APP, &[above], 1);
+        let result = cx.resolve_node(below, None, APP, &[above], 1, &mut KnownLoops::default());
         assert_eq!(result.cut, Some(WiringOverflow::Cycle { closing: None }));
         assert!(result.reachable.is_empty(), "the walk entered the node");
     }
     let other = shown(Named("Held"));
-    assert_eq!(cx.resolve_node(other, None, APP, &[lent], 1).cut, None);
+    assert_eq!(
+        cx.resolve_node(other, None, APP, &[lent], 1, &mut KnownLoops::default())
+            .cut,
+        None
+    );
 }
 
 // Property: past the cap, a node that closes a cycle too is cut for its depth.
@@ -226,7 +230,14 @@ fn a_kept_result_stands_in_for_the_walk() {
     cx.keep_node((has_name, APP), result);
     assert_eq!(causes(&walk(&cx, has_name)), ["kept"]);
     assert_eq!(causes(&walk(&cx, shown(Named("Named")))), ["kept"]);
-    let elsewhere = cx.resolve_node(shown(Named("Named")), None, APP, &[inside], 1);
+    let elsewhere = cx.resolve_node(
+        shown(Named("Named")),
+        None,
+        APP,
+        &[inside],
+        1,
+        &mut KnownLoops::default(),
+    );
     assert_eq!(causes(&elsewhere), ["HasField<name> of App"]);
 }
 

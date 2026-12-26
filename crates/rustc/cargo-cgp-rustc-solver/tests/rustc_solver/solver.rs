@@ -2,7 +2,7 @@
 //! a requirement could hold for what a call leaves open.
 
 use cargo_cgp_facts::{CanCheckHolds as _, CanCheckHoldsUnder as _};
-use cargo_cgp_rustc_solver::may_hold_for_some_unknown;
+use cargo_cgp_rustc_solver::{may_hold_for_some_unknown, overflows};
 use rustc_middle::ty::{self, Ty, Upcast as _};
 
 use crate::rustc_solver::support::{ReaderCx, trait_named, with_subject};
@@ -127,4 +127,38 @@ fn a_requirement_on_an_open_type_may_hold_for_some_type() {
             assert_eq!(cx.holds(asked), holds, "`{trait_name}` of {ty}");
         }
     });
+}
+
+// Property: the solver gives up on a requirement that leads to ever larger ones, in one branch or
+//   in two. It answers one that holds, one that fails, and one that leads on without an end beside
+//   a requirement that fails, whichever of the two comes first.
+#[test]
+fn a_requirement_overflows_when_nothing_answers_it() {
+    let items = "pub trait IsPriced {}\n\
+                 impl IsPriced for u8 {}\n\
+                 impl<T: IsPriced> IsPriced for Vec<T> {}\n\
+                 pub struct Grow<T>(pub T);\n\
+                 impl<T> IsPriced for Grow<T> where Grow<Grow<T>>: IsPriced {}\n\
+                 pub struct Fork<T>(pub T);\n\
+                 impl<T> IsPriced for Fork<T>\n\
+                 where Fork<Vec<T>>: IsPriced, Fork<Option<T>>: IsPriced {}\n\
+                 pub struct Late<T>(pub T);\n\
+                 impl<T> IsPriced for Late<T> where Late<Vec<T>>: IsPriced, T: IsPriced {}\n\
+                 pub struct Soon<T>(pub T);\n\
+                 impl<T> IsPriced for Soon<T> where T: IsPriced, Soon<Vec<T>>: IsPriced {}";
+    for (alias, expected) in [
+        ("Subject = Vec<Vec<u8>>", false),
+        ("Subject = Vec<String>", false),
+        ("Subject = Grow<u8>", true),
+        ("Subject = Vec<Grow<u8>>", true),
+        ("Subject = Fork<u8>", true),
+        ("Subject = Late<String>", false),
+        ("Subject = Soon<String>", false),
+        ("Subject = Soon<u8>", true),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let found = overflows(cx.tcx, requirement(cx, "IsPriced", ty));
+            assert_eq!(found, expected, "{alias}");
+        });
+    }
 }

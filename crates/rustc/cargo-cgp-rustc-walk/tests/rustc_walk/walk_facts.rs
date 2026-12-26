@@ -1,9 +1,9 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
-    CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
-    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _, CanMeasureObligation as _,
+    CanReadTypeHead as _, CanRecognizeFieldAccess as _, CanRecognizeOpenType as _,
+    CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -124,6 +124,69 @@ fn an_open_type_is_found_at_any_depth() {
             let node = clause(cx, "IsLent", &types);
             assert_eq!(cx.holds_open_type(node), expected, "{node}");
             assert!(!cx.holds_type_error(node), "{node}");
+        }
+    });
+}
+
+// Property: the head of a type is the struct, the enum, or the union that it is an instance of,
+//   whatever its arguments are, and no other type has one.
+#[test]
+fn the_head_of_a_type_is_its_definition() {
+    let items = "pub struct Wrap<T>(pub T); pub enum Either<A, B> { Left(A), Right(B) }";
+    for (alias, expected) in [
+        ("Subject = Wrap<u8>", Some("Wrap")),
+        ("Subject = Wrap<Wrap<(u8, u8)>>", Some("Wrap")),
+        ("Subject = Either<Wrap<u8>, u8>", Some("Either")),
+        ("Subject = u8", None),
+        ("Subject = (Wrap<u8>, u8)", None),
+        ("Subject = &'static Wrap<u8>", None),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let head = cx.type_head(ty).map(|head| cx.tcx.item_name(head));
+            let head = head.as_ref().map(|name| name.as_str());
+            assert_eq!(head, expected, "{alias}");
+        });
+    }
+}
+
+// Property: the size of a requirement counts its type and each argument by all their parts, a part
+//   that occurs twice as two, and the length of an array as a constant with its type.
+#[test]
+fn the_size_of_a_requirement_counts_every_part() {
+    for (alias, expected) in [
+        ("Subject = u8", 1),
+        ("Subject = Vec<u8>", 3),
+        ("Subject = (u8, u8)", 3),
+        ("Subject = ((u8, u8), (u8, u8))", 7),
+        ("Subject = [u8; 4]", 4),
+        ("Subject = &'static u8", 2),
+    ] {
+        with_subject("pub trait IsShown<T> {}", alias, |cx, ty, _| {
+            let alone = clause(cx, "IsShown", &[cx.tcx.types.u8, cx.tcx.types.u8]);
+            assert_eq!(cx.written_size(alone), 2);
+            let size = cx.written_size(clause(cx, "IsShown", &[cx.tcx.types.u8, ty]));
+            assert_eq!(size, 1 + expected, "{alias}");
+        });
+    }
+}
+
+// Concern: a type that doubles at each of a hundred steps has more parts than a `usize` can count,
+//   and counting them one by one would never end.
+// Handled: the size of each distinct type is worked out once, and the sum stops at the largest
+//   number.
+// Property: for all n, a type that holds itself twice n times over has 2^(n + 1) - 1 parts, or the
+//   largest number where that is larger.
+#[test]
+fn the_size_of_a_type_that_doubles_is_known() {
+    with_subject("pub trait IsShown {}", "Subject = u8", |cx, ty, _| {
+        let mut ty = ty;
+        for step in 0..100 {
+            let size = cx.written_size(clause(cx, "IsShown", &[ty]));
+            let parts = 1_usize
+                .checked_shl(step + 1)
+                .map_or(usize::MAX, |double| double - 1);
+            assert_eq!(size, parts, "after {step} steps");
+            ty = Ty::new_tup(cx.tcx, &[ty, ty]);
         }
     });
 }

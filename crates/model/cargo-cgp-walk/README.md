@@ -62,9 +62,12 @@ into a cause. `CanFindMissingWiring` finds the entry that a context's wiring lac
 `CanNameDispatchStep` names the variant of an enum below which a requirement fails. A context gets
 each of them once it answers the questions that the trait needs.
 
-Wiring can lead back to itself, or on to ever larger types, so the walk has two guards. It stops at
-a requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanNameCut` then
-names the provider that a program could change. `CanKeepNode` keeps what the walk found below a
+Wiring can lead back to itself, or on to ever larger types, so the walk has guards. It stops at a
+requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanFollowGrowth`
+stops it long before that depth at a requirement that keeps growing and on which the compiler gives
+up. A lookup that grows in two branches would double the walk at each step, so once a guard has cut
+one, the walk goes through that loop no third time (`KnownLoops`). `CanNameCut` then names the
+provider that a program could change. `CanKeepNode` keeps what the walk found below a
 requirement, so that it follows a shared one once, and `ResolveCache` is the store for it. A result
 that a guard cut short is never kept, since another way to the same requirement could go further.
 
@@ -80,6 +83,10 @@ These are the questions:
   by which the walk keeps what it found below a requirement for one context. `CanFingerprint` gives a
   short stand-in for a requirement, by which the walk tells whether a result that it kept went
   through a requirement that it is now below.
+- **Requirements that grow:** `CanReadTypeHead` asks which definition a type is an instance of, by
+  which the walk notices that it is at the same provider again with a larger type.
+  `CanMeasureObligation` asks how large a requirement is, and `CanCheckOverflow` whether the
+  compiler gives up on it.
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.

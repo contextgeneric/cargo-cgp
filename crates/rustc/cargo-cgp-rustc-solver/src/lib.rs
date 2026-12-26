@@ -19,7 +19,8 @@ mod unknowns;
 mod written_order;
 
 pub use holds::{
-    AskSolver, AskSolverUnder, holds, holds_in, holds_under, may_hold_for_some_unknown,
+    AskSolver, AskSolverForOverflow, AskSolverUnder, holds, holds_in, holds_under,
+    may_hold_for_some_unknown, overflows,
 };
 pub use impl_match::{
     MatchImplHeader, SkipObligationBinder, fresh_impl_ref, impl_accepts, impl_where_obligations,

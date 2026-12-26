@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow` on context `u32` never resolves, because the lookup grows at every step (`Vec<u32>`, …)
+  --> src/main.rs:51:9
+   |
+51 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: wire a provider in place of `ShowWrapped`, which provides `Shower` for `u32` by requiring `CanShow` on `Vec<u32>`, a larger type at every step
+
+For more information about this error, try `rustc --explain E0275`.

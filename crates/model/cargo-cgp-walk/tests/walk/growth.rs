@@ -1,0 +1,184 @@
+//! How far the walk follows a lookup that grows, over programs whose lookup grows in two branches.
+
+use cargo_cgp_walk::{CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, SubResult};
+use cargo_cgp_wiring_overflow::WiringOverflow;
+
+use crate::walk::fact_cx::TestTy::{Named, Nested, Pair};
+use crate::walk::fact_cx::{TestBound, TestFactCx, bound, program};
+use crate::walk::shop::{APP, causes, paths, shown, walk};
+
+/// `App` shows a `Grow` by `ShowGrow`, which needs two larger ones, and any other type by
+/// `ShowAll`: a pair needs both of its types, a `Step` the next one, and a `Bad` a field.
+fn branching(node: TestBound) -> Option<Vec<TestBound>> {
+    let ty = |name| {
+        if name == "Grow" {
+            Nested(0)
+        } else {
+            Named(name)
+        }
+    };
+    let needs = match (node.trait_name, node.ty, node.args) {
+        ("CanShow", APP, [Some(shown), _]) => vec![bound("Shower", APP, &[APP, shown])],
+        ("Shower", APP, [_, Some(shown @ Nested(_))]) => {
+            vec![bound("Shower", Named("ShowGrow"), &[APP, shown])]
+        }
+        ("Shower", APP, [_, Some(shown)]) => {
+            vec![bound("Shower", Named("ShowAll"), &[APP, shown])]
+        }
+        ("Shower", Named("ShowGrow"), [_, Some(Nested(depth))]) => {
+            vec![shown(Nested(depth + 1)), shown(Nested(depth + 2))]
+        }
+        ("Shower", Named("ShowAll"), [_, Some(of)]) => match of {
+            Pair(first, second) => vec![shown(ty(first)), shown(ty(second))],
+            Named("Step") => vec![shown(Named("Next"))],
+            Named("Next") => vec![shown(Named("Last"))],
+            Named("Last") => vec![shown(Named("Bad"))],
+            _ => vec![bound("HasField", APP, &[Named("name")])],
+        },
+        _ => return None,
+    };
+    Some(needs)
+}
+
+/// The names of the lookup that grows from a `Grow`.
+fn is_named(result: &SubResult<TestFactCx>) -> bool {
+    matches!(
+        &result.cut,
+        Some(WiringOverflow::Growing { larger: Some(larger), growing: Some(_) })
+            if larger == "CanShow<Grow<Grow>>"
+    )
+}
+
+// Concern: a subtree that a guard cuts is never kept, so a walk that goes through both branches
+//   again at each step would double at each, and never end.
+// Handled: after the first cut, the walk goes through the loop no third time in a later branch.
+// Property: a lookup that grows in two branches ends below a cap of 100, with the names of its
+//   first two steps.
+// Reaches: a program on which no requirement overflows, so that the walk goes down to the cap.
+#[test]
+fn a_lookup_that_grows_in_two_branches_ends() {
+    let cx = TestFactCx {
+        depth_cap: 100,
+        ..program(branching)
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    assert!(is_named(&result), "{:?}", result.cut);
+    assert!(result.incomplete);
+}
+
+// Property: a cause beside the lookup that grows stays, before it and after it, and however many
+//   steps of another provider lead there.
+#[test]
+fn a_cause_beside_a_lookup_that_grows_stays() {
+    for other in ["Bad", "Step"] {
+        for ty in [Pair("Grow", other), Pair(other, "Grow")] {
+            let cx = program(branching);
+            let result = walk(&cx, shown(ty));
+            assert_eq!(causes(&result), ["HasField<name> of App"], "{ty:?}");
+            assert!(result.incomplete, "{ty:?}");
+        }
+    }
+}
+
+/// `branching`, where `ShowGrow` also needs a field, after the larger types.
+fn lacking(node: TestBound) -> Option<Vec<TestBound>> {
+    let mut needs = branching(node)?;
+    if node.ty == Named("ShowGrow") {
+        needs.push(bound("HasField", APP, &[Named("size")]));
+    }
+    Some(needs)
+}
+
+// Property: what the provider of the lookup lacks is reported once, by the route from the first
+//   step, in two branches as in one.
+#[test]
+fn what_the_growing_provider_lacks_is_reported_once() {
+    let result = walk(&program(lacking), shown(Nested(0)));
+    let route = [
+        "CanShow<Grow> of App",
+        "Shower<App, Grow> of ShowGrow",
+        "HasField<size> of App",
+    ];
+    assert_eq!(paths(&result), [route]);
+}
+
+// Property: a kept result is used below a loop that the walk knows, since it costs nothing.
+#[test]
+fn a_kept_result_is_used_below_a_known_loop() {
+    let cx = program(branching);
+    let step = |depth| bound("Shower", Named("ShowGrow"), &[APP, Nested(depth)]);
+    let path = [step(0), step(1), step(2)];
+    let mut loops = KnownLoops::default();
+    cx.learn_loop(&path, &mut loops);
+    let next = step(3);
+    let cut = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
+    let unnamed = WiringOverflow::Growing {
+        larger: None,
+        growing: None,
+    };
+    assert_eq!(cut.cut, Some(unnamed));
+    cx.keep_node((next, APP), SubResult::<TestFactCx>::empty(next));
+    let kept = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
+    assert_eq!(kept.cut, None);
+}
+
+// Concern: each round costs the trait solver a search to its limit, so 85 rounds to the depth cap
+//   take many seconds.
+// Handled: the walk stops at a requirement that has grown over three rounds once the solver gives
+//   up on it.
+// Property: a requirement grows without an end exactly when it is larger than the last of its
+//   stage, over three rounds, and the solver gives up on it. A chain that shrinks, one that stays
+//   as large as it is, one of two rounds, and one that the solver can answer are followed.
+#[test]
+fn a_requirement_grows_without_an_end_when_the_solver_gives_up_too() {
+    let gives_up = TestFactCx {
+        overflowing: |_| true,
+        ..program(branching)
+    };
+    let answers = program(branching);
+    let path = |sizes: &[u32]| -> Vec<_> {
+        let steps = sizes.iter();
+        steps
+            .flat_map(|&size| {
+                [
+                    shown(Nested(size)),
+                    bound("Shower", APP, &[APP, Nested(size)]),
+                ]
+            })
+            .collect()
+    };
+    let at = |size| shown(Nested(size));
+    assert!(gives_up.grows_without_end(&path(&[0, 1, 2]), at(3)));
+    assert!(gives_up.grows_without_end(&path(&[9, 0, 1, 2]), at(3)));
+    assert!(!answers.grows_without_end(&path(&[0, 1, 2]), at(3)));
+    for (above, next) in [
+        (vec![4, 3, 2], 1),
+        (vec![2, 2, 2], 2),
+        (vec![0, 1, 1], 2),
+        (vec![0, 1, 2], 2),
+        (vec![1, 2], 3),
+        (vec![], 1),
+    ] {
+        assert!(
+            !gives_up.grows_without_end(&path(&above), at(next)),
+            "{above:?}, then {next}"
+        );
+    }
+}
+
+// Property: a lookup that the solver gives up on has the same names and causes as one that the walk
+//   follows to the depth cap.
+#[test]
+fn an_early_end_changes_neither_the_names_nor_the_causes() {
+    for ty in [Nested(0), Pair("Grow", "Step"), Pair("Step", "Grow")] {
+        let deep = program(lacking);
+        let early = TestFactCx {
+            overflowing: |node| node.args.iter().any(|arg| matches!(arg, Some(Nested(_)))),
+            ..program(lacking)
+        };
+        let (deep, early) = (walk(&deep, shown(ty)), walk(&early, shown(ty)));
+        assert_eq!(paths(&early), paths(&deep), "{ty:?}");
+        assert_eq!(early.cut, deep.cut, "{ty:?}");
+        assert!(early.reachable.len() < deep.reachable.len(), "{ty:?}");
+    }
+}

@@ -22,6 +22,7 @@ use cgp::prelude::*;
     HasLeafType<Leaf: Clone + PartialEq>,
     HasDepthCap,
     CanKeepNode,
+    CanFollowGrowth,
     CanJudgeObligation,
     CanNameCut,
     CanNameDispatchStep,
@@ -52,20 +53,30 @@ pub mod walk_nodes {
     use cargo_cgp_wiring_overflow::WiringOverflow;
 
     use crate::{
-        CanBuildNodeKey, CanEndPath, CanEraseLifetimes, CanFingerprint, CanJudgeObligation,
-        CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep, CanRecognizeContext,
-        CanRecognizeTypeError, CanSelectChildren, HasDepthCap, HasFingerprintType, HasNodeKeyType,
-        HasNodeStepType, HasSubResultType, NodeStep, SubCause, SubResult,
+        CanBuildNodeKey, CanEndPath, CanEraseLifetimes, CanFingerprint, CanFollowGrowth,
+        CanJudgeObligation, CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep,
+        CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren, HasDepthCap,
+        HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType, KnownLoops,
+        NodeStep, SubCause, SubResult,
     };
+
+    /// Resolve the whole graph below `seed`, the requirement of `context` that a walk starts at.
+    ///
+    /// Precondition: that of `resolve_node`.
+    pub fn resolve_seed(&self, seed: Obligation, context: Ty) -> SubResult {
+        self.resolve_node(seed, None, context, &[], 0, &mut KnownLoops::default())
+    }
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in
     /// the context's cache. `pred` is the failing obligation, whose lifetimes the walk erases,
     /// `parent` the trait of the obligation directly above it (needed only to classify a terminal
     /// leaf), `context` the root context, `prefix` the chain of ancestors above `pred` (for the
-    /// cycle guard and the reuse disjointness check), and `depth` their number. A `HasField`, or an
-    /// obligation with no satisfying impl, or a foreign bound with nothing context-side to follow,
-    /// is a terminal leaf; anything else descends into the unmet `where`-obligations of the impl
-    /// that would satisfy it. Only complete (untainted) non-terminal nodes are cached.
+    /// cycle guard and the reuse disjointness check), and `depth` their number. `loops` has the
+    /// loops of growing lookups that the walk has met so far, to which this node adds. A
+    /// `HasField`, or an obligation with no satisfying impl, or a foreign bound with nothing
+    /// context-side to follow, is a terminal leaf; anything else descends into the unmet
+    /// `where`-obligations of the impl that would satisfy it. Only complete (untainted)
+    /// non-terminal nodes are cached.
     ///
     /// Precondition: the lifetimes of `context` are erased. The error that the walk is for names a
     /// type, so the compiler has worked out its shortest paths, by which the steps and the causes
@@ -77,15 +88,30 @@ pub mod walk_nodes {
         context: Ty,
         prefix: &[Obligation],
         depth: u32,
+        loops: &mut KnownLoops<DefId>,
     ) -> SubResult {
         let erased = self.erase_lifetimes(pred);
         if let Some(cut) = self.guard_cut(erased, parent, prefix, depth) {
+            if matches!(cut.cut, Some(WiringOverflow::Growing { .. })) {
+                self.learn_loop(prefix, loops);
+            }
             return cut;
         }
         let context = self.rooted_context(erased, context);
         let key = self.node_key(erased, context);
         if let Some(cached) = self.reusable_cached(&key, prefix) {
             return cached;
+        }
+
+        // A lookup that grows in two branches would double the walk at each step. So once a guard
+        // has cut one, the walk goes through its loop no third time in a later branch. A result
+        // that is kept already costs nothing, which is why the cache is asked first. The first cut
+        // came before this one, and names the lookup.
+        if self.is_known_loop(prefix, erased, loops) {
+            return SubResult::cut(WiringOverflow::Growing {
+                larger: None,
+                growing: None,
+            });
         }
 
         let self_fp = self.fingerprint(erased);
@@ -113,20 +139,20 @@ pub mod walk_nodes {
             NodeStep::DescendBeside(children, own) => {
                 let own = self.with_own_dispatch_hop(erased, own);
                 let mut result =
-                    self.merge_children(erased, context, prefix, depth, children, self_fp);
+                    self.merge_children(erased, context, prefix, depth, children, loops);
                 result.causes.extend(own.causes);
                 result.reachable.extend(own.reachable);
                 self.cache_if_complete(key, self.with_nearest_routes(result))
             }
             NodeStep::Descend(children) => {
-                let result = self.merge_children(erased, context, prefix, depth, children, self_fp);
+                let result = self.merge_children(erased, context, prefix, depth, children, loops);
                 self.cache_if_complete(key, self.with_nearest_routes(result))
             }
         }
     }
 
-    /// The cut result of a node the walk must not enter: past the depth cap, or an obligation
-    /// already among its ancestors.
+    /// The cut result of a node the walk must not enter: past the depth cap, an obligation already
+    /// among its ancestors, or one that grows without an end.
     pub fn guard_cut(
         &self,
         erased: Obligation,
@@ -157,6 +183,12 @@ pub mod walk_nodes {
                     self.provider_step(grandparent, parent, erased)
                 }),
             }));
+        }
+
+        // Growth guard: a lookup on whose requirement the compiler itself gives up is cut after a
+        // few rounds, and not at the depth cap, since each round costs a search to that limit.
+        if self.grows_without_end(prefix, erased) {
+            return Some(SubResult::cut(self.growing_lookup(prefix)));
         }
         None
     }
@@ -229,7 +261,7 @@ pub mod walk_nodes {
         prefix: &[Obligation],
         depth: u32,
         children: Vec<Obligation>,
-        self_fp: Fingerprint,
+        loops: &mut KnownLoops<DefId>,
     ) -> SubResult {
         let leaf_ref = self.trait_ref_of(erased);
         let node_hop = self.label_obligation(erased, context);
@@ -239,7 +271,7 @@ pub mod walk_nodes {
             .chain(std::iter::once(erased))
             .collect();
         let mut causes: Vec<SubCause> = Vec::new();
-        let mut reachable: HashSet<Fingerprint> = HashSet::from([self_fp]);
+        let mut reachable: HashSet<Fingerprint> = HashSet::from([self.fingerprint(erased)]);
         let mut incomplete = false;
         let mut cut: Option<WiringOverflow> = None;
         for child in children {
@@ -254,9 +286,16 @@ pub mod walk_nodes {
                 .as_ref()
                 .and_then(|_| self.fieldless_step_variant(erased));
             let child_hop = node_hop.clone().or(step_hop);
-            let sub = self.resolve_node(child, Some(leaf_ref), context, &child_prefix, depth + 1);
+            let sub = self.resolve_node(
+                child,
+                Some(leaf_ref),
+                context,
+                &child_prefix,
+                depth + 1,
+                loops,
+            );
             incomplete |= sub.incomplete;
-            // A cycle explains a lookup that never resolves better than a depth cut does, so it
+            // A cycle explains a lookup that never resolves better than growth does, so it
             // wins.
             match (&cut, sub.cut) {
                 (None, found @ Some(_))
@@ -309,7 +348,7 @@ pub mod walk_nodes {
         result
     }
 
-    /// Store `result` under `key` when it is complete (untainted by a cycle or depth cut), and
+    /// Store `result` under `key` when it is complete (untainted by a guard's cut), and
     /// return it. An incomplete subtree is never cached, so a later reuse can never under-report a
     /// branch a guard curtailed.
     pub fn cache_if_complete(&self, key: NodeKey, result: SubResult) -> SubResult {

@@ -1,6 +1,8 @@
 //! What a node of the walk goes into, and what it ends in.
 
-use cargo_cgp_walk::{CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, NodeStep};
+use cargo_cgp_walk::{
+    CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, KnownLoops, NodeStep,
+};
 
 use crate::walk::fact_cx::TestTy::{Named, Open, Pair};
 use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program};
@@ -53,7 +55,14 @@ fn a_requirement_without_an_impl_is_the_cause() {
     let node = bound("CanGreet", APP, &[]);
     let cause = "CanGreet of App";
     assert_eq!(paths(&walk(&cx, node)), [[cause, cause]]);
-    let below = cx.resolve_node(node, Some(shown(PLAIN)), APP, &[shown(PLAIN)], 1);
+    let below = cx.resolve_node(
+        node,
+        Some(shown(PLAIN)),
+        APP,
+        &[shown(PLAIN)],
+        1,
+        &mut KnownLoops::default(),
+    );
     assert_eq!(paths(&below), [[cause]]);
 }
 
