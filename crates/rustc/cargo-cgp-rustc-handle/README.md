@@ -42,6 +42,8 @@ text of a place in the source, the parameters of a trait, and the parts of a bou
 stands for the compiler's types where a function has the handle and no context.
 `trait_ref_outside_binder` takes a bound such as `for<'a> App: CanRead<'a>` out of its `for<'a>`,
 without the lifetime, since the solver panics on one that has left it.
+`is_local_to_orphan_rule` says whether Rust's orphan rule takes a type as one of your crate, as it does
+for a `Box` of your struct.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

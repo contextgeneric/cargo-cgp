@@ -1,15 +1,13 @@
 //! An orphan registration beside legal ones, whose keys the orphan rule takes as local.
 //!
 //! The rule counts the object of a local trait as local, and looks through references, `Box`, and
-//! `Pin`, in the key and in the arguments of the namespace. The tool counts each such impl as a
-//! second candidate for the error, and keeps rustc's `E0210`.
+//! `Pin`, in the key and in the arguments of the namespace. The tool does the same, so the
+//! registration for `String` is its one candidate, and the error gets its `[CGP-E022]`.
 //!
 //! CGP error class: orphan-rule violation (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/orphan-rule.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E022
 
 use std::pin::Pin;
 

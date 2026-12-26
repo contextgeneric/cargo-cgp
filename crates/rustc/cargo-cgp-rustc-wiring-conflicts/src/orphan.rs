@@ -66,9 +66,9 @@ impl<'tcx> OrphanTriggerReader {
 /// Every local impl of a foreign namespace-lookup trait for a foreign key, given with its trait and
 /// its key, in the order of [`local_trait_impls`]. An impl of `DelegateComponent`, one for a bare
 /// type parameter, and one with a local type among the trait's arguments are left out. The orphan
-/// rule rejects each that is listed, apart from one with a key or an argument that
-/// [`is_local_to_orphan_rule`] does not count as local but the rule does. It also rejects an impl
-/// that names a parameter of its own before a local argument, which is not listed.
+/// rule rejects each that is listed, apart from one whose key or argument is an associated type
+/// that stands for a local type, which [`is_local_to_orphan_rule`] does not see. It also rejects an
+/// impl that names a parameter of its own before a local argument, which is not listed.
 fn orphan_impls(tcx: TyCtxt<'_>) -> Vec<(DefId, DefId, Ty<'_>)> {
     let mut impls = Vec::new();
     for local in local_trait_impls(tcx) {
