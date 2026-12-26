@@ -43,7 +43,7 @@ fn branching(node: TestBound) -> Option<Vec<TestBound>> {
     Some(needs)
 }
 
-/// The names of the lookup that grows from a `Grow`.
+/// Whether the reason of `result` is the lookup that grows from a `Grow`, with its names.
 fn is_named(result: &SubResult<TestFactCx>) -> bool {
     matches!(
         &result.cut,

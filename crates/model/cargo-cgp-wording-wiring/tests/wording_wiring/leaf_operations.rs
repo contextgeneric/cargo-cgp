@@ -397,6 +397,7 @@ fn a_merge_with_a_route_without_facts_drops_them() {
 // Concern: a component with arguments can have two such impls. A failure that needs both would keep
 //   a report beside theirs if the merge dropped them, and one that needs a third would lose its own
 //   if the merge kept them.
+// Handled: the merge joins the impls of both routes, unless one of them has none.
 #[test]
 fn a_merge_keeps_the_misdirected_impls_of_every_route() {
     let at = |lo| ByteRange { lo, hi: lo + 9 };

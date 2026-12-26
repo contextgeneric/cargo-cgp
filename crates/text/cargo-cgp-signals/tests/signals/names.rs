@@ -173,6 +173,7 @@ fn reads_the_bound_that_does_not_hold() {
 //   around the whole type, in any order and at any depth. Nothing else goes (the doc of
 //   `behind_pointers`).
 // Concern: a type that only holds a pointer, or whose name ends like one, is no pointer itself.
+// Handled: only a pointer that the type starts with is taken off.
 #[test]
 fn a_type_is_read_behind_its_pointers() {
     let types = [

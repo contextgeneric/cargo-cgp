@@ -25,6 +25,7 @@ fn reads_the_names_an_unresolved_associated_type_message_names() {
 //   whether or not the bound is over every lifetime.
 // Concern: a `for<'b>` stands before the type, so a search for the type at the start of the quote
 //   misses the bound, and a search for it anywhere takes a bound on a type that holds the context.
+// Handled: the binder is taken off first, and the rest has to start with the context.
 #[test]
 fn a_bound_on_the_context_counts_with_and_without_a_binder() {
     let unmet = |bound: &str| format!("the trait bound `{bound}` is not satisfied");

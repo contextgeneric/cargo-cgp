@@ -195,6 +195,8 @@ fn a_check_at_unit_parameters_names_the_parameters_to_check() {
     );
 }
 
+// Property: the header names the entry's key and the context, and the help asks for a component's
+//   key.
 #[test]
 fn a_check_of_no_component_asks_for_a_key() {
     let mistake = CheckOfNonComponent {

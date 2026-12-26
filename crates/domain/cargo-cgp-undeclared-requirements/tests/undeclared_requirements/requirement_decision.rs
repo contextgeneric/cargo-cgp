@@ -198,6 +198,7 @@ fn only_an_unmet_bound_on_the_context_is_a_requirement() {
 //   two that only read alike are both listed.
 // Concern: the help writes `one::HasTag` and `two::HasTag` alike, so an equal text does not make a
 //   repeat.
+// Handled: a repeat has the same trait and the same text in an error too, which has the paths.
 #[test]
 fn a_repeated_requirement_is_listed_once() {
     let mut program = shop();

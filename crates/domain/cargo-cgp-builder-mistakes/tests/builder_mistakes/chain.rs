@@ -40,7 +40,7 @@ fn step(method: &str, output: char) -> Option<(String, char)> {
 // Property: for a chain of steps, a body at any type of it, and a later step of it than the next
 //   one, the step before that one in the chain is the answer. For the next step and for each one
 //   that the body has run, there is none.
-// The chain has four steps, so a body can skip one step, or two.
+// The chain has four steps, so a body can skip one step, or several.
 #[test]
 fn in_one_chain_the_step_before_the_called_one_is_the_answer() {
     let chain = "c 1, 1 2, 2 3, 3 4";
@@ -84,6 +84,7 @@ fn the_shortest_way_wins() {
 // Property: a way never runs the called step itself.
 // Concern: a composite's own bound can run the step on its own output, which reads as if the step
 //   came before itself.
+// Handled: the steps of the called name are left out of the way.
 #[test]
 fn the_called_step_is_not_its_own_predecessor() {
     let own_bound_first = "9 1=database, c 1=config, 1 9=database";
@@ -100,6 +101,7 @@ fn the_called_step_is_not_its_own_predecessor() {
 // Property: a type that no steps lead to from the context gives no answer, even where bounds lead
 //   on from it.
 // Concern: a composite's own bounds can run steps on another parameter, which is in no chain.
+// Handled: some steps have to lead from the context to the type.
 #[test]
 fn a_type_outside_the_chains_gives_no_answer() {
     let beside = "x 1=config, 1 2=database, c 5=cache";

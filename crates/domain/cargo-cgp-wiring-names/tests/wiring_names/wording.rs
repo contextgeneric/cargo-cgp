@@ -177,6 +177,8 @@ fn a_header_through_a_module_without_the_component_names_the_defining_module() {
     );
 }
 
+// Property: the header names the component and its crate, and the help exports it from there beside
+//   the trait.
 #[test]
 fn a_private_component_names_the_crate_that_can_export_it() {
     let name = ComponentPrivate {

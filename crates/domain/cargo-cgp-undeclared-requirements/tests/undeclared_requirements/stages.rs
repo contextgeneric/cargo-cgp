@@ -249,6 +249,7 @@ fn a_requirement_over_every_lifetime_is_reported() {
 // Property: an error on another bound of the context is left, before the report and after it, and
 //   does not count as the report.
 // Concern: a declaration of the requirements leaves that error, so nothing else would report it.
+// Handled: the whole bound that the error names is compared with the requirements.
 #[test]
 fn an_error_on_another_bound_is_left() {
     let mut emitter = emitter(shop());
@@ -321,6 +322,7 @@ fn a_use_of_the_type_explains_its_requirement() {
 // Property: a bare use of the type, buffered as an unresolved name, becomes the report, and the
 //   requirement is left out. An error at another place, or of another code, stays.
 // Concern: a name such as `Error<u8>` has the message of a bare use, and the import leaves it.
+// Handled: the error has to stand at the place of a bare use.
 #[test]
 fn a_bare_name_in_the_impl_becomes_the_report() {
     const ERROR: &str = "cannot find type `Error` in this scope";
@@ -363,6 +365,7 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
 // Property: the report of a type drops the buffered unresolved names at its bare uses, and no other
 //   diagnostic, whether or not a requirement names the type.
 // Concern: an unresolved name elsewhere, which the import leaves, would show only in the next run.
+// Handled: only the errors at the places of the bare uses are dropped.
 #[test]
 fn a_report_drops_the_bare_uses_of_its_type() {
     const ERROR: &str = "cannot find type `Error` in this scope";
@@ -427,6 +430,7 @@ fn stricter_method() -> TestDiag {
 // Property: an error on a type that needs a requirement is dropped once an error stands for the
 //   requirement, or for the use of its type, reported or collected. Before that, it is left.
 // Concern: a build that fails without any error, when the one that names the cause is lost.
+// Handled: the stage looks for that error among the reported and the collected ones first.
 // Relies on: the tests of `is_ill_formed_by_requirements` in `requirement_decision.rs`.
 #[test]
 fn a_type_that_needs_a_reported_requirement_is_dropped() {

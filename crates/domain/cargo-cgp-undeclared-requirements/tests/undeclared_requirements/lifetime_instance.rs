@@ -55,6 +55,7 @@ fn a_bound_is_an_instance_by_the_lifetimes_of_the_binder_alone() {
 // Property: a lifetime that the declaration names on its own stands for that one alone, and not for
 //   every lifetime, whatever name the bound gives those.
 // Concern: a provider can call its own lifetime as the bound of a type calls every one.
+// Handled: a lifetime that the bound ranges over matches one of the declaration's binder alone.
 #[test]
 fn a_lifetime_of_the_provider_does_not_stand_for_every_one() {
     for (bound, declared, expected) in [
@@ -79,6 +80,7 @@ fn a_lifetime_of_the_provider_does_not_stand_for_every_one() {
 
 // Property: a character of a field's name is no lifetime, so it is compared as it is.
 // Concern: the compiler writes a name as `Chars<'b', …>`, in the quotes of a lifetime's start.
+// Handled: a character ends with a quote too.
 #[test]
 fn a_character_is_no_lifetime() {
     let declared = "for<'b> C: Has<Chars<'b', Chars<'_', Nil>>, 'b>";
@@ -95,6 +97,7 @@ fn a_character_is_no_lifetime() {
 // Property: a lifetime that a type in the bound binds itself is no lifetime that the declaration
 //   gives, while another one beside it is.
 // Concern: `for<'a> fn(&'a u8, &'a u8)` reads like the requirement with `'a` in place of `'b`.
+// Handled: no lifetime of the binder stands for one that a type in the bound binds.
 #[test]
 fn a_lifetime_bound_inside_stands_for_none_of_the_binder() {
     let declared = "for<'b> C: Tag<for<'a> fn(&'b u8, &'a u8)>";

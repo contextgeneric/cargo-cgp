@@ -166,8 +166,8 @@ fn each_mistake_is_reshaped() {
     }
 }
 
-// Property: a diagnostic without the code, the text, a caret, or a handle is
-//   left, and no fact is asked about it.
+// Property: a diagnostic without the code, the text, a caret, or a handle is left, and no fact is
+//   asked about it.
 // Concern: every ordinary mismatch is an `E0308`, and the types of the modules are listed from
 //   every trait of every crate.
 // Handled: the stage builds the fact context only for a note with an associated type.

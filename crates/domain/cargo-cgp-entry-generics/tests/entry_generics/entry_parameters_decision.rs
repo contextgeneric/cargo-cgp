@@ -26,7 +26,7 @@ fn parameters(names: &[&str]) -> Vec<EntryParameter> {
         .collect()
 }
 
-/// The mistake in an entry for `GreeterComponent` that uses `parameters` in `GreetWith<…>`.
+/// The mistake in an entry for `GreeterComponent` that uses the parameters `names` in `provider`.
 fn mistake(table: EntryTable, names: &[&str], provider: &str) -> EntryParametersNotInKey {
     EntryParametersNotInKey {
         table,
@@ -163,6 +163,7 @@ fn the_use_of_a_parameter_follows_from_the_value() {
 //   word.
 // Concern: the compiler prints a reference without its lifetime, so a help would point at a
 //   lifetime that the text of the provider lacks.
+// Handled: the lifetime is looked for in the printed text of the provider.
 #[test]
 fn a_provider_that_hides_the_lifetime_is_not_named() {
     let shown = ParameterUse::Provider("GreetRef<'a>".to_owned());
