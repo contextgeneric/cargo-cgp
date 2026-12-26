@@ -3,11 +3,15 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_bounds::UnboundedParameter;
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
     CanReconcileCause as _,
 };
-use cargo_cgp_data::{VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted};
+use cargo_cgp_data::{
+    FieldsAreOptional, NeededState, VariantAlreadyExtracted, VariantTypeMismatch,
+    VariantsNotExtracted,
+};
 use cargo_cgp_dispatch::FieldlessVariant;
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait};
 use cargo_cgp_fields::{CopiedFieldFix, FieldFix, FieldTypeMismatch, UnderivedFields};
@@ -68,6 +72,11 @@ fn leaves_without_facts() -> Vec<Leaf> {
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: owned("Circle"),
             owner: owned("Shape"),
+        }),
+        Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: vec![owned("port")],
+            owner: owned("App"),
+            needed: NeededState::Unset,
         }),
         Leaf::VariantsNotExtracted(VariantsNotExtracted {
             names: vec![owned("Circle")],
@@ -208,6 +217,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             component: owned("FarewellComponent"),
         }],
         core: Some(CoreProviderHint::UseFields),
+        misdirected_impls: vec![ByteRange { lo: 40, hi: 90 }],
     };
     let source = ErrorKindFix {
         local: true,
@@ -291,6 +301,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                 },
                 NotAProviderFix {
                     core: None,
+                    ..provider.clone()
+                },
+                NotAProviderFix {
+                    misdirected_impls: Vec::new(),
                     ..provider.clone()
                 },
             ]
@@ -378,6 +392,37 @@ fn a_merge_with_a_route_without_facts_drops_them() {
     }
 }
 
+// Property: a merge of routes to a type that is no provider keeps the impls with a wrong header of
+//   both, each once, and none when one of the routes has none, in any order of the merges.
+// Concern: a component with arguments can have two such impls. A failure that needs both would keep
+//   a report beside theirs if the merge dropped them, and one that needs a third would lose its own
+//   if the merge kept them.
+// Handled: the merge joins the impls of both routes, unless one of them has none.
+#[test]
+fn a_merge_keeps_the_misdirected_impls_of_every_route() {
+    let at = |lo| ByteRange { lo, hi: lo + 9 };
+    let route = |places: &[u32]| {
+        let fix = NotAProviderFix {
+            misdirected_impls: places.iter().map(|&lo| at(lo)).collect(),
+            ..NotAProviderFix::default()
+        };
+        let leaves = every_leaf();
+        let leaf = leaves.iter().find(|leaf| kind(leaf) == "NotAProvider");
+        with_fix(leaf.expect("a kind of leaf"), &Facts::Provider(fix))
+    };
+    for (routes, merged) in [
+        ([&[10][..], &[20], &[10]], &[10, 20][..]),
+        ([&[10], &[20], &[30]], &[10, 20, 30]),
+        ([&[10], &[20], &[]], &[]),
+        ([&[10], &[], &[20]], &[]),
+        ([&[], &[10], &[20]], &[]),
+    ] {
+        let [first, second, third] = routes.map(route);
+        let found = reconciled(&reconciled(&first, &second), &third);
+        assert_eq!(found, route(merged), "of {routes:?}");
+    }
+}
+
 // Property: for all causes, a merge with a route that carries the same facts changes nothing
 //   (`CanReconcileCause`'s doc).
 #[test]
@@ -434,16 +479,18 @@ fn only_a_type_that_is_no_provider_is_an_unimplemented_provider() {
     assert!(!LeafCx.is_unimplemented_provider(&recognized[0], "SayHello"));
 }
 
-// Property: the causes read off a partial value's markers or a variant list are the data states,
-//   and no other cause is one (`CanRecognizeDataState`'s doc).
+// Property: the causes read off a partial value's markers, or a list of fields or variants, are the
+//   data states, and no other cause is one (`CanRecognizeDataState`'s doc).
 #[test]
 fn the_data_states_are_exactly_these_kinds() {
     let states: Vec<Leaf> = every_leaf().into_iter().filter(is_data_state).collect();
     assert_eq!(
         kinds(&states),
         [
+            "Field",
             "FieldAlreadySet",
             "FieldNotOptional",
+            "FieldsAreOptional",
             "FieldsNotSet",
             "MissingVariant",
             "PartialLacksDataTrait",
@@ -467,6 +514,7 @@ fn these_kinds_of_cause_get_no_help() {
         kinds(&silent),
         [
             "FieldTypeMismatch",
+            "FieldsAreOptional",
             "ProviderForOtherArguments",
             "VariantAlreadyExtracted",
             "VariantTypeMismatch",

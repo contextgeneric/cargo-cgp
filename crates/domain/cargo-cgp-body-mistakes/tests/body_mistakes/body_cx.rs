@@ -3,18 +3,21 @@
 use cargo_cgp_body_mistakes::{
     BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
     ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
-    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
-    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
-    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
-    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
-    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogCallTypes,
+    HasWrittenAliasType, LifetimeNamer, LifetimeNamerComponent, LogCall, LogCallLister,
+    LogCallListerComponent, LogField, LogValueChecker, LogValueCheckerComponent,
+    MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister,
+    QuestionMarkListerComponent, RaisedBy, RaisedSourceLister, RaisedSourceListerComponent,
+    ReturnedErrorReader, ReturnedErrorReaderComponent, SourceError, WrittenAlias,
+    WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
-    CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType, HasSpanType,
-    HasTyType, ItemNamer, ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
-    SpanTypeProviderComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    TypeParamNamer, TypeParamNamerComponent,
+    CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType,
+    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, MacroImplRecognizer,
+    MacroImplRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
+    SpanTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -31,12 +34,10 @@ pub struct ProgramCx {
     pub matched: Vec<(usize, &'static str)>,
     /// The error that a function returns.
     pub returned: Vec<(&'static str, &'static str)>,
-    /// The sources that the bounds of an impl raise.
-    pub raised: Vec<(&'static str, &'static str)>,
-    /// The log fields, each with the place of its call.
-    pub fields: Vec<(&'static str, LogField<ProgramCx>)>,
-    /// The keys of the log calls, each with the place of the call.
-    pub keys: Vec<(&'static str, Vec<&'static str>)>,
+    /// The sources that the bounds of an impl raise, and whether by the trait with a context.
+    pub raised: Vec<(&'static str, bool, &'static str)>,
+    /// The log calls, each with its place.
+    pub log_calls: Vec<(&'static str, LogCall<ProgramCx>)>,
     /// The types that can be logged in a function.
     pub log_values: Vec<(&'static str, &'static str)>,
     /// The types that implement `Debug`.
@@ -51,12 +52,18 @@ pub const CARET: &str = "the caret";
 pub const FUNCTION: &str = "shop::parse_port";
 /// The impl that a macro of CGP wrote for [`FUNCTION`].
 pub const HOST: &str = "the impl of a definition";
+/// The impl of a provider, whose context is an argument.
+pub const PROVIDER: &str = "the impl of a provider";
+/// The impl of a provider for a type of the program.
+pub const CONCRETE_PROVIDER: &str = "the impl of a provider for `App`";
 /// An impl that the program wrote.
 pub const BY_HAND: &str = "an impl by hand";
 /// The context's abstract error.
 pub const ABSTRACT: &str = "<?Self as cgp::HasErrorType>::cgp::Error";
 /// A foreign error.
 pub const FOREIGN: &str = "ParseIntError";
+/// A foreign error that borrows.
+pub const BORROWING: &str = "Misread<'_>";
 
 /// A place in [`FUNCTION`] itself, with `impl_did` around it.
 pub fn site(impl_did: Option<&'static str>) -> BodySite<ProgramCx> {
@@ -64,6 +71,7 @@ pub fn site(impl_did: Option<&'static str>) -> BodySite<ProgramCx> {
         function: FUNCTION,
         impl_did,
         in_closure: false,
+        takes_context: true,
     }
 }
 
@@ -148,10 +156,24 @@ impl ErrorTraitRecognizer {
 impl RaisedSourceLister {
     fn raised_sources(
         &self,
-        #[implicit] raised: &Vec<(&'static str, &'static str)>,
+        #[implicit] raised: &Vec<(&'static str, bool, &'static str)>,
         impl_did: DefId,
+        with_context: bool,
     ) -> Vec<Ty> {
-        at(raised, impl_did).copied().collect()
+        let declared = raised.iter();
+        declared
+            .filter(|(of, by, _)| (*of, *by) == (impl_did, with_context))
+            .map(|(_, _, source)| *source)
+            .collect()
+    }
+}
+
+/// Only [`BORROWING`] has a lifetime.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl LifetimeNamer {
+    fn with_named_lifetimes(&self, source: Ty) -> Option<(Vec<String>, Ty)> {
+        (source == BORROWING).then(|| (vec!["'a".to_owned()], "Misread<'a>"))
     }
 }
 
@@ -161,33 +183,20 @@ impl RaisedSourceLister {
     HasDefIdType.{DefId = &'static str},
     HasTyType.{Ty = &'static str},
     HasBodySiteType.{open BodySite},
-    HasLogFieldType.{open LogField},
+    HasLogCallTypes.{open LogCall},
 )]
-impl LogFieldLister {
-    fn log_fields_at(
+impl LogCallLister {
+    fn log_calls_at(
         &self,
-        #[implicit] fields: &Vec<(&'static str, LogField)>,
+        #[implicit] log_calls: &Vec<(&'static str, LogCall)>,
         caret: Span,
-    ) -> Vec<LogField> {
-        at(fields, caret).copied().collect()
+    ) -> Vec<LogCall> {
+        at(log_calls, caret).cloned().collect()
     }
 }
 
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasSpanType.{Span = &'static str})]
-impl LogKeyLister {
-    fn log_keys_at(
-        &self,
-        #[implicit] keys: &Vec<(&'static str, Vec<&'static str>)>,
-        caret: Span,
-    ) -> Vec<Vec<String>> {
-        at(keys, caret)
-            .map(|keys| keys.iter().map(|key| (*key).to_owned()).collect())
-            .collect()
-    }
-}
-
-/// Panics on a type that holds a lifetime of the function, written `'_`, as the compiler does.
+/// Panics on a type outside the precondition, as the compiler does. Such a type is written with a
+/// `'_` here.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
 impl LogValueChecker {
@@ -244,6 +253,38 @@ impl TypeParamNamer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ParamRecognizer {
+    fn is_type_param(&self, ty: Ty) -> bool {
+        ty.starts_with('?')
+    }
+
+    fn holds_param(&self, ty: Ty) -> bool {
+        ty.contains('?')
+    }
+}
+
+/// Every impl of the program is for the context `?Self` and takes another parameter, apart from the
+/// provider for a type of the program.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+#[use_type(HasImplHeaderType.{open ImplHeader})]
+impl ImplHeaderReader {
+    fn impl_header(&self, impl_did: DefId) -> ImplHeader {
+        let (self_type, first_argument) = match impl_did {
+            PROVIDER => ("shop::AskPort", "?Self"),
+            CONCRETE_PROVIDER => ("shop::AskPort", "shop::App"),
+            _ => ("?Self", "?Other"),
+        };
+        ImplHeader {
+            trait_did: "shop::PortParser",
+            self_type,
+            first_argument: Some(first_argument),
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl MacroImplRecognizer {
     fn is_definition_impl(&self, impl_did: DefId) -> bool {
@@ -257,6 +298,15 @@ impl ItemNamer {
     fn item_name(&self, item: DefId) -> String {
         let (_, name) = item.rsplit_once("::").expect("a definition has a path");
         name.to_owned()
+    }
+}
+
+/// The compiler's messages print a type as the program has it.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl TyPrinter {
+    fn print_ty(&self, ty: Ty) -> String {
+        ty.to_owned()
     }
 }
 
@@ -297,16 +347,25 @@ pub fn call(
     )
 }
 
-/// The field at `position` of a log call at [`CARET`], in the impl of a definition.
-pub fn field(position: usize, ty: Option<&'static str>) -> (&'static str, LogField<ProgramCx>) {
-    (
-        CARET,
-        LogField::<ProgramCx> {
-            site: site(Some(HOST)),
-            position,
-            ty,
-        },
-    )
+/// A log call at [`CARET`] in the impl of a definition, of `fields` with their keys and types.
+pub fn log_call(fields: &[(&str, Option<&'static str>)]) -> (&'static str, LogCall<ProgramCx>) {
+    let fields = fields.iter().map(|(key, ty)| LogField::<ProgramCx> {
+        key: (*key).to_owned(),
+        ty: *ty,
+    });
+    let call = LogCall::<ProgramCx> {
+        site: site(Some(HOST)),
+        fields: fields.collect(),
+    };
+    (CARET, call)
+}
+
+/// The report on the source `ty` that a call can name.
+pub fn named(ty: &str) -> SourceError {
+    SourceError {
+        ty: format!("written {ty}"),
+        raised_by: RaisedBy::NamedType,
+    }
 }
 
 /// The `?` at [`CARET`] on a `Result` with `error`, in `site`.
@@ -332,14 +391,17 @@ delegate_components! {
             ReturnedErrorReaderComponent,
             ErrorTraitRecognizerComponent,
             RaisedSourceListerComponent,
-            LogFieldListerComponent,
-            LogKeyListerComponent,
+            LifetimeNamerComponent,
+            LogCallListerComponent,
             LogValueCheckerComponent,
             FormattingCheckerComponent,
             WrittenAliasReaderComponent,
+            ParamRecognizerComponent,
             TypeParamNamerComponent,
+            ImplHeaderReaderComponent,
             MacroImplRecognizerComponent,
             ItemNamerComponent,
+            TyPrinterComponent,
             TyRendererComponent,
         ]: AnswerFromProgram,
     }

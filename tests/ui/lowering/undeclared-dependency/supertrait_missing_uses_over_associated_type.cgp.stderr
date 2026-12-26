@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `TagFor<<u8 as HasOutput>::Output>` of the context, but the provider `GreetOutput` does not declare it
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new GreetOutput)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(TagFor<<u8 as HasOutput>::Output>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `TagFor<Vec<<u8 as HasOutput>::Output>>` of the context, but the provider `GreetOutputs` does not declare it
+  --> src/main.rs:40:1
+   |
+40 | #[cgp_impl(new GreetOutputs)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(TagFor<Vec<<u8 as HasOutput>::Output>>)]`
+
+For more information about this error, try `rustc --explain E0277`.

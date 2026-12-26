@@ -65,6 +65,7 @@ fn check_plan(case: &str, plan: &ClassPlan, code: &str, notes: usize, helps: usi
 fn log_field(debug: bool) -> LogFieldNotLogValue {
     LogFieldNotLogValue {
         field: "price".to_owned(),
+        other_fields: Vec::new(),
         ty: "Price".to_owned(),
         form: LogFieldForm::Concrete {
             debug,

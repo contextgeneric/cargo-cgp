@@ -1,7 +1,8 @@
-//! The names of a definition and of a type, as facts.
+//! The names of a definition, of a trait, and of a type, as facts.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, ItemNamer, ItemNamerComponent, TypeNamer, TypeNamerComponent,
+    HasDefIdType, HasTyType, ItemNamer, ItemNamerComponent, TraitNamer, TraitNamerComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -16,6 +17,22 @@ use crate::HasTcx;
 impl<'tcx> ItemNamer {
     fn item_name(&self, item: DefId) -> String {
         self.tcx().item_name(item).to_string()
+    }
+}
+
+/// The name of the trait `trait_did` as a message writes it: with the path of its module where
+/// another item has the same name, as the compiler writes a type.
+pub fn trait_name(tcx: TyCtxt<'_>, trait_did: DefId) -> String {
+    tcx.def_path_str(trait_did)
+}
+
+/// Names the trait as the compiler prints its path, as [`trait_name`] does.
+#[cgp_impl(new NameTraitByPath)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_name(self.tcx(), trait_did)
     }
 }
 

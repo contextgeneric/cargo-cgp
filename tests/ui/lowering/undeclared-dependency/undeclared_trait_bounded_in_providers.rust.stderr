@@ -1,0 +1,91 @@
+error[E0599]: the method `greet` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:31:30
+   |
+31 |         guest.greet() + self.greet()
+   |                              ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:17:5
+   |
+16 | pub trait CanGreet {
+17 |     fn greet(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+18 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: Greeter<&__Context__>`
+      `__Context__: Greeter<__Context__>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+31 -         guest.greet() + self.greet()
+31 +         guest.greet() + __Context__::greet().greet()
+   |
+help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+25 | #[cgp_impl(new GreetBoth)]: CanGreet
+   |                           ++++++++++
+
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:41:31
+   |
+35 | #[cgp_impl(new GreetByPath)]
+   | ---------------------------- associated function or constant `greet` not found for this type parameter
+...
+41 |         guest.greet() + Self::greet(self)
+   |                               ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+35 | #[cgp_impl(new GreetByPath)]: CanGreet
+   |                             ++++++++++
+35 | #[cgp_impl(new GreetByPath)]: Greeter</* __Context__ */>
+   |                             ++++++++++++++++++++++++++++
+
+error[E0599]: the method `price` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:55:29
+   |
+55 |     shop.price(2u16) + self.price(1u8)
+   |                             ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Pricer`
+  --> src/main.rs:47:5
+   |
+46 | pub trait CanPrice<Item> {
+47 |     fn price(&self, item: Item) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: Pricer<&__Context__, _>`
+      `__Context__: Pricer<__Context__, _>`
+  --> src/main.rs:45:17
+   |
+45 |   #[cgp_component(Pricer)]
+   |  _----------------^-------
+46 | | pub trait CanPrice<Item> {
+   | |           -------------^
+   | |________________________|
+   |                          unsatisfied trait bound introduced here
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: use associated function syntax instead
+   |
+55 -     shop.price(2u16) + self.price(1u8)
+55 +     shop.price(2u16) + __Context__::price(1u8)
+   |
+help: the following trait defines an item `price`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+50 | #[cgp_fn]: CanPrice</* Item */>
+   |          ++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

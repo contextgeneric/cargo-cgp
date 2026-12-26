@@ -1,0 +1,42 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:23:6
+   |
+23 | impl CanGreet {
+   |      ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:31:13
+   |
+31 |     impl<T> CanGreet {
+   |             ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0277]: [CGP-E001] `GreetWith<u16>` is not a provider of `Greeter`
+  --> src/main.rs:50:9
+   |
+50 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `GreetWith<u16>` is not a provider of `Greeter`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait `Greeter` required of provider `GreetWith<u16>` with context `App`
+               └─ [CGP-E115] `GreetWith<u16>` is not a provider of `Greeter`
+
+error[E0277]: [CGP-E001] `casual::GreetPair<u8>` is not a provider of `Greeter`
+  --> src/main.rs:64:9
+   |
+64 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `casual::GreetPair<u8>` is not a provider of `Greeter`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Robot`
+             └─ [CGP-E102] provider trait `Greeter` required of provider `casual::GreetPair<u8>` with context `Robot`
+               └─ [CGP-E115] `casual::GreetPair<u8>` is not a provider of `Greeter`
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

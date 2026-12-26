@@ -1,0 +1,106 @@
+error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:40:15
+   |
+38 |     #[cgp_fn]
+   |     --------- associated function or constant `describe` not found for this type parameter
+39 |     pub fn greet(&self) -> String {
+40 |         Self::describe(self)
+   |               ^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+38 |     #[cgp_fn]: CanDescribeFirst
+   |              ++++++++++++++++++
+38 |     #[cgp_fn]: CanDescribeSecond
+   |              +++++++++++++++++++
+38 |     #[cgp_fn]: FirstDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+38 |     #[cgp_fn]: SecondDescriber</* __Context__ */>
+   |              ++++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:51:15
+   |
+47 |     #[cgp_fn]
+   |     --------- associated function or constant `describe` not found for this type parameter
+...
+51 |         Self::describe(self)
+   |               ^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+47 |     #[cgp_fn]: CanDescribeFirst
+   |              ++++++++++++++++++
+47 |     #[cgp_fn]: CanDescribeSecond
+   |              +++++++++++++++++++
+47 |     #[cgp_fn]: FirstDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+47 |     #[cgp_fn]: SecondDescriber</* __Context__ */>
+   |              ++++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:62:30
+   |
+60 |     #[cgp_fn]
+   |     --------- associated function or constant `describe` not found for this type parameter
+61 |     pub fn greet(&self) -> String {
+62 |         Some(self).map(Self::describe).unwrap()
+   |                              ^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+60 |     #[cgp_fn]: CanDescribeFirst
+   |              ++++++++++++++++++
+60 |     #[cgp_fn]: CanDescribeSecond
+   |              +++++++++++++++++++
+60 |     #[cgp_fn]: FirstDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+60 |     #[cgp_fn]: SecondDescriber</* __Context__ */>
+   |              ++++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:71:15
+   |
+69 |     #[cgp_fn]
+   |     --------- associated function or constant `describe` not found for this type parameter
+70 |     pub fn greet(&self) -> String {
+71 |         Self::describe(self)
+   |               ^^^^^^^^ associated function or constant not found in `__Context__`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+69 |     #[cgp_fn]: CanDescribeFirst
+   |              ++++++++++++++++++
+69 |     #[cgp_fn]: CanDescribeSecond
+   |              +++++++++++++++++++
+69 |     #[cgp_fn]: FirstDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+69 |     #[cgp_fn]: SecondDescriber</* __Context__ */>
+   |              ++++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `Inner` in the current scope
+  --> src/main.rs:88:20
+   |
+86 |     impl<Inner> Greeter {
+   |          ----- associated function or constant `describe` not found for this type parameter
+87 |         fn greet(&self) -> String {
+88 |             Inner::describe(self)
+   |                    ^^^^^^^^ associated function or constant not found in `Inner`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+86 |     impl<Inner: CanDescribeFirst> Greeter {
+   |               ++++++++++++++++++
+86 |     impl<Inner: CanDescribeSecond> Greeter {
+   |               +++++++++++++++++++
+86 |     impl<Inner: FirstDescriber</* __Context__ */>> Greeter {
+   |               +++++++++++++++++++++++++++++++++++
+86 |     impl<Inner: SecondDescriber</* __Context__ */>> Greeter {
+   |               ++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

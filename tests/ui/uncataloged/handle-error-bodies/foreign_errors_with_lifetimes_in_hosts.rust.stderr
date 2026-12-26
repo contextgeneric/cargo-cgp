@@ -1,0 +1,108 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:48:29
+   |
+48 |         Ok(read(raw, "port")?)
+   |            -----------------^ the trait `From<Misread<'_, '_>>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, Misread<'_, '_>>`
+   |
+note: `Misread<'_, '_>` needs to implement `Into<<__Context__ as cgp::prelude::HasErrorType>::Error>`
+  --> src/main.rs:18:1
+   |
+18 | pub struct Misread<'a, 'b>(pub &'a str, pub &'b str);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+47 |     fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<Misread<'_, '_>> {
+   |                                                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+  --> src/main.rs:52:18
+   |
+52 |         echo(raw).wrap_error("plain")
+   |                  ^----------
+   |                  |
+   |                  expected associated type, found `&str`
+   |                  arguments to this function are incorrect
+   |
+   = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
+                    found reference `&str`
+note: associated function defined here
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error.rs:18:8
+   |
+14 | pub trait CanWrapError<Detail> {
+...
+18 |     fn wrap_error(error: Error, detail: Detail) -> Error;
+   |        ^^^^^^^^^^
+help: consider constraining the associated type `<__Context__ as cgp::prelude::HasErrorType>::Error` to `&str`
+   |
+44 | #[cgp_impl(new AskPort)]<Error = &str>
+   |                         ++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:62:21
+   |
+62 |         Ok(echo(raw)?)
+   |            ---------^ the trait `From<&str>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, &str>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+61 |     pub fn ask_in_module(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<&str> {
+   |                                                                  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `__Context__: CanRaiseError<_>` is not satisfied
+  --> src/main.rs:66:19
+   |
+66 |         echo(raw).raise_error()
+   |                   ^^^^^^^^^^^ the trait `ErrorRaiser<__Context__, _>` is not implemented for `__Context__`
+   |
+help: the trait `ErrorRaiser<__Context__, SourceError>` is conditionally implemented for `__Provider__`
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error.rs:10:1
+   |
+10 |   #[cgp_component(ErrorRaiser)]
+   |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^
+   | | |
+   | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserComponent>`
+   | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserComponent, _, _>`
+11 | | #[prefix(@cgp.core.error in DefaultNamespace)]
+12 | | #[derive_delegate(UseDelegate<SourceError>)]
+13 | | #[use_type(HasErrorType.Error)]
+14 | | pub trait CanRaiseError<SourceError> {
+   | |____________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<ErrorRaiserComponent>>::Delegate: ErrorRaiser<_, _>`
+   = note: required for `__Context__` to implement `CanRaiseError<_>`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:73:18
+   |
+73 |     Ok(fixed(raw)?)
+   |        ----------^ the trait `From<&str>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, &'static str>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+72 | pub fn ask_static(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<&str> {
+   |                                                           ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:79:18
+   |
+79 |     Ok(boxed(raw)?)
+   |        ----------^ the trait `From<Box<dyn std::error::Error>>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, Box<(dyn std::error::Error + 'static)>>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+78 | pub fn ask_boxed(&self, raw: &str) -> Result<u16, Error> where <__Context__ as cgp::prelude::HasErrorType>::Error: From<Box<dyn std::error::Error>> {
+   |                                                          ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

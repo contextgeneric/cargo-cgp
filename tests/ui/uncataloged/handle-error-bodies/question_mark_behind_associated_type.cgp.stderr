@@ -1,17 +1,36 @@
-error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
   --> src/main.rs:31:26
    |
 31 |     Ok(raw.parse::<u16>()?)
-   |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
-   |            |
-   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |                          ^
    |
-   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
 
 error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
   --> src/main.rs:37:26
    |
 37 |     Ok(raw.parse::<u16>()?)
+   |                          ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: the `?` operator can only be used in a method that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> src/main.rs:43:23
+   |
+42 | pub fn parse_open<Other: HasOutcome>(&self, raw: &str) -> Other::Outcome {
+   |     -------------------------------------------------------------------- this function should return `Result` or `Option` to accept `?`
+43 |     raw.parse::<u16>()?;
+   |                       ^ cannot use the `?` operator in a method that returns `<Other as HasOutcome>::Outcome`
+   |
+help: consider further restricting the associated type
+   |
+42 | pub fn parse_open<Other: HasOutcome>(&self, raw: &str) -> Other::Outcome where <Other as HasOutcome>::Outcome: FromResidual<Result<!, ParseIntError>> {
+   |                                                                          ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:51:26
+   |
+51 |     Ok(raw.parse::<u16>()?)
    |                          ^
    |
    = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`

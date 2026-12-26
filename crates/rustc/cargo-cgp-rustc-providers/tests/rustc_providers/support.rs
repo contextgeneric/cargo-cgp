@@ -2,26 +2,24 @@
 
 use cargo_cgp_facts::{
     ComponentKeyReaderComponent, ComponentParamsReaderComponent, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, ItemNamerComponent, ObligationTypeProviderComponent,
+    DefIdTypeProviderComponent, ObligationTypeProviderComponent, TraitNamerComponent,
     TraitRefTypeProviderComponent, TyRendererComponent, TyTypeProviderComponent,
     WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
-    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
-    DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
+    AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
     KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
     ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, SlotCheckerComponent, TraitNamerComponent,
-    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    ProviderSlotReaderComponent, SlotCheckerComponent, UnmetLookupReaderComponent,
+    WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
 };
-use cargo_cgp_rustc_handle::NameItemByDefId;
+use cargo_cgp_rustc_handle::NameTraitByPath;
 use cargo_cgp_rustc_providers::{
-    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
-    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
+    ReadIsProviderFor, ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition,
     SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
@@ -45,14 +43,12 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         AdapterReaderComponent: ReadAdaptingImpls,
-        BlanketDeadEndRecognizerComponent: RecognizeDeadEndByOwnImpl,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         CoreProviderReaderComponent: RecognizeByDefinition,
-        DispatchLookupRecognizerComponent: RecognizeTableInParent,
         ImplMatcherComponent: MatchOneArgument,
-        ItemNamerComponent: NameItemByDefId,
+        TraitNamerComponent: NameTraitByPath,
         KeyMatcherComponent: CompareKeyDefinitions,
         OtherArgumentsFinderComponent: JudgeEachArgument,
         ProvidedTraitFinderComponent: SearchEveryTrait,
@@ -64,7 +60,6 @@ delegate_components! {
         WiringEntryListerComponent: ListEntriesFromImpls,
         WrittenDelegateReaderComponent: ReadUnexpandedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        TraitNamerComponent: NameTraitOfObligation,
     }
 }
 

@@ -2,14 +2,11 @@
 //! Definitions written with `cgp_fn` and `cgp_impl` under other names, with an undeclared item of
 //! each kind.
 //!
-//! The tool knows the macro behind a call by the name that the program writes. So it leaves rustc's
-//! `E0599`s on `get_count` and `Inner::area`, although `#[uses]` and `#[use_provider]` are the
-//! fixes. It knows the impl of the other two mistakes by its `__Context__`, and reports them as
-//! `[CGP-E035]` and `[CGP-E036]`.
+//! The tool knows the macro behind an impl by its definition, whatever name the program imports it
+//! by. So the undeclared trait, the inner provider, the abstract type, and the component's
+//! requirement each get their code.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

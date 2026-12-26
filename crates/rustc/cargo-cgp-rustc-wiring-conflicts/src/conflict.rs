@@ -7,8 +7,9 @@ use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cargo_cgp_rustc_keys::render_lookup_trait;
 use cargo_cgp_wiring_conflicts::{
-    ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    ConflictSide, HasConflictSideType, ImplOverlapRecognizer, ImplOverlapRecognizerComponent,
+    KeyComparer, KeyComparerComponent, NamespaceDescriber, NamespaceDescriberComponent,
+    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
@@ -29,6 +30,16 @@ impl<'tcx> ProviderMarkerRecognizer {
             IS_PROVIDER_FOR_TRAIT,
             CGP_COMPONENT_CRATE,
         )
+    }
+}
+
+/// Unifies the headers of the impls in an inference context of their own.
+#[cgp_impl(new CompareImplsByUnifying)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> ImplOverlapRecognizer {
+    fn do_impls_overlap(&self, one: DefId, other: DefId) -> bool {
+        headers_unify(self.tcx(), one, other)
     }
 }
 
@@ -58,6 +69,25 @@ impl<'tcx> KeyComparer {
     fn shared_key(&self, first: &ConflictSide, second: &ConflictSide) -> Option<Ty> {
         shared_key(self.tcx(), first, second)
     }
+}
+
+/// Whether the trait references of the impls `one` and `other` unify, each with its impl's
+/// parameters made fresh inference variables.
+fn headers_unify(tcx: TyCtxt<'_>, one: DefId, other: DefId) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let header = |impl_did| {
+        let args = infcx.fresh_args_for_item(DUMMY_SP, impl_did);
+        tcx.impl_trait_ref(impl_did)
+            .instantiate(tcx, args)
+            .skip_norm_wip()
+    };
+    let (one, other) = (header(one), header(other));
+    // Two references of different traits have arguments of their own kinds, which do not compare.
+    one.def_id == other.def_id
+        && ocx
+            .eq(&ObligationCause::dummy(), ty::ParamEnv::empty(), one, other)
+            .is_ok()
 }
 
 /// Whether `general`'s key matches every key `specific`'s does: the general entry's impl

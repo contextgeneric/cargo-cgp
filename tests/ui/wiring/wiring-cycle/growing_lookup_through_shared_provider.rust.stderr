@@ -1,0 +1,56 @@
+error[E0277]: the trait bound `ShowBoth: IsProviderFor<ShowerComponent, App, (u8, (u8, (u8, Loud)))>` is not satisfied
+  --> src/main.rs:76:9
+   |
+76 |         ShowerComponent: (Grow, (u8, (u8, (u8, Loud)))),
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, (u8, (u8, (u8, Loud)))>` is not implemented for `ShowBoth`
+  --> src/main.rs:32:16
+   |
+32 | #[cgp_impl(new ShowBoth)]
+   |                ^^^^^^^^
+help: the trait `IsProviderFor<ShowerComponent, __Context__, (A, B)>` is conditionally implemented for `ShowBoth`
+  --> src/main.rs:34:1
+   |
+33 |   #[uses(CanShow<A>, CanShow<B>)]
+   |                      ---------- unsatisfied requirement introduced here: `_: CanShow<_>`
+34 | / impl<A, B> Shower<(A, B)> {
+35 | |     fn show(&self, _value: (A, B)) {}
+36 | | }
+   | |_^
+note: required for `RedirectLookup<ShowParts, PathCons<ShowerComponent, Nil>>` to implement `IsProviderFor<ShowerComponent, App, (u8, (u8, (u8, Loud)))>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 2 redundant requirements hidden
+   = note: required for `App` to implement `IsProviderFor<ShowerComponent, App, (u8, (u8, (u8, Loud)))>`
+note: required for `App` to implement `Shower<App, (u8, (u8, (u8, Loud)))>`
+  --> src/main.rs:21:1
+   |
+21 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+22 | | pub trait CanShow<T> {
+   | |____________________^
+note: required for `App` to implement `CanShow<(u8, (u8, (u8, Loud)))>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+22 | pub trait CanShow<T> {
+   |           ^^^^^^^^^^
+   = note: 3 redundant requirements hidden
+   = note: required for `ShowParts` to implement `IsProviderFor<ShowerComponent, App, (Grow, (u8, (u8, (u8, Loud))))>`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, (Grow, (u8, (u8, (u8, Loud))))>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:74:1
+   |
+74 | / check_components! {
+75 | |     App {
+76 | |         ShowerComponent: (Grow, (u8, (u8, (u8, Loud)))),
+77 | |     }
+78 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

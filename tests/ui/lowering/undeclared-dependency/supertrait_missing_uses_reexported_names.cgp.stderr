@@ -1,4 +1,4 @@
-error[E0277]: [CGP-E036] the provider trait `Shipper` requires `Labelled` and `FreightType` of the context, but the provider `ShipNothing` does not declare them
+error[E0277]: [CGP-E036] the provider trait `ShippingProvider` requires `Labelled` and `FreightType` of the context, but the provider `ShipNothing` does not declare them
   --> src/main.rs:18:1
    |
 18 | #[cgp_impl(new ShipNothing)]

@@ -8,13 +8,14 @@ use cargo_cgp_fields::{
 
 use super::fact_cx::TestTy::{self, Builder, Getter, Index, Named, Symbol};
 use super::fact_cx::{TestBound, TestFactCx};
-use super::field_cause::requiring;
+use super::field_cause::{GIVEN, requiring};
 
 /// A program where `App` has the field `name`, a `String`, which can be cloned.
 fn program() -> TestFactCx {
     TestFactCx {
         fields: vec![("App", "name", Named("String"))],
         cloneable: vec![Named("String")],
+        settled: vec![(GIVEN, Named("String"))],
         ..TestFactCx::default()
     }
 }
@@ -112,7 +113,8 @@ fn only_a_copy_that_names_its_field_is_a_cause() {
 }
 
 // Property: a mismatch of either getter's value names the field with both types, on the struct that
-//   declares it.
+//   declares it. A field that no struct declares is one of the type that is read, as an impl of
+//   `HasField` by hand gives it.
 #[test]
 fn a_getter_of_another_type_names_the_field() {
     let cx = program();
@@ -129,11 +131,18 @@ fn a_getter_of_another_type_names_the_field() {
             let found = cx.copied_field_type_mismatch(&mismatch);
             assert_eq!(found.as_ref(), Some(&cause), "{getter:?} on {context:?}");
         }
+        let undeclared = read(getter, Named("App"), Symbol("age"));
+        let found = cx.copied_field_type_mismatch(&requiring(undeclared, Named("u8")));
+        let of_impl = FieldTypeMismatch {
+            name: "age".to_owned(),
+            ..cause.clone()
+        };
+        assert_eq!(found, Some(of_impl), "{getter:?}");
     }
 }
 
-// Property: a mismatch is no field's where the struct declares no such field, where the tag names
-//   none, and where the trait is no owned getter's.
+// Property: a mismatch is no field's where the tag names none, and where the trait is no owned
+//   getter's.
 #[test]
 fn another_mismatch_is_no_fields() {
     let cx = program();
@@ -141,11 +150,7 @@ fn another_mismatch_is_no_fields() {
         trait_name: "HasErrorType",
         ..copy_of_name()
     };
-    for bound in [
-        read(OwnedGetter::Copy, Named("App"), Symbol("age")),
-        read(OwnedGetter::Copy, Named("App"), Index(0)),
-        other,
-    ] {
+    for bound in [read(OwnedGetter::Copy, Named("App"), Index(0)), other] {
         let mismatch = requiring(bound, Named("u8"));
         assert_eq!(cx.copied_field_type_mismatch(&mismatch), None, "{bound:?}");
     }

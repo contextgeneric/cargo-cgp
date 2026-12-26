@@ -1,49 +1,31 @@
 error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:27:13
+  --> src/main.rs:22:13
    |
-27 |     context.get_count()
+22 |     context.get_count()
    |             ^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:33:13
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:28:13
    |
-33 |     context.get_count()
-   |             ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+28 |     context.get_count()
+   |             ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:19:1
-   |
-19 | #[cgp_fn]
-   | ^^^^^^^^^
-20 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
 error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:39:18
+  --> src/main.rs:34:18
    |
-39 |     self.clone().get_count()
+34 |     self.clone().get_count()
    |                  ^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:44:19
-   |
-44 |     String::new().get_count()
-   |                   ^^^^^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(GetCount)]`
-
 error[E0599]: the method `get_count` exists for struct `String`, but its trait bounds were not satisfied
-   --> src/main.rs:50:19
+   --> src/main.rs:39:19
     |
- 50 |     String::new().get_count()
+ 39 |     String::new().get_count()
     |                   ^^^^^^^^^
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
@@ -54,34 +36,88 @@ error[E0599]: the method `get_count` exists for struct `String`, but its trait b
 note: the following trait bounds were not satisfied:
       `String: HasField<Symbol!("count")>`
       `str: HasField<Symbol!("count")>`
-   --> src/main.rs:19:1
+   --> src/main.rs:14:1
     |
- 19 | #[cgp_fn]
+ 14 | #[cgp_fn]
     | ^^^^^^^^^
- 20 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+ 15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
     |        ^^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `GetCount` defines an item `get_count`, perhaps you need to implement it
-   --> src/main.rs:19:1
+   --> src/main.rs:14:1
     |
- 19 | #[cgp_fn]
+ 14 | #[cgp_fn]
     | ^^^^^^^^^
     = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:56:10
-   |
-56 |     text.get_count()
-   |          ^^^^^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(GetCount)]`
+error[E0599]: the method `get_count` exists for struct `String`, but its trait bounds were not satisfied
+   --> src/main.rs:45:19
+    |
+ 45 |     String::new().get_count()
+    |                   ^^^^^^^^^
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
+    |
+357 | pub struct String {
+    | ----------------- doesn't satisfy `String: GetCount` or `_: HasField<Symbol!("count")>`
+    |
+note: the following trait bounds were not satisfied:
+      `String: HasField<Symbol!("count")>`
+      `str: HasField<Symbol!("count")>`
+   --> src/main.rs:14:1
+    |
+ 14 | #[cgp_fn]
+    | ^^^^^^^^^
+ 15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+    |        ^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `GetCount` defines an item `get_count`, perhaps you need to implement it
+   --> src/main.rs:14:1
+    |
+ 14 | #[cgp_fn]
+    | ^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:61:19
+error[E0599]: the method `get_count` exists for struct `String`, but its trait bounds were not satisfied
+   --> src/main.rs:51:10
+    |
+ 51 |     text.get_count()
+    |          ^^^^^^^^^
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
+    |
+357 | pub struct String {
+    | ----------------- doesn't satisfy `String: GetCount` or `_: HasField<Symbol!("count")>`
+    |
+note: the following trait bounds were not satisfied:
+      `String: HasField<Symbol!("count")>`
+      `str: HasField<Symbol!("count")>`
+   --> src/main.rs:14:1
+    |
+ 14 | #[cgp_fn]
+    | ^^^^^^^^^
+ 15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+    |        ^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `GetCount` defines an item `get_count`, perhaps you need to implement it
+   --> src/main.rs:14:1
+    |
+ 14 | #[cgp_fn]
+    | ^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no method named `get_count` found for type parameter `Value` in the current scope
+  --> src/main.rs:56:19
    |
-61 |     value.clone().get_count()
-   |                   ^^^^^^^^^
+55 | pub fn of_value<Value: Clone>(&self, value: &Value) -> u64 {
+   |                 ----- method `get_count` not found for this type parameter
+56 |     value.clone().get_count()
+   |                   ^^^^^^^^^ method cannot be called on `Value` due to unsatisfied trait bounds
    |
-   = help: declare it as a dependency with `#[uses(GetCount)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `Value` with it:
+   |
+55 | pub fn of_value<Value: Clone + GetCount>(&self, value: &Value) -> u64 {
+   |                              ++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

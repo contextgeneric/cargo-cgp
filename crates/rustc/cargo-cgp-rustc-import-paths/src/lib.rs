@@ -11,5 +11,9 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod import_path;
+mod name_in_module;
 
-pub use import_path::{SearchModules, has_one_import_path, import_path, public_dependency_path};
+pub use import_path::{
+    SearchModules, has_one_import_path, hiding_crate, import_path, public_dependency_path,
+};
+pub use name_in_module::{ReadModuleNames, name_in_module};

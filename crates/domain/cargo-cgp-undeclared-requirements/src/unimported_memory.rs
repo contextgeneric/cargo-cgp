@@ -1,4 +1,5 @@
-//! What the stages of the unimported abstract types and the undeclared requirements remember.
+//! What the stages of the unimported abstract types, the undeclared requirements, and the types
+//! that follow from them remember.
 
 use cargo_cgp_facts::HasDefIdType;
 use cgp::prelude::*;
@@ -12,8 +13,9 @@ pub struct AbstractTypeUse<DefId> {
     pub item: DefId,
 }
 
-/// The memory that [`UnimportedAbstractTypeStage`](crate::UnimportedAbstractTypeStage) and
-/// [`UndeclaredRequirementStage`](crate::UndeclaredRequirementStage) share.
+/// The memory that [`UnimportedAbstractTypeStage`](crate::UnimportedAbstractTypeStage),
+/// [`UndeclaredRequirementStage`](crate::UndeclaredRequirementStage), and
+/// [`IllFormedTypeStage`](crate::IllFormedTypeStage) share.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnimportedMemory<DefId> {
     /// The uses that a report names.
@@ -24,6 +26,9 @@ pub struct UnimportedMemory<DefId> {
     /// of it is transformed. A requirement that the import satisfies is then left out whichever
     /// error comes first.
     pub collected: Vec<AbstractTypeUse<DefId>>,
+    /// The impls of the providers whose requirements the queue has an error on, collected in the
+    /// same way. An error that follows from a requirement can come before the one on it.
+    pub collected_impls: Vec<DefId>,
 }
 
 impl<DefId> Default for UnimportedMemory<DefId> {
@@ -32,11 +37,12 @@ impl<DefId> Default for UnimportedMemory<DefId> {
             reported: Vec::new(),
             requirement_impls: Vec::new(),
             collected: Vec::new(),
+            collected_impls: Vec::new(),
         }
     }
 }
 
-/// A context that holds the memory of the two stages.
+/// A context that holds the memory of the stages.
 #[cgp_auto_getter]
 #[use_type(HasDefIdType.DefId)]
 pub trait HasUnimportedMemory {

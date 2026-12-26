@@ -1,7 +1,7 @@
 //! Upstream crate for cross-crate CGP coherence and orphan-rule UI fixtures.
 //!
 //! This crate defines a getter trait, a component with a provider, a
-//! component registered under the `@app` namespace, and a shared namespace that
+//! component registered under the `@app` namespace, and two namespaces, one that
 //! downstream code joins. A fixture pulls it in with a `//@aux-build:
 //! cgp-test-crate-a` header directive; the orphan-rule fixtures then try to
 //! register impls against these foreign items and are rejected by the compiler,
@@ -63,6 +63,14 @@ where
 // though it does not own this namespace.
 cgp_namespace! {
     new AppNamespace: DefaultNamespace {}
+}
+
+// A namespace that has an entry for a type alone, and neither a component nor a path among its
+// keys. A `for` loop over it shows whether a namespace of another crate is known without them.
+cgp_namespace! {
+    new TextNamespace {
+        String: GreetHello,
+    }
 }
 
 /// A published `#[cgp_fn]` **blanket trait**: a blanket-impl trait rather than a component,

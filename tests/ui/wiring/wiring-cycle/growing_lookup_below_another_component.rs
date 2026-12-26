@@ -2,16 +2,13 @@
 //! step.
 //!
 //! `StartShow` provides `CanStart` by requiring `CanShow<u32>`, and `ShowNested` provides
-//! `CanShow<T>` by requiring `CanShow<Vec<T>>`. The tool words the overflow as a lookup that grows,
-//! but names the provider `StartShow` as the larger type. It takes the first obligation that a
-//! later one repeats with other types, which is here the provider trait `Starter` of the context
-//! and then of `StartShow`. The help therefore names no provider, where `ShowNested` is the one to
-//! replace.
+//! `CanShow<T>` by requiring `CanShow<Vec<T>>`. The tool words the overflow as a lookup that grows.
+//! It names the first larger requirement of that lookup, `CanShow<Vec<u32>>`, and the help says to
+//! replace `ShowNested`. The step from `CanStart` only leads to the loop.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E021
 
 use cgp::prelude::*;

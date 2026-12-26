@@ -12,6 +12,7 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }

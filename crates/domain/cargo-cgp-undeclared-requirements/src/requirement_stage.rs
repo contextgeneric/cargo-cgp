@@ -2,61 +2,50 @@
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{CanReadByteRange, HasDefIdType, HasSpanType};
-use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_signals::unresolved_type_in_text;
 use cargo_cgp_stage::{
-    CanEditBuffer, CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
-    Stage, StageComponent,
+    CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
+    HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
-    AbstractTypeUse, ClassifyUndeclaredRequirement, HasUnimportedMemory, Requirement,
-    UndeclaredRequirement, UnimportedAbstractType, UnmetRequirement,
+    AbstractTypeUse, ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement,
+    HasUnimportedMemory, IsUnresolvedTypeAt, Requirement, UndeclaredRequirement,
+    UnimportedAbstractType, UnmetRequirement, names_context_bound_text, names_requirement_text,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
 /// of its component that it does not declare, naming the provider trait, the provider, and each
-/// declaration, and drops the rest. An abstract type among them that the provider uses without
-/// importing is reported as that use instead ([`IsExplainedByUse`]). The caret moves to the macro's
-/// call site, without rustc's note that the error originates in the macro.
+/// declaration, and drops the later ones that a declaration makes hold too
+/// ([`names_requirement_text`]). An error on another bound of the context is left. An abstract type
+/// among them that the provider uses without importing is reported as that use instead
+/// ([`IsExplainedByUse`]). The caret moves to the macro's call site, without rustc's note that the
+/// error originates in the macro.
+///
+/// The stage collects the provider's impl before any diagnostic is transformed, so
+/// [`IllFormedTypeStage`](crate::IllFormedTypeStage) drops an error on a type that follows from the
+/// requirement also when that error comes first.
 #[cgp_impl(new UndeclaredRequirementStage)]
 #[uses(
     HasUnimportedMemory,
-    CanReadDiagnostic,
+    DetectUndeclared<Handle>,
     IsExplainedByUse,
     CanPlanClass<UndeclaredRequirement>,
 )]
-#[use_type(
-    HasDiagnosticType.Diagnostic,
-    HasSpanType.Span,
-    HasDefIdType.DefId,
-    HasReshapeType.Reshape,
-)]
-impl<Handle> Stage<Handle>
-where
-    Self: for<'a> HasFactCx<
-            'a,
-            Handle,
-            FactCx: ClassifyUndeclaredRequirement
-                        + HasSpanType<Span = Span>
-                        + HasDefIdType<DefId = DefId>,
-        >,
-{
-    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(277)
-            || !Self::main_message(diag)
-                .is_some_and(|text| text.contains(&format!("`{CGP_IMPL_CONTEXT_PARAM}: ")))
-        {
-            return None;
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle> {
+    fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
+        if let Some(detected) = self.detect_undeclared(handle, diag) {
+            self.unimported_memory()
+                .collected_impls
+                .push(detected.impl_did);
         }
-        let caret = Self::primary_span(diag)?;
-        // The facts are asked before the buffer is read, so no query runs under the output's lock.
-        let detected = self
-            .fact_cx(handle?)
-            .classify_undeclared_requirement(caret)?;
+    }
+
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
+        let detected = self.detect_undeclared(handle, diag)?;
         let reported_impls = &mut self.unimported_memory().requirement_impls;
         if reported_impls.contains(&detected.impl_did) {
             return Some(Claim::Drop);
@@ -64,7 +53,7 @@ where
         reported_impls.push(detected.impl_did);
         let mut requirements = Vec::new();
         for required in detected.requirements {
-            if self.is_explained_by_use(&required, detected.impl_did, detected.impl_range) {
+            if self.is_explained_by_use(&required, detected.impl_did) {
                 continue;
             }
             let UnmetRequirement {
@@ -87,18 +76,48 @@ where
     }
 }
 
-/// Whether `required` is an abstract type that the impl `impl_did`, at `impl_range`, uses without
-/// importing it, so that the report of the use covers the requirement too: a report that was made
-/// or collected, or the one that [`ConvertUnresolvedType`] makes.
+/// The provider and the requirements that `diag` is about: an `E0277` on the generated context, on
+/// a bound that the declaration of one of them makes hold.
+#[cgp_fn]
+#[uses(CanReadDiagnostic, CanSearchMessages)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasDefIdType.DefId)]
+pub fn detect_undeclared<Handle>(
+    &self,
+    handle: Option<Handle>,
+    diag: &Diagnostic,
+) -> Option<DetectedUndeclaredRequirement<DefId>>
+where
+    Self: for<'a> HasFactCx<
+            'a,
+            Handle,
+            FactCx: ClassifyUndeclaredRequirement
+                        + HasSpanType<Span = Span>
+                        + HasDefIdType<DefId = DefId>,
+        >,
+{
+    if Self::code(diag) != Some(277)
+        || !Self::main_message(diag).is_some_and(names_context_bound_text)
+    {
+        return None;
+    }
+    let caret = Self::primary_span(diag)?;
+    // The facts are asked before the buffer is read, so no query runs under the output's lock.
+    let detected = self
+        .fact_cx(handle?)
+        .classify_undeclared_requirement(caret)?;
+    Self::has_message(diag, &|text| {
+        names_requirement_text(text, &detected.requirements)
+    })
+    .then_some(detected)
+}
+
+/// Whether `required` is an abstract type that the impl `impl_did` uses without importing it, so
+/// that the report of the use covers the requirement too: a report that was made or collected, or
+/// the one that [`ConvertUnresolvedType`] makes.
 #[cgp_fn]
 #[uses(HasUnimportedMemory, ConvertUnresolvedType)]
 #[use_type(HasDefIdType.DefId)]
-pub fn is_explained_by_use(
-    &mut self,
-    required: &UnmetRequirement<DefId>,
-    impl_did: DefId,
-    impl_range: ByteRange,
-) -> bool {
+pub fn is_explained_by_use(&mut self, required: &UnmetRequirement<DefId>, impl_did: DefId) -> bool {
     let Some(type_name) = &required.type_name else {
         return false;
     };
@@ -114,38 +133,27 @@ pub fn is_explained_by_use(
         type_name: type_name.clone(),
         trait_name: required.bound.clone(),
     };
-    let is_converted = self.convert_unresolved_type(&unimported, impl_range);
+    let is_converted = self.convert_unresolved_type(&unimported, &required.bare_uses);
     if is_converted {
         self.unimported_memory().reported.push(used);
     }
     is_converted
 }
 
-/// Turn the buffered `E0425` "cannot find type" of `unimported` inside the impl at `impl_range`
-/// into the `[CGP-E035]` report of the type, and drop the later ones for the same name in the impl.
+/// Turn the first buffered `E0425` "cannot find type" at one of `bare_uses`, the bare uses of
+/// `unimported` in a provider, into the `[CGP-E035]` report of the type, and drop the later ones.
 /// Name resolution reports a bare `Error` before the compiler can say which trait declares it, so
 /// the requirement that names the trait is where the use is recognized. Returns whether one was
 /// found.
 #[cgp_fn]
-#[uses(
-    CanReadDiagnostic,
-    CanReadByteRange,
-    CanEditBuffer,
-    CanPlanClass<UnimportedAbstractType>,
-)]
-#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+#[uses(IsUnresolvedTypeAt, CanEditBuffer, CanPlanClass<UnimportedAbstractType>)]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 pub fn convert_unresolved_type(
     &mut self,
     unimported: &UnimportedAbstractType,
-    impl_range: ByteRange,
+    bare_uses: &[ByteRange],
 ) -> bool {
-    let is_use = |diag: &Diagnostic| {
-        Self::code(diag) == Some(425)
-            && Self::main_message(diag).and_then(unresolved_type_in_text)
-                == Some(unimported.type_name.as_str())
-            && Self::primary_span(diag)
-                .is_some_and(|span| impl_range.contains(Self::byte_range(span)))
-    };
+    let is_use = |diag: &Diagnostic| Self::is_unresolved_type_at(diag, bare_uses);
     let reshape: Reshape = self.reshape_of(unimported);
     self.reshape_first(&is_use, reshape).is_some()
 }

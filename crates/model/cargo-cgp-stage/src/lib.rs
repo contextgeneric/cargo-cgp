@@ -12,15 +12,17 @@ mod reshape;
 mod stage;
 
 pub use buffered::{
-    BufferEditor, BufferEditorComponent, CanEditBuffer, CanReadUnprovableRequirements,
-    UnprovableRequirementReader, UnprovableRequirementReaderComponent,
+    BufferEditor, BufferEditorComponent, CanEditBuffer, CanReadEarlyHeaders,
+    CanReadUnprovableRequirements, EarlyHeaderReader, EarlyHeaderReaderComponent,
+    UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
+    UnprovableRequirementReaderComponent,
 };
 pub use class_reshape::{ReshapeBesideFix, ReshapeOf};
 pub use fact_cx::{FactCxBuilder, FactCxBuilderComponent, HasFactCx};
 pub use read::{
-    ArgumentReader, ArgumentReaderComponent, CanReadArgument, CanReadDiagnostic, CanReadSpans,
-    CanSearchMessages, DiagnosticReader, DiagnosticReaderComponent, MessageSearcher,
-    MessageSearcherComponent, SpanReader, SpanReaderComponent,
+    ArgumentReader, ArgumentReaderComponent, CanReadArgument, CanReadDiagnostic, CanReadNotes,
+    CanReadSpans, CanSearchMessages, DiagnosticReader, DiagnosticReaderComponent, MessageSearcher,
+    MessageSearcherComponent, NoteReader, NoteReaderComponent, SpanReader, SpanReaderComponent,
 };
 pub use report_once::report_once;
 pub use reshape::{HasReshapeType, Reshape, Suggestion};

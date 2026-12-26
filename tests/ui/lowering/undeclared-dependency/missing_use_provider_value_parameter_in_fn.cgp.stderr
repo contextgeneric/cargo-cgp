@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E031] the inner provider `Value` is used but not imported
+  --> src/main.rs:24:30
+   |
+24 |     values.iter().map(Value::describe).sum()
+   |                              ^^^^^^^^
+   |
+   = help: import it with `#[use_provider(Value: Describer)]`
+
+For more information about this error, try `rustc --explain E0599`.

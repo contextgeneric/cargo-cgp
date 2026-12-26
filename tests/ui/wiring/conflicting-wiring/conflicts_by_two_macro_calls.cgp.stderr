@@ -1,0 +1,57 @@
+error[E0119]: [CGP-E010] conflicting wiring: `MallNamespace` wires component `GreeterComponent` twice
+  --> src/main.rs:40:17
+   |
+36 | macro_rules! register {
+...
+40 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `GreeterComponent`
+...
+51 | register!(MallNamespace);
+   | ------------------------ in this macro invocation
+
+error[E0119]: [CGP-E010] conflicting wiring: `ShopNamespace` wires component `GreeterComponent` twice
+  --> src/main.rs:40:17
+   |
+36 | macro_rules! register {
+...
+40 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `GreeterComponent`
+...
+50 | register!(ShopNamespace);
+   | ------------------------ in this macro invocation
+
+error[E0119]: [CGP-E010] conflicting wiring: `Tower` wires `@app.one` twice
+  --> src/main.rs:57:18
+   |
+53 | macro_rules! wire_path {
+...
+57 |                 @app.$name: GreetHello,
+   |                  ^^^^^^^^^
+   |                  |
+   |                  first implementation here
+   |                  conflicting implementation for `Tower`
+...
+69 | wire_path!(Tower, one);
+   | ---------------------- in this macro invocation
+
+error[E0119]: [CGP-E010] conflicting wiring: `Tower` wires `@app.two` twice
+  --> src/main.rs:57:18
+   |
+53 | macro_rules! wire_path {
+...
+57 |                 @app.$name: GreetHello,
+   |                  ^^^^^^^^^
+   |                  |
+   |                  first implementation here
+   |                  conflicting implementation for `Tower`
+...
+70 | wire_path!(Tower, two);
+   | ---------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.

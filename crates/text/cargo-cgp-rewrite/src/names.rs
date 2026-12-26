@@ -11,9 +11,11 @@ use crate::text::last_segment;
 /// modules never collide.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ComponentTraitNames {
-    /// The consumer trait a context implements (e.g. `CanCalculateArea`).
+    /// The consumer trait a context implements (e.g. `CanCalculateArea`), with the path of its
+    /// module where another item has the same name (e.g. `metric::CanCalculateArea`).
     pub consumer: String,
-    /// The provider trait a provider implements (e.g. `AreaCalculator`).
+    /// The provider trait a provider implements (e.g. `AreaCalculator`), with a path in the same
+    /// case.
     pub provider: String,
     /// How many type parameters the component has. CGP groups two or more into a tuple in the
     /// `CanUseComponent`/`IsProviderFor` parameter slot, so this tells that tuple from the single
@@ -75,6 +77,8 @@ impl ComponentNameMap {
     /// or a path whose last segment is the name). Forces the lazy build on first use.
     pub fn is_consumer(&self, name: &str) -> bool {
         let name = last_segment(name);
-        self.name_map.values().any(|entry| entry.consumer == name)
+        self.name_map
+            .values()
+            .any(|entry| last_segment(&entry.consumer) == name)
     }
 }

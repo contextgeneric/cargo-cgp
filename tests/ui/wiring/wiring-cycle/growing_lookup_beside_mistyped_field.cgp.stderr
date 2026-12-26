@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E004] field `volume` on `App` has type `f32`, but `u8` is required
+  --> src/main.rs:42:9
+   |
+42 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowNested`
+               └─ [CGP-E112] field `volume` on `App` has type `f32`, but `u8` is required
+
+For more information about this error, try `rustc --explain E0271`.

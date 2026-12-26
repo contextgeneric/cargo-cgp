@@ -1,4 +1,4 @@
-error[E0119]: conflicting implementations of trait `HasArea` for type `f64`
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `f64` overlaps it
   --> src/main.rs:15:11
    |
 15 | pub trait HasArea {
@@ -7,10 +7,10 @@ error[E0119]: conflicting implementations of trait `HasArea` for type `f64`
 19 | impl HasArea for f64 {
    | -------------------- first implementation here
    |
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `f64` in future versions
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `f64` in future versions
+   = note: `f64` is a built-in type, which another crate may make an extensible type
+   = help: hold `f64` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
 
-error[E0119]: conflicting implementations of trait `HasSize` for type `(f64, f64)`
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasSize` for every extensible type, so the impl for `(f64, f64)` overlaps it
   --> src/main.rs:26:11
    |
 26 | pub trait HasSize {
@@ -19,10 +19,10 @@ error[E0119]: conflicting implementations of trait `HasSize` for type `(f64, f64
 30 | impl HasSize for (f64, f64) {
    | --------------------------- first implementation here
    |
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `(f64, f64)` in future versions
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `(f64, f64)` in future versions
+   = note: `(f64, f64)` is a built-in type, which another crate may make an extensible type
+   = help: hold `(f64, f64)` in a local payload struct, and implement `HasSize` for that struct, or dispatch the enum with `#[derive_dispatch]`
 
-error[E0119]: conflicting implementations of trait `HasWeight` for type `&'static str`
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasWeight` for every extensible type, so the impl for `&str` overlaps it
   --> src/main.rs:37:11
    |
 37 | pub trait HasWeight {
@@ -31,16 +31,19 @@ error[E0119]: conflicting implementations of trait `HasWeight` for type `&'stati
 41 | impl HasWeight for &'static str {
    | ------------------------------- first implementation here
    |
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `&'static str` in future versions
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `&'static str` in future versions
+   = note: `&str` is a built-in type, which another crate may make an extensible type
+   = help: hold `&str` in a local payload struct, and implement `HasWeight` for that struct, or dispatch the enum with `#[derive_dispatch]`
 
-error[E0119]: conflicting implementations of trait `HasDepth`
-  --> src/main.rs:50:11
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasDepth` for every extensible type, so the impl for `&T` overlaps it
+  --> src/main.rs:48:11
    |
-50 | pub trait HasDepth {
-   |           ^^^^^^^^ conflicting implementation
+48 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation for `&_`
 ...
-54 | impl<T: Flat> HasDepth for T {
-   | ---------------------------- first implementation here
+52 | impl<T> HasDepth for &T {
+   | ----------------------- first implementation here
+   |
+   = note: `&T` is a built-in type, which another crate may make an extensible type
+   = help: hold `&T` in a local payload struct, and implement `HasDepth` for that struct, or dispatch the enum with `#[derive_dispatch]`
 
 For more information about this error, try `rustc --explain E0119`.

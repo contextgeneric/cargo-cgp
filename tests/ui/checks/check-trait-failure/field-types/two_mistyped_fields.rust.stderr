@@ -1,0 +1,26 @@
+error[E0271]: type mismatch resolving `<CopyField as ValueGetter<Rectangle, Symbol<6, _>>>::Value == f64`
+  --> src/main.rs:41:9
+   |
+41 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`
+   |
+note: required for `RectangleArea` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
+  --> src/main.rs:20:1
+   |
+20 | #[cgp_impl(new RectangleArea)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `Rectangle` to implement `CanUseComponent<AreaCalculatorComponent>`
+note: required by a bound in `__CheckRectangle`
+  --> src/main.rs:39:1
+   |
+39 | / check_components! {
+40 | |     Rectangle {
+41 | |         AreaCalculatorComponent,
+42 | |     }
+43 | | }
+   | |_^ required by this bound in `__CheckRectangle`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

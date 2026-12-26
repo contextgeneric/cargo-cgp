@@ -1,7 +1,7 @@
 error[E0277]: `?` couldn't convert the error to `<__Context__ as HasFaultType>::Fault`
-  --> src/main.rs:24:26
+  --> src/main.rs:22:26
    |
-24 |     Ok(raw.parse::<u16>()?)
+22 |     Ok(raw.parse::<u16>()?)
    |            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasFaultType>::Fault`
    |            |
    |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -9,13 +9,13 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as HasFaultType>::
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-23 | pub fn parse_with_fault(&self, raw: &str) -> Result<u16, Fault> where <__Context__ as HasFaultType>::Fault: From<ParseIntError> {
+21 | pub fn parse_with_fault(&self, raw: &str) -> Result<u16, Fault> where <__Context__ as HasFaultType>::Fault: From<ParseIntError> {
    |                                                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `<Other as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:33:26
+  --> src/main.rs:31:26
    |
-33 |     Ok(raw.parse::<u16>()?)
+31 |     Ok(raw.parse::<u16>()?)
    |            --------------^ the trait `From<ParseIntError>` is not implemented for `<Other as cgp::prelude::HasErrorType>::Error`
    |            |
    |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
@@ -23,13 +23,13 @@ error[E0277]: `?` couldn't convert the error to `<Other as cgp::prelude::HasErro
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 help: consider further restricting the associated type
    |
-32 | ) -> Result<u16, Other::Error> where <Other as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
+30 | ) -> Result<u16, Other::Error> where <Other as cgp::prelude::HasErrorType>::Error: From<ParseIntError> {
    |                                +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 error[E0277]: `?` couldn't convert the error to `String`
-  --> src/main.rs:39:29
+  --> src/main.rs:37:29
    |
-39 |     Ok(Ok(raw.parse::<u16>()?))
+37 |     Ok(Ok(raw.parse::<u16>()?))
    |               --------------^ the trait `From<ParseIntError>` is not implemented for `String`
    |               |
    |               this can't be annotated with `?` because it has type `Result<_, ParseIntError>`

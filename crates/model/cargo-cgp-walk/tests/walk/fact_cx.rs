@@ -93,8 +93,31 @@ pub struct TestFactCx {
     pub unclaimed: Vec<TestBound>,
     /// The look-ups whose key has an open end, with the one that an entry could answer.
     pub trimmed: Vec<(TestBound, TestBound)>,
+    /// The size of each type.
+    pub sizes: fn(TestTy) -> usize,
+    /// Whether a requirement, the first, is held in another one.
+    pub held: fn(TestBound, TestBound) -> bool,
+    /// Whether the compiler gives up on a requirement.
+    pub overflowing: fn(TestBound) -> bool,
     pub depth_cap: u32,
     pub cache: ResolveCache<TestFactCx>,
+}
+
+/// The size of `ty`: one, and for a type that holds itself one more for each time.
+pub fn size(ty: TestTy) -> usize {
+    match ty {
+        Nested(depth) => 1 + depth as usize,
+        _ => 1,
+    }
+}
+
+/// Whether `later` holds `earlier`: each type is the same, or holds itself more often.
+pub fn held(earlier: TestBound, later: TestBound) -> bool {
+    let types = |bound: TestBound| std::iter::once(Some(bound.ty)).chain(bound.args);
+    types(earlier).zip(types(later)).all(|pair| match pair {
+        (Some(Nested(earlier)), Some(Nested(later))) => earlier <= later,
+        (earlier, later) => earlier == later,
+    })
 }
 
 /// A program with the impls `impls`, where nothing else is out of the ordinary.
@@ -109,6 +132,9 @@ pub fn program(impls: Impls) -> TestFactCx {
         dead_ends: Vec::new(),
         unclaimed: Vec::new(),
         trimmed: Vec::new(),
+        sizes: size,
+        held,
+        overflowing: |_| false,
         depth_cap: 20,
         cache: ResolveCache::default(),
     }
@@ -582,6 +608,57 @@ impl FieldlessVariantNamer<String> {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = TestTy}, HasDefIdType.{DefId = &'static str})]
+impl TypeHeadReader {
+    fn type_head(&self, ty: Ty) -> Option<DefId> {
+        match ty {
+            Named(name) => Some(name),
+            Builder(_) => Some("Builder"),
+            Nested(_) => Some("Grow"),
+            Pair(..) | Variants(..) | Open | Error => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl ObligationMeasurer {
+    fn written_size(
+        &self,
+        #[implicit] sizes: &fn(TestTy) -> usize,
+        obligation: Obligation,
+    ) -> usize {
+        let args = obligation.args.into_iter().flatten();
+        std::iter::once(obligation.ty).chain(args).map(sizes).sum()
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl ObligationComparer {
+    fn is_held_in(
+        &self,
+        #[implicit] held: &fn(TestBound, TestBound) -> bool,
+        earlier: Obligation,
+        later: Obligation,
+    ) -> bool {
+        held(earlier, later)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl OverflowChecker {
+    fn overflows(
+        &self,
+        #[implicit] overflowing: &fn(TestBound) -> bool,
+        obligation: Obligation,
+    ) -> bool {
+        overflowing(obligation)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 impl DepthCapGetter {
     fn depth_cap(&self, #[implicit] depth_cap: u32) -> u32 {
         depth_cap
@@ -635,6 +712,10 @@ delegate_components! {
             FailedCheckExplainerComponent,
             FieldlessVariantNamerComponent,
             DepthCapGetterComponent,
+            TypeHeadReaderComponent,
+            ObligationMeasurerComponent,
+            ObligationComparerComponent,
+            OverflowCheckerComponent,
         ]: AnswerFromProgram,
     }
 }

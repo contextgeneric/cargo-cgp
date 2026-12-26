@@ -1,0 +1,61 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>>` for type `Tower`
+  --> src/main.rs:25:21
+   |
+21 | macro_rules! wire_paths {
+...
+25 |                 $( @app.$name: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `Tower`
+...
+32 | wire_paths!(one one two two);
+   | ---------------------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>>` for type `Tower`
+  --> src/main.rs:25:21
+   |
+21 | macro_rules! wire_paths {
+...
+25 |                 $( @app.$name: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `Tower`
+...
+32 | wire_paths!(one one two two);
+   | ---------------------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `Tower`
+  --> src/main.rs:25:21
+   |
+21 | macro_rules! wire_paths {
+...
+25 |                 $( @app.$name: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `Tower`
+...
+32 | wire_paths!(one one two two);
+   | ---------------------------- in this macro invocation
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `GreetHello`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `Tower`
+  --> src/main.rs:25:21
+   |
+21 | macro_rules! wire_paths {
+...
+25 |                 $( @app.$name: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `Tower`
+...
+32 | wire_paths!(one one two two);
+   | ---------------------------- in this macro invocation
+   |
+   = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `GreetHello`
+
+For more information about this error, try `rustc --explain E0119`.

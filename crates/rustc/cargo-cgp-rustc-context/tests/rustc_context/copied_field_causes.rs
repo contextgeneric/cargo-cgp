@@ -197,17 +197,12 @@ fn a_required_type_through_the_wiring_is_reduced_beside_it() {
     );
 }
 
-// Property: a read of a field that the struct does not declare, or through another getter, is a
-//   mismatch of the getter's own associated type.
+// Property: a read through another getter is a mismatch of the getter's own associated type.
 #[test]
 fn another_read_is_a_mismatch_of_the_getter() {
-    for getter in [
-        "CopyField<UseContext>, App, Symbol!(\"age\")",
-        "CopyField<UseField<Symbol!(\"name\")>>, App, Symbol!(\"name\")",
-    ] {
-        let found = mismatch_at(getter, "u8");
-        let on_getter =
-            matches!(&found, Some(Leaf::AssocTypeMismatch(cause)) if cause.assoc == "Value");
-        assert!(on_getter, "`{getter}`: {found:?}");
-    }
+    let getter = "CopyField<UseField<Symbol!(\"name\")>>, App, Symbol!(\"name\")";
+    let found = mismatch_at(getter, "u8");
+    let on_getter =
+        matches!(&found, Some(Leaf::AssocTypeMismatch(cause)) if cause.assoc == "Value");
+    assert!(on_getter, "{found:?}");
 }

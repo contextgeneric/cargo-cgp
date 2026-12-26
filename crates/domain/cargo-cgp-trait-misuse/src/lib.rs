@@ -2,6 +2,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
+mod bound_instance;
 mod cgp_impl_decision;
 mod cgp_impl_misuse;
 mod cgp_impl_stage;
@@ -14,9 +15,10 @@ mod provider_trait_in_uses;
 mod uses_decision;
 mod uses_stage;
 
+pub use bound_instance::{is_instance_of_bound, is_instance_of_type};
 pub use cgp_impl_decision::{
     CgpImplMisusesOf, ClassifyHeaderTrait, ClassifyInnerBound, DetectCgpImplMisuses,
-    DetectedCgpImplMisuse, WrittenArguments,
+    DetectedCgpImplMisuse, TraitNameAround, WrittenArguments,
 };
 pub use cgp_impl_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
@@ -26,7 +28,8 @@ pub use cgp_impl_misuse::{
     plan_consumer_trait_in_provider_impl, plan_non_cgp_trait_in_cgp_impl,
 };
 pub use cgp_impl_stage::{
-    CgpImplMisuseStage, CgpImplMisuses, HasCgpImplMisuses, IsCgpImplSibling, IsMisusedProvider,
+    CgpImplMisuseStage, CgpImplMisuses, DetectMisusesOnce, HasCgpImplMisuses, IsCgpImplSibling,
+    IsMisdirectedImpl,
 };
 pub use code::{
     CONSUMER_TRAIT_IN_PROVIDER_BOUND, CONSUMER_TRAIT_IN_PROVIDER_IMPL, NON_CGP_TRAIT_IN_CGP_IMPL,
@@ -43,10 +46,10 @@ pub use misuse_facts::{
     SelfType, TypeImplLister, TypeImplListerComponent, TypeParamCounter, TypeParamCounterComponent,
     WrittenArgument, WrittenBound, WrittenTrait,
 };
-pub use provider_impl_decision::ClassifyProviderImplWithoutMacro;
+pub use provider_impl_decision::{ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl};
 pub use provider_impl_stage::{
-    DetectMacrolessProvider, DropMacrolessConsequence, HasMacrolessProviders,
-    ReportMacrolessProvider,
+    DetectMacrolessProvider, FollowsFromMissingMacro, HasMissingMarkerImpls, MissingMarkerImpl,
+    ReportMacrolessProvider, remember_missing_marker,
 };
 pub use provider_trait_in_uses::{
     PlanProviderTraitInUses, ProviderTraitInUses, plan_provider_trait_in_uses,

@@ -63,6 +63,15 @@ pub trait CanFindImplParam {
     fn impl_param(&self, impl_did: DefId, param: DefId) -> Option<Ty>;
 }
 
+/// Telling whether a type holds another one.
+#[cgp_component(HeldTypeRecognizer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanRecognizeHeldType {
+    /// Whether `held` stands in `ty` at any depth, as `Inner` does in `Scaled<Vec<Inner>>`. A type
+    /// holds itself.
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool;
+}
+
 /// Recognizing a blanket trait.
 #[cgp_component(BlanketTraitRecognizer)]
 #[use_type(HasDefIdType.DefId)]
@@ -86,6 +95,18 @@ pub trait CanListTraitFunctions {
     fn trait_functions(&self, name: &str) -> Vec<TraitFunction>;
 }
 
+/// Telling whether a trait is in scope at a call.
+#[cgp_component(CallScopeReader)]
+#[use_type(HasCallType.Call, HasDefIdType.DefId)]
+pub trait CanReadCallScope {
+    /// Whether the trait `trait_did` is in scope at `call`, as the compiler's look-up of a method
+    /// takes it: the module declares it or imports it, or the function around the call imports it.
+    /// An import under another name counts, and so does one without a name, `as _`.
+    ///
+    /// Precondition: the trait declares an item with the name of the function that `call` calls.
+    fn is_in_scope_at(&self, trait_did: DefId, call: Call) -> bool;
+}
+
 /// Reading the arguments that a call gives a trait.
 #[cgp_component(FixedArgumentReader)]
 #[use_type(HasCallType.Call, HasDefIdType.DefId, HasTyType.Ty)]
@@ -96,7 +117,8 @@ pub trait CanReadFixedArguments {
     /// `leading` holds the trait's `Self` and the arguments after it that are known. Each argument
     /// that `call` writes is then compared with the type that `function` declares for it, where its
     /// type can be read without the compiler's type check. With `skip_receiver`, the first argument
-    /// is compared with the second declared type.
+    /// is compared with the second declared type. A function that is passed on without a call has
+    /// no arguments, and fixes nothing.
     ///
     /// `None` for a parameter that the call leaves open, or whose type holds an open part or a
     /// lifetime. A type can hold a generic parameter of the function around the call or of its
@@ -119,12 +141,17 @@ pub trait CanReadFixedArguments {
 pub trait CanPrintTraitBound {
     /// The trait `trait_did` with `arguments`, one for each of its parameters after `Self`, as a
     /// bound writes it: `CanFormatPair<(u32, u64)>`. A parameter without an argument stands by its
-    /// name.
+    /// name. The trait has the name `name` where one is given.
     ///
-    /// Each name is without its path. A definition of another crate has the name on the shortest
-    /// public path to it, which a re-export can change, whatever name the program imports it by.
-    /// Arguments at the end are left out where they equal the defaults of their parameters.
+    /// Every other name is without its path. A definition of another crate has the name on the
+    /// shortest public path to it, which a re-export can change, whatever name the program imports
+    /// it by. Arguments at the end are left out where they equal the defaults of their parameters.
     ///
     /// Precondition: each parameter of the trait is a type.
-    fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String;
+    fn print_trait_bound(
+        &self,
+        trait_did: DefId,
+        name: Option<&str>,
+        arguments: &[Option<Ty>],
+    ) -> String;
 }

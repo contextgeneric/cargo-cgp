@@ -11,12 +11,13 @@ use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
+    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
-    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
+    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
+    TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::HirId;
@@ -39,8 +40,10 @@ delegate_components! {
         CallTypeProviderComponent: UseType<HirId>,
         BodyCallListerComponent: ReadCallsFromHir,
         DefinitionLocatorComponent: ReadDefSpan,
+        CallScopeReaderComponent: ReadTraitsInScope,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
         ImplHeaderReaderComponent: ReadImplTraitRef,
+        HeldTypeRecognizerComponent: SearchTypeArguments,
         ImplParamFinderComponent: FindAmongImplGenerics,
         ItemNamerComponent: NameItemByDefId,
         ReceiverTypeReaderComponent: ReadReceiverBinding,

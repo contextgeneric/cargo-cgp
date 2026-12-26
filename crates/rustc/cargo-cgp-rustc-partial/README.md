@@ -35,8 +35,8 @@ with_subject(program, named, |tcx, ty, _| {
 ```
 
 An extractor reads the same way, with the variants that it can still yield and how it holds their
-values. The whole struct or enum reads as nothing, and so does the builder of a struct without
-fields, whose type has no marker. `builder_target` gives the struct that a builder is for.
+values. The builder of a struct without fields reads too, with nothing to list. The whole struct or
+enum reads as nothing. `builder_target` gives the struct that a builder is for.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

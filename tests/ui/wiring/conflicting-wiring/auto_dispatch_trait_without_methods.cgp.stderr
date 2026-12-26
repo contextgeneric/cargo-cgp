@@ -1,12 +1,13 @@
-error[E0119]: conflicting implementations of trait `Marked` for type `String`
-  --> src/main.rs:16:11
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `Marked` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:15:11
    |
-16 | pub trait Marked {}
+15 | pub trait Marked {}
    |           ^^^^^^ conflicting implementation for `String`
-17 |
-18 | impl Marked for String {}
+16 |
+17 | impl Marked for String {}
    | ---------------------- first implementation here
    |
-   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `Marked` for that struct, or dispatch the enum with `#[derive_dispatch]`
 
 For more information about this error, try `rustc --explain E0119`.

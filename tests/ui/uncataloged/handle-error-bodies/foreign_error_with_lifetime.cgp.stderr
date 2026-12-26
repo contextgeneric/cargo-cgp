@@ -1,34 +1,34 @@
 error[E0277]: [CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`
-  --> src/main.rs:25:17
+  --> src/main.rs:23:17
    |
-25 |     Ok(read(raw)?)
+23 |     Ok(read(raw)?)
    |                 ^
    |
-   = help: raise it with `.raise_error::<Misread<'_>>()?`, a magic method of `#[handle_error]`
+   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`, and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
 
 error[E0277]: [CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`
-  --> src/main.rs:34:17
+  --> src/main.rs:32:17
    |
-34 |     Ok(read(raw)?)
+32 |     Ok(read(raw)?)
    |                 ^
    |
-   = help: raise it with `.raise_error::<Misread<'_>>()?`, a magic method of `#[handle_error]`
+   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`
 
 error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise` does not declare
-  --> src/main.rs:40:15
+  --> src/main.rs:38:15
    |
-40 |     read(raw).raise_error()
+38 |     read(raw).raise_error()
    |               ^^^^^^^^^^^
    |
-   = help: list the type in the attribute, as `#[handle_error(Misread<'_>)]`, or name it at the call, as `.raise_error::<Misread<'_>>()`
+   = help: declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
 
 error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `Misread<'_>`
-  --> src/main.rs:46:14
+  --> src/main.rs:44:14
    |
-46 |     read(raw).wrap_error("raw")
+44 |     read(raw).wrap_error("raw")
    |              ^
    |
-   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<Misread<'_>>(…)`
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`, and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
 
 Some errors have detailed explanations: E0277, E0308.
 For more information about an error, try `rustc --explain E0277`.

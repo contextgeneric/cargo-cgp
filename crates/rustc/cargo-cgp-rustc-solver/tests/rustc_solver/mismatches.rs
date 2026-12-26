@@ -1,7 +1,7 @@
 //! `CanFindProjectionMismatch` on the compiler's context, over impls that the compiler collected.
 
 use cargo_cgp_walk::CanFindProjectionMismatch as _;
-use rustc_middle::ty::TypeVisitableExt as _;
+use rustc_middle::ty::{self, TypeVisitableExt as _};
 
 use crate::rustc_solver::support::{clause, with_subject};
 
@@ -64,21 +64,75 @@ fn an_associated_type_of_another_type_is_found_by_the_impl() {
     }
 }
 
-// Property: a mismatch of a requirement over every lifetime keeps that lifetime, and one of another
-//   requirement keeps none.
+// Property: a requirement on an associated type is passed over where a trait that it rests on does
+//   not hold, its own or the one of a type inside it, on either side. The same requirement counts
+//   once that trait holds, here for `u16`.
 #[test]
-fn a_mismatch_over_every_lifetime_keeps_the_lifetime() {
+fn an_associated_type_of_a_missing_trait_is_no_mismatch() {
+    let items = "pub trait HasUnit { type Unit; }\n\
+                 impl HasUnit for u16 { type Unit = u16; }\n\
+                 pub trait HasRate<T> { type Rate; }\n\
+                 impl<T, U> HasRate<U> for T { type Rate = u32; }\n\
+                 pub trait Alone {}\n\
+                 impl<T> Alone for T where T: HasUnit<Unit = u8> {}\n\
+                 pub trait Required {}\n\
+                 impl<T> Required for T where T: HasUnit + HasRate<u8, Rate = Option<T::Unit>> {}\n\
+                 pub trait Asked {}\n\
+                 impl<T> Asked for T where T: HasUnit + HasRate<Option<T::Unit>, Rate = u8> {}";
+    for (subject, expected) in [("u16", true), ("u32", false)] {
+        with_subject(items, &format!("Subject = ({subject},)"), |cx, tuple, _| {
+            for name in ["Alone", "Required", "Asked"] {
+                let found = cx.projection_mismatch(clause(cx, name, tuple.tuple_fields()));
+                assert_eq!(found.is_some(), expected, "`{name}` of `{subject}`");
+            }
+        });
+    }
+}
+
+// Property: a requirement that holds a type which the walk does not know is passed over, in what is
+//   asked and in what is required. The same requirement counts for a known type.
+#[test]
+fn a_requirement_on_an_unknown_type_is_no_mismatch() {
+    let items = "pub trait HasRate<T> { type Rate; }\n\
+                 impl<T, U> HasRate<U> for T { type Rate = u32; }\n\
+                 pub trait Asked<U> {}\n\
+                 impl<T, U> Asked<U> for T where T: HasRate<U, Rate = u8> {}\n\
+                 pub trait Required<U> {}\n\
+                 impl<T, U> Required<U> for T where T: HasRate<u8, Rate = U> {}";
+    with_subject(items, "Subject = (u16, u8)", |cx, tuple, _| {
+        let [owner, known] = [0, 1].map(|at| tuple.tuple_fields()[at]);
+        let unknown = ty::Ty::new_placeholder(
+            cx.tcx,
+            ty::PlaceholderType::new_anon(ty::UniverseIndex::ROOT, ty::BoundVar::from_u32(0)),
+        );
+        for name in ["Asked", "Required"] {
+            for (argument, expected) in [(known, true), (unknown, false)] {
+                let found = cx.projection_mismatch(clause(cx, name, &[owner, argument]));
+                assert_eq!(found.is_some(), expected, "`{name}` for `{argument}`");
+            }
+        }
+    });
+}
+
+// Property: a mismatch of a requirement over every lifetime holds that lifetime in none of its
+//   types, and equals the one of the same requirement for a single lifetime.
+#[test]
+fn a_mismatch_over_every_lifetime_leaves_the_lifetime_out() {
     let items = "pub trait HasPart<K> { type Part; }\n\
                  impl<'a, T> HasPart<&'a str> for T { type Part = u16; }\n\
                  pub trait IsWhole {}\n\
-                 impl<T> IsWhole for T where T: for<'a> HasPart<&'a str, Part = u8> {}\n\
+                 impl<T> IsWhole for T where T: for<'a> HasPart<&'a str, Part = &'a u8> {}\n\
                  pub trait IsHalf {}\n\
-                 impl<T> IsHalf for T where T: HasPart<&'static str, Part = u8> {}";
+                 impl<T> IsHalf for T where T: HasPart<&'static str, Part = &'static u8> {}";
     with_subject(items, "Subject = (u32,)", |cx, tuple, _| {
-        for (name, keeps) in [("IsWhole", true), ("IsHalf", false)] {
+        let [whole, half] = ["IsWhole", "IsHalf"].map(|name| {
             let found = cx.projection_mismatch(clause(cx, name, tuple.tuple_fields()));
-            let bound = found.expect("a mismatch").trait_ref;
-            assert_eq!(bound.has_escaping_bound_vars(), keeps, "`{name}`: {bound}");
-        }
+            let found = found.expect("a mismatch");
+            assert!(!found.trait_ref.has_escaping_bound_vars(), "`{name}`");
+            assert!(!found.alias.has_escaping_bound_vars(), "`{name}`");
+            assert!(!found.expected.has_escaping_bound_vars(), "`{name}`");
+            found
+        });
+        assert_eq!(whole, half);
     });
 }

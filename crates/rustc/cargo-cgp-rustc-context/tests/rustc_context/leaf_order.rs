@@ -61,6 +61,39 @@ fn a_lookup_that_is_a_dead_end_has_no_cause() {
     assert_eq!(cause_of(SHOP, unmet), None);
 }
 
+// Property: a lookup on a provider with an impl of its own is about that impl exactly when it is
+//   for the component of the obligation above it, whatever arguments the component's key and the
+//   provider take. A lookup for any other key is an entry that the provider's own table lacks.
+#[test]
+fn only_a_look_up_of_the_component_is_about_the_impl() {
+    let shop = "#[cgp_component { name: BookReaderComponent<Value>, provider: BookReader }]\n\
+                pub trait CanReadBook<Value> { fn read(&self, value: Value); }\n\
+                pub struct SpareComponent;\n\
+                pub struct App;\n\
+                pub struct ReadFrom<'a>(pub &'a str);\n\
+                #[cgp_impl(ReadFrom<'a>: BookReaderComponent<String>)]\n\
+                impl<'a> BookReader<String> for App { fn read(&self, _value: String) {} }";
+    let cause = |key: &str| {
+        let types = format!("ReadFrom<'static>, {key}");
+        let lookup = Unmet::bound("DelegateComponent", &types);
+        cause_of(
+            shop,
+            lookup.below("BookReader", "ReadFrom<'static>, App, u8"),
+        )
+    };
+    let of_component = cause("BookReaderComponent<u8>");
+    let is_about_the_impl = matches!(of_component, Some(Leaf::ProviderForOtherArguments(_)));
+    assert!(is_about_the_impl, "{of_component:?}");
+    for key in ["SpareComponent", "Path!(@app.SpareComponent)", "u8"] {
+        let found = cause(key);
+        let is_missing = matches!(
+            &found,
+            Some(Leaf::MissingDispatchEntry(cause)) if cause.table == "ReadFrom<'_>"
+        );
+        assert!(is_missing, "`{key}`: {found:?}");
+    }
+}
+
 // Property: an entry that is there with another provider than required is a mismatch, and no
 //   missing entry.
 #[test]
@@ -73,20 +106,25 @@ fn an_entry_of_another_provider_is_no_missing_entry() {
     check_mismatch(entry, "Delegate", "u8", is_missing);
 }
 
-// Property: a mismatch on a lookup that is a dead-end has no cause. A lookup off the context is one
-//   where no obligation is above it.
+// Property: an entry in the table of a provider with an impl of its own is a mismatch too, though a
+//   lookup of it that failed would be a dead-end.
 #[test]
-fn a_mismatch_on_a_dead_end_has_no_cause() {
-    let entry = Unmet::bound("DelegateComponent", "Table, ShowerComponent");
-    assert_eq!(cause_of(SHOP, entry.giving("Delegate", "u8")), None);
+fn an_entry_in_the_table_of_a_provider_is_a_mismatch() {
+    let entry = Unmet::bound("DelegateComponent", "ShowText, ShowerComponent")
+        .below("Shower", "ShowText, App, String, String");
+    let found = cause_of(SHOP, entry.giving("Delegate", "u8"));
+    let is_mismatch =
+        matches!(&found, Some(Leaf::AssocTypeMismatch(cause)) if cause.assoc == "Delegate");
+    assert!(is_mismatch, "{found:?}");
 }
 
 // Property: a key that a namespace gives another provider than required is a mismatch, and no
 //   missing entry.
 #[test]
 fn a_key_of_a_namespace_with_another_provider_is_a_mismatch() {
-    let key = Unmet::bound("ShopNs", "ShowerComponent, App");
-    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingRedirectWiring(_));
+    let of_table = Unmet::bound("ShopNs", "ShowerComponent, Table");
+    let key = of_table.below("DelegateComponent", "Table, ShowerComponent");
+    let is_missing = |leaf: &Leaf| matches!(leaf, Leaf::MissingDispatchEntry(_));
     check_mismatch(key, "Delegate", "u8", is_missing);
 }
 

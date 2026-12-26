@@ -2,20 +2,22 @@
 
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
-use cargo_cgp_rustc_solver::CheckProjectionsOfImpl;
+use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl};
 use cargo_cgp_rustc_walk::{
-    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
+    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
+    RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
     FingerprintTypeProviderComponent, KeepInCache, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeperComponent, NodeKeyBuilderComponent,
-    NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
-    OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
+    NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
+    ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
+    OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
     ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, UseMaxDepth,
+    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -42,6 +44,10 @@ delegate_components! {
         TraitRendererComponent: RenderTraitGenerics,
         NodeKeeperComponent: KeepInCache,
         DepthCapGetterComponent: UseMaxDepth,
+        TypeHeadReaderComponent: ReadAdtHead,
+        ObligationMeasurerComponent: CountParts,
+        ObligationComparerComponent: CompareParts,
+        OverflowCheckerComponent: AskSolverForOverflow,
     }
 }
 
@@ -65,5 +71,9 @@ check_components! {
         TraitRendererComponent,
         NodeKeeperComponent,
         DepthCapGetterComponent,
+        TypeHeadReaderComponent,
+        ObligationMeasurerComponent,
+        ObligationComparerComponent,
+        OverflowCheckerComponent,
     }
 }

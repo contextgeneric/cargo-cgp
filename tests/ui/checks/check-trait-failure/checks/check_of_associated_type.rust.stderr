@@ -1,0 +1,83 @@
+error[E0277]: the trait bound `GreetName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:53:9
+   |
+53 |         <u8 as HasKey>::Key,
+   |         ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetName`
+  --> src/main.rs:22:16
+   |
+22 | #[cgp_impl(new GreetName)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetName`
+  --> src/main.rs:23:1
+   |
+22 |   #[cgp_impl(new GreetName)]
+   |   --------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+23 | / impl Greeter {
+24 | |     fn greet(&self, #[implicit] name: &str) {
+25 | |         println!("Hello, {name}!");
+26 | |     }
+27 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         <u8 as HasKey>::Key,
+54 | |     }
+55 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Mall: CanUseComponent<NotAKey>` is not satisfied
+  --> src/main.rs:61:9
+   |
+61 |         <u16 as HasKey>::Key,
+   |         ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<NotAKey>` is not implemented for `Mall`
+  --> src/main.rs:57:1
+   |
+57 | pub struct Mall;
+   | ^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:59:1
+   |
+59 | / check_components! {
+60 | |     Mall {
+61 | |         <u16 as HasKey>::Key,
+62 | |     }
+63 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Shop<T>: CanUseComponent<<T as HasKey>::Key>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         T::Key,
+   |         ^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<<T as HasKey>::Key>` is not implemented for `Shop<T>`
+  --> src/main.rs:65:1
+   |
+65 | pub struct Shop<T>(pub T);
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     <T: HasKey> Shop<T> {
+69 | |         T::Key,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckShop`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

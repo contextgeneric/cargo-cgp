@@ -11,13 +11,14 @@ use cargo_cgp_facts::{
     ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
     MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, OwnNameTyPrinter,
     OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, SpanTypeProviderComponent, TraitParam, TraitParamLister,
-    TraitParamListerComponent, TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
-    WrittenType,
+    ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent, SpanTypeProviderComponent,
+    TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
+    TypeParamNamer, TypeParamNamerComponent, WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
+    CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
+    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
     ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
     TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
     TraitFunctionListerComponent,
@@ -77,6 +78,10 @@ pub struct ProgramCx {
     /// The generic parameters of each impl.
     pub impl_params: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The traits in scope at each call.
+    pub in_scope: Vec<(usize, &'static str)>,
+    /// The names that the module around an impl has: the impl, the trait, and the name.
+    pub module_names: Vec<(&'static str, &'static str, &'static str)>,
     pub fixed: Vec<Fixed>,
 }
 
@@ -93,8 +98,8 @@ pub const CARET: ByteRange = ByteRange { lo: 500, hi: 505 };
 
 /// The impl of a `#[cgp_fn]` for its context `?Self`, over `?T`.
 pub const FN_IMPL: &str = "impl Wave";
-/// The impl of a `#[cgp_impl]` for the provider `GreetTwice`, over the context `?Context`, the
-/// inner provider `?Inner`, and `?T`.
+/// The impl of a `#[cgp_impl]` for the provider `GreetTwice<?Inner>`, over the context `?Context`,
+/// and `?T`.
 pub const PROVIDER_IMPL: &str = "impl Greeter for GreetTwice";
 
 /// The type parameters `names`.
@@ -156,7 +161,7 @@ pub fn shop() -> ProgramCx {
                 PROVIDER_IMPL,
                 ImplHeader::<ProgramCx> {
                     trait_did: "shop::Greeter",
-                    self_type: "GreetTwice",
+                    self_type: "GreetTwice<?Inner>",
                     first_argument: Some("?Context"),
                 },
             ),
@@ -178,6 +183,8 @@ pub fn shop() -> ProgramCx {
                 "greet",
             ),
         ],
+        in_scope: Vec::new(),
+        module_names: Vec::new(),
         fixed: Vec::new(),
     }
 }
@@ -309,6 +316,15 @@ impl ImplParamFinder {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl HeldTypeRecognizer {
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool {
+        let mut parts = ty.split(['<', '>', ',', ' ']);
+        parts.any(|part| part == held)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl BlanketTraitRecognizer {
     /// A consumer trait and a provider trait have an impl for a type parameter too.
@@ -372,6 +388,19 @@ impl TraitParamLister {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasCallType.{Call = usize}, HasDefIdType.{DefId = &'static str})]
+impl CallScopeReader {
+    fn is_in_scope_at(
+        &self,
+        #[implicit] in_scope: &Vec<(usize, &'static str)>,
+        trait_did: DefId,
+        call: Call,
+    ) -> bool {
+        in_scope.contains(&(call, trait_did))
+    }
+}
+
 /// Only the question that the program lists has an answer.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(
@@ -406,6 +435,7 @@ impl TraitBoundPrinter {
         &self,
         #[implicit] traits: &Vec<Trait>,
         trait_did: DefId,
+        name: Option<&str>,
         arguments: &[Option<Ty>],
     ) -> String {
         let mut found = traits.iter().filter(|declared| declared.path == trait_did);
@@ -418,7 +448,7 @@ impl TraitBoundPrinter {
         let written: Vec<_> = std::iter::zip(params, arguments)
             .map(|(param, argument)| argument.unwrap_or(&param.name))
             .collect();
-        let name = last_segment(trait_did);
+        let name = name.map_or_else(|| last_segment(trait_did), str::to_owned);
         if written.is_empty() {
             name
         } else {
@@ -493,6 +523,21 @@ impl OwnNameTyPrinter {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ScopeNamer {
+    fn name_in_scope(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        owner: DefId,
+    ) -> Option<String> {
+        let mut names = module_names.iter();
+        let found = names.find(|(of, named, _)| (*of, *named) == (owner, item))?;
+        Some(found.2.to_owned())
+    }
+}
+
 /// Gives the place back, which is its bytes.
 #[cgp_impl(new ReadRange)]
 #[use_type(HasSpanType.{Span = ByteRange})]
@@ -516,12 +561,14 @@ delegate_components! {
             BoundedTypeListerComponent,
             TypeParamNamerComponent,
             ParamRecognizerComponent,
+            HeldTypeRecognizerComponent,
             ImplParamFinderComponent,
             BlanketTraitRecognizerComponent,
             TraitFunctionListerComponent,
             CallTraitFinderComponent,
             DefinitionLocatorComponent,
             TraitParamListerComponent,
+            CallScopeReaderComponent,
             FixedArgumentReaderComponent,
             TraitBoundPrinterComponent,
             MacroImplRecognizerComponent,
@@ -529,6 +576,7 @@ delegate_components! {
             ProviderTraitFinderComponent,
             ComponentKeyReaderComponent,
             ItemNamerComponent,
+            ScopeNamerComponent,
             OwnNameTyPrinterComponent,
         ]: AnswerFromProgram,
     }

@@ -1,17 +1,14 @@
 //! An entry listed twice whose check impl shares its place with the impls of other entries.
 //!
-//! The tool reads the entry off the first check impl at the caret. The table of `App` lists
-//! `ShowerComponent: u8` twice, once in a list that also gives it `String`, and both impls of the
-//! list stand on its first key. The `[CGP-E015]` names `ShowerComponent: String`, which is there
-//! once. One macro of the program's own writes the tables of `Shop` and `Mall`, so their second
-//! impls share a place. Both errors read as `Shop`'s, and one is dropped as a repeat of the other.
-//! The one that stays names `Shop` in its message and `Mall` at its caret.
+//! The table of `App` lists `ShowerComponent: u8` twice, once in a list that also gives it
+//! `String`, and both impls of the list stand on its first key. The compiler's message names the
+//! entry in conflict, so the `[CGP-E015]` names `ShowerComponent: u8` and not the first check
+//! there. One macro of the program's own writes the tables of `Shop` and `Mall`, so their second
+//! impls share a place. The message names the context too, and each table gets its own report.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E015
 
 use cgp::prelude::*;

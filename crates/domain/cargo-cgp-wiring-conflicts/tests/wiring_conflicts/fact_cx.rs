@@ -8,17 +8,21 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
-    OrphanCandidate, OrphanCandidateLister, OrphanCandidateListerComponent, OrphanTrigger,
-    OrphanTriggerReader, OrphanTriggerReaderComponent,
+    MacroCallComparer, MacroCallComparerComponent, OrphanCandidate, OrphanCandidateLister,
+    OrphanCandidateListerComponent, OrphanTrigger, OrphanTriggerReader,
+    OrphanTriggerReaderComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
-/// A place in the source, and whether a CGP macro generated it.
+/// A place in the source, whether a CGP macro generated it, and the call of the program's macro
+/// that it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestSpan {
     pub range: ByteRange,
     pub from_cgp_macro: bool,
+    /// The call by its number, or 0 for none.
+    pub call: u32,
 }
 
 /// The bytes from `lo` to `hi`.
@@ -26,8 +30,8 @@ pub fn bytes(lo: u32, hi: u32) -> ByteRange {
     ByteRange { lo, hi }
 }
 
-/// A key that holds a type parameter, which has no wording.
-pub const GENERIC_KEY: &str = "Vec<T>";
+/// A path with a segment that `Path!` cannot write, which has no wording.
+pub const UNWORDED_KEY: &str = "@app.?";
 /// A key that is a type parameter, which a namespace join has.
 pub const BLANKET_KEY: &str = "T";
 /// An impl that a re-opened namespace generated. Every other impl is a registration's.
@@ -35,9 +39,12 @@ pub const REOPENING_IMPL: &str = "reopening";
 
 /// A program with `candidates` as its rejected registrations. A definition and a type are their own
 /// names.
-#[derive(Clone, HasField)]
+#[derive(Clone, Default, HasField)]
 pub struct TestFactCx {
     pub candidates: Vec<OrphanCandidate<TestFactCx>>,
+    /// The impls that a call of the program's macro writes, each with the number of the call. The
+    /// others come from none.
+    pub calls: Vec<(&'static str, u32)>,
 }
 
 /// Answers each fact from the values above.
@@ -83,7 +90,7 @@ impl ItemNamer {
 impl OwnNameKeyDescriber {
     fn describe_key_by_own_name(&self, key: Ty, _impl_did: DefId) -> Option<WiringKey> {
         match key {
-            GENERIC_KEY => None,
+            UNWORDED_KEY => None,
             BLANKET_KEY => Some(WiringKey::Blanket("AppNamespace".to_owned())),
             _ => Some(WiringKey::Component(key.to_owned())),
         }
@@ -102,6 +109,20 @@ impl OrphanTriggerReader {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = TestSpan})]
+impl MacroCallComparer {
+    fn is_of_same_call(
+        &self,
+        #[implicit] calls: &Vec<(&'static str, u32)>,
+        impl_did: DefId,
+        span: Span,
+    ) -> bool {
+        let call = calls.iter().find(|(of, _)| *of == impl_did);
+        call.map_or(0, |(_, call)| *call) == span.call
+    }
+}
+
 delegate_components! {
     TestFactCx {
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -114,6 +135,7 @@ delegate_components! {
             ItemNamerComponent,
             OwnNameKeyDescriberComponent,
             OrphanTriggerReaderComponent,
+            MacroCallComparerComponent,
         ]: AnswerFromLists,
     }
 }

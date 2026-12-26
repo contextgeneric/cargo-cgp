@@ -1,91 +1,91 @@
 error[E0277]: the trait bound `__Context__: HasName` is not satisfied
-  --> src/main.rs:42:1
+  --> src/main.rs:40:1
    |
-42 | #[cgp_impl(new GreetHello)]
+40 | #[cgp_impl(new GreetHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
 note: required for `__Context__` to implement `HasName`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | #[cgp_auto_getter]
+16 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
-19 | pub trait HasName {
+17 | pub trait HasName {
    |           ^^^^^^^
 note: required by a bound in `Greeter`
-  --> src/main.rs:34:10
+  --> src/main.rs:32:10
    |
-33 | #[cgp_component(Greeter)]
-34 | #[extend(HasName)]
+31 | #[cgp_component(Greeter)]
+32 | #[extend(HasName)]
    |          ^^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: HasAge` is not satisfied
-  --> src/main.rs:42:1
+  --> src/main.rs:40:1
    |
-42 | #[cgp_impl(new GreetHello)]
+40 | #[cgp_impl(new GreetHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `HasField<Symbol<3, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
 note: required for `__Context__` to implement `HasAge`
-  --> src/main.rs:23:1
+  --> src/main.rs:21:1
    |
-23 | #[cgp_auto_getter]
+21 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
-24 | pub trait HasAge {
+22 | pub trait HasAge {
    |           ^^^^^^
 note: required by a bound in `Greeter`
-  --> src/main.rs:35:21
+  --> src/main.rs:33:21
    |
-33 | #[cgp_component(Greeter)]
-34 | #[extend(HasName)]
-35 | pub trait CanGreet: HasAge
+31 | #[cgp_component(Greeter)]
+32 | #[extend(HasName)]
+33 | pub trait CanGreet: HasAge
    |                     ^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: HasTag` is not satisfied
-  --> src/main.rs:42:1
+  --> src/main.rs:40:1
    |
-42 | #[cgp_impl(new GreetHello)]
+40 | #[cgp_impl(new GreetHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `HasField<Symbol<3, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
 note: required for `__Context__` to implement `HasTag`
-  --> src/main.rs:28:1
+  --> src/main.rs:26:1
    |
-28 | #[cgp_auto_getter]
+26 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
-29 | pub trait HasTag {
+27 | pub trait HasTag {
    |           ^^^^^^
 note: required by a bound in `Greeter`
-  --> src/main.rs:37:11
+  --> src/main.rs:35:11
    |
-33 | #[cgp_component(Greeter)]
+31 | #[cgp_component(Greeter)]
 ...
-37 |     Self: HasTag,
+35 |     Self: HasTag,
    |           ^^^^^^ required by this bound in `Greeter`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `__Context__: HasName` is not satisfied
-  --> src/main.rs:56:1
+  --> src/main.rs:54:1
    |
-56 | #[cgp_impl(new WaveHello)]
+54 | #[cgp_impl(new WaveHello)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
 note: required for `__Context__` to implement `HasName`
-  --> src/main.rs:18:1
+  --> src/main.rs:16:1
    |
-18 | #[cgp_auto_getter]
+16 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
-19 | pub trait HasName {
+17 | pub trait HasName {
    |           ^^^^^^^
 note: required by a bound in `Waver`
-  --> src/main.rs:51:11
+  --> src/main.rs:49:11
    |
-47 | #[cgp_component(Waver)]
+45 | #[cgp_component(Waver)]
 ...
-51 |     Self: HasName,
+49 |     Self: HasName,
    |           ^^^^^^^ required by this bound in `Waver`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 

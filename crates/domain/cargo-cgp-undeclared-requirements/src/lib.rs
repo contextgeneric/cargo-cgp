@@ -5,6 +5,8 @@
 mod code;
 mod definition_facts;
 mod enclosing_definition;
+mod ill_formed_type_stage;
+mod lifetime_instance;
 mod misspelling_decision;
 mod requirement;
 mod requirement_decision;
@@ -18,34 +20,45 @@ mod use_type_misspelling;
 
 pub use code::{ABSTRACT_TYPE_NOT_IMPORTED, UNDECLARED_REQUIREMENT};
 pub use definition_facts::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, CanListAssociatedItems, CanListBlanketImpls,
-    CanListContextParamImpls, CanListMethodOwners, CanListTraitRequirements, CanPrintContextBound,
-    CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
+    BlanketImplLister, BlanketImplListerComponent, CanListAssociatedTypes, CanListBareTypes,
+    CanListBlanketImpls, CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements,
+    CanPrintContextBound, CanPrintErrorBounds, CanReadPathTrait, CanReadPrecedingText,
+    CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent, ContextParamImpl,
+    ContextParamImplLister, ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter,
+    ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround, ItemsAroundLister,
+    ItemsAroundListerComponent, PathTraitReader, PathTraitReaderComponent, PrecedingTextReader,
     PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 pub use enclosing_definition::{EnclosingDefinition, ImportableType};
-pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType};
+pub use ill_formed_type_stage::IllFormedTypeStage;
+pub use lifetime_instance::is_instance_over_lifetimes;
+pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
 pub use requirement::{
     PlanUndeclaredRequirement, Requirement, UndeclaredRequirement, plan_undeclared_requirement,
     undeclared_requirement_helps,
 };
 pub use requirement_decision::{
-    ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement, UnmetRequirement,
-    UnmetRequirements,
+    ClassifyUndeclaredRequirement, ContextImplsAt, DetectedUndeclaredRequirement, UnmetRequirement,
+    UnmetRequirements, is_ill_formed_by_requirements, names_requirement_text,
 };
-pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
-pub use signals::unresolved_assoc_type_in_text;
+pub use requirement_stage::{
+    ConvertUnresolvedType, DetectUndeclared, IsExplainedByUse, UndeclaredRequirementStage,
+};
+pub use signals::{
+    ill_formed_type_in_text, names_context_bound_text, names_ill_formed_context_type_text,
+    required_impl_in_text, unresolved_assoc_type_in_text,
+};
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
     unimported_abstract_type_help,
 };
 pub use unimported_decision::{
-    ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
+    BareUses, ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,
 };
 pub use unimported_memory::{AbstractTypeUse, HasUnimportedMemory, UnimportedMemory};
-pub use unimported_stage::{DetectUnimported, UnimportedAbstractTypeStage};
+pub use unimported_stage::{
+    DetectUnimported, DropUnresolvedTypes, IsUnresolvedTypeAt, UnimportedAbstractTypeStage,
+};
 pub use use_type_misspelling::{UseTypeMisspelling, use_type_misspelling_help};

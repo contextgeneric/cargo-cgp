@@ -26,6 +26,8 @@ pub enum DataLeaf {
     DataTraitUnimplemented(DataTraitUnimplemented),
     /// A builder's field that is not held as optional.
     FieldNotOptional(FieldNotOptional),
+    /// A builder's fields that are held as optional.
+    FieldsAreOptional(FieldsAreOptional),
     /// A partial value given where its struct or enum belongs.
     PartialLacksDataTrait(PartialLacksDataTrait),
 }
@@ -134,6 +136,28 @@ pub struct FieldNotOptional {
     /// The conversion to an optional builder (`to_optional`), when the builder takes it, for the
     /// `help`. It is not part of the leaf's identity.
     pub convert: Option<SuggestedCall>,
+}
+
+/// Fields that an optional builder holds as optional, which an operation needs plainly unset or
+/// set: a builder step or `build_field` after `to_optional`, or a `take_field`, a read, or a
+/// `finalize_build` of such a field. The counterpart of [`FieldNotOptional`].
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FieldsAreOptional {
+    /// The fields, in declaration order, e.g. `["port"]`. Only a finalize needs several.
+    pub names: Vec<String>,
+    /// The struct the builder builds, e.g. `App`.
+    pub owner: String,
+    /// The state that the operation needs each field to be in.
+    pub needed: NeededState,
+}
+
+/// A state of a builder's field that an operation can need, beside the optional one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NeededState {
+    /// The builder must not hold the field yet.
+    Unset,
+    /// The builder must hold the field.
+    Set,
 }
 
 /// A partial value (a record builder or an enum extractor) given to an operation that needs a

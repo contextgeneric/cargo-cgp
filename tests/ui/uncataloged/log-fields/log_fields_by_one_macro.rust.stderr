@@ -1,18 +1,18 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:26:21
+  --> src/main.rs:25:21
    |
-21 | macro_rules! log_functions {
+20 | macro_rules! log_functions {
 ...
-26 |             log_info!(user = user; "first");
+25 |             log_info!(user = user; "first");
    |                     ^ unsatisfied trait bound
 ...
-37 | log_functions!(log_user, log_shop);
+36 | log_functions!(log_user, log_shop);
    | ---------------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:16:1
+  --> src/main.rs:15:1
    |
-16 | pub struct User;
+15 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -29,20 +29,20 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Shop: LogValue` is not satisfied
-  --> src/main.rs:32:21
+  --> src/main.rs:31:21
    |
-21 | macro_rules! log_functions {
+20 | macro_rules! log_functions {
 ...
-32 |             log_info!(shop = shop; "second");
+31 |             log_info!(shop = shop; "second");
    |                     ^ unsatisfied trait bound
 ...
-37 | log_functions!(log_user, log_shop);
+36 | log_functions!(log_user, log_shop);
    | ---------------------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `Shop`
-  --> src/main.rs:19:1
+  --> src/main.rs:18:1
    |
-19 | pub struct Shop;
+18 | pub struct Shop;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -59,20 +59,20 @@ help: the trait `LogValue` is not implemented for `Shop`
    = note: required for the cast from `&&Shop` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:44:21
+  --> src/main.rs:43:21
    |
-39 | macro_rules! log_function {
+38 | macro_rules! log_function {
 ...
-44 |             log_info!(user = user; "one");
+43 |             log_info!(user = user; "one");
    |                     ^ unsatisfied trait bound
 ...
-49 | log_function!(log_one);
+48 | log_function!(log_one);
    | ---------------------- in this macro invocation
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:16:1
+  --> src/main.rs:15:1
    |
-16 | pub struct User;
+15 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

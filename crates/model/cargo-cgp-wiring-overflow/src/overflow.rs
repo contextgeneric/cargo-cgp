@@ -58,17 +58,17 @@ pub struct OverflowStep {
 }
 
 /// The clause that ends a never-resolving headline, after "never resolves, because": the lookup
-/// leads back to itself, or grows with each step (naming the first larger requirement when known).
+/// leads back to itself, or grows at every step (naming the first larger requirement when known).
+/// The clause leaves the trait of the headline out, since the lookup of another one can be the one
+/// that grows below it.
 pub fn wiring_overflow_reason(overflow: &WiringOverflow) -> String {
     match overflow {
         WiringOverflow::Cycle { .. } => "the lookup leads back to itself".to_owned(),
         WiringOverflow::Growing {
             larger: Some(larger),
             ..
-        } => format!("each step requires it for a larger type (`{larger}`, …)"),
-        WiringOverflow::Growing { larger: None, .. } => {
-            "each step requires it for a larger type".to_owned()
-        }
+        } => format!("the lookup grows at every step (`{larger}`, …)"),
+        WiringOverflow::Growing { larger: None, .. } => "the lookup grows at every step".to_owned(),
     }
 }
 
@@ -108,6 +108,9 @@ pub fn wiring_overflow_help(overflow: &WiringOverflow) -> String {
 /// `overflow` says how it never resolves, as the walk to its causes found it: a cycle
 /// ([`WIRING_CYCLE`]) or a growing lookup ([`GROWING_LOOKUP`]). The fix rides in
 /// [`wiring_overflow_help`], kept out of the header so the headline stays one sentence.
+///
+/// The header names the trait of a call as the message writes it, with its module where the message
+/// has one, and that of a check as the map does.
 #[cgp_fn]
 pub fn rewrite_wiring_overflow(
     &self,
@@ -126,15 +129,10 @@ pub fn rewrite_wiring_overflow(
         let generics = render_trait_generics(&[], &args[1..], entry.params);
         format!("{}{generics}", entry.consumer)
     } else {
-        let name = last_segment(path);
-        if !names.is_consumer(name) {
+        if !names.is_consumer(path) {
             return None;
         }
-        if args_str.is_empty() {
-            name.to_owned()
-        } else {
-            format!("{name}<{args_str}>")
-        }
+        trait_ref.to_owned()
     };
     let code = match overflow {
         WiringOverflow::Cycle { .. } => WIRING_CYCLE,

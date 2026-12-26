@@ -7,11 +7,10 @@ use cargo_cgp_bounds::{
 };
 use cargo_cgp_facts::{
     AbstractTypeReader, AbstractTypeReaderComponent, ConsumerTraitFinder,
-    ConsumerTraitFinderComponent, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, ItemNamer,
-    ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent, SymbolDecoder,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType,
+    HasTyType, ItemNamer, ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent,
+    SymbolDecoder, SymbolDecoderComponent, TraitNamer, TraitNamerComponent,
+    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -58,8 +57,6 @@ pub struct TestFactCx {
     pub open: Vec<TestTy>,
     /// The traits that declare an abstract type, each with its key.
     pub abstract_types: Vec<(&'static str, TestTy)>,
-    /// The types on which a lookup in a table is a dead-end.
-    pub dead_ends: Vec<TestTy>,
     /// The traits whose obligations are the steps of a dispatch, each with what gives the type of
     /// the variant below it.
     pub steps: Vec<(&'static str, DispatchedOwner<TestFactCx>)>,
@@ -168,6 +165,14 @@ impl ItemNamer {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl TyPrinter {
     fn print_ty(&self, ty: Ty) -> String {
@@ -184,17 +189,6 @@ impl BoundPrinter {
 
     fn print_bound_trait(&self, bound: TraitRef) -> String {
         print_trait(bound)
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy})]
-impl TypeNamer {
-    fn type_name(&self, ty: Ty) -> Option<String> {
-        match ty {
-            TestTy::Named(name) | TestTy::Key(name) => Some(name.to_owned()),
-            _ => None,
-        }
     }
 }
 
@@ -231,20 +225,6 @@ impl AbstractTypeReader {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
-impl DeadEndLookupRecognizer {
-    fn is_dead_end_lookup(
-        &self,
-        #[implicit] dead_ends: &Vec<TestTy>,
-        bound: TraitRef,
-        _context: Ty,
-        _parent: Option<TraitRef>,
-    ) -> bool {
-        bound.trait_name == "DelegateComponent" && dead_ends.contains(&bound.ty)
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
 #[use_type(
     HasDefIdType.{DefId = &'static str},
     HasTyType.{Ty = TestTy},
@@ -276,13 +256,11 @@ delegate_components! {
             PartialReaderComponent,
             SymbolDecoderComponent,
             ConsumerTraitFinderComponent,
-            ItemNamerComponent,
+            ItemNamerComponent, TraitNamerComponent,
             TyPrinterComponent,
             BoundPrinterComponent,
-            TypeNamerComponent,
             ProjectionResolverComponent,
             AbstractTypeReaderComponent,
-            DeadEndLookupRecognizerComponent,
             DispatchedOwnerFinderComponent,
         ]: AnswerFromLists,
     }

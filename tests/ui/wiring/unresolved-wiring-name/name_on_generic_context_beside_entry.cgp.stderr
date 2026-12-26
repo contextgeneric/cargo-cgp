@@ -1,0 +1,19 @@
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:32:9
+   |
+32 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^
+   |
+help: a component with a similar name exists
+   |
+32 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0275]: overflow evaluating the requirement `Shop<u8>: CanGreet`
+  --> src/main.rs:44:12
+   |
+44 |     second.greet();
+   |            ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

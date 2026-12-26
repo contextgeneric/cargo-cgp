@@ -1,18 +1,17 @@
 //! Tests for the plan over the names that do not resolve.
 
 use cargo_cgp_claim::Claim;
+use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, KeyNamesNoComponent, NameAction, NameSlot,
-    PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared,
-    UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentPrivate, EntryKey,
+    KeyNamesNoComponent, MisspelledKey, NameAction, NameSlot, OtherEntry, PathTypeNotDeclared,
+    PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, UnresolvedNameCandidate,
+    UnresolvedNamesPlan, UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, program};
 
 type Action = NameAction<NamesCx>;
-
-/// Where the key of the entries is.
-const KEY: At = At(5, "GreeterComponent");
 
 /// The candidate for the name at `span`.
 fn name(span: At) -> UnresolvedNameCandidate<NamesCx> {
@@ -32,7 +31,7 @@ fn plan(cx: &NamesCx, spans: &[At]) -> UnresolvedNamesPlan<NamesCx> {
 /// The key of an entry of `Person`.
 fn as_key() -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Key {
-        key: key(KEY, None),
+        key: key(None),
         impl_did: "Person",
     }
 }
@@ -40,7 +39,7 @@ fn as_key() -> NameSlot<NamesCx> {
 /// The value of the entry of `item` in the wiring of `context`.
 fn as_value(item: Option<&'static str>, context: &'static str) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Value {
-        key: key(KEY, item),
+        key: key(item),
         impl_did: context,
     }
 }
@@ -48,7 +47,7 @@ fn as_value(item: Option<&'static str>, context: &'static str) -> NameSlot<Names
 /// A type in a path of the entry of [`GREETER`] in the wiring of `Person`.
 fn in_path(in_value: bool, whole_segment: bool) -> NameSlot<NamesCx> {
     NameSlot::<NamesCx>::Inside {
-        key: key(KEY, Some(GREETER.marker)),
+        key: key(Some(GREETER.marker)),
         impl_did: "Person",
         in_value,
         whole_segment,
@@ -81,11 +80,18 @@ fn path_type(name: &str, whole_segment: bool) -> UnresolvedWiringName {
 }
 
 /// The requirements that an entry of [`GREETER`] in the wiring of `context` leaves unprovable.
-fn requirements(context: &str) -> Vec<String> {
-    vec![
-        format!("{context}: CanGreet"),
-        format!("{context}: CanUseComponent<GreeterComponent"),
-    ]
+fn requirements(context: &str) -> Vec<UnprovableRequirement> {
+    requirements_of(UnprovableContext::Exactly(context.to_owned()))
+}
+
+/// The requirements that an entry of `context` leaves unprovable for the component of [`GREETER`].
+fn requirements_of(context: UnprovableContext) -> Vec<UnprovableRequirement> {
+    ["CanGreet", "CanUseComponent<GreeterComponent"]
+        .map(|required| UnprovableRequirement {
+            context: context.clone(),
+            required: required.to_owned(),
+        })
+        .to_vec()
 }
 
 /// Another component with the names of [`GREETER`], in another module.
@@ -95,50 +101,214 @@ const TWIN: Trio = Trio {
     marker: "mall::GreeterComponent",
 };
 
-// Property: a key is one component to import, or the guessed key of one consumer trait, or left. It
-//   leaves no requirement unprovable.
+// Property: a key is one component to import, or the guessed key of one consumer trait, or left.
+//   Each component of its own name, or of the trait that it was guessed from, is left unprovable,
+//   also when the key itself is left.
 #[test]
-fn a_key_names_one_component_or_one_consumer_trait() {
+fn a_key_leaves_the_component_that_it_names_unprovable() {
     let guessed = UnresolvedWiringName::KeyNamesNoComponent(KeyNamesNoComponent {
         key: "CanGreetComponent".to_owned(),
         consumer: "CanGreet".to_owned(),
         component: "GreeterComponent".to_owned(),
     });
-    for (written, trios, private, expected) in [
+    let imported = || Some((not_imported(GREETER.marker), true));
+    let greeter = || requirements("Person");
+    for (written, trios, unreachable, expected, unprovable) in [
         (
             "GreeterComponent",
             vec![GREETER],
             vec![],
-            Some((not_imported(GREETER.marker), true)),
+            imported(),
+            greeter(),
         ),
-        ("GreeterComponent", vec![GREETER, TWIN], vec![], None),
+        (
+            "GreeterComponent",
+            vec![GREETER, TWIN],
+            vec![],
+            None,
+            greeter(),
+        ),
         (
             "GreeterComponent",
             vec![GREETER],
             vec![GREETER.marker],
             None,
+            greeter(),
         ),
         (
             "CanGreetComponent",
             vec![GREETER],
             vec![],
             Some((guessed, false)),
+            greeter(),
         ),
-        ("CanGreetComponent", vec![GREETER, TWIN], vec![], None),
-        ("CanWaveComponent", vec![GREETER], vec![], None),
-        ("CanGreet", vec![GREETER], vec![], None),
+        (
+            "CanGreetComponent",
+            vec![GREETER, TWIN],
+            vec![],
+            None,
+            vec![],
+        ),
+        ("CanWaveComponent", vec![GREETER], vec![], None, vec![]),
+        ("CanGreet", vec![GREETER], vec![], None, vec![]),
     ] {
         let at = At(10, written);
         let cx = NamesCx {
             slots: vec![(at, as_key())],
-            private,
+            unreachable,
             ..program(&trios)
         };
         let plan = plan(&cx, &[at]);
         let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
         let expected = expected.as_ref().map(|(name, fix)| (name, *fix));
         assert_eq!(found, expected, "`{written}` among {trios:?}");
-        assert!(plan.overflow_requirements.is_empty());
+        assert_eq!(plan.overflow_requirements, unprovable, "`{written}`");
+    }
+}
+
+// Property: a key close to a component's name is that component misspelled, with an edit exactly
+//   where the component is in scope. It is left when a type of its name is declared, which it then
+//   lacks the import of.
+#[test]
+fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
+    let at = At(10, "GreeterComponet");
+    let misspelled = UnresolvedWiringName::MisspelledKey(MisspelledKey {
+        key: "GreeterComponet".to_owned(),
+        component: "GreeterComponent".to_owned(),
+    });
+    for (in_scope, declared, expected) in [
+        (true, false, Some((&misspelled, true))),
+        (false, false, Some((&misspelled, false))),
+        (true, true, None),
+    ] {
+        let mut cx = NamesCx {
+            slots: vec![(at, as_key())],
+            ..program(&[GREETER])
+        };
+        if in_scope {
+            cx.scope.push((GREETER.marker, true));
+        }
+        if declared {
+            cx.declared.push("GreeterComponet");
+        }
+        let plan = plan(&cx, &[at]);
+        let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+        assert_eq!(found, expected, "in scope {in_scope}, declared {declared}");
+        let unprovable = if declared {
+            vec![]
+        } else {
+            requirements("Person")
+        };
+        assert_eq!(plan.overflow_requirements, unprovable);
+    }
+}
+
+// Property: a key records nothing for a component that the same context also wires elsewhere, and
+//   is reported all the same.
+// Concern: the overflow of a cycle in the other entry would be dropped as the key's consequence.
+// Handled: only a component without another entry is recorded.
+#[test]
+fn a_component_wired_by_another_entry_keeps_its_overflow() {
+    for written in ["GreeterComponent", "CanGreetComponent", "GreeterComponet"] {
+        let at = At(10, written);
+        for (context, unprovable) in [("Person", vec![]), ("Robot", requirements("Person"))] {
+            let cx = NamesCx {
+                slots: vec![(at, as_key())],
+                other_entries: vec![(context, GREETER.marker, OtherEntry::ForSame)],
+                ..program(&[GREETER])
+            };
+            let plan = plan(&cx, &[at]);
+            assert!(plan.actions[0].is_some(), "`{written}` is reported");
+            assert_eq!(
+                plan.overflow_requirements, unprovable,
+                "`{written}` beside an entry of `{context}`"
+            );
+        }
+    }
+}
+
+// Property: the context of an entry with parameters stands for each of its instances, for a key and
+//   for a value, unless another entry wires the component for some of them. It then stands for
+//   itself alone. A context without parameters always does.
+// Concern: the cycle of an entry for `App<u32>` would be dropped as the consequence of a wrong name
+//   on `App<T>`.
+// Handled: an instance counts only where no other entry can be for it.
+#[test]
+fn a_context_with_parameters_stands_for_its_instances() {
+    let exactly = UnprovableContext::Exactly("App<T>".to_owned());
+    let any = UnprovableContext::AnyInstanceOf {
+        context: "App<T>".to_owned(),
+        params: vec!["T".to_owned()],
+    };
+    let as_key = NameSlot::<NamesCx>::Key {
+        key: key(None),
+        impl_did: "App<T>",
+    };
+    for (written, slot) in [
+        ("GreetHi", as_value(Some(GREETER.marker), "App<T>")),
+        ("GreeterComponet", as_key),
+    ] {
+        let at = At(10, written);
+        for (params, other, expected) in [
+            (vec!["T"], OtherEntry::None, &any),
+            (vec!["T"], OtherEntry::ForSome, &exactly),
+            (vec![], OtherEntry::None, &exactly),
+        ] {
+            let cx = NamesCx {
+                slots: vec![(at, slot)],
+                params: vec![("App<T>", params)],
+                other_entries: vec![("App<T>", GREETER.marker, other)],
+                ..program(&[GREETER])
+            };
+            assert_eq!(
+                plan(&cx, &[at]).overflow_requirements,
+                requirements_of(expected.clone()),
+                "`{written}` beside {other:?}"
+            );
+        }
+    }
+}
+
+// Property: each entry at the place of a name records what it leaves unprovable, once however often
+//   the name is reported there, and an entry whose key resolves records nothing.
+// Concern: a macro of the program can write an entry in two modules, and one of them can have the
+//   name. The cycle of that entry would be dropped as the consequence of the other's error.
+// Handled: a key that names something is passed, and a value that resolves is no place.
+#[test]
+fn each_entry_at_a_place_records_its_requirements_once() {
+    let of = |key: EntryKey<NamesCx>, context| {
+        let impl_did = context;
+        NameSlot::<NamesCx>::Key { key, impl_did }
+    };
+    let resolved = Some(GREETER.marker);
+    let both = [requirements("Person"), requirements("Robot")].concat();
+    for (written, slots, expected) in [
+        (
+            "GreetHi",
+            vec![as_value(resolved, "Person"), as_value(resolved, "Robot")],
+            both.clone(),
+        ),
+        (
+            "GreeterComponent",
+            vec![of(key(None), "Person"), of(key(None), "Robot")],
+            both.clone(),
+        ),
+        (
+            "GreeterComponent",
+            vec![of(key(resolved), "Person"), of(key(None), "Robot")],
+            requirements("Robot"),
+        ),
+    ] {
+        let at = At(10, written);
+        let cx = NamesCx {
+            slots: slots.into_iter().map(|slot| (at, slot)).collect(),
+            ..program(&[GREETER])
+        };
+        assert_eq!(
+            plan(&cx, &[at, at]).overflow_requirements,
+            expected,
+            "`{written}`"
+        );
     }
 }
 
@@ -147,14 +317,19 @@ fn a_key_names_one_component_or_one_consumer_trait() {
 #[test]
 fn a_value_is_reported_with_a_near_miss_of_its_component() {
     let at = At(10, "GreetHelo");
-    for (item, near_miss) in [
-        (Some(GREETER.marker), Some("GreetHello".to_owned())),
-        (Some("shop::OtherComponent"), None),
-        (Some("shop::Text"), None),
-        (None, None),
+    for (item, written_key, near_miss) in [
+        (
+            Some(GREETER.marker),
+            "GreeterComponent",
+            Some("GreetHello".to_owned()),
+        ),
+        (Some("shop::OtherComponent"), "OtherComponent", None),
+        (Some("cgp::PathCons"), "@app.greeter", None),
+        (None, "(u8, u16)", None),
     ] {
         let cx = NamesCx {
             slots: vec![(at, as_value(item, "Person"))],
+            written_key,
             providers: vec![
                 ("GreetLoudly", GREETER.provider_trait),
                 ("GreetHello", GREETER.provider_trait),
@@ -165,7 +340,7 @@ fn a_value_is_reported_with_a_near_miss_of_its_component() {
         let plan = plan(&cx, &[at]);
         let expected = UnresolvedWiringName::ProviderNotDeclared(ProviderNotDeclared {
             provider: "GreetHelo".to_owned(),
-            key: "GreeterComponent".to_owned(),
+            key: written_key.to_owned(),
             near_miss,
         });
         assert_eq!(mistake(&plan.actions[0]), (&expected, false), "{item:?}");
@@ -281,6 +456,64 @@ fn a_type_in_a_path_is_imported_or_declared() {
         }
         assert!(plan.overflow_requirements.is_empty(), "a path in a key");
     }
+}
+
+// Property: the one component of a name that its crate does not export is private, as a key and as
+//   a whole segment of a path, beside the trait of it that is exported. The name is left to the
+//   compiler when a type of the program has it, when another component does, or when the crate
+//   exports none of the traits.
+// Concern: a library's hidden component can have the name of one that the program forgot to
+//   declare.
+// Handled: a component is private only beside a trait that the program could know.
+#[test]
+fn a_component_that_is_not_exported_is_private() {
+    let private = |exported_trait: &str| {
+        UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
+            component: "GreeterComponent".to_owned(),
+            crate_name: "shop".to_owned(),
+            exported_trait: exported_trait.to_owned(),
+        })
+    };
+    let at = At(10, "GreeterComponent");
+    let (consumer, provider_trait) = (GREETER.consumer, GREETER.provider_trait);
+    for slot in [as_key(), in_path(false, true)] {
+        for (trios, hidden_traits, declared, expected) in [
+            (vec![GREETER], vec![], vec![], Some("Greeter")),
+            (
+                vec![GREETER],
+                vec![provider_trait],
+                vec![],
+                Some("CanGreet"),
+            ),
+            (vec![GREETER], vec![consumer], vec![], Some("Greeter")),
+            (vec![GREETER], vec![consumer, provider_trait], vec![], None),
+            (vec![GREETER], vec![], vec!["GreeterComponent"], None),
+            (vec![GREETER, TWIN], vec![], vec![], None),
+        ] {
+            let hidden = hidden_traits.iter().chain([&GREETER.marker]);
+            let cx = NamesCx {
+                slots: vec![(at, slot)],
+                private: hidden.map(|item| (*item, "shop")).collect(),
+                declared,
+                ..program(&trios)
+            };
+            let plan = plan(&cx, &[at]);
+            let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+            let found =
+                found.filter(|(name, _)| matches!(name, UnresolvedWiringName::ComponentPrivate(_)));
+            let expected = expected.map(private);
+            let expected = expected.as_ref().map(|name| (name, false));
+            assert_eq!(found, expected, "{trios:?} without {hidden_traits:?}");
+        }
+    }
+    let nested = NamesCx {
+        slots: vec![(at, in_path(false, false))],
+        private: vec![(GREETER.marker, "shop")],
+        ..program(&[GREETER])
+    };
+    let plan = plan(&nested, &[at]);
+    let undeclared = path_type("GreeterComponent", false);
+    assert_eq!(mistake(&plan.actions[0]), (&undeclared, false), "nested");
 }
 
 // Property: a name that one path reported is dropped in every later path, nested or not, and a path

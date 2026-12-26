@@ -2,9 +2,9 @@
 //! generate.
 
 use cargo_cgp_data::{
-    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsNotSet,
-    MissingVariant, PartialLacksDataTrait, StepsFix, SuggestedCall, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldSteps, FieldsAreOptional,
+    FieldsNotSet, MissingVariant, NeededState, PartialLacksDataTrait, StepsFix, SuggestedCall,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::Leaf;
@@ -134,6 +134,17 @@ fn an_update_names_the_state_of_the_field() {
     let plain = not_optional("name", true);
     assert_eq!(update("Empty", "name", "IsOptional"), plain);
     assert_eq!(update("Named", "name", "IsOptional"), plain);
+    for (state, needed) in [
+        ("IsNothing", NeededState::Unset),
+        ("IsPresent", NeededState::Set),
+    ] {
+        let optional = Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: vec!["name".to_owned()],
+            owner: "App".to_owned(),
+            needed,
+        });
+        assert_eq!(update("Loose", "name", state), Some(optional), "`{state}`");
+    }
 }
 
 // Property: the conversion to an optional builder is named only where the builder takes it, which
@@ -193,25 +204,29 @@ fn an_update_that_the_state_does_not_explain_is_passed_on() {
     check_passed(on_name.giving("Value", "u8"), is_assoc_type);
     check_passed(on_name.giving("Mapper", "IsNothing"), is_assoc_type);
     check_passed(on_name.giving("Mapper", "u8"), is_assoc_type);
-    let optional = Unmet::bound("UpdateField", "Loose, Symbol!(\"name\"), IsPresent");
-    check_passed(optional.giving("Mapper", "IsNothing"), is_assoc_type);
     let unknown = Unmet::bound("UpdateField", "Empty, Symbol!(\"colour\"), IsPresent");
     check_passed(unknown.giving("Mapper", "IsPresent"), is_assoc_type);
 }
 
-// Property: a finalize names each field that the builder does not hold, in declaration order, one
-//   that it holds as optional included, and the finalize itself as the call that needs them.
+// Property: a finalize names each field that the builder does not hold, in declaration order, and
+//   the finalize itself as the call that needs them. Fields that it holds as optional have to be
+//   set.
 #[test]
 fn a_finalize_names_every_field_that_is_not_set() {
     let both = [("name", "build_name"), ("port", "build_port")];
     let before = Some("finalize_build");
-    for (builder, fields) in [
-        ("Empty", &both[..]),
-        ("Named", &both[1..]),
-        ("Loose", &both),
-    ] {
+    for (builder, fields) in [("Empty", &both[..]), ("Named", &both[1..])] {
         let found = cause(Unmet::bound("FinalizeBuild", builder));
         assert_eq!(found, not_set(fields, before), "`{builder}`");
+    }
+    for (builder, names) in [("Loose", &["name", "port"][..]), ("Mixed", &["port"])] {
+        let expected = Leaf::FieldsAreOptional(FieldsAreOptional {
+            names: names.iter().map(|&name| name.to_owned()).collect(),
+            owner: "App".to_owned(),
+            needed: NeededState::Set,
+        });
+        let found = cause(Unmet::bound("FinalizeBuild", builder));
+        assert_eq!(found, Some(expected), "`{builder}`");
     }
 }
 
@@ -223,28 +238,42 @@ fn a_finalize_without_an_unset_field_is_passed_on() {
     }
 }
 
-// Property: a read of a field that a builder does not hold is a field that is not set.
+// Property: a read of a field that a builder does not hold is a field that is not set, one that it
+//   holds as optional has to be set, and one that the struct lacks is missing on the struct, with a
+//   similar one.
 #[test]
-fn a_read_of_an_unset_field_names_its_step() {
-    let found = cause(Unmet::bound("HasField", "Empty, Symbol!(\"name\")"));
-    assert_eq!(found, not_set(&[("name", "build_name")], None));
+fn a_read_names_the_state_of_the_field() {
+    let read = |types: &str| cause(Unmet::bound("HasField", types));
+    let unset = read("Empty, Symbol!(\"name\")");
+    assert_eq!(unset, not_set(&[("name", "build_name")], None));
+    let optional = Leaf::FieldsAreOptional(FieldsAreOptional {
+        names: vec!["name".to_owned()],
+        owner: "App".to_owned(),
+        needed: NeededState::Set,
+    });
+    assert_eq!(read("Loose, Symbol!(\"name\")"), Some(optional));
+    let missing = Leaf::Field(Field {
+        name: "nmae".to_owned(),
+        owner: "App".to_owned(),
+        issue: FieldIssue::Missing,
+        fix: FieldFix {
+            similar: Some("name".to_owned()),
+            ..FieldFix::default()
+        },
+    });
+    assert_eq!(read("Named, Symbol!(\"nmae\")"), Some(missing));
 }
 
-// Concern: a builder that holds a field as optional reads it as `Option`, and a chain can name such
-//   a field.
-// Handled: only a field that the builder lacks is not set. One that it holds is judged on the
-//   builder's own type.
+// Concern: a read of a field that a builder holds can be asked about too.
+// Handled: the state explains nothing there, so the field is judged on the builder's own type.
 #[test]
 fn a_read_of_a_held_field_is_judged_on_the_builder() {
-    for builder in ["Named", "Loose"] {
-        let types = format!("{builder}, Symbol!(\"name\")");
-        let found = cause(Unmet::bound("HasField", &types));
-        let Some(Leaf::Field(field)) = found else {
-            panic!("`{builder}`: {found:?}");
-        };
-        assert_eq!(field.issue, FieldIssue::Present, "`{builder}`");
-        assert!(field.owner.starts_with("__PartialApp"), "{}", field.owner);
-    }
+    let found = cause(Unmet::bound("HasField", "Named, Symbol!(\"name\")"));
+    let Some(Leaf::Field(field)) = found else {
+        panic!("{found:?}");
+    };
+    assert_eq!(field.issue, FieldIssue::Present);
+    assert!(field.owner.starts_with("__PartialApp"), "{}", field.owner);
 }
 
 // Property: a field of another type on a builder that holds it is named on the struct.

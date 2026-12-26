@@ -8,12 +8,13 @@ use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{SpanTypeProviderComponent, WrittenType};
 use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
-    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
-    FactCxBuilderComponent, MessageSearcherComponent, Reshape, SpanReaderComponent, StageComponent,
+    ArgumentReaderComponent, CanRunStage, DiagnosticReaderComponent,
+    DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
+    MessageSearcherComponent, Reshape, SpanReaderComponent, StageComponent,
 };
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage,
+    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, bounded_receiver_in_text,
 };
 use cgp::prelude::*;
 
@@ -23,8 +24,8 @@ use crate::undeclared_traits::call_cx::{
 use crate::undeclared_traits::diag::{ReadTestDiag, TestDiag};
 
 /// The message on a method whose bounds do not hold.
-const METHOD_BOUNDS: &str = "the method `greet` exists for reference `&__Context__`, but its trait \
-                             bounds were not satisfied";
+const METHOD_BOUNDS: &str =
+    "the method `greet` exists for reference `&Self`, but its trait bounds were not satisfied";
 /// The help on a type parameter without a bound.
 const UNBOUNDED: &str = "items from traits can only be used if the type parameter is bounded by the \
                          trait";
@@ -54,6 +55,7 @@ delegate_components! {
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<ByteRange>,
         [
+            ArgumentReaderComponent,
             DiagnosticReaderComponent,
             MessageSearcherComponent,
             SpanReaderComponent,
@@ -101,12 +103,13 @@ fn not_imported() -> ProgramCx {
     program
 }
 
-/// The `E0599` with `message` and `help` at the caret.
+/// The `E0599` with `message` and `help` at the caret, on the context where the message is no text.
 fn error(message: Option<&'static str>, help: Option<&'static str>) -> TestDiag {
     TestDiag {
         code: Some(599),
         message,
         help,
+        ty: message.is_none().then_some("Self"),
         caret: Some(CARET),
         note: None,
     }
@@ -145,6 +148,52 @@ fn an_undeclared_trait_is_reshaped_or_dropped() {
         misused.misused = vec![(FN_IMPL, "shop::Greeter")];
         let claim = emitter(misused).run_stage(Some(()), &diag);
         assert_eq!(claim, Some(Claim::Drop));
+    }
+}
+
+// Property: an undeclared trait is reshaped only where the error names the context as the type that
+//   the call is on, in its text or as its argument `ty`. Without a type, the error is left.
+#[test]
+fn a_call_on_another_type_than_the_context_is_left() {
+    let mut of_argument = error(None, Some(UNBOUNDED));
+    let messages = [
+        "the method `greet` exists for struct `String`, but its trait bounds were not satisfied",
+        "the method `greet` exists for reference `&Value`, but its trait bounds were not satisfied",
+        "the type `Self` lacks `greet`: its trait bounds were not satisfied",
+    ];
+    for message in messages {
+        let claim = emitter(undeclared()).run_stage(Some(()), &error(Some(message), None));
+        assert_eq!(claim, None, "{message}");
+    }
+    for (ty, taken) in [
+        (Some("&mut Self"), true),
+        (Some("Arc<Self>"), true),
+        (Some("Option<Self>"), false),
+        (Some("Value"), false),
+        (None, false),
+    ] {
+        of_argument.ty = ty;
+        let claim = emitter(undeclared()).run_stage(Some(()), &of_argument);
+        assert_eq!(claim.is_some(), taken, "{ty:?}");
+    }
+}
+
+// Property: the type is what stands in backticks before the closing words of the message (the doc
+//   of `bounded_receiver_in_text`).
+#[test]
+fn a_method_bounds_message_names_its_type() {
+    for (message, expected) in [
+        (METHOD_BOUNDS, Some("&Self")),
+        (
+            "the associated function or constant `new` exists for struct `Pair<u8, [bool; 2]>`, but \
+             its trait bounds were not satisfied",
+            Some("Pair<u8, [bool; 2]>"),
+        ),
+        ("no method named `greet` found for struct `App`", None),
+        ("the method `greet` exists for struct `App`", None),
+        ("trait bounds were not satisfied", None),
+    ] {
+        assert_eq!(bounded_receiver_in_text(message), expected, "{message}");
     }
 }
 

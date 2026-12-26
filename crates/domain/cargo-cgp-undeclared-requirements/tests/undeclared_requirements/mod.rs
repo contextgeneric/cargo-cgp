@@ -1,5 +1,6 @@
 pub mod definition_cx;
 pub mod diag;
+pub mod lifetime_instance;
 pub mod misspelling_decision;
 pub mod requirement;
 pub mod requirement_decision;

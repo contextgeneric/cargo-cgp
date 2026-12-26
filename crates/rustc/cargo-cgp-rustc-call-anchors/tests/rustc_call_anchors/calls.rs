@@ -51,6 +51,8 @@ const CALLS: &str = "
     pub fn unbounded<C>(context: &C) { context.greet () }
     pub fn unbounded_two<C>(context: &C) { context.show (&1u8) }
     pub fn bounded<C: CanGreet>(context: &C) { context.greet  () }
+    pub struct Host<C>(pub C);
+    impl<C> Host<C> { pub fn host(context: &C) { context.greet   () } }
 ";
 
 // Property: a method of a consumer trait or of a `#[cgp_fn]` stands for its trait on the receiver,
@@ -83,6 +85,8 @@ fn a_method_stands_for_its_trait() {
 //   one consumer trait of the method takes no parameters. A parameter with the bound gives nothing,
 //   and neither does a trait that is not in scope. The anchor for a method that the compiler did
 //   not find reads such a call too.
+// Concern: the item that declares the parameter can be an impl, which has no name to report.
+// Handled: such a parameter gives nothing.
 #[test]
 fn a_method_of_a_type_parameter_stands_for_the_bound() {
     with_program(CALLS, |program| {
@@ -90,6 +94,7 @@ fn a_method_of_a_type_parameter_stands_for_the_bound() {
             ("context.greet ()", &["C in unbounded: CanGreet"][..]),
             ("context.show (&1u8)", &[]),
             ("context.greet  ()", &[]),
+            ("context.greet   ()", &[]),
             ("context.hide ()", &[]),
         ] {
             let found = program.read::<CallSite>(program.place(text), &[]);

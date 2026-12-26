@@ -1,0 +1,35 @@
+error[E0599]: the method `unit` exists for reference `&Shape`, but its trait bounds were not satisfied
+  --> src/main.rs:43:19
+   |
+34 | pub struct Square;
+   | ----------------- doesn't satisfy `Square: HasUnit`
+...
+37 | pub enum Shape {
+   | -------------- doesn't satisfy `Shape: HasUnit`
+...
+43 |     let _ = shape.unit();
+   |                   ^^^^ method cannot be called on `&Shape` due to unsatisfied trait bounds
+   |
+note: trait bound `Square: HasUnit` was not satisfied
+  --> src/main.rs:18:11
+   |
+17 | #[cgp_auto_dispatch]
+   | --------------------
+18 | pub trait HasUnit {
+   |           ^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `HasUnit` must be implemented
+  --> src/main.rs:18:1
+   |
+18 | pub trait HasUnit {
+   | ^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasUnit` defines an item `unit`, perhaps you need to implement it
+  --> src/main.rs:18:1
+   |
+18 | pub trait HasUnit {
+   | ^^^^^^^^^^^^^^^^^
+...
+21 |     fn unit(&self) -> Self::Unit;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

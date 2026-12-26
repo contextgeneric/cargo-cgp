@@ -1,0 +1,66 @@
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:35:10
+   |
+35 | impl<'a> parts::Reader<'a> {
+   |          ^^^^^^^^^^^^^ expected lifetime parameter
+   |
+help: indicate the anonymous lifetime
+   |
+35 | impl<'a> parts::Reader<'_><'a> {
+   |                       ++++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:42:19
+   |
+42 | impl<'a, Context> crate::parts::Reader<'a, Context> for ReadByContext {
+   |                   ^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
+   |
+help: indicate the anonymous lifetime
+   |
+42 | impl<'a, Context> crate::parts::Reader<'_><'a, Context> for ReadByContext {
+   |                                       ++++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:49:10
+   |
+49 | impl<'x> Picker<'x, 'static> {
+   |          ^^^^^^ expected lifetime parameters
+   |
+help: indicate the anonymous lifetimes
+   |
+49 | impl<'x> Picker<'_, '_><'x, 'static> {
+   |                ++++++++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:58:22
+   |
+55 | macro_rules! pick_by {
+...
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^ expected lifetime parameters
+...
+66 | pick_by!(PickOnce);
+   | ------------------ in this macro invocation
+   |
+help: indicate the anonymous lifetimes
+   |
+58 |         impl<'a, 'b> Picker<'_, '_><'a, 'b> {
+   |                            ++++++++
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:58:22
+   |
+55 | macro_rules! pick_by {
+...
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^ expected lifetime parameters
+...
+67 | pick_by!(PickAgain);
+   | ------------------- in this macro invocation
+   |
+help: indicate the anonymous lifetimes
+   |
+58 |         impl<'a, 'b> Picker<'_, '_><'a, 'b> {
+   |                            ++++++++
+
+For more information about this error, try `rustc --explain E0726`.

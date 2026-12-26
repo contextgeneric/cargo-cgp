@@ -12,6 +12,6 @@ extern crate rustc_span;
 mod dispatch_walk;
 
 pub use dispatch_walk::{
-    ReadFirstVariant, ReadWalkName, bounds_dispatch_walk, dispatch_step_payload,
-    dispatch_walk_method, is_auto_dispatch_trait,
+    ReadFirstVariant, ReadWalkName, dispatch_step_payload, dispatch_walk_method,
+    is_auto_dispatch_trait,
 };

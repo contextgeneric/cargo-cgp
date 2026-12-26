@@ -1,0 +1,165 @@
+error[E0277]: the trait bound `SignWith<Polite>: DelegateComponent<NamerComponent>` is not satisfied
+   --> src/main.rs:103:9
+    |
+103 |         SignerComponent,
+    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `DelegateComponent<NamerComponent>` is not implemented for `SignWith<Polite>`
+      but trait `DelegateComponent<SpareComponent>` is implemented for it
+   --> src/main.rs:49:9
+    |
+ 49 |         SpareComponent: NameBob,
+    |         ^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `SpareComponent`, found `NamerComponent`
+note: required for `SignWith<Polite>` to implement `IsProviderFor<SignerComponent, App>`
+   --> src/main.rs:35:1
+    |
+ 35 | #[cgp_impl(new SignWith<Tone>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 38 |     SignWith<Tone>: DelegateComponent<NamerComponent>,
+    |                     --------------------------------- unsatisfied trait bound introduced here
+    = note: required for `App` to implement `CanUseComponent<SignerComponent>`
+note: required by a bound in `__CheckApp`
+   --> src/main.rs:101:1
+    |
+101 | / check_components! {
+102 | |     App {
+103 | |         SignerComponent,
+104 | |     }
+105 | | }
+    | |_^ required by this bound in `__CheckApp`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `SignShared<Polite>: IsProviderFor<SignerComponent, Shop>` is not satisfied
+   --> src/main.rs:108:23
+    |
+108 |     #[check_providers(SignShared<Polite>)]
+    |                       ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `DelegateComponent<NamerComponent>` is not implemented for `SignShared<Polite>`
+   --> src/main.rs:54:16
+    |
+ 54 | #[cgp_impl(new SignShared<Tone>)]
+    |                ^^^^^^^^^^
+    = help: the following other types implement trait `DelegateComponent<Key>`:
+              `App` implements `DelegateComponent<SignerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
+              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
+            and 65 others
+note: required for `SignShared<Polite>` to implement `IsProviderFor<SignerComponent, Shop>`
+   --> src/main.rs:54:1
+    |
+ 54 | #[cgp_impl(new SignShared<Tone>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 57 |     SignShared<Tone>: DelegateComponent<NamerComponent>,
+    |                       --------------------------------- unsatisfied trait bound introduced here
+note: required by a bound in `__CheckShop`
+   --> src/main.rs:107:1
+    |
+107 | / check_components! {
+108 | |     #[check_providers(SignShared<Polite>)]
+109 | |     Shop {
+110 | |         SignerComponent,
+111 | |     }
+112 | | }
+    | |_^ required by this bound in `__CheckShop`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `SignByPath<Polite>: DelegateComponent<PathCons<Symbol<3, _>, _>>` is not satisfied
+   --> src/main.rs:116:9
+    |
+116 |         SignerComponent,
+    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<NamerComponent, Nil>>>` is not implemented for `SignByPath<Polite>`
+   --> src/main.rs:65:16
+    |
+ 65 | #[cgp_impl(new SignByPath<Tone>)]
+    |                ^^^^^^^^^^
+    = help: the following other types implement trait `DelegateComponent<Key>`:
+              `App` implements `DelegateComponent<SignerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
+              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
+            and 65 others
+note: required for `SignByPath<Polite>` to implement `IsProviderFor<SignerComponent, Office>`
+   --> src/main.rs:65:1
+    |
+ 65 | #[cgp_impl(new SignByPath<Tone>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 68 |     SignByPath<Tone>: DelegateComponent<Path!(@app.NamerComponent)>,
+    |                       --------------------------------------------- unsatisfied trait bound introduced here
+    = note: required for `Office` to implement `CanUseComponent<SignerComponent>`
+note: required by a bound in `__CheckOffice`
+   --> src/main.rs:114:1
+    |
+114 | / check_components! {
+115 | |     Office {
+116 | |         SignerComponent,
+117 | |     }
+118 | | }
+    | |_^ required by this bound in `__CheckOffice`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `sign` exists for struct `App`, but its trait bounds were not satisfied
+   --> src/main.rs:121:9
+    |
+ 35 | #[cgp_impl(new SignWith<Tone>)]
+    |                -------- doesn't satisfy `_: DelegateComponent<NamerComponent>`
+...
+ 77 | pub struct App;
+    | -------------- method `sign` not found for this struct because it doesn't satisfy `App: CanSign`
+...
+121 |     App.sign()
+    |         ^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Signer`
+   --> src/main.rs:31:5
+    |
+ 30 | pub trait CanSign {
+ 31 |     fn sign(&self) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 32 | }
+    |
+note: trait bound `SignWith<Polite>: DelegateComponent<NamerComponent>` was not satisfied
+   --> src/main.rs:38:21
+    |
+ 35 | #[cgp_impl(new SignWith<Tone>)]
+    | -------------------------------
+...
+ 38 |     SignWith<Tone>: DelegateComponent<NamerComponent>,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `DelegateComponent` must be implemented
+   --> $CGP/crates/core/cgp-component/src/traits/delegate_component.rs:7:1
+    |
+  7 | pub trait DelegateComponent<Key: ?Sized> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanSign` defines an item `sign`, perhaps you need to implement it
+   --> src/main.rs:30:1
+    |
+ 30 | pub trait CanSign {
+    | ^^^^^^^^^^^^^^^^^
+ 31 |     fn sign(&self) -> String;
+    |
+help: use associated function syntax instead
+    |
+121 -     App.sign()
+121 +     App::sign()
+    |
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

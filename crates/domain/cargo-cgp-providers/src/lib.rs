@@ -13,6 +13,7 @@ mod hand_wiring;
 mod help;
 mod leaf_cases;
 mod leaves;
+mod misdirected_impl;
 mod other_arguments;
 mod provided_components;
 mod provider_slot;
@@ -32,7 +33,9 @@ pub use core_provider::{
     CanDecideCoreProviderHint, CanReadCoreProvider, CoreProvider, CoreProviderReader,
     CoreProviderReaderComponent,
 };
-pub use delegate_leaf_shape::{CanDecideDelegateLeaf, DelegateLeafShape};
+pub use delegate_leaf_shape::{
+    CanDecideDelegateLeaf, CanRecognizeForwardedLookup, DelegateLeafShape,
+};
 pub use describe::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
 };
@@ -46,6 +49,9 @@ pub use hand_wiring::{
 pub use help::{HelpNotAProvider, HelpWiringWithoutProviderFor};
 pub use leaf_cases::{ClassifyUnmetLookup, ExplainHandWiring};
 pub use leaves::{NotAProvider, ProviderForOtherArguments, ProviderLeaf, WiringWithoutProviderFor};
+pub use misdirected_impl::{
+    CanFindMisdirectedImpl, MisdirectedImplFinder, MisdirectedImplFinderComponent,
+};
 pub use other_arguments::{CanMatchImpls, ImplMatcher, ImplMatcherComponent, JudgeEachArgument};
 pub use provided_components::{
     CanFindProvidedComponents, CanFindProvidedTraits, ProvidedTraitFinder,
@@ -57,12 +63,7 @@ pub use provider_slot::{
 };
 pub use reconcile::ReconcileNotAProvider;
 pub use unmet_lookup::{
-    BlanketDeadEndRecognizer, BlanketDeadEndRecognizerComponent, CanFindOtherArguments,
-    CanNameTrait, CanReadUnmetLookup, CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup,
-    DispatchLookupRecognizer, DispatchLookupRecognizerComponent, HasUnmetLookupType,
-    OtherArgumentsFinder, OtherArgumentsFinderComponent, TraitNamer, TraitNamerComponent,
-    UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
+    CanFindOtherArguments, CanReadUnmetLookup, HasUnmetLookupType, OtherArgumentsFinder,
+    OtherArgumentsFinderComponent, UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent,
 };
-pub use unmet_lookup_cause::{
-    CanNameNotAProvider, CanNameUnmetLookup, RecognizeLookupWithoutShape,
-};
+pub use unmet_lookup_cause::{CanNameNotAProvider, CanNameUnmetLookup};

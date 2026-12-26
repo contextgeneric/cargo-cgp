@@ -27,6 +27,8 @@ pub mod node_step_types {
         Complete(SubResult),
         /// It descends into these unmet obligations.
         Descend(Vec<Obligation>),
+        /// It descends into these unmet obligations, and has a cause of its own beside theirs.
+        DescendBeside(Vec<Obligation>, SubResult),
     }
 }
 
@@ -46,6 +48,8 @@ pub mod node_step_types {
 )]
 #[uses(
     CanJudgeObligation,
+    CanReadDispatchWalk,
+    CanReadDispatchStep,
     CanFindMissingWiring,
     CanEndPath,
     CanReadTraitRef,
@@ -62,9 +66,9 @@ pub mod node_step_types {
 pub mod select_node_children {
     use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
     use cargo_cgp_facts::{
-        BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadImplObligations,
-        CanReadTraitRef, CanRecognizeDataTrait, HasBoundPartsType, HasDefIdType, HasObligationType,
-        HasTraitRefType, HasTyType,
+        BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadDispatchStep,
+        CanReadDispatchWalk, CanReadImplObligations, CanReadTraitRef, CanRecognizeDataTrait,
+        HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     };
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
@@ -75,7 +79,8 @@ pub mod select_node_children {
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own
-    /// needs, or the unmet `where`-obligations of the impl that would satisfy it.
+    /// needs, or the unmet `where`-obligations of the impl that would satisfy it. An associated
+    /// type that this impl requires to be another one than it is comes beside those obligations.
     ///
     /// An unmet `DelegateComponent` on the **context** is the missing-wiring leaf, whatever impl
     /// nominally matches it. Normally none does and the no-impl terminal catches it, but a context
@@ -97,10 +102,6 @@ pub mod select_node_children {
     /// clause asks `Self` for a data trait whose derive cannot apply to it
     /// (`needs_underivable_data_trait`). The obligation then ends as the leaf, or with no cause at
     /// the walk's root. A data operation's obligation keeps its impl.
-    ///
-    /// A provider that serves a context over every lifetime, as `Inner: for<'a> Greeter<View<'a>>`
-    /// asks, breaks the precondition of `misdirected_mismatch`, which panics. The emitter then
-    /// shows rustc's own diagnostic.
     pub fn select_children(
         &self,
         erased: Obligation,
@@ -127,10 +128,9 @@ pub mod select_node_children {
 
         let descendable = self.is_descendable(erased, context);
 
+        let forwards_key = !delegated.is_empty();
         let mut misdirected: Vec<Obligation> = Vec::new();
-        if delegated.is_empty()
-            && let Some(obligations) = self.misdirected_obligations(erased)
-        {
+        if !forwards_key && let Some(obligations) = self.misdirected_obligations(erased) {
             let failing: Vec<_> = obligations
                 .into_iter()
                 .filter(|nested| !self.holds(*nested))
@@ -145,12 +145,13 @@ pub mod select_node_children {
             }
         }
 
-        let Some(children) = (if !misdirected.is_empty() {
+        let is_misdirected = !misdirected.is_empty();
+        let Some(children) = (if is_misdirected {
             Some(misdirected)
-        } else if delegated.is_empty() {
-            self.impl_obligations(erased)
-        } else {
+        } else if forwards_key {
             Some(delegated)
+        } else {
+            self.impl_obligations(erased)
         }) else {
             // No impl satisfies `pred` at all: `pred` is itself the terminal root-cause bound.
             return NodeStep::Terminal(
@@ -188,7 +189,23 @@ pub mod select_node_children {
         } else if unmet.is_empty() {
             NodeStep::Complete(self.result_without_unmet_clause(erased, context, &failing, self_fp))
         } else {
-            NodeStep::Descend(unmet)
+            // The same impl can require an associated type to be another one than it is. That is a
+            // mistake of its own, which the unmet clauses do not lead to. The table that an entry
+            // forwards its key to is no impl that requires one.
+            let mismatch = if is_misdirected {
+                self.misdirected_mismatch(erased)
+            } else if forwards_key {
+                None
+            } else {
+                self.projection_mismatch(erased)
+            };
+            match mismatch {
+                Some(mismatch) => NodeStep::DescendBeside(
+                    unmet,
+                    self.projection_result(erased, leaf_ref, context, mismatch, self_fp),
+                ),
+                None => NodeStep::Descend(unmet),
+            }
         }
     }
 
@@ -227,14 +244,15 @@ pub mod select_node_children {
     /// below, or ends as a terminal leaf.
     ///
     /// A foreign-type bound is normally the terminal root cause, and the descent must not wander
-    /// into whatever `std` blanket impl happens to satisfy it. Two exceptions are followed: a CGP
-    /// getter or blanket trait on a non-context type whose blanket impl depends on the *context*
-    /// (so the real cause surfaces and de-duplicates), and a same-trait recursion over a
+    /// into whatever `std` blanket impl happens to satisfy it. Three exceptions are followed: a
+    /// CGP getter or blanket trait on a non-context type whose blanket impl depends on the
+    /// *context* (so the real cause surfaces and de-duplicates), a same-trait recursion over a
     /// type-level list (a record's `Cons<..>: HandleMapEntry<..>` whose tail is another
-    /// `Cons<.., Nil>: …`). A foreign `f64: FnPtr` step is neither, so the bound stays the leaf,
-    /// and so is a blanket impl that only reaches another context's provider: a dispatch payload
-    /// missing its own impl of the dispatched trait is the cause, not the enum-matching blanket
-    /// its type cannot use.
+    /// `Cons<.., Nil>: …`), and the first step of a dispatch walk, which leads an enum of
+    /// extensible data to the variant whose payload lacks the trait. A foreign `f64: FnPtr` step is
+    /// none of these, so the bound stays the leaf, and so is a blanket impl that only reaches
+    /// another context's provider: a dispatch payload missing its own impl of the dispatched trait
+    /// is the cause, not the enum-matching blanket its type cannot use.
     pub fn followable_children(
         &self,
         erased: Obligation,
@@ -248,6 +266,7 @@ pub mod select_node_children {
             .into_iter()
             .filter(|nested| {
                 self.asked_parts(*nested).trait_did == this_trait
+                    || self.is_step_at_variant(*nested)
                     || (self.is_context_side(*nested, context)
                         && !self.is_other_context_provider(*nested, context))
             })
@@ -259,6 +278,14 @@ pub mod select_node_children {
             );
         }
         NodeStep::Descend(followable)
+    }
+
+    /// Whether `pred` is a step of a dispatch walk at a variant that is known. The variants are not
+    /// known for an enum without the data derive, whose list of variants does not resolve.
+    pub fn is_step_at_variant(&self, pred: Obligation) -> bool {
+        let asked = self.asked_parts(pred);
+        self.dispatch_walk_method(asked.trait_did).is_some()
+            && self.dispatch_step_payload(asked.owner).is_some()
     }
 
     /// The result of a node that matched an impl whose trait clauses left nothing to walk.

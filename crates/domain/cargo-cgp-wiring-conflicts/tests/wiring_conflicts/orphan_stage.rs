@@ -54,6 +54,7 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter
     let mut emitter = TestEmitter {
         facts: TestFactCx {
             candidates: vec![registration("GreeterComponent", bytes(10, 20))],
+            ..TestFactCx::default()
         },
         built: Cell::new(0),
     };
@@ -69,6 +70,7 @@ fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag {
         caret: Some(TestSpan {
             range: bytes(lo, hi),
             from_cgp_macro: false,
+            call: 0,
         }),
         labels: Vec::new(),
     }

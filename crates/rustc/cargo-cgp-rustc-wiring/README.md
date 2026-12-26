@@ -51,7 +51,7 @@ with_subject(program, "Subject = GreeterComponent", |tcx, key, _| {
 ```
 
 The other providers read which namespace a table joins, recognize a requirement that looks a key up
-in a namespace, compare one segment of a path with another, and spell a path. A fact that other
+in a table or a namespace, compare one segment of a path with another, and spell a path. A fact that other
 decisions ask as well, such as the entries of a table, has its provider in another crate.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that

@@ -14,13 +14,15 @@ use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
-    HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, NameSlot, NameSlotLister,
-    NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace,
-    UsePlaceFinder, UsePlaceFinderComponent,
+    HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
+    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -53,6 +55,16 @@ pub const GREETER: Trio = Trio {
 pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The headers by the place of their trait's path.
+    pub path_headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The headers by the place of their provider.
+    pub provider_headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The key that the macro of a provider's impl marked it for, by the impl.
+    pub marked: Vec<(&'static str, &'static str)>,
+    /// The keys that an entry elsewhere wires, each with its context and for how many of its types.
+    pub other_entries: Vec<(&'static str, &'static str, OtherEntry)>,
+    /// The key of each entry as the program writes it.
+    pub written_key: &'static str,
     pub trios: Vec<Trio>,
     /// The names of the types that the program could import.
     pub declared: Vec<&'static str>,
@@ -63,7 +75,9 @@ pub struct NamesCx {
     /// What the module of the wiring has in scope, and whether by an import that names it.
     pub scope: Vec<(&'static str, bool)>,
     /// The definitions that no path imports.
-    pub private: Vec<&'static str>,
+    pub unreachable: Vec<&'static str>,
+    /// The definitions that their crate does not export, each with the crate.
+    pub private: Vec<(&'static str, &'static str)>,
     /// The definitions that more than one path imports.
     pub several_paths: Vec<&'static str>,
     pub use_place: Option<UsePlace<NamesCx>>,
@@ -78,6 +92,7 @@ pub struct NamesCx {
 pub fn program(trios: &[Trio]) -> NamesCx {
     NamesCx {
         trios: trios.to_vec(),
+        written_key: "GreeterComponent",
         use_place: Some(UsePlace::<NamesCx> {
             span: At(0, ""),
             indent: "    ".to_owned(),
@@ -87,12 +102,11 @@ pub fn program(trios: &[Trio]) -> NamesCx {
     }
 }
 
-/// A key at `span` that names the definition `item`.
-pub fn key(span: At, item: Option<&'static str>) -> EntryKey<NamesCx> {
+/// A key that names the definition `item`.
+pub fn key(item: Option<&'static str>) -> EntryKey<NamesCx> {
     EntryKey::<NamesCx> {
         item,
         trait_did: None,
-        span,
     }
 }
 
@@ -116,6 +130,27 @@ impl NameSlotLister for NamesCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl WrittenKeyReader for NamesCx {
+    fn written_key(&self, _impl_did: DefId) -> Option<String> {
+        Some(self.written_key.to_owned())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl OtherEntryFinder for NamesCx {
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
+        let entries = self.other_entries.iter();
+        let of_key = entries.filter(|(context, key, _)| (*context, *key) == (impl_did, item));
+        of_key
+            .map(|(.., other)| *other)
+            .max()
+            .unwrap_or(OtherEntry::None)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(
     HasDefIdType.{DefId = &'static str},
     HasSpanType.{Span = At},
@@ -127,6 +162,29 @@ impl ProviderHeaderFinder for NamesCx {
         headers
             .find(|(at, _)| at.0 == span.0)
             .map(|(_, header)| header.clone())
+    }
+
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader> {
+        let mut headers = self.path_headers.iter();
+        headers
+            .find(|(at, _)| at.0 == span.0)
+            .map(|(_, header)| header.clone())
+    }
+
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader> {
+        let mut headers = self.provider_headers.iter();
+        headers
+            .find(|(at, _)| at.0 == span.0)
+            .map(|(_, header)| header.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl MarkedKeyReader for NamesCx {
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId> {
+        let mut marked = self.marked.iter();
+        marked.find(|(of, _)| *of == impl_did).map(|(_, key)| *key)
     }
 }
 
@@ -227,7 +285,22 @@ impl ScopeReader for NamesCx {
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathFinder for NamesCx {
     fn import_path(&self, item: DefId) -> Option<String> {
-        (!self.private.contains(&item)).then(|| format!("crate::{item}"))
+        let is_private = self.private.iter().any(|(known, _)| *known == item);
+        let is_reachable = !is_private && !self.unreachable.contains(&item);
+        is_reachable.then(|| format!("crate::{item}"))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl HidingCrateFinder {
+    fn hiding_crate(
+        &self,
+        #[implicit] private: &Vec<(&'static str, &'static str)>,
+        item: DefId,
+    ) -> Option<String> {
+        let mut hidden = private.iter().filter(|(known, _)| *known == item);
+        hidden.next().map(|(_, by)| (*by).to_owned())
     }
 }
 
@@ -235,7 +308,7 @@ impl ImportPathFinder for NamesCx {
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathCounter for NamesCx {
     fn has_one_import_path(&self, item: DefId, _owner: DefId) -> bool {
-        !self.private.contains(&item) && !self.several_paths.contains(&item)
+        !self.unreachable.contains(&item) && !self.several_paths.contains(&item)
     }
 }
 
@@ -337,7 +410,10 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<At>,
         [
             NameSlotListerComponent,
+            OtherEntryFinderComponent,
+            WrittenKeyReaderComponent,
             ProviderHeaderFinderComponent,
+            MarkedKeyReaderComponent,
             ComponentListerComponent,
             KeyedConsumerFinderComponent,
             NamedDefinitionFinderComponent,
@@ -346,6 +422,7 @@ delegate_components! {
             ParamNameListerComponent,
             ScopeReaderComponent,
             ImportPathFinderComponent,
+            HidingCrateFinderComponent,
             ImportPathCounterComponent,
             UsePlaceFinderComponent,
             EditablePlaceRecognizerComponent,

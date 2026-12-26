@@ -58,8 +58,9 @@ a trait belongs to. A test can answer that from lists, since neither the questio
 name a compiler type.
 
 One mistake often gives several errors. `CgpImplMisuseStage` drops those in the same impl that
-follow from the wrong trait, and `DropMacrolessConsequence` those that only repeat that a provider
-lacks its macro.
+follow from the wrong trait, and `FollowsFromMissingMacro` knows those that only repeat that a
+provider lacks its macro. A failure of the same provider that the macro would not fix stays. A
+provider whose macro took the wrong component is remembered in the same way.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

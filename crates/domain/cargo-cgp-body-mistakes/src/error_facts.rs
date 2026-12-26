@@ -8,8 +8,12 @@ use crate::HasBodySiteType;
 /// Which of the calls that `#[handle_error]` writes a call is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCallKind {
-    /// A raise whose source type is written as `_`, as for `.raise_error()` without a type.
+    /// A raise whose source type is written as `_`, as for `.raise_error()` without a type, and
+    /// that stands in no wrap.
     UntypedRaise,
+    /// Such a raise whose error a wrap takes at once, as for `.raise_and_wrap_error(…)` without a
+    /// type.
+    UntypedRaiseAndWrap,
     /// A wrap, as for `.wrap_error(…)`.
     Wrap,
 }
@@ -74,14 +78,13 @@ pub trait CanListErrorCalls {
 #[cgp_component(MatchedErrorReader)]
 #[use_type(HasCallType.Call, HasTyType.Ty)]
 pub trait CanReadMatchedError {
-    /// The error type of the `Result` that the `match` around `call` takes apart, or `None` when
-    /// there is no `match`, its value is no `Result`, or the type cannot be read without the
-    /// compiler's type check. Lifetimes are erased.
+    /// The error type of the `Result` whose error `call` raises or wraps, or `None` when it cannot
+    /// be read. Lifetimes are erased.
     ///
-    /// `#[handle_error]` writes a magic method as a `match` on its receiver, with the call in one
-    /// of the arms. The first `match` counts that overlaps `call` in the same body, where a closure
-    /// has a body of its own. So for a call in an arm of the program's own `match`, that one is
-    /// read, and not the one that the macro writes inside the arm.
+    /// `#[handle_error]` writes a magic method as a `match` on its receiver, with the call on the
+    /// error that the arm of an `Err` binds. So the error has to be a name that such a pattern of a
+    /// `match` binds, and the value of that `match` a `Result` whose type can be read without the
+    /// compiler's type check. A `match` of the program around the call does not count.
     fn matched_error(&self, call: Call) -> Option<Ty>;
 }
 
@@ -90,12 +93,13 @@ pub trait CanReadMatchedError {
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
-    /// another type. A type alias reads as its type, and an associated type that stands for a
-    /// `Result` does not. Lifetimes stay as the function writes them. One that a call of the
-    /// function chooses is bound outside the type, so the solver cannot be asked about it.
+    /// another type. For an `async` function, that is the `Result` that its future gives. A type
+    /// alias reads as its type, and an associated type as the `Result` that it stands for under the
+    /// function's bounds. The error itself stays an associated type where the function writes one.
+    /// Lifetimes are erased. A definition without a signature, such as a constant, gives `None`
+    /// too.
     ///
-    /// Precondition: `function` is a function, and no closure or constant. The compiler panics on
-    /// another definition.
+    /// Precondition: `function` is no closure. The compiler panics on one.
     fn returned_error(&self, function: DefId) -> Option<Ty>;
 }
 
@@ -112,14 +116,26 @@ pub trait CanRecognizeErrorTrait {
 #[cgp_component(RaisedSourceLister)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanListRaisedSources {
-    /// The source types of the bounds that the impl `impl_did` states by one of CGP's two traits
-    /// that raise an error, in the compiler's order of the bounds, and one for each bound, so a
-    /// source can stand there twice. Lifetimes are erased, except one that the bound itself ranges
-    /// over, as in `for<'a> CanRaiseError<Misread<'a>>`. Such a source is equal to none that a body
-    /// gives.
+    /// The source types of the bounds that the impl `impl_did` states by CGP's trait that raises an
+    /// error with a context, or by the one without when `with_context` is false. They stand in the
+    /// compiler's order of the bounds, one for each bound, so a source can stand there twice.
+    /// Lifetimes are erased, also one that the bound itself ranges over, as in
+    /// `for<'a> CanRaiseError<Misread<'a>>`.
     ///
     /// The type that a bound is on does not count. A bound that only follows from another one, as
     /// from the supertrait of a trait in `#[uses]`, is not listed. A source that the bound writes
     /// as an associated type stays that associated type, whatever it stands for.
-    fn raised_sources(&self, impl_did: DefId) -> Vec<Ty>;
+    fn raised_sources(&self, impl_did: DefId, with_context: bool) -> Vec<Ty>;
+}
+
+/// Writing a type that borrows as a bound can.
+#[cgp_component(LifetimeNamer)]
+#[use_type(HasTyType.Ty)]
+pub trait CanNameLifetimes {
+    /// `source` with a name in place of each lifetime that was erased from it, and those names, as
+    /// `'a`, in the order of the type. `None` for a type without an erased lifetime.
+    ///
+    /// The type of an owned trait object, as `Box<dyn Error>`, borrows nothing, so its lifetime
+    /// stays out. The result is for a message alone.
+    fn with_named_lifetimes(&self, source: Ty) -> Option<(Vec<String>, Ty)>;
 }

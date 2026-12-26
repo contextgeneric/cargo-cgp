@@ -1,7 +1,8 @@
 //! The question of which enums the program declares, answered by the compiler's context.
 
-use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
+use cargo_cgp_facts::CanReadSourceText as _;
 use cargo_cgp_rejected_derives::CanListLocalEnums as _;
+use rustc_hir::def::DefKind;
 
 use crate::rustc_rejected_derives::support::with_items;
 
@@ -25,13 +26,13 @@ fn the_enums_of_the_program_are_listed_with_their_variants() {
             .map(|declared| {
                 let names = declared.variant_names.into_iter();
                 let names = names.map(|span| cx.source_text(span).expect("the source"));
-                (cx.item_name(declared.enum_did), names.collect::<Vec<_>>())
+                (declared.path, names.collect::<Vec<_>>())
             })
             .collect();
         let expected = [
             ("Shape", vec!["Circle", "Rect", "Unit"]),
-            ("Never", vec![]),
-            ("Local", vec!["Only"]),
+            ("inner::Never", vec![]),
+            ("run::Local", vec!["Only"]),
             ("Last", vec!["End"]),
         ];
         let expected = expected.map(|(name, variants)| {
@@ -39,6 +40,46 @@ fn the_enums_of_the_program_are_listed_with_their_variants() {
             (name.to_owned(), variants.collect::<Vec<_>>())
         });
         assert_eq!(found, expected);
+    });
+}
+
+// Property: the path of an enum is what the compiler prints for its type before the generic
+//   arguments, in a module, in a function, and in the methods of an impl. This program has no
+//   error, so no path is shortened.
+#[test]
+fn the_path_of_an_enum_begins_its_printed_type() {
+    let items = "
+        pub mod shapes { pub enum Shape<T> { Circle(T) } pub enum Color {} }
+        pub mod tiles { pub enum Shape<'a, T> { Circle(&'a T) } pub struct Tile; }
+        pub enum Tile {}
+        pub struct App;
+        impl App { pub fn own(&self) { #[allow(dead_code)] enum Form {} } }
+        impl Drop for App { fn drop(&mut self) { #[allow(dead_code)] enum Form<T> { One(T) } } }";
+    with_items(items, |cx, _| {
+        let printed: Vec<(String, String)> = cx
+            .tcx
+            .hir_crate_items(())
+            .definitions()
+            .filter(|&local| cx.tcx.def_kind(local) == DefKind::Enum)
+            .map(|local| cx.tcx.type_of(local).instantiate_identity().skip_norm_wip())
+            .zip(cx.local_enums())
+            .map(|(ty, declared)| (declared.path, ty.to_string()))
+            .collect();
+        let expected = [
+            ("shapes::Shape", "shapes::Shape<T>"),
+            ("shapes::Color", "shapes::Color"),
+            ("tiles::Shape", "tiles::Shape<'a, T>"),
+            ("Tile", "Tile"),
+            ("App::own::Form", "App::own::Form"),
+            (
+                "<App as std::ops::Drop>::drop::Form",
+                "<App as std::ops::Drop>::drop::Form<T>",
+            ),
+        ];
+        assert_eq!(
+            printed,
+            expected.map(|(path, ty)| (path.to_owned(), ty.to_owned()))
+        );
     });
 }
 

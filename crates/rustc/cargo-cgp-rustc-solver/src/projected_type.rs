@@ -5,6 +5,7 @@ use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
+use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 /// The concrete type `projection` resolves to (`String` for `<App as HasErrorType>::Error` on a
@@ -48,6 +49,27 @@ pub fn projected_type<'tcx>(tcx: TyCtxt<'tcx>, alias: Ty<'tcx>) -> Option<Ty<'tc
         return None;
     }
     Some(normalized)
+}
+
+/// `ty`, a type over the parameters of `definition`, with each associated type in it replaced by
+/// the type that it stands for under the bounds that `definition` declares. One that they leave
+/// open, as `T::Item`, stays. `None` when the solver cannot tell what one stands for. Lifetimes are
+/// erased.
+///
+/// Precondition: `ty` has no lifetime that is bound outside it.
+pub fn normalized_under<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    ty: Ty<'tcx>,
+    definition: DefId,
+) -> Option<Ty<'tcx>> {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let normalized = ObligationCtxt::new(&infcx).normalize(
+        &ObligationCause::dummy(),
+        tcx.param_env(definition),
+        Unnormalized::new_wip(ty),
+    );
+    let normalized = infcx.deeply_resolve_ignoring_regions(normalized);
+    (!normalized.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(normalized))
 }
 
 /// Has the trait solver normalize the type, as [`projected_type`] does.

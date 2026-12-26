@@ -3,8 +3,8 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
 use cargo_cgp_builder_mistakes::{
-    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputTraitLister,
-    OutputTraitListerComponent,
+    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputBoundLister,
+    OutputBoundListerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_rustc_handle::HasTcx;
@@ -27,16 +27,18 @@ impl<'tcx> CompositeImplRecognizer {
 #[cgp_impl(new ReadProjectionClauses)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> OutputTraitLister {
-    fn output_traits(&self, impl_did: DefId, output: Ty) -> Vec<DefId> {
+impl<'tcx> OutputBoundLister {
+    fn output_bounds(&self, impl_did: DefId) -> Vec<(DefId, Ty, Ty)> {
         let tcx = self.tcx();
         tcx.clauses_of(impl_did)
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_projection_clause())
             .map(|projection| projection.skip_binder())
-            .filter(|projection| projection.term.as_type() == Some(output))
-            .map(|projection| projection.projection_term.trait_ref(tcx).def_id)
+            .filter_map(|projection| {
+                let bound = projection.projection_term.trait_ref(tcx);
+                Some((bound.def_id, bound.self_ty(), projection.term.as_type()?))
+            })
             .collect()
     }
 }

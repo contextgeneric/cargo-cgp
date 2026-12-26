@@ -6,18 +6,22 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
-    PassingParamsLister, PassingParamsListerComponent, TableCheckRecognizer,
-    TableCheckRecognizerComponent,
+    PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
+    RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CHECK_COMPONENTS_MACRO, DELEGATE_AND_CHECK_COMPONENTS_MACRO,
-    IS_PROVIDER_FOR_TRAIT,
+    DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_macro_names::invokes_macro;
-use cargo_cgp_rustc_check_impls::{can_use_component_supertrait, check_impls_at};
+use cargo_cgp_rustc_check_impls::{
+    can_use_component_supertrait, check_impls_at, impl_self_ty_span, provider_check_supertrait,
+};
 use cargo_cgp_rustc_components::marker_to_consumer;
-use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
+use cargo_cgp_rustc_handle::{
+    HasTcx, RustcFactTypes, byte_range, find_cgp_trait, is_cgp_item, trait_ref_outside_binder,
+};
 use cargo_cgp_rustc_macro_impls::is_from_macro_of_cgp;
 use cargo_cgp_rustc_solver::fresh_impl_ref;
 use cgp::prelude::*;
@@ -30,7 +34,7 @@ use rustc_span::hygiene::{ExpnKind, MacroKind};
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-/// Finds the impl by the span of its `Self` type, as [`check_impls_at`] does.
+/// Finds each impl by the span of its `Self` type, as [`check_impls_at`] does.
 #[cgp_impl(new FindCheckImplBySelfTy)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -40,15 +44,16 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
     HasCheckImplType.{open CheckImpl},
 )]
 impl<'tcx> CheckImplFinder {
-    fn check_impl_at(&self, span: Span) -> Option<CheckImpl> {
+    fn check_impls_at(&self, span: Span) -> Vec<CheckImpl> {
         let tcx = self.tcx();
-        let check = check_impls_at(tcx, span, can_use_component_supertrait).next()?;
-        read_check(tcx, check.impl_did, check.asserted)
+        check_impls_at(tcx, span, can_use_component_supertrait)
+            .filter_map(|check| read_check(tcx, check.impl_did, check.asserted))
+            .collect()
     }
 }
 
-/// Reads the check off the supertrait of the impl's trait that [`can_use_component_supertrait`]
-/// finds.
+/// Reads the check off the supertrait of the impl's trait that [`can_use_component_supertrait`] or
+/// [`provider_check_supertrait`] finds.
 #[cgp_impl(new ReadCheckSupertrait)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -63,45 +68,124 @@ impl<'tcx> CheckImplReader {
             .impl_trait_ref(impl_did)
             .instantiate_identity()
             .skip_norm_wip();
-        let supertrait = can_use_component_supertrait(tcx, trait_ref.def_id)?;
+        let supertrait = can_use_component_supertrait(tcx, trait_ref.def_id)
+            .or_else(|| provider_check_supertrait(tcx, trait_ref.def_id))?;
         let asserted = supertrait.instantiate_supertrait(tcx, ty::Binder::dummy(trait_ref));
         read_check(tcx, impl_did, asserted)
     }
 }
 
 /// The check of the impl `impl_did`, whose trait has the supertrait `asserted`,
-/// `Context: CanUseComponent<Component, Params>`.
+/// `Context: CanUseComponent<Component, Params>` or
+/// `Provider: IsProviderFor<Component, Context, Params>`.
 fn read_check<'tcx>(
     tcx: TyCtxt<'tcx>,
     impl_did: DefId,
     asserted: ty::Clause<'tcx>,
 ) -> Option<CheckImpl<RustcFactTypes<'tcx>>> {
-    let can_use = asserted.as_trait_clause()?.skip_binder().trait_ref;
-    // The args are `[Context, Component, Params]`.
-    let params = can_use.args.type_at(2);
+    let asserted = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    let args = asserted.args;
+    let (provider, context, params) = if is_cgp_item(
+        tcx,
+        asserted.def_id,
+        IS_PROVIDER_FOR_TRAIT,
+        CGP_COMPONENT_CRATE,
+    ) {
+        (Some(args.type_at(0)), args.type_at(2), args.type_at(3))
+    } else {
+        (None, args.type_at(0), args.type_at(2))
+    };
+    let trait_ref = |did| {
+        tcx.impl_trait_ref(did)
+            .instantiate_identity()
+            .skip_norm_wip()
+    };
+    let checked = trait_ref(impl_did);
+    // A repeated entry gives an equal impl, whose parameters have the same names and places. Each
+    // check of a provider has its place in the attribute, so another place is a repeated provider.
+    // The bytes are compared, since an incremental compilation marks a span with its item.
+    let place = |did| impl_self_ty_span(tcx, did).map(byte_range);
+    let repeats = tcx.all_impls(checked.def_id).filter(|&other| {
+        trait_ref(other) == checked
+            && table_macro_of(tcx, other).is_some()
+            && (provider.is_none() || place(other) == place(impl_did))
+    });
     Some(CheckImpl::<RustcFactTypes<'tcx>> {
         impl_did,
-        context: can_use.self_ty(),
-        component: can_use.args.type_at(1),
+        context,
+        provider,
+        component: args.type_at(1),
         params: (!params.is_unit()).then_some(params),
-        form: check_macro_at(tcx.def_span(tcx.impl_trait_id(impl_did))),
+        form: table_macro_of(tcx, impl_did),
+        times: repeats.count(),
     })
 }
 
-/// Reads the definition of each macro that the span of the impl comes from.
-#[cgp_impl(new RecognizeCheckMacroDefinition)]
+/// The check macro of CGP's that wrote the impl `impl_did`, known by the macro's definition.
+fn table_macro_of(tcx: TyCtxt<'_>, impl_did: DefId) -> Option<CheckForm> {
+    let span = tcx.def_span(impl_did);
+    let from = |macro_name| is_from_macro_of_cgp(tcx, span, |name| name == macro_name);
+    if from(DELEGATE_AND_CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::DelegateAndCheckComponents)
+    } else if from(CHECK_COMPONENTS_MACRO) {
+        Some(CheckForm::CheckComponents)
+    } else {
+        None
+    }
+}
+
+/// Unifies the check with the key and the context of each entry.
+#[cgp_impl(new CountEntriesOfCheck)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
-impl<'tcx> TableCheckRecognizer {
-    fn is_table_check(&self, impl_did: DefId) -> bool {
-        let tcx = self.tcx();
-        is_from_macro_of_cgp(tcx, tcx.def_span(impl_did), |name| {
-            matches!(
-                name,
-                CHECK_COMPONENTS_MACRO | DELEGATE_AND_CHECK_COMPONENTS_MACRO
-            )
-        })
+impl<'tcx> RepeatedWiringRecognizer {
+    fn is_wired_twice(&self, impl_did: DefId) -> bool {
+        is_wired_twice(self.tcx(), impl_did)
     }
+}
+
+/// Whether two `DelegateComponent` impls of the crate at least fit the component and the context of
+/// the check impl `check_did`, with the parameters of all three open. One whose key is a bare
+/// parameter is passed over.
+fn is_wired_twice(tcx: TyCtxt<'_>, check_did: DefId) -> bool {
+    let Some(supertrait) = can_use_component_supertrait(tcx, tcx.impl_trait_id(check_did)) else {
+        return false;
+    };
+    let Some(delegate_component) =
+        find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
+    else {
+        return false;
+    };
+    let cause = ObligationCause::dummy();
+    let wires_check = |entry_did: DefId| {
+        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+        let ocx = ObligationCtxt::new(&infcx);
+        let (_, check_ref) = fresh_impl_ref(&infcx, check_did);
+        let asserted = supertrait.instantiate_supertrait(tcx, ty::Binder::dummy(check_ref));
+        let Some(can_use) = asserted.as_trait_clause() else {
+            return false;
+        };
+        let can_use = trait_ref_outside_binder(tcx, can_use);
+        // `DelegateComponent<Key>`, with args `[Table, Key]`.
+        let (_, entry_ref) = fresh_impl_ref(&infcx, entry_did);
+        let param_env = ty::ParamEnv::empty();
+        !entry_ref.args.type_at(1).is_ty_var()
+            && ocx
+                .eq(&cause, param_env, entry_ref.self_ty(), can_use.self_ty())
+                .is_ok()
+            && ocx
+                .eq(
+                    &cause,
+                    param_env,
+                    entry_ref.args.type_at(1),
+                    can_use.args.type_at(1),
+                )
+                .is_ok()
+    };
+    let entries = tcx
+        .all_impls(delegate_component)
+        .filter(|entry_did| entry_did.is_local() && wires_check(*entry_did));
+    entries.take(2).count() == 2
 }
 
 /// Counts the generics of the consumer trait, whose first is the context.

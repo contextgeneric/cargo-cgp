@@ -36,8 +36,7 @@ pub mod sub_result_types {
 
     /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
     /// obligation reachable within the subtree (for the reuse disjointness check), and whether any
-    /// guard (the cycle guard or the depth cap) curtailed it: an incomplete subtree is never
-    /// cached.
+    /// guard curtailed it: an incomplete subtree is never cached.
     #[derive(Debug, Clone)]
     pub struct SubResult {
         /// The subtree's root-cause sub-chains.
@@ -47,9 +46,8 @@ pub mod sub_result_types {
         /// Whether a guard curtailed the subtree, which keeps it and its ancestors out of the
         /// cache.
         pub incomplete: bool,
-        /// Why a guard cut the subtree, when one did: the obligation met again (a cycle), or the
-        /// depth cap reached without a repeat (a growing lookup). A wiring overflow is worded from
-        /// it.
+        /// Why a guard cut the subtree, when one did: the obligation met again (a cycle), or one
+        /// that only grows (a growing lookup). A wiring overflow is worded from it.
         pub cut: Option<WiringOverflow>,
     }
 }
@@ -57,7 +55,7 @@ pub mod sub_result_types {
 // The ways to build a `SubResult`, on the item the module generates for it, since a module takes no
 // impl block.
 impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerprint> {
-    /// A branch the cycle guard or depth cap cut, for `reason`: no causes, and flagged incomplete
+    /// A branch that a guard cut, for `reason`: no causes, and flagged incomplete
     /// so it is never cached and taints every ancestor up the stack.
     pub fn cut(reason: WiringOverflow) -> Self {
         Self {

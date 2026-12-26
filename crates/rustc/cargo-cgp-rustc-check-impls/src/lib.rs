@@ -12,4 +12,7 @@ extern crate rustc_span;
 
 mod check_impl;
 
-pub use check_impl::{CheckImpl, can_use_component_supertrait, check_impls_at, impl_self_ty_span};
+pub use check_impl::{
+    CheckImpl, can_use_component_supertrait, check_impls_at, impl_self_ty_span,
+    provider_check_supertrait,
+};

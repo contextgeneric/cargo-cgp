@@ -1,9 +1,8 @@
-//! A `#[cgp_fn]` body calls `self.describe()` without `#[uses]`, where two CGP traits declare a
-//! `describe` method: the `#[cgp_fn]` trait `Describe`, imported, and the consumer trait
-//! `CanDescribe` in another module.
+//! Two CGP traits that declare the method `describe`: the consumer trait `CanDescribe`, and the
+//! `#[cgp_fn]` trait `Describe`, which the module imports.
 //!
-//! The tool reports `[CGP-E030]` for `Describe`, the trait rustc's notes point at, rather than the
-//! first candidate by name.
+//! The notes of rustc's error point at neither. The tool names `Describe`, since that trait alone
+//! is in scope.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 

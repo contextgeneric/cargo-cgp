@@ -21,7 +21,7 @@ use cgp::prelude::*;
 
 use crate::entry_generics::diag::{ReadTestDiag, TestDiag};
 use crate::entry_generics::entry_cx::{
-    EntryCx, ProgramImpl, context_entry, in_loop, namespace_entry, program,
+    EntryCx, ProgramImpl, context_entry, in_loop, namespace_entry, program, provider_impl,
 };
 
 /// A context that runs the stages, remembers the mistakes, and counts the fact contexts that it
@@ -71,7 +71,12 @@ fn emitter() -> TestEmitter {
 
 /// The handle of a program with `entry` alone, which can be copied, as the compiler's can.
 fn handle(entry: ProgramImpl) -> Option<&'static EntryCx> {
-    Some(Box::leak(Box::new(program(vec![entry]))))
+    handle_of(vec![entry])
+}
+
+/// The handle of a program of `impls`.
+fn handle_of(impls: Vec<ProgramImpl>) -> Option<&'static EntryCx> {
+    Some(Box::leak(Box::new(program(impls))))
 }
 
 /// The `E0207` on the parameter `T`.
@@ -80,9 +85,9 @@ const UNBOUND: TestDiag = TestDiag {
     caret: Some("T"),
 };
 
-/// The header of the reshape that `emitter` makes of [`UNBOUND`] in a program with `entry` alone.
-fn report(emitter: &mut TestEmitter, entry: ProgramImpl) -> String {
-    let claim: Option<Claim<Reshape<TestEmitter>>> = emitter.run_stage(handle(entry), &UNBOUND);
+/// The header of the reshape that `emitter` makes of [`UNBOUND`] in a program of `impls`.
+fn report(emitter: &mut TestEmitter, impls: Vec<ProgramImpl>) -> String {
+    let claim: Option<Claim<Reshape<TestEmitter>>> = emitter.run_stage(handle_of(impls), &UNBOUND);
     let Some(Claim::Take(reshape)) = claim else {
         panic!("the stages reshape the error");
     };
@@ -95,32 +100,30 @@ fn report(emitter: &mut TestEmitter, entry: ProgramImpl) -> String {
 // Relies on: the tests of the three decisions, and the wording's in `wording.rs`.
 #[test]
 fn each_mistake_is_reported_by_its_stage() {
-    for (entry, code) in [
+    // An entry of a namespace has the form of a registration, whose stage runs first. The impl of
+    // the provider tells the two apart.
+    let in_namespace = |key, provider| namespace_entry(&["T"], key, provider);
+    for (impls, code) in [
         (
-            in_loop(context_entry(&[], "ShowComponent", "Provider")),
+            vec![in_loop(context_entry(&[], "ShowComponent", "Provider"))],
             "[CGP-E017]",
         ),
         (
-            namespace_entry(&["T"], "String", "ShowWith<T>"),
+            vec![provider_impl(&["T"]), in_namespace("String", "ShowWith<T>")],
             "[CGP-E018]",
         ),
         (
-            context_entry(&["T"], "ShowComponent", "ShowWith<T>"),
+            vec![context_entry(&["T"], "ShowComponent", "ShowWith<T>")],
             "[CGP-E019]",
         ),
+        (vec![in_namespace("String", "ShowWith<T>")], "[CGP-E019]"),
         (
-            namespace_entry(&["T"], "ShowComponent", "ShowWith<T>"),
+            vec![in_namespace("ShowComponent", "ShowText")],
             "[CGP-E019]",
-        ),
-        // An entry of a namespace that never uses its parameter has the form of a registration,
-        // whose stage runs first.
-        (
-            namespace_entry(&["T"], "ShowComponent", "ShowText"),
-            "[CGP-E018]",
         ),
     ] {
-        let header = report(&mut emitter(), entry.clone());
-        assert!(header.starts_with(code), "{entry:?}: {header}");
+        let header = report(&mut emitter(), impls.clone());
+        assert!(header.starts_with(code), "{impls:?}: {header}");
     }
 }
 
@@ -154,8 +157,8 @@ fn an_error_outside_the_gate_asks_no_fact() {
 fn a_repeated_mistake_is_dropped() {
     let mut emitter = emitter();
     let entry = |key| context_entry(&["T"], key, "ShowWith<T>");
-    report(&mut emitter, entry("ShowComponent"));
+    report(&mut emitter, vec![entry("ShowComponent")]);
     let again = emitter.run_stage(handle(entry("ShowComponent")), &UNBOUND);
     assert_eq!(again, Some(Claim::Drop));
-    report(&mut emitter, entry("GreeterComponent"));
+    report(&mut emitter, vec![entry("GreeterComponent")]);
 }

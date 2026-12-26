@@ -1,6 +1,6 @@
 //! What the step of a dispatch walk adds to the paths below it.
 
-use crate::walk::fact_cx::TestTy::{Named, Variants};
+use crate::walk::fact_cx::TestTy::{Named, Open, Variants};
 use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
 use crate::walk::shop::{APP, field, paths, walk};
 
@@ -79,4 +79,38 @@ fn a_step_names_its_variant_for_its_own_cause() {
         };
         assert_eq!(paths(&walk(&cx, node)), [path]);
     }
+}
+
+// Property: an enum inside a variant leads on to its own walk, where the first variant is known,
+//   and so to the payload that lacks the trait. Where it is not, the enum is the cause.
+#[test]
+fn an_enum_in_a_variant_leads_to_its_own_walk() {
+    let below = |first: TestTy| {
+        let walk_of_inner = bound("AreaWalk", first, &[]);
+        let cx = TestFactCx {
+            impls: |node| match (node.trait_name, node.ty) {
+                ("AreaWalk", Variants(_, payload)) => {
+                    Some(vec![bound("HasArea", Named(payload), &[])])
+                }
+                ("HasArea", Named("Known")) => Some(vec![step("Square", "Square")]),
+                ("HasArea", Named("Unknown")) => Some(vec![bound("AreaWalk", Open, &[])]),
+                _ => None,
+            },
+            ..program(dispatch)
+        };
+        paths(&walk(&cx, walk_of_inner))
+    };
+    assert_eq!(
+        below(Variants("Group", "Known")),
+        [[
+            "area to Group",
+            "HasArea of Known",
+            "area to Square",
+            "HasArea of Square"
+        ]]
+    );
+    assert_eq!(
+        below(Variants("Group", "Unknown")),
+        [["area to Group", "HasArea of Unknown"]]
+    );
 }

@@ -15,7 +15,7 @@ error of another type, a `.raise_error()` whose type nothing declares, and a log
 be logged:
 
 ```rust
-use cargo_cgp_body_mistakes::{PlanWrapForeignError, WrapForeignError};
+use cargo_cgp_body_mistakes::{PlanWrapForeignError, RaisedBy, SourceError, WrapForeignError};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -29,7 +29,10 @@ delegate_components! {
 }
 
 let mistake = WrapForeignError {
-    source: "ParseIntError".to_owned(),
+    source: SourceError {
+        ty: "ParseIntError".to_owned(),
+        raised_by: RaisedBy::NamedType,
+    },
 };
 let plan = App.plan_class(&mistake);
 

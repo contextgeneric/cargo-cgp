@@ -1,22 +1,9 @@
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:24:9
+  --> src/main.rs:20:9
    |
-24 | impl<T> CanGreet {
+20 | impl<T> CanGreet {
    |         ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
-error[E0599]: [CGP-E001] `GreetWith<u32>` is not a provider of `Greeter`
-  --> src/main.rs:37:9
-   |
-37 |     App.greet();
-   |         ^^^^^
-   |
-   = note: root cause: [CGP-E115] `GreetWith<u32>` is not a provider of `Greeter`
-           this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanGreet` for context `App`
-             └─ [CGP-E102] provider trait `Greeter` required of provider `GreetWith<u32>` with context `App`
-               └─ [CGP-E115] `GreetWith<u32>` is not a provider of `Greeter`
-
-Some errors have detailed explanations: E0107, E0599.
-For more information about an error, try `rustc --explain E0107`.
+For more information about this error, try `rustc --explain E0107`.

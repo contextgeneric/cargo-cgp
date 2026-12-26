@@ -28,15 +28,14 @@ It also holds the rules by which CGP's `Path!` macro reads a name. The tool's di
 `cargo cgp expand` command both follow them, so the two spell a name alike.
 
 To find a generic type in a message, the tool looks for the type's name and the `<` right after it.
-A name can also end a longer one, as `Cons` ends `PathCons`, so the search takes a `NameStart` that
-says whether such an ending counts:
+A name can also end a longer one, as `Cons` ends `PathCons`, so the search takes a name only where it
+stands alone:
 
 ```rust
-use cargo_cgp_syntax::{NameStart, after_opening, find_opening};
+use cargo_cgp_syntax::{after_opening, find_opening};
 
 let text = "PathCons<Name, Nil> or Cons<u8, Nil>";
-assert_eq!(find_opening(text, "Cons", NameStart::Anywhere), Some(4));
-assert_eq!(find_opening(text, "Cons", NameStart::Alone), Some(23));
+assert_eq!(find_opening(text, "Cons"), Some(23));
 assert_eq!(after_opening(&text[23..], "Cons"), Some("u8, Nil>"));
 ```
 

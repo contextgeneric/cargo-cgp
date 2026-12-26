@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
-//! A misspelled `#[use_type]` import whose name is used in a provider's associated type and in its
+//! A misspelled `#[use_type]` import whose type is used in a provider's associated type and in a
 //! method.
 //!
-//! The tool looks for the use inside a method alone. There it names the rename in the import. In
-//! the associated type it leaves rustc's help, which respells the use and leaves the import wrong.
+//! Both uses get the `help` that renames the import, in place of rustc's, which respells the use
+//! alone.
 //!
 //! CGP error class: unresolved imported abstract type (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/unresolved-imported-type.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

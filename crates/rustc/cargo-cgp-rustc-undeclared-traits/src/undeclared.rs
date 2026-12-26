@@ -9,18 +9,18 @@ use cargo_cgp_rustc_exprs::{
     binding_let_annotation, call_fixed_arguments, local_binding, param_declared_input,
     peel_hir_refs,
 };
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_path_named};
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, FixedArgumentReader,
-    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, ImplParamFinder,
+    BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
+    CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
+    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
     ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
     TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
     TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
-use rustc_middle::ty::print::{PrintTraitRefExt as _, with_forced_trimmed_paths};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Symbol;
 use rustc_span::def_id::DefId;
@@ -70,6 +70,15 @@ impl<'tcx> ImplParamFinder {
     }
 }
 
+/// Searches the type and its arguments, at every depth.
+#[cgp_impl(new SearchTypeArguments)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> HeldTypeRecognizer {
+    fn holds_type(&self, ty: Ty, held: Ty) -> bool {
+        ty.walk().any(|part| part.as_type() == Some(held))
+    }
+}
+
 /// Recognizes a blanket trait by the impls of its trait, as [`is_blanket_trait`] does.
 #[cgp_impl(new RecognizeBlanketByImpls)]
 #[uses(HasTcx<'tcx>)]
@@ -96,6 +105,23 @@ impl<'tcx> TraitFunctionLister {
             has_receiver: tcx.associated_item(function).is_method(),
         })
         .collect()
+    }
+}
+
+/// Asks the compiler for the traits that its name resolution found in scope at the call. They are
+/// recorded for a method call, and otherwise for the path that is called or passed on.
+#[cgp_impl(new ReadTraitsInScope)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasCallType.{Call = HirId})]
+impl<'tcx> CallScopeReader {
+    fn is_in_scope_at(&self, trait_did: DefId, call: Call) -> bool {
+        let tcx = self.tcx();
+        let scope = match tcx.hir_expect_expr(call).kind {
+            ExprKind::Call(callee, _) => callee.hir_id,
+            _ => call,
+        };
+        let in_scope = tcx.in_scope_traits(scope).unwrap_or_default();
+        in_scope.iter().any(|found| found.def_id == trait_did)
     }
 }
 
@@ -129,13 +155,18 @@ impl<'tcx> FixedArgumentReader {
     }
 }
 
-/// Prints the trait reference under `with_forced_trimmed_paths!`, with its own parameters in place
-/// of `Self` and of each argument that is not given.
+/// Writes the trait reference as [`trait_path_named`] does, with the trait's own parameters in
+/// place of `Self` and of each argument that is not given.
 #[cgp_impl(new PrintTraitRefTrimmed)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> TraitBoundPrinter {
-    fn print_trait_bound(&self, trait_did: DefId, arguments: &[Option<Ty>]) -> String {
+    fn print_trait_bound(
+        &self,
+        trait_did: DefId,
+        name: Option<&str>,
+        arguments: &[Option<Ty>],
+    ) -> String {
         let tcx = self.tcx();
         let args = ty::GenericArgs::for_item(tcx, trait_did, |param, _| {
             // The parameters begin with `Self`.
@@ -145,7 +176,7 @@ impl<'tcx> TraitBoundPrinter {
             given.map_or_else(|| tcx.mk_param_from_def(param), Into::into)
         });
         let trait_ref = ty::TraitRef::new(tcx, trait_did, args);
-        with_forced_trimmed_paths!(trait_ref.print_only_trait_path().to_string())
+        trait_path_named(trait_ref, name)
     }
 }
 

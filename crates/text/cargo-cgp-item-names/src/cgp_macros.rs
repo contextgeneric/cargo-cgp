@@ -31,9 +31,17 @@ pub const CGP_IMPL_MACRO: &str = "cgp_impl";
 /// The attribute macro that lowers an inline module's functions into one blanket trait impl.
 pub const CGP_MODULE_MACRO: &str = "cgp_module";
 
+/// What `#[cgp_module]` puts before the name of a struct or an enum to name the hidden item that it
+/// writes in its place, as `__Amount` for `Amount`. The name itself goes to an alias of that item.
+pub const MODULE_TYPE_HIDDEN_PREFIX: &str = "__";
+
 /// The attribute macro that lowers a function chaining builder steps into a composite step's
 /// blanket impl, bounded by the steps its `#[use_builder]` chains declare.
 pub const CGP_BUILDER_MACRO: &str = "cgp_builder";
+
+/// The attribute macro that implements a trait for every extensible enum, by a call on the payload
+/// of the current variant.
+pub const CGP_AUTO_DISPATCH_MACRO: &str = "cgp_auto_dispatch";
 
 /// The generic parameter `cgp`'s macros end an `@`-path key or redirect target with, the open
 /// "rest of the path" a lookup's appended parameters slot into. The programmer never writes it,
@@ -45,6 +53,10 @@ pub const WILDCARD_PARAM: &str = "__Wildcard__";
 /// apart from a legitimate hand-written direct consumer-trait impl (`impl CanGreet for Person`).
 pub const CGP_IMPL_CONTEXT_PARAM: &str = "__Context__";
 
+/// The name that `#[cgp_impl]` gives the first argument of a provider's method, in place of the
+/// receiver that the program writes.
+pub const CGP_IMPL_CONTEXT_ARGUMENT: &str = "__context__";
+
 /// The reserved generic parameter of the lookup trait `cgp_namespace!` defines, the table a lookup
 /// runs in. The impls `cgp_namespace!` writes for its own entries are generic over it, where a
 /// `#[default_impl]` or `#[prefix]` registration names its table `__Components__`.
@@ -54,3 +66,6 @@ pub const NAMESPACE_TABLE_PARAM: &str = "__Table__";
 /// `#[cgp_auto_dispatch]` generate, `__CgpDispatchWalk__{Trait}__{method}`, a contract with `cgp`'s
 /// dispatch module.
 pub const DISPATCH_WALK_PREFIX: &str = "__CgpDispatchWalk__";
+
+/// The macro that writes a namespace.
+pub const CGP_NAMESPACE_MACRO: &str = "cgp_namespace";

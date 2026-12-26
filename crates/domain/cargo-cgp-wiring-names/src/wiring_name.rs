@@ -21,10 +21,14 @@ pub enum UnresolvedWiringName {
     ComponentNotImported(ComponentNotImported),
     /// `[CGP-E041]`: the module a provider header names its trait through lacks the component.
     ComponentNotInModule(ComponentNotInModule),
+    /// `[CGP-E041]`: the crate that defines a component does not export it.
+    ComponentPrivate(ComponentPrivate),
     /// `[CGP-E070]`: a provider header derives a name that is not its component's.
     DerivedComponentName(DerivedComponentName),
     /// `[CGP-E042]`: a key guessed from a consumer trait's name names no component.
     KeyNamesNoComponent(KeyNamesNoComponent),
+    /// `[CGP-E042]`: a key is close to the name of a component.
+    MisspelledKey(MisspelledKey),
     /// `[CGP-E043]`: a value names a provider that is never declared.
     ProviderNotDeclared(ProviderNotDeclared),
     /// `[CGP-E038]`: `#[cgp_impl]` names a provider struct that is never declared.
@@ -66,6 +70,19 @@ pub struct ComponentNotInModule {
     pub trait_path: String,
 }
 
+/// A key, or a provider header, names the component `component`, which its crate `crate_name` does
+/// not export, so that no `use` can import it; `exported_trait` is a trait of the component that
+/// the crate does export, or that the program names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentPrivate {
+    /// The component.
+    pub component: String,
+    /// The crate that defines the component.
+    pub crate_name: String,
+    /// The provider trait or the consumer trait of the component, which the program can name.
+    pub exported_trait: String,
+}
+
 /// A provider header derives the component `derived` from the trait name `written`, but the
 /// component of the provider trait `provider_trait` is `component`, because the trait is
 /// imported under another name or the component's `name:` renames its key or gives it
@@ -97,6 +114,15 @@ pub struct KeyNamesNoComponent {
     /// The consumer trait the key names without its suffix.
     pub consumer: String,
     /// The component of that consumer trait.
+    pub component: String,
+}
+
+/// A key names no component, and `component` is the closest name of one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MisspelledKey {
+    /// The key as written.
+    pub key: String,
+    /// The component with a similar name.
     pub component: String,
 }
 
@@ -201,6 +227,27 @@ pub fn component_not_in_module_help(name: &ComponentNotInModule) -> String {
     )
 }
 
+/// The coded header for a component that its crate does not export.
+pub fn plan_component_private(name: &ComponentPrivate) -> String {
+    let ComponentPrivate {
+        component,
+        crate_name,
+        ..
+    } = name;
+    format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is private in `{crate_name}`")
+}
+
+/// The `help` that asks the crate to export the component, since no edit of the program can name
+/// it.
+pub fn component_private_help(name: &ComponentPrivate) -> String {
+    let ComponentPrivate {
+        component,
+        crate_name,
+        exported_trait,
+    } = name;
+    format!("export `{component}` from `{crate_name}` beside the trait `{exported_trait}`")
+}
+
 /// The coded header for a derived name that is not the component's.
 pub fn plan_derived_component_name(name: &DerivedComponentName) -> String {
     let DerivedComponentName {
@@ -249,12 +296,18 @@ pub fn derived_component_name_fix_message(imports_component: bool) -> &'static s
     }
 }
 
+/// The message that a similar component exists, which its name follows: in a help as text, or in a
+/// fix as the edit.
+pub const SIMILAR_COMPONENT_MESSAGE: &str = "a component with a similar name exists";
+
+/// The header for the key `key`, which names no component.
+fn unknown_key_header(key: &str) -> String {
+    format!("[{KEY_NAMES_NO_COMPONENT}] the wiring key `{key}` names no component")
+}
+
 /// The coded header for a key that names no component.
 pub fn plan_key_names_no_component(name: &KeyNamesNoComponent) -> String {
-    format!(
-        "[{KEY_NAMES_NO_COMPONENT}] the wiring key `{}` names no component",
-        name.key
-    )
+    unknown_key_header(&name.key)
 }
 
 /// The `help` that names the component of the consumer trait the key was guessed from.
@@ -364,6 +417,22 @@ impl ClassPlanner<ComponentNotInModule> {
     }
 }
 
+/// Plans a component that its crate does not export (`[CGP-E041]`).
+#[cgp_impl(new PlanComponentPrivate)]
+impl ClassPlanner<ComponentPrivate> {
+    fn plan_class(&self, class: &ComponentPrivate) -> ClassPlan {
+        ClassPlan {
+            header: plan_component_private(class),
+            notes: Vec::new(),
+            helps: vec![component_private_help(class)],
+        }
+    }
+
+    fn span_policy(&self, _class: &ComponentPrivate) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
 /// Plans a derived name that is not the component's (`[CGP-E070]`), with a note when the
 /// component's import reads as unused.
 #[cgp_impl(new PlanDerivedComponentName)]
@@ -393,6 +462,25 @@ impl ClassPlanner<KeyNamesNoComponent> {
     }
 
     fn span_policy(&self, _class: &KeyNamesNoComponent) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a key that is close to a component's name (`[CGP-E042]`).
+#[cgp_impl(new PlanMisspelledKey)]
+impl ClassPlanner<MisspelledKey> {
+    fn plan_class(&self, class: &MisspelledKey) -> ClassPlan {
+        ClassPlan {
+            header: unknown_key_header(&class.key),
+            notes: Vec::new(),
+            helps: vec![format!(
+                "{SIMILAR_COMPONENT_MESSAGE}: `{}`",
+                class.component
+            )],
+        }
+    }
+
+    fn span_policy(&self, _class: &MisspelledKey) -> SpanPolicy {
         SpanPolicy::Primary
     }
 }

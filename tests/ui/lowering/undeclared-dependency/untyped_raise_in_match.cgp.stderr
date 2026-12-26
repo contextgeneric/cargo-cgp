@@ -1,17 +1,17 @@
 error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_port` does not declare
-  --> src/main.rs:20:41
+  --> src/main.rs:18:41
    |
-20 |         Some(raw) => raw.parse::<u16>().raise_error(),
+18 |         Some(raw) => raw.parse::<u16>().raise_error(),
    |                                         ^^^^^^^^^^^
    |
-   = help: list the type in the attribute, as `#[handle_error(E)]`, or name it at the call, as `.raise_error::<E>()`
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
 
 error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_checked` does not declare
-  --> src/main.rs:29:39
+  --> src/main.rs:27:39
    |
-29 |         Ok(raw) => raw.parse::<u16>().raise_error(),
+27 |         Ok(raw) => raw.parse::<u16>().raise_error(),
    |                                       ^^^^^^^^^^^
    |
-   = help: list the type in the attribute, as `#[handle_error(String)]`, or name it at the call, as `.raise_error::<String>()`
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -1,13 +1,13 @@
-//! Impls of `#[cgp_auto_dispatch]` traits for a number, a tuple, a reference, and a type parameter.
+//! Impls of `#[cgp_auto_dispatch]` traits for a number, a tuple, and two references.
 //!
-//! Each one overlaps the macro's blanket impl. The tool words such an overlap for a struct, an
-//! enum, or a union alone, so it keeps rustc's `E0119`, which names neither the macro nor a fix.
+//! No crate defines these types, so any other crate may make one an extensible type, and each impl
+//! overlaps the macro's blanket impl. The `[CGP-E023]` says so, and its help holds the type in a
+//! payload struct, as for a type of another crate.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E023
 
 use cgp::prelude::*;
 
@@ -44,14 +44,12 @@ impl HasWeight for &'static str {
     }
 }
 
-pub trait Flat {}
-
 #[cgp_auto_dispatch]
 pub trait HasDepth {
     fn depth(&self) -> f64;
 }
 
-impl<T: Flat> HasDepth for T {
+impl<T> HasDepth for &T {
     fn depth(&self) -> f64 {
         0.0
     }

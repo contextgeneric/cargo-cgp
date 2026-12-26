@@ -2,15 +2,12 @@
 //! names alone.
 //!
 //! `cgp-test-component-library` declares `Weigher` and `Parcel` in a private module, and re-exports
-//! them as `WeightProvider` and `Package`. The help writes the argument by its public name, and the
-//! provider trait by the name of its declaration, which this program cannot import. The fix is
-//! `#[use_provider(Inner: WeightProvider<Package>)]`.
+//! them as `WeightProvider` and `Package`. The help writes both by the names that this program
+//! imports, and `#[use_provider(Inner: WeightProvider<Package>)]` compiles.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E031
 //@aux-build: cgp-test-component-library
 

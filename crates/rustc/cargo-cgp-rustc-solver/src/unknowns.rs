@@ -104,7 +104,9 @@ impl<'tcx> TypeFolder<TyCtxt<'tcx>> for ProjectionResolver<'tcx> {
 fn try_project_fixed<'tcx>(tcx: TyCtxt<'tcx>, alias_ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);
-    let goal = placeholders_to_infer(&infcx, alias_ty);
+    // A lifetime can be a variable of the inference context that the type comes from, which means
+    // nothing in this one.
+    let goal = placeholders_to_infer(&infcx, tcx.erase_and_anonymize_regions(alias_ty));
     let normalized = ocx.normalize(
         &ObligationCause::dummy(),
         ty::ParamEnv::empty(),

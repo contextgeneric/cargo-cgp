@@ -1,5 +1,6 @@
 //! What the decisions on an undeclared requirement or abstract type ask of the compiler.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
 use cgp::prelude::*;
 
@@ -36,12 +37,12 @@ pub mod definition_types {
         pub bounded: Ty,
     }
 
-    /// The impl or the trait that a method belongs to.
+    /// An impl or a trait around a place.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum MethodOwner {
+    pub enum ItemAround {
         /// An impl, of a trait or of a type's own methods.
         Impl(DefId),
-        /// The trait that declares the method.
+        /// A trait.
         Trait(DefId),
     }
 }
@@ -79,26 +80,72 @@ pub trait CanListTraitRequirements {
 #[use_type(HasObligationType.Obligation, HasTyType.Ty)]
 pub trait CanPrintContextBound {
     /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
-    /// `context` among the arguments reads as `Self`. A bound over every lifetime, such as
-    /// `for<'a> CanBorrow<'a>`, reads without its `for<'a>`.
+    /// `context` among the arguments reads as `Self`. The trait has the name `name` where one is
+    /// given.
     ///
-    /// Each name is without its path. A definition of another crate has the name on the shortest
-    /// public path to it, which a re-export can change, whatever name the program imports it by.
-    /// Arguments at the end are left out where they equal the defaults of their parameters.
-    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String;
+    /// A lifetime with a name is written wherever a declaration needs it: in the `for<'a>` of a
+    /// bound over every lifetime, or of a function pointer, and at a reference or a trait object.
+    /// One that a trait object binds itself is left out.
+    ///
+    /// Every other name is without its path. A definition of another crate has the name on the
+    /// shortest public path to it, which a re-export can change, whatever name the program imports
+    /// it by. Arguments at the end are left out where they equal the defaults of their parameters.
+    fn print_context_bound(
+        &self,
+        obligation: Obligation,
+        context: Ty,
+        name: Option<&str>,
+    ) -> String;
 }
 
-/// Finding the definitions around a place.
-#[cgp_component(MethodOwnerLister)]
-#[use_type(HasSpanType.Span, HasDefinitionTypes.MethodOwner)]
-pub trait CanListMethodOwners {
-    /// What each method of this crate belongs to whose signature or body holds `caret`, once for
-    /// each such method: those that traits declare first, and then those of impls. Several can hold
-    /// one place, since a macro can copy a method into more than one item.
+/// A bound as the compiler's errors write it, in each of the two forms that they have for one, with
+/// the types that need it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ErrorBound {
+    /// The whole bound, `__Context__: HasName`.
+    pub bound: String,
+    /// Its trait with the arguments alone, `HasName`.
+    pub trait_path: String,
+    /// The types that the trait gives, `<__Context__ as cgp::prelude::HasErrorType>::Error`. A type
+    /// that takes arguments of its own is left out, and so are those of a bound over every
+    /// lifetime.
+    pub types: Vec<String>,
+}
+
+/// Writing a bound as the compiler's errors do.
+#[cgp_component(ErrorBoundPrinter)]
+#[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
+pub trait CanPrintErrorBounds {
+    /// The bounds that hold in `definition` once it declares `obligation`, on the type that it is
+    /// on: `obligation` itself, and one for each supertrait, however far up.
+    ///
+    /// Each is written as an error on it is, with the path of a trait whose name is not the only
+    /// one, and shortened in the same way where it is too long for the output. Two long bounds can
+    /// therefore read alike. The compiler can write an associated type as the type that it stands
+    /// for, so a bound with one that `definition` settles is listed in both forms.
+    fn error_bounds(&self, obligation: Obligation, definition: DefId) -> Vec<ErrorBound>;
+}
+
+/// Finding the traits and impls around a place.
+#[cgp_component(ItemsAroundLister)]
+#[use_type(HasSpanType.Span, HasDefinitionTypes.ItemAround)]
+pub trait CanListItemsAround {
+    /// The traits and impls of this crate that hold `caret`, the traits first. Several can hold one
+    /// place, since a macro can copy what the program writes into more than one item.
+    ///
+    /// A trait holds a place in a function, type, or constant that it declares. An impl holds one
+    /// in such an item too, and the place of a name in the trait that it is for, in a bound on its
+    /// parameters, or in its `where` clause. So a name in a bound that a trait has on itself is in
+    /// no trait, and in each impl that a macro copied the bound into.
+    /// A name that a macro writes stands at the call of the macro.
+    ///
+    /// An item with another one of the list inside it is left out, such as the impl around a
+    /// provider that stands in the body of its method. The inner item cannot use the parameters of
+    /// the outer one.
     ///
     /// The answer reads the program's source alone, so it can be asked while the compiler still
     /// works out the item.
-    fn method_owners_at(&self, caret: Span) -> Vec<MethodOwner>;
+    fn items_around(&self, caret: Span) -> Vec<ItemAround>;
 }
 
 /// Listing the impls of a trait that stand under no type.
@@ -110,32 +157,50 @@ pub trait CanListBlanketImpls {
     fn blanket_impls(&self, trait_did: DefId) -> Vec<DefId>;
 }
 
-/// Listing the items of a trait.
-#[cgp_component(AssociatedItemLister)]
+/// Listing the types of a trait.
+#[cgp_component(AssociatedTypeLister)]
 #[use_type(HasDefIdType.DefId)]
-pub trait CanListAssociatedItems {
-    /// The functions, types, and constants that the trait `trait_did` declares itself, in the order
-    /// of the declaration. A method that returns an `impl Trait` gives a type beside it.
-    fn associated_items(&self, trait_did: DefId) -> Vec<DefId>;
-
+pub trait CanListAssociatedTypes {
     /// The names of the associated types that the trait `trait_did` declares itself, in the order
-    /// of the declaration.
-    ///
-    /// Precondition: no method of the trait returns an `impl Trait` or is an `async fn`. The
-    /// compiler gives the trait a type without a name for each, and the reader panics on it.
+    /// of the declaration. The type without a name that the compiler gives the trait for a method
+    /// that returns an `impl Trait` or is an `async fn` is left out.
     fn associated_types(&self, trait_did: DefId) -> Vec<String>;
 }
 
-/// Finding traits by a name.
+/// Finding traits by a type that they declare.
 #[cgp_component(TraitSearcher)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanSearchTraits {
-    /// The traits, in this crate and others, whose declaration names them `name`, whatever name the
-    /// program imports them by.
-    fn traits_named(&self, name: &str) -> Vec<DefId>;
-
     /// The traits, in this crate and others, that declare an associated type named `name`.
     fn traits_with_type(&self, name: &str) -> Vec<DefId>;
+}
+
+/// Reading the trait that a path goes through.
+#[cgp_component(PathTraitReader)]
+#[use_type(HasSpanType.Span, HasDefIdType.DefId)]
+pub trait CanReadPathTrait {
+    /// The trait of the path whose last name is at `caret`: `Trait` in `<Self as Trait>::Name`,
+    /// whether or not it declares an item of that name, and whatever name the path gives it.
+    /// `None` when no path of this crate ends there, or when the name before does not stand for a
+    /// trait.
+    ///
+    /// A macro can copy a path into more than one item. The first one that goes through a trait
+    /// decides then.
+    fn trait_of_path(&self, caret: Span) -> Option<DefId>;
+}
+
+/// Finding the names of an item that nothing declares.
+#[cgp_component(BareTypeLister)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanListBareTypes {
+    /// The places where the trait or impl `item` writes `name` as a type, by itself and without
+    /// arguments, and name resolution found nothing of that name.
+    ///
+    /// The whole item is read, with its header, its bounds, and the bodies of its functions. An
+    /// item inside such a body is not, since it cannot use the parameters of `item`.
+    ///
+    /// Precondition: `item` is of this crate.
+    fn bare_types(&self, item: DefId, name: &str) -> Vec<ByteRange>;
 }
 
 /// Reading what the program has before a place.

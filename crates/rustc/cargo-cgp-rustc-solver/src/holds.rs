@@ -5,21 +5,20 @@ use cargo_cgp_facts::{
     HoldsUnderCheckerComponent,
 };
 use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_walk::{OverflowChecker, OverflowCheckerComponent};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, TyCtxt, TypingMode};
 use rustc_span::def_id::DefId;
-use rustc_trait_selection::traits::ObligationCause;
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
+use rustc_trait_selection::traits::{EvaluationResult, ObligationCause};
 
 use crate::unknowns::placeholders_to_infer;
 
 /// Whether `pred` already holds: a dependency that is satisfied and so is not descended into.
 pub fn holds<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
-    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let obligation = Obligation::new(tcx, ObligationCause::dummy(), ty::ParamEnv::empty(), pred);
-    infcx.predicate_must_hold_modulo_regions(&obligation)
+    holds_in(tcx, pred, ty::ParamEnv::empty())
 }
 
 /// Whether `pred` holds under the bounds that `definition` declares, those of the item around it
@@ -29,10 +28,32 @@ pub fn holds_under<'tcx>(
     pred: ty::PolyTraitClause<'tcx>,
     definition: DefId,
 ) -> bool {
+    holds_in(tcx, pred, tcx.param_env(definition))
+}
+
+/// Whether `pred` holds under the bounds of `param_env`. Lifetimes are left out of the answer.
+pub fn holds_in<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    pred: ty::PolyTraitClause<'tcx>,
+    param_env: ty::ParamEnv<'tcx>,
+) -> bool {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-    let param_env = tcx.param_env(definition);
     let obligation = Obligation::new(tcx, ObligationCause::dummy(), param_env, pred);
     infcx.predicate_must_hold_modulo_regions(&obligation)
+}
+
+/// Whether the solver reaches its limit before it knows whether `pred` holds. It gives an answer
+/// that is neither yes nor no then, which it otherwise gives only for a type that is left open.
+///
+/// Precondition: `pred` holds no inference variable.
+pub fn overflows<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let obligation = Obligation::new(tcx, ObligationCause::dummy(), ty::ParamEnv::empty(), pred);
+    matches!(
+        infcx.evaluate_obligation(&obligation),
+        Ok(EvaluationResult::EvaluatedToAmbig | EvaluationResult::EvaluatedToAmbigStackDependent)
+            | Err(_)
+    )
 }
 
 /// Whether an associated-type projection already holds: used to tell a matching field type from a
@@ -76,5 +97,15 @@ impl<'tcx> HoldsChecker {
 impl<'tcx> HoldsUnderChecker {
     fn holds_under(&self, obligation: Obligation, definition: DefId) -> bool {
         holds_under(self.tcx(), obligation, definition)
+    }
+}
+
+/// Asks the trait solver in an empty environment, as [`overflows`] does.
+#[cgp_impl(new AskSolverForOverflow)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> OverflowChecker {
+    fn overflows(&self, obligation: Obligation) -> bool {
+        overflows(self.tcx(), obligation)
     }
 }

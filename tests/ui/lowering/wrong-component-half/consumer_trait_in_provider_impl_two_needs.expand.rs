@@ -2,13 +2,11 @@
 //! A `#[cgp_impl]` header that names the consumer trait, on a provider that reads a field of
 //! another type and a field that the context lacks.
 //!
-//! The tool reads what the provider needs off the misused impl, in the order that it uses for any
-//! provider: a missing trait comes before a field of another type. It reports the header as
-//! `[CGP-E032]` and the missing `width`. The mistake on `height`, an `i32` where an `f64` is read,
-//! shows once `width` is added.
+//! The tool reads what the provider needs off the misused impl, as it does for any provider. It
+//! reports the header as `[CGP-E032]`. A second error lists the missing `width` and the mistake on
+//! `height`, an `i32` where an `f64` is read. Both remain once the header is right.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

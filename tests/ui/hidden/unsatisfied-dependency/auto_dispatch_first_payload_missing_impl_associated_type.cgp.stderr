@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E003] the trait `HasUnit` is not implemented for `Shape`: 2 root causes
+  --> src/main.rs:43:19
+   |
+43 |     let _ = shape.unit();
+   |                   ^^^^
+   |
+   = note: root causes:
+             - [CGP-E117] the trait bound `Enum! { Square(Square), Dot(Dot) }: __CgpDispatchType__HasUnit__Unit` is not satisfied
+             - [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasUnit`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasUnit` for `Shape`
+             ├─ [CGP-E117] the trait bound `Enum! { Square(Square), Dot(Dot) }: __CgpDispatchType__HasUnit__Unit` is not satisfied
+             └─ [CGP-E105] the dispatch of `unit` to the variant `Square`
+               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasUnit`
+   = help: implement `HasUnit` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
+
+For more information about this error, try `rustc --explain E0599`.

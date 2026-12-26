@@ -2,11 +2,10 @@
 //! An impl of a `#[cgp_auto_dispatch]` trait whose own `where` clause names the macro's hidden
 //! walk.
 //!
-//! The tool knows the macro's blanket impl by its bound on the walk. Here both impls have one, so
-//! neither is known as the program's, and rustc's `E0119` stays. No program needs such a bound.
+//! The macro's blanket impl has bounds on the walk too. The tool knows that impl by the macro that
+//! wrote it, so the `[CGP-E023]` names the program's impl. No program needs such a bound.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

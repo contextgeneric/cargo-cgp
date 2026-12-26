@@ -28,8 +28,9 @@ fn with_program(items: &str, check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) 
 
 // Property: exactly the impls of another crate's namespace for a key that this crate does not
 //   define are listed, with their trait and their place, in the order of the source. A type of this
-//   crate counts as its own behind a reference, and not inside a `Box`. One among the arguments of
-//   the namespace takes the impl off the list, wherever it stands.
+//   crate counts as its own behind a reference and inside a `Box`, and not inside a `Vec` or behind
+//   an associated type. One among the arguments of the namespace takes the impl off the list,
+//   wherever it stands.
 // Concern: a decision takes the first of the impls at a caret, so another order could name another.
 // Handled: the impls are listed as the crate's items are.
 #[test]
@@ -48,6 +49,9 @@ fn a_registration_of_a_foreign_key_is_listed() {
         impl Clone for Vec<Own> { fn clone(&self) -> Self { Vec::new() } }
         impl<T> DefaultNamespace<u8> for T { type Delegate = Any; }
         impl<T> DefaultNamespace<T> for Box<Own> { type Delegate = Any; }
+        pub trait HasOut { type Out; }
+        impl HasOut for u8 { type Out = Any; }
+        impl<T> DefaultNamespace<T> for <u8 as HasOut>::Out { type Delegate = Any; }
         impl DefaultNamespace<u8> for ErrorRaiserComponent { type Delegate = Any; }";
     with_program(items, |cx, source| {
         let found: Vec<_> = cx
@@ -74,14 +78,9 @@ fn a_registration_of_a_foreign_key_is_listed() {
                 "impl<T> DefaultImpls1<ErrorRaiserComponent, T> for u8",
             ),
             (
-                "DefaultImpls1",
-                "i32",
-                "impl<T> DefaultImpls1<Box<Own>, T> for i32",
-            ),
-            (
                 "DefaultNamespace",
-                "Box<Own>",
-                "impl<T> DefaultNamespace<T> for Box<Own>",
+                "<u8 as HasOut>::Out",
+                "impl<T> DefaultNamespace<T> for <u8 as HasOut>::Out",
             ),
             (
                 "DefaultNamespace",

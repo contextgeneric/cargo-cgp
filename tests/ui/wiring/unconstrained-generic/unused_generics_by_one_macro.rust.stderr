@@ -1,0 +1,94 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:28:18
+   |
+24 | macro_rules! wire {
+...
+28 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^ unconstrained type parameter
+...
+38 | wire!(Kiosk);
+   | ------------ in this macro invocation
+   |
+help: use the type parameter `T` in the `Kiosk` type and use it in the type definition
+   |
+34 ~ pub struct Kiosk<T>;
+35 | pub struct Mall;
+36 |
+37 | // MISTAKE: the key does not use `T`.
+38 ~ wire!(Kiosk<T>);
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:28:18
+   |
+24 | macro_rules! wire {
+...
+28 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^
+   |                  |
+   |                  unconstrained type parameter
+   |                  help: remove the unused type parameter `T`
+...
+38 | wire!(Kiosk);
+   | ------------ in this macro invocation
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:28:18
+   |
+24 | macro_rules! wire {
+...
+28 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^ unconstrained type parameter
+...
+39 | wire!(Mall);
+   | ----------- in this macro invocation
+   |
+help: use the type parameter `T` in the `Mall` type and use it in the type definition
+   |
+35 ~ pub struct Mall<T>;
+36 |
+37 | // MISTAKE: the key does not use `T`.
+38 | wire!(Kiosk);
+39 ~ wire!(Mall<T>);
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:28:18
+   |
+24 | macro_rules! wire {
+...
+28 |                 <T> ShowImplComponent: ShowWith<T>,
+   |                  ^
+   |                  |
+   |                  unconstrained type parameter
+   |                  help: remove the unused type parameter `T`
+...
+39 | wire!(Mall);
+   | ----------- in this macro invocation
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:49:14
+   |
+45 | macro_rules! register {
+...
+49 |         impl<T: Display> ShowImpl<T> {
+   |              ^
+   |              |
+   |              unconstrained type parameter
+   |              help: remove the unused type parameter `T`
+...
+58 | register!(ShowText, String);
+   | --------------------------- in this macro invocation
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:49:14
+   |
+45 | macro_rules! register {
+...
+49 |         impl<T: Display> ShowImpl<T> {
+   |              ^ unconstrained type parameter
+...
+59 | register!(ShowNumber, u8);
+   | ------------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0207`.

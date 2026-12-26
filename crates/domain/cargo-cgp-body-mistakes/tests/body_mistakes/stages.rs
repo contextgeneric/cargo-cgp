@@ -19,7 +19,7 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::body_mistakes::body_cx::{
-    ABSTRACT, CARET, FOREIGN, FUNCTION, HOST, ProgramCx, call, field, mark, site,
+    ABSTRACT, CARET, FOREIGN, FUNCTION, HOST, ProgramCx, call, log_call, mark, site,
 };
 
 /// What the stages read of a diagnostic.
@@ -100,8 +100,7 @@ fn emitter() -> TestEmitter {
             ],
             matched: vec![(1, FOREIGN), (2, "String")],
             returned: vec![(FUNCTION, ABSTRACT)],
-            fields: vec![field(0, Some("User"))],
-            keys: vec![(CARET, vec!["user"])],
+            log_calls: vec![log_call(&[("user", Some("User"))])],
             ..ProgramCx::default()
         },
         built: Cell::new(0),

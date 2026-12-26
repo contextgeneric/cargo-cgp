@@ -2,14 +2,10 @@
 //! A `#[cgp_builder]` body that repeats the first step of its chain, beside a bound of its own
 //! whose step gives `Self`.
 //!
-//! The chain runs `build_config` on `Self`, which none of its steps gives, so
-//! `cgp_builder_body_repeats_a_step` keeps rustc's error. Here the `where` clause names `Self` as
-//! the output of `build_database` on `Extra`. The `[CGP-E072]` therefore says that `build_config`
-//! runs on `__Context__`, the output of `build_database`, and its help says to call that step
-//! first. The mistake is the second call.
+//! The `where` clause names `Self` as the output of `build_database` on `Extra`, which is in no
+//! chain. The tool passes that bound, and the `[CGP-E072]` says that `build_config` has run.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

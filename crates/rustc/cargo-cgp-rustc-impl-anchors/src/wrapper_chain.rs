@@ -12,7 +12,7 @@ use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::{holds, match_impl};
 use cargo_cgp_rustc_walk::ResolveLeaves;
-use cargo_cgp_rustc_wired_types::is_context_adt;
+use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
@@ -26,9 +26,9 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 /// unmet supertrait through each impl's `where` clauses to a CGP consumer on a context. `None` when
 /// no such chain reaches one with a cause that the walk finds. The impl of a provider is not read.
 ///
-/// The anchor does not ask whether `Self` is foreign, and names it plainly. A list of anchors tries
-/// [`ImplSite`](super::ImplSite) before it, which takes an impl on a context whose own supertrait
-/// is the CGP trait.
+/// The anchor does not ask whether `Self` is foreign, and names it as a context where it carries
+/// wiring. A list of anchors tries [`ImplSite`](super::ImplSite) before it, which takes an impl on
+/// a context whose own supertrait is the CGP trait.
 ///
 /// The diagnostic's primary spans are gated by `is_about_impl` as the impl-site anchor's are. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
@@ -100,10 +100,10 @@ impl<'tcx> AnchorResolver {
                     } else {
                         ResolvedClass::Wrapper(WrapperFailure)
                     },
-                    // `Self` is usually a foreign wrapper holding the context. An impl on a
-                    // context reaches this too, when only a further impl leads to the CGP trait,
-                    // and is named plainly as well.
-                    subject_is_context: false,
+                    // `Self` is usually a foreign wrapper holding the context, which is named
+                    // plainly. An impl on a context reaches this too, when only a further impl
+                    // leads to the CGP trait.
+                    subject_is_context: carries_wiring(tcx, self_ty),
                     causes,
                 });
             }
@@ -219,9 +219,11 @@ fn consumer_handoff_causes<'tcx>(
 
 /// The obligations to descend from an unmet ordinary-trait bound: the `where`-clause obligations of
 /// the impl that would satisfy it, with each associated-type bound replaced by its *base* trait ref
-/// (`<App as CanHandleApi<Api>>::Response: Send` → `App: CanHandleApi<Api>`). A projection bound
-/// really rests on the base, and it is concrete even when the projected type itself is not, which
-/// is exactly why the ordinary
+/// (`<App as CanHandleApi<Api>>::Response: Send` → `App: CanHandleApi<Api>`). The lifetimes that
+/// the bound's own `for<'a>` introduces are erased in that base.
+///
+/// A projection bound really rests on the base, and it is concrete even when the projected type
+/// itself is not, which is exactly why the ordinary
 /// [`impl_where_obligations`](cargo_cgp_rustc_solver::impl_where_obligations) (which normalizes,
 /// turning the projection into an inference variable it then drops) cannot surface it. `None` when
 /// no impl matches. A bound that the impl leaves with an unknown type is left out. Matches each
@@ -252,10 +254,12 @@ fn wrapper_chain_children<'tcx>(
             };
             // An associated-type bound (`<App as CanHandleApi<Api>>::Response: Send`) descends to
             // the projection's base trait (`App: CanHandleApi<Api>`) (what it truly rests on)
-            // rather than the bound itself.
+            // rather than the bound itself. The base leaves the binder of a bound over every
+            // lifetime (`for<'a> <App as CanView<'a>>::Out: Send`), so its lifetimes are erased.
             let child = match tp.self_ty().skip_binder().kind() {
                 ty::Alias(_, alias) if matches!(alias.kind, ty::AliasTyKind::Projection { .. }) => {
-                    ty::Binder::dummy(alias.trait_ref(tcx)).upcast(tcx)
+                    let base = tp.self_ty().rebind(alias.trait_ref(tcx));
+                    ty::Binder::dummy(tcx.instantiate_bound_regions_with_erased(base)).upcast(tcx)
                 }
                 _ => tp,
             };

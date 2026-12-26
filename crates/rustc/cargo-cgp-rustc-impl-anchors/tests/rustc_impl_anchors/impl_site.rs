@@ -25,6 +25,15 @@ const IMPLS: &str = "
     #[cgp_impl(new Greets)]
     impl Greeter { fn greet(&self) {} }
     impl CanGreet for Box<App> { fn greet(&self) {} }
+    pub struct Mall;
+    delegate_components! { Mall { GreeterComponent: GreetNamed } }
+    #[cgp_impl(new GreetNamed)]
+    impl<Shop: Plain> Greeter for Shop { fn greet(&self) {} }
+    pub trait CanOpen: CanGreet {}
+    impl CanOpen for Mall {}
+    #[cgp_component(Closer)]
+    pub trait CanClose: CanGreet { fn close(&self); }
+    impl CanClose for App { fn close(&self) {} }
 ";
 
 // Property: an impl on a context stands for each trait of CGP above its own that does not hold, and
@@ -47,10 +56,22 @@ fn an_impl_stands_for_the_traits_above_its_own() {
                 (&resolved.context[..], &resolved.consumers[..]),
                 ("App", &["CanRun".to_owned()][..])
             );
-            assert!(resolved.subject_is_context);
+            assert!(!resolved.subject_is_context, "`App` wires nothing");
         }
         let inside = program.place("only_plain(1u8)");
         assert_eq!(program.read::<ImplSite>(inside, &[]), None);
+    });
+}
+
+// Property: the type of the impl is named as a context where it carries wiring, and where the trait
+//   of the impl is a consumer trait.
+#[test]
+fn a_type_with_wiring_or_of_a_consumer_trait_is_a_context() {
+    with_program(IMPLS, |program| {
+        for text in ["impl CanOpen for Mall", "impl CanClose for App"] {
+            let found = program.read::<ImplSite>(program.place(text), &[]);
+            assert!(found.expect("a failure").subject_is_context, "`{text}`");
+        }
     });
 }
 

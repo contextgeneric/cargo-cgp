@@ -16,5 +16,5 @@ mod context_param;
 pub use cgp_macro_span::is_from_macro_of_cgp;
 pub use context_param::{
     ReadContextParam, RecognizeByExpansion, context_param_span, has_context_param,
-    is_cgp_builder_impl, is_cgp_definition_impl,
+    is_cgp_auto_dispatch_impl, is_cgp_builder_impl, is_cgp_definition_impl,
 };

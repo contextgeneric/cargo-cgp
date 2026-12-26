@@ -1,7 +1,7 @@
 error[E0119]: conflicting implementations of trait `HasShape` for type `Shape`
-  --> src/main.rs:40:1
+  --> src/main.rs:39:1
    |
-40 | impl HasShape for Shape {
+39 | impl HasShape for Shape {
    | ^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: conflicting implementation in crate `cgp_test_dispatch_traits`:

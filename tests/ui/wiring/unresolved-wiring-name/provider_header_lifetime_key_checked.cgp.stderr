@@ -1,0 +1,26 @@
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:24:10
+   |
+24 | impl<'a> Reader<'a> {
+   |          ^^^^^^
+   |
+help: name the component in the attribute
+   |
+23 | #[cgp_impl(new ReadText: ReaderComponent<'a>)]
+   |                        +++++++++++++++++++++
+
+error[E0277]: [CGP-E001] missing field `default` on `Robot`
+  --> src/main.rs:61:9
+   |
+61 |         ReaderComponent<'a>: Life<'a>,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `default` on `Robot`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRead<'_>` for context `Robot`
+             └─ [CGP-E102] provider trait impl `Reader<'_>` with context `Robot` for provider `ReadText`
+               └─ [CGP-E110] missing field `default` on `Robot`
+   = help: add the field `default` to `Robot`
+
+Some errors have detailed explanations: E0277, E0726.
+For more information about an error, try `rustc --explain E0277`.

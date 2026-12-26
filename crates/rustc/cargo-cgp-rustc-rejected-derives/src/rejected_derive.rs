@@ -2,7 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/rejected-derives.md`.
 
-use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rejected_derives::{
     HasLocalEnumType, LocalEnum, LocalEnumLister, LocalEnumListerComponent,
 };
@@ -10,14 +10,13 @@ use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_span::Span;
-use rustc_span::def_id::DefId;
 
 /// Lists the enums by a scan of the crate's definitions. The compiler's span of a variant ends with
-/// its name, or is the whole variant when the name comes from another place than the rest.
+/// its name, or is the whole variant when the name comes from another place than the rest. The path
+/// of an enum is printed as the path of a type in a message is.
 #[cgp_impl(new ScanLocalEnums)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
-    HasDefIdType.{DefId = DefId},
     HasSpanType.{Span = Span},
     HasLocalEnumType.{open LocalEnum},
 )]
@@ -29,7 +28,7 @@ impl<'tcx> LocalEnumLister {
             .filter(|&local| tcx.def_kind(local) == DefKind::Enum)
             .map(|local| local.to_def_id())
             .map(|enum_did| LocalEnum {
-                enum_did,
+                path: tcx.def_path_str(enum_did),
                 variant_names: tcx
                     .adt_def(enum_did)
                     .variants()

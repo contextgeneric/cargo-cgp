@@ -1,11 +1,10 @@
 //! Tests for [`follows_rejected_derive`], which decides whether a failure only restates the error
 //! of a `#[derive(CgpData)]` that rejected a variant.
 //!
-//! Property: for all causes c and names r, `follows_rejected_derive(&c, &r)` holds exactly when c
-//!   is non-empty and every cause's leaf is a `DataTraitUnimplemented` whose owner's name, without
-//!   its module path and its generic arguments, is in r.
-//! The cases take one input per class: the follow-on itself, an empty list, a mixed list, an owner
-//! outside r, a generic owner, and an owner printed with its path.
+//! Property: for all causes c and paths r, `follows_rejected_derive(&c, &r)` holds exactly when c
+//! is non-empty and every cause's leaf is a `DataTraitUnimplemented` whose owner, without its
+//! generic arguments, is in r. The cases take one input per class: the follow-on itself, an empty
+//! list, a mixed list, and owners inside and outside r, with and without a path and arguments.
 
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_data::DataTraitUnimplemented;
@@ -65,23 +64,61 @@ fn a_cause_of_another_kind_keeps_the_failure() {
     assert!(!follows_rejected_derive(&causes, &rejected()));
 }
 
+// Concern: two enums can share a name, and rustc then prints each with its path. The path of an
+//   item in a method of a trait impl begins with a type in brackets, as generic arguments do.
+// Handled: the whole path is compared, and only what stands behind it is left out.
 #[test]
-fn a_data_trait_missing_from_another_enum_keeps_the_failure() {
-    let causes = causes(vec![missing("Tile", "HasFields")]);
-    assert!(!follows_rejected_derive(&causes, &rejected()));
+fn an_owner_is_compared_by_its_whole_path() {
+    for (path, owner, expected) in [
+        ("Shape", "Tile", false),
+        ("Shape", "Shapes", false),
+        ("Shape", "Shape<u32>", true),
+        ("Shape", "Shape<Shape>", true),
+        ("Shape", "Tile<Shape>", false),
+        ("shapes::Shape", "shapes::Shape", true),
+        ("shapes::Shape", "shapes::Shape<tiles::Shape<u8>>", true),
+        ("shapes::Shape", "tiles::Shape", false),
+        ("shapes::Shape", "tiles::Shape<shapes::Shape>", false),
+        (
+            "<App as CanRun>::run::Shape",
+            "<App as CanRun>::run::Shape",
+            true,
+        ),
+        (
+            "<App as CanRun>::run::Shape",
+            "<App as CanRun>::run::Shape<u8>",
+            true,
+        ),
+        (
+            "<App as CanRun>::run::Shape",
+            "<App as CanRun>::walk::Shape",
+            false,
+        ),
+    ] {
+        let causes = causes(vec![missing(owner, "HasFields")]);
+        let found = follows_rejected_derive(&causes, &[path.to_owned()]);
+        assert_eq!(found, expected, "`{owner}` for `{path}`");
+    }
 }
 
-// Concern: rustc prints the owner with its module path when two types share its name, so a
-// comparison of the whole string would miss the rejected enum's own follow-on.
-// Handled: the owner matches by its last path segment.
+// Concern: a check can lack a trait on a rejected enum and on another enum of its name.
+// Handled: each cause has to be on a rejected one.
 #[test]
-fn an_owner_printed_with_its_path_matches_by_its_name() {
-    let causes = causes(vec![missing("crate::shapes::Shape", "HasFields")]);
-    assert!(follows_rejected_derive(&causes, &rejected()));
-}
-
-#[test]
-fn a_generic_owner_matches_by_its_name() {
-    let causes = causes(vec![missing("Shape<u32>", "HasFields")]);
-    assert!(follows_rejected_derive(&causes, &rejected()));
+fn a_cause_on_another_enum_beside_the_rejected_one_keeps_the_failure() {
+    let causes = causes(vec![
+        missing("shapes::Shape", "HasFields"),
+        missing("tiles::Shape", "HasFields"),
+    ]);
+    let rejected = |paths: &[&str]| {
+        paths
+            .iter()
+            .map(|&path| path.to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert!(!follows_rejected_derive(
+        &causes,
+        &rejected(&["shapes::Shape"])
+    ));
+    let both = rejected(&["shapes::Shape", "tiles::Shape"]);
+    assert!(follows_rejected_derive(&causes, &both));
 }

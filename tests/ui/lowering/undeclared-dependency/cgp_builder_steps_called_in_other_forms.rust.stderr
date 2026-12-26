@@ -1,46 +1,46 @@
 error[E0599]: no associated function or constant named `build_database` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:49:11
+  --> src/main.rs:48:11
    |
-46 | #[cgp_builder]
+45 | #[cgp_builder]
    | -------------- associated function or constant `build_database` not found for this type parameter
 ...
-49 |     Self::build_database(self).build_config()
+48 |     Self::build_database(self).build_config()
    |           ^^^^^^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-46 | #[cgp_builder]: BuildDatabase
+45 | #[cgp_builder]: BuildDatabase
    |               +++++++++++++++
 
 error[E0599]: no method named `build_database` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:55:39
+  --> src/main.rs:54:39
    |
-52 | #[cgp_builder]
+51 | #[cgp_builder]
    | -------------- method `build_database` not found for this type parameter
 ...
-55 |     let run = |builder: Self| builder.build_database();
+54 |     let run = |builder: Self| builder.build_database();
    |                                       ^^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-52 | #[cgp_builder]: BuildDatabase
+51 | #[cgp_builder]: BuildDatabase
    |               +++++++++++++++
 
 error[E0599]: no associated function or constant named `build_database` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:62:26
+  --> src/main.rs:61:26
    |
-59 | #[cgp_builder]
+58 | #[cgp_builder]
    | -------------- associated function or constant `build_database` not found for this type parameter
 ...
-62 |     Some(self).map(Self::build_database).unwrap().build_config()
+61 |     Some(self).map(Self::build_database).unwrap().build_config()
    |                          ^^^^^^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-59 | #[cgp_builder]: BuildDatabase
+58 | #[cgp_builder]: BuildDatabase
    |               +++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

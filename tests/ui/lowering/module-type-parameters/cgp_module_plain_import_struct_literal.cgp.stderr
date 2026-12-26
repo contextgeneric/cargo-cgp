@@ -1,0 +1,9 @@
+error[E0308]: [CGP-E073] the module type `Amount` of `Amounts` is not open here
+  --> src/main.rs:32:5
+   |
+32 |     Amount { currency, cents: 0 }
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: open it in the definition's `#[use_type]`, as `#[use_type(Amounts.{open Amount})]`
+
+For more information about this error, try `rustc --explain E0308`.

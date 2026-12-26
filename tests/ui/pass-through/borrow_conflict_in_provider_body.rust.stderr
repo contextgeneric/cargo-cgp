@@ -1,0 +1,29 @@
+error[E0502]: cannot borrow value as mutable because it is also borrowed as immutable
+  --> src/main.rs:36:27
+   |
+27 | #[cgp_impl(new RunByView)]
+   | -------------------------- in this attribute macro expansion
+...
+34 |         match self.view().look()? {
+   |               ----
+   |               |
+   |               immutable borrow occurs here
+   |               a temporary with access to the immutable borrow is created here ...
+35 |             0 => None,
+36 |             value => Some(self.record(value)),
+   |                           ^^^^ mutable borrow occurs here
+37 |         }
+   |         - ... and the immutable borrow might be used here, when that temporary is dropped and runs the destructor for type `<__Context__ as HasView<'_>>::View`
+   |
+   = note: the temporary is part of an expression at the end of a block;
+           consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+   |
+34 ~         let x = match self.view().look()? {
+35 |             0 => None,
+36 |             value => Some(self.record(value)),
+37 ~         }; x
+   |
+
+For more information about this error, try `rustc --explain E0502`.

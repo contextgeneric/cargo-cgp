@@ -5,15 +5,14 @@
 //! ones decline, and the open-ended tail.
 
 use cargo_cgp_item_names::{NIL_TYPE, PATH_CONS_TYPE};
-use cargo_cgp_syntax::{
-    NameStart, after_opening, find_opening, is_ident, is_primitive_type, opening_len,
-};
+use cargo_cgp_syntax::{after_opening, find_opening, is_ident, is_primitive_type, opening_len};
 
 use crate::spine::scan_head_tail;
 
 /// Rewrite every well-formed `PathCons<…>` spine in `text` to its surface path form, returning
 /// the rewritten text when any was rewritten (and `None` otherwise). A `PathCons<` that does not
-/// parse as an exact, round-trippable path is emitted unchanged and scanning resumes after it.
+/// parse as an exact, round-trippable path is emitted unchanged and scanning resumes after it. The
+/// name has to stand alone, so a program's own `MyPathCons<…>` is no spine.
 ///
 /// `wrap` chooses the form. A **rewrite** (a message the tool constructs, such as a typed
 /// resolution note or a coded header) wants the bare `@app.GreeterComponent`, since it reads as a
@@ -25,7 +24,7 @@ pub fn resugar_path(text: &str, wrap: bool) -> Option<String> {
     let mut rest = text;
     let mut changed = false;
 
-    while let Some(index) = find_opening(rest, PATH_CONS_TYPE, NameStart::Anywhere) {
+    while let Some(index) = find_opening(rest, PATH_CONS_TYPE) {
         out.push_str(&rest[..index]);
         let candidate = &rest[index..];
         match parse_path(candidate, wrap) {

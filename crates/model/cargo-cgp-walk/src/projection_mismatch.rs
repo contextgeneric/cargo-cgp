@@ -12,14 +12,17 @@ pub trait CanFindProjectionMismatch {
     ///
     /// The impl is the one whose bounds
     /// [`CanReadImplObligations`](cargo_cgp_facts::CanReadImplObligations) lists. Of several such
-    /// types, the type of a field comes first, and then the one that the program wrote first. A
-    /// requirement that holds a parameter which neither `obligation` nor the impl settles is passed
-    /// over.
+    /// types, the type of a field comes first, and then the one that the program wrote first.
     ///
-    /// A requirement over every lifetime, as `for<'a> App: HasPart<&'a str, Part = u8>` is, leaves
-    /// that lifetime in the answer without its `for<'a>`. The trait of such an answer cannot stand
-    /// for an obligation again.
+    /// Two kinds of requirement are passed over. One holds a parameter which neither `obligation`
+    /// nor the impl settles, or a type that the call leaves open. The other compares an associated
+    /// type whose trait does not hold, as `Goal` with `<App as CanMake>::Made` does where `App`
+    /// lacks `CanMake`. It fails for that trait, which is a mistake of its own.
     ///
-    /// The answer says nothing of the trait bounds of the impl, which can fail too.
+    /// Postcondition: the lifetime of a requirement over every one, as
+    /// `for<'a> App: HasPart<&'a str, Part = u8>` is, stands erased in the answer. The trait of the
+    /// answer can therefore stand for an obligation again.
+    ///
+    /// The answer says nothing of the other trait bounds of the impl, which can fail too.
     fn projection_mismatch(&self, obligation: Obligation) -> Option<ProjectionMismatch>;
 }

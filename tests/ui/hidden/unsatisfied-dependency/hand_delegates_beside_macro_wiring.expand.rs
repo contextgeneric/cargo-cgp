@@ -3,13 +3,10 @@
 //!
 //! `App` wires `GreeterComponent` by hand and `FarewellComponent` by the macro, and `Other` wires
 //! `GreeterComponent` by the macro. Neither macro entry gives `App` an `IsProviderFor` impl for
-//! `GreeterComponent`, so its call is `[CGP-E128]`. The call on `Service<u16>` fails for the same
-//! reason and keeps rustc's `E0599`. The tool takes the impl that the macro wrote for `Service<u8>`
-//! as one of `Service<u16>`, since it compares the struct without its arguments.
+//! `GreeterComponent`, so its call is `[CGP-E128]`. So is the call on `Service<u16>`, which a
+//! hand-written impl wires, where the macro wires `Service<u8>`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

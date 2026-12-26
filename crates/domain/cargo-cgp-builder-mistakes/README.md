@@ -13,7 +13,9 @@ type parameter that says little to a reader. `cargo-cgp` names the step that mus
 crate holds that mistake with its code, message, and suggested fix:
 
 ```rust
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
+};
 use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
 use cgp::prelude::*;
 
@@ -28,8 +30,10 @@ delegate_components! {
 
 let mistake = CompositeStepOutOfOrder {
     step: "build_database".to_owned(),
-    input: "WithConfig".to_owned(),
-    producer: "build_config".to_owned(),
+    place: StepPlace::Later {
+        input: "WithConfig".to_owned(),
+        producer: "build_config".to_owned(),
+    },
 };
 let plan = App.plan_class(&mistake);
 
@@ -44,14 +48,16 @@ assert_eq!(
 );
 ```
 
-The mistake is a plain struct, and a context chooses the provider that words it.
+The mistake is a plain struct, and a context chooses the provider that words it. A step that the
+body calls again, after it has run, is the same mistake with `StepPlace::Earlier`.
 
 The crate also decides whether a compiler error is about this mistake.
 `CompositeStepOutOfOrderStage` takes the errors on a type parameter without the called method. It
 reads the error itself first, and then asks about the program: which call stands where the error
-points, whether `#[cgp_builder]` wrote the implementation around it, which steps have the called
-method, and which bounds that implementation declares. A test can answer that from lists, since
-neither the questions nor the answers name a compiler type.
+points, whether `#[cgp_builder]` wrote the implementation around it, and which steps the bounds of
+that implementation declare. It then follows the steps from the type that the call is on, so a
+builder with several chains gets the step of the chain that the call is in. A test can answer the
+questions from lists, since neither they nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

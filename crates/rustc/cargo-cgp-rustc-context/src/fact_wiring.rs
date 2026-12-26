@@ -6,20 +6,21 @@ use cargo_cgp_bounds::{
     DynTraitRecognizerComponent,
 };
 use cargo_cgp_data::{
-    DataBoundReaderComponent, FieldStepListerComponent, MemberNamerComponent,
-    OnlyMethodNamerComponent, OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
+    DataBoundReaderComponent, FieldStepListerComponent, OnlyMethodNamerComponent,
+    OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
     RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_dispatch::{
-    AutoDispatchRecognizerComponent, LocalPayloadRecognizerComponent, PayloadImplFinderComponent,
-    SearchDispatchedOwner, UseContextRecognizerComponent, VariantCheckerComponent,
+    AutoDispatchRecognizerComponent, FirstPayloadReaderComponent, LocalPayloadRecognizerComponent,
+    PayloadImplFinderComponent, SearchDispatchedOwner, UseContextRecognizerComponent,
+    VariantCheckerComponent,
 };
 use cargo_cgp_errors::{
     FormatCheckerComponent, RaisedSourceReaderComponent, RaiserEntryReaderComponent,
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
-    DeadEndLookupRecognizerComponent, DeriveCheckerComponent, FieldBoundReaderComponent,
+    DeriveCheckerComponent, FieldBoundReaderComponent, MemberNamerComponent,
     SimilarFieldFinderComponent, TyRendererComponent,
 };
 use cargo_cgp_fields::{
@@ -30,12 +31,11 @@ use cargo_cgp_fields::{
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
-    AdapterReaderComponent, BlanketDeadEndRecognizerComponent, CoreProviderReaderComponent,
-    DispatchLookupRecognizerComponent, ImplMatcherComponent, JudgeEachArgument,
-    KeyMatcherComponent, OtherArgumentsFinderComponent, ProvidedTraitFinderComponent,
-    ProviderForImplFinderComponent, ProviderRequirementReaderComponent,
-    ProviderSlotReaderComponent, RecognizeLookupWithoutShape, SlotCheckerComponent,
-    TraitNamerComponent, UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
+    AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
+    KeyMatcherComponent, MisdirectedImplFinderComponent, OtherArgumentsFinderComponent,
+    ProvidedTraitFinderComponent, ProviderForImplFinderComponent,
+    ProviderRequirementReaderComponent, ProviderSlotReaderComponent, SlotCheckerComponent,
+    UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
@@ -45,8 +45,8 @@ use cargo_cgp_rustc_data::{
 };
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeByWalkImpl, RecognizeFundamental,
-    RecognizeUseContextByDefId,
+    LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
+    RecognizeByWalkImpl, RecognizeUseContextByDefId,
 };
 use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
 use cargo_cgp_rustc_fields::{
@@ -54,11 +54,11 @@ use cargo_cgp_rustc_fields::{
     ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
     ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
 };
+use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
-    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, NameTraitOfObligation,
-    ReadAdaptingImpls, ReadDelegateBound, ReadIsProviderFor, ReadKnownObligation,
-    ReadUnexpandedImpl, RecognizeByDefinition, RecognizeDeadEndByOwnImpl, RecognizeTableInParent,
+    AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
+    ReadIsProviderFor, ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition,
     SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
@@ -75,8 +75,6 @@ use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        BlanketDeadEndRecognizerComponent: RecognizeDeadEndByOwnImpl,
-        DispatchLookupRecognizerComponent: RecognizeTableInParent,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -114,9 +112,8 @@ delegate_components! {
         SlotCheckerComponent: AskWithProvider,
         ProvidedTraitFinderComponent: SearchEveryTrait,
         CoreProviderReaderComponent: RecognizeByDefinition,
+        MisdirectedImplFinderComponent: FindMisdirectedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        TraitNamerComponent: NameTraitOfObligation,
-        DeadEndLookupRecognizerComponent: RecognizeLookupWithoutShape,
         PathRendererComponent: SpellPathCons,
         SegmentComparerComponent: CompareWithoutLifetimes,
         NamespaceJoinReaderComponent: ReadBoundOfJoin,
@@ -130,7 +127,8 @@ delegate_components! {
         UseContextRecognizerComponent: RecognizeUseContextByDefId,
         PayloadImplFinderComponent: LookUpImplsOfKind,
         VariantCheckerComponent: ReadVariantNames,
-        LocalPayloadRecognizerComponent: RecognizeFundamental,
+        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
+        FirstPayloadReaderComponent: ReadFirstPayload,
         RaisedSourceReaderComponent: ReadRaiserObligation,
         FormatCheckerComponent: AskSolverForFormat,
         RaiserEntryReaderComponent: ReadRaiserDelegate,
@@ -139,8 +137,6 @@ delegate_components! {
 
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        BlanketDeadEndRecognizerComponent,
-        DispatchLookupRecognizerComponent,
         DataTraitRecognizerComponent,
         DataDeriveNamerComponent,
         DeriveCheckerComponent,
@@ -178,9 +174,8 @@ check_components! {
         SlotCheckerComponent,
         ProvidedTraitFinderComponent,
         CoreProviderReaderComponent,
+        MisdirectedImplFinderComponent,
         UnmetLookupReaderComponent,
-        TraitNamerComponent,
-        DeadEndLookupRecognizerComponent,
         PathRendererComponent,
         SegmentComparerComponent,
         NamespaceJoinReaderComponent,
@@ -195,6 +190,7 @@ check_components! {
         PayloadImplFinderComponent,
         VariantCheckerComponent,
         LocalPayloadRecognizerComponent,
+        FirstPayloadReaderComponent,
         RaisedSourceReaderComponent,
         FormatCheckerComponent,
         RaiserEntryReaderComponent,

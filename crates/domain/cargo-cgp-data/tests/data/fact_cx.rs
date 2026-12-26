@@ -2,21 +2,21 @@
 
 use cargo_cgp_data::{
     DataBound, DataBoundReader, DataBoundReaderComponent, DataCall, DataOperation, FieldStepLister,
-    FieldStepListerComponent, HasDataBoundType, HasDataCallType, MemberNamer, MemberNamerComponent,
-    OnlyMethodNamer, OnlyMethodNamerComponent, OptionalConversionFinder,
-    OptionalConversionFinderComponent, PartialCounterpartFinder, PartialCounterpartFinderComponent,
-    RequiredStateReader, RequiredStateReaderComponent, SimilarVariantFinder,
-    SimilarVariantFinderComponent,
+    FieldStepListerComponent, HasDataBoundType, HasDataCallType, OnlyMethodNamer,
+    OnlyMethodNamerComponent, OptionalConversionFinder, OptionalConversionFinderComponent,
+    PartialCounterpartFinder, PartialCounterpartFinderComponent, RequiredStateReader,
+    RequiredStateReaderComponent, SimilarVariantFinder, SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
     DataDeriveNamer, DataDeriveNamerComponent, DefIdTypeProviderComponent, DeriveChecker,
     DeriveCheckerComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType,
     HasFieldBoundType, HasObligationType, HasProjectionMismatchType, HasTraitRefType, HasTyType,
     HoldsChecker, HoldsCheckerComponent, ImportPathFinder, ImportPathFinderComponent, ItemNamer,
-    ItemNamerComponent, ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
-    ProjectionMismatch, ProjectionResolver, ProjectionResolverComponent, SimilarFieldFinder,
-    SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
+    ItemNamerComponent, MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent,
+    OwnerImplFinder, OwnerImplFinderComponent, ProjectionMismatch, ProjectionResolver,
+    ProjectionResolverComponent, SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyTypeProviderComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,

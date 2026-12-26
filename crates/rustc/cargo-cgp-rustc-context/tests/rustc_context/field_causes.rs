@@ -207,16 +207,23 @@ fn a_position_of_a_tuple_struct_gets_its_index() {
     }
 }
 
-// Property (assumed from the code): a field that an `Index` keys is an ordinary bound, also where
-//   the field is there with another type.
+// Property: a field that an `Index` keys is named by its position where it has another type, and is
+//   an ordinary bound where the struct lacks it.
 #[test]
-fn a_field_by_position_is_an_ordinary_bound() {
+fn a_field_by_position_is_named_where_it_is_there() {
     let absent = Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<2>");
-    let other_type = Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<0>");
-    for unmet in [absent, other_type.giving("Value", "String")] {
-        let found = cause_of(SHOP, unmet);
-        assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
-    }
+    let found = cause_of(SHOP, absent);
+    assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
+    let other_type = Unmet::bound("HasField", "Pair, cgp::core::field::types::Index<1>");
+    let cause = FieldTypeMismatch {
+        name: "1".to_owned(),
+        owner: "Pair".to_owned(),
+        expected: "String".to_owned(),
+        expected_normalized: None,
+        actual: "u16".to_owned(),
+    };
+    let found = cause_of(SHOP, other_type.giving("Value", "String"));
+    assert_eq!(found, Some(Leaf::FieldTypeMismatch(cause)));
 }
 
 /// Check the mismatch of the field `name` of `owner`, which has to be `expected`.

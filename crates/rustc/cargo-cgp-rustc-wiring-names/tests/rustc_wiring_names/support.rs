@@ -8,15 +8,16 @@ use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_expanded_tcx;
 use cargo_cgp_rustc_wiring_names::{
-    CompareSourceFiles, FindConsumerOfMarker, FindFirstUse, ListImplementors, PrintAsCompiler,
-    ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems,
-    SearchDefinitions, SearchProviderTraits,
+    CompareEntries, CompareSourceFiles, FindConsumerOfMarker, FindFirstUse, ListImplementors,
+    PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside, ReadOwnGenerics,
+    ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
-    KeyedConsumerFinderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
-    ParamNameListerComponent, ProviderHeaderFinderComponent, ProviderNameListerComponent,
-    RequirementPrinterComponent, ScopeReaderComponent, UsePlaceFinderComponent,
+    KeyedConsumerFinderComponent, MarkedKeyReaderComponent, NameSlotListerComponent,
+    NamedDefinitionFinderComponent, OtherEntryFinderComponent, ParamNameListerComponent,
+    ProviderHeaderFinderComponent, ProviderNameListerComponent, RequirementPrinterComponent,
+    ScopeReaderComponent, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -39,8 +40,10 @@ delegate_components! {
         EditablePlaceRecognizerComponent: CompareSourceFiles,
         ItemNamerComponent: NameItemByDefId,
         KeyedConsumerFinderComponent: FindConsumerOfMarker,
+        MarkedKeyReaderComponent: ReadMarkerImplBeside,
         NameSlotListerComponent: ReadSlotsFromHir,
         NamedDefinitionFinderComponent: SearchDefinitions,
+        OtherEntryFinderComponent: CompareEntries,
         ParamNameListerComponent: ReadOwnGenerics,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
         ProviderNameListerComponent: ListImplementors,
@@ -48,6 +51,7 @@ delegate_components! {
         ScopeReaderComponent: ReadUseItems,
         SourceTextReaderComponent: ReadSourceMap,
         UsePlaceFinderComponent: FindFirstUse,
+        WrittenKeyReaderComponent: ReadKeyFromSource,
     }
 }
 

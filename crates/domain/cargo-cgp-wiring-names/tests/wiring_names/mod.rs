@@ -2,6 +2,7 @@ pub mod attribute_naming;
 pub mod consequence;
 pub mod diag;
 pub mod header_decision;
+pub mod lifetimes_plan;
 pub mod name_fix;
 pub mod name_slot;
 pub mod names_cx;

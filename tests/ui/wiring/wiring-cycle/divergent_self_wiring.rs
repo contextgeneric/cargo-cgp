@@ -4,7 +4,7 @@
 //! trait solver overflows (`E0275`).
 //!
 //! The tool's walk re-roots at each `Vec<…>`, a context since it carries wiring of its own, so it
-//! descends the growing requirements until its depth cap cuts the lookup. The overflow reads as
+//! descends the growing requirements, and stops after a few of them. The overflow reads as
 //! `[CGP-E021]`, naming the first larger type, `Vec<u32>`, and the help names `ShowWrapped`, the
 //! provider that requires `CanShow` of it.
 //!

@@ -1,9 +1,10 @@
-error[E0277]: [CGP-E071] the getter `label` returns `String` by value, and `String` is not `Copy`
-  --> src/main.rs:15:1
+error[E0277]: [CGP-E071] the getters `key` and `label` return fields by value whose types may not be `Copy`
+  --> src/main.rs:14:1
    |
-15 | #[cgp_auto_getter]
+14 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
    |
+   = help: return a reference, as `fn key(&self) -> &Key`, or declare the bound `Key: Copy` on the trait
    = help: return a reference, as `fn label(&self) -> &str`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 

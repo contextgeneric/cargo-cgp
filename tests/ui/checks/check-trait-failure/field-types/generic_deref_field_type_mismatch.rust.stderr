@@ -1,0 +1,53 @@
+error[E0271]: type mismatch resolving `<CopyField as ValueGetter<Shared<Size>, Symbol<6, _>>>::Value == f64`
+  --> src/main.rs:76:9
+   |
+76 |         LengthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`
+   |
+note: required for `ReadHeight` to implement `IsProviderFor<LengthReaderComponent, Shared<Size>>`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new ReadHeight)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `Shared<Size>` to implement `CanUseComponent<LengthReaderComponent>`
+note: required by a bound in `CheckSize`
+  --> src/main.rs:73:1
+   |
+73 | / check_components! {
+74 | |     #[check_trait(CheckSize)]
+75 | |     Shared<Size> {
+76 | |         LengthReaderComponent,
+77 | |     }
+78 | | }
+   | |_^ required by this bound in `CheckSize`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<Shared<Pair> as HasField<Index<0>>>::Value == f64`
+  --> src/main.rs:83:9
+   |
+83 |         LengthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^ expected `f64`, found `i32`
+   |
+note: required for `ReadFirst` to implement `IsProviderFor<LengthReaderComponent, Shared<Pair>>`
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new ReadFirst)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+34 |     Self: HasField<Index<0>, Value = f64>,
+   |                              ----------- unsatisfied trait bound introduced here
+   = note: required for `Shared<Pair>` to implement `CanUseComponent<LengthReaderComponent>`
+note: required by a bound in `CheckPair`
+  --> src/main.rs:80:1
+   |
+80 | / check_components! {
+81 | |     #[check_trait(CheckPair)]
+82 | |     Shared<Pair> {
+83 | |         LengthReaderComponent,
+84 | |     }
+85 | | }
+   | |_^ required by this bound in `CheckPair`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

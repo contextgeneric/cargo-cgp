@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasTag`, `HasTag`, `TagFor<Red>`, and `TagFor<Red>` of the context, but the provider `GreetHello` does not declare them
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasTag, HasTag, TagFor<Red>, TagFor<Red>)]`
+
+For more information about this error, try `rustc --explain E0277`.

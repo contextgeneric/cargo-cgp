@@ -4,22 +4,22 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     AbstractTypeReader, AbstractTypeReaderComponent, ByteRangeReader, ByteRangeReaderComponent,
     ComponentKeyReader, ComponentKeyReaderComponent, ContextParamFinder,
-    ContextParamFinderComponent, DefIdTypeProviderComponent, DefinitionLocator,
-    DefinitionLocatorComponent, HasDefIdType, HasImplHeaderType, HasObligationType, HasSpanType,
-    HasTyType, HoldsUnderChecker, HoldsUnderCheckerComponent, ImplHeader, ImplHeaderReader,
-    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, ObligationTypeProviderComponent,
-    OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent,
-    ProviderTraitFinder, ProviderTraitFinderComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TraitParam, TraitParamLister, TraitParamListerComponent,
-    TyTypeProviderComponent,
+    ContextParamFinderComponent, DefIdTypeProviderComponent, HasDefIdType, HasImplHeaderType,
+    HasObligationType, HasSpanType, HasTyType, HoldsUnderChecker, HoldsUnderCheckerComponent,
+    ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent,
+    ObligationTypeProviderComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer,
+    ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent, ScopeNamer,
+    ScopeNamerComponent, SourceTextReader, SourceTextReaderComponent, SpanTypeProviderComponent,
+    TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
-    BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
-    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
-    PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
-    TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
+    BlanketImplLister, BlanketImplListerComponent, ContextBoundPrinter,
+    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
+    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
+    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
+    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
+    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
 
@@ -42,8 +42,8 @@ pub struct Trait {
     pub path: &'static str,
     pub kind: Kind,
     pub params: Vec<TraitParam>,
-    /// Its items, each with its place and whether it is a type.
-    pub items: Vec<(&'static str, ByteRange, bool)>,
+    /// The types that it declares.
+    pub types: Vec<&'static str>,
 }
 
 /// A requirement: the trait with its arguments, and the type that it is on.
@@ -57,13 +57,22 @@ pub struct ProgramCx {
     pub headers: Vec<(&'static str, ImplHeader<ProgramCx>)>,
     /// What the trait of each impl requires.
     pub required: Vec<(&'static str, TraitRequirement<ProgramCx>)>,
+    /// What each trait with supertraits brings along: the text of a bound, and that of another one.
+    pub supertraits: Vec<(&'static str, &'static str)>,
     /// What holds under the declarations of each impl.
     pub declared: Vec<(&'static str, Bound)>,
-    /// The methods, each with its place and what it belongs to.
-    pub methods: Vec<(ByteRange, MethodOwner<ProgramCx>)>,
+    /// The impls and traits, each with a place in it.
+    pub around: Vec<(ByteRange, ItemAround<ProgramCx>)>,
     /// The impls for a type parameter: the trait, and the impl.
     pub blanket: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
+    /// The types that a definition writes by a name that nothing declares: the definition, the
+    /// name, and its place.
+    pub bare: Vec<(&'static str, &'static str, ByteRange)>,
+    /// The last name of each path through a trait, by its place, with the trait.
+    pub paths: Vec<(ByteRange, &'static str)>,
+    /// The names that the module around a definition has: the definition, the trait, and the name.
+    pub module_names: Vec<(&'static str, &'static str, &'static str)>,
     /// The text of the program, or `None` when it is not at hand.
     pub source: Option<&'static str>,
 }
@@ -125,16 +134,35 @@ pub fn requires(
     }
 }
 
-/// The trait `path` with the types `types`, whose places begin at `lo`.
-pub fn declares(path: &'static str, kind: Kind, lo: u32, types: &[&'static str]) -> Trait {
-    let places = (lo..).step_by(10);
+/// How an error writes the type `Error` of the context.
+pub const ERROR_OF_CONTEXT: &str = "<__Context__ as cgp::HasErrorType>::Error";
+
+/// How an error writes the bound `bound` on `bounded`, with the type that `HasErrorType` gives. The
+/// context `?Context` of the test programs is the parameter that CGP's macros write. The compiler
+/// writes the `for<'b>` of a bound before the type that it is on.
+pub fn error_bound(bound: &str, bounded: &str) -> ErrorBound {
+    let written = |text: &str| text.replace("?Context", "__Context__").replace('?', "");
+    let (binder, path) = match bound.split_once("> ") {
+        Some((names, path)) if names.starts_with("for<") => (format!("{names}> "), path),
+        _ => (String::new(), bound),
+    };
+    ErrorBound {
+        bound: format!("{binder}{}: {}", written(bounded), written(path)),
+        trait_path: written(bound),
+        types: match bound {
+            "HasErrorType" => vec![ERROR_OF_CONTEXT.to_owned()],
+            _ => Vec::new(),
+        },
+    }
+}
+
+/// The trait `path` with the types `types`.
+pub fn declares(path: &'static str, kind: Kind, types: &[&'static str]) -> Trait {
     Trait {
         path,
         kind,
         params: Vec::new(),
-        items: std::iter::zip(types, places)
-            .map(|(name, lo)| (*name, at(lo, lo + 10), true))
-            .collect(),
+        types: types.to_vec(),
     }
 }
 
@@ -157,15 +185,19 @@ pub fn shop() -> ProgramCx {
                 requires("cgp::HasErrorType", "HasErrorType", "?Context"),
             ),
         ],
+        supertraits: Vec::new(),
         declared: Vec::new(),
-        methods: vec![(at(140, 180), MethodOwner::<ProgramCx>::Impl(PROVIDER_IMPL))],
+        around: vec![(at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL))],
         blanket: Vec::new(),
         traits: vec![
-            declares("shop::Greeter", Kind::Provider, 10, &[]),
-            declares("shop::CanGreet", Kind::Consumer, 20, &[]),
-            declares("shop::HasName", Kind::Plain, 30, &[]),
-            declares("cgp::HasErrorType", Kind::AbstractType, 40, &["Error"]),
+            declares("shop::Greeter", Kind::Provider, &[]),
+            declares("shop::CanGreet", Kind::Consumer, &[]),
+            declares("shop::HasName", Kind::Plain, &[]),
+            declares("cgp::HasErrorType", Kind::AbstractType, &["Error"]),
         ],
+        bare: Vec::new(),
+        paths: Vec::new(),
+        module_names: Vec::new(),
         source: None,
     }
 }
@@ -254,21 +286,47 @@ impl HoldsUnderChecker {
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasObligationType.{Obligation = Bound}, HasTyType.{Ty = &'static str})]
 impl ContextBoundPrinter {
-    fn print_context_bound(&self, obligation: Obligation, context: Ty) -> String {
-        obligation.0.replace(context, "Self")
+    fn print_context_bound(
+        &self,
+        obligation: Obligation,
+        context: Ty,
+        name: Option<&str>,
+    ) -> String {
+        let bound = obligation.0.replace(context, "Self");
+        let arguments = bound.find('<').map_or("", |start| &bound[start..]);
+        name.map_or(bound.clone(), |name| format!("{name}{arguments}"))
+    }
+}
+
+/// Writes a bound with the parameters as the program names them, and with the path of its trait
+/// where the bound has one.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = Bound}, HasDefIdType.{DefId = &'static str})]
+impl ErrorBoundPrinter {
+    fn error_bounds(
+        &self,
+        #[implicit] supertraits: &Vec<(&'static str, &'static str)>,
+        obligation: Obligation,
+        _definition: DefId,
+    ) -> Vec<ErrorBound> {
+        let above = supertraits.iter().filter(|(of, _)| *of == obligation.0);
+        let bounds = std::iter::once(obligation.0).chain(above.map(|(_, bound)| *bound));
+        bounds
+            .map(|bound| error_bound(bound, obligation.1))
+            .collect()
     }
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasSpanType.{Span = ByteRange}, HasDefinitionTypes.{open MethodOwner})]
-impl MethodOwnerLister {
-    fn method_owners_at(
+#[use_type(HasSpanType.{Span = ByteRange}, HasDefinitionTypes.{open ItemAround})]
+impl ItemsAroundLister {
+    fn items_around(
         &self,
-        #[implicit] methods: &Vec<(ByteRange, MethodOwner)>,
+        #[implicit] around: &Vec<(ByteRange, ItemAround)>,
         caret: Span,
-    ) -> Vec<MethodOwner> {
-        let around = methods.iter().filter(|(place, _)| place.contains(caret));
-        around.map(|(_, owner)| *owner).collect()
+    ) -> Vec<ItemAround> {
+        let found = around.iter().filter(|(place, _)| place.contains(caret));
+        found.map(|(_, item)| *item).collect()
     }
 }
 
@@ -299,51 +357,53 @@ impl ContextParamFinder {
     }
 }
 
-/// An item goes by its name.
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl AssociatedItemLister {
-    fn associated_items(&self, #[implicit] traits: &Vec<Trait>, trait_did: DefId) -> Vec<DefId> {
-        let of_trait = traits.iter().filter(|declared| declared.path == trait_did);
-        let items = of_trait.flat_map(|declared| &declared.items);
-        items.map(|(item, _, _)| *item).collect()
-    }
-
+impl AssociatedTypeLister {
     fn associated_types(&self, #[implicit] traits: &Vec<Trait>, trait_did: DefId) -> Vec<String> {
         let of_trait = traits.iter().filter(|declared| declared.path == trait_did);
-        let items = of_trait.flat_map(|declared| &declared.items);
-        let types = items.filter(|(_, _, is_type)| *is_type);
-        types
-            .map(|(item, _, _)| last_segment(item).to_owned())
-            .collect()
+        let types = of_trait.flat_map(|declared| &declared.types);
+        types.map(|&name| name.to_owned()).collect()
     }
 }
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl TraitSearcher {
-    fn traits_named(&self, #[implicit] traits: &Vec<Trait>, name: &str) -> Vec<DefId> {
-        let paths = traits.iter().map(|declared| declared.path);
-        paths.filter(|path| last_segment(path) == name).collect()
-    }
-
     fn traits_with_type(&self, #[implicit] traits: &Vec<Trait>, name: &str) -> Vec<DefId> {
-        let declares = |declared: &&Trait| {
-            let mut items = declared.items.iter();
-            items.any(|(item, _, is_type)| *is_type && last_segment(item) == name)
-        };
-        let found = traits.iter().filter(declares);
+        let found = traits
+            .iter()
+            .filter(|declared| declared.types.contains(&name));
         found.map(|declared| declared.path).collect()
     }
 }
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = ByteRange})]
-impl DefinitionLocator {
-    fn definition_span(&self, #[implicit] traits: &Vec<Trait>, item: DefId) -> Span {
-        let mut items = traits.iter().flat_map(|declared| &declared.items);
-        let found = items.find(|(name, _, _)| *name == item);
-        found.expect("the item is declared").1
+impl PathTraitReader {
+    fn trait_of_path(
+        &self,
+        #[implicit] paths: &Vec<(ByteRange, &'static str)>,
+        caret: Span,
+    ) -> Option<DefId> {
+        let mut found = paths.iter().filter(|(place, _)| *place == caret);
+        found.next().map(|(_, trait_did)| *trait_did)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl BareTypeLister {
+    fn bare_types(
+        &self,
+        #[implicit] bare: &Vec<(&'static str, &'static str, ByteRange)>,
+        item: DefId,
+        name: &str,
+    ) -> Vec<ByteRange> {
+        let found = bare
+            .iter()
+            .filter(|(of, named, _)| (*of, *named) == (item, name));
+        found.map(|(_, _, place)| *place).collect()
     }
 }
 
@@ -434,6 +494,21 @@ impl OwnNameTyPrinter {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ScopeNamer {
+    fn name_in_scope(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        owner: DefId,
+    ) -> Option<String> {
+        let mut names = module_names.iter();
+        let found = names.find(|(of, named, _)| (*of, *named) == (owner, item))?;
+        Some(found.2.to_owned())
+    }
+}
+
 /// Gives the place back, which is its bytes.
 #[cgp_impl(new ReadRange)]
 #[use_type(HasSpanType.{Span = ByteRange})]
@@ -456,12 +531,14 @@ delegate_components! {
             TraitRequirementListerComponent,
             HoldsUnderCheckerComponent,
             ContextBoundPrinterComponent,
-            MethodOwnerListerComponent,
+            ErrorBoundPrinterComponent,
+            ItemsAroundListerComponent,
             BlanketImplListerComponent,
             ContextParamFinderComponent,
-            AssociatedItemListerComponent,
+            AssociatedTypeListerComponent,
+            BareTypeListerComponent,
             TraitSearcherComponent,
-            DefinitionLocatorComponent,
+            PathTraitReaderComponent,
             PrecedingTextReaderComponent,
             SourceTextReaderComponent,
             ComponentKeyReaderComponent,
@@ -470,6 +547,7 @@ delegate_components! {
             TraitParamListerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,
+            ScopeNamerComponent,
             OwnNameTyPrinterComponent,
         ]: AnswerFromProgram,
     }

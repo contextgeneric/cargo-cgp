@@ -1,32 +1,32 @@
 error[E0576]: cannot find associated type `Scalr` in trait `types::HasScalarType`
-  --> src/main.rs:36:29
+  --> src/main.rs:35:29
    |
-36 | pub fn get_scalar(&self) -> Scalr {
+35 | pub fn get_scalar(&self) -> Scalr {
    |                             ^^^^^ not found in `types::HasScalarType`
    |
 note: similarly named associated type `Scalar` defined here
-  --> src/main.rs:23:9
+  --> src/main.rs:22:9
    |
-23 |         type Scalar;
+22 |         type Scalar;
    |         ^^^^^^^^^^^^
 note: associated type `Scalar` defined here
-  --> src/main.rs:23:9
+  --> src/main.rs:22:9
    |
-23 |         type Scalar;
+22 |         type Scalar;
    |         ^^^^^^^^^^^^
 help: an associated type with a similar name exists
    |
-36 | pub fn get_scalar(&self) -> Scalar {
+35 | pub fn get_scalar(&self) -> Scalar {
    |                                 +
 help: maybe you meant this associated type
    |
-36 | pub fn get_scalar(&self) -> Scalar {
+35 | pub fn get_scalar(&self) -> Scalar {
    |                                 +
 
 error[E0576]: cannot find associated type `Weight` in trait `others::HasScalarType`
-  --> src/main.rs:42:29
+  --> src/main.rs:41:29
    |
-42 | pub fn get_weight(&self) -> Weight {
+41 | pub fn get_weight(&self) -> Weight {
    |                             ^^^^^^ not found in `others::HasScalarType`
 
 For more information about this error, try `rustc --explain E0576`.

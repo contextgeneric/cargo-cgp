@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetTagged` does not declare them
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_impl(new GreetTagged)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetBorrowed` does not declare them
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new GreetBorrowed)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `for<'b> TagFor<&'b str>` and `for<'b> CanBorrow<'b>` of the context, but the provider `GreetByCall` does not declare them
+  --> src/main.rs:42:1
+   |
+42 | #[cgp_impl(new GreetByCall)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, for<'b> CanBorrow<'b>)]`
+
+For more information about this error, try `rustc --explain E0277`.

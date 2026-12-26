@@ -1,26 +1,19 @@
 error[E0576]: cannot find associated type `Scalr` in trait `HasNumber`
-  --> src/main.rs:29:29
+  --> src/main.rs:27:29
    |
-29 | pub fn get_scalar(&self) -> Scalr {
+27 | pub fn get_scalar(&self) -> Scalr {
    |                             ^^^^^ not found in `HasNumber`
    |
 note: similarly named associated type `Scalar` defined here
-  --> src/main.rs:21:9
+  --> src/main.rs:19:9
    |
-21 |         type Scalar;
+19 |         type Scalar;
    |         ^^^^^^^^^^^^
 note: associated type `Scalar` defined here
-  --> src/main.rs:21:9
+  --> src/main.rs:19:9
    |
-21 |         type Scalar;
+19 |         type Scalar;
    |         ^^^^^^^^^^^^
-help: an associated type with a similar name exists
-   |
-29 | pub fn get_scalar(&self) -> Scalar {
-   |                                 +
-help: maybe you meant this associated type
-   |
-29 | pub fn get_scalar(&self) -> Scalar {
-   |                                 +
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasNumber` and in each use of `Scalr`
 
 For more information about this error, try `rustc --explain E0576`.

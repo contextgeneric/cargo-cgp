@@ -1,0 +1,12 @@
+error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` from the trait name `Greeter`, but the component of `Greeter` is `GreetKey`
+  --> src/main.rs:27:16
+   |
+27 | #[cgp_impl(new GreetByName)]
+   |                ^^^^^^^^^^^
+   |
+help: name the component in the attribute
+   |
+27 | #[cgp_impl(new GreetByName: GreetKey)]
+   |                           ++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

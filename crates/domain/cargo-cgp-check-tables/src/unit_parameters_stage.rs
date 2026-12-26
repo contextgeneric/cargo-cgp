@@ -7,7 +7,9 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::{CheckMistake, ClassifyCheckAtUnitParameters, ReportCheckMistake};
+use crate::{
+    CheckMistake, ClassifyCheckAtUnitParameters, ReportCheckMistake, unmet_requirement_in_text,
+};
 
 /// Reports a check entry that names no parameters for a component that takes some, from the `E0277`
 /// of the check at the unit parameters.
@@ -27,9 +29,10 @@ where
             return None;
         }
         let caret = Self::primary_span(diag)?;
+        let unmet = Self::main_message(diag).and_then(unmet_requirement_in_text);
         let mistake = self
             .fact_cx(handle?)
-            .classify_check_at_unit_parameters(caret)?;
+            .classify_check_at_unit_parameters(caret, unmet)?;
         Some(self.report_check_mistake(CheckMistake::CheckAtUnitParameters(mistake)))
     }
 }

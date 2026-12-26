@@ -24,7 +24,13 @@ const SHOP: &str = "use cgp::core::field::traits::{\n\
                     pub type Full = <Person<u8> as IntoBuilder>::Builder;\n\
                     pub type Whole = <Shape as HasExtractor>::Extractor;\n\
                     pub type Shared = <Shape as HasExtractorRef>::ExtractorRef<'static>;\n\
-                    pub type Unique = <Shape as HasExtractorMut>::ExtractorMut<'static>;";
+                    pub type Unique = <Shape as HasExtractorMut>::ExtractorMut<'static>;\n\
+                    #[derive(CgpData)]\n\
+                    pub struct Row<const N: usize> {}\n\
+                    #[derive(CgpData)]\n\
+                    pub struct Unit;\n\
+                    pub struct __PartialNote;\n\
+                    pub struct __PartialMemo { pub text: String }";
 
 /// The kind of a partial value, its target by name, and each member with its state.
 type Read<'a> = (PartialKind, &'a str, &'a [(&'a str, Marker)]);
@@ -104,14 +110,36 @@ fn an_extractor_reads_back_with_the_variants_it_can_yield() {
 // Property: a type that is no partial value reads as none, the record and the enum included.
 #[test]
 fn a_whole_value_is_no_partial_one() {
-    for ty in ["Person<u8>", "Shape", "Vec<Empty>", "u8"] {
+    for ty in ["Person<u8>", "Shape", "Bare", "Never", "Vec<Empty>", "u8"] {
         check_read(ty, None);
     }
 }
 
-// Property: a partial value without a member reads as none, since its type has no marker.
+// Property: the builder of a struct without fields and the extractor of an enum without variants
+//   read back without a member, and with the struct's own arguments. The extractor reads as one
+//   that owns its payloads, whether it borrows the enum or not.
 #[test]
-fn a_partial_value_without_members_reads_as_none() {
-    check_read("<Bare as HasBuilder>::Builder", None);
-    check_read("<Never as HasExtractor>::Extractor", None);
+fn a_partial_value_without_members_reads_back() {
+    use PartialKind::{Builder, Extractor};
+    for (ty, kind, target) in [
+        ("<Bare as HasBuilder>::Builder", Builder, "Bare"),
+        ("<Unit as HasBuilder>::Builder", Builder, "Unit"),
+        ("<Row<3> as HasBuilder>::Builder", Builder, "Row<3>"),
+        ("<Never as HasExtractor>::Extractor", Extractor, "Never"),
+        (
+            "<Never as HasExtractorRef>::ExtractorRef<'static>",
+            Extractor,
+            "Never",
+        ),
+    ] {
+        check_read(ty, Some((kind, target, &[])));
+    }
+}
+
+// Property: a type of the program's own is no partial value for having a name like one.
+#[test]
+fn a_name_alone_makes_no_partial_value() {
+    for ty in ["__PartialNote", "__PartialMemo"] {
+        check_read(ty, None);
+    }
 }

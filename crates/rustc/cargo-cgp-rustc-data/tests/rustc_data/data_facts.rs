@@ -3,10 +3,10 @@
 
 use cargo_cgp_data::{
     CanFindOptionalConversion as _, CanFindPartialCounterpart as _, CanFindSimilarVariant as _,
-    CanNameMember as _, CanNameOnlyMethod as _, CanReadDataBound as _, CanReadRequiredState as _,
-    DataBound, DataOperation,
+    CanNameOnlyMethod as _, CanReadDataBound as _, CanReadRequiredState as _, DataBound,
+    DataOperation,
 };
-use cargo_cgp_facts::{CanCheckDerive as _, CanResolveProjection as _};
+use cargo_cgp_facts::{CanCheckDerive as _, CanNameMember as _, CanResolveProjection as _};
 use cargo_cgp_partial::Marker;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use rustc_middle::ty;

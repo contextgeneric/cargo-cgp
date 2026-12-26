@@ -1,0 +1,16 @@
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Mark`
+  --> src/main.rs:42:29
+   |
+42 |       let _ = CanGreet::greet(&App {
+   |  _____________________________^
+43 | |         nmae: "Alice".to_owned(),
+44 | |     });
+   | |_____^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Mark`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Mark`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Mark`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Mark`
+
+For more information about this error, try `rustc --explain E0277`.

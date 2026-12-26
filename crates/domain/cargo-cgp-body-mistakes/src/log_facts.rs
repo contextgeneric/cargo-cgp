@@ -6,57 +6,50 @@ use cgp::prelude::*;
 use crate::HasBodySiteType;
 
 /// What the decision reads of a log call, over the context's types.
-#[cgp_module(HasLogFieldType)]
+#[cgp_module(HasLogCallTypes)]
 #[use_type(HasTyType.Ty, HasBodySiteType.BodySite)]
-pub mod log_field_types {
+pub mod log_call_types {
     use super::{HasBodySiteType, HasTyType};
 
-    /// A field of a log call.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub struct LogField {
+    /// A log call, with the fields that it records as they are.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct LogCall {
         /// Where the call stands.
         pub site: BodySite,
-        /// The position of the field in its call, from zero.
-        pub position: usize,
+        /// The fields, in the order of the source. One with a shorthand, as `?user` or
+        /// `key = %value`, is left out, since its value need not be a `LogValue`.
+        pub fields: Vec<LogField>,
+    }
+
+    /// A field of a log call.
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub struct LogField {
+        /// The key that the call gives the field, without the `r#` of a raw identifier.
+        pub key: String,
         /// The type of the field's value without its references, or `None` when the type cannot be
-        /// read without the compiler's type check. A parameter of the function has the type that
-        /// the function writes for it, where an associated type stays one, whatever it stands for.
+        /// read without the compiler's type check. An associated type reads as the type that it
+        /// stands for under the function's bounds, and stays one where they leave it open, as an
+        /// abstract type, and where it stands for a struct whose definition is hidden, as the type
+        /// of a `#[cgp_module]` that holds an abstract type.
         ///
-        /// Lifetimes are erased, except one of the function itself, declared or left out, that
-        /// stands inside the type of a parameter, as in `Option<&str>`.
+        /// Lifetimes are erased, also one of the function that stands inside the type of a
+        /// parameter, as in `Option<&str>`. So the type meets the precondition of
+        /// [`is_log_value`](super::CanCheckLogValue::is_log_value).
         pub ty: Option<Ty>,
     }
 }
 
-/// Listing the fields of the log call at a place.
-#[cgp_component(LogFieldLister)]
-#[use_type(HasSpanType.Span, HasLogFieldType.LogField)]
-pub trait CanListLogFields {
-    /// The fields of the log call at `caret`, in the order of the source. `#[handle_log]` puts what
-    /// it writes for a call at the call's `!`, where the caret is too. A call without fields gives
-    /// none, and so does a place without a log call.
+/// Listing the log calls at a place.
+#[cgp_component(LogCallLister)]
+#[use_type(HasSpanType.Span, HasLogCallTypes.LogCall)]
+pub trait CanListLogCalls {
+    /// The log calls at `caret`, in the order of the crate's bodies. `#[handle_log]` puts what it
+    /// writes for a call at the call's `!`, where the caret is too. A place without a log call
+    /// gives none.
     ///
-    /// When a macro of the program writes the log call, every log call that the same use of that
-    /// macro writes counts, in the order of the crate's bodies. So a position can stand there
-    /// twice.
-    ///
-    /// Two places are the same only when the compiler takes them for equal. In an incremental
-    /// compilation it marks a place with the item around it.
-    fn log_fields_at(&self, caret: Span) -> Vec<LogField>;
-}
-
-/// Listing the keys of the log call at a place.
-#[cgp_component(LogKeyLister)]
-#[use_type(HasSpanType.Span)]
-pub trait CanListLogKeys {
-    /// The keys of each log call that counts for `caret`, as
-    /// [`log_fields_at`](CanListLogFields::log_fields_at) has them, one list for each call and in
-    /// the order of the crate's bodies. A key stands at the position of its field.
-    ///
-    /// The macro writes the keys of a call in an item of their own. So in an incremental
-    /// compilation, no place of a call in the program's own code is equal to that of its keys, and
-    /// there are none.
-    fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>>;
+    /// Several calls share a place only when one use of a macro of the program repeats what writes
+    /// them. Other calls of that macro, and those of another use of it, stand elsewhere.
+    fn log_calls_at(&self, caret: Span) -> Vec<LogCall>;
 }
 
 /// Checking whether a type can be logged.
@@ -67,9 +60,9 @@ pub trait CanCheckLogValue {
     /// the impl around it declare. Lifetimes are left out of the answer. In a program without
     /// `LogValue`, no type does.
     ///
-    /// Precondition: `ty` holds no lifetime that is bound outside it. The type of a parameter can
-    /// hold one of its function, as `Option<&str>`, `Name<'_>`, and the `dyn Trait` of a
-    /// `&dyn Trait` do. The compiler panics on such a type.
+    /// Precondition: `ty` holds no lifetime that is bound outside it. A parameter's type as the
+    /// function's signature has it can hold one, as `Option<&str>`, `Name<'_>`, and the `dyn Trait`
+    /// of a `&dyn Trait` do. The compiler panics on such a type.
     fn is_log_value(&self, ty: Ty, function: DefId) -> bool;
 }
 

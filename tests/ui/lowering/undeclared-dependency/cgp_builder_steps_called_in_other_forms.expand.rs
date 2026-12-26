@@ -2,11 +2,10 @@
 //! Builder steps that a `#[cgp_builder]` body runs too early by a path, in a closure, and as a
 //! value.
 //!
-//! The tool words the call by a path and the one in the closure as `[CGP-E072]`. It reads calls
-//! alone, so the step passed to `map` keeps rustc's `E0599`.
+//! Each of them gets a `[CGP-E072]` that names the step to call first, also the step that is passed
+//! to `map`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

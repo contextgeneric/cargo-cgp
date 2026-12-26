@@ -19,6 +19,7 @@ cargo-cgp-plan = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-similar = { workspace = true }
 cargo-cgp-stage = { workspace = true }
+cargo-cgp-trait-misuse = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]

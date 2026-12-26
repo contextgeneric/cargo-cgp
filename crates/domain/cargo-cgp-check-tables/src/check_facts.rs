@@ -11,41 +11,53 @@ use crate::CheckForm;
 pub mod check_impl_types {
     use super::{CheckForm, HasDefIdType, HasTyType};
 
-    /// An impl of a check trait, which has `CanUseComponent` as a supertrait. The compiler accepts
-    /// the impl only when the context can use the component.
+    /// An impl of a check trait, which has `CanUseComponent` as a supertrait, or `IsProviderFor`
+    /// for a table with `#[check_providers]`. The compiler accepts the impl only when the context
+    /// can use the component, or when the provider provides it for the context.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct CheckImpl {
         /// The impl.
         pub impl_did: DefId,
         /// The context that the entry checks.
         pub context: Ty,
+        /// The provider that the entry checks, in a table with `#[check_providers]`.
+        pub provider: Option<Ty>,
         /// The key of the component that the entry checks.
         pub component: Ty,
         /// The parameters that the entry checks the component at, a tuple for several. `None` at
         /// the unit parameters `()`, as for an entry that names none.
         pub params: Option<Ty>,
-        /// The macro that wrote the check trait, or `None` when no check macro did.
+        /// The check macro of CGP's that wrote the impl, also where a macro of the program calls
+        /// it. It is known by its definition, so an import under another name changes nothing.
+        /// `None` for an impl that the program writes, by hand or by a macro of its own that has
+        /// the name of CGP's.
         pub form: Option<CheckForm>,
+        /// How many impls of the check trait are for the same types and come from a check macro of
+        /// CGP's, this one included when it does. So it is one for an entry that is listed once,
+        /// and each repeat gives one more. An impl that the program writes by hand does not count.
+        /// For a check of a provider, only the impls for the same mention of the provider count, so
+        /// a repeat of the provider in `#[check_providers]` gives none.
+        pub times: usize,
     }
 }
 
-/// Finding the check that a place in the source stands for.
+/// Finding the checks that a place in the source stands for.
 #[cgp_component(CheckImplFinder)]
 #[use_type(HasSpanType.Span, HasCheckImplType.CheckImpl)]
 pub trait CanFindCheckImpls {
-    /// The first check impl whose context stands at exactly `span`. A check macro puts the context
-    /// on the key that the entry names, or on each parameter of an entry that lists more parameters
+    /// The check impls whose context stands at exactly `span`. A check macro puts the context on
+    /// the key that the entry names, or on each parameter of an entry that lists more parameters
     /// than keys, so the caret of a failed check is that span. In a check impl that the program
     /// writes, the context stands where it is written.
     ///
     /// Several checks can stand at one place, as the two of `ShowerComponent` in the entry
     /// `[ShowerComponent, ReaderComponent]: [u8, String]` do. Each check of an entry that names no
-    /// parameters stands alone at its key. The first check is of the check trait that the source
-    /// declares first, and among the impls of that trait the first written.
+    /// parameters stands alone at its key. The checks of the check trait that the source declares
+    /// first come first, and those of one trait in the order that they are written.
     ///
     /// A table with `#[check_providers]` checks its providers and not a context, so its impls are
     /// left out.
-    fn check_impl_at(&self, span: Span) -> Option<CheckImpl>;
+    fn check_impls_at(&self, span: Span) -> Vec<CheckImpl>;
 }
 
 /// Telling whether a component takes parameters.
@@ -93,22 +105,27 @@ pub trait CanReadCheckMacro {
 #[cgp_component(CheckImplReader)]
 #[use_type(HasDefIdType.DefId, HasCheckImplType.CheckImpl)]
 pub trait CanReadCheckImpl {
-    /// The check that the trait impl `impl_did` stands for, or `None` when `CanUseComponent` is not
-    /// among the supertraits that the declaration of its trait lists. A table with
-    /// `#[check_providers]` gives such a trait, so its impls stand for no check of a context.
+    /// The check that the trait impl `impl_did` stands for, or `None` when its trait is no check
+    /// trait. The declaration of a check trait lists `CanUseComponent` among its supertraits, or
+    /// `IsProviderFor` over a parameter of its own for the component, as a table with
+    /// `#[check_providers]` gives it. A component's provider trait names its component there, so an
+    /// ordinary impl of a provider is no check.
     ///
     /// A trait of the program's own can list `CanUseComponent` more than once. The check is then of
     /// the component that comes first.
     fn check_impl_of(&self, impl_did: DefId) -> Option<CheckImpl>;
 }
 
-/// Telling a check of a table from one that the program writes.
-#[cgp_component(TableCheckRecognizer)]
+/// Telling whether the wiring of an entry conflicts with itself.
+#[cgp_component(RepeatedWiringRecognizer)]
 #[use_type(HasDefIdType.DefId)]
-pub trait CanRecognizeTableCheck {
-    /// Whether `check_components!` or `delegate_and_check_components!` wrote the impl `impl_did`,
-    /// also where a macro of the program calls it. The macro is known by its definition, so an
-    /// import under another name changes nothing, and a program's own macro of the same name does
-    /// not count.
-    fn is_table_check(&self, impl_did: DefId) -> bool;
+pub trait CanRecognizeRepeatedWiring {
+    /// Whether two entries of this crate at least wire the component that the check impl `impl_did`
+    /// checks, for the context that it checks. Keys and contexts count when some types make them
+    /// equal, as `KeyedComponent<I>` and `KeyedComponent<u8>` are for one `I`. The compiler rejects
+    /// such entries, so the wiring has an error of its own.
+    ///
+    /// An entry for every key, such as one that joins a namespace, does not count. An impl that is
+    /// no check gives `false`.
+    fn is_wired_twice(&self, impl_did: DefId) -> bool;
 }

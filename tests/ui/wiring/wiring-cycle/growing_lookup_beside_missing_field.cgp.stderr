@@ -1,0 +1,16 @@
+error[E0277]: [CGP-E001] missing field `volume` on `App`
+  --> src/main.rs:42:9
+   |
+42 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `volume` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowNested`
+               └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("volume")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("volume")>` for `UseContext`
+                   └─ [CGP-E110] missing field `volume` on `App`
+   = help: add the field `volume` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

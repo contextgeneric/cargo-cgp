@@ -2,9 +2,10 @@
 //! A provider that requires a namespace entry of its context by a bound of its own.
 //!
 //! `EncodeEmpty` looks its label up in `DefaultNamespace`, at `@app.EmptyLabel.Nil`, which nothing
-//! registers. `App` wires `@App.EmptyLabel.Nil` instead. The tool reports the path as missing on
-//! `App`, with a help that names the near miss. The path is below the dispatch of `Msg::Empty`, a
-//! variant without fields, so a help also says where its `Nil` comes from.
+//! registers. `App` wires `@App.EmptyLabel.Nil`, a near miss that would not meet the bound under
+//! the right name either, since an entry of `App` is none of the namespace. The tool states the
+//! bound below the dispatch of `Msg::Empty`, a variant without fields, and offers no wiring. The
+//! `Nil` of the path reads as `Product![]`, as an empty list does in any stated bound.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 extern crate std;

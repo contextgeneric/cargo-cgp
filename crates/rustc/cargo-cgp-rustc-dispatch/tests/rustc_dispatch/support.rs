@@ -1,12 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_dispatch::{
-    LocalPayloadRecognizerComponent, PayloadImplFinderComponent, UseContextRecognizerComponent,
-    VariantCheckerComponent,
+    FirstPayloadReaderComponent, LocalPayloadRecognizerComponent, PayloadImplFinderComponent,
+    UseContextRecognizerComponent, VariantCheckerComponent,
 };
 use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
 use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadVariantNames, RecognizeFundamental, RecognizeUseContextByDefId,
+    LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
+    RecognizeUseContextByDefId,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
@@ -24,7 +25,8 @@ delegate_components! {
     <'tcx> ReaderCx<'tcx> {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
-        LocalPayloadRecognizerComponent: RecognizeFundamental,
+        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
+        FirstPayloadReaderComponent: ReadFirstPayload,
         PayloadImplFinderComponent: LookUpImplsOfKind,
         UseContextRecognizerComponent: RecognizeUseContextByDefId,
         VariantCheckerComponent: ReadVariantNames,

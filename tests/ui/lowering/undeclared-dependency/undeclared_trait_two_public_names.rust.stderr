@@ -1,7 +1,7 @@
 error[E0599]: no method named `count_all` found for type parameter `&__Context__` in the current scope
-  --> src/main.rs:21:10
+  --> src/main.rs:19:10
    |
-21 |     self.count_all() * 2
+19 |     self.count_all() * 2
    |          ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
    |
    = note: the following trait bounds were not satisfied:
@@ -12,9 +12,9 @@ error[E0599]: no method named `count_all` found for type parameter `&__Context__
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `count_all`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-19 | #[cgp_fn]: CanCount
+17 | #[cgp_fn]: CanCount
    |          ++++++++++
-19 | #[cgp_fn]: Counter</* __Context__ */>
+17 | #[cgp_fn]: Counter</* __Context__ */>
    |          ++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

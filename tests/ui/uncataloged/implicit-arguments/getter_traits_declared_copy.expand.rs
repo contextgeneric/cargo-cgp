@@ -1,0 +1,387 @@
+#![feature(prelude_import)]
+//! Getter traits that declare `Copy` for their generic returns, each beside an owned `String`.
+//!
+//! The bound stands on a parameter, on the trait's own type, in a `where` clause on an abstract
+//! type, and on an abstract type itself. So each `[CGP-E071]` names the `String` getter alone.
+//! `HasTitle` can hold one getter alone, and has no error.
+//!
+//! CGP error class: none yet; a getter trait's owned return outside the catalog.
+extern crate std;
+#[prelude_import]
+use std::prelude::rust_2024::*;
+use cgp::prelude::*;
+pub trait HasNameType {
+    type Name;
+}
+impl<__Context__> HasNameType for __Context__
+where
+    __Context__: NameTypeProvider<__Context__>,
+{
+    type Name = <__Context__ as NameTypeProvider<__Context__>>::Name;
+}
+///Provider trait for [`HasNameType`]. A provider imports this trait's component key, [`NameTypeProviderComponent`], beside it.
+pub trait NameTypeProvider<
+    __Context__,
+>: IsProviderFor<NameTypeProviderComponent, __Context__, ()> {
+    type Name;
+}
+impl<__Provider__, __Context__> NameTypeProvider<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<NameTypeProviderComponent>
+        + IsProviderFor<NameTypeProviderComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        NameTypeProviderComponent,
+    >>::Delegate: NameTypeProvider<__Context__>,
+{
+    type Name = <<__Provider__ as DelegateComponent<
+        NameTypeProviderComponent,
+    >>::Delegate as NameTypeProvider<__Context__>>::Name;
+}
+///Component marker for [`HasNameType`].
+pub struct NameTypeProviderComponent;
+impl<__Context__> NameTypeProvider<__Context__> for UseContext
+where
+    __Context__: HasNameType,
+{
+    type Name = <__Context__ as HasNameType>::Name;
+}
+impl<__Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseContext
+where
+    __Context__: HasNameType,
+{}
+impl<__Context__, __Components__, __Path__> NameTypeProvider<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: NameTypeProvider<__Context__>,
+{
+    type Name = <<__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate as NameTypeProvider<__Context__>>::Name;
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+        + NameTypeProvider<__Context__>,
+{}
+impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
+    type Name = Name;
+}
+impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<Name> {}
+impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+for WithProvider<__Provider__>
+where
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+{
+    type Name = Name;
+}
+impl<
+    __Provider__,
+    Name,
+    __Context__,
+> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for WithProvider<__Provider__>
+where
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+{}
+pub trait HasKeyType {
+    type Key: Copy;
+}
+impl<__Context__> HasKeyType for __Context__
+where
+    __Context__: KeyTypeProvider<__Context__>,
+{
+    type Key = <__Context__ as KeyTypeProvider<__Context__>>::Key;
+}
+///Provider trait for [`HasKeyType`]. A provider imports this trait's component key, [`KeyTypeProviderComponent`], beside it.
+pub trait KeyTypeProvider<
+    __Context__,
+>: IsProviderFor<KeyTypeProviderComponent, __Context__, ()> {
+    type Key: Copy;
+}
+impl<__Provider__, __Context__> KeyTypeProvider<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<KeyTypeProviderComponent>
+        + IsProviderFor<KeyTypeProviderComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        KeyTypeProviderComponent,
+    >>::Delegate: KeyTypeProvider<__Context__>,
+{
+    type Key = <<__Provider__ as DelegateComponent<
+        KeyTypeProviderComponent,
+    >>::Delegate as KeyTypeProvider<__Context__>>::Key;
+}
+///Component marker for [`HasKeyType`].
+pub struct KeyTypeProviderComponent;
+impl<__Context__> KeyTypeProvider<__Context__> for UseContext
+where
+    __Context__: HasKeyType,
+{
+    type Key = <__Context__ as HasKeyType>::Key;
+}
+impl<__Context__> IsProviderFor<KeyTypeProviderComponent, __Context__, ()> for UseContext
+where
+    __Context__: HasKeyType,
+{}
+impl<__Context__, __Components__, __Path__> KeyTypeProvider<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: KeyTypeProvider<__Context__>,
+{
+    type Key = <<__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate as KeyTypeProvider<__Context__>>::Key;
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
+        + KeyTypeProvider<__Context__>,
+{}
+impl<Key, __Context__> KeyTypeProvider<__Context__> for UseType<Key>
+where
+    Key: Copy,
+{
+    type Key = Key;
+}
+impl<Key, __Context__> IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
+for UseType<Key>
+where
+    Key: Copy,
+{}
+impl<__Provider__, Key, __Context__> KeyTypeProvider<__Context__>
+for WithProvider<__Provider__>
+where
+    Key: Copy,
+    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = Key>,
+{
+    type Key = Key;
+}
+impl<
+    __Provider__,
+    Key,
+    __Context__,
+> IsProviderFor<KeyTypeProviderComponent, __Context__, ()> for WithProvider<__Provider__>
+where
+    Key: Copy,
+    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = Key>,
+{}
+pub trait HasItem<Item: Copy> {
+    fn item(&self) -> Item;
+    fn item_label(&self) -> String;
+}
+impl<__Context__, Item: Copy> HasItem<Item> for __Context__
+where
+    __Context__: HasField<Symbol!("item"), Value = Item>,
+    __Context__: HasField<Symbol!("item_label"), Value = String>,
+{
+    fn item(&self) -> Item {
+        copy_value(
+            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("item")>),
+        )
+    }
+    fn item_label(&self) -> String {
+        copy_value(
+            HasField::get_field(
+                self,
+                ::core::marker::PhantomData::<Symbol!("item_label")>,
+            ),
+        )
+    }
+}
+pub trait HasTitle {
+    type Title: Copy;
+    fn title(&self) -> Self::Title;
+}
+impl<__Context__, Title> HasTitle for __Context__
+where
+    Title: Copy,
+    __Context__: HasField<Symbol!("title"), Value = Title>,
+{
+    type Title = Title;
+    fn title(&self) -> Self::Title {
+        copy_value(
+            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("title")>),
+        )
+    }
+}
+pub trait HasName: HasNameType
+where
+    <Self as HasNameType>::Name: Copy,
+{
+    fn name(&self) -> Option<<Self as HasNameType>::Name>;
+    fn name_label(&self) -> String;
+}
+impl<__Context__> HasName for __Context__
+where
+    <Self as HasNameType>::Name: Copy,
+    __Context__: HasNameType,
+    __Context__: HasField<
+        Symbol!("name"),
+        Value = Option<<__Context__ as HasNameType>::Name>,
+    >,
+    __Context__: HasField<Symbol!("name_label"), Value = String>,
+{
+    fn name(&self) -> Option<<__Context__ as HasNameType>::Name> {
+        copy_value(
+            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("name")>),
+        )
+    }
+    fn name_label(&self) -> String {
+        copy_value(
+            HasField::get_field(
+                self,
+                ::core::marker::PhantomData::<Symbol!("name_label")>,
+            ),
+        )
+    }
+}
+pub trait HasKey: HasKeyType {
+    fn key(&self) -> (<Self as HasKeyType>::Key, u8);
+    fn key_label(&self) -> String;
+}
+impl<__Context__> HasKey for __Context__
+where
+    __Context__: HasKeyType,
+    __Context__: KeyGetter<__Context__>,
+{
+    fn key(&self) -> (<Self as HasKeyType>::Key, u8) {
+        __Context__::key(self)
+    }
+    fn key_label(&self) -> String {
+        __Context__::key_label(self)
+    }
+}
+///Provider trait for [`HasKey`]. A provider imports this trait's component key, [`KeyGetterComponent`], beside it.
+pub trait KeyGetter<__Context__>: IsProviderFor<KeyGetterComponent, __Context__, ()>
+where
+    __Context__: HasKeyType,
+{
+    fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8);
+    fn key_label(__context__: &__Context__) -> String;
+}
+impl<__Provider__, __Context__> KeyGetter<__Context__> for __Provider__
+where
+    __Context__: HasKeyType,
+    __Provider__: DelegateComponent<KeyGetterComponent>
+        + IsProviderFor<KeyGetterComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        KeyGetterComponent,
+    >>::Delegate: KeyGetter<__Context__>,
+{
+    fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
+        <__Provider__ as DelegateComponent<
+            KeyGetterComponent,
+        >>::Delegate::key(__context__)
+    }
+    fn key_label(__context__: &__Context__) -> String {
+        <__Provider__ as DelegateComponent<
+            KeyGetterComponent,
+        >>::Delegate::key_label(__context__)
+    }
+}
+///Component marker for [`HasKey`].
+pub struct KeyGetterComponent;
+impl<__Context__> KeyGetter<__Context__> for UseContext
+where
+    __Context__: HasKeyType,
+    __Context__: HasKey,
+{
+    fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
+        __Context__::key(__context__)
+    }
+    fn key_label(__context__: &__Context__) -> String {
+        __Context__::key_label(__context__)
+    }
+}
+impl<__Context__> IsProviderFor<KeyGetterComponent, __Context__, ()> for UseContext
+where
+    __Context__: HasKeyType,
+    __Context__: HasKey,
+{}
+impl<__Context__, __Components__, __Path__> KeyGetter<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Context__: HasKeyType,
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<__Path__>>::Delegate: KeyGetter<__Context__>,
+{
+    fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
+        <__Components__ as DelegateComponent<__Path__>>::Delegate::key(__context__)
+    }
+    fn key_label(__context__: &__Context__) -> String {
+        <__Components__ as DelegateComponent<__Path__>>::Delegate::key_label(__context__)
+    }
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<KeyGetterComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Context__: HasKeyType,
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<KeyGetterComponent, __Context__, ()>
+        + KeyGetter<__Context__>,
+{}
+impl<__Context__> KeyGetter<__Context__> for UseFields
+where
+    __Context__: HasKeyType,
+    __Context__: HasField<
+        Symbol!("key"),
+        Value = (<__Context__ as HasKeyType>::Key, u8),
+    >,
+    __Context__: HasField<Symbol!("key_label"), Value = String>,
+{
+    fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
+        copy_value(
+            HasField::get_field(
+                __context__,
+                ::core::marker::PhantomData::<Symbol!("key")>,
+            ),
+        )
+    }
+    fn key_label(__context__: &__Context__) -> String {
+        copy_value(
+            HasField::get_field(
+                __context__,
+                ::core::marker::PhantomData::<Symbol!("key_label")>,
+            ),
+        )
+    }
+}
+impl<__Context__> IsProviderFor<KeyGetterComponent, __Context__, ()> for UseFields
+where
+    __Context__: HasKeyType,
+    __Context__: HasField<
+        Symbol!("key"),
+        Value = (<__Context__ as HasKeyType>::Key, u8),
+    >,
+    __Context__: HasField<Symbol!("key_label"), Value = String>,
+{}
+fn main() {}

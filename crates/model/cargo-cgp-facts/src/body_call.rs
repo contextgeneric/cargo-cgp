@@ -31,17 +31,20 @@ pub mod body_call_types {
         Other,
     }
 
-    /// A call in the body of a function.
+    /// A use of a function in the body of another: a call, or a function that is passed on without
+    /// one, as in `map(Self::greet)`.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct BodyCall {
-        /// The call itself.
+        /// The call itself, or the path of a function that is passed on.
         pub call: Call,
-        /// The name of the function that it calls.
+        /// The name of the function.
         pub function: String,
         /// The type before the function's name, as in `Self::greet(…)`, or `None` for the call of a
         /// method, `self.greet()`.
         pub qualifier: Option<WrittenType>,
-        /// The nearest trait impl around the call, or `None` when it is in none.
+        /// The trait impl whose function holds the call, also in a closure or an `async` block, or
+        /// `None` when no impl's does. A function inside that one cannot use the parameters of the
+        /// impl, so its calls are in none.
         pub impl_did: Option<DefId>,
     }
 }
@@ -54,8 +57,9 @@ pub trait CanListBodyCalls {
     /// bodies, where a closure has a body of its own. Within a body, an outer call stands before
     /// those in its arguments. The calls that one macro writes can share a place.
     ///
-    /// A method call counts, and so does a call through a type, `Type::function(…)`. A call of a
-    /// function by its path, or of a function in a variable, does not, and neither does a function
-    /// that is passed on without a call.
+    /// A method call counts, and so does a call through a type, `Type::function(…)`. A function
+    /// that is passed on through its type, as in `map(Type::function)`, counts as a call that gives
+    /// no arguments. The constant `Type::LIMIT` is written alike, and counts too. A call of a
+    /// function by its path, or of a function in a variable, does not count.
     fn body_calls_at(&self, caret: Span) -> Vec<BodyCall>;
 }

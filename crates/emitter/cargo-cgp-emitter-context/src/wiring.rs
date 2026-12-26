@@ -11,15 +11,16 @@ use cargo_cgp_cause::{
     LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
-    CheckAtUnitParametersStage, CheckMacroReaderComponent, DuplicateCheckStage,
-    DuplicateCheckTraitStage,
+    CheckAtUnitParametersStage, CheckMacroReaderComponent, CheckOfNonComponentStage,
+    DuplicateCheckStage, DuplicateCheckTraitStage,
 };
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_dispatch_overlaps::AutoDispatchOverlapStage;
 use cargo_cgp_emitter::{
     CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadRequirementsFromCore,
+    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadHeadersFromCore,
+    ReadRequirementsFromCore,
 };
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::{
@@ -27,6 +28,7 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_getters::GetterReturnsNonCopyStage;
 use cargo_cgp_leaf::Leaf;
+use cargo_cgp_module_types::{ModuleTypeNotOpenStage, ModuleTypeWithoutContextStage};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
@@ -35,17 +37,20 @@ use cargo_cgp_rustc_handle::ReadRangeOfSpan;
 use cargo_cgp_rustc_resolver::ResolveThroughAnchors;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, FactCxBuilderComponent, MessageSearcherComponent,
-    SpanReaderComponent, StageComponent, UnprovableRequirementReaderComponent,
+    DiagnosticTypeProviderComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent,
+    MessageSearcherComponent, NoteReaderComponent, SpanReaderComponent, StageComponent,
+    UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_trait_misuse::{
-    CgpImplMisuseStage, DropMacrolessConsequence, ProviderTraitInUsesStage, ReportMacrolessProvider,
+    CgpImplMisuseStage, ProviderTraitInUsesStage, ReportMacrolessProvider,
 };
-use cargo_cgp_undeclared_requirements::{UndeclaredRequirementStage, UnimportedAbstractTypeStage};
+use cargo_cgp_undeclared_requirements::{
+    IllFormedTypeStage, UndeclaredRequirementStage, UnimportedAbstractTypeStage,
+};
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
-    ConsumerTraitAsKeyStage, DerivedComponentWithoutArgsStage, UnresolvedWiringOverflowStage,
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, UnresolvedWiringOverflowStage,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -70,12 +75,14 @@ delegate_components! {
         [
             DiagnosticReaderComponent,
             MessageSearcherComponent,
+            NoteReaderComponent,
             SpanReaderComponent,
             ArgumentReaderComponent,
         ]: ReadDiagInner,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         BufferEditorComponent: EditBufferInCore,
         UnprovableRequirementReaderComponent: ReadRequirementsFromCore,
+        EarlyHeaderReaderComponent: ReadHeadersFromCore,
         CrateFactReaderComponent: ReadCrateFactsFromTls,
         CheckMacroReaderComponent: ReadCheckMacroOfExpansion,
         MessageCxBuilderComponent: BuildMessageCx,
@@ -96,7 +103,7 @@ delegate_components! {
         StageComponent: FirstTake<Product![
             RecordRejectedVariant,
             CgpImplMisuseStage,
-            DerivedComponentWithoutArgsStage,
+            DerivedComponentNameStage,
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
             ConsumerTraitAsKeyStage,
@@ -106,6 +113,7 @@ delegate_components! {
             DuplicateCheckStage,
             DuplicateCheckTraitStage,
             CheckAtUnitParametersStage,
+            CheckOfNonComponentStage,
             LoopKeyStage,
             GenericDefaultImplStage,
             EntryParametersStage,
@@ -116,12 +124,14 @@ delegate_components! {
             ReportMacrolessProvider,
             UnimportedAbstractTypeStage,
             UndeclaredRequirementStage,
+            IllFormedTypeStage,
             WrapForeignErrorStage,
             QuestionMarkOnForeignErrorStage,
             UntypedRaiseStage,
             LogFieldNotLogValueStage,
+            ModuleTypeNotOpenStage,
+            ModuleTypeWithoutContextStage,
             QuestionMarkCascade,
-            DropMacrolessConsequence,
         ]>,
     }
 }

@@ -28,8 +28,8 @@ pub enum ParamKind {
     Lifetime,
 }
 
-/// A bound on an associated type, such as `T: Table<Delegate = Provider>`, by the type and const
-/// parameters that it names, each by its [`index`](ImplParam::index).
+/// A bound on an associated type, such as `T: Table<Delegate = Provider>`, by the parameters that
+/// it names, each by its [`index`](ImplParam::index).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParamBinding {
     /// The parameters of the bounded type and of the trait's arguments.
@@ -65,8 +65,8 @@ pub mod param_impl_types {
         pub self_ty: Ty,
         /// The first type among the trait's arguments, which is the key of a context's entry.
         pub first_arg: Option<Ty>,
-        /// The type and const parameters that the trait's arguments and `self_ty` name. One that
-        /// several of them name stands there for each.
+        /// The parameters that the trait's arguments and `self_ty` name. One that several of them
+        /// name stands there for each.
         pub header_params: Vec<u32>,
         /// The parameter that was asked for.
         pub param: ImplParam,
@@ -98,8 +98,10 @@ pub trait CanListParamImpls {
     /// Every trait impl of this crate that declares a parameter of its own on exactly the bytes of
     /// `span`, with the first such parameter. A macro that copies the parameters of an entry or of
     /// a provider's impl puts each copy on the place of the original, so one place can give several
-    /// impls. Those of a loop's entries, which share its variables, are among them. The impls stand
-    /// in the order of the crate's items.
+    /// impls. Those of a loop's entries, which share its variables, are among them.
+    ///
+    /// So are the impls of every call of one macro of the program. Those of the call that `span`
+    /// comes from stand first, and the others follow, each in the order of the crate's items.
     fn impls_with_param_at(&self, span: Span) -> Vec<ParamImpl>;
 }
 
@@ -120,7 +122,9 @@ pub trait CanListImplParams {
     /// The parameters that the impl `impl_did` declares, in the order that it declares them.
     fn impl_params(&self, impl_did: DefId) -> Vec<ImplParam>;
 
-    /// The bounds of the impl `impl_did` on associated types.
+    /// The bounds of the impl `impl_did` on associated types, apart from one on the impl's own
+    /// trait reference. Such a bound asks for what the impl itself gives, and the compiler lets it
+    /// bind no parameter.
     fn param_bindings(&self, impl_did: DefId) -> Vec<ParamBinding>;
 }
 
@@ -128,8 +132,8 @@ pub trait CanListImplParams {
 #[cgp_component(NamedParamLister)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListNamedParams {
-    /// The indices of the type and const parameters that `ty` names, at any depth, each once, in
-    /// the order in which `ty` first names them. The lifetimes that it names are left out.
+    /// The indices of the parameters that `ty` names, at any depth, each once, in the order in
+    /// which `ty` first names them. A lifetime that a `for<'x>` inside `ty` binds is no parameter.
     fn params_named_in(&self, ty: Ty) -> Vec<u32>;
 }
 
@@ -162,13 +166,4 @@ pub trait CanDescribeNamespaceByOwnName {
     /// `DefaultImpls1<ShowImplComponent>`. A type among the arguments prints without its path and
     /// with its lifetimes erased, also before any diagnostic printed one.
     fn describe_namespace_by_own_name(&self, impl_did: DefId) -> String;
-}
-
-/// Leaving the lifetimes out of a type.
-#[cgp_component(LifetimeEraser)]
-#[use_type(HasTyType.Ty)]
-pub trait CanEraseLifetimes {
-    /// The type `ty` with each lifetime in it erased, so that `Named<'static, T>` prints as
-    /// `Named<'_, T>`.
-    fn erase_lifetimes(&self, ty: Ty) -> Ty;
 }

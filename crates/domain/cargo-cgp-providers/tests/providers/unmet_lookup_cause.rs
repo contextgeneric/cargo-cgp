@@ -3,8 +3,9 @@
 //! `delegate_leaf_shape.rs` holds the choice over every combination of its facts, and these tests
 //! hold which cause each shape gives, and what the cause names.
 
+use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{CanRecognizeDeadEndLookup as _, WiringEntry};
+use cargo_cgp_facts::WiringEntry;
 use cargo_cgp_providers::{
     Adapter, CanNameUnmetLookup as _, CanReadUnmetLookup as _, CoreProviderHint, NotAProvider,
     NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
@@ -59,16 +60,13 @@ fn program(impls: &[TestBound]) -> TestFactCx {
     }
 }
 
-/// The cause that `bound` is for `App` under `parent`, once it is checked that a dead-end is
-/// exactly a lookup without a cause.
+/// The cause that `bound` is for `App` under `parent`, or none for a dead-end.
 fn cause(cx: &TestFactCx, bound: TestBound, parent: Option<TestBound>) -> Option<TestLeaf> {
     let lookup = cx.unmet_lookup(bound, APP, parent);
-    let cause = match cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup")) {
+    match cx.unmet_lookup_cause(&lookup.expect("the bound is a lookup")) {
         Claim::Take(cause) => Some(cause),
         Claim::Drop => None,
-    };
-    assert_eq!(cx.is_dead_end_lookup(bound, APP, parent), cause.is_none());
-    cause
+    }
 }
 
 // Property: a lookup in the context's own table is a component or a path that the context does not
@@ -101,7 +99,9 @@ fn the_context_lacks_a_component_or_a_path() {
     assert_eq!(cause(&cx, lookup(APP, HI_PATH), parent), Some(path));
 }
 
-// Property: a lookup in another table is the entry that the table lacks.
+// Property: a lookup in another table is the entry that the table lacks, whether the type above it
+//   holds the table, only asks about it, or is the table. That holds for a provider with an impl of
+//   its own too, which asks for another entry than its component's.
 #[test]
 fn another_table_lacks_an_entry() {
     let mut cx = program(&[]);
@@ -116,11 +116,21 @@ fn another_table_lacks_an_entry() {
         cause(&cx, lookup(TABLE, GREETER), inside),
         lacks("GreeterComponent")
     );
+    let asked_by = Some(greeter(ADA, &[APP]));
+    assert_eq!(
+        cause(&cx, lookup(TABLE, GREETER), asked_by),
+        lacks("GreeterComponent")
+    );
     let itself = Some(greeter(TABLE, &[APP]));
     assert_eq!(
         cause(&cx, lookup(TABLE, HI_PATH), itself),
         lacks("PathCons<Hi>")
     );
+    let mut provider = program(&[greeter(TABLE, &[APP])]);
+    let waver = lookup(TABLE, &[Named("WaverComponent")]);
+    assert_eq!(cause(&provider, waver, itself), lacks("WaverComponent"));
+    provider.impls.clear();
+    assert_eq!(cause(&provider, waver, itself), lacks("WaverComponent"));
     let other_entry = entry(Named("WaverComponent"), "Wave");
     cx.entries = vec![WiringEntry::<TestFactCx> {
         table: TABLE,
@@ -177,6 +187,7 @@ fn any_other_type_is_no_provider() {
             component: "FarewellComponent".to_owned(),
         }],
         core: None,
+        misdirected_impls: Vec::new(),
     };
     let find = |ty| cause(&cx, lookup(ty, GREETER), Some(greeter(ty, &[APP])));
     assert_eq!(find(ADA), not_a_provider("Ada", fix));
@@ -208,13 +219,24 @@ fn an_unknown_type_leaves_the_cause_without_a_fix() {
     );
 }
 
-// Property: a bound of another trait is no lookup, and so no dead-end, also where a lookup would be
-//   one.
+// Property: a type that is no provider has the place of its own impl whose header names the
+//   consumer trait of the wanted component, and no place for another type or another component.
 #[test]
-fn a_bound_of_another_trait_is_no_dead_end() {
-    let cx = program(&[greeter(ADA, &[APP])]);
-    let ordinary = greeter(ADA, GREETER);
-    assert_eq!(cx.unmet_lookup(ordinary, APP, None), None);
-    assert!(!cx.is_dead_end_lookup(ordinary, APP, None));
-    assert!(cx.is_dead_end_lookup(lookup(ADA, GREETER), APP, None));
+fn a_type_with_a_wrong_header_has_the_place_of_its_impl() {
+    let place = ByteRange { lo: 40, hi: 90 };
+    let mut cx = program(&[]);
+    cx.misdirected = vec![
+        (Named("Grace"), "Greeter", ByteRange { lo: 0, hi: 9 }),
+        (ADA, "Farewell", ByteRange { lo: 10, hi: 19 }),
+    ];
+    let find = |cx: &TestFactCx| {
+        let found = cause(cx, lookup(ADA, GREETER), Some(greeter(ADA, &[APP])));
+        let Some(TestLeaf::NotAProvider(cause)) = found else {
+            panic!("`Ada` is no provider: {found:?}");
+        };
+        cause.fix.misdirected_impls
+    };
+    assert_eq!(find(&cx), []);
+    cx.misdirected.push((ADA, "Greeter", place));
+    assert_eq!(find(&cx), [place]);
 }

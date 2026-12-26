@@ -1,40 +1,12 @@
-error[E0277]: the trait bound `SquareArea: IsProviderFor<AreaKey<Square>, __Context__, Square>` is not satisfied
-  --> src/main.rs:33:16
+error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey<Shape>`
+  --> src/main.rs:30:16
    |
-33 | #[cgp_impl(new SquareArea)]
-   |                ^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<AreaKey<Square>, __Context__, Square>` is not implemented for `SquareArea`
-  --> src/main.rs:33:16
-   |
-33 | #[cgp_impl(new SquareArea)]
+30 | #[cgp_impl(new SquareArea)]
    |                ^^^^^^^^^^
-note: required by a bound in `AreaCalculator`
-  --> src/main.rs:19:1
    |
-19 | / #[cgp_component {
-20 | |     name: AreaKey<Shape>,
-21 | |     provider: AreaCalculator,
-22 | | }]
-   | |__^ required by this bound in `AreaCalculator`
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: name the component in the attribute
+   |
+30 | #[cgp_impl(new SquareArea: AreaKey<Square>)]
+   |                          +++++++++++++++++
 
-error[E0107]: missing generics for struct `AreaCalculatorComponent`
-  --> src/main.rs:34:6
-   |
-34 | impl AreaCalculator<Square> {
-   |      ^^^^^^^^^^^^^^ expected 1 generic argument
-   |
-note: struct defined here, with 1 generic parameter: `Unit`
-  --> src/main.rs:27:12
-   |
-27 | pub struct AreaCalculatorComponent<Unit>(pub PhantomData<Unit>);
-   |            ^^^^^^^^^^^^^^^^^^^^^^^ ----
-help: add missing generic argument
-   |
-33 ~ #[cgp_impl(new SquareArea), Unit]
-34 ~ impl AreaCalculator<Unit><Square> {
-   |
-
-Some errors have detailed explanations: E0107, E0277.
-For more information about an error, try `rustc --explain E0107`.
+For more information about this error, try `rustc --explain E0277`.

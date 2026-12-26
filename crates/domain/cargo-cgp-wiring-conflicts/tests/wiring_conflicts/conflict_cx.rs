@@ -13,8 +13,10 @@ use cargo_cgp_facts::{
     WiringEntryListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    ConflictSide, HasConflictSideType, KeyComparer, KeyComparerComponent, NamespaceDescriber,
-    NamespaceDescriberComponent, ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    ConflictSide, HasConflictSideType, ImplOverlapRecognizer, ImplOverlapRecognizerComponent,
+    KeyComparer, KeyComparerComponent, MacroCallComparer, MacroCallComparerComponent,
+    NamespaceDescriber, NamespaceDescriberComponent, ProviderMarkerRecognizer,
+    ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -24,8 +26,8 @@ use crate::wiring_conflicts::fact_cx::TestSpan;
 /// The key of an entry for every key, a type parameter of its impl. It reads as the trait that
 /// bounds it, which [`ConflictCx::bounds`] gives.
 pub const EVERY_KEY: &str = "T";
-/// A key that has no wording.
-pub const GENERIC_KEY: &str = "Wrap<T>";
+/// A path with a segment that `Path!` cannot write, which has no wording.
+pub const UNWORDED_KEY: &str = "@app.?";
 /// A component with one type parameter, `Shape`.
 pub const AREA: &str = "AreaCalculatorComponent";
 
@@ -48,6 +50,11 @@ pub struct ConflictCx {
     pub covering: Vec<(&'static str, &'static str)>,
     /// The key that two entries share, by the two impls, the earlier one first.
     pub shared: Vec<(&'static str, &'static str, &'static str)>,
+    /// The impls that do not overlap, by the two, in either order. Any others do.
+    pub apart: Vec<(&'static str, &'static str)>,
+    /// The impls that a call of the program's macro writes, each with the number of the call. The
+    /// others come from none.
+    pub calls: Vec<(&'static str, u32)>,
 }
 
 impl ConflictCx {
@@ -149,6 +156,33 @@ impl ProviderMarkerRecognizer {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
+impl ImplOverlapRecognizer {
+    fn do_impls_overlap(
+        &self,
+        #[implicit] apart: &Vec<(&'static str, &'static str)>,
+        one: DefId,
+        other: DefId,
+    ) -> bool {
+        !apart.contains(&(one, other)) && !apart.contains(&(other, one))
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = TestSpan})]
+impl MacroCallComparer {
+    fn is_of_same_call(
+        &self,
+        #[implicit] calls: &Vec<(&'static str, u32)>,
+        impl_did: DefId,
+        span: Span,
+    ) -> bool {
+        let call = calls.iter().find(|(of, _)| *of == impl_did);
+        call.map_or(0, |(_, call)| *call) == span.call
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
 impl NamespaceRecognizer {
     fn is_namespace(&self, trait_did: DefId) -> bool {
         trait_did.ends_with("Namespace")
@@ -182,7 +216,7 @@ impl KeyDescriber {
                 let bound = bounds.iter().find(|(entry, _)| *entry == impl_did);
                 bound.map(|(_, name)| WiringKey::Blanket((*name).to_owned()))
             }
-            GENERIC_KEY => None,
+            UNWORDED_KEY => None,
             _ if key.starts_with('@') => Some(WiringKey::Path(key.to_owned())),
             _ => Some(WiringKey::Component(key.to_owned())),
         }
@@ -302,6 +336,8 @@ delegate_components! {
             DelegateReaderComponent,
             JoinedDelegateReaderComponent,
             KeyComparerComponent,
+            ImplOverlapRecognizerComponent,
+            MacroCallComparerComponent,
         ]: AnswerFromProgram,
     }
 }

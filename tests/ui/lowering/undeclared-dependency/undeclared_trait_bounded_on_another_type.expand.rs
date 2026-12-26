@@ -2,13 +2,10 @@
 //! `#[cgp_fn]` bodies that call an undeclared trait on the context, while the function bounds
 //! another parameter by that trait.
 //!
-//! The tool takes a trait for declared when any bound of the impl names it, whatever type the bound
-//! is on. So `where Friend: CanGreet` hides the missing `#[uses(CanGreet)]`, and rustc's `E0599`
-//! stays on the call through `self`. `shout_both` does the same with the trait of a `#[cgp_fn]`.
+//! `where Friend: CanGreet` declares nothing for the context, so the call through `self` gets a
+//! `[CGP-E030]`. `shout_both` does the same with the trait of a `#[cgp_fn]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

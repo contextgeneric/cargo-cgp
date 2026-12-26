@@ -28,8 +28,8 @@ pub trait CanReadRaiserEntry {
 /// provider, the route is the key with it. `None` where the entry names another provider, or a
 /// redirect whose path has no spelling, and where the context has no entry of the key.
 ///
-/// The entries on every instance of a generic context count, as [`CanListWiringEntries`] lists
-/// them, so the first can be that of another instance. An entry whose provider holds a parameter of
+/// The entries are those that [`CanListWiringEntries`] lists for `context`, so one of another
+/// instance of a generic context does not count. An entry whose provider holds a parameter of
 /// the context names no `raiser`, which has a type in its place.
 ///
 /// Precondition: the lifetimes of `raiser` are erased, and that of [`CanPrintTy`].

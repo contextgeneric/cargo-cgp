@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:31:30
+   |
+31 |         guest.greet() + self.greet()
+   |                              ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:41:31
+   |
+41 |         guest.greet() + Self::greet(self)
+   |                               ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanPrice` is used but not declared as a dependency
+  --> src/main.rs:55:29
+   |
+55 |     shop.price(2u16) + self.price(1u8)
+   |                             ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanPrice<u8>)]`
+
+For more information about this error, try `rustc --explain E0599`.

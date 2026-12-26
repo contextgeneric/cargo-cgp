@@ -8,14 +8,16 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_handle::{NameItemByDefId, ReadRangeOfSpan};
 use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
-use cargo_cgp_rustc_testing::with_tcx;
+use cargo_cgp_rustc_testing::{with_expanded_tcx, with_tcx};
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
+    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
+    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, MethodOwnerListerComponent, PrecedingTextReaderComponent,
+    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
+    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
+    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cgp::prelude::*;
@@ -36,14 +38,17 @@ delegate_components! {
         DefIdTypeProviderComponent: UseType<DefId>,
         SpanTypeProviderComponent: UseType<Span>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
-        AssociatedItemListerComponent: ReadAssociatedItems,
+        AssociatedTypeListerComponent: ReadAssociatedTypes,
+        BareTypeListerComponent: ReadUnresolvedTypes,
         BlanketImplListerComponent: ReadBlanketImpls,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
+        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         ImplHeaderReaderComponent: ReadImplTraitRef,
         ItemNamerComponent: NameItemByDefId,
-        MethodOwnerListerComponent: ReadMethodsAround,
+        ItemsAroundListerComponent: ReadItemsAround,
+        PathTraitReaderComponent: ReadResolvedPaths,
         PrecedingTextReaderComponent: ReadSourceBefore,
         TraitRequirementListerComponent: ReadTraitClauses,
         TraitSearcherComponent: SearchTraits,
@@ -54,4 +59,13 @@ delegate_components! {
 pub fn with_items(items: &str, check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) + Send) {
     let source = format!("use cgp::prelude::*;\n{items}\n");
     with_tcx(&source, |tcx| check(ReaderCx { tcx }, &source));
+}
+
+/// Run `check` as [`with_items`] does, over `items` that hold a name that does not resolve.
+pub fn with_unresolved_items(
+    items: &str,
+    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) + Send,
+) {
+    let source = format!("use cgp::prelude::*;\n{items}\n");
+    with_expanded_tcx(&source, |tcx| check(ReaderCx { tcx }, &source));
 }

@@ -1,0 +1,11 @@
+error[E0271]: [CGP-E005] associated type `Value` of `BuildField` on `__PartialPerson<IsNothing, IsNothing>` is `String`, but `u8` is required
+  --> src/main.rs:29:42
+   |
+29 |     let _ = Person::builder().build_from(Half { name: 1 });
+   |                                          ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E104] trait impl `CanBuildFrom<Half>` for the builder of `Person` with no field set
+             └─ [CGP-E116] associated type `Value` of `BuildField` on `__PartialPerson<IsNothing, IsNothing>` is `String`, but `u8` is required
+
+For more information about this error, try `rustc --explain E0271`.

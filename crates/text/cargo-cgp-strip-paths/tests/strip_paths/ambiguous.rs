@@ -20,3 +20,20 @@ fn a_glob_item_reads_bare_from_each_path_rustc_prints() {
     assert!(ambiguous.keeps_qualifier("eval::add::EvalAdd", "EvalAdd"));
     assert!(ambiguous.keeps_qualifier("other::add::EvalAdd", "EvalAdd"));
 }
+
+// Property: a name keeps its qualifier exactly where the globs bring in several items under it,
+//   also when each comes from an import of its own. An item that two globs bring in is one item.
+#[test]
+fn a_name_that_globs_bring_in_twice_stays_qualified() {
+    let imported = |paths: &[&str]| {
+        let imports = paths
+            .iter()
+            .map(|path| ("CanMeasure".to_owned(), vec![(*path).to_owned()]));
+        AmbiguousNames::new(imports, [])
+    };
+    let two = imported(&["metric::CanMeasure", "imperial::CanMeasure"]);
+    assert!(two.keeps_qualifier("metric::CanMeasure", "CanMeasure"));
+    assert!(two.keeps_qualifier("imperial::CanMeasure", "CanMeasure"));
+    let one = imported(&["metric::CanMeasure", "metric::CanMeasure"]);
+    assert!(!one.keeps_qualifier("metric::CanMeasure", "CanMeasure"));
+}

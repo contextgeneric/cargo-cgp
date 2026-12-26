@@ -3,9 +3,9 @@
 //! which give the field two types.
 //!
 //! `DescribeHeight` needs `metric::HasHeight`, whose `height` is an `f64`, and
-//! `imperial::HasHeight`, whose `height` is a `u32`. `Person` has no `height` field. A step of the
-//! chain leaves the module out, so both routes read alike and end at one cause: the chain states
-//! each step once. The routes require different types, so the `help` names none.
+//! `imperial::HasHeight`, whose `height` is a `u32`. `Person` has no `height` field. The chain has
+//! a step for each getter, named with its module, and both end at one cause. The routes require
+//! different types, so the `help` names none.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

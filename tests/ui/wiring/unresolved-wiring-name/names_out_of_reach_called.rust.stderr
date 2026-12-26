@@ -1,0 +1,91 @@
+error[E0425]: cannot find type `GreeterComponet` in module `parts`
+  --> src/main.rs:46:16
+   |
+46 |         parts::GreeterComponet: GreetHello,
+   |                ^^^^^^^^^^^^^^^ not found in `parts`
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:20:21
+   |
+20 |     #[cgp_component(Greeter)]
+   |                     ^^^^^^^
+help: a struct with a similar name exists
+   |
+46 |         parts::GreeterComponent: GreetHello,
+   |                              +
+
+error[E0425]: cannot find type `GreetHallo` in module `parts`
+  --> src/main.rs:54:34
+   |
+54 |         GreeterComponent: parts::GreetHallo,
+   |                                  ^^^^^^^^^^ not found in `parts`
+   |
+note: similarly named struct `GreetHello` defined here
+  --> src/main.rs:25:20
+   |
+25 |     #[cgp_impl(new GreetHello)]
+   |                    ^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+54 -         GreeterComponent: parts::GreetHallo,
+54 +         GreeterComponent: parts::GreetHello,
+   |
+
+error[E0425]: cannot find type `GreetHallo` in this scope
+  --> src/main.rs:62:38
+   |
+62 |         GreeterComponent: GreetTwice<GreetHallo>,
+   |                                      ^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreetHello` defined here
+  --> src/main.rs:25:20
+   |
+25 |     #[cgp_impl(new GreetHello)]
+   |                    ^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+62 -         GreeterComponent: GreetTwice<GreetHallo>,
+62 +         GreeterComponent: GreetTwice<GreetHello>,
+   |
+help: you might be missing a type parameter
+   |
+62 |         GreeterComponent<GreetHallo>: GreetTwice<GreetHallo>,
+   |                         ++++++++++++
+
+error[E0425]: cannot find type `GreetHallo` in this scope
+  --> src/main.rs:62:38
+   |
+62 |         GreeterComponent: GreetTwice<GreetHallo>,
+   |                                      ^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreetHello` defined here
+  --> src/main.rs:25:20
+   |
+25 |     #[cgp_impl(new GreetHello)]
+   |                    ^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+62 -         GreeterComponent: GreetTwice<GreetHallo>,
+62 +         GreeterComponent: GreetTwice<GreetHello>,
+   |
+
+error[E0275]: overflow evaluating the requirement `Person: CanGreet`
+  --> src/main.rs:67:12
+   |
+67 |     Person.greet();
+   |            ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Robot: CanGreet`
+  --> src/main.rs:68:11
+   |
+68 |     Robot.greet();
+   |           ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Crowd: CanGreet`
+  --> src/main.rs:69:11
+   |
+69 |     Crowd.greet();
+   |           ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

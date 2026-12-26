@@ -3,13 +3,9 @@
 //! wired and called.
 //!
 //! The header is `[CGP-E032]`. The call fails only because `GreetWith<u32>` does not implement the
-//! provider trait, a consequence of the header. The tool compares the provider by the name that the
-//! header's impl has, `GreetWith`, so it does not know the consequence and reports the call as
-//! well.
+//! provider trait, a consequence of the header, so the tool drops it.
 //!
 //! CGP error class: wrong component half (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/wrong-component-half.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

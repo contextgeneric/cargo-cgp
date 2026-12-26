@@ -1,0 +1,33 @@
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:32:23
+   |
+32 |     let greet = Self::greet;
+   |                       ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:39:43
+   |
+39 |         let run = || Some(self).map(Self::greet);
+   |                                           ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:47:27
+   |
+47 |         let area = Inner::area;
+   |                           ^^^^
+   |
+   = help: import it with `#[use_provider(Inner: AreaCalculator<Shape>)]`, with the type the call uses in place of `Shape`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:61:36
+   |
+61 |     greet_by_value_and_call!(self, greet)
+   |                                    ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+For more information about this error, try `rustc --explain E0599`.

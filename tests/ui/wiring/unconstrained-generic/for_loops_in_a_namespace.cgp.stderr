@@ -1,0 +1,25 @@
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByComponent` binds `T`, but its key `GreeterComponent` does not use it
+  --> src/main.rs:38:14
+   |
+38 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByPath` binds `T`, but its key `@app.Right` does not use it
+  --> src/main.rs:47:14
+   |
+47 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the namespace `ByType` binds `T`, but its key `String` does not use it
+  --> src/main.rs:57:14
+   |
+57 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

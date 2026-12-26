@@ -1,6 +1,8 @@
 //! Tests for the fixes of a wiring name.
 
-use cargo_cgp_wiring_names::{ComponentNotImported, ImportFix as _, NameFix as _, UsePlace};
+use cargo_cgp_wiring_names::{
+    ComponentNotImported, ImportFix as _, NameFix as _, SimilarComponentFix as _, UsePlace,
+};
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 
@@ -75,4 +77,23 @@ fn an_import_is_a_line_at_the_place_of_a_use() {
     };
     let fix = without_place.import_fix("Person", GREETER.marker, &name, NAME);
     assert_eq!(fix, None, "no place for the line");
+}
+
+// Property: a similar name replaces the key alone, where no macro wrote the key, and is left for
+//   the reader to choose.
+#[test]
+fn a_similar_component_replaces_the_key() {
+    let key = At(40, "GreeterComponet");
+    let fix = program(&[]).similar_component_fix("GreeterComponent", key);
+    let fix = fix.expect("the program wrote the key");
+    assert_eq!(fix.parts, [(key, "GreeterComponent".to_owned())]);
+    assert!(!fix.machine_applicable);
+    let by_macro = NamesCx {
+        by_macro: vec![key],
+        ..program(&[])
+    };
+    assert_eq!(
+        by_macro.similar_component_fix("GreeterComponent", key),
+        None
+    );
 }

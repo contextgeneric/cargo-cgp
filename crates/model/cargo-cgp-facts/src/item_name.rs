@@ -1,4 +1,4 @@
-//! The questions of what a definition is called, and what a type is.
+//! The questions of what a definition, a trait, and a type are called.
 
 use cgp::prelude::*;
 
@@ -12,6 +12,18 @@ pub trait CanNameItem {
     ///
     /// Precondition: `item` has a name, as a trait or a struct has and an impl has not.
     fn item_name(&self, item: DefId) -> String;
+}
+
+/// Naming a trait as a message writes it.
+#[cgp_component(TraitNamer)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanNameTrait {
+    /// The name of the trait `trait_did` without its arguments, with the path of its module where
+    /// another item has the same name, such as `metric::HasHeight`. A step of a chain names its
+    /// trait alike, so a cause and the step above it name one trait in one way.
+    ///
+    /// Precondition: that of [`CanPrintTy`](crate::CanPrintTy).
+    fn trait_name(&self, trait_did: DefId) -> String;
 }
 
 /// Naming a type by its definition.

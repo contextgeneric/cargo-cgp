@@ -4,14 +4,14 @@ use cargo_cgp_bounds::{
     BoundPrinterComponent, DynProviderReaderComponent, DynTraitRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, SymbolDecoderComponent,
+    TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
     TyTypeProviderComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
 use cargo_cgp_rustc_components::SearchConsumerBlankets;
-use cargo_cgp_rustc_handle::NameItemByDefId;
+use cargo_cgp_rustc_handle::NameTraitByPath;
 use cargo_cgp_rustc_keys::PrintErasedTy;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_spine::DecodeSymbolFromTy;
@@ -36,7 +36,7 @@ delegate_components! {
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
-        ItemNamerComponent: NameItemByDefId,
+        TraitNamerComponent: NameTraitByPath,
         PartialReaderComponent: ReadPresenceMarkers,
         SymbolDecoderComponent: DecodeSymbolFromTy,
         TyPrinterComponent: PrintErasedTy,

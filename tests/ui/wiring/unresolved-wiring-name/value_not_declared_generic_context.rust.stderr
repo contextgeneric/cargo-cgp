@@ -1,25 +1,25 @@
 error[E0425]: cannot find type `GreetHi` in this scope
-  --> src/main.rs:32:27
+  --> src/main.rs:29:27
    |
-32 |         GreeterComponent: GreetHi,
+29 |         GreeterComponent: GreetHi,
    |                           ^^^^^^^ not found in this scope
 
 error[E0425]: cannot find type `GreetHi` in this scope
-  --> src/main.rs:40:27
+  --> src/main.rs:37:27
    |
-40 |         GreeterComponent: GreetHi,
+37 |         GreeterComponent: GreetHi,
    |                           ^^^^^^^ not found in this scope
 
 error[E0275]: overflow evaluating the requirement `App<u32>: CanGreet`
-  --> src/main.rs:51:16
+  --> src/main.rs:48:16
    |
-51 |     App(1_u32).greet();
+48 |     App(1_u32).greet();
    |                ^^^^^
 
 error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
-  --> src/main.rs:52:10
+  --> src/main.rs:49:10
    |
-52 |     Shop.greet();
+49 |     Shop.greet();
    |          ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

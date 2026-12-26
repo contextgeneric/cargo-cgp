@@ -1,13 +1,13 @@
 //! A provider that requires a namespace entry of a table other than its context.
 //!
 //! `GreetByLabel<Labels>` looks a label up in `DefaultNamespace`, at `@app.Label`, for the table
-//! `Labels`. Nothing registers that path. The tool reports the entry as missing in `Labels`, and
-//! not on `App`.
+//! `Labels`. Nothing registers that path. An entry in `Labels` would not meet the bound, which asks
+//! for one in the namespace, so the tool states the bound as it is.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E114
+//@codes: CGP-E101 CGP-E102 CGP-E117
 
 use cgp::prelude::*;
 

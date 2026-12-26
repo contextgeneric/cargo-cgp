@@ -1,0 +1,28 @@
+[package]
+name         = "cargo-cgp-rustc-module-types"
+description  = "Answers from the compiler what cargo-cgp asks about the types of a `#[cgp_module]`."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-module-types = { workspace = true }
+cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-macro-impls = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

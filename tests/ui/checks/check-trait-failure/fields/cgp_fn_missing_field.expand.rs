@@ -11,10 +11,10 @@
 //! supertrait on the local context, and walks it whether that supertrait is a CGP *component*
 //! consumer or a `#[cgp_fn]`/`#[blanket_trait]` blanket-impl trait, so the failure resolves to the
 //! real cause (`` missing field `name` on `App` ``) through the `FormatName` (and, for `greeting`,
-//! the `#[uses]`-chained `Greeting → FormatName`) blanket-trait chain. Left to raw rustc the
-//! `` `#[derive(HasField)]` is required to access field `name` `` help is actively misleading here:
-//! `App` *does* derive `HasField`; it is the `name` *field* that is absent (rustc then lists the
-//! fields it does have).
+//! the `#[uses]`-chained `Greeting → FormatName`) blanket-trait chain. Left to raw rustc,
+//! the errors say that `App` does not implement `FormatName`. They name neither the field `name`,
+//! which is absent, nor the `HasField` bound behind the trait. `App` derives `HasField`, so only
+//! the field is missing.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

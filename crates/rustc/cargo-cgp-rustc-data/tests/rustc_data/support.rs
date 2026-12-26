@@ -1,14 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_data::{
-    DataBoundReaderComponent, MemberNamerComponent, OnlyMethodNamerComponent,
-    OptionalConversionFinderComponent, PartialCounterpartFinderComponent,
-    RequiredStateReaderComponent, SimilarVariantFinderComponent,
+    DataBoundReaderComponent, OnlyMethodNamerComponent, OptionalConversionFinderComponent,
+    PartialCounterpartFinderComponent, RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
     CanResolveProjection as _, DefIdTypeProviderComponent, DeriveCheckerComponent,
-    ObligationTypeProviderComponent, ProjectionMismatch, ProjectionResolverComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    MemberNamerComponent, ObligationTypeProviderComponent, ProjectionMismatch,
+    ProjectionResolverComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_rustc_data::{
     CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,

@@ -32,22 +32,24 @@ use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_solver::{
-    AskSolver, CheckProjectionsOfImpl, MatchImplHeader, SkipObligationBinder,
+    AskSolver, AskSolverForOverflow, CheckProjectionsOfImpl, MatchImplHeader, SkipObligationBinder,
 };
 use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
-    EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
+    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
+    RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
     FingerprintTypeProviderComponent, HasNodeKeyType, HasSubResultType, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeper, NodeKeeperComponent, NodeKeyBuilderComponent,
-    NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
-    OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, ProjectionMismatchFinderComponent,
+    NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
+    ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
+    OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
     ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, UseMaxDepth,
+    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -111,6 +113,10 @@ delegate_components! {
         TraitRendererComponent: RenderTraitGenerics,
         TyPrinterComponent: PrintErasedTy,
         TypeErrorRecognizerComponent: FindErrorType,
+        TypeHeadReaderComponent: ReadAdtHead,
+        ObligationMeasurerComponent: CountParts,
+        ObligationComparerComponent: CompareParts,
+        OverflowCheckerComponent: AskSolverForOverflow,
         UnimplementedProviderRecognizerComponent: SharedWordings,
     }
 }

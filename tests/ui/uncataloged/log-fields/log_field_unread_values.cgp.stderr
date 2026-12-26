@@ -62,4 +62,32 @@ error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not 
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
+error[E0277]: the trait bound `Shop: LogValue` is not satisfied in `Shop`
+  --> src/main.rs:44:13
+   |
+44 |     log_info!(user = user, shop = make(); "both");
+   |             ^ unsatisfied trait bound
+   |
+help: within `Shop`, the trait `LogValue` is not implemented for `Shop`
+  --> src/main.rs:25:1
+   |
+25 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `Shop`
+  --> src/main.rs:25:12
+   |
+25 | pub struct Shop;
+   |            ^^^^
+   = note: required for the cast from `&Shop` to `&dyn LogValue`
+
 For more information about this error, try `rustc --explain E0277`.

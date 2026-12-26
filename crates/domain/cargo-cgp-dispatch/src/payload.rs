@@ -28,16 +28,29 @@ pub trait CanCheckVariant {
     fn declares_variant(&self, ty: Ty, variant: &str) -> bool;
 }
 
+/// Reading what the first variant of an enum holds.
+#[cgp_component(FirstPayloadReader)]
+#[use_type(HasTyType.Ty)]
+pub trait CanReadFirstPayload {
+    /// The type that the first variant of the enum `ty` holds, as the enum declares it, with the
+    /// arguments of `ty` in place of its parameters and its lifetimes erased. An associated type
+    /// in it is not resolved.
+    ///
+    /// `None` where `ty` is no enum or has no variant, and where its first variant has no field or
+    /// several.
+    fn first_payload(&self, ty: Ty) -> Option<Ty>;
+}
+
 /// Telling a payload that the program can implement a trait for from any other.
 #[cgp_component(LocalPayloadRecognizer)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeLocalPayload {
     /// Whether `payload` is a struct, an enum, or a union that the crate being compiled defines,
-    /// also inside `Box` or `Pin`, at any depth. The compiler accepts an impl for such a type
-    /// beside the one that `#[cgp_auto_dispatch]` writes for a type parameter, as long as the type
-    /// does not meet the bounds of that one.
+    /// or a trait object of one of its traits, also behind a reference and inside `Box` or `Pin`,
+    /// at any depth. The compiler accepts an impl for such a type beside the one that
+    /// `#[cgp_auto_dispatch]` writes for a type parameter, as long as the type does not meet the
+    /// bounds of that one.
     ///
-    /// The answer is `false` for a reference to such a type, although the compiler lets the crate
-    /// implement a trait for it in the same way.
+    /// The answer is `false` for an associated type, also where it stands for such a type.
     fn is_local_payload(&self, payload: Ty) -> bool;
 }

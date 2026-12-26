@@ -1,0 +1,9 @@
+error[E0284]: type annotations needed
+  --> src/main.rs:29:24
+   |
+29 |         matches!(slot, Slot::Inside { .. })
+   |                        ^^^^ cannot infer type for type parameter `Context` declared on the type alias `Slot`
+   |
+   = note: cannot satisfy `<_ as HasUnitType>::Unit == _`
+
+For more information about this error, try `rustc --explain E0284`.

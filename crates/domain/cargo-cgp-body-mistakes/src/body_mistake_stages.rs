@@ -18,8 +18,8 @@ use cgp::prelude::*;
 use crate::{
     ClassifyLogFieldNotLogValue, ClassifyQuestionMarkOnForeignError, ClassifyUntypedRaise,
     ClassifyWrapForeignError, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise,
-    WrapForeignError, is_log_value_bound_text, is_question_mark_conversion_text,
-    is_untyped_raise_bound_text,
+    WrapForeignError, is_question_mark_conversion_text, is_untyped_raise_bound_text,
+    unlogged_type_in_text,
 };
 
 /// Reports a `.wrap_error()` on a foreign error (`[CGP-E082]`).
@@ -87,7 +87,7 @@ where
     }
 }
 
-/// Reports a log field that is not a `LogValue` (`[CGP-E083]`).
+/// Reports the log fields of a type that is not a `LogValue` (`[CGP-E083]`).
 #[cgp_impl(new LogFieldNotLogValueStage)]
 #[uses(CanReadDiagnostic, CanPlanClass<LogFieldNotLogValue>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
@@ -100,15 +100,14 @@ where
         >,
 {
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(277)
-            || !Self::main_message(diag).is_some_and(is_log_value_bound_text)
-        {
+        if Self::code(diag) != Some(277) {
             return None;
         }
+        let reported = Self::main_message(diag).and_then(unlogged_type_in_text)?;
         let caret = Self::primary_span(diag)?;
         let mistake = self
             .fact_cx(handle?)
-            .classify_log_field_not_log_value(caret)?;
+            .classify_log_field_not_log_value(caret, reported)?;
         Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }

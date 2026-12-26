@@ -5,7 +5,7 @@ use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cargo_cgp_rustc_context::RustcCache;
 use cargo_cgp_rustc_name_map::build_name_map_from_tls;
-use cargo_cgp_trait_misuse::CgpImplMisuses;
+use cargo_cgp_trait_misuse::{CgpImplMisuses, MissingMarkerImpl};
 use cargo_cgp_undeclared_requirements::UnimportedMemory;
 use cgp::prelude::*;
 use rustc_span::Span;
@@ -43,9 +43,11 @@ pub struct EmitterMemory {
     /// The memory behind
     /// [`HasReportedEntryMistakes`](cargo_cgp_entry_generics::HasReportedEntryMistakes).
     reported_entry_mistakes: Vec<EntryMistake>,
+    /// The memory behind [`HasReportedHeaders`](cargo_cgp_wiring_names::HasReportedHeaders).
+    reported_headers: Vec<DefId>,
     /// The memory behind
-    /// [`HasMacrolessProviders`](cargo_cgp_trait_misuse::HasMacrolessProviders).
-    macroless_providers: Vec<String>,
+    /// [`HasMissingMarkerImpls`](cargo_cgp_trait_misuse::HasMissingMarkerImpls).
+    missing_marker_impls: Vec<MissingMarkerImpl>,
     /// The memory behind
     /// [`HasUnimportedMemory`](cargo_cgp_undeclared_requirements::HasUnimportedMemory).
     unimported_memory: UnimportedMemory<DefId>,
@@ -61,7 +63,8 @@ impl Default for EmitterMemory {
             cgp_impl_misuses: None,
             reported_check_mistakes: Vec::new(),
             reported_entry_mistakes: Vec::new(),
-            macroless_providers: Vec::new(),
+            reported_headers: Vec::new(),
+            missing_marker_impls: Vec::new(),
             unimported_memory: UnimportedMemory::default(),
         }
     }

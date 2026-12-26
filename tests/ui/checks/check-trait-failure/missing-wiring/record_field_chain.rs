@@ -25,7 +25,7 @@
 //!
 //! Its tree entries also pin the `Cons`/`Nil` to `Struct! { … }` resugaring.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (the walk).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

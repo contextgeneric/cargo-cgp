@@ -2,6 +2,9 @@
 
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 
+/// The lead of an `E0119`'s message, up to the trait.
+const CONFLICT_LEAD: &str = "conflicting implementations of trait `";
+
 /// The text after the lead of an `E0275`'s ``overflow evaluating the requirement `…` `` message:
 /// the requirement and its closing backtick, or `None` for any other message. Each caller reads the
 /// requirement off the rest itself.
@@ -22,6 +25,54 @@ pub fn required_trait_name(requirement: &str) -> Option<&str> {
 pub fn unresolved_type_in_text(text: &str) -> Option<&str> {
     text.strip_prefix("cannot find type `")?
         .strip_suffix("` in this scope")
+}
+
+/// The bound that an `E0277` ``the trait bound `App: HasName` is not satisfied`` message is about,
+/// or `None` for any other message.
+pub fn unmet_bound_in_text(text: &str) -> Option<&str> {
+    let rest = text.strip_prefix("the trait bound `")?;
+    Some(rest.split_once("` is not satisfied")?.0)
+}
+
+/// The type that an `E0119` is about, such as `App<u8>` in ``conflicting implementations of trait
+/// `CanShow` for type `App<u8>` ``, or `None` for any other message. A conflict of two impls that
+/// each cover many types names none.
+pub fn conflicting_type_in_text(text: &str) -> Option<&str> {
+    let (_, ty) = text
+        .strip_prefix(CONFLICT_LEAD)?
+        .rsplit_once("` for type `")?;
+    ty.strip_suffix('`')
+}
+
+/// The trait that an `E0119` is about with its arguments, such as `CanShow<u8>`, or `None` for any
+/// other message.
+pub fn conflicting_trait_in_text(text: &str) -> Option<&str> {
+    let (trait_ref, _) = text.strip_prefix(CONFLICT_LEAD)?.split_once('`')?;
+    Some(trait_ref)
+}
+
+/// The type that `ty` points to, through every reference and every `Box`, `Rc`, `Arc`, and `Pin`:
+/// `App` for `&'a mut Arc<App>`. A method is looked up through these pointers, so a call on one can
+/// need a trait of the type behind it. The pointers are known by their names.
+pub fn behind_pointers(mut ty: &str) -> &str {
+    loop {
+        let behind = match ty.strip_prefix('&') {
+            Some(referent) => {
+                let without_lifetime = match referent.strip_prefix('\'') {
+                    Some(lifetime) => lifetime.split_once(' ').map(|(_, rest)| rest),
+                    None => Some(referent),
+                };
+                without_lifetime.map(|rest| rest.strip_prefix("mut ").unwrap_or(rest))
+            }
+            None => ["Box<", "Rc<", "Arc<", "Pin<"]
+                .iter()
+                .find_map(|pointer| ty.strip_prefix(pointer)?.strip_suffix('>')),
+        };
+        let Some(behind) = behind else {
+            return ty;
+        };
+        ty = behind;
+    }
 }
 
 /// Whether `message` names the component `marker` in an `IsProviderFor<…>` bound, which is how an

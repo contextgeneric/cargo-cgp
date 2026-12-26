@@ -4,87 +4,103 @@
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
-    LogFieldListerComponent, LogKeyListerComponent, LogValueCheckerComponent,
+    LifetimeNamerComponent, LogCallListerComponent, LogValueCheckerComponent,
     MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
     ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
 };
-use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputTraitListerComponent};
+use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, TableCheckRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
 };
-use cargo_cgp_dispatch_overlaps::WalkBoundRecognizerComponent;
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
+};
 use cargo_cgp_entry_generics::{
-    EntryTraitReaderComponent, ImplParamListerComponent, LifetimeEraserComponent,
-    NamedParamListerComponent, OwnNameNamespaceDescriberComponent, ParamBoundListerComponent,
-    ParamImplListerComponent, ParamReplacerComponent,
+    EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
+    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
+    ParamReplacerComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
-use cargo_cgp_getters::{CopiedReturnListerComponent, CopyCheckerComponent};
+use cargo_cgp_getters::{
+    CopiedReturnListerComponent, MethodParamListerComponent, ReturnCopyCheckerComponent,
+};
+use cargo_cgp_module_types::{
+    AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
+    ModuleTypeListerComponent,
+};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
 use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
+    ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
+    ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::{
-    CountConsumerGenerics, FindCheckImplBySelfTy, MatchProviderImpls, ReadCheckSupertrait,
-    RecognizeCheckMacroDefinition,
+    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
+    ReadCheckSupertrait,
 };
-use cargo_cgp_rustc_dispatch_overlaps::ReadWalkClauses;
+use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
+    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
-use cargo_cgp_rustc_getters::{AskSolverForCopy, ReadCopyCallsFromHir};
+use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
+use cargo_cgp_rustc_module_types::{
+    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
+};
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls,
 };
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
+    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
+    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, RecognizeBlanketByImpls,
-    SearchTraitFunctions, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
+    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };
 use cargo_cgp_rustc_wiring_conflicts::{
-    CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls, ReadTriggerOfTableParam,
-    RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
+    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use cargo_cgp_rustc_wiring_names::{
-    CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse, ListImplementors,
-    PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadUseItems, SearchDefinitions, SearchProviderTraits,
+    CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
+    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
+    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
+    SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
     TypeParamCounterComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    AssociatedItemListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, MethodOwnerListerComponent, PrecedingTextReaderComponent,
+    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
+    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
+    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, FixedArgumentReaderComponent, ImplParamFinderComponent,
-    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
+    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
+    TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    CgpMacroSpanRecognizerComponent, KeyComparerComponent, NamespaceDescriberComponent,
-    OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
-    ProviderMarkerRecognizerComponent,
+    CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
+    MacroCallComparerComponent, NamespaceDescriberComponent, OrphanCandidateListerComponent,
+    OrphanTriggerReaderComponent, ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
-    ImportPathCounterComponent, KeyedConsumerFinderComponent, NameSlotListerComponent,
-    NamedDefinitionFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
+    HidingCrateFinderComponent, ImportPathCounterComponent, KeyedConsumerFinderComponent,
+    MarkedKeyReaderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
+    OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
-    UnresolvedWiringName, UsePlaceFinderComponent,
+    UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -99,11 +115,13 @@ delegate_components! {
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         NamespaceDescriberComponent: DescribeLookupTrait,
         KeyComparerComponent: CompareKeysByUnifying,
+        ImplOverlapRecognizerComponent: CompareImplsByUnifying,
+        MacroCallComparerComponent: CompareExpansions,
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
         CheckImplReaderComponent: ReadCheckSupertrait,
-        TableCheckRecognizerComponent: RecognizeCheckMacroDefinition,
+        RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
         ImplParamListerComponent: ReadImplGenerics,
@@ -111,9 +129,11 @@ delegate_components! {
         ParamReplacerComponent: InstantiateParam,
         EntryTraitReaderComponent: RecognizeEntryTraits,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
-        LifetimeEraserComponent: EraseRegions,
         NameSlotListerComponent: ReadSlotsFromHir,
+        WrittenKeyReaderComponent: ReadKeyFromSource,
+        OtherEntryFinderComponent: CompareEntries,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
+        MarkedKeyReaderComponent: ReadMarkerImplBeside,
         ComponentListerComponent: SearchProviderTraits,
         KeyedConsumerFinderComponent: FindConsumerOfMarker,
         NamedDefinitionFinderComponent: SearchDefinitions,
@@ -121,6 +141,7 @@ delegate_components! {
         RequirementPrinterComponent: PrintAsCompiler,
         ParamNameListerComponent: ReadOwnGenerics,
         ScopeReaderComponent: ReadUseItems,
+        HidingCrateFinderComponent: SearchDefiningCrate,
         ImportPathCounterComponent: CountPathsInModules,
         UsePlaceFinderComponent: FindFirstUse,
         EditablePlaceRecognizerComponent: CompareSourceFiles,
@@ -131,35 +152,46 @@ delegate_components! {
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         CopiedReturnListerComponent: ReadCopyCallsFromHir,
-        CopyCheckerComponent: AskSolverForCopy,
+        ReturnCopyCheckerComponent: AskSolverForReturn,
+        MethodParamListerComponent: ReadParamsOfSignature,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
-        OutputTraitListerComponent: ReadProjectionClauses,
+        OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
-        WalkBoundRecognizerComponent: ReadWalkClauses,
+        ModuleTypeListerComponent: ScanModuleTraits,
+        ModuleAliasReaderComponent: ReadAliasOfModule,
+        AliasUseFinderComponent: ReadAliasPaths,
+        DefinitionContextReaderComponent: ReadImplHeader,
+        AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
+        BuiltInTypeRecognizerComponent: ReadBuiltInKind,
         QuestionMarkListerComponent: ReadTryDesugarings,
         ErrorCallListerComponent: ReadQualifiedCalls,
-        MatchedErrorReaderComponent: ReadMatchOverCall,
+        MatchedErrorReaderComponent: ReadMatchOfError,
         ReturnedErrorReaderComponent: ReadSignatureOutput,
         ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
         RaisedSourceListerComponent: ReadRaiseClauses,
-        LogFieldListerComponent: ReadLogValueCasts,
-        LogKeyListerComponent: ReadLogKeyConsts,
+        LifetimeNamerComponent: NameErasedLifetimes,
+        LogCallListerComponent: ReadLogCalls,
         LogValueCheckerComponent: AskSolverForLogValue,
         FormattingCheckerComponent: AskSolverForFormatting,
         WrittenAliasReaderComponent: ReadAliasKind,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
         ImplParamFinderComponent: FindAmongImplGenerics,
+        HeldTypeRecognizerComponent: SearchTypeArguments,
         BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
         TraitFunctionListerComponent: SearchTraitFunctions,
+        CallScopeReaderComponent: ReadTraitsInScope,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         TraitRequirementListerComponent: ReadTraitClauses,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
-        MethodOwnerListerComponent: ReadMethodsAround,
+        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
+        ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
-        AssociatedItemListerComponent: ReadAssociatedItems,
+        AssociatedTypeListerComponent: ReadAssociatedTypes,
+        BareTypeListerComponent: ReadUnresolvedTypes,
         TraitSearcherComponent: SearchTraits,
+        PathTraitReaderComponent: ReadResolvedPaths,
         PrecedingTextReaderComponent: ReadSourceBefore,
         ClassPlannerComponent: SharedWordings,
     }
@@ -173,11 +205,13 @@ check_components! {
         ProviderMarkerRecognizerComponent,
         NamespaceDescriberComponent,
         KeyComparerComponent,
+        ImplOverlapRecognizerComponent,
+        MacroCallComparerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
         CheckImplReaderComponent,
-        TableCheckRecognizerComponent,
+        RepeatedWiringRecognizerComponent,
         ParamImplListerComponent,
         ParamBoundListerComponent,
         ImplParamListerComponent,
@@ -185,9 +219,11 @@ check_components! {
         ParamReplacerComponent,
         EntryTraitReaderComponent,
         OwnNameNamespaceDescriberComponent,
-        LifetimeEraserComponent,
         NameSlotListerComponent,
+        WrittenKeyReaderComponent,
+        OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,
+        MarkedKeyReaderComponent,
         ComponentListerComponent,
         KeyedConsumerFinderComponent,
         NamedDefinitionFinderComponent,
@@ -195,6 +231,7 @@ check_components! {
         RequirementPrinterComponent,
         ParamNameListerComponent,
         ScopeReaderComponent,
+        HidingCrateFinderComponent,
         ImportPathCounterComponent,
         UsePlaceFinderComponent,
         EditablePlaceRecognizerComponent,
@@ -205,34 +242,45 @@ check_components! {
         MissingMarkerRecognizerComponent,
         MisusedDependencyRecognizerComponent,
         CopiedReturnListerComponent,
-        CopyCheckerComponent,
+        ReturnCopyCheckerComponent,
+        MethodParamListerComponent,
         CompositeImplRecognizerComponent,
-        OutputTraitListerComponent,
+        OutputBoundListerComponent,
         LocalEnumListerComponent,
-        WalkBoundRecognizerComponent,
+        ModuleTypeListerComponent,
+        ModuleAliasReaderComponent,
+        AliasUseFinderComponent,
+        DefinitionContextReaderComponent,
+        AutoDispatchImplRecognizerComponent,
+        BuiltInTypeRecognizerComponent,
         QuestionMarkListerComponent,
         ErrorCallListerComponent,
         MatchedErrorReaderComponent,
         ReturnedErrorReaderComponent,
         ErrorTraitRecognizerComponent,
         RaisedSourceListerComponent,
-        LogFieldListerComponent,
-        LogKeyListerComponent,
+        LifetimeNamerComponent,
+        LogCallListerComponent,
         LogValueCheckerComponent,
         FormattingCheckerComponent,
         WrittenAliasReaderComponent,
         ReceiverTypeReaderComponent,
         ImplParamFinderComponent,
+        HeldTypeRecognizerComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,
+        CallScopeReaderComponent,
         FixedArgumentReaderComponent,
         TraitBoundPrinterComponent,
         ContextParamImplListerComponent,
         TraitRequirementListerComponent,
         ContextBoundPrinterComponent,
-        MethodOwnerListerComponent,
+        ErrorBoundPrinterComponent,
+        ItemsAroundListerComponent,
         BlanketImplListerComponent,
-        AssociatedItemListerComponent,
+        AssociatedTypeListerComponent,
+        BareTypeListerComponent,
+        PathTraitReaderComponent,
         TraitSearcherComponent,
         PrecedingTextReaderComponent,
         ClassPlannerComponent: UnresolvedWiringName,

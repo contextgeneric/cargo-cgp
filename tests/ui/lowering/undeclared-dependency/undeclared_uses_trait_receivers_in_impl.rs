@@ -1,15 +1,11 @@
 //! `#[cgp_impl]` bodies that call `get_count` on the context through different expressions.
 //!
-//! The tool reports `[CGP-E030]` only where it can read off the source that the receiver is the
-//! context, as for a parenthesized `self`. It leaves rustc's `E0599`, which names the generated
-//! `__Context__`, for a `let` annotated `&_`, a clone, a reborrow, and a closure's parameter,
-//! although each one is the context.
+//! The tool reports `[CGP-E030]` for each of them: a `let` annotated `&_`, a clone, a parenthesized
+//! `self`, a reborrow, and a closure's parameter.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E030
 
 use cgp::prelude::*;

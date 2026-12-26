@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing wiring for `EncoderComponent` on `App`
-  --> src/main.rs:53:9
+  --> src/main.rs:49:9
    |
-53 |         EncoderComponent: String,
+49 |         EncoderComponent: String,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `EncoderComponent` on `App`
@@ -11,16 +11,15 @@ error[E0277]: [CGP-E001] missing wiring for `EncoderComponent` on `App`
    = help: wire `EncoderComponent` to a provider in the wiring of `App`
 
 error[E0277]: [CGP-E001] missing wiring for `EncoderComponent` on `Store<u8>`
-  --> src/main.rs:59:9
+  --> src/main.rs:55:9
    |
-59 |         EncoderComponent: String,
+55 |         EncoderComponent: String,
    |         ^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E113] missing wiring for `EncoderComponent` on `Store<u8>`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanEncode<String>` for context `Store<u8>`
              └─ [CGP-E113] missing wiring for `EncoderComponent` on `Store<u8>`
-   = help: add `open EncoderComponent;` to the wiring of `Store<u8>`, before its entries
    = help: wire `EncoderComponent` to a provider in the wiring of `Store<u8>`
 
 For more information about this error, try `rustc --explain E0277`.

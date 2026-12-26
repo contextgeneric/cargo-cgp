@@ -1,7 +1,9 @@
 //! Tests for the subjects read out of rustc's messages.
 
 use cargo_cgp_signals::{
-    names_component, overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+    behind_pointers, conflicting_trait_in_text, conflicting_type_in_text, names_component,
+    overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
+    unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -52,6 +54,53 @@ fn reads_the_name_an_unresolved_type_message_names() {
     );
 }
 
+// Property: `conflicting_trait_in_text` and `conflicting_type_in_text` return the two names of
+//   rustc's `E0119` whole, and `None` for a message without that name (their docs).
+// Concern: an argument of the trait can hold the words between the two names.
+// Handled: the words count only with their backticks, which no type holds.
+#[test]
+fn reads_the_trait_and_the_type_of_a_conflict() {
+    for (message, conflicting_trait, conflicting_type) in [
+        (
+            "conflicting implementations of trait `__CheckApp<ShowerComponent, u8>` for type `App`",
+            Some("__CheckApp<ShowerComponent, u8>"),
+            Some("App"),
+        ),
+        (
+            "conflicting implementations of trait `a::CheckApp<&'static str, ()>` for type `a::App<_>`",
+            Some("a::CheckApp<&'static str, ()>"),
+            Some("a::App<_>"),
+        ),
+        (
+            "conflicting implementations of trait `Named<Symbol!(\"x for type y\")>` for type `&App`",
+            Some("Named<Symbol!(\"x for type y\")>"),
+            Some("&App"),
+        ),
+        (
+            "conflicting implementations of trait `Merged<_>`",
+            Some("Merged<_>"),
+            None,
+        ),
+        (
+            "the trait `CanShow` is not implemented for type `App`",
+            None,
+            None,
+        ),
+        ("mismatched types", None, None),
+    ] {
+        assert_eq!(
+            conflicting_trait_in_text(message),
+            conflicting_trait,
+            "{message}"
+        );
+        assert_eq!(
+            conflicting_type_in_text(message),
+            conflicting_type,
+            "{message}"
+        );
+    }
+}
+
 /// The `E0277` that rustc reports on a `#[check_providers]` entry for the component `named`.
 fn provider_check_message(named: &str) -> String {
     format!("the trait bound `GreetHello: IsProviderFor<{named}, App>` is not satisfied")
@@ -97,4 +146,65 @@ fn only_the_bounds_of_a_message_name_a_component() {
     assert!(names_component(two, "FarewellComponent"));
     let outside = "`GreeterComponent` is not `IsProviderFor<FarewellComponent, App>`";
     assert!(!names_component(outside, "GreeterComponent"));
+}
+
+// Property: the bound of rustc's message on an unmet bound is read whole, also over every lifetime
+//   and before a further clause, and that of any other message is none.
+#[test]
+fn reads_the_bound_that_does_not_hold() {
+    for (text, expected) in [
+        (
+            "the trait bound `App: HasName` is not satisfied",
+            Some("App: HasName"),
+        ),
+        (
+            "the trait bound `for<'a> App: CanBorrow<'a>` is not satisfied in `Named<App>`",
+            Some("for<'a> App: CanBorrow<'a>"),
+        ),
+        ("the trait bound `App: HasName`", None),
+        ("required for `App` to implement `HasName`", None),
+        ("", None),
+    ] {
+        assert_eq!(unmet_bound_in_text(text), expected, "{text}");
+    }
+}
+
+// Property: every reference goes, with its lifetime and its `mut`, and every standard pointer
+//   around the whole type, in any order and at any depth. Nothing else goes (the doc of
+//   `behind_pointers`).
+// Concern: a type that only holds a pointer, or whose name ends like one, is no pointer itself.
+// Handled: only a pointer that the type starts with is taken off.
+#[test]
+fn a_type_is_read_behind_its_pointers() {
+    let types = [
+        "App",
+        "Option<&'a App>",
+        "Vec<Box<App>>",
+        "MyBox<App>",
+        "dyn Fn(&App) -> Box<u8>",
+        "mutable",
+        "[u8]",
+    ];
+    let pointers = [
+        ("&", ""),
+        ("&mut ", ""),
+        ("&'a ", ""),
+        ("&'static mut ", ""),
+        ("&'_ ", ""),
+        ("Box<", ">"),
+        ("Rc<", ">"),
+        ("Arc<", ">"),
+        ("Pin<", ">"),
+    ];
+    for ty in types {
+        assert_eq!(behind_pointers(ty), ty);
+        for (open, close) in pointers {
+            let once = format!("{open}{ty}{close}");
+            assert_eq!(behind_pointers(&once), ty, "{once}");
+            for (open, close) in pointers {
+                let twice = format!("{open}{once}{close}");
+                assert_eq!(behind_pointers(&twice), ty, "{twice}");
+            }
+        }
+    }
 }

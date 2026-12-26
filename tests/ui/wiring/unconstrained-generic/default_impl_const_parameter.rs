@@ -1,14 +1,12 @@
 //! A `#[default_impl]` of a provider struct that is generic over a const parameter.
 //!
-//! `ShowPadded<N>` names the parameter, and the tool counts type parameters alone as used by the
-//! provider. So the `[CGP-E018]` asks for `ShowPadded<N>`'s impl without `N`, which cannot be
-//! written, where the fix is to register one value, such as `ShowPadded<8>`.
+//! `ShowPadded<N>` names the parameter, and the registration for `String` cannot. The program has
+//! to register one value, such as `ShowPadded<8>`, so the help of the `[CGP-E018]` asks for one
+//! value in place of `N`.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E018
 
 use cgp::core::component::DefaultImpls1;

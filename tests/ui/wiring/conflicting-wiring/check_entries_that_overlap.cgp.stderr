@@ -1,40 +1,40 @@
-error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `App<T>`
-  --> src/main.rs:39:1
+error[E0119]: [CGP-E015] the check of `ShowerComponent: u8` for `App<T>` overlaps another one
+  --> src/main.rs:36:1
    |
-39 | // check_components! {
-40 | ||     <T> App<T> {
-41 | ||         ShowerComponent: T,
+36 | // check_components! {
+37 | ||     <T> App<T> {
+38 | ||         ShowerComponent: T,
    | ||_______________________- first implementation here
-42 | |          ShowerComponent: u8,
+39 | |          ShowerComponent: u8,
    | |________________________^ conflicting implementation for `App<u8>`
    |
-   = help: remove one of the two `ShowerComponent: u8` entries
+   = help: remove `ShowerComponent: u8`, or the check that it overlaps
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: T` twice for `Shop<T>`
-  --> src/main.rs:55:1
+error[E0119]: [CGP-E015] the check of `ShowerComponent: T` for `Shop<T>` overlaps another one
+  --> src/main.rs:52:1
    |
-55 | // check_components! {
-56 | ||     <T> Shop<T> {
-57 | ||         ShowerComponent: u8,
+52 | // check_components! {
+53 | ||     <T> Shop<T> {
+54 | ||         ShowerComponent: u8,
    | ||_______________________- first implementation here
-58 | |          ShowerComponent: T,
+55 | |          ShowerComponent: T,
    | |________________________^ conflicting implementation for `Shop<u8>`
    |
-   = help: remove one of the two `ShowerComponent: T` entries
+   = help: remove `ShowerComponent: T`, or the check that it overlaps
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: &'static str` twice for `Mall`
-  --> src/main.rs:71:1
+error[E0119]: [CGP-E015] the check of `ShowerComponent: &'static str` for `Mall` overlaps another one
+  --> src/main.rs:68:1
    |
-71 | // check_components! {
-72 | ||     <'a> Mall {
-73 | ||         ShowerComponent: &'a str,
+68 | // check_components! {
+69 | ||     <'a> Mall {
+70 | ||         ShowerComponent: &'a str,
    | ||_______________________- first implementation here
-74 | |          ShowerComponent: &'static str,
+71 | |          ShowerComponent: &'static str,
    | |________________________^ conflicting implementation for `Mall`
    |
-   = help: remove one of the two `ShowerComponent: &'static str` entries
+   = help: remove `ShowerComponent: &'static str`, or the check that it overlaps
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.

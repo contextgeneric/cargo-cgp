@@ -200,3 +200,87 @@ fn a_search_ends_after_eight_impls() {
     looped.impl_bounds.push(back);
     assert_eq!(searched(&looped), None);
 }
+
+/// The owner of `Unit` on `payload`, below a step of the walk of `HasUnit`.
+fn unit_owner(cx: &TestFactCx, payload: &'static str) -> Option<DispatchedOwner<TestFactCx>> {
+    cx.dispatched_owner(bound(Named(payload), "HasUnit"), step())
+}
+
+/// A program where `Outer` holds `Inner` in its first variant and `Inner` holds `Line`, which
+/// implements `HasUnit`.
+fn nested() -> TestFactCx {
+    TestFactCx {
+        firsts: vec![("Outer", "Inner"), ("Inner", "Line")],
+        impls: vec![("HasUnit", "Line")],
+        ..program()
+    }
+}
+
+// Property: for an enum that the macro implements the trait for, the payload that the first
+//   variants lead to gives the type.
+#[test]
+fn the_payload_of_an_inner_enum_gives_the_type() {
+    let cx = nested();
+    for payload in ["Outer", "Inner", "Line"] {
+        let expected = owner(Named("Line"), PayloadImpl, "HasUnit");
+        assert_eq!(unit_owner(&cx, payload), expected, "`{payload}`");
+    }
+}
+
+// Property: an enum with an impl of the trait of its own gives the type itself, and one with an
+//   impl of another trait does not.
+#[test]
+fn an_enum_with_an_impl_of_its_own_gives_the_type() {
+    let mut cx = nested();
+    cx.impls.push(("HasPlace", "Inner"));
+    assert_eq!(
+        unit_owner(&cx, "Outer"),
+        owner(Named("Line"), PayloadImpl, "HasUnit")
+    );
+    cx.impls.push(("HasUnit", "Inner"));
+    assert_eq!(
+        unit_owner(&cx, "Outer"),
+        owner(Named("Inner"), PayloadImpl, "HasUnit")
+    );
+}
+
+// Property: an associated type that a first variant holds is followed as the type that it stands
+//   for. Where the program leaves it open, the enum that holds it is the last that is known.
+#[test]
+fn an_associated_type_in_a_first_variant_is_resolved() {
+    let mut cx = nested();
+    cx.firsts = vec![("Outer", "Kind"), ("Inner", "Line")];
+    cx.settled = vec![("Kind", "Inner")];
+    assert_eq!(
+        unit_owner(&cx, "Outer"),
+        owner(Named("Line"), PayloadImpl, "HasUnit")
+    );
+    cx.open = vec!["Kind"];
+    assert_eq!(
+        unit_owner(&cx, "Outer"),
+        owner(Named("Outer"), PayloadImpl, "HasUnit")
+    );
+}
+
+// Concern: an enum whose first variant holds the enum has a search without an end.
+// Handled: the search opens a fixed number of enums, and then names the one that it is at.
+#[test]
+fn a_search_in_an_enum_that_holds_itself_ends() {
+    let mut cx = nested();
+    cx.firsts = vec![("Outer", "Outer")];
+    assert_eq!(
+        unit_owner(&cx, "Outer"),
+        owner(Named("Outer"), PayloadImpl, "HasUnit")
+    );
+}
+
+// Property: a provider is no payload, so it is named itself where it is such an enum too.
+#[test]
+fn a_provider_is_not_opened() {
+    let mut cx = nested();
+    cx.firsts.push(("SummarizePen", "Line"));
+    assert_eq!(
+        cx.dispatched_owner(summarizer(PEN), step()),
+        owner(PEN, Provider, "Summarizer")
+    );
+}

@@ -1,0 +1,12 @@
+error[E0271]: type mismatch resolving `<__PartialPerson<IsNothing, IsNothing> as BuildField<_>>::Value == u8`
+  --> src/main.rs:29:42
+   |
+29 |     let _ = Person::builder().build_from(Half { name: 1 });
+   |                               ---------- ^^^^^^^^^^^^^^^^ expected `u8`, found `String`
+   |                               |
+   |                               required by a bound introduced by this call
+   |
+   = note: required for `Cons<Field<Symbol<4, Chars<..>>, u8>, Nil>` to implement `FieldsBuilder<__PartialHalf<IsPresent>, __PartialPerson<IsNothing, _>>`
+   = note: required for `__PartialPerson<IsNothing, IsNothing>` to implement `CanBuildFrom<Half>`
+
+For more information about this error, try `rustc --explain E0271`.

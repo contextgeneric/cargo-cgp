@@ -3,18 +3,18 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::{
     BorrowShapeReader, BorrowShapeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, ParamRecognizer,
-    ParamRecognizerComponent, SpanTypeProviderComponent, TyRenderer, TyRendererComponent,
-    TyTypeProviderComponent,
+    HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, SpanTypeProviderComponent, TyRenderer,
+    TyRendererComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_getters::{
-    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyChecker,
-    CopyCheckerComponent, HasCopiedReturnType,
+    CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyAnswer, GetterParam,
+    HasCopiedReturnType, HasMethodParamType, MethodParam, MethodParamLister,
+    MethodParamListerComponent, MissingCopy, ReturnCopyChecker, ReturnCopyCheckerComponent,
 };
 use cgp::prelude::*;
 
 /// What the compiler says of a program. A place is its name, a method its path, and a type its
-/// text, in which each generic parameter begins with a `?`.
+/// text, in which each generic parameter begins with a `?` and an own type of the trait with a `!`.
 #[derive(Clone, HasField)]
 pub struct ProgramCx {
     /// The methods that copy their return, each with the macro call that wrote the copy.
@@ -31,7 +31,12 @@ pub fn copied(
     method: &'static str,
     return_ty: Option<&'static str>,
 ) -> (&'static str, CopiedReturn<ProgramCx>) {
-    (CARET, CopiedReturn::<ProgramCx> { method, return_ty })
+    let copied = CopiedReturn::<ProgramCx> {
+        method,
+        body: "the impl's method",
+        return_ty,
+    };
+    (CARET, copied)
 }
 
 /// Answers each fact from the lists.
@@ -51,24 +56,61 @@ impl CopiedReturnLister {
     }
 }
 
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasTyType.{Ty = &'static str})]
-impl CopyChecker {
-    fn is_copy(&self, #[implicit] copy_types: &Vec<&'static str>, ty: Ty) -> bool {
-        assert!(!ty.contains('?'), "`{ty}` is settled by a use alone");
-        copy_types.contains(&ty)
-    }
+/// The parameters of every getter of the program, `&mut self` and a tag, as the decision reports
+/// them.
+pub fn reported_params() -> Vec<GetterParam> {
+    [("self", "&mut Self", true), ("_tag", "Tag", false)]
+        .map(|(name, ty, is_mut_ref)| GetterParam {
+            name: name.to_owned(),
+            ty: format!("written {ty}"),
+            is_mut_ref,
+        })
+        .to_vec()
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasTyType.{Ty = &'static str})]
-impl ParamRecognizer {
-    fn is_type_param(&self, ty: Ty) -> bool {
-        ty.starts_with('?')
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+#[use_type(HasMethodParamType.{open MethodParam})]
+impl MethodParamLister {
+    fn method_params(&self, _method: DefId) -> Vec<MethodParam> {
+        [("self", "&mut Self", true), ("_tag", "Tag", false)]
+            .map(|(name, ty, is_mut_ref)| MethodParam {
+                name: name.to_owned(),
+                ty,
+                is_mut_ref,
+            })
+            .to_vec()
     }
+}
 
-    fn holds_param(&self, ty: Ty) -> bool {
-        ty.contains('?')
+/// Finds the open types by their first character. A `Vec` is not `Copy` in any case.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+#[use_type(HasCopiedReturnType.{open CopiedReturn, open CopyAnswer})]
+impl ReturnCopyChecker {
+    fn return_copy(
+        &self,
+        #[implicit] copy_types: &Vec<&'static str>,
+        copied: CopiedReturn,
+    ) -> CopyAnswer {
+        let ty = copied
+            .return_ty
+            .expect("a type with a lifetime of a call is not asked about");
+        let parts = ty.split(['<', '>', '(', ')', ',', ' ']);
+        let missing: Vec<_> = parts
+            .filter_map(|part| match part.chars().next()? {
+                '?' => Some(MissingCopy::<ProgramCx>::Of(part)),
+                '!' => Some(MissingCopy::<ProgramCx>::OwnType(part)),
+                _ => None,
+            })
+            .collect();
+        if copy_types.contains(&ty) {
+            CopyAnswer::Copies
+        } else if missing.is_empty() || ty.starts_with("Vec") {
+            CopyAnswer::Never
+        } else {
+            CopyAnswer::WithBounds(missing)
+        }
     }
 }
 
@@ -111,8 +153,8 @@ delegate_components! {
         ]: UseType<&'static str>,
         [
             CopiedReturnListerComponent,
-            CopyCheckerComponent,
-            ParamRecognizerComponent,
+            ReturnCopyCheckerComponent,
+            MethodParamListerComponent,
             ItemNamerComponent,
             TyRendererComponent,
             BorrowShapeReaderComponent,

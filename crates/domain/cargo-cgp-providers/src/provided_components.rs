@@ -1,7 +1,7 @@
 //! Deciding which other components a wired type is a provider of.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanReadComponentKey, CanRenderTy, HasDefIdType, HasTraitRefType, HasTyType,
+    CanNameTrait, CanReadComponentKey, CanRenderTy, HasDefIdType, HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
 
@@ -40,7 +40,7 @@ pub trait CanFindProvidedTraits {
     CanFindProvidedTraits,
     CanReadComponentKey,
     CanRenderTy,
-    CanNameItem
+    CanNameTrait
 )]
 #[use_type(
     HasDefIdType.DefId,
@@ -65,7 +65,7 @@ pub fn provided_components(&self, parent: TraitRef) -> Vec<ProvidedComponent> {
             let key = self.component_key_of(trait_did)?;
             self.provides(provider, trait_did, context)
                 .then(|| ProvidedComponent {
-                    provider_trait: self.item_name(trait_did),
+                    provider_trait: self.trait_name(trait_did),
                     component: self.render_ty(key),
                 })
         })

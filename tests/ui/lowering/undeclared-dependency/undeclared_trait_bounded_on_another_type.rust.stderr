@@ -1,55 +1,55 @@
 error[E0599]: the method `greet` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:28:10
+  --> src/main.rs:25:10
    |
-28 |     self.greet();
+25 |     self.greet();
    |          ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:19:5
+  --> src/main.rs:16:5
    |
-18 | pub trait CanGreet {
-19 |     fn greet(&self);
+15 | pub trait CanGreet {
+16 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
-20 | }
+17 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: Greeter<&__Context__>`
       `__Context__: Greeter<__Context__>`
-  --> src/main.rs:17:1
+  --> src/main.rs:14:1
    |
-17 | #[cgp_component(Greeter)]
+14 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-18 | pub trait CanGreet {
+15 | pub trait CanGreet {
    |           ^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-28 -     self.greet();
-28 +     __Context__::greet();
+25 -     self.greet();
+25 +     __Context__::greet();
    |
 help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-22 | #[cgp_fn]: CanGreet
+19 | #[cgp_fn]: CanGreet
    |          ++++++++++
 
 error[E0599]: no method named `shout` found for reference `&__Context__` in the current scope
-  --> src/main.rs:42:10
+  --> src/main.rs:39:10
    |
-42 |     self.shout();
+39 |     self.shout();
    |          ^^^^^
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: there is a method `shout_both` with a similar name, but with different arguments
-  --> src/main.rs:36:1
+  --> src/main.rs:33:1
    |
-36 | #[cgp_fn]
+33 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following trait defines an item `shout`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-36 | #[cgp_fn]: Shout
+33 | #[cgp_fn]: Shout
    |          +++++++
 
 For more information about this error, try `rustc --explain E0599`.

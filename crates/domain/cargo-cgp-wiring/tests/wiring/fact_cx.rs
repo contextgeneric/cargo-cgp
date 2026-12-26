@@ -35,6 +35,8 @@ pub enum TestTy {
 pub enum TestBound {
     /// A lookup of the key in a namespace, for the table.
     Lookup(TestTy, TestTy),
+    /// A lookup in a wiring table.
+    TableLookup,
     /// A bound on another trait.
     Ordinary,
 }
@@ -178,7 +180,8 @@ impl SegmentComparer {
 impl TypeNamer {
     fn type_name(&self, ty: Ty) -> Option<String> {
         match ty {
-            TestTy::Named(name) => Some(name.to_owned()),
+            // A name that is printed with its module is declared without it.
+            TestTy::Named(name) => name.rsplit("::").next().map(str::to_owned),
             TestTy::Path(_) => Some("PathCons".to_owned()),
             TestTy::Primitive(_) | TestTy::Param(_) => None,
         }
@@ -239,8 +242,12 @@ impl NamespaceLookupReader {
     fn namespace_lookup(&self, bound: TraitRef) -> Option<NamespaceLookup> {
         match bound {
             TestBound::Lookup(key, table) => Some(NamespaceLookup { key, table }),
-            TestBound::Ordinary => None,
+            TestBound::TableLookup | TestBound::Ordinary => None,
         }
+    }
+
+    fn is_lookup(&self, bound: TraitRef) -> bool {
+        bound != TestBound::Ordinary
     }
 }
 

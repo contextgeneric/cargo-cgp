@@ -1,28 +1,25 @@
 error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
-  --> src/main.rs:49:11
+  --> src/main.rs:48:11
    |
-49 |     Self::build_database(self).build_config()
+48 |     Self::build_database(self).build_config()
    |           ^^^^^^^^^^^^^^
    |
    = help: call `build_config` first, as the chain declares
 
 error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
-  --> src/main.rs:55:39
+  --> src/main.rs:54:39
    |
-55 |     let run = |builder: Self| builder.build_database();
+54 |     let run = |builder: Self| builder.build_database();
    |                                       ^^^^^^^^^^^^^^
    |
    = help: call `build_config` first, as the chain declares
 
-error[E0599]: no associated function or constant named `build_database` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:62:26
+error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
+  --> src/main.rs:61:26
    |
-59 | #[cgp_builder]
-   | -------------- associated function or constant `build_database` not found for this type parameter
-...
-62 |     Some(self).map(Self::build_database).unwrap().build_config()
-   |                          ^^^^^^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+61 |     Some(self).map(Self::build_database).unwrap().build_config()
+   |                          ^^^^^^^^^^^^^^
    |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = help: call `build_config` first, as the chain declares
 
 For more information about this error, try `rustc --explain E0599`.

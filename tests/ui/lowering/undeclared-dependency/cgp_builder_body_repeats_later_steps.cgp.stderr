@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E072] the builder step `build_database` is called again, after the chain that `#[use_builder]` declares has run it
+  --> src/main.rs:50:10
+   |
+50 |         .build_database()
+   |          ^^^^^^^^^^^^^^
+   |
+   = help: remove this call of `build_database`
+
+error[E0599]: [CGP-E072] the builder step `build_cache` is called again, after the chain that `#[use_builder]` declares has run it
+  --> src/main.rs:60:10
+   |
+60 |         .build_cache()
+   |          ^^^^^^^^^^^
+   |
+   = help: remove this call of `build_cache`
+
+error[E0599]: [CGP-E072] the builder step `build_config` is called again, after the chain that `#[use_builder]` declares has run it
+  --> src/main.rs:68:10
+   |
+68 |         .build_config()
+   |          ^^^^^^^^^^^^
+   |
+   = help: remove this call of `build_config`
+
+For more information about this error, try `rustc --explain E0599`.

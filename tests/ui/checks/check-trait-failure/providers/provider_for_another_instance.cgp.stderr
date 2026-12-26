@@ -1,0 +1,41 @@
+error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `Say<u8>`
+  --> src/main.rs:58:9
+   |
+58 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `Say<u8>`
+      but it is implemented for `Say<u16>`
+  --> src/main.rs:28:1
+   |
+28 | / impl Greeter {
+29 | |     fn greet(&self) {}
+30 | | }
+   | |_^
+   = help: for that trait implementation, expected `u16`, found `u8`
+   = note: required for the context `App` to implement the consumer trait `CanGreet`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:56:1
+   |
+56 | / check_components! {
+57 | |     App {
+58 | |         GreeterComponent,
+59 | |     }
+60 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E001] missing entry for `GreeterComponent` in provider `Names<u8>`
+  --> src/main.rs:64:9
+   |
+64 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E114] missing entry for `GreeterComponent` in provider `Names<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `Names<u8>`
+               └─ [CGP-E114] missing entry for `GreeterComponent` in provider `Names<u8>`
+   = help: add an entry for `GreeterComponent` to `Names<u8>`
+
+For more information about this error, try `rustc --explain E0277`.

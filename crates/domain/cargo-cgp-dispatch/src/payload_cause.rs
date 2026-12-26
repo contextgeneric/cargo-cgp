@@ -1,7 +1,7 @@
 //! Naming the cause that a payload without a dispatched trait is.
 
 use cargo_cgp_facts::{
-    BoundParts, CanNameItem, CanPrintTy, CanReadBoundParts, CanReadDispatchStep,
+    BoundParts, CanNameTrait, CanPrintTy, CanReadBoundParts, CanReadDispatchStep,
     CanReadDispatchWalk, CanRecognizeNil, HasBoundPartsType, HasTraitRefType, HasTyType,
 };
 use cgp::prelude::*;
@@ -39,7 +39,7 @@ use crate::{
     CanRecognizeNil,
     CanCheckVariant,
     CanRecognizeLocalPayload,
-    CanNameItem,
+    CanNameTrait,
     CanPrintTy
 )]
 #[use_type(HasTyType.Ty, HasTraitRefType.TraitRef, HasBoundPartsType.{open BoundParts})]
@@ -59,7 +59,7 @@ pub fn payload_cause(
     if !self.is_auto_dispatch_trait(trait_did) || self.payload_has_impl_of(trait_did, payload) {
         return None;
     }
-    let trait_name = self.item_name(trait_did);
+    let trait_name = self.trait_name(trait_did);
     let owner = self
         .declares_variant(context, &variant)
         .then(|| self.print_ty(context));

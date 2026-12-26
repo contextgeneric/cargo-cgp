@@ -1,71 +1,42 @@
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:36:10
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:33:10
    |
-36 |     self.get_count() * 2
-   |          ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+33 |     self.get_count() * 2
+   |          ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:18:1
-   |
-18 | #[cgp_fn]
-   | ^^^^^^^^^
-19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
 error[E0277]: [CGP-E036] the provider trait `AreaCalculator` requires `HasName` of the context, but the provider `ScaledArea<Inner>` does not declare it
-  --> src/main.rs:39:1
+  --> src/main.rs:36:1
    |
-39 | #[provider_impl(new ScaledArea<Inner>)]
+36 | #[provider_impl(new ScaledArea<Inner>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(HasName)]`
 
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:42:34
+  --> src/main.rs:39:34
    |
-42 |         let _error: Option<Self::Error> = None;
+39 |         let _error: Option<Self::Error> = None;
    |                                  ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:43:27
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:40:27
    |
-43 |         let _count = self.get_count();
-   |                           ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+40 |         let _count = self.get_count();
+   |                           ^^^^^^^^^
    |
-note: the following trait bounds were not satisfied:
-      `&__Context__: HasField<Symbol!("count")>`
-      `__Context__: HasField<Symbol!("count")>`
-  --> src/main.rs:18:1
-   |
-18 | #[cgp_fn]
-   | ^^^^^^^^^
-19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
-   |        ^^^^^^^^^
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
-  --> src/main.rs:44:16
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:41:16
    |
-40 | impl<Inner> AreaCalculator {
-   |      ----- associated function or constant `area` not found for this type parameter
-...
-44 |         Inner::area(self) * 2.0
-   |                ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+41 |         Inner::area(self) * 2.0
+   |                ^^^^
    |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
-help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
-   |
-40 | impl<Inner: AreaCalculator</* __Context__ */>> AreaCalculator {
-   |           +++++++++++++++++++++++++++++++++++
-40 | impl<Inner: CanCalculateArea> AreaCalculator {
-   |           ++++++++++++++++++
+   = help: import it with `#[use_provider(Inner: AreaCalculator)]`
 
 Some errors have detailed explanations: E0220, E0277, E0599.
 For more information about an error, try `rustc --explain E0220`.

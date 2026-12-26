@@ -3,15 +3,13 @@
 //!
 //! A glob of the module that declares the key, of a module that re-exports it, or of a dependency's
 //! module brings the key into scope, so the fix adds no import and names the key alone. A `use`
-//! that renames the key counts as well, although the module then knows it as `Key` alone, so the
-//! attribute that the fix writes does not resolve. The attribute keeps the spelling of the program,
-//! with its path, and an empty pair of parentheses takes the key.
+//! that renames the key does not, since the module then knows it as `Key` alone. The fix therefore
+//! imports the key under its own name, and the renamed import stays unused. The attribute keeps the
+//! spelling of the program, with its path, and an empty pair of parentheses takes the key.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E070
 
 pub mod components {

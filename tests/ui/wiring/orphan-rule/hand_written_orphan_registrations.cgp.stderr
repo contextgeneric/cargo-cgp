@@ -1,30 +1,25 @@
 error[E0117]: [CGP-E022] cannot register the foreign component `GreeterComponent` into the foreign namespace `AppNamespace`
-  --> src/main.rs:20:1
+  --> src/main.rs:16:1
    |
-20 | impl AppNamespace<()> for GreeterComponent {
+16 | impl AppNamespace<()> for GreeterComponent {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
 
 error[E0117]: [CGP-E022] cannot register the foreign component `AnnouncerComponent` into the foreign namespace `AppNamespace`
-  --> src/main.rs:24:1
+  --> src/main.rs:20:1
    |
-24 | impl AppNamespace<()> for AnnouncerComponent {
+20 | impl AppNamespace<()> for AnnouncerComponent {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
 
-error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate
-  --> src/main.rs:28:1
+error[E0117]: [CGP-E022] cannot register the foreign type `Vec<T>` into the foreign namespace `AppNamespace`
+  --> src/main.rs:24:1
    |
-28 | impl<T> AppNamespace<()> for Vec<T> {
-   | ^^^^^^^^----------------^^^^^------
-   |         |                    |
-   |         |                    `Vec` is not defined in the current crate
-   |         this is not defined in the current crate because this is a foreign trait
+24 | impl<T> AppNamespace<()> for Vec<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: impl doesn't have any local type before any uncovered type parameters
-   = note: for more information see https://doc.rust-lang.org/reference/items/implementations.html#orphan-rules
-   = note: define and implement a trait or new type instead
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
 
 For more information about this error, try `rustc --explain E0117`.

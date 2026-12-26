@@ -2,9 +2,9 @@
 //! A rejected `#[derive(CgpData)]` on an enum whose name another enum shares.
 //!
 //! Concern: rustc prints a type with its module path when two types share its name, so the call's
-//! follow-on names `shapes::Shape`, and a match on the whole name would keep it.
-//! Handled: the drop matches the owner by its last path segment, so the follow-on is dropped, and
-//! the derive's error shows alone.
+//! follow-on names `shapes::Shape`, and a match on the bare name would keep it.
+//! Handled: the drop compares the path that rustc prints for the enum, so the follow-on is
+//! dropped, and the derive's error shows alone.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

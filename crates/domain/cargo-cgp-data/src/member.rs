@@ -1,18 +1,8 @@
-//! The questions of which field or variant an operation names, and which one a program meant.
+//! The questions of which variant a program meant, and which state an update asks for.
 
 use cargo_cgp_facts::{HasProjectionMismatchType, HasTyType};
 use cargo_cgp_partial::Marker;
 use cgp::prelude::*;
-
-/// Naming the field or the variant of a tag.
-#[cgp_component(MemberNamer)]
-#[use_type(HasTyType.Ty)]
-pub trait CanNameMember {
-    /// The field or the variant that `tag` names: the string of a `Symbol!`, or the position of an
-    /// `Index`, such as `1`, for the field of a tuple struct. `None` for any other type, and for an
-    /// `Index` whose position is a parameter.
-    fn member_name(&self, tag: Ty) -> Option<String>;
-}
 
 /// Finding the variant that a program meant by a name.
 #[cgp_component(SimilarVariantFinder)]

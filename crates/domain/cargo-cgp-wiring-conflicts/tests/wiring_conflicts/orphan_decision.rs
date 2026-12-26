@@ -9,7 +9,7 @@ use cargo_cgp_wiring_conflicts::{
 use cargo_cgp_wiring_key::WiringKey;
 
 use crate::wiring_conflicts::fact_cx::{
-    BLANKET_KEY, GENERIC_KEY, REOPENING_IMPL, TestFactCx, TestSpan, bytes, registration,
+    BLANKET_KEY, REOPENING_IMPL, TestFactCx, TestSpan, UNWORDED_KEY, bytes, registration,
 };
 
 /// The decision on a caret at `range` in a program with `candidates`.
@@ -18,9 +18,14 @@ fn classify(
     range: ByteRange,
     from_cgp_macro: bool,
 ) -> Option<OrphanConflict> {
-    TestFactCx { candidates }.classify_orphan_conflict(TestSpan {
+    let cx = TestFactCx {
+        candidates,
+        ..TestFactCx::default()
+    };
+    cx.classify_orphan_conflict(TestSpan {
         range,
         from_cgp_macro,
+        call: 0,
     })
 }
 
@@ -59,6 +64,37 @@ fn a_caret_on_a_registration_decides_for_it() {
     }
 }
 
+// Property: of several registrations at the caret, the one of the caret's macro call is reported,
+//   in every order, and the first where none is of that call.
+// Concern: the calls of one macro write their impls at one place.
+// Handled: the call that wrote each impl is compared with that of the caret.
+#[test]
+fn a_caret_decides_for_the_registration_of_its_macro_call() {
+    let range = bytes(10, 20);
+    let of_call = |impl_did, key| OrphanCandidate::<TestFactCx> {
+        impl_did,
+        ..registration(key, range)
+    };
+    let greeter = of_call("one", "Greeter");
+    let announcer = of_call("two", "Announcer");
+    for candidates in [[greeter.clone(), announcer.clone()], [announcer, greeter]] {
+        let first = candidates[0].key;
+        let cx = TestFactCx {
+            candidates: candidates.to_vec(),
+            calls: vec![("one", 1), ("two", 2)],
+        };
+        for (call, key) in [(1, "Greeter"), (2, "Announcer"), (3, first)] {
+            let caret = TestSpan {
+                range,
+                from_cgp_macro: false,
+                call,
+            };
+            let decided = decided_key(cx.classify_orphan_conflict(caret));
+            assert_eq!(decided.as_deref(), Some(key), "a caret of the call {call}");
+        }
+    }
+}
+
 // Property: a caret on no registration decides only for the single one of the program, and only
 //   when a CGP macro generated the caret.
 #[test]
@@ -84,7 +120,7 @@ fn a_caret_beside_the_registrations_needs_one_candidate_and_a_cgp_macro() {
 #[test]
 fn a_key_that_cannot_be_reported_declines() {
     let range = bytes(30, 40);
-    for key in [GENERIC_KEY, BLANKET_KEY] {
+    for key in [UNWORDED_KEY, BLANKET_KEY] {
         let candidates = vec![
             registration("Greeter", bytes(10, 20)),
             registration(key, range),

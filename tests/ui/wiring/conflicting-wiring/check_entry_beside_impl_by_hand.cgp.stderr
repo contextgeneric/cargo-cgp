@@ -1,31 +1,31 @@
-error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
-  --> src/main.rs:41:1
+error[E0119]: [CGP-E015] the check of `GreeterComponent` for `App` conflicts with an impl that the program writes
+  --> src/main.rs:39:1
    |
-39 |   impl CheckApp<GreeterComponent, ()> for App {}
+37 |   impl CheckApp<GreeterComponent, ()> for App {}
    |   ------------------------------------------- first implementation here
-40 |
-41 | / check_components! {
-42 | |     #[check_trait(CheckApp)]
-43 | |     App {
-44 | |         GreeterComponent,
+38 |
+39 | / check_components! {
+40 | |     #[check_trait(CheckApp)]
+41 | |     App {
+42 | |         GreeterComponent,
    | |________________________^ conflicting implementation for `App`
    |
-   = help: remove one of the two `GreeterComponent` entries
+   = help: remove that impl, since `check_components!` writes each impl of its check trait
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `Shop`
-  --> src/main.rs:56:1
+error[E0119]: [CGP-E015] the check of `GreeterComponent` for `Shop` conflicts with an impl that the program writes
+  --> src/main.rs:54:1
    |
-56 | / check_components! {
-57 | |     #[check_trait(CheckShop)]
-58 | |     Shop {
-59 | |         GreeterComponent,
+54 | / check_components! {
+55 | |     #[check_trait(CheckShop)]
+56 | |     Shop {
+57 | |         GreeterComponent,
    | |________________________^ conflicting implementation for `Shop`
 ...
-64 |   impl CheckShop<GreeterComponent, ()> for Shop {}
+62 |   impl CheckShop<GreeterComponent, ()> for Shop {}
    |   --------------------------------------------- first implementation here
    |
-   = help: remove one of the two `GreeterComponent` entries
+   = help: remove that impl, since `check_components!` writes each impl of its check trait
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0119`.

@@ -17,17 +17,19 @@ use cargo_cgp_cause::{
     UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckMistake, DuplicateCheck, DuplicateCheckTrait,
-    PlanCheckAtUnitParameters, PlanDuplicateCheck, PlanDuplicateCheckTrait,
+    CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
+    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
+    PlanDuplicateCheckTrait,
 };
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
-    DescribeFieldNotOptional, DescribeFieldsNotSet, DescribeMissingVariant,
-    DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted, DescribeVariantTypeMismatch,
-    DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional, FieldsNotSet,
-    HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet,
-    HelpMissingVariant, HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep,
-    PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
+    DescribeFieldNotOptional, DescribeFieldsAreOptional, DescribeFieldsNotSet,
+    DescribeMissingVariant, DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted,
+    DescribeVariantTypeMismatch, DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional,
+    FieldsAreOptional, FieldsNotSet, HelpDataTraitUnimplemented, HelpFieldAlreadySet,
+    HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait,
+    MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait, VariantAlreadyExtracted,
+    VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_diagnosis_plan::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
@@ -55,6 +57,10 @@ use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
     ResolvedClass, WrapperFailure,
+};
+use cargo_cgp_module_types::{
+    ModuleTypeNotOpen, ModuleTypeWithoutContext, PlanModuleTypeNotOpen,
+    PlanModuleTypeWithoutContext,
 };
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_providers::{
@@ -87,10 +93,11 @@ use cargo_cgp_wiring_conflicts::{
     PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
 };
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
-    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
+    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, MisspelledKey,
+    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
+    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
     PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
 use cgp::core::component::UseDispatch;
@@ -138,6 +145,7 @@ delegate_components! {
         @CauseDescriberComponent.VariantTypeMismatch: DescribeVariantTypeMismatch,
         @CauseDescriberComponent.DataTraitUnimplemented: DescribeDataTraitUnimplemented,
         @CauseDescriberComponent.FieldNotOptional: DescribeFieldNotOptional,
+        @CauseDescriberComponent.FieldsAreOptional: DescribeFieldsAreOptional,
         @CauseDescriberComponent.PartialLacksDataTrait: DescribePartialLacksDataTrait,
         @CauseDescriberComponent.PayloadWithoutTrait: DescribePayloadWithoutTrait,
         @CauseDescriberComponent.FieldlessVariant: DescribeFieldlessVariant,
@@ -168,6 +176,7 @@ delegate_components! {
             FieldTypeMismatch,
             ProviderForOtherArguments,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
         ]: NoHelp,
@@ -197,6 +206,7 @@ delegate_components! {
             ProviderForOtherArguments,
             UnboundedParameter,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             FieldlessVariant,
@@ -234,6 +244,7 @@ delegate_components! {
             ProviderForOtherArguments,
             UnboundedParameter,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             FieldlessVariant,
@@ -258,6 +269,7 @@ delegate_components! {
             FieldAlreadySet,
             MissingVariant,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             DataTraitUnimplemented,
@@ -287,6 +299,7 @@ delegate_components! {
             FieldsNotSet,
             MissingVariant,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             DataTraitUnimplemented,
@@ -316,6 +329,7 @@ delegate_components! {
             FieldsNotSet,
             MissingVariant,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             VariantTypeMismatch,
             DataTraitUnimplemented,
@@ -328,16 +342,17 @@ delegate_components! {
         @FieldlessVariantNamerComponent.Leaf: UseDispatch,
 
         @DataStateRecognizerComponent.[
+            Field,
             FieldAlreadySet,
             FieldsNotSet,
             MissingVariant,
             VariantAlreadyExtracted,
+            FieldsAreOptional,
             VariantsNotExtracted,
             FieldNotOptional,
             PartialLacksDataTrait,
         ]: IsDataState,
         @DataStateRecognizerComponent.[
-            Field,
             FieldTypeMismatch,
             UnderivedFields,
             CopiedFieldNotCopy,
@@ -368,6 +383,7 @@ delegate_components! {
         @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
         @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
         @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
+        @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
         @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
         @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
         @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,
@@ -377,6 +393,8 @@ delegate_components! {
         @ClassPlannerComponent.UntypedRaise: PlanUntypedRaise,
         @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
         @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
+        @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
+        @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
         @ClassPlannerComponent.GetterReturnsNonCopy: PlanGetterReturnsNonCopy,
         @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
         @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
@@ -389,8 +407,10 @@ delegate_components! {
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
         @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
         @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
         @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
         @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
         @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,

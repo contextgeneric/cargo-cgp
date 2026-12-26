@@ -1,25 +1,33 @@
 error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:28:17
+  --> src/main.rs:29:17
    |
-28 |         log_info!(user = user; "user");
+29 |         log_info!(user = user; "user");
    |                 ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:36:13
+  --> src/main.rs:37:13
    |
-36 |     log_info!(user = user; "later");
+37 |     log_info!(user = user; "later");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
-error[E0277]: [CGP-E083] the log field `item` has the abstract type `Item`, which `log_item` does not bound by `LogValue`
-  --> src/main.rs:46:17
+error[E0277]: [CGP-E083] the log field `item` has the type `Item`, which is not a `LogValue`
+  --> src/main.rs:60:17
    |
-46 |         log_info!(item = item; "item");
+60 |         log_info!(item = item; "item");
    |                 ^
    |
-   = help: bound it, as `#[uses(Ports<Item: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(Ports<Item: core::fmt::Debug>)]` and log it as `?item`
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?item`
+
+error[E0277]: [CGP-E083] the log field `price` has the abstract type `Price`, which `log_price` does not bound by `LogValue`
+  --> src/main.rs:64:17
+   |
+64 |         log_info!(price = price; "price");
+   |                 ^
+   |
+   = help: bound it, as `#[uses(Ports<Price: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(Ports<Price: core::fmt::Debug>)]` and log it as `?price`
 
 For more information about this error, try `rustc --explain E0277`.

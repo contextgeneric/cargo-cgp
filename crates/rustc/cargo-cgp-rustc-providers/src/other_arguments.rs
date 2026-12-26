@@ -4,10 +4,10 @@ use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
 use cargo_cgp_providers::{HasProviderSlotType, ImplMatcher, ImplMatcherComponent, ProviderSlot};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_render::render_ty;
-use cargo_cgp_rustc_solver::fresh_impl_ref;
+use cargo_cgp_rustc_solver::{fresh_impl_ref, impl_accepts};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
@@ -48,16 +48,12 @@ impl<'tcx> ImplMatcher {
     }
 
     fn accepts(&self, impl_did: DefId, position: usize, ty: Ty) -> bool {
-        accepts(self.tcx(), impl_did, position, ty)
+        impl_accepts(self.tcx(), impl_did, position, ty)
     }
 
     fn written_argument(&self, impl_did: DefId, position: usize) -> String {
         let tcx = self.tcx();
-        // The impl's own parameters stay open, so they print as `_` (`Result<_, _>`) rather than
-        // as the names a library's impl gives them.
-        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        let written = fresh_impl_ref(&infcx, impl_did).1.args.type_at(position);
-        render_ty(tcx, tcx.erase_and_anonymize_regions(written))
+        render_ty(tcx, taken_argument(tcx, impl_did, position))
     }
 
     fn parameter_name(&self, trait_did: DefId, position: usize) -> String {
@@ -67,18 +63,22 @@ impl<'tcx> ImplMatcher {
     }
 }
 
-/// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait
-/// reference, its own generic parameters standing for any type. The other arguments are not
-/// considered, so each position is judged on its own.
-fn accepts<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId, index: usize, required: Ty<'tcx>) -> bool {
+/// The type argument at `index` of the trait reference of the impl `impl_did`. Its own parameters
+/// stay open, so they print as `_` (`Result<_, _>`) rather than as the names that a library's impl
+/// gives them.
+///
+/// An associated type gives the type that it stands for. When one of the impl's parameters decides
+/// an associated type in it, the whole argument stays as the impl writes it.
+fn taken_argument<'tcx>(tcx: TyCtxt<'tcx>, impl_did: DefId, index: usize) -> Ty<'tcx> {
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);
-    let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
-    ocx.eq(
+    let written = fresh_impl_ref(&infcx, impl_did).1.args.type_at(index);
+    let settled = ocx.normalize(
         &ObligationCause::dummy(),
         ty::ParamEnv::empty(),
-        impl_ref.args.type_at(index),
-        required,
-    )
-    .is_ok()
+        Unnormalized::new_wip(written),
+    );
+    let is_settled = ocx.evaluate_obligations_error_on_ambiguity().no_errors();
+    let taken = if is_settled { settled } else { written };
+    tcx.erase_and_anonymize_regions(infcx.deeply_resolve_ignoring_regions(taken))
 }

@@ -35,7 +35,8 @@ with_tcx(program, |tcx| {
 The list goes through every trait that the compiler knows, so the tool builds it only for the first
 message that needs it. A second function of the crate takes the compiler's handle from the running
 thread for that, and gives an empty list where there is none. A provider trait that no trait for
-callers leads to stands for both.
+callers leads to stands for both. A program can also write a trait of its own over a component's
+key, and the provider trait that CGP generated then names the key.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. This crate is published so that the tool's other

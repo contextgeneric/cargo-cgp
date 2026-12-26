@@ -3,10 +3,9 @@
 //!
 //! `Listed` wires one value for two components, and the tool reports it once, for the first.
 //! `Areas`, the nested table of `App`, is keyed by types, which the message names as the program
-//! wrote them. The entry of `Pathed` is keyed by an `@`-path, whose span is the whole macro call,
-//! so the message quotes the call where the key belongs. An entry keyed by a type leaves no
-//! requirement of a component to expect, so the call of `App.area` keeps rustc's overflow
-//! (`E0275`).
+//! wrote them. The entry of `Pathed` is keyed by an `@`-path, which the message names too. An entry
+//! keyed by a type leaves no requirement of a component to expect, so the call of `App.area` keeps
+//! rustc's overflow (`E0275`).
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 //!

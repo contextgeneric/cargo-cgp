@@ -21,9 +21,10 @@ pub trait CanReadProviderRequirement {
 #[cgp_component(ProviderForImplFinder)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindProviderForImpl {
-    /// Whether an impl of `IsProviderFor` is written for the struct, enum, or union of `table` and
-    /// covers `component`, as [`CanMatchKey`] tells. The arguments that the impl gives the type do
-    /// not matter, so an impl for `Store<u16>` counts for `Store<u8>` too.
+    /// Whether an impl of `IsProviderFor` is for `table`, a struct, an enum, or a union, and covers
+    /// `component`, as [`CanMatchKey`] tells. An impl for `<T> Store<T>` counts for `Store<u8>`,
+    /// and one for `Store<u16>` does not. Beyond that, the types are compared as
+    /// [`CanListWiringEntries`] compares them.
     fn has_provider_for_impl(&self, table: Ty, component: Ty) -> bool;
 }
 

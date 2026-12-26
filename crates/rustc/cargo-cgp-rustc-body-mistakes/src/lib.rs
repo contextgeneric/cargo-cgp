@@ -13,9 +13,12 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod body_mistake;
+mod bound_name;
+mod named_lifetimes;
 
 pub use body_mistake::{
-    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogKeyConsts,
-    ReadLogValueCasts, ReadMatchOverCall, ReadQualifiedCalls, ReadRaiseClauses,
-    ReadSignatureOutput, ReadTryDesugarings, RecognizeErrorTraitByCrate,
+    AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogCalls, ReadMatchOfError,
+    ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput, ReadTryDesugarings,
+    RecognizeErrorTraitByCrate,
 };
+pub use named_lifetimes::NameErasedLifetimes;

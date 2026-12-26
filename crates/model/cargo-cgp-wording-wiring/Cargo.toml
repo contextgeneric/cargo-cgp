@@ -26,6 +26,7 @@ cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
 cargo-cgp-getters = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
+cargo-cgp-module-types = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
@@ -37,6 +38,7 @@ cargo-cgp-wiring-names = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]
+cargo-cgp-byte-range = { workspace = true }
 # The parts of a cause and of a failure that the tests build, the graph and the name map that they
 # read, and the crates that alone declare some codes.
 cargo-cgp-borrow-shape = { workspace = true }

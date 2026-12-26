@@ -1,7 +1,10 @@
-//! Tests for the decision on a step that a composite calls too early, over a program given as
+//! Tests for the decision on a step that a composite calls out of order, over a program given as
 //! lists.
 
-use cargo_cgp_builder_mistakes::{ClassifyCompositeStepOutOfOrder as _, CompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    ClassifyCompositeStepOutOfOrder as _, CompositeStepOutOfOrder, StepPlace,
+};
+use cargo_cgp_facts::WrittenType;
 
 use crate::builder_mistakes::chain_cx::{CARET, COMPOSITE, ProgramCx, Trait, call_in, shop, step};
 
@@ -9,27 +12,40 @@ use crate::builder_mistakes::chain_cx::{CARET, COMPOSITE, ProgramCx, Trait, call
 fn mistake(step: &str, input: &str, producer: &str) -> Option<CompositeStepOutOfOrder> {
     Some(CompositeStepOutOfOrder {
         step: step.to_owned(),
-        input: format!("printed {input}"),
-        producer: producer.to_owned(),
+        place: StepPlace::Later {
+            input: format!("printed {input}"),
+            producer: producer.to_owned(),
+        },
     })
 }
 
-/// The mistake at the caret.
-fn classify(program: &ProgramCx) -> Option<CompositeStepOutOfOrder> {
-    program.classify_composite_step_out_of_order(CARET)
+/// The mistake of the step `step` that the body has run.
+fn repeated(step: &str) -> Option<CompositeStepOutOfOrder> {
+    Some(CompositeStepOutOfOrder {
+        step: step.to_owned(),
+        place: StepPlace::Earlier,
+    })
 }
 
-// Property: a call is reported only when it stands at the caret, in the impl of a composite, for a
-//   method of a builder step that the impl bounds a type by, and a builder step gives that type.
-// Concern: a step that the chain does not declare fails with the same error, and so does a step
-//   that the body calls a second time.
-// Handled: neither has a bound whose type another step gives, so rustc's error stays.
+/// The mistake at the caret, for a call on `receiver`.
+fn classify_on(program: &ProgramCx, receiver: &str) -> Option<CompositeStepOutOfOrder> {
+    program.classify_composite_step_out_of_order(CARET, &format!("printed {receiver}"))
+}
+
+/// The mistake at the caret, for a call on `self`.
+fn classify(program: &ProgramCx) -> Option<CompositeStepOutOfOrder> {
+    classify_on(program, "Self")
+}
+
+// Property: a call is reported only when it stands at the caret, in the impl of a composite, for
+//   the method of a step that the chains run after the receiver.
+// Relies on: the tests of the chains in `chain.rs`.
 #[test]
 fn a_step_is_reported_only_with_each_of_its_signs() {
     let expected = mistake("build_database", "WithConfig", "build_config");
     assert_eq!(classify(&shop()), expected);
     type Change = fn(&mut ProgramCx);
-    let left: [(&str, Change); 9] = [
+    let left: [(&str, Change); 8] = [
         ("no call at the caret", |program| {
             program.calls[0].0 = "elsewhere";
         }),
@@ -37,7 +53,7 @@ fn a_step_is_reported_only_with_each_of_its_signs() {
             program.calls[0].1.impl_did = None;
         }),
         ("an impl by hand", |program| program.composites.clear()),
-        ("a method of no trait", |program| {
+        ("a method of no step", |program| {
             program.calls[0].1.function = "close".to_owned();
         }),
         ("a trait that is no step", |program| {
@@ -46,11 +62,8 @@ fn a_step_is_reported_only_with_each_of_its_signs() {
         ("a step that the chain lacks", |program| {
             program.bounds.remove(1);
         }),
-        ("a step on `Self`", |program| {
-            program.calls[0].1.function = "build_config".to_owned();
-        }),
         ("a type that no bound gives", |program| {
-            program.outputs.remove(0);
+            program.bounds.remove(0);
         }),
         ("a type that a trait gives which is no step", |program| {
             program.traits[0].is_step = false;
@@ -61,12 +74,46 @@ fn a_step_is_reported_only_with_each_of_its_signs() {
         change(&mut program);
         assert_eq!(classify(&program), None, "{why}");
     }
-    let mut other = shop();
-    other.bounds[1].0 = "another impl";
-    assert_eq!(classify(&other), None, "the bound of another impl");
-    let mut other = shop();
-    other.outputs[0].0 = "another impl";
-    assert_eq!(classify(&other), None, "the output of another impl");
+    for bound in [0, 1] {
+        let mut program = shop();
+        program.bounds[bound].0 = "another impl";
+        assert_eq!(classify(&program), None, "a bound of another impl");
+    }
+}
+
+// Property: the receiver is the type that the body has reached, by the whole text of a type. The
+//   step is then too early, or repeated, or neither, and a type that no chain holds gives nothing.
+#[test]
+fn the_receiver_says_how_far_the_body_has_come() {
+    let mut program = shop();
+    program.calls = vec![call_in(COMPOSITE, 1, "build_cache")];
+    let expected = mistake("build_cache", "WithDatabase", "build_database");
+    for receiver in ["Self", "WithConfig"] {
+        assert_eq!(classify_on(&program, receiver), expected, "{receiver}");
+    }
+    assert_eq!(classify_on(&program, "Built"), repeated("build_cache"));
+    for receiver in ["WithDatabase", "With", "Extra"] {
+        assert_eq!(classify_on(&program, receiver), None, "{receiver}");
+    }
+}
+
+// Property: a step that is called through a type is never reported as repeated, and one that is
+//   called too early is, as a method is.
+// Concern: `WithConfig::build_config(self)` fails on the step's own output, although nothing has
+//   run.
+// Handled: only the receiver of a method is a value that the body has reached.
+#[test]
+fn a_type_before_the_step_does_not_say_what_has_run() {
+    let mut program = shop();
+    assert_eq!(
+        classify_on(&program, "WithDatabase"),
+        repeated("build_database")
+    );
+    program.calls[0].1.qualifier = Some(WrittenType::<ProgramCx>::Param("WithDatabase"));
+    assert_eq!(classify_on(&program, "WithDatabase"), None);
+    program.calls[0].1.qualifier = Some(WrittenType::<ProgramCx>::ImplSelf(COMPOSITE));
+    let expected = mistake("build_database", "WithConfig", "build_config");
+    assert_eq!(classify(&program), expected);
 }
 
 // Property: of several calls at the caret, the last one decides, whether it is a mistake or not.
@@ -80,51 +127,24 @@ fn the_last_call_at_the_caret_decides() {
     assert_eq!(classify(&program), None);
 }
 
-// Property: the steps of the called name are tried in their order, and for each, the types that the
-//   impl bounds by it in theirs. The first type that a step gives is reported, and a type or a step
-//   without one is passed.
-// Concern: with two chains, or a bound that the program adds, several pairs fit one call.
-// Handled: the order of the two lists decides, as the compiler gives them.
+// Property: a step is known by the method of its trait, so a second trait with that method changes
+//   nothing until the chain declares it.
 #[test]
-fn the_first_type_that_a_step_gives_is_reported() {
+fn a_step_of_the_same_name_counts_in_the_chain_alone() {
     let mut program = shop();
     program
         .traits
         .insert(0, step("mall::BuildDatabase", "build_database"));
     let expected = mistake("build_database", "WithConfig", "build_config");
-    assert_eq!(classify(&program), expected, "the first step has no bound");
-    let of_mall = (COMPOSITE, "mall::BuildDatabase", "WithDatabase");
-    program.bounds.push(of_mall);
-    let expected = mistake("build_database", "WithDatabase", "build_database");
-    assert_eq!(classify(&program), expected, "the first step decides");
-
-    let mut program = shop();
-    let own = |ty| (COMPOSITE, "shop::BuildDatabase", ty);
-    program.bounds.insert(0, own("Self"));
-    program.bounds.insert(1, own("Built"));
-    let expected = mistake("build_database", "Built", "build_cache");
-    assert_eq!(classify(&program), expected, "the first type that is given");
-}
-
-// Property: a step on `Self` is reported when a bound names `Self` as the output of a step.
-// Concern: no step of a chain has that output, so a repeated first step is left.
-// Handled: a composite's own bound can name such an output, and it counts as any other.
-#[test]
-fn a_step_on_self_is_reported_when_a_bound_gives_self() {
-    let mut program = shop();
-    program.calls = vec![call_in(COMPOSITE, 1, "build_config")];
-    assert_eq!(classify(&program), None);
-    program
-        .outputs
-        .insert(0, (COMPOSITE, "shop::BuildCache", "Self"));
-    let expected = mistake("build_config", "Self", "build_cache");
+    assert_eq!(classify(&program), expected);
+    program.bounds[1].1 = "mall::BuildDatabase";
     assert_eq!(classify(&program), expected);
 }
 
-// Property: the producer is the first builder step that gives the type. A trait that gives it and
-//   is no step is passed.
+// Property: a bound by a trait that is no step gives no type, even where it names one of the
+//   chain's.
 #[test]
-fn the_first_step_that_gives_a_type_is_its_producer() {
+fn a_trait_that_is_no_step_is_passed() {
     let mut program = shop();
     let maker = Trait {
         path: "shop::MakesConfig",
@@ -132,11 +152,8 @@ fn the_first_step_that_gives_a_type_is_its_producer() {
         is_step: false,
     };
     program.traits.insert(0, maker);
-    let given = |path| (COMPOSITE, path, "WithConfig");
-    program.outputs.insert(0, given("shop::MakesConfig"));
+    let of_maker = (COMPOSITE, "shop::MakesConfig", "Self", "WithConfig");
+    program.bounds.insert(0, of_maker);
     let expected = mistake("build_database", "WithConfig", "build_config");
-    assert_eq!(classify(&program), expected);
-    program.outputs.insert(0, given("shop::BuildCache"));
-    let expected = mistake("build_database", "WithConfig", "build_cache");
     assert_eq!(classify(&program), expected);
 }

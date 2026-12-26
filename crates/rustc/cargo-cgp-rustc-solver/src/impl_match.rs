@@ -4,11 +4,11 @@ use cargo_cgp_facts::{
     HasObligationType, HasTraitRefType, ImplObligationReader, ImplObligationReaderComponent,
     TraitRefReader, TraitRefReaderComponent,
 };
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cgp::prelude::*;
 use rustc_infer::infer::{InferCtxt, TyCtxtInferExt};
 use rustc_infer::traits::Obligation;
-use rustc_middle::ty::{self, GenericArgs, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
+use rustc_middle::ty::{self, GenericArgs, Ty, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
@@ -75,8 +75,8 @@ pub fn impl_where_obligations<'tcx>(
     None
 }
 
-/// One `where` clause of a matched impl, as the walk reads it, or `None` when it is not a trait
-/// clause.
+/// One `where` clause of an impl that the walk descends into, as it reads the clause, or `None`
+/// when it is not a trait clause.
 ///
 /// The steps serve a later pipeline stage keyed on an earlier stage's output while the walk's input
 /// `In` is a call-site unknown, a rigid placeholder, as in
@@ -100,7 +100,7 @@ pub fn impl_where_obligations<'tcx>(
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
 /// stray inference variables, the common concrete-input case.
-fn read_where_clause<'tcx>(
+pub fn read_where_clause<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     clause: Unnormalized<'tcx, ty::Clause<'tcx>>,
 ) -> Option<ty::PolyTraitClause<'tcx>> {
@@ -180,6 +180,25 @@ pub fn fresh_impl_ref<'tcx>(
     (impl_args, impl_ref)
 }
 
+/// Whether the impl `impl_did` takes `required` as the type argument at `index` of its trait
+/// reference, its own generic parameters standing for any type. The other arguments are not
+/// considered, so each position is judged on its own. An associated type counts as the type that it
+/// stands for, and as any type where a parameter decides it that `required` does not settle.
+pub fn impl_accepts<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    impl_did: DefId,
+    index: usize,
+    required: Ty<'tcx>,
+) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let (_, impl_ref) = fresh_impl_ref(&infcx, impl_did);
+    let (cause, env) = (ObligationCause::dummy(), ty::ParamEnv::empty());
+    let written = Unnormalized::new_wip(impl_ref.args.type_at(index));
+    let written = ocx.normalize(&cause, env, written);
+    ocx.eq(&cause, env, written, required).is_ok() && ocx.try_evaluate_obligations().no_errors()
+}
+
 /// The clauses of `impl_did` instantiated with `args`, in the order the program wrote them
 /// ([`written_order`](fn@written_order)), or in the compiler's order when the instantiation does
 /// not keep one clause per written clause.
@@ -230,14 +249,15 @@ impl<'tcx> ImplObligationReader {
     }
 }
 
-/// Takes the trait reference out of the obligation's binder.
+/// Takes the trait reference out of the obligation's binder, as [`trait_ref_outside_binder`] does.
 #[cgp_impl(new SkipObligationBinder)]
+#[uses(HasTcx<'tcx>)]
 #[use_type(
     HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
     HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
 )]
 impl<'tcx> TraitRefReader {
     fn trait_ref_of(&self, obligation: Obligation) -> TraitRef {
-        obligation.skip_binder().trait_ref
+        trait_ref_outside_binder(self.tcx(), obligation)
     }
 }

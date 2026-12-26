@@ -8,7 +8,9 @@ error[E0277]: [CGP-E001] missing field `height` on `Person`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanDescribeHeight` for context `Person`
              └─ [CGP-E102] provider trait impl `HeightDescriber` with context `Person` for provider `DescribeHeight`
-               └─ [CGP-E104] trait impl `HasHeight` for `Person`
+               ├─ [CGP-E104] trait impl `metric::HasHeight` for `Person`
+               │ └─ [CGP-E110] missing field `height` on `Person`
+               └─ [CGP-E104] trait impl `imperial::HasHeight` for `Person`
                  └─ [CGP-E110] missing field `height` on `Person`
    = help: add the field `height` to `Person`
 

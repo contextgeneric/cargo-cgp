@@ -1,13 +1,12 @@
 #![feature(prelude_import)]
-//! An impl of a `#[cgp_auto_dispatch]` trait for an extensible enum that the impl names through an
-//! associated type.
+//! Impls of `#[cgp_auto_dispatch]` traits for an extensible enum and for `String`, which the impls
+//! name through associated types.
 //!
-//! The impl is for `<App as HasShapeType>::Shape`, which is `Shape`. The tool reads the type as the
-//! impl writes it, which is no struct, enum, or union, and keeps rustc's `E0119`. The impl on
-//! `Shape` itself in `auto_dispatch_impl_on_enum` gets a `[CGP-E023]`.
+//! The tool reads the type that `<App as HasShapeType>::Shape` stands for off rustc's message, so
+//! the `[CGP-E023]` names `Shape` and removes its impl. For `String`, rustc's notes say that
+//! another crate may add an impl, so the report holds the type in a payload struct.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -261,13 +260,86 @@ where
 {}
 pub trait HasShapeType {
     type Shape;
+    type Label;
 }
 pub struct App;
 impl HasShapeType for App {
     type Shape = Shape;
+    type Label = String;
 }
 impl HasArea for <App as HasShapeType>::Shape {
     fn area(&self) -> f64 {
+        0.0
+    }
+}
+pub trait HasSize {
+    fn size(&self) -> f64;
+}
+#[doc(hidden)]
+#[allow(non_camel_case_types)]
+pub trait __CgpDispatchWalk__HasSize__size<'__a__, __Extractor__> {
+    fn dispatch(__arg_0__: __Extractor__) -> f64;
+}
+impl<
+    '__a__,
+    __Extractor__,
+    __Tag__,
+    __Value__,
+    __Rest__,
+> __CgpDispatchWalk__HasSize__size<'__a__, __Extractor__>
+for Either<Field<__Tag__, __Value__>, __Rest__>
+where
+    __Value__: '__a__,
+    __Extractor__: ExtractField<__Tag__, Value = &'__a__ __Value__>,
+    __Value__: HasSize,
+    __Rest__: __CgpDispatchWalk__HasSize__size<
+        '__a__,
+        <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+    >,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        match ExtractField::extract_field(
+            __arg_0__,
+            ::core::marker::PhantomData::<__Tag__>,
+        ) {
+            ::core::result::Result::Ok(__value__) => {
+                <__Value__ as HasSize>::size(__value__)
+            }
+            ::core::result::Result::Err(__remainder__) => {
+                <__Rest__ as __CgpDispatchWalk__HasSize__size<
+                    '__a__,
+                    <__Extractor__ as ExtractField<__Tag__>>::Remainder,
+                >>::dispatch(__remainder__)
+            }
+        }
+    }
+}
+impl<'__a__, __Extractor__> __CgpDispatchWalk__HasSize__size<'__a__, __Extractor__>
+for Void
+where
+    __Extractor__: FinalizeExtract,
+{
+    fn dispatch(__arg_0__: __Extractor__) -> f64 {
+        FinalizeExtract::finalize_extract(__arg_0__)
+    }
+}
+impl<__Variants__> HasSize for __Variants__
+where
+    __Variants__: HasFields + HasExtractorRef,
+    for<'__a__> <__Variants__ as HasFields>::Fields: __CgpDispatchWalk__HasSize__size<
+        '__a__,
+        <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>,
+    >,
+{
+    fn size(&self) -> f64 {
+        <<__Variants__ as HasFields>::Fields as __CgpDispatchWalk__HasSize__size<
+            '_,
+            _,
+        >>::dispatch(HasExtractorRef::extractor_ref(self))
+    }
+}
+impl HasSize for <App as HasShapeType>::Label {
+    fn size(&self) -> f64 {
         0.0
     }
 }

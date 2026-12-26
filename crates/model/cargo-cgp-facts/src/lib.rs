@@ -11,7 +11,6 @@ mod byte_range;
 mod call_trait;
 mod component;
 mod data_trait;
-mod dead_end_lookup;
 mod definition_span;
 mod dispatch_walk;
 mod field;
@@ -22,6 +21,7 @@ mod key;
 mod local_impl;
 mod local_type;
 mod macro_impl;
+mod member;
 mod misused_dependency;
 mod namespace;
 mod obligation;
@@ -67,9 +67,6 @@ pub use data_trait::{
     DataDeriveNamerComponent, DataTraitRecognizer, DataTraitRecognizerComponent, DeriveChecker,
     DeriveCheckerComponent,
 };
-pub use dead_end_lookup::{
-    CanRecognizeDeadEndLookup, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent,
-};
 pub use definition_span::{CanLocateDefinition, DefinitionLocator, DefinitionLocatorComponent};
 pub use dispatch_walk::{
     CanReadDispatchStep, CanReadDispatchWalk, DispatchStepReader, DispatchStepReaderComponent,
@@ -80,11 +77,16 @@ pub use field::{
     FieldBoundReaderComponent, HasFieldBoundType, SimilarFieldFinder, SimilarFieldFinderComponent,
 };
 pub use impl_header::{
-    CanReadImplHeader, HasImplHeaderType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent,
+    CanReadImplHeader, GeneratedContext, HasImplHeaderType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent,
 };
-pub use import_path::{CanFindImportPath, ImportPathFinder, ImportPathFinderComponent};
+pub use import_path::{
+    CanFindImportPath, CanNameInScope, ImportPathFinder, ImportPathFinderComponent, ScopeNamer,
+    ScopeNamerComponent,
+};
 pub use item_name::{
-    CanNameItem, CanNameType, ItemNamer, ItemNamerComponent, TypeNamer, TypeNamerComponent,
+    CanNameItem, CanNameTrait, CanNameType, ItemNamer, ItemNamerComponent, TraitNamer,
+    TraitNamerComponent, TypeNamer, TypeNamerComponent,
 };
 pub use key::{
     CanDescribeKey, CanDescribeKeyByOwnName, KeyDescriber, KeyDescriberComponent,
@@ -98,6 +100,7 @@ pub use macro_impl::{
     CanFindContextParam, CanRecognizeMacroImpl, ContextParamFinder, ContextParamFinderComponent,
     MacroImplRecognizer, MacroImplRecognizerComponent,
 };
+pub use member::{CanNameMember, MemberNamer, MemberNamerComponent};
 pub use misused_dependency::{
     CanRecognizeMisusedDependency, MisusedDependencyRecognizer,
     MisusedDependencyRecognizerComponent,

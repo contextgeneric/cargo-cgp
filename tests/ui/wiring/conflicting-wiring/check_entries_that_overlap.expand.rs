@@ -1,15 +1,12 @@
 #![feature(prelude_import)]
 //! Two entries of a check table that overlap without being the same entry.
 //!
-//! The tool reads the entry off the check impl at the caret alone, so each `[CGP-E015]` says that
-//! the table lists the later entry twice, though it is there once. The table of `App` lists
-//! `ShowerComponent: T` for every `T`, and then `ShowerComponent: u8`. The one of `Shop` lists them
-//! the other way round. The one of `Mall` lists `&'a str` for every `'a`, and then `&'static str`.
-//! The `help` then asks to remove one of two entries where the table has one.
+//! The table of `App` lists `ShowerComponent: T` for every `T`, and then `ShowerComponent: u8`. The
+//! one of `Shop` lists them the other way round. The one of `Mall` lists `&'a str` for every `'a`,
+//! and then `&'static str`. Each entry is listed once, so the `[CGP-E015]` says that the check of
+//! the later one overlaps another, whose place the label shows. Its `help` asks to remove either.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

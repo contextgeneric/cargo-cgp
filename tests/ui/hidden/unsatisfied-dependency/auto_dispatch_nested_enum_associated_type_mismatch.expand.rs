@@ -4,11 +4,10 @@
 //!
 //! The macro takes `Unit` from the first variant, `Dot`, whose `Unit` is `u32`. `Inner` implements
 //! `HasUnit` by the macro too, and its `Unit` comes from its own first variant, `Line`, whose
-//! `Unit` is `u64`. The tool names the mismatch on `Inner`. Its help says to make `Inner`'s impl
-//! give `u32`, although the macro writes that impl, and the type comes from `Line`.
+//! `Unit` is `u64`. The program does not write the impl for `Inner`, so the tool names the mismatch
+//! on `Line`, and its `help` names the impl for `Line` to change.
 //!
 //! CGP error class: unsatisfied dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

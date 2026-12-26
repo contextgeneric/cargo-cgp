@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `Key: Copy` is not satisfied
-  --> src/main.rs:15:1
+  --> src/main.rs:14:1
    |
-15 | #[cgp_auto_getter]
+14 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Key`
    |
 note: required by a bound in `copy_value`
@@ -12,13 +12,13 @@ note: required by a bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider further restricting type parameter `Key` with trait `Copy`
    |
-15 | #[cgp_auto_getter], Key: std::marker::Copy
+14 | #[cgp_auto_getter], Key: std::marker::Copy
    |                   ++++++++++++++++++++++++
 
 error[E0277]: the trait bound `String: Copy` is not satisfied
-  --> src/main.rs:15:1
+  --> src/main.rs:14:1
    |
-15 | #[cgp_auto_getter]
+14 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `String`
    |
 note: required by a bound in `copy_value`

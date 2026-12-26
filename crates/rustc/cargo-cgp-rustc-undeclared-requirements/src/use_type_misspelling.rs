@@ -32,8 +32,8 @@ pub fn reshape_use_type_misspellings<'tcx>(&self) {
         |candidates| {
             candidates
                 .iter()
-                .map(|(_, span, type_name, trait_name, notes)| {
-                    self.classify_use_type_misspelling(*span, type_name, trait_name, notes)
+                .map(|(_, span, type_name, trait_name)| {
+                    self.classify_use_type_misspelling(*span, type_name, trait_name)
                 })
                 .collect::<Vec<_>>()
         },
@@ -65,8 +65,8 @@ fn edits_span(suggestion: &CodeSuggestion, span: Span) -> bool {
 }
 
 /// Each buffered `E0576` "cannot find associated type `name` in trait `Trait`", as its buffer
-/// index, primary span, type name, trait name, and the spans its notes point at, in buffer order.
-fn missing_associated_types(buffer: &[BufEntry]) -> Vec<(usize, Span, String, String, Vec<Span>)> {
+/// index, primary span, type name, and trait name, in buffer order.
+fn missing_associated_types(buffer: &[BufEntry]) -> Vec<(usize, Span, String, String)> {
     buffer
         .iter()
         .enumerate()
@@ -78,17 +78,11 @@ fn missing_associated_types(buffer: &[BufEntry]) -> Vec<(usize, Span, String, St
                 return None;
             }
             let (type_name, trait_name) = unresolved_assoc_type_in_text(main_message_text(diag)?)?;
-            let notes = diag
-                .children
-                .iter()
-                .flat_map(|child| child.span.primary_spans().iter().copied())
-                .collect();
             Some((
                 index,
                 diag.span.primary_span()?,
                 type_name.to_owned(),
                 trait_name.to_owned(),
-                notes,
             ))
         })
         .collect()

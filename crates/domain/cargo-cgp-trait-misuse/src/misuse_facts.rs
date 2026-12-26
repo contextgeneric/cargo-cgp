@@ -87,6 +87,8 @@ pub mod written_impl_types {
     /// An impl with a type parameter `__Context__`.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct ContextImpl {
+        /// The impl.
+        pub impl_did: DefId,
         /// The whole impl.
         pub span: Span,
         /// The parameter `__Context__`, which stands at the call of the macro.
@@ -105,7 +107,7 @@ pub mod written_impl_types {
     }
 
     /// An impl whose type stands at a place that a decision asks about.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct ImplForType {
         /// The type that the impl is for.
         pub self_type: SelfType,
@@ -113,6 +115,8 @@ pub mod written_impl_types {
         pub trait_did: Option<DefId>,
         /// Whether a macro wrote the path of that trait, one of CGP or one of the program.
         pub is_header_from_macro: bool,
+        /// The names of the impl's own parameters: its lifetimes, its types, and its constants.
+        pub params: Vec<String>,
     }
 }
 

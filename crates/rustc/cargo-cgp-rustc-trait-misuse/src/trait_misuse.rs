@@ -45,6 +45,7 @@ impl<'tcx> ContextImplLister {
                 };
                 let header = imp.of_trait?.trait_ref.path;
                 Some(ContextImpl {
+                    impl_did: local.to_def_id(),
                     span: item.span,
                     context_param,
                     self_type: self_type(tcx, &imp),
@@ -84,6 +85,12 @@ impl<'tcx> TypeImplLister {
                     self_type: self_type(tcx, &imp),
                     trait_did: header.res.opt_def_id(),
                     is_header_from_macro: header.span.from_expansion(),
+                    params: imp
+                        .generics
+                        .params
+                        .iter()
+                        .map(|param| param.name.ident().to_string())
+                        .collect(),
                 })
             })
             .collect()

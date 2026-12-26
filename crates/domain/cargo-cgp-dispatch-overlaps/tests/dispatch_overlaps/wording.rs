@@ -26,6 +26,7 @@ fn the_header_names_the_trait_and_the_type() {
     for (self_ty, target) in [
         ("Nil", OverlapTarget::Nil),
         ("String", OverlapTarget::Foreign),
+        ("f64", OverlapTarget::BuiltIn),
         ("Shape", OverlapTarget::Extensible),
     ] {
         assert_eq!(
@@ -62,6 +63,38 @@ fn a_type_of_another_crate_moves_into_a_local_payload() {
         auto_dispatch_overlap_help(&foreign),
         "hold `String` in a local payload struct, and implement `HasArea` for that struct, or \
          dispatch the enum with `#[derive_dispatch]`",
+    );
+}
+
+// Property: a built-in type overlaps because another crate may make it extensible, and the help is
+//   that for a type of another crate.
+#[test]
+fn a_built_in_type_moves_into_a_local_payload() {
+    let built_in = overlap("(f64, f64)", OverlapTarget::BuiltIn);
+    assert_eq!(
+        auto_dispatch_overlap_note(&built_in),
+        "`(f64, f64)` is a built-in type, which another crate may make an extensible type",
+    );
+    let foreign = overlap("(f64, f64)", OverlapTarget::Foreign);
+    assert_eq!(
+        auto_dispatch_overlap_help(&built_in),
+        auto_dispatch_overlap_help(&foreign),
+    );
+}
+
+// Property: a type behind an associated type overlaps because another crate may make it extensible,
+//   and nothing says who defines it. The help is that for a type of another crate.
+#[test]
+fn an_associated_type_moves_into_a_local_payload() {
+    let associated = overlap("String", OverlapTarget::Associated);
+    assert_eq!(
+        auto_dispatch_overlap_note(&associated),
+        "another crate may make `String` an extensible type",
+    );
+    let foreign = overlap("String", OverlapTarget::Foreign);
+    assert_eq!(
+        auto_dispatch_overlap_help(&associated),
+        auto_dispatch_overlap_help(&foreign),
     );
 }
 

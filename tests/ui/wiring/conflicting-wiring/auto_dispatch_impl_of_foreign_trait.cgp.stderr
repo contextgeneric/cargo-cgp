@@ -1,11 +1,10 @@
-error[E0119]: conflicting implementations of trait `HasShape` for type `Shape`
-  --> src/main.rs:40:1
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasShape` for every extensible type, so the impl for `Shape` overlaps it
+  --> src/main.rs:39:1
    |
-40 | impl HasShape for Shape {
+39 | impl HasShape for Shape {
    | ^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: conflicting implementation in crate `cgp_test_dispatch_traits`:
-           - impl<__Variants__> HasShape for __Variants__
-             where __Variants__: HasFields, __Variants__: HasExtractorRef, __Variants__: HasExtractorMut, __Variants__: HasExtractor, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__area<'__a__, <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>>, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__scale<'__a__, <__Variants__ as HasExtractorMut>::ExtractorMut<'__a__>>, <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__into_name<<__Variants__ as HasExtractor>::Extractor>, for<'__a__> <__Variants__ as HasFields>::Fields: cgp_test_dispatch_traits::__CgpDispatchWalk__HasShape__label<'__a__, <__Variants__ as HasExtractorRef>::ExtractorRef<'__a__>>, <__Variants__ as HasFields>::Fields: ?Sized;
+   = note: `Shape` is an extensible type, so the macro already implements `HasShape` for it by calling each variant's payload
+   = help: remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'
 
 For more information about this error, try `rustc --explain E0119`.

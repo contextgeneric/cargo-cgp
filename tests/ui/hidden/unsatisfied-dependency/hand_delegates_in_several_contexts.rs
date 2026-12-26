@@ -3,14 +3,12 @@
 //! Each call fails with `[CGP-E128]`, and its `help` writes the entry for `delegate_components!`.
 //! `App`'s names `GreetHi`, the delegate of its own impl for `GreeterComponent`, and neither
 //! `Other`'s nor the one for `FarewellComponent`. `Every`'s impl covers each key, and its delegate
-//! is named too. The `help` for `Service<u16>` names `GreetHello`, the delegate of `Service<u8>`,
-//! which is wrong: the first matching impl on the struct `Service` is read, whatever its arguments.
+//! is named too. The `help` for `Service<u16>` names `GreetHi`, the delegate of its own impl, and
+//! not that of `Service<u8>`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E128
 
 use std::marker::PhantomData;

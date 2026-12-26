@@ -10,7 +10,8 @@ use cargo_cgp_item_names::{
     IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
-use cargo_cgp_rustc_spine::decode_symbol;
+use cargo_cgp_rustc_solver::projected_type;
+use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
@@ -74,18 +75,20 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
         .then(|| tcx.item_name(method.def_id).to_string())
 }
 
-/// The methods of the local crate's builder steps that set the field `field` of the struct
-/// `target` on a builder, in definition order. A field step sets the field that its marker's tag
-/// names, with the type of its impl's `BuildField` value. A record step sets each field of its
-/// record, with the field's type there. These steps are left out:
+/// The methods of the local crate's builder steps that set the field `field` of the struct `target`
+/// on a builder, in definition order. A tuple's field goes by its position, such as `0`. A field
+/// step sets the field that its marker's tag names, with the type of its impl's `BuildField` value.
+/// A record step sets each field of its record, with the field's type there. These steps are left
+/// out:
 ///
 /// - **An initializer:** its method lacks a receiver, because it starts a build.
 /// - **A composite:** its marker lacks a field's tag or a record.
 /// - **A program's own trait:** it lacks a marker.
 ///
 /// Postcondition: every listed method takes `self` and belongs to a local trait with a field or
-/// record marker. A step is also listed when its value or record field holds a parameter of any
-/// kind, since such a type cannot be compared.
+/// record marker. The type that it gives the field is the field's own, with the lifetimes left out
+/// and an associated type taken for the type that it stands for. A step whose type holds a type or
+/// constant parameter is listed too, since each call chooses that type.
 pub fn builder_steps_setting<'tcx>(
     tcx: TyCtxt<'tcx>,
     target: Ty<'tcx>,
@@ -100,19 +103,27 @@ pub fn builder_steps_setting<'tcx>(
         .filter(|&did| matches!(tcx.def_kind(did), DefKind::Trait))
         .filter(|&did| match builder_step_marker(tcx, did) {
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Field(tag)) => {
-                decode_symbol(tcx, tag).as_deref() == Some(field)
-                    && field_step_value(tcx, did)
-                        .is_none_or(|value| same_or_generic(tcx, value, field_ty))
+                tag_names(tcx, tag, field)
+                    && field_step_value(tcx, did).is_none_or(|value| may_set(tcx, value, field_ty))
             }
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Record(record)) => {
                 struct_field_ty(tcx, record, field)
-                    .is_some_and(|record_ty| same_or_generic(tcx, record_ty, field_ty))
+                    .is_some_and(|record_ty| may_set(tcx, record_ty, field_ty))
             }
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Composite) | None => false,
         })
         .filter(|&did| step_takes_self(tcx, did))
         .filter_map(|did| builder_step_method(tcx, did))
         .collect()
+}
+
+/// Whether `tag` is the tag of the field `field`, which is its position for a tuple's field, such
+/// as `0`.
+fn tag_names(tcx: TyCtxt<'_>, tag: Ty<'_>, field: &str) -> bool {
+    decode_symbol(tcx, tag).map_or_else(
+        || decode_index(tcx, tag).is_some_and(|index| index.to_string() == field),
+        |name| name == field,
+    )
 }
 
 /// Whether the builder step `step` has a method that takes `self`. An initializer's method does
@@ -159,9 +170,18 @@ fn field_step_value(tcx: TyCtxt<'_>, step: DefId) -> Option<Ty<'_>> {
         .and_then(|projection| projection.term.as_type())
 }
 
-/// Whether `ty` is `field_ty`, or holds a parameter, so the two cannot be compared.
-fn same_or_generic<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
-    ty.has_param() || tcx.erase_and_anonymize_regions(ty) == field_ty
+/// Whether a value of the type `ty` may set a field of the type `field_ty`. It may when the two are
+/// one type but for their lifetimes, which no comparison here settles, or when `ty` holds a type or
+/// constant parameter, which each call chooses.
+fn may_set<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
+    ty.has_non_region_param() || settled_type(tcx, ty) == settled_type(tcx, field_ty)
+}
+
+/// The type that `ty` stands for, without its lifetimes, or `ty` itself where the program does not
+/// settle an associated type.
+fn settled_type<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Ty<'tcx> {
+    let ty = tcx.erase_and_anonymize_regions(ty);
+    projected_type(tcx, ty).unwrap_or(ty)
 }
 
 /// Reads the marker off the trait's supertraits, as [`builder_step_marker`] does.

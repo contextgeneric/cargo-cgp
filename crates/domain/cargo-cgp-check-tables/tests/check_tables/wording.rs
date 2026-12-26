@@ -5,36 +5,83 @@
 //! error lands on.
 
 use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckForm, CheckTraitName, DuplicateCheck, DuplicateCheckTrait,
-    check_at_unit_parameters_help, duplicate_check_help, duplicate_check_trait_help,
-    plan_check_at_unit_parameters, plan_duplicate_check, plan_duplicate_check_trait,
+    CheckAtUnitParameters, CheckConflict, CheckForm, CheckOfNonComponent, CheckTraitName,
+    DuplicateCheck, DuplicateCheckTrait, check_at_unit_parameters_help,
+    check_of_non_component_help, duplicate_check_help, duplicate_check_trait_help,
+    plan_check_at_unit_parameters, plan_check_of_non_component, plan_duplicate_check,
+    plan_duplicate_check_trait,
 };
 
+// Property: a conflict names the entry as the table wrote it and the context, and says what it is
+//   with. The `help` names two entries only where the table has two, and the attribute where the
+//   table repeats a parameter or a provider there.
 #[test]
-fn a_duplicate_check_names_the_entry_and_the_context() {
-    let mistake = DuplicateCheck {
+fn a_conflict_of_a_check_names_its_kind() {
+    let repeated = |times| CheckConflict::Repeated { times };
+    let overlap = "[CGP-E015] the check of `ShowerComponent: u32` for `App` overlaps another one";
+    let either = "remove `ShowerComponent: u32`, or the check that it overlaps";
+    let by_hand = "[CGP-E015] the check of `ShowerComponent: u32` for `App` conflicts with an impl \
+                   that the program writes";
+    let checked = CheckForm::CheckComponents;
+    let wired = CheckForm::DelegateAndCheckComponents;
+    for (form, conflict, header, help) in [
+        (
+            &checked,
+            repeated(2),
+            "[CGP-E015] `check_components!` checks `ShowerComponent: u32` twice for `App`",
+            "remove one of the two `ShowerComponent: u32` entries",
+        ),
+        (
+            &checked,
+            repeated(3),
+            "[CGP-E015] `check_components!` checks `ShowerComponent: u32` 3 times for `App`",
+            "remove all but one of the 3 `ShowerComponent: u32` entries",
+        ),
+        (
+            &wired,
+            repeated(2),
+            "[CGP-E015] `delegate_and_check_components!` checks `ShowerComponent: u32` twice for \
+             `App`",
+            "name each parameter once in `#[check_params(...)]`",
+        ),
+        (&checked, CheckConflict::Overlapping, overlap, either),
+        (&wired, CheckConflict::Overlapping, overlap, either),
+        (
+            &checked,
+            CheckConflict::ImplByHand,
+            by_hand,
+            "remove that impl, since `check_components!` writes each impl of its check trait",
+        ),
+        (
+            &wired,
+            CheckConflict::ImplByHand,
+            by_hand,
+            "remove that impl, since `delegate_and_check_components!` writes each impl of its \
+             check trait",
+        ),
+    ] {
+        let mistake = DuplicateCheck {
+            context: "App".to_owned(),
+            entry: "ShowerComponent: u32".to_owned(),
+            form: form.clone(),
+            conflict,
+        };
+        assert_eq!(plan_duplicate_check(&mistake), header);
+        assert_eq!(duplicate_check_help(&mistake), help);
+    }
+    let of_provider = DuplicateCheck {
         context: "App".to_owned(),
-        entry: "GreeterComponent".to_owned(),
+        entry: "GreetHello".to_owned(),
+        form: checked,
+        conflict: CheckConflict::RepeatedProvider,
     };
     assert_eq!(
-        plan_duplicate_check(&mistake),
-        "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`",
+        plan_duplicate_check(&of_provider),
+        "[CGP-E015] `check_components!` checks the provider `GreetHello` more than once for `App`"
     );
     assert_eq!(
-        duplicate_check_help(&mistake),
-        "remove one of the two `GreeterComponent` entries",
-    );
-}
-
-#[test]
-fn a_duplicate_check_names_a_generic_entry_as_the_table_wrote_it() {
-    let mistake = DuplicateCheck {
-        context: "App".to_owned(),
-        entry: "ShowerComponent: u32".to_owned(),
-    };
-    assert_eq!(
-        plan_duplicate_check(&mistake),
-        "[CGP-E015] `check_components!` checks `ShowerComponent: u32` twice for `App`",
+        duplicate_check_help(&of_provider),
+        "name each provider once in `#[check_providers(...)]`"
     );
 }
 
@@ -145,5 +192,23 @@ fn a_check_at_unit_parameters_names_the_parameters_to_check() {
             &["Rectangle", "Circle"],
         )),
         "check it at the parameters its provider implements: `#[check_params(Rectangle, Circle)]`",
+    );
+}
+
+// Property: the header names the entry's key and the context, and the help asks for a component's
+//   key.
+#[test]
+fn a_check_of_no_component_asks_for_a_key() {
+    let mistake = CheckOfNonComponent {
+        context: "App".to_owned(),
+        key: "NotAKey".to_owned(),
+    };
+    assert_eq!(
+        plan_check_of_non_component(&mistake),
+        "[CGP-E062] the check of `NotAKey` on `App` names no component",
+    );
+    assert_eq!(
+        check_of_non_component_help(),
+        "name the key that `#[cgp_component]` defines, such as `GreeterComponent`",
     );
 }

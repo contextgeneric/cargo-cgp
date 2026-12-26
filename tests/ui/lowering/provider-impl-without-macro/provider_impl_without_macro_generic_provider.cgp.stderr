@@ -1,42 +1,9 @@
 error[E0277]: [CGP-E039] the impl of `Greeter` for `GreetWith` is written without `#[cgp_provider]`
-  --> src/main.rs:23:39
+  --> src/main.rs:20:39
    |
-23 | impl<Context, T> Greeter<Context> for GreetWith<T> {
+20 | impl<Context, T> Greeter<Context> for GreetWith<T> {
    |                                       ^^^^^^^^^^^^
    |
    = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
-
-error[E0277]: [CGP-E002] the provider trait `Greeter` with context `App` is not implemented for provider `GreetWith<u32>`
-  --> src/main.rs:37:9
-   |
-37 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetWith<u32>`
-  --> src/main.rs:21:1
-   |
-21 | pub struct GreetWith<T>(pub T);
-   | ^^^^^^^^^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
-             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
-             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
-             `App` implements `IsProviderFor<GreeterComponent, __Context__, __Params__>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
-             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
-           and 231 others
-   = note: required for the context `App` to implement the consumer trait `CanGreet`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:35:1
-   |
-35 | / check_components! {
-36 | |     App {
-37 | |         GreeterComponent,
-38 | |     }
-39 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

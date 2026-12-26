@@ -36,9 +36,10 @@ with_subject(program, "Subject = App", |tcx, app, _| {
 });
 ```
 
-An impl that the program wrote by hand counts as an entry too. The entries of a generic table are
-those of the table with any arguments. An entry that joins a namespace covers every key, and
-`namespace_delegate` asks the compiler what it maps one key to.
+An impl that the program wrote by hand counts as an entry too. The entries of one instance of a
+generic table leave out those of another, and `may_be_for_type` compares the two types. An entry
+that joins a namespace covers every key, and `namespace_delegate` asks the compiler what it maps one
+key to.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

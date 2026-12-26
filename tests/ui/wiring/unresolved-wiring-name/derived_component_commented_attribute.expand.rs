@@ -2,13 +2,12 @@
 //! A provider header under a conditional attribute, below a comment that spells a provider
 //! attribute.
 //!
-//! The tool looks for the attribute to edit in the text above the impl, comments included.
-//! `SquareArea`'s own stands inside `cfg_attr`, where the search does not find it, so the fix of
-//! `[CGP-E070]` names the component in the doc comment, where it has no effect.
+//! The tool looks for the attribute to edit in the text above the impl. `SquareArea`'s own stands
+//! inside `cfg_attr`, where the search does not find it. The one in the doc comment has no effect,
+//! so the search passes it over. The `help` of `[CGP-E070]` therefore writes the attribute out, and
+//! edits nothing.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

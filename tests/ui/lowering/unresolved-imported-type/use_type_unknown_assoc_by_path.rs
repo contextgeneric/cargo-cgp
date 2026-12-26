@@ -1,10 +1,9 @@
 //! Misspelled `#[use_type]` imports that name their traits by a path, where two modules declare a
 //! `HasScalarType`.
 //!
-//! For `types::HasScalarType`, the notes of rustc's error point at the trait's `Scalar`, so the
-//! tool names the rename in the import, with the trait as the program wrote it. Neither type of
-//! `others::HasScalarType` is close to `Weight`, so rustc writes no note for it, and the tool adds
-//! no help.
+//! The path tells the two traits apart, so for `types::HasScalarType` the tool names the rename in
+//! the import, with the trait as the program wrote it. Neither type of `others::HasScalarType` is
+//! close to `Weight`, so the tool adds no help there.
 //!
 //! CGP error class: unresolved imported abstract type (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/unresolved-imported-type.md).
 //!

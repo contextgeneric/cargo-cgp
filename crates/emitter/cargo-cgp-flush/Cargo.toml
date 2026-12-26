@@ -15,6 +15,7 @@ categories   = { workspace = true }
 cgp = { workspace = true }
 cargo-cgp-buffer = { workspace = true }
 cargo-cgp-cause = { workspace = true }
+cargo-cgp-coded-header = { workspace = true }
 cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-explain-footer = { workspace = true }
 cargo-cgp-leaf = { workspace = true }

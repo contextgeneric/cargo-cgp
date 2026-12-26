@@ -1,0 +1,64 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:34:9
+   |
+34 |         Rect { width: f64, height: f64 },
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `tiles::Shape<Circle>` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:46:42
+   |
+46 |     let _ = tiles::Shape::Circle(Circle).area();
+   |                                          ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `tiles::Shape<Circle>` does not implement `HasFields`
+             - [CGP-E123] `tiles::Shape<Circle>` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `tiles::Shape<Circle>`
+             ├─ [CGP-E123] `tiles::Shape<Circle>` does not implement `HasFields`
+             └─ [CGP-E123] `tiles::Shape<Circle>` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `tiles::Shape<Circle>`
+
+error: the variant `Line` holds 2 unnamed fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Line(Line)`
+  --> src/main.rs:53:9
+   |
+53 |         Line(f64, f64),
+   |         ^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `measure_plain::Form` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:62:34
+   |
+62 |     let _ = Form::Circle(Circle).area();
+   |                                  ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `measure_plain::Form` does not implement `HasFields`
+             - [CGP-E123] `measure_plain::Form` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `measure_plain::Form`
+             ├─ [CGP-E123] `measure_plain::Form` does not implement `HasFields`
+             └─ [CGP-E123] `measure_plain::Form` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `measure_plain::Form`
+
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:78:13
+   |
+78 |             Rect { width: f64, height: f64 },
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:87:39
+   |
+87 |         let _ = Piece::Circle(Circle).area();
+   |                                       ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields`
+             - [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `<App as CanMeasure>::measure_plain::Piece`
+             ├─ [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasFields`
+             └─ [CGP-E123] `<App as CanMeasure>::measure_plain::Piece` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `<App as CanMeasure>::measure_plain::Piece`
+
+For more information about this error, try `rustc --explain E0599`.

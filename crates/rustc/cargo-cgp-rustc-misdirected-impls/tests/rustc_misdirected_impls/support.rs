@@ -4,7 +4,8 @@ use cargo_cgp_facts::{
     DefIdTypeProviderComponent, ObligationTypeProviderComponent, TraitRefTypeProviderComponent,
     TyTypeProviderComponent,
 };
-use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
+use cargo_cgp_providers::MisdirectedImplFinderComponent;
+use cargo_cgp_rustc_misdirected_impls::{FindMisdirectedImpl, ReadMisdirectedClauses};
 use cargo_cgp_rustc_testing::bound_on;
 use cargo_cgp_walk::MisdirectedImplReaderComponent;
 use cgp::prelude::*;
@@ -25,6 +26,7 @@ delegate_components! {
         TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         MisdirectedImplReaderComponent: ReadMisdirectedClauses,
+        MisdirectedImplFinderComponent: FindMisdirectedImpl,
     }
 }
 

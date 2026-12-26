@@ -1,0 +1,57 @@
+error[E0277]: the trait bound `GreetName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:42:29
+   |
+42 |       let _ = CanGreet::greet(&App {
+   |  _____________---------------_^
+   | |             |
+   | |             required by a bound introduced by this call
+43 | |         nmae: "Alice".to_owned(),
+44 | |     });
+   | |_____^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetName`
+  --> src/main.rs:22:16
+   |
+22 | #[cgp_impl(new GreetName)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetName`
+  --> src/main.rs:23:1
+   |
+22 |   #[cgp_impl(new GreetName)]
+   |   --------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
+23 | / impl Greeter {
+24 | |     fn greet(&self, #[implicit] name: &str) -> Mark {
+25 | |         println!("Hello, {name}!");
+26 | |         Mark
+27 | |     }
+28 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:35:1
+   |
+35 | / delegate_components! {
+36 | |     App {
+   | |     ^^^
+37 | |         GreeterComponent: GreetName,
+38 | |     }
+39 | | }
+   | |_^
+note: required for `App` to implement `Greeter<App>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanGreet`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

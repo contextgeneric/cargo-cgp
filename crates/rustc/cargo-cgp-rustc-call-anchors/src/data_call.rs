@@ -9,7 +9,7 @@ use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_data_traits::is_data_operation;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, byte_range};
 use cargo_cgp_rustc_method_calls::is_about_call;
 use cargo_cgp_rustc_method_traits::trait_items_named;
 use cargo_cgp_rustc_solver::holds;
@@ -42,8 +42,8 @@ impl HasAnchorRule for DataCall {
 }
 
 /// Whether `resolved` explains the diagnostic that the data-call anchor read. A mismatched argument
-/// is a plain type error unless the walk finds the field or variant state the operation rejects
-/// behind it.
+/// is a plain type error unless the walk finds behind it the field or variant that the operation
+/// names and the type lacks, or the state of one that it rejects.
 #[cgp_fn]
 #[uses(CanRecognizeDataState<Leaf>)]
 pub fn accept_data_call(&self, input: &AnchorInput<'_>, resolved: &Resolved) -> bool {
@@ -61,9 +61,9 @@ pub fn accept_data_call(&self, input: &AnchorInput<'_>, resolved: &Resolved) -> 
 /// bound by a pattern is read without typeck. The call is then seeded and walked like any call-site
 /// failure. Only a data trait in scope at the call is a candidate, as in the compiler's own lookup,
 /// so a method of another library that shares a name (`builder`, `set`) is never read as a data
-/// operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no
-/// data call sits at the diagnostic's primary spans, its subject cannot be typed, or no root cause
-/// is found.
+/// operation. The result heads the diagnostic as `[CGP-E050]`. `None` when no data call sits at the
+/// diagnostic's primary spans, which leaves out an error on a call's result ([`is_about`]), its
+/// subject cannot be typed, or no root cause is found.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn resolve_data_call<'tcx>(&self, spans: &[Span]) -> Option<Resolved> {
@@ -113,8 +113,7 @@ struct CallOnData<'tcx> {
 }
 
 /// Every method call, and every call by a type-relative path (`T::f(…)`), in a local body that one
-/// of the diagnostic's primary spans is about, by the rule the call-site anchor applies
-/// ([`is_about_call`]), outermost first.
+/// of the diagnostic's primary spans is about ([`is_about`]), outermost first.
 fn data_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<CallOnData<'tcx>> {
     local_body_exprs(tcx)
         .filter_map(|expr| match expr.kind {
@@ -148,15 +147,22 @@ fn data_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<CallOnData<'tcx
         .collect()
 }
 
-/// Whether one of the primary `spans` is about the call `expr`, whose operands are `operands`.
+/// Whether one of the primary `spans` is about the operation that `expr` calls on `operands`, by
+/// the rule the call-site anchor applies ([`is_about_call`]), and does not cover the whole call.
+///
+/// An error on the whole call, or on an expression around it, is about the call's result: its type
+/// is not the one that its place expects, or lacks a trait that is needed there. rustc reports it
+/// beside the operation's own failure, which is on an argument, the method's name, or the type of a
+/// path.
 fn is_about<'a, 'tcx: 'a>(
     spans: &[Span],
     expr: &Expr<'tcx>,
     operands: impl IntoIterator<Item = &'a Expr<'tcx>> + Clone,
 ) -> bool {
-    spans
-        .iter()
-        .any(|&span| is_about_call(span, expr.span, operands.clone()))
+    spans.iter().any(|&span| {
+        !byte_range(span).contains(byte_range(expr.span))
+            && is_about_call(span, expr.span, operands.clone())
+    })
 }
 
 /// The traits among CGP's extensible-data operations ([`is_data_operation`]) that declare an

@@ -2,11 +2,10 @@
 //! An impl of another crate's `#[cgp_auto_dispatch]` trait for an extensible enum.
 //!
 //! The macro's blanket impl is in the crate that declares `HasShape`, so rustc's `E0119` marks the
-//! program's impl alone, and describes the blanket impl by its bounds. The tool looks for both
-//! impls in the checked crate, and keeps rustc's error.
+//! program's impl alone, and describes the blanket impl by its bounds on hidden traits. The
+//! `[CGP-E023]` names the macro in their place, and its help removes the impl.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

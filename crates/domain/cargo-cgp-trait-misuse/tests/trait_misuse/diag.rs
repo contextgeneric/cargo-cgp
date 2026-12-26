@@ -54,11 +54,11 @@ impl DiagnosticReader {
 #[cgp_impl(ReadTestDiag)]
 #[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
 impl MessageSearcher {
-    fn has_message(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         diag.message.into_iter().chain(diag.note).any(accepts)
     }
 
-    fn has_text(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         let mut messages = diag.message.into_iter().chain(diag.note);
         messages.any(accepts) || diag.label.is_some_and(accepts)
     }

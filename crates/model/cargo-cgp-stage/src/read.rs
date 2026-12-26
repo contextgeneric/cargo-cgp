@@ -24,11 +24,21 @@ pub trait CanReadDiagnostic {
 #[use_type(HasDiagnosticType.Diagnostic)]
 pub trait CanSearchMessages {
     /// Whether `accepts` holds for a plain-string message of the diagnostic or of a child.
-    fn has_message(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool;
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool;
 
     /// Whether `accepts` holds for a plain-string message or span label of the diagnostic or of a
     /// child.
-    fn has_text(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool;
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool;
+}
+
+/// Reading the notes and helps of a diagnostic whole.
+#[cgp_component(NoteReader)]
+#[use_type(HasDiagnosticType.Diagnostic)]
+pub trait CanReadNotes {
+    /// The text of each child of the diagnostic, in order. A child can hold its text in parts, so
+    /// that a part of a type stands out, and its parts are joined here. One with a part that is no
+    /// plain string is left out.
+    fn notes(diag: &Diagnostic) -> Vec<String>;
 }
 
 /// Reading a diagnostic's spans beyond its caret.

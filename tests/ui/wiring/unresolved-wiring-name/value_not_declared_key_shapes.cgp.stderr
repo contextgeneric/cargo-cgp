@@ -1,31 +1,31 @@
 error[E0425]: [CGP-E043] the provider `DoBoth` wired for `GreeterComponent` is not declared
-  --> src/main.rs:41:48
+  --> src/main.rs:40:48
    |
-41 |         [GreeterComponent, FarewellComponent]: DoBoth,
+40 |         [GreeterComponent, FarewellComponent]: DoBoth,
    |                                                ^^^^^^
 
 error[E0425]: [CGP-E043] the provider `IntegerArea` wired for `u32` is not declared
-  --> src/main.rs:50:18
+  --> src/main.rs:49:18
    |
-50 |             u32: IntegerArea,
+49 |             u32: IntegerArea,
    |                  ^^^^^^^^^^^
 
 error[E0425]: [CGP-E043] the provider `SquareArea` wired for `Square` is not declared
-  --> src/main.rs:51:21
+  --> src/main.rs:50:21
    |
-51 |             Square: SquareArea,
+50 |             Square: SquareArea,
    |                     ^^^^^^^^^^
 
-error[E0425]: [CGP-E043] the provider `GreetHi` wired for `delegate_components! { Pathed { @app.greeter: GreetHi } }` is not declared
-  --> src/main.rs:58:47
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `@app.greeter` is not declared
+  --> src/main.rs:57:47
    |
-58 | delegate_components! { Pathed { @app.greeter: GreetHi } }
+57 | delegate_components! { Pathed { @app.greeter: GreetHi } }
    |                                               ^^^^^^^
 
 error[E0275]: overflow evaluating the requirement `App: CanCalculateArea<Square>`
-  --> src/main.rs:61:9
+  --> src/main.rs:60:9
    |
-61 |     App.area(&Square);
+60 |     App.area(&Square);
    |         ^^^^
 
 Some errors have detailed explanations: E0275, E0425.

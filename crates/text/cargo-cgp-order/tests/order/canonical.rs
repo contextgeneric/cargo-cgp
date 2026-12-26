@@ -14,6 +14,7 @@ fn key(file: &str, lo: u32, hi: u32, code: Option<&str>, message: &str) -> Order
         }),
         code: code.map(str::to_owned),
         message: message.to_owned(),
+        calls: Vec::new(),
         detail: Vec::new(),
     }
 }
@@ -27,6 +28,7 @@ fn spanless(code: Option<&str>, message: &str) -> OrderKey {
         place: None,
         code: code.map(str::to_owned),
         message: message.to_owned(),
+        calls: Vec::new(),
         detail: Vec::new(),
     }
 }
@@ -36,6 +38,17 @@ fn with_detail(key: OrderKey, detail: &[&str]) -> OrderKey {
         detail: detail.iter().map(|part| part.to_string()).collect(),
         ..key
     }
+}
+
+fn with_calls(key: OrderKey, calls: &[(&str, u32, u32)]) -> OrderKey {
+    let calls = calls
+        .iter()
+        .map(|(file, lo, hi)| SpanPlace {
+            file: file.to_string(),
+            range: ByteRange { lo: *lo, hi: *hi },
+        })
+        .collect();
+    OrderKey { calls, ..key }
 }
 
 /// Every span within the first five bytes, the empty ones included.
@@ -76,9 +89,9 @@ fn a_span_before_another_comes_first_on_small_spans() {
 // Concern: a comparison built from several tie-breaks could be intransitive, which would let a
 //   sort's result depend on the order of its input.
 // Handled: the comparison is a lexicographic order over (file, end, reversed start, code,
-//   message, detail), with every key lacking a span equal and last.
-// Property: for all keys over small spans, two codes, a detail, and a missing span, `cmp` is
-//   antisymmetric and transitive.
+//   message, calls, detail), with every key lacking a span equal and last.
+// Property: for all keys over small spans, two codes, a macro call, a detail, and a missing span,
+//   `cmp` is antisymmetric and transitive.
 #[test]
 fn the_order_is_total_on_small_keys() {
     let mut keys: Vec<OrderKey> = small_spans()
@@ -88,6 +101,10 @@ fn the_order_is_total_on_small_keys() {
                 key("main.rs", lo, hi, Some("E0271"), "m"),
                 key("main.rs", lo, hi, Some("E0277"), "m"),
                 with_detail(key("main.rs", lo, hi, Some("E0277"), "m"), &["child"]),
+                with_calls(
+                    key("main.rs", lo, hi, Some("E0277"), "m"),
+                    &[("main.rs", 5, 9)],
+                ),
             ]
         })
         .collect();
@@ -133,6 +150,45 @@ fn the_detail_breaks_a_tie_and_only_a_tie() {
     assert!(with_detail(at(3, 9), &["b"]) > with_detail(at(3, 9), &["a", "z"]));
     assert!(with_detail(at(3, 9), &["z"]) < with_detail(at(0, 10), &["a"]));
     assert!(with_detail(key("main.rs", 3, 9, Some("E0277"), "a"), &["z"]) < at(3, 9));
+}
+
+// Concern: places compared as text would put a call at byte 1000 before one at byte 200, so the
+//   later of two calls would be printed first.
+// Handled: the offsets are compared as numbers.
+// Property: for all keys with one place, code, and message, the first macro call that differs
+//   decides, by its file, then its start, then its end; the outermost call comes before the inner
+//   ones, and the detail does not override it.
+#[test]
+fn the_first_macro_call_that_differs_decides_in_source_order() {
+    let ascending: [&[(&str, u32, u32)]; 7] = [
+        &[],
+        &[("a.rs", 900, 910)],
+        &[("b.rs", 200, 210)],
+        &[("b.rs", 200, 210), ("b.rs", 50, 60)],
+        &[("b.rs", 200, 210), ("b.rs", 70, 80)],
+        &[("b.rs", 200, 220)],
+        &[("b.rs", 1000, 1010), ("b.rs", 50, 60)],
+    ];
+    for (i, a) in ascending.iter().enumerate() {
+        for (j, b) in ascending.iter().enumerate() {
+            // The detail runs against the expected order.
+            let detail = |index: usize| (9 - index).to_string();
+            let a = with_calls(with_detail(at(3, 9), &[&detail(i)]), a);
+            let b = with_calls(with_detail(at(3, 9), &[&detail(j)]), b);
+            assert_eq!(a.cmp(&b), i.cmp(&j), "{a:?} {b:?}");
+        }
+    }
+}
+
+// Property: the macro calls break only a tie of the place, the code, and the message.
+#[test]
+fn the_macro_calls_never_override_an_earlier_field() {
+    let late = |key| with_calls(key, &[("z.rs", 90, 99)]);
+    let early = |key| with_calls(key, &[("a.rs", 0, 1)]);
+    assert!(late(at(3, 9)) < early(at(0, 10)));
+    let coded = |code, message| key("main.rs", 3, 9, Some(code), message);
+    assert!(late(coded("E0271", "m")) < early(coded("E0277", "m")));
+    assert!(late(coded("E0277", "a")) < early(coded("E0277", "b")));
 }
 
 // Property: two keys without a span stay equal whatever their detail, so rustc's closing lines
@@ -190,8 +246,8 @@ fn sorting_keeps_equal_keys_in_their_order() {
     );
 }
 
-/// The keys `the_order_is_total_on_small_keys` compares, with three spanless keys that differ in
-/// their code, their message, or their detail.
+/// The keys `the_order_is_total_on_small_keys` compares, with spanless keys that differ in
+/// their code, their detail, or their macro call.
 fn small_keys() -> Vec<OrderKey> {
     let mut keys: Vec<OrderKey> = small_spans()
         .into_iter()
@@ -199,17 +255,23 @@ fn small_keys() -> Vec<OrderKey> {
             [
                 key("main.rs", lo, hi, Some("E0277"), "m"),
                 with_detail(key("main.rs", lo, hi, Some("E0277"), "m"), &["child"]),
+                with_calls(
+                    key("main.rs", lo, hi, Some("E0277"), "m"),
+                    &[("main.rs", 5, 9)],
+                ),
             ]
         })
         .collect();
     keys.push(spanless(None, "a"));
     keys.push(spanless(Some("E0277"), "a"));
     keys.push(with_detail(spanless(Some("E0277"), "a"), &["child"]));
+    keys.push(with_calls(spanless(Some("E0277"), "a"), &[("a.rs", 5, 9)]));
     keys
 }
 
 // Property: the postcondition of `OrderKey::cmp_by_content`, for all small keys: it agrees with
-//   `cmp` whenever one key has a span, and orders two spanless keys by (code, message, detail).
+//   `cmp` whenever one key has a span, and orders two spanless keys by (code, message, calls,
+//   detail).
 #[test]
 fn comparing_by_content_differs_from_cmp_only_between_spanless_keys() {
     let keys = small_keys();
@@ -217,7 +279,18 @@ fn comparing_by_content_differs_from_cmp_only_between_spanless_keys() {
         for b in &keys {
             let expected = match (&a.place, &b.place) {
                 (None, None) => {
-                    (&a.code, &a.message, &a.detail).cmp(&(&b.code, &b.message, &b.detail))
+                    let calls = |key: &OrderKey| -> Vec<(String, u32, u32)> {
+                        key.calls
+                            .iter()
+                            .map(|call| (call.file.clone(), call.range.lo, call.range.hi))
+                            .collect()
+                    };
+                    (&a.code, &a.message, calls(a), &a.detail).cmp(&(
+                        &b.code,
+                        &b.message,
+                        calls(b),
+                        &b.detail,
+                    ))
                 }
                 _ => a.cmp(b),
             };

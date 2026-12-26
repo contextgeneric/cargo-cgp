@@ -1,12 +1,9 @@
-error[E0599]: no method named `build_database` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:50:10
+error[E0599]: [CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of `build_config` in the chain that `#[use_builder]` declares
+  --> src/main.rs:49:10
    |
-47 | #[composite]
-   | ------------ method `build_database` not found for this type parameter
-...
-50 |     self.build_database().build_config()
-   |          ^^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+49 |     self.build_database().build_config()
+   |          ^^^^^^^^^^^^^^
    |
-   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = help: call `build_config` first, as the chain declares
 
 For more information about this error, try `rustc --explain E0599`.

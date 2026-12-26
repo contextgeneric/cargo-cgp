@@ -1,8 +1,8 @@
 error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, App, ()>` for type `GreetHello`
-  --> src/main.rs:37:1
+  --> src/main.rs:36:1
    |
-37 | / check_components! {
-38 | |     #[check_providers(GreetHello)]
+36 | / check_components! {
+37 | |     #[check_providers(GreetHello)]
    | |                                ^
    | |                                |
    | |________________________________first implementation here

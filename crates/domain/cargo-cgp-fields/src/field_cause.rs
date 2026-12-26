@@ -1,27 +1,29 @@
 //! Naming the cause that a requirement on a field is.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanPrintTy, CanReadFieldBound,
-    FieldBound, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, ProjectionMismatch,
+    CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanNameMember, CanPrintTy,
+    CanReadFieldBound, FieldBound, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType,
+    ProjectionMismatch,
 };
 use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
-    CanFindFieldIssue, CanFindFieldOwner, CanNameTupleIndex, CanReadFieldType,
-    CanReadRequiredFieldType, CanRecognizeNamedFields, Field, FieldFix, FieldIssue, FieldLeaf,
+    CanFindFieldIssue, CanNameTupleIndex, CanReadRequiredFieldType, CanRecognizeNamedFields, Field,
+    FieldFix, FieldIssue, FieldLeaf,
 };
 
 /// The cause that the requirement `bound` on a field is, under the obligation `parent`. With a
 /// `mismatch`, the type has the field, and it is of another type than the required one.
 ///
-/// `None` when `bound` is no requirement on a field, and when the tag of the field spells no name,
-/// as the `Index` of a tuple's field does not.
+/// `None` when `bound` is no requirement on a field, and when the tag of the field names none. The
+/// `Index` of a tuple's field names one by its position with a `mismatch` alone, since the struct
+/// then has the field. Without one, a position is no name that a field could be added by.
 ///
 /// Postcondition:
 ///
-/// - With a `mismatch`, the cause names the type that the struct declares for the field, or `_`
-///   where it declares none. On a builder, it names the struct that the builder builds.
+/// - With a `mismatch`, the cause is on the struct that declares the field, as
+///   `field_type_mismatch` finds it.
 /// - Without one, the cause has the issue of [`field_issue`]. Only a field that is missing has
 ///   facts for its `help`s. Adding it is confirmed to help exactly when the struct declares its
 ///   fields by name, and has an impl of `HasField` for another one.
@@ -35,8 +37,7 @@ use crate::{
 #[uses(
     CanReadFieldBound,
     CanDecodeSymbol,
-    CanFindFieldOwner,
-    CanReadFieldType,
+    CanNameMember,
     CanNameFieldTypeMismatch,
     CanFindFieldIssue,
     CanRecognizeNamedFields,
@@ -62,17 +63,12 @@ pub fn field_cause(
         owner,
         tag,
     } = self.field_bound(bound)?;
-    let name = self.decode_symbol(tag)?;
     if let Some(mismatch) = mismatch {
-        let owner = self.field_owner(owner);
-        let actual = self.field_type(owner, &name);
-        return Some(FieldLeaf::FieldTypeMismatch(self.field_type_mismatch(
-            owner,
-            name,
-            actual,
-            mismatch.expected,
-        )));
+        let name = self.member_name(tag)?;
+        let cause = self.field_type_mismatch(owner, name, mismatch);
+        return Some(FieldLeaf::FieldTypeMismatch(cause));
     }
+    let name = self.decode_symbol(tag)?;
     let issue = self.field_issue(owner, &name);
     let fix = match issue {
         FieldIssue::Missing => {

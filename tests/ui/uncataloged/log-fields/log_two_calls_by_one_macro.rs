@@ -1,15 +1,13 @@
 //! Functions with two log calls each, which a macro of the program writes, and one field that is
 //! not a `LogValue`.
 //!
-//! The tool finds the keys of an error by the outermost macro call, and takes the first key at the
-//! field's position. In `greet` that is the first call's, so the `[CGP-E083]` names `id`, a field
-//! that is a `LogValue`, and not `user`. In `welcome` the first call has one field alone, so the
-//! key at the second position is `user`.
+//! The wrong field is `user` in both functions, once at the same position as the `id` of the first
+//! call and once after another field. Each error names `user`, since a field takes its key from its
+//! own call.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;

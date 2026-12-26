@@ -1,9 +1,10 @@
 //! Recognizing a namespace lookup trait by its shape and its evidence of CGP.
 
 use cargo_cgp_facts::{HasDefIdType, NamespaceRecognizer, NamespaceRecognizerComponent};
-use cargo_cgp_item_names::DELEGATE_ASSOC;
+use cargo_cgp_item_names::{CGP_NAMESPACE_MACRO, DELEGATE_ASSOC};
 use cargo_cgp_rustc_components::is_component_marker;
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_crate_trait};
+use cargo_cgp_rustc_macro_impls::is_from_macro_of_cgp;
 use cargo_cgp_rustc_spine::is_path_cons;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt};
@@ -41,13 +42,16 @@ pub fn has_namespace_shape(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
 /// hierarchy is a few levels deep, and the bound also stops a cycle of namespaces from looping.
 pub const MAX_NAMESPACE_DEPTH: u32 = 8;
 
-/// Whether a namespace-shaped trait shows that CGP generated it: it is one of CGP's own
-/// ([`CGP_CRATES`](cargo_cgp_item_names::CGP_CRATES), such as `DefaultNamespace`), an impl of it is
-/// keyed by a component marker or a `PathCons` path (the entries `cgp_namespace!` writes), or an
-/// impl's `where` clause names a parent namespace that shows the same evidence (the inheritance
-/// blanket every child namespace gets).
+/// Whether a namespace-shaped trait shows that it is a namespace of CGP: `cgp_namespace!` wrote it,
+/// in this crate or another one, or it is one of CGP's own
+/// ([`CGP_CRATES`](cargo_cgp_item_names::CGP_CRATES), such as `DefaultNamespace`). A trait that a
+/// program wrote by hand shows it by an impl keyed by a component marker or a `PathCons` path, or
+/// by one whose `where` clause names a parent namespace that shows the same evidence.
 pub fn namespace_has_cgp_evidence(tcx: TyCtxt<'_>, def_id: DefId, depth: u32) -> bool {
-    if is_cgp_crate_trait(tcx, def_id) {
+    let written_by_macro = is_from_macro_of_cgp(tcx, tcx.def_span(def_id), |name| {
+        name == CGP_NAMESPACE_MACRO
+    });
+    if written_by_macro || is_cgp_crate_trait(tcx, def_id) {
         return true;
     }
     if depth >= MAX_NAMESPACE_DEPTH {

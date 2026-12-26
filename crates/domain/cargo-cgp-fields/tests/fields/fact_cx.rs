@@ -4,11 +4,11 @@ use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::{
     BorrowShapeReader, BorrowShapeReaderComponent, CanPrintTy, DefIdTypeProviderComponent,
     FieldBound, FieldBoundReader, FieldBoundReaderComponent, HasDefIdType, HasFieldBoundType,
-    HasObligationType, HasTraitRefType, HasTyType, ObligationTypeProviderComponent,
-    OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent,
-    SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
-    TyTypeProviderComponent,
+    HasObligationType, HasTraitRefType, HasTyType, MemberNamer, MemberNamerComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
+    ProjectionResolverComponent, SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder,
+    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyRenderer, TyRendererComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_fields::{
     CanReadFieldType, CloneChecker, CloneCheckerComponent, CopiedTypeReader,
@@ -96,6 +96,18 @@ impl SymbolDecoder {
     fn decode_symbol(&self, ty: Ty) -> Option<String> {
         match ty {
             TestTy::Symbol(name) => Some(name.to_owned()),
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl MemberNamer {
+    fn member_name(&self, tag: Ty) -> Option<String> {
+        match tag {
+            TestTy::Symbol(name) => Some(name.to_owned()),
+            TestTy::Index(position) => Some(position.to_string()),
             _ => None,
         }
     }
@@ -314,6 +326,7 @@ delegate_components! {
         [
             FieldBoundReaderComponent,
             SymbolDecoderComponent,
+            MemberNamerComponent,
             TyPrinterComponent,
             FieldTypeReaderComponent,
             DeclaredFieldFinderComponent,

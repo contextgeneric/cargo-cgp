@@ -63,3 +63,16 @@ fn a_declined_symbol_stays_before_one_that_resugars() {
         Some("Symbol<2, SomeOtherType> and Symbol!(\"a\")"),
     );
 }
+
+// Property: a type of the program whose name only ends in `Symbol` stays as written, and a symbol
+//   inside its arguments still resugars.
+#[test]
+fn a_name_that_ends_in_symbol_is_no_symbol() {
+    for name in ["MySymbol", "_Symbol", "My2Symbol"] {
+        assert_eq!(resugar_symbol(&format!("{name}<0, Nil>")), None);
+    }
+    assert_eq!(
+        resugar_symbol("MySymbol<0, Symbol<1, Chars<'a', Nil>>>").as_deref(),
+        Some("MySymbol<0, Symbol!(\"a\")>"),
+    );
+}

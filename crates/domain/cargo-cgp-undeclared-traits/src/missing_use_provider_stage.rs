@@ -26,7 +26,8 @@ where
     Self: for<'a> HasFactCx<'a, Handle, FactCx: ClassifyMissingUseProvider + HasSpanType<Span = Span>>,
 {
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        if Self::code(diag) != Some(599) || !Self::has_text(diag, is_unbounded_type_param_item_text)
+        if Self::code(diag) != Some(599)
+            || !Self::has_text(diag, &is_unbounded_type_param_item_text)
         {
             return None;
         }

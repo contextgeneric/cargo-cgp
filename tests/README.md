@@ -38,8 +38,9 @@ mirror the error catalog:
   without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
   half of a component, such as a consumer trait where its provider trait belongs), and
   `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused, lacks an
-  outlives bound, or names `Self` in a signature without `Self: Sized`, and an open import whose pin
-  takes the wrong arguments).
+  outlives bound, or names `Self` in a signature without `Self: Sized`, an open import whose pin
+  takes the wrong arguments, and a module type that a program uses without an open import or without
+  its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
   value, or provider that names nothing, or the wrong kind of item).
@@ -58,8 +59,7 @@ Three more directories hold fixtures that belong to no error class:
 - [`ui/robustness/`](ui/robustness): how the tool degrades when the compilation fails under it, such
   as a compiler crash or a fatal error while it holds diagnostics, which must still print every
   error. The unit tests of `cargo-cgp-emitter` pin how the tool recovers from a panic of its own. A
-  program that makes the emitter panic is a defect, so its fixture is under its error class, as
-  [`enum_context_field.rs`](ui/checks/check-trait-failure/fields/enum_context_field.rs) is.
+  program that makes the emitter panic is a defect, so its fixture belongs under its error class.
 
 Every fixture name is unique across the tree, so `find tests/ui -name '<name>.rs'` locates any
 fixture.
@@ -90,9 +90,8 @@ Five more directives are used where they apply:
   a fix that closes the difference removes the marker.
 - `//@varies-under-threads: <reason>`: a fixture whose output varies between runs when rustc's front
   end runs on several threads, such as a query cycle that starts from whichever item a thread
-  reached first, or two errors that the tool cannot order, of which it reports the one that arrives
-  first; a run under `--threads` other than one skips the tool's snapshots for it and keeps its
-  checks.
+  reached first; a run under `--threads` other than one skips the tool's snapshots for it and keeps
+  its checks.
 - `//@json`: also run the JSON pass.
 - `//@env: <KEY>=<VALUE>`: set an environment variable for the tool's runs. A `robustness/`
   fixture sets `RUSTFLAGS=-Ztreat-err-as-bug=2` this way to make the compiler crash.
@@ -135,7 +134,9 @@ declare several. The auxiliary crates and the fixtures they back:
 
 - `cgp-test-crate-a` (upstream: a foreign namespace, component, and getter) and `cgp-test-crate-b`
   (downstream: the orphan-safe wirings against it). They back the foreign registrations in
-  [`ui/wiring/orphan-rule/`](ui/wiring/orphan-rule), the `upstream_*` fixtures, and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs).
+  [`ui/wiring/orphan-rule/`](ui/wiring/orphan-rule), the `upstream_*` fixtures,
+  [`ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs`](ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs),
+  and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs).
 - `cgp-test-foreign-pipeline`: a pipeline context and its wiring for the `foreign_context_*` fixtures
   in [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency), whose root cause the
   tool recovers though the context is defined in another crate, and for
@@ -154,13 +155,23 @@ declare several. The auxiliary crates and the fixtures they back:
   whose provider headers import a dependency's provider trait without its key, and, with
   `cgp-test-crate-a` beside it,
   [`ui/wiring/unresolved-wiring-name/component_import_fix.rs`](ui/wiring/unresolved-wiring-name/component_import_fix.rs),
-  whose import fix is only maybe correct for a key two public paths reach.
+  whose import fix is only maybe correct for a key two public paths reach, and
+  [`ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs),
+  whose provider header needs such a key.
   Its private module `sealed` holds a component whose provider trait alone is public, for
-  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs).
+  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs)
+  and
+  [`ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`](ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs).
+  Its private module `internals` holds a component that nothing exports, for
+  [`ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs`](ui/wiring/unresolved-wiring-name/component_key_hidden_with_its_traits.rs),
+  and one whose consumer trait alone is public, which `component_key_private_shapes.rs` wires.
+  Its public module `mints` holds one whose provider trait alone is at the root too, for
+  [`ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs`](ui/wiring/unresolved-wiring-name/provider_header_crate_root.rs).
   Its private module `tallies` holds a component whose consumer trait is public under a new name, for
   [`ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs`](ui/lowering/undeclared-dependency/undeclared_trait_reexported_name.rs).
   Its public module `counts` holds one whose consumer trait the root re-exports under a second name, for
-  [`ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs).
+  [`ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs`](ui/lowering/undeclared-dependency/undeclared_trait_two_public_names.rs)
+  and [`ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs`](ui/lowering/undeclared-dependency/undeclared_items_under_imported_names.rs).
   Its private module `parcels` holds a component whose provider trait is public under a new name, for
   [`ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs`](ui/lowering/undeclared-dependency/missing_use_provider_reexported_names.rs).
   Its private module `freights` holds a component that requires a getter and an abstract type, whose
@@ -168,6 +179,8 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/undeclared-dependency/self_type_reexported_trait.rs`](ui/lowering/undeclared-dependency/self_type_reexported_trait.rs),
   [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
   [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
+  Its public module `badges` holds a `#[cgp_module]` whose one type holds the other, for
+  [`ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)
@@ -184,7 +197,11 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs`](ui/checks/check-trait-failure/errors/string_routed_to_raise_provider.rs),
   which routes a `String` to the backend's raise provider.
   [`user_error_routed_to_raise_provider`](ui/checks/check-trait-failure/errors/user_error_routed_to_raise_provider.rs)
-  routes a user's error type there instead. Three fixtures in
+  routes a user's error type there instead. Four more fixtures in
+  [`ui/checks/check-trait-failure/errors/`](ui/checks/check-trait-failure/errors) raise such a type
+  on contexts that wire the backend in other ways: `user_error_raised_under_default_namespace`,
+  `user_error_routed_through_open_entry`, `user_error_routed_through_redirect_path`, and
+  `raise_provider_in_several_contexts`. Three fixtures in
   [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency) wire the backend for a
   `#[handle_error]` call: `error_backend_path_without_namespace`,
   `error_backend_wired_by_key_without_context`, and `user_error_raised_through_generic_source`.
@@ -222,7 +239,10 @@ cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep ^usability       
 Fixtures are checked in parallel across a pool of workers, one throwaway crate each, with
 `--jobs`/`-j` setting the count (default: the machine's parallelism, capped at 16). Each fixture's
 result prints the moment it finishes, so the run streams in completion order. Snapshots are blessed
-under the toolchain the repository pins, so a toolchain bump can require a re-bless.
+under the toolchain the repository pins, so a toolchain bump can require a re-bless. They are also
+blessed with `CARGO_INCREMENTAL=0`, as CI runs the suite. Set it for a full run and for every bless,
+since rustc lays out the labels of some fixtures differently when it compiles incrementally, which
+is cargo's default.
 
 By default the tool's passes run rustc's front end on one thread. `--threads N` adds
 `-Zthreads=N` to their `RUSTFLAGS`, after the ambient value or a fixture's `//@env:` one, while
@@ -234,7 +254,10 @@ Output that depends on thread timing may differ on only some runs, so `--iterati
 fixture's passes up to K times and reports the first iteration that fails; a bless runs once. Plain
 `cargo check` stays on one thread in every mode, because the harness appends `-Zthreads=1` to its
 `RUSTFLAGS`, and so `.rust.stderr` keeps rustc's sequential order. CI runs the suite once on one
-thread and once with `--threads default --iterations 3`.
+thread and once with `--threads default --iterations 3`. It also runs the fixtures under
+[`ui/uncataloged/log-fields/`](ui/uncataloged/log-fields), and those with `provider_header` in their
+name, with `CARGO_INCREMENTAL=1`, since the tool compares places there that an incremental
+compilation marks with their items.
 
 ## Adding a fixture
 
@@ -249,10 +272,10 @@ it reproduces and, for a problem case, the
 it exposes. Follow it with the `//@quality:` and `//@codes:` directives. `cgp` is available to every
 fixture, so a fixture may `use cgp::prelude::*;` with no setup.
 
-Then run `cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes the snapshots, and
-review them before committing. The `.expand.rs` is worth reading as carefully as the `.stderr` pair:
-it shows the code the fixture's macros generate, so a surprise there, such as a construct left as a
-raw type-level spine, is a finding of its own.
+Then run `CARGO_INCREMENTAL=0 cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes
+the snapshots, and review them before committing. The `.expand.rs` is worth reading as carefully as
+the `.stderr` pair: it shows the code the fixture's macros generate, so a surprise there, such as a
+construct left as a raw type-level spine, is a finding of its own.
 
 Two catalogs in the knowledge base describe what a fixture shows, so a new fixture changes them too:
 

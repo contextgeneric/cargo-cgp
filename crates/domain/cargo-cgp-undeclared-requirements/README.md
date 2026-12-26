@@ -49,10 +49,11 @@ The crate also decides which of these mistakes a compiler error is about.
 `UndeclaredRequirementStage` takes the errors on a requirement that an implementation does not
 declare, and `UnimportedAbstractTypeStage` those on a type that it does not import. The two share
 what they remember, since an import can also meet the requirement for the same type, and one report
-then covers both. `ClassifyUseTypeMisspelling` finds the type that a misspelled import means. Each
-asks about the program: which definition stands where the error points, what its component requires,
-and which trait declares a type of that name. A test can answer that from lists, since neither the
-questions nor the answers name a compiler type.
+then covers both. `IllFormedTypeStage` drops the errors on a type that follow from such a report.
+`ClassifyUseTypeMisspelling` finds the type that a misspelled import means. Each asks about the
+program: which definition stands where the error points, what its component requires, and which
+trait declares a type of that name. A test can answer that from lists, since neither the questions
+nor the answers name a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

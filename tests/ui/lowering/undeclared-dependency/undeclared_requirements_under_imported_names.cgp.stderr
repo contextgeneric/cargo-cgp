@@ -1,0 +1,19 @@
+error[E0277]: [CGP-E036] the provider trait `GreetProvider` requires `Tagged<u8>` and `Items` of the context, but the provider `GreetNothing` does not declare them
+  --> src/main.rs:48:5
+   |
+48 |     #[cgp_impl(new GreetNothing)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(Tagged<u8>)]`
+   = help: import it with `#[use_type(Items.Item)]`
+
+error[E0425]: [CGP-E035] the abstract type `Item` is used but not imported
+  --> src/main.rs:64:32
+   |
+64 |         fn take(&self, _item: &Item) -> bool {
+   |                                ^^^^
+   |
+   = help: import it with `#[use_type(Items.Item)]`
+
+Some errors have detailed explanations: E0277, E0425.
+For more information about an error, try `rustc --explain E0277`.

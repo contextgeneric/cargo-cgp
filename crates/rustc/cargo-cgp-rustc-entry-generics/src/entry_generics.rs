@@ -4,11 +4,10 @@
 
 use cargo_cgp_entry_generics::{
     EntryTrait, EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType,
-    ImplParam, ImplParamLister, ImplParamListerComponent, LifetimeEraser, LifetimeEraserComponent,
-    NamedParamLister, NamedParamListerComponent, OwnNameNamespaceDescriber,
-    OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound, ParamBoundLister,
-    ParamBoundListerComponent, ParamImpl, ParamImplLister, ParamImplListerComponent, ParamKind,
-    ParamReplacer, ParamReplacerComponent,
+    ImplParam, ImplParamLister, ImplParamListerComponent, NamedParamLister,
+    NamedParamListerComponent, OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent,
+    ParamBinding, ParamBound, ParamBoundLister, ParamBoundListerComponent, ParamImpl,
+    ParamImplLister, ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
@@ -21,7 +20,9 @@ use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
-/// Lists the impls by a scan of the crate's, as [`impls_declaring_param_at`] does.
+/// Lists the impls by a scan of the crate's, as [`impls_declaring_param_at`] does, and puts those
+/// first whose parameter has the expansion of the span. The tokens that a `macro_rules!` macro
+/// writes carry the call that they come from, also through a macro of CGP's.
 #[cgp_impl(new ListImplsDeclaringParam)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
@@ -33,7 +34,10 @@ use rustc_span::def_id::DefId;
 impl<'tcx> ParamImplLister {
     fn impls_with_param_at(&self, span: Span) -> Vec<ParamImpl> {
         let tcx = self.tcx();
-        impls_declaring_param_at(tcx, span)
+        let mut declaring: Vec<_> = impls_declaring_param_at(tcx, span).collect();
+        declaring.sort_by_key(|(_, param, _)| tcx.def_span(param.def_id).ctxt() != span.ctxt());
+        declaring
+            .into_iter()
             .map(|(impl_did, param, trait_ref)| ParamImpl {
                 impl_did,
                 trait_did: trait_ref.def_id,
@@ -86,12 +90,17 @@ impl<'tcx> ImplParamLister {
     }
 
     fn param_bindings(&self, impl_did: DefId) -> Vec<ParamBinding> {
-        self.tcx()
-            .clauses_of(impl_did)
+        let tcx = self.tcx();
+        let own = tcx
+            .impl_trait_ref(impl_did)
+            .instantiate_identity()
+            .skip_norm_wip();
+        tcx.clauses_of(impl_did)
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_projection_clause())
             .map(|projection| projection.skip_binder())
+            .filter(|projection| projection.projection_term.trait_ref(tcx) != own)
             .map(|projection| ParamBinding {
                 inputs: projection
                     .projection_term
@@ -162,16 +171,6 @@ impl<'tcx> OwnNameNamespaceDescriber {
     }
 }
 
-/// Erases the regions of the compiler's type.
-#[cgp_impl(new EraseRegions)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasTyType.{Ty = Ty<'tcx>})]
-impl<'tcx> LifetimeEraser {
-    fn erase_lifetimes(&self, ty: Ty) -> Ty {
-        self.tcx().erase_and_anonymize_regions(ty)
-    }
-}
-
 /// The parameter `param` as a decision reads it.
 fn impl_param(tcx: TyCtxt<'_>, param: &ty::GenericParamDef) -> ImplParam {
     ImplParam {
@@ -186,8 +185,8 @@ fn impl_param(tcx: TyCtxt<'_>, param: &ty::GenericParamDef) -> ImplParam {
     }
 }
 
-/// The indices of the type and const parameters `arg` names, at any depth, each once, since the
-/// compiler's walk passes over a part that it has seen. A lifetime counts for none.
+/// The indices of the parameters `arg` names, at any depth, each once, since the compiler's walk
+/// passes over a part that it has seen. A lifetime that a `for<'x>` binds is none.
 fn param_indices(arg: GenericArg<'_>) -> Vec<u32> {
     arg.walk()
         .filter_map(|inner| match inner.kind() {
@@ -199,7 +198,10 @@ fn param_indices(arg: GenericArg<'_>) -> Vec<u32> {
                 ty::ConstKind::Param(param) => Some(param.index),
                 _ => None,
             },
-            GenericArgKind::Lifetime(_) => None,
+            GenericArgKind::Lifetime(lifetime) => match lifetime.kind() {
+                ty::ReEarlyParam(param) => Some(param.index),
+                _ => None,
+            },
         })
         .collect()
 }

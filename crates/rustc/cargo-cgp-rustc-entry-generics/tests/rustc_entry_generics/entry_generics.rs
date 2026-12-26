@@ -4,9 +4,9 @@
 //! parameters of impls that the compiler accepts.
 
 use cargo_cgp_entry_generics::{
-    CanDescribeNamespaceByOwnName as _, CanEraseLifetimes as _, CanListImplParams as _,
-    CanListNamedParams as _, CanListParamBounds as _, CanListParamImpls as _,
-    CanReadEntryTrait as _, CanReplaceParam as _, EntryTrait, ParamKind,
+    CanDescribeNamespaceByOwnName as _, CanListImplParams as _, CanListNamedParams as _,
+    CanListParamBounds as _, CanListParamImpls as _, CanReadEntryTrait as _, CanReplaceParam as _,
+    EntryTrait, ParamKind,
 };
 use cargo_cgp_facts::{CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _};
 use cargo_cgp_rustc_handle::byte_range;
@@ -77,12 +77,14 @@ fn a_parameter_of_an_entry_gives_each_of_its_impls() {
 }
 
 // Property: the parameters of an impl come in the order of their declaration, each with its kind. A
-//   type names the type and const parameters in it at any depth, each once, and no lifetime.
+//   type names the parameters in it at any depth, each once: a type, a constant, and a lifetime,
+//   also one of a reference. A lifetime that a function pointer binds, and `'static`, are none.
 #[test]
 fn an_impl_lists_its_parameters_with_their_kinds() {
     let items = format!(
         "{SHOP}pub struct Key<'a, T, const N: usize>(pub PhantomData<(&'a (), T)>);\n\
-         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>: Any<(T, T)> }} }}"
+         delegate_components! {{ App {{ <'a, T, const N: usize> Key<'a, Vec<T>, N>:\n\
+         Any<for<'x> fn(&'x u8, &'a u8, &'static u8, &'a u8)> }} }}"
     );
     with_subject(&items, "Subject = App", |cx, app, _| {
         let entry = only_entry(cx, app);
@@ -100,9 +102,12 @@ fn an_impl_lists_its_parameters_with_their_kinds() {
             ]
         );
         let key = cx.wiring_entries(app)[0].key;
-        assert_eq!(cx.params_named_in(key), [params[1].index, params[2].index]);
+        assert_eq!(
+            cx.params_named_in(key),
+            [params[0].index, params[1].index, params[2].index]
+        );
         let delegate = cx.delegate_of(entry).expect("the value");
-        assert_eq!(cx.params_named_in(delegate), [params[1].index]);
+        assert_eq!(cx.params_named_in(delegate), [params[0].index]);
     });
 }
 
@@ -136,6 +141,50 @@ fn a_loop_binds_its_provider_by_its_variable() {
         assert_eq!(binding.inputs, [index_of("T")]);
         assert_eq!(binding.outputs, [index_of("Provider")]);
     });
+}
+
+// Property: of the impls that several calls of one macro write, those of the call that the place
+//   comes from stand first, and every impl is listed for each call.
+#[test]
+fn the_impls_of_the_same_macro_call_stand_first() {
+    let items = format!(
+        "{SHOP}pub struct Shop;\n\
+         macro_rules! wire {{ ($table:ident) => {{\n\
+             delegate_components! {{ $table {{ <T> Wrap<T>: Any<T> }} }}\n\
+         }} }}\n\
+         wire!(App);\n\
+         wire!(Shop);"
+    );
+    for table in ["App", "Shop"] {
+        with_subject(&items, &format!("Subject = {table}"), |cx, table, _| {
+            let impls = cx.impls_with_param_at(place_of(cx, only_entry(cx, table), "T"));
+            let of_table: Vec<_> = impls.iter().map(|found| found.self_ty == table).collect();
+            assert_eq!(of_table, [true, true, false, false], "`{table}`");
+        });
+    }
+}
+
+// Property: a bound on an associated type is listed exactly when it is not on the impl's own trait
+//   reference: one for the same key and another table counts, and so does one for another key of
+//   the same table.
+#[test]
+fn a_bound_on_the_impl_itself_binds_nothing() {
+    for (bound, counts) in [
+        ("Shop<T>: DelegateComponent<Wrap<T>, Delegate = T>", false),
+        ("Self: DelegateComponent<Wrap<T>, Delegate = T>", false),
+        ("Shop<T>: DelegateComponent<Wrap<u8>, Delegate = T>", true),
+        ("Shop<u8>: DelegateComponent<Wrap<T>, Delegate = T>", true),
+    ] {
+        let items = format!(
+            "use cgp::core::component::DelegateComponent;\n\
+             {SHOP}pub struct Shop<T>(pub T);\n\
+             impl<T> DelegateComponent<Wrap<T>> for Shop<T> where {bound} {{ type Delegate = T; }}"
+        );
+        with_subject(&items, "Subject = Shop<u16>", |cx, shop, _| {
+            let bindings = cx.param_bindings(only_entry(cx, shop));
+            assert_eq!(bindings.len(), usize::from(counts), "{bound}");
+        });
+    }
 }
 
 // Property: a bound on another type than a parameter is left out.
@@ -224,20 +273,9 @@ fn a_namespace_reads_by_the_own_names_of_its_types() {
     });
 }
 
-// Property: an erased lifetime prints as `'_` in a type's arguments, and everything else stays.
-#[test]
-fn a_type_without_its_lifetimes_keeps_the_rest() {
-    let items = "pub struct Named<'a, T>(pub &'a T);";
-    with_subject(items, "Subject = Named<'static, u8>", |cx, named, _| {
-        assert_eq!(cx.print_ty_by_own_name(named), "Named<'static, u8>");
-        let erased = cx.erase_lifetimes(named);
-        assert_eq!(cx.print_ty_by_own_name(erased), "Named<'_, u8>");
-    });
-}
-
 // Property: the entries of one loop share the place of its variables, and their impls stand there
 //   in the order of the entries.
-// Concern: a decision reads the first of them alone.
+// Concern: a decision reports the first of them that has the mistake.
 // Handled: the impls are listed as the crate's items are.
 #[test]
 fn the_entries_of_a_loop_stand_in_written_order() {

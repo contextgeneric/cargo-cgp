@@ -3,7 +3,9 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{TraitParam, WrittenType};
-use cargo_cgp_undeclared_traits::{ClassifyUndeclaredTrait as _, ReceiverType, UndeclaredTrait};
+use cargo_cgp_undeclared_traits::{
+    ClassifyUndeclaredTrait as _, DeclaredAs, DeclaredReceiver as _, ReceiverType, UndeclaredTrait,
+};
 
 use crate::undeclared_traits::call_cx::{
     CARET, Change, FN_IMPL, Fixed, Kind, PROVIDER_IMPL, ProgramCx, at, call_in, declared, shop,
@@ -19,7 +21,7 @@ fn greeting() -> ProgramCx {
     program
 }
 
-/// What the call `call` of a method of `path` on `context` fixes.
+/// What the call `call` of a method of `path` on `context` fixes, in the form `context.method(…)`.
 fn fixes(
     call: usize,
     path: &'static str,
@@ -35,9 +37,10 @@ fn fixes(
     }
 }
 
-/// The claim on the call at the caret, where the diagnostic names `spans`.
+/// The claim on the call at the caret, where the diagnostic names `spans` and says that the call is
+/// on the context of [`FN_IMPL`].
 fn classify(program: &ProgramCx, spans: &[ByteRange]) -> Option<Claim<UndeclaredTrait>> {
-    program.classify_undeclared_trait(CARET, spans)
+    program.classify_undeclared_trait(CARET, "Self", spans)
 }
 
 /// The name of the trait that is reported, or `None` for any other answer.
@@ -90,14 +93,53 @@ fn a_trait_is_reported_only_in_the_impl_of_a_definition() {
     }
 }
 
-// Property: a call is on the context when its qualifier or the annotation of its receiver has the
-//   name of the context's parameter, or is the `Self` of an impl for the context, when the receiver
-//   is a parameter of that type, or, in an impl for the context itself, when nothing declares the
-//   receiver.
-// Concern: `#[uses]` cannot bound another parameter, so a call on one needs another fix.
-// Handled: a declared type decides, and only the lack of one is taken for the context.
+// Property: a trait is reported exactly when the type that the compiler gives the receiver is the
+//   context of the impl around the call, whatever the program declares the receiver as.
+// Concern: `#[uses]` cannot bound another type, also one that holds the context, so a call on one
+//   needs another fix.
+// Handled: the whole type is compared with the name of the context's parameter.
 #[test]
-fn a_call_counts_only_on_the_context() {
+fn the_receivers_type_decides_whether_a_call_is_on_the_context() {
+    type Receiver = ReceiverType<ProgramCx>;
+    for (impl_did, context, name) in [
+        (FN_IMPL, "?Self", "Self"),
+        (PROVIDER_IMPL, "?Context", "Context"),
+    ] {
+        for declared in [
+            Receiver::Parameter(context),
+            Receiver::Parameter("Text"),
+            Receiver::Annotated(WrittenType::<ProgramCx>::Other),
+            Receiver::Unread,
+        ] {
+            let mut program = shop();
+            program.calls = vec![call_in(impl_did, 1, "greet", None)];
+            program.receivers = vec![(1, declared)];
+            program.fixed = vec![fixes(1, "shop::CanGreet", context, &[])];
+            let on = |receiver: &str| {
+                program
+                    .classify_undeclared_trait(CARET, receiver, &[])
+                    .is_some()
+            };
+            assert!(on(name), "`{impl_did}`, {declared:?}");
+            for other in [
+                "T",
+                "Text",
+                &format!("Option<{name}>"),
+                &format!("a::{name}"),
+                "",
+            ] {
+                assert!(!on(other), "`{impl_did}`, {declared:?}, on `{other}`");
+            }
+        }
+    }
+}
+
+// Property: a call declares its receiver as the context when its qualifier or the annotation of the
+//   receiver has the name of the context's parameter, or is the `Self` of an impl for the context,
+//   or when the receiver is a parameter of that type. Any other declaration is of another type, and
+//   a receiver without one is unread.
+#[test]
+fn a_receiver_is_declared_as_the_context_by_its_name_or_its_type() {
     type Written = WrittenType<ProgramCx>;
     type Receiver = ReceiverType<ProgramCx>;
     for (impl_did, context, param, shadow) in [
@@ -109,50 +151,100 @@ fn a_call_counts_only_on_the_context() {
             "nested::Context",
         ),
     ] {
-        let is_fn = impl_did == FN_IMPL;
+        let blanket_impl = (impl_did == FN_IMPL).then_some(impl_did);
+        let of_self = match blanket_impl {
+            Some(_) => DeclaredAs::Context,
+            None => DeclaredAs::Another,
+        };
         let written = [
-            (Written::Param(param), true),
-            (Written::Param(shadow), true),
-            (Written::Param("nested::Other"), false),
-            (Written::ImplSelf(impl_did), is_fn),
-            (Written::ImplSelf("another impl"), false),
-            (Written::Definition, false),
-            (Written::Other, false),
+            (Written::Param(param), DeclaredAs::Context),
+            (Written::Param(shadow), DeclaredAs::Context),
+            (Written::Param("nested::Other"), DeclaredAs::Another),
+            (Written::ImplSelf(impl_did), of_self),
+            (Written::ImplSelf("another impl"), DeclaredAs::Another),
+            (Written::Definition, DeclaredAs::Another),
+            (Written::Other, DeclaredAs::Another),
         ];
         let receivers = [
-            (Receiver::Parameter(context), true),
-            (Receiver::Parameter("?T"), false),
-            (Receiver::Parameter("Text"), false),
-            (Receiver::Unread, is_fn),
+            (Receiver::Parameter(context), DeclaredAs::Context),
+            (Receiver::Parameter("?T"), DeclaredAs::Another),
+            (Receiver::Parameter("Text"), DeclaredAs::Another),
+            (Receiver::Unread, DeclaredAs::Unread),
         ];
-        let annotated = written.map(|(written, counts)| (Receiver::Annotated(written), counts));
+        let annotated = written.map(|(written, expected)| (Receiver::Annotated(written), expected));
         let by_receiver = receivers.into_iter().chain(annotated);
         let cases = by_receiver
-            .map(|(receiver, counts)| (None, receiver, counts))
-            .chain(written.map(|(written, counts)| (Some(written), Receiver::Unread, counts)));
-        for (qualifier, receiver, counts) in cases {
+            .map(|(receiver, expected)| (None, receiver, expected))
+            .chain(written.map(|(written, expected)| (Some(written), Receiver::Unread, expected)));
+        for (qualifier, receiver, expected) in cases {
             let mut program = shop();
-            program.calls = vec![call_in(impl_did, 1, "greet", qualifier)];
+            let (_, call) = call_in(impl_did, 1, "greet", qualifier);
             program.receivers = vec![(1, receiver)];
-            program.fixed = vec![fixes(1, "shop::CanGreet", context, &[])];
             assert_eq!(
-                reported(&program, &[]).is_some(),
-                counts,
+                program.declared_receiver(&call, context, blanket_impl),
+                expected,
                 "`{impl_did}`, {qualifier:?}, {receiver:?}"
             );
         }
     }
 }
 
-// Property: of several calls at the caret, the last one decides, whether it is a mistake or not.
+// Property: of two calls at the caret, the one whose receiver is declared as the context is taken
+//   before one without a declaration, and that one before a call on another type. Of two that are
+//   alike, the last one is taken.
+// Concern: a macro writes a call on the context beside one on another type, and rustc reports each
+//   at the same place. The help writes the arguments of the call that is taken.
+// Handled: the calls are ranked by what their receivers are declared as.
 #[test]
-fn the_last_call_at_the_caret_decides() {
+fn the_call_that_is_declared_on_the_context_is_taken() {
+    type Receiver = ReceiverType<ProgramCx>;
+    // From the least to the most likely.
+    let kinds = [
+        Receiver::Parameter("Text"),
+        Receiver::Unread,
+        Receiver::Parameter("?Self"),
+    ];
+    for (first, of_first) in kinds.into_iter().enumerate() {
+        for (second, of_second) in kinds.into_iter().enumerate() {
+            let mut program = greeting();
+            program.traits[1].params = types(&["A"]);
+            program.calls.push(call_in(FN_IMPL, 2, "greet", None));
+            program.receivers = vec![(1, of_first), (2, of_second)];
+            program.fixed = vec![
+                fixes(1, "shop::CanGreet", "?Self", &[Some("u8")]),
+                fixes(2, "shop::CanGreet", "?Self", &[Some("bool")]),
+            ];
+            let expected = if first > second {
+                "CanGreet<u8>"
+            } else {
+                "CanGreet<bool>"
+            };
+            match classify(&program, &[]) {
+                Some(Claim::Take(found)) => {
+                    assert_eq!(
+                        found.bound.as_deref(),
+                        Some(expected),
+                        "{of_first:?}, {of_second:?}"
+                    );
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+}
+
+// Property: a call in an impl that takes no `#[uses]`, or whose context has another name, never
+//   stands for one that the message can be about.
+#[test]
+fn a_call_in_another_impl_at_the_caret_is_passed() {
     let mut program = greeting();
-    let on_text = (2, ReceiverType::<ProgramCx>::Parameter("Text"));
-    program.receivers.push(on_text);
-    program.calls.push(call_in(FN_IMPL, 2, "greet", None));
-    assert_eq!(reported(&program, &[]), None);
-    program.calls.reverse();
+    program.calls.push(call_in(PROVIDER_IMPL, 2, "greet", None));
+    program
+        .calls
+        .push(call_in("impl by hand", 3, "greet", None));
+    program
+        .receivers
+        .push((2, ReceiverType::<ProgramCx>::Parameter("?Context")));
     assert_eq!(reported(&program, &[]).as_deref(), Some("CanGreet"));
 }
 
@@ -184,19 +276,22 @@ fn crowded(qualifier: Option<WrittenType<ProgramCx>>, is_method: bool) -> Progra
     for found in &mut program.traits {
         found.functions[0].1 = is_method;
         let mut fixed = fixes(1, found.path, "?Self", &[]);
-        fixed.skip_receiver = is_method;
+        fixed.skip_receiver = is_method && qualifier.is_none();
         program.fixed.push(fixed);
     }
     program
 }
 
 // Property: the candidates of a call are the consumer traits and then the blanket traits, each in
-//   the compiler's order, and the first that the impl does not declare is reported. With a trait
-//   that the diagnostic points at, only such traits count.
+//   the compiler's order, and the first that the impl does not declare is reported. A bound by the
+//   trait declares it when it is on the context. With a trait that the diagnostic points at, only
+//   such traits count.
 // Concern: traits of different modules share a method's name, and a provider trait has the function
 //   of its consumer trait.
 // Handled: a place in the diagnostic on a trait's definition decides, and provider traits and plain
 //   ones are no candidates.
+// Concern: a bound on another type, as in `where Friend: CanGreet`, looks like the declaration.
+// Handled: the trait is still reported beside such a bound.
 #[test]
 fn the_first_undeclared_candidate_is_reported() {
     let in_order = ["CanGreet", "CanGreetAll", "Greet", "GreetAgain"];
@@ -211,6 +306,9 @@ fn the_first_undeclared_candidate_is_reported() {
                 declared.filter(|declared| declared.path.ends_with(&format!("::{expected}")));
             let path = path.next().expect("the trait is declared").path;
             program.bounds.push((FN_IMPL, path, "?T"));
+            let found = reported(&program, &[]);
+            assert_eq!(found.as_deref(), Some(expected), "bounded on another type");
+            program.bounds.push((FN_IMPL, path, "?Self"));
         }
         assert_eq!(classify(&program, &[]), None, "each one is declared");
 
@@ -240,6 +338,56 @@ fn the_first_undeclared_candidate_is_reported() {
     }
 }
 
+// Property: with a trait in scope at the call, only such candidates count, in their order, and a
+//   place in the diagnostic chooses among them alone. A trait in scope that is no candidate
+//   changes nothing.
+// Concern: for `Self::greet(self)`, rustc points at no trait, and the first consumer trait can be
+//   one that the module does not import.
+// Handled: the traits in scope at the call are read, whatever the diagnostic points at.
+#[test]
+fn a_candidate_in_scope_is_reported_before_the_others() {
+    let of_self = Some(WrittenType::<ProgramCx>::ImplSelf(FN_IMPL));
+    for (qualifier, is_method) in [(None, true), (of_self, true), (of_self, false)] {
+        for (in_scope, noted, expected) in [
+            (&[(1, "fns::Greet")][..], None, Some("Greet")),
+            (
+                &[(1, "fns::GreetAgain"), (1, "mall::CanGreetAll")],
+                None,
+                Some("CanGreetAll"),
+            ),
+            (
+                &[(1, "fns::GreetAgain"), (1, "mall::CanGreetAll")],
+                Some("fns::GreetAgain"),
+                Some("GreetAgain"),
+            ),
+            (&[(1, "fns::Greet")], Some("shop::CanGreet"), Some("Greet")),
+            (&[(1, "shop::Plain")], None, Some("CanGreet")),
+            (&[(1, "shop::Greeter")], None, Some("CanGreet")),
+            (&[(2, "fns::Greet")], None, Some("CanGreet")),
+        ] {
+            let mut program = crowded(qualifier, is_method);
+            program.in_scope = in_scope.to_vec();
+            let at_noted = program.traits.iter();
+            let at_noted = at_noted.filter(|declared| Some(declared.path) == noted);
+            let spans: Vec<_> = at_noted.map(|declared| declared.at).collect();
+            let found = reported(&program, &spans);
+            assert_eq!(
+                found.as_deref(),
+                expected,
+                "{qualifier:?}, {in_scope:?}, {noted:?}"
+            );
+        }
+        let mut program = crowded(qualifier, is_method);
+        program.in_scope = vec![(1, "fns::Greet")];
+        program.bounds = vec![(FN_IMPL, "fns::Greet", "?Self")];
+        assert_eq!(
+            classify(&program, &[]),
+            None,
+            "the one in scope is declared"
+        );
+    }
+}
+
 // Property: a trait that is declared under its provider trait drops the error, also when it is
 //   declared by itself as well. A candidate before it that is not declared is reported, and one
 //   that is declared is passed.
@@ -258,6 +406,60 @@ fn a_trait_declared_under_its_provider_trait_drops_the_error() {
         Some("Greet"),
         "another impl's"
     );
+}
+
+// Property: the message and the bound have the name that the module around the impl has for the
+//   trait, and that of its declaration where the module has none.
+// Concern: `use GetCount as Counted` leaves the module without the name `GetCount`.
+// Handled: the name is looked up among those of the module around the impl.
+#[test]
+fn a_trait_has_the_name_that_the_module_gives_it() {
+    let named = |module_names: &[_]| {
+        let mut program = greeting();
+        program.traits[1].params = types(&["A"]);
+        program.fixed = vec![fixes(1, "shop::CanGreet", "?Self", &[Some("u8")])];
+        program.module_names = module_names.to_vec();
+        match classify(&program, &[]) {
+            Some(Claim::Take(found)) => (found.trait_name, found.bound.expect("a bound")),
+            other => panic!("{other:?}"),
+        }
+    };
+    let own = ("CanGreet".to_owned(), "CanGreet<u8>".to_owned());
+    let renamed = ("Greets".to_owned(), "Greets<u8>".to_owned());
+    assert_eq!(named(&[]), own);
+    assert_eq!(named(&[(FN_IMPL, "shop::CanGreet", "Greets")]), renamed);
+    assert_eq!(named(&[(PROVIDER_IMPL, "shop::CanGreet", "Greets")]), own);
+    assert_eq!(named(&[(FN_IMPL, "shop::Greeter", "Greets")]), own);
+}
+
+// Property: the arguments of a call are compared with the function's inputs after the receiver
+//   exactly when the call is a method call, since only a call by a path writes the receiver.
+#[test]
+fn a_call_by_a_path_writes_its_receiver() {
+    let of_self = Some(WrittenType::<ProgramCx>::ImplSelf(FN_IMPL));
+    for (qualifier, has_receiver, skip_receiver) in [
+        (None, true, true),
+        (of_self, true, false),
+        (of_self, false, false),
+    ] {
+        let mut program = greeting();
+        program.calls = vec![call_in(FN_IMPL, 1, "greet", qualifier)];
+        program.traits[1].params = types(&["A"]);
+        program.traits[1].functions[0].1 = has_receiver;
+        let mut wrong = fixes(1, "shop::CanGreet", "?Self", &[None]);
+        wrong.skip_receiver = !skip_receiver;
+        let mut right = fixes(1, "shop::CanGreet", "?Self", &[Some("u8")]);
+        right.skip_receiver = skip_receiver;
+        program.fixed = vec![wrong, right];
+        match classify(&program, &[]) {
+            Some(Claim::Take(found)) => assert_eq!(
+                found.bound.as_deref(),
+                Some("CanGreet<u8>"),
+                "{qualifier:?}, with a receiver: {has_receiver}"
+            ),
+            other => panic!("{other:?}"),
+        }
+    }
 }
 
 // Property: the bound has each argument that the call fixes, and a parameter stands by its name,

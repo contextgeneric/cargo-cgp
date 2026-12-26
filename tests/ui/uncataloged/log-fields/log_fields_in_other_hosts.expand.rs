@@ -2,9 +2,10 @@
 //! Log fields that are not `LogValue`s in a `#[cgp_impl]` provider, an `async` function, and a
 //! `#[cgp_module]`.
 //!
-//! The tool words the first two as in a `#[cgp_fn]`. `Item` is the module's own type, which the
-//! module's functions name as an associated type of the trait `Ports`. The help there bounds that
-//! type in `#[uses]`, although `?item` compiles without the bound.
+//! The tool words the first two as in a `#[cgp_fn]`, and `Item`, a type of the module, as any other
+//! type. `Price` holds an abstract type, so the module writes a hidden struct for it. The error
+//! names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a bound
+//! of `Rate` by `Debug` is enough for `?price`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -100,7 +101,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                28u32,
+                29u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <__Context__ as CanFilterLog<
@@ -149,7 +150,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                36u32,
+                37u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -175,7 +176,94 @@ where
         };
     }
 }
+pub trait HasRateType {
+    type Rate;
+}
+impl<__Context__> HasRateType for __Context__
+where
+    __Context__: RateTypeProvider<__Context__>,
+{
+    type Rate = <__Context__ as RateTypeProvider<__Context__>>::Rate;
+}
+///Provider trait for [`HasRateType`]. A provider imports this trait's component key, [`RateTypeProviderComponent`], beside it.
+pub trait RateTypeProvider<
+    __Context__,
+>: IsProviderFor<RateTypeProviderComponent, __Context__, ()> {
+    type Rate;
+}
+impl<__Provider__, __Context__> RateTypeProvider<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<RateTypeProviderComponent>
+        + IsProviderFor<RateTypeProviderComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        RateTypeProviderComponent,
+    >>::Delegate: RateTypeProvider<__Context__>,
+{
+    type Rate = <<__Provider__ as DelegateComponent<
+        RateTypeProviderComponent,
+    >>::Delegate as RateTypeProvider<__Context__>>::Rate;
+}
+///Component marker for [`HasRateType`].
+pub struct RateTypeProviderComponent;
+impl<__Context__> RateTypeProvider<__Context__> for UseContext
+where
+    __Context__: HasRateType,
+{
+    type Rate = <__Context__ as HasRateType>::Rate;
+}
+impl<__Context__> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+for UseContext
+where
+    __Context__: HasRateType,
+{}
+impl<__Context__, __Components__, __Path__> RateTypeProvider<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: RateTypeProvider<__Context__>,
+{
+    type Rate = <<__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate as RateTypeProvider<__Context__>>::Rate;
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+        + RateTypeProvider<__Context__>,
+{}
+impl<Rate, __Context__> RateTypeProvider<__Context__> for UseType<Rate> {
+    type Rate = Rate;
+}
+impl<Rate, __Context__> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+for UseType<Rate> {}
+impl<__Provider__, Rate, __Context__> RateTypeProvider<__Context__>
+for WithProvider<__Provider__>
+where
+    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = Rate>,
+{
+    type Rate = Rate;
+}
+impl<
+    __Provider__,
+    Rate,
+    __Context__,
+> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+for WithProvider<__Provider__>
+where
+    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = Rate>,
+{}
 mod ports {
+    use super::HasRateType;
     pub struct Item;
     #[automatically_derived]
     impl ::core::fmt::Debug for Item {
@@ -185,27 +273,51 @@ mod ports {
             ::core::fmt::Formatter::write_str(f, "Item")
         }
     }
+    #[doc(hidden)]
+    pub struct __Price<Rate> {
+        pub rate: Rate,
+    }
+    #[automatically_derived]
+    impl<Rate: ::core::fmt::Debug> ::core::fmt::Debug for __Price<Rate> {
+        #[inline]
+        #[rustc_trivial_field_reads]
+        fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+            ::core::fmt::Formatter::debug_struct_field1_finish(
+                f,
+                "__Price rate",
+                &&self.rate,
+            )
+        }
+    }
+    pub type Price<Context> = __Price<<Context as HasRateType>::Rate>;
     ///The trait for the `ports` module.
-    pub trait Ports {
+    pub trait Ports: HasRateType {
         ///The `Item` type.
         type Item;
+        ///The `Price` type.
+        type Price;
         ///The `log_item` operation.
         fn log_item(&self, item: &Self::Item);
+        ///The `log_price` operation.
+        fn log_price(&self, price: &Self::Price);
     }
     impl<__Context__> Ports for __Context__
     where
         Self: CanFilterLog<LevelInfo>
             + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
+        Self: HasRateType,
     {
         ///The `Item` type.
         type Item = Item;
+        ///The `Price` type.
+        type Price = Price<Self>;
         fn log_item(&self, item: &Self::Item) {
             {
                 static __CGP_LOG_SITE: LogSite = LogSite::new(
                     "ui::ports",
                     "ui::ports",
                     "src/main.rs",
-                    46u32,
+                    60u32,
                 );
                 const __CGP_LOG_KEYS: &[&str; 1] = &["item"];
                 if <Self as CanFilterLog<
@@ -221,6 +333,37 @@ mod ports {
                         LogEvent {
                             site: &__CGP_LOG_SITE,
                             message: format_args!("item"),
+                            fields: LogFields::new(
+                                __CGP_LOG_KEYS,
+                                &[__cgp_log_value_0 as &dyn LogValue],
+                            ),
+                        },
+                    );
+                }
+            };
+        }
+        fn log_price(&self, price: &Self::Price) {
+            {
+                static __CGP_LOG_SITE: LogSite = LogSite::new(
+                    "ui::ports",
+                    "ui::ports",
+                    "src/main.rs",
+                    64u32,
+                );
+                const __CGP_LOG_KEYS: &[&str; 1] = &["price"];
+                if <Self as CanFilterLog<
+                    LevelInfo,
+                >>::log_enabled(&LevelInfo, &__CGP_LOG_SITE, __CGP_LOG_KEYS) {
+                    let __cgp_log_value_0 = &(price);
+                    <Self as CanLogWithContext<
+                        LevelInfo,
+                        LogEvent<'_>,
+                    >>::log_with_context(
+                        ::core::borrow::Borrow::<Self>::borrow(&self),
+                        LevelInfo,
+                        LogEvent {
+                            site: &__CGP_LOG_SITE,
+                            message: format_args!("price"),
                             fields: LogFields::new(
                                 __CGP_LOG_KEYS,
                                 &[__cgp_log_value_0 as &dyn LogValue],

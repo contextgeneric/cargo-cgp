@@ -1,0 +1,17 @@
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:40:16
+   |
+40 |         if let Place::Outside = place {
+   |                ^^^^^
+   |
+   = help: write the context after the type's name, as `Place::<App>`
+
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:52:16
+   |
+52 |         if let super::Slot::Outside = slot {
+   |                ^^^^^^^^^^^
+   |
+   = help: write the context after the type's name, as `super::Slot::<App>`
+
+For more information about this error, try `rustc --explain E0284`.

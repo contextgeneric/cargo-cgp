@@ -14,6 +14,7 @@ mod leaves;
 mod payload;
 mod payload_cause;
 mod reconcile;
+mod type_giver;
 mod wired_owner;
 
 pub use code::DEP_PAYLOAD_WITHOUT_TRAIT;
@@ -30,7 +31,8 @@ pub use help::{HelpFieldlessVariant, HelpPayloadWithoutTrait};
 pub use leaf_cases::ClassifyPayload;
 pub use leaves::{DispatchLeaf, FieldlessVariant, PayloadWithoutTrait};
 pub use payload::{
-    CanCheckVariant, CanFindPayloadImpl, CanRecognizeLocalPayload, LocalPayloadRecognizer,
+    CanCheckVariant, CanFindPayloadImpl, CanReadFirstPayload, CanRecognizeLocalPayload,
+    FirstPayloadReader, FirstPayloadReaderComponent, LocalPayloadRecognizer,
     LocalPayloadRecognizerComponent, PayloadImplFinder, PayloadImplFinderComponent, VariantChecker,
     VariantCheckerComponent,
 };

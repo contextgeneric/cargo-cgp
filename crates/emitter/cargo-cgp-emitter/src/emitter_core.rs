@@ -92,6 +92,7 @@ impl<InnerEmitter> __EmitterCore<InnerEmitter> {
                 inner,
                 buffer: Vec::new(),
                 unprovable_requirements: Vec::new(),
+                early_headers: Vec::new(),
             })),
             source_map,
             dedup: DedupLedger::new(),

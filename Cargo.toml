@@ -55,6 +55,7 @@ members  = [
     "crates/domain/cargo-cgp-undeclared-requirements",
     "crates/domain/cargo-cgp-getters",
     "crates/domain/cargo-cgp-rejected-derives",
+    "crates/domain/cargo-cgp-module-types",
     "crates/domain/cargo-cgp-dispatch-overlaps",
     "crates/domain/cargo-cgp-body-mistakes",
     "crates/model/cargo-cgp-leaf",
@@ -112,6 +113,7 @@ members  = [
     "crates/rustc/cargo-cgp-rustc-getters",
     "crates/rustc/cargo-cgp-rustc-builder-mistakes",
     "crates/rustc/cargo-cgp-rustc-rejected-derives",
+    "crates/rustc/cargo-cgp-rustc-module-types",
     "crates/rustc/cargo-cgp-rustc-dispatch-overlaps",
     "crates/rustc/cargo-cgp-rustc-body-mistakes",
     "crates/rustc/cargo-cgp-rustc-undeclared-traits",
@@ -304,6 +306,8 @@ cargo-cgp-undeclared-requirements = { version = "=0.2.0", path = "crates/domain/
 cargo-cgp-getters = { version = "=0.2.0", path = "crates/domain/cargo-cgp-getters" }
 # The error of a data derive that rejects an enum's variant, whose consequences are dropped.
 cargo-cgp-rejected-derives = { version = "=0.2.0", path = "crates/domain/cargo-cgp-rejected-derives" }
+# The classes of mistake in a use of a `#[cgp_module]`'s type.
+cargo-cgp-module-types = { version = "=0.2.0", path = "crates/domain/cargo-cgp-module-types" }
 # The class of mistake in a hand-written impl that overlaps the blanket impl of a dispatched trait.
 cargo-cgp-dispatch-overlaps = { version = "=0.2.0", path = "crates/domain/cargo-cgp-dispatch-overlaps" }
 # The classes of mistake in a body that `#[handle_error]` or `#[handle_log]` rewrites.
@@ -434,6 +438,8 @@ cargo-cgp-rustc-getters = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-r
 cargo-cgp-rustc-builder-mistakes = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-builder-mistakes" }
 # What the decision on a rejected derive asks of the compiler.
 cargo-cgp-rustc-rejected-derives = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-rejected-derives" }
+# What the decisions on a use of a module's type ask of the compiler.
+cargo-cgp-rustc-module-types = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-module-types" }
 # What the decision on an overlap with a dispatched trait asks of the compiler.
 cargo-cgp-rustc-dispatch-overlaps = { version = "=0.2.0", path = "crates/rustc/cargo-cgp-rustc-dispatch-overlaps" }
 # What the decisions on a mistake in a rewritten body ask of the compiler.

@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `__Context__: TagFor<u16>` is not satisfied
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new GreetOutput)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<u16>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:28:10
+   |
+27 | #[cgp_component(Greeter)]
+28 | #[extend(TagFor<Item>)]
+   |          ^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: TagFor<Vec<u16>>` is not satisfied
+  --> src/main.rs:40:1
+   |
+40 | #[cgp_impl(new GreetOutputs)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `TagFor<Vec<u16>>` is not implemented for `__Context__`
+   |
+note: required by a bound in `Greeter`
+  --> src/main.rs:28:10
+   |
+27 | #[cgp_component(Greeter)]
+28 | #[extend(TagFor<Item>)]
+   |          ^^^^^^^^^^^^ required by this bound in `Greeter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

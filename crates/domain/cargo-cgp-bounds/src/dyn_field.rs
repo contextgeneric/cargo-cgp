@@ -1,7 +1,7 @@
 //! Deciding what a `UseDyn` component needs where its field's value lacks the generated dyn trait.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindConsumerTrait, CanNameItem, CanPrintTy, HasDefIdType, HasTraitRefType,
+    CanDecodeSymbol, CanFindConsumerTrait, CanNameTrait, CanPrintTy, HasDefIdType, HasTraitRefType,
     HasTyType,
 };
 use cargo_cgp_partial::{CanReadPartial, HasPartialReadType, PartialRead};
@@ -69,7 +69,7 @@ pub trait CanRecognizeDynTrait {
     CanReadPartial,
     CanDecodeSymbol,
     CanFindConsumerTrait,
-    CanNameItem,
+    CanNameTrait,
     CanPrintTy,
     CanPrintBound
 )]
@@ -101,6 +101,6 @@ pub fn dyn_bound_hint(&self, bound: TraitRef, parent: Option<TraitRef>) -> Optio
     Some(BoundHint::DynField {
         field: self.decode_symbol(tag)?,
         dyn_trait: self.print_bound_trait(bound),
-        consumer: self.item_name(consumer),
+        consumer: self.trait_name(consumer),
     })
 }

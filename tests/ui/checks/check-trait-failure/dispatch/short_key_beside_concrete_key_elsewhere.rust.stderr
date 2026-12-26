@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
-  --> src/main.rs:74:9
+  --> src/main.rs:72:9
    |
-74 |         DrawerComponent: (Thin, Circle),
+72 |         DrawerComponent: (Thin, Circle),
    |         ^^^^^^^^^^^^^^^ the trait `IsProviderFor<DrawerComponent, App, (Thin, Circle)>` is not implemented for `RedirectLookup<App, PathCons<DrawerComponent, Nil>>`
    |
    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
@@ -16,20 +16,20 @@ error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProvider
            and 16 others
    = note: required for `App` to implement `CanUseComponent<DrawerComponent, (Thin, Circle)>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:72:1
+  --> src/main.rs:70:1
    |
-72 | / check_components! {
-73 | |     App {
-74 | |         DrawerComponent: (Thin, Circle),
-75 | |     }
-76 | | }
+70 | / check_components! {
+71 | |     App {
+72 | |         DrawerComponent: (Thin, Circle),
+73 | |     }
+74 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RedirectLookup<Canvas<u8>, _>: IsProviderFor<_, Canvas<u8>, _>` is not satisfied
-  --> src/main.rs:80:9
+  --> src/main.rs:78:9
    |
-80 |         DrawerComponent: (Thin, Circle),
+78 |         DrawerComponent: (Thin, Circle),
    |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `IsProviderFor<DrawerComponent, Canvas<u8>, (Thin, Circle)>` is not implemented for `RedirectLookup<Canvas<u8>, PathCons<DrawerComponent, Nil>>`
@@ -45,13 +45,13 @@ error[E0277]: the trait bound `RedirectLookup<Canvas<u8>, _>: IsProviderFor<_, C
            and 16 others
    = note: required for `Canvas<u8>` to implement `CanUseComponent<DrawerComponent, (Thin, Circle)>`
 note: required by a bound in `__CheckCanvas`
-  --> src/main.rs:78:1
+  --> src/main.rs:76:1
    |
-78 | / check_components! {
-79 | |     Canvas<u8> {
-80 | |         DrawerComponent: (Thin, Circle),
-81 | |     }
-82 | | }
+76 | / check_components! {
+77 | |     Canvas<u8> {
+78 | |         DrawerComponent: (Thin, Circle),
+79 | |     }
+80 | | }
    | |_^ required by this bound in `__CheckCanvas`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -6,18 +6,20 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
 use cargo_cgp_rustc_handle::HasTcx;
-use cargo_cgp_rustc_import_paths::{has_one_import_path, public_dependency_path};
+use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
     ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
     EditablePlaceRecognizerComponent, HasComponentType, HasNameSlotType, HasProviderHeaderType,
-    HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
-    KeyedConsumerFinderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
-    NamedDefinitionFinder, NamedDefinitionFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent,
+    HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter,
+    ImportPathCounterComponent, KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader,
+    MarkedKeyReaderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
+    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder,
+    OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
+    ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
+    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader,
+    WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
@@ -26,9 +28,11 @@ use rustc_middle::ty::{self, GenericParamDefKind};
 use rustc_span::def_id::DefId;
 use rustc_span::{BytePos, Span};
 
-use crate::provider_header::provider_header_at;
+use crate::provider_header::{
+    header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
+};
 use crate::scope::module_imports;
-use crate::slot::name_slots_at;
+use crate::slot::{name_slots_at, other_entry, written_key};
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
@@ -38,6 +42,26 @@ use crate::use_place::use_place;
 impl<'tcx> NameSlotLister {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         name_slots_at(self.tcx(), span)
+    }
+}
+
+/// Reads the key off the HIR of the entry's impl, each part of a path by its own span.
+#[cgp_impl(new ReadKeyFromSource)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> WrittenKeyReader {
+    fn written_key(&self, impl_did: DefId) -> Option<String> {
+        written_key(self.tcx(), impl_did)
+    }
+}
+
+/// Compares the keys and the `Self` types of the crate's entries.
+#[cgp_impl(new CompareEntries)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> OtherEntryFinder {
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
+        other_entry(self.tcx(), impl_did, item)
     }
 }
 
@@ -52,6 +76,24 @@ impl<'tcx> NameSlotLister {
 impl<'tcx> ProviderHeaderFinder {
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader> {
         provider_header_at(self.tcx(), span)
+    }
+
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader> {
+        header_of_path_at(self.tcx(), span)
+    }
+
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader> {
+        header_of_provider_at(self.tcx(), span)
+    }
+}
+
+/// Reads the key off the `IsProviderFor` impl at the same place.
+#[cgp_impl(new ReadMarkerImplBeside)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> MarkedKeyReader {
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId> {
+        marked_key(self.tcx(), impl_did)
     }
 }
 
@@ -190,6 +232,16 @@ impl<'tcx> ScopeReader {
     }
 }
 
+/// Searches the public modules of the item's crate, as [`hiding_crate`] does.
+#[cgp_impl(new SearchDefiningCrate)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> HidingCrateFinder {
+    fn hiding_crate(&self, item: DefId) -> Option<String> {
+        hiding_crate(self.tcx(), item).map(|name| name.to_string())
+    }
+}
+
 /// Searches the modules of the crates, as [`has_one_import_path`] does.
 #[cgp_impl(new CountPathsInModules)]
 #[uses(HasTcx<'tcx>)]
@@ -245,16 +297,17 @@ impl<'tcx> AttributeReader {
             return None;
         };
         let source_map = tcx.sess.source_map();
-        let trait_name = imp.of_trait?.trait_ref.path.segments.last()?.ident.span;
-        if imp.self_ty.span.lo() < trait_name.lo() {
+        imp.of_trait?;
+        let impl_span = tcx.def_span(impl_did);
+        // In a macro of the program, the provider can be an argument of the call, which stands at
+        // another place of the source than the attribute.
+        if imp.self_ty.span.ctxt() == impl_span.ctxt() && imp.self_ty.span.lo() < impl_span.lo() {
             return Some(AttributeSource::HoldsProvider {
                 provider: source_map.span_to_snippet(imp.self_ty.span).ok()?,
                 before: source_map.span_to_prev_source(imp.self_ty.span).ok()?,
             });
         }
-        let before = source_map
-            .span_to_prev_source(tcx.def_span(impl_did))
-            .ok()?;
+        let before = source_map.span_to_prev_source(impl_span).ok()?;
         Some(AttributeSource::AboveImpl { before })
     }
 

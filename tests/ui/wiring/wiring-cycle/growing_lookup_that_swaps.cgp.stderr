@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E021] the wiring for the consumer trait `CanShow<Two<u8, u16>>` on context `App` never resolves, because the lookup grows at every step (`CanShow<Two<u16, Vec<u8>>>`, …)
+  --> src/main.rs:37:9
+   |
+37 |         ShowerComponent: Two<u8, u16>,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: wire a provider in place of `ShowSwapped`, which provides `Shower<Two<u8, u16>>` for `App` by requiring `CanShow<Two<u16, Vec<u8>>>` on `App`, a larger type at every step
+
+For more information about this error, try `rustc --explain E0275`.

@@ -1,13 +1,12 @@
 //! Log calls in functions that the program's macros write.
 //!
-//! The tool finds the fields of an error by the outermost macro call. `log_functions!` writes two
-//! functions that each log a wrong field, so the tool counts two, and keeps rustc's errors.
-//! `log_function!` writes one, whose field gets a `[CGP-E083]`.
+//! `log_functions!` writes two functions that each log a wrong field, and `log_function!` writes
+//! one. Each error names the field of its own log call, by the place of the call in the macro and
+//! by the use of the macro.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;

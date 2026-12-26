@@ -2,14 +2,12 @@
 //! type whose lookup grows.
 //!
 //! `ShowPair` provides `CanShow<Pair>` by requiring `CanShow<Vec<u8>>`, which `ShowNested` provides
-//! by requiring `CanShow<Vec<Vec<u8>>>`, and so on. The tool names `CanShow<Vec<u8>>` as the first
-//! larger requirement, and its help says to replace `ShowPair`. The provider whose requirement
-//! grows is `ShowNested`.
+//! by requiring `CanShow<Vec<Vec<u8>>>`, and so on. The tool names that last requirement as the
+//! first larger one, and its help says to replace `ShowNested`. `ShowPair` only leads to the loop.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E021
 
 use cgp::prelude::*;

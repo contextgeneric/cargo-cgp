@@ -12,6 +12,6 @@ extern crate rustc_span;
 mod entry_generics;
 
 pub use entry_generics::{
-    DescribeLookupTraitTrimmed, EraseRegions, InstantiateParam, ListImplsDeclaringParam,
-    ReadImplGenerics, ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
+    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };

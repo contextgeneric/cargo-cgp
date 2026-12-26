@@ -15,7 +15,6 @@ categories   = { workspace = true }
 cgp = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
-cargo-cgp-macro-names = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 
 [dev-dependencies]

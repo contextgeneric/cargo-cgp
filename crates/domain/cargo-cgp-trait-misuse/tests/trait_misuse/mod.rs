@@ -1,3 +1,4 @@
+pub mod bound_instance;
 pub mod cgp_impl_decision;
 pub mod cgp_impl_misuse;
 pub mod diag;

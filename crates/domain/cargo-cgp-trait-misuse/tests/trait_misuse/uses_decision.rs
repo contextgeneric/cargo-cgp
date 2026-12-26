@@ -6,7 +6,7 @@ use cargo_cgp_trait_misuse::{
 };
 
 use crate::trait_misuse::misuse_cx::{
-    At, Component, ProgramCx, at, bound, provider_impl, shop, written,
+    At, Component, ProgramCx, UNIT_IMPL, at, bound, provider_impl, shop, written,
 };
 
 /// The caret, on the name of the misused trait.
@@ -49,6 +49,26 @@ fn mistake() -> ProviderTraitInUses {
         consumer: "CanGreet".to_owned(),
         arguments: Vec::new(),
     }
+}
+
+// Property: both traits have the names of the module around the impl with the dependency.
+#[test]
+fn a_misused_dependency_is_named_as_in_its_module() {
+    let mut program = shop();
+    let header = written("shop::Plain", at(105, 112), &[]);
+    program.context_impls = vec![provider_impl(header, vec![misused()])];
+    program.module_names = vec![
+        ("another impl", "shop::Greeter", "Wrong"),
+        (UNIT_IMPL, "shop::Greeter", "GreetProvider"),
+        (UNIT_IMPL, "shop::CanGreet", "Greets"),
+    ];
+    let found = program.classify_provider_trait_in_uses(at(CARET.0, CARET.1));
+    let expected = ProviderTraitInUses {
+        provider: "GreetProvider".to_owned(),
+        consumer: "Greets".to_owned(),
+        ..mistake()
+    };
+    assert_eq!(found, Some(expected));
 }
 
 // Property: a provider trait is taken exactly when none of its type arguments is written, or all

@@ -1,0 +1,40 @@
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.Right` does not use it
+  --> src/main.rs:37:22
+   |
+33 | macro_rules! wire {
+...
+37 |                 for <T, Provider> in TableA {
+   |                      ^
+...
+66 | wire!(Shop, @app.Right);
+   | ----------------------- in this macro invocation
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Kiosk` binds `T`, but its key `@app.Left` does not use it
+  --> src/main.rs:49:22
+   |
+45 | macro_rules! wire_path {
+...
+49 |                 for <T, Provider> in TableA {
+   |                      ^
+...
+72 | wire_path!(Kiosk, Left);
+   | ----------------------- in this macro invocation
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Mall` binds `T`, but its key `@app.Right` does not use it
+  --> src/main.rs:49:22
+   |
+45 | macro_rules! wire_path {
+...
+49 |                 for <T, Provider> in TableA {
+   |                      ^
+...
+73 | wire_path!(Mall, Right);
+   | ----------------------- in this macro invocation
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

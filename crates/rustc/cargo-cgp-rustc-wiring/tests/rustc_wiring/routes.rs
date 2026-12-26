@@ -127,10 +127,13 @@ fn a_table_without_entries_for_the_component_needs_no_statement() {
     }
 }
 
-// Property (assumed from the code): among the blanket entries of a struct's tables, which only
-//   tables of other arguments can have beside one another, the last one decides.
+// Property: only the entries of the instance decide. A join or a loop on another instance of the
+//   struct changes nothing, whichever of the two the program writes first.
 #[test]
-fn the_last_blanket_entry_of_a_struct_decides() {
-    check_route("JoinFirst<u8>", "LoggerComponent", None);
-    check_route("JoinLast<u8>", "LoggerComponent", inherit_shop());
+fn the_blanket_entry_of_the_instance_decides() {
+    check_route("JoinFirst<u8>", "LoggerComponent", inherit_shop());
+    check_route("JoinLast<u8>", "LoggerComponent", None);
+    for without_paths in ["JoinFirst<u16>", "JoinLast<u16>"] {
+        check_route(without_paths, "LoggerComponent", None);
+    }
 }

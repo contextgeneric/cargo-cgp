@@ -2,14 +2,12 @@
 //! Conflicts between entries that a program's own macro writes, whose carets share one source
 //! range.
 //!
-//! `wire_greeter!` wires `App` twice, so rustc puts both carets on the macro's one entry, and the
-//! tool finds no second place to compare. It keeps both of rustc's `E0119`s. `wire_twice!` wires
-//! `Shop` and then `Mall`, which a block of its own wires too. The tool takes the first entry at
-//! the caret, which is `Shop`'s, so its `[CGP-E010]` names `Shop` where `Mall` has the conflict.
+//! `wire_greeter!` wires `App` twice, so rustc puts both of its labels on the macro's one entry.
+//! The tool takes the two entries there that overlap. `wire_twice!` wires `Shop` and then `Mall`,
+//! which a block of its own wires too. The entry of `Shop` stands at the caret as well, but only
+//! that of `Mall` overlaps the one in the block, so the `[CGP-E010]` names `Mall`.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

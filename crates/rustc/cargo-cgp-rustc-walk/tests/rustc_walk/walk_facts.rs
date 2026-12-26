@@ -1,9 +1,10 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanEraseLifetimes as _, CanFingerprint as _,
-    CanRecognizeFieldAccess as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
-    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanBuildNodeKey as _, CanCompareObligations as _, CanEraseLifetimes as _, CanFingerprint as _,
+    CanMeasureObligation as _, CanReadTypeHead as _, CanRecognizeFieldAccess as _,
+    CanRecognizeOpenType as _, CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _,
+    CanRecognizeTypeError as _,
 };
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -125,5 +126,153 @@ fn an_open_type_is_found_at_any_depth() {
             assert_eq!(cx.holds_open_type(node), expected, "{node}");
             assert!(!cx.holds_type_error(node), "{node}");
         }
+    });
+}
+
+// Property: the head of a type is the struct, the enum, or the union that it is an instance of,
+//   whatever its arguments are, and no other type has one.
+#[test]
+fn the_head_of_a_type_is_its_definition() {
+    let items = "pub struct Wrap<T>(pub T); pub enum Either<A, B> { Left(A), Right(B) }";
+    for (alias, expected) in [
+        ("Subject = Wrap<u8>", Some("Wrap")),
+        ("Subject = Wrap<Wrap<(u8, u8)>>", Some("Wrap")),
+        ("Subject = Either<Wrap<u8>, u8>", Some("Either")),
+        ("Subject = u8", None),
+        ("Subject = (Wrap<u8>, u8)", None),
+        ("Subject = &'static Wrap<u8>", None),
+    ] {
+        with_subject(items, alias, |cx, ty, _| {
+            let head = cx.type_head(ty).map(|head| cx.tcx.item_name(head));
+            let head = head.as_ref().map(|name| name.as_str());
+            assert_eq!(head, expected, "{alias}");
+        });
+    }
+}
+
+// Property: the size of a requirement counts its type and each argument by all their parts, a part
+//   that occurs twice as two, and the length of an array as a constant with its type.
+#[test]
+fn the_size_of_a_requirement_counts_every_part() {
+    for (alias, expected) in [
+        ("Subject = u8", 1),
+        ("Subject = Vec<u8>", 3),
+        ("Subject = (u8, u8)", 3),
+        ("Subject = ((u8, u8), (u8, u8))", 7),
+        ("Subject = [u8; 4]", 4),
+        ("Subject = &'static u8", 2),
+    ] {
+        with_subject("pub trait IsShown<T> {}", alias, |cx, ty, _| {
+            let alone = clause(cx, "IsShown", &[cx.tcx.types.u8, cx.tcx.types.u8]);
+            assert_eq!(cx.written_size(alone), 2);
+            let size = cx.written_size(clause(cx, "IsShown", &[cx.tcx.types.u8, ty]));
+            assert_eq!(size, 1 + expected, "{alias}");
+        });
+    }
+}
+
+// Concern: a type that doubles at each of a hundred steps has more parts than a `usize` can count,
+//   and counting them one by one would never end.
+// Handled: the size of each distinct type is worked out once, and the sum stops at the largest
+//   number.
+// Property: for all n, a type that holds itself twice n times over has 2^(n + 1) - 1 parts, or the
+//   largest number where that is larger.
+#[test]
+fn the_size_of_a_type_that_doubles_is_known() {
+    with_subject("pub trait IsShown {}", "Subject = u8", |cx, ty, _| {
+        let mut ty = ty;
+        for step in 0..100 {
+            let size = cx.written_size(clause(cx, "IsShown", &[ty]));
+            let parts = 1_usize
+                .checked_shl(step + 1)
+                .map_or(usize::MAX, |double| double - 1);
+            assert_eq!(size, parts, "after {step} steps");
+            ty = Ty::new_tup(cx.tcx, &[ty, ty]);
+        }
+    });
+}
+
+// Property: a requirement holds an earlier one when parts of it can be left out so that the earlier
+//   one remains, with each part in its place. It holds itself. A part that is lost, swapped, or
+//   another one is not held, however much is added elsewhere.
+// Concern: a chain that uses up a list grows in its other part, which must not count as growth.
+// Handled: each argument has to hold the earlier one in its place, and a shorter list does not.
+#[test]
+fn a_requirement_holds_what_it_grew_out_of() {
+    let items = "pub trait IsShown<T> {} pub struct Own; pub struct Two<A, B>(pub A, pub B);\n\
+                 pub trait Asks<T> {}";
+    for (earlier, later, expected) in [
+        ("u8", "u8", true),
+        ("u8", "u16", false),
+        ("u8", "Vec<u8>", true),
+        ("Vec<u8>", "u8", false),
+        ("Vec<u8>", "Vec<Option<u8>>", true),
+        ("Vec<u8>", "Option<Vec<u8>>", true),
+        ("Vec<u8>", "Option<u8>", false),
+        ("(u8, u16)", "(Vec<u8>, u16)", true),
+        ("(u8, u16)", "(u16, Vec<u8>)", false),
+        ("(u8, u16)", "(u16, Vec<(Option<u8>, u16)>)", true),
+        ("(u8, u8)", "(u8, u8, u8)", false),
+        ("Two<Own, u8>", "Two<Two<Own, u8>, u8>", true),
+        ("Two<Own, u8>", "(Own, u8)", false),
+        // The list gets shorter while the state grows.
+        (
+            "Two<Two<u8, Two<u8, Own>>, ()>",
+            "Two<Two<u8, Own>, (u8, (u8, ()))>",
+            false,
+        ),
+        ("&'static u8", "&'static Vec<u8>", true),
+        ("&'static u8", "&'static mut u8", false),
+        ("*const u8", "*const Vec<u8>", true),
+        ("*const u8", "*mut u8", false),
+        ("[u8; 4]", "[Vec<u8>; 4]", true),
+        ("[u8; 4]", "[u8; 5]", false),
+        ("&'static [u8]", "&'static [Option<u8>]", true),
+        ("fn(u8) -> u16", "fn(Vec<u8>) -> Option<u16>", true),
+        ("fn(u8) -> u16", "fn(u16) -> u8", false),
+        ("Box<dyn Asks<u8>>", "Box<dyn Asks<Vec<u8>>>", false),
+        ("Box<dyn Asks<u8>>", "Vec<Box<dyn Asks<u8>>>", true),
+        ("u8", "Box<dyn Asks<u8>>", true),
+    ] {
+        let alias = format!("Subject = ({earlier}, {later})");
+        with_subject(items, &alias, |cx, pair, _| {
+            let types = pair.tuple_fields();
+            let asked = |ty| clause(cx, "IsShown", &[cx.tcx.types.u8, ty]);
+            let found = cx.is_held_in(asked(types[0]), asked(types[1]));
+            assert_eq!(found, expected, "`{earlier}` in `{later}`");
+        });
+    }
+}
+
+// Property: the type that a requirement is on counts as its arguments do, and two requirements of
+//   different traits hold nothing of each other.
+#[test]
+fn a_requirement_is_compared_with_its_own_type() {
+    let items = "pub trait IsShown<T> {} pub trait IsSent<T> {}";
+    with_subject(items, "Subject = Vec<u8>", |cx, vec, _| {
+        let u8 = cx.tcx.types.u8;
+        let small = clause(cx, "IsShown", &[u8, u8]);
+        assert!(cx.is_held_in(small, clause(cx, "IsShown", &[vec, u8])));
+        assert!(!cx.is_held_in(
+            clause(cx, "IsShown", &[vec, u8]),
+            clause(cx, "IsShown", &[u8, vec])
+        ));
+        assert!(!cx.is_held_in(small, clause(cx, "IsSent", &[u8, u8])));
+    });
+}
+
+// Concern: comparing each part with each other one would take forever on a type that doubles.
+// Handled: each pair of distinct parts is compared once.
+// Property: a type of a hundred doublings is held in the next one, and not the other way round.
+#[test]
+fn types_that_double_are_compared() {
+    with_subject("pub trait IsShown {}", "Subject = u8", |cx, ty, _| {
+        let double = |ty| Ty::new_tup(cx.tcx, &[ty, ty]);
+        let small = (0..100).fold(ty, |ty, _| double(ty));
+        let (small, large) = [small, double(small)]
+            .map(|ty| clause(cx, "IsShown", &[ty]))
+            .into();
+        assert!(cx.is_held_in(small, large));
+        assert!(!cx.is_held_in(large, small));
     });
 }

@@ -4,7 +4,8 @@ use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rustc_diag::{diag_mentions, diagnostic_spans, main_message_text};
 use cargo_cgp_stage::{
     ArgumentReader, ArgumentReaderComponent, DiagnosticReader, DiagnosticReaderComponent,
-    HasDiagnosticType, MessageSearcher, MessageSearcherComponent, SpanReader, SpanReaderComponent,
+    HasDiagnosticType, MessageSearcher, MessageSearcherComponent, NoteReader, NoteReaderComponent,
+    SpanReader, SpanReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_errors::{DiagArgValue, DiagInner, DiagMessage, Style};
@@ -32,7 +33,7 @@ impl DiagnosticReader {
 #[cgp_impl(ReadDiagInner)]
 #[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
 impl MessageSearcher {
-    fn has_message(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         let in_messages = |messages: &[(DiagMessage, Style)]| {
             messages
                 .iter()
@@ -45,8 +46,28 @@ impl MessageSearcher {
                 .any(|child| in_messages(&child.messages))
     }
 
-    fn has_text(diag: &Diagnostic, accepts: fn(&str) -> bool) -> bool {
+    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
         diag_mentions(diag, accepts)
+    }
+}
+
+#[cgp_impl(ReadDiagInner)]
+#[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
+impl NoteReader {
+    fn notes(diag: &Diagnostic) -> Vec<String> {
+        let whole = |parts: &[(DiagMessage, Style)]| {
+            parts
+                .iter()
+                .map(|(message, _)| match message {
+                    DiagMessage::Str(text) => Some(text.as_ref()),
+                    _ => None,
+                })
+                .collect::<Option<String>>()
+        };
+        let children = diag.children.iter();
+        children
+            .filter_map(|child| whole(&child.messages))
+            .collect()
     }
 }
 

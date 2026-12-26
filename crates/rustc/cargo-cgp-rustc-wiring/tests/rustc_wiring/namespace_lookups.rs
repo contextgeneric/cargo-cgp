@@ -29,3 +29,50 @@ fn a_bound_on_a_namespace_is_a_look_up() {
         assert_eq!(cx.namespace_lookup(bound_on(cx.tcx, "Plain", types)), None);
     });
 }
+
+// Property: a bound on a namespace is a look-up exactly when its key is a path or a component's.
+// Concern: a bound on an ordinary type read as wiring that the table lacks, whose fix does not
+//   help.
+// Handled: the key decides, whatever entries the namespace has.
+#[test]
+fn a_look_up_is_for_a_path_or_a_component() {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 pub struct Any;\n\
+                 cgp_namespace! { new ShopNs { GreeterComponent: Any, String: Any } }\n\
+                 pub struct App;";
+    for (key, expected) in [
+        ("GreeterComponent", true),
+        ("Path!(@app.String)", true),
+        ("u8", false),
+        ("Vec<GreeterComponent>", false),
+    ] {
+        with_subject(items, &format!("Subject = ({key}, App)"), |cx, tuple, _| {
+            let bound = bound_on(cx.tcx, "ShopNs", tuple.tuple_fields());
+            assert_eq!(cx.namespace_lookup(bound).is_some(), expected, "`{key}`");
+        });
+    }
+}
+
+// Property: the bounds that look a key up are those on the trait of a wiring table and on a
+//   namespace, one of the program's or one of CGP's, whatever their key is.
+#[test]
+fn a_bound_on_a_table_or_a_namespace_looks_a_key_up() {
+    let items = "use cgp::core::component::DelegateComponent;\n\
+                 cgp_namespace! { new ShopNs {} }\n\
+                 pub struct App;\n\
+                 pub trait Plain<Table> {}\n\
+                 pub trait Agent<Table> { type Delegate; }";
+    with_subject(items, "Subject = (App, u8)", |cx, tuple, _| {
+        for (name, expected) in [
+            ("DelegateComponent", true),
+            ("ShopNs", true),
+            ("DefaultNamespace", true),
+            ("Plain", false),
+            ("Agent", false),
+        ] {
+            let bound = bound_on(cx.tcx, name, tuple.tuple_fields());
+            assert_eq!(cx.is_lookup(bound), expected, "`{name}`");
+        }
+    });
+}

@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E005] associated type `Part` of `HasPart` on `App` is `u16`, but `u8` is required
+  --> src/main.rs:38:27
+   |
+38 | check_components! { App { GreeterComponent } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetParts`
+               └─ [CGP-E116] associated type `Part` of `HasPart` on `App` is `u16`, but `u8` is required
+
+For more information about this error, try `rustc --explain E0271`.

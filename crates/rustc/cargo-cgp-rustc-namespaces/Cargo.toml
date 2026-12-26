@@ -17,6 +17,7 @@ cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }
 
 [dev-dependencies]

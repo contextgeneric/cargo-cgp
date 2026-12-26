@@ -8,8 +8,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
-    CanReadFixedArguments as _, CanReadReceiverType as _, CanRecognizeBlanketTrait as _,
-    ReceiverType,
+    CanReadCallScope as _, CanReadFixedArguments as _, CanReadReceiverType as _,
+    CanRecognizeBlanketTrait as _, CanRecognizeHeldType as _, ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -152,6 +152,36 @@ fn an_impl_has_its_parameters() {
     });
 }
 
+// Property: a type holds itself and each type that stands in it, at any depth and behind an alias
+//   that it goes through. It does not hold another parameter, nor a type that holds it.
+#[test]
+fn a_type_holds_what_stands_in_it() {
+    let items = "
+        pub trait Go {}
+        pub struct Scaled<T>(pub T);
+        pub type Twice<T> = Scaled<Scaled<T>>;
+        impl<T, U> Go for (Scaled<Vec<&'static T>>, Twice<U>, u8) {}
+        impl<T, U> Go for Scaled<(T, fn(U) -> [bool; 2])> {}";
+    with_items(items, |cx, _| {
+        let impls: Vec<_> = cx.tcx.all_impls(trait_named(cx.tcx, "Go")).collect();
+        assert_eq!(impls.len(), 2);
+        for impl_did in impls {
+            let ty = cx.impl_header(impl_did).self_type;
+            let param = |index: usize| {
+                let param = &cx.tcx.generics_of(impl_did).own_params[index];
+                cx.impl_param(impl_did, param.def_id).expect("a parameter")
+            };
+            let (first, second) = (param(0), param(1));
+            assert!(cx.holds_type(ty, ty));
+            assert!(cx.holds_type(ty, first), "`{ty}` holds `{first}`");
+            assert!(cx.holds_type(ty, second), "`{ty}` holds `{second}`");
+            assert!(!cx.holds_type(first, second));
+            assert!(!cx.holds_type(first, ty));
+            assert!(!cx.holds_type(ty, cx.tcx.types.i128));
+        }
+    });
+}
+
 // Property: a function of a trait is found by its name, with whether it has a receiver, whatever
 //   the trait is. The traits stand in the order of the source, also those of an inner module. A
 //   constant and a type of that name are no functions. The traits of other crates come after those
@@ -199,7 +229,7 @@ fn the_functions_of_a_name_are_listed() {
 // Property: a call fixes a parameter of the trait to the type of the argument that the function
 //   declares with it. A parameter stays open when the argument cannot be read, holds a lifetime, or
 //   stands for none. A receiver that the call writes is skipped on demand, and a leading argument
-//   is given.
+//   is given. A function that is passed on without a call leaves every parameter open.
 #[test]
 fn a_call_fixes_the_arguments_that_it_writes() {
     let items = "
@@ -218,6 +248,7 @@ fn a_call_fixes_the_arguments_that_it_writes() {
                 /*c*/ self.pair(1, true);
                 /*d*/ Self::pair(self, 1_u8, true);
                 /*e*/ Inner::pair(self, first, 1_u8);
+                let _passed: fn(&Self, T, u8) = /*f*/ Inner::pair;
                 /*a*/ self.pair(second.into_iter().next().unwrap(), Vec::new());
             }
         }";
@@ -269,6 +300,64 @@ fn a_call_fixes_the_arguments_that_it_writes() {
             fixed("/*e*/ Inner::", &[inner, context], "Pairer", false),
             [own("T"), own("u8")]
         );
+        assert_eq!(
+            fixed("/*f*/ Inner::", &[inner, context], "Pairer", false),
+            [None, None]
+        );
+    });
+}
+
+// Property: a trait is in scope at a call when its module declares it or imports it, by any name,
+//   without one, or through a glob, and when the function around the call imports it. The form of
+//   the call does not matter: a method call, a call by a path, or a function that is passed on.
+#[test]
+fn a_trait_is_in_scope_where_the_program_imports_it() {
+    for (import, inside, expected) in [
+        ("", "", false),
+        ("use super::one::CanGreet;", "", true),
+        ("use super::one::CanGreet as Greets;", "", true),
+        ("use super::one::CanGreet as _;", "", true),
+        ("use super::one::*;", "", true),
+        ("use super::two::CanGreet;", "", false),
+        ("use super::one;", "", false),
+        ("", "use super::one::CanGreet;", true),
+    ] {
+        let items = format!(
+            "
+            pub mod one {{ pub trait CanGreet {{ fn greet(&self); }} impl<T> CanGreet for T {{}} }}
+            pub mod two {{ pub trait CanGreet {{ fn greet(&self); }} }}
+            pub mod user {{
+                {import}
+                pub struct App;
+                impl App {{ pub fn greet(&self) {{}} }}
+                pub fn run(app: App) {{
+                    {inside}
+                    /*a*/ app.greet();
+                    /*b*/ App::greet(&app);
+                    let _: fn(&App) = /*c*/ App::greet;
+                }}
+            }}"
+        )
+        .replace("for T {}", "for T { fn greet(&self) {} }");
+        with_items(&items, |cx, source| {
+            let one = definition_of(cx.tcx, "one::CanGreet");
+            for before in ["/*a*/ app.", "/*b*/ App::", "/*c*/ App::"] {
+                let call = call_of(cx, source, before, "greet").call;
+                assert_eq!(
+                    cx.is_in_scope_at(one, call),
+                    expected,
+                    "`{import}`, `{inside}`, {before}"
+                );
+            }
+        });
+    }
+    let own = "
+        pub trait CanGreet { fn greet(&self); }
+        impl CanGreet for u8 { fn greet(&self) {} }
+        pub fn run() { /*a*/ 1_u8.greet(); }";
+    with_items(own, |cx, source| {
+        let call = call_of(cx, source, "/*a*/ 1_u8.", "greet").call;
+        assert!(cx.is_in_scope_at(trait_named(cx.tcx, "CanGreet"), call));
     });
 }
 
@@ -298,12 +387,20 @@ fn a_bound_is_printed_as_an_attribute_writes_it() {
             ([Some(text), None, Some(types.u8)], "Show<Text, B>"),
             ([None, None, None], "Show<A, B, C>"),
         ] {
-            assert_eq!(cx.print_trait_bound(show, &arguments), expected);
+            assert_eq!(cx.print_trait_bound(show, None, &arguments), expected);
         }
         assert_eq!(
-            cx.print_trait_bound(trait_named(cx.tcx, "Plain"), &[]),
+            cx.print_trait_bound(trait_named(cx.tcx, "Plain"), None, &[]),
             "Plain"
         );
+        // A given name stands in place of the trait's, and leaves the arguments.
+        let pair = [Some(types.u8), Some(text), Some(types.u8)];
+        assert_eq!(
+            cx.print_trait_bound(show, Some("Shown"), &pair),
+            "Shown<u8, Text>"
+        );
+        let plain = trait_named(cx.tcx, "Plain");
+        assert_eq!(cx.print_trait_bound(plain, Some("Simple"), &[]), "Simple");
     });
 }
 

@@ -11,8 +11,8 @@
 //! A regression that followed only the first unmet bound would report one and hide the
 //! other.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md
-//! (parallel branches).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md
+//! (every unmet clause is followed).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

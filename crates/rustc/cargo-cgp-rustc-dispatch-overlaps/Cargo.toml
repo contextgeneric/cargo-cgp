@@ -15,8 +15,8 @@ categories   = { workspace = true }
 cgp = { workspace = true }
 cargo-cgp-dispatch-overlaps = { workspace = true }
 cargo-cgp-facts = { workspace = true }
-cargo-cgp-rustc-dispatch-walks = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-macro-impls = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-rustc-impls = { workspace = true }

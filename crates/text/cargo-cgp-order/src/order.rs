@@ -3,8 +3,9 @@
 //! rustc type-checks items on several threads, so the order diagnostics arrive in varies between
 //! runs. The emitter therefore processes and prints them in an order that depends only on each
 //! diagnostic: by its primary span, an inner span before the span around it, then by its code, its
-//! message, and the rest of its content. The emitter reads each key off a diagnostic
-//! ([`OrderKey`]); the comparison lives here, so it is tested without a compiler.
+//! message, the macro calls that wrote the span, and the rest of its content. The emitter reads
+//! each key off a diagnostic ([`OrderKey`]); the comparison lives here, so it is tested without a
+//! compiler.
 
 use std::cmp::Ordering;
 
@@ -37,12 +38,17 @@ pub struct OrderKey {
     pub code: Option<String>,
     /// The main message.
     pub message: String,
+    /// The macro calls that wrote the primary span, the outermost first; empty for a span that no
+    /// macro wrote, and without a span. Two calls of one macro give errors at one `place`, which
+    /// print differently by the call alone.
+    pub calls: Vec<SpanPlace>,
     /// The rest of the diagnostic's content, each part as a string that holds no global position:
     /// its span labels, its children, its suggestions, its message arguments, its level, its lint,
     /// its children's span labels, its suggestions' styles, applicability, and variants, every
-    /// part of its main message with its style, its children's message styles, and the emission
-    /// site and long-type file rustc can print. Two diagnostics
-    /// with a span tie only when they print the same, so their order cannot change the output.
+    /// part of its main message with its style, its children's message styles, the emission site
+    /// and long-type file rustc can print, and the macro calls behind each span but the primary
+    /// one. Two diagnostics with a span tie only when they print the same, so their order cannot
+    /// change the output.
     pub detail: Vec<String>,
 }
 
@@ -50,11 +56,14 @@ impl Ord for OrderKey {
     /// A diagnostic with a span before one without; then by file name; then an inner span before
     /// an enclosing one and an earlier span before a later one, which ordering by the span's end
     /// and then by its start, reversed, gives at once; then by code, then by message, then by
-    /// detail.
+    /// the macro calls, then by detail.
     ///
     /// Property: for all spans `a` and `b` in one file, when `b.contains(a)` and `a != b`, the key
     /// at `a` comes first; when `a.hi <= b.lo` and neither contains the other, the key at `a` comes
     /// first.
+    ///
+    /// Property: for all keys that differ in `calls` and `detail` alone, the first call that
+    /// differs decides, by its file, then its start, then its end, as numbers.
     fn cmp(&self, other: &Self) -> Ordering {
         match (&self.place, &other.place) {
             (None, None) => Ordering::Equal,
@@ -67,9 +76,24 @@ impl Ord for OrderKey {
                 .then(b.range.lo.cmp(&a.range.lo))
                 .then_with(|| self.code.cmp(&other.code))
                 .then_with(|| self.message.cmp(&other.message))
+                .then_with(|| cmp_calls(&self.calls, &other.calls))
                 .then_with(|| self.detail.cmp(&other.detail)),
         }
     }
+}
+
+/// The order of two lists of macro calls: the first call that differs decides, by its file, then
+/// its start, then its end; a list comes before a longer one that starts with it. It is no order
+/// of [`SpanPlace`] itself, since [`OrderKey::place`] compares by another rule.
+fn cmp_calls(a: &[SpanPlace], b: &[SpanPlace]) -> Ordering {
+    a.iter()
+        .map(in_source_order)
+        .cmp(b.iter().map(in_source_order))
+}
+
+/// The parts of a macro call's place that [`cmp_calls`] compares, in their order.
+fn in_source_order(call: &SpanPlace) -> (&str, u32, u32) {
+    (&call.file, call.range.lo, call.range.hi)
 }
 
 impl PartialOrd for OrderKey {
@@ -89,17 +113,18 @@ impl Eq for OrderKey {}
 
 impl OrderKey {
     /// [`Ord::cmp`], except that two keys without a span compare by code, then message, then
-    /// detail, rather than as equal.
+    /// calls, then detail, rather than as equal.
     ///
     /// Property: for all keys `a` and `b` of which one has a span, `a.cmp_by_content(b) ==
     /// a.cmp(b)`; for two keys without a span, it is the lexicographic order of `(code, message,
-    /// detail)`.
+    /// calls, detail)`.
     pub fn cmp_by_content(&self, other: &Self) -> Ordering {
         match (&self.place, &other.place) {
             (None, None) => self
                 .code
                 .cmp(&other.code)
                 .then_with(|| self.message.cmp(&other.message))
+                .then_with(|| cmp_calls(&self.calls, &other.calls))
                 .then_with(|| self.detail.cmp(&other.detail)),
             _ => self.cmp(other),
         }

@@ -1,0 +1,65 @@
+error[E0271]: type mismatch resolving `<App as HasField<Symbol<5, _>>>::Value == Cons<fn(u8) -> u8, Nil>`
+  --> src/main.rs:53:9
+   |
+53 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^ type mismatch resolving `<App as HasField<Symbol<5, _>>>::Value == Cons<fn(u8) -> u8, Nil>`
+   |
+note: expected this to be `Cons<fn(u8) -> u8, Nil>`
+  --> src/main.rs:40:16
+   |
+40 |     pub steps: u32,
+   |                ^^^
+   = note: expected struct `Cons<fn(u8) -> u8, Nil>`
+                found type `u32`
+note: required for `RunSteps` to implement `IsProviderFor<RunnerComponent, App>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_impl(new RunSteps)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<RunnerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         RunnerComponent,
+54 | |         FinisherComponent,
+55 | |     }
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<App as HasField<Symbol<6, _>>>::Value == Cons<fn(u8) -> _, _>`
+  --> src/main.rs:54:9
+   |
+54 |         FinisherComponent,
+   |         ^^^^^^^^^^^^^^^^^ type mismatch resolving `<App as HasField<Symbol<6, _>>>::Value == Cons<fn(u8) -> _, _>`
+   |
+note: expected this to be `Cons<fn(u8) -> Vec<u8>, Cons<String, Nil>>`
+  --> src/main.rs:41:17
+   |
+41 |     pub finish: u32,
+   |                 ^^^
+   = note: expected struct `Cons<fn(u8) -> Vec<u8>, Cons<String, Nil>>`
+                found type `u32`
+note: required for `FinishAll` to implement `IsProviderFor<FinisherComponent, App>`
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new FinishAll)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `App` to implement `CanUseComponent<FinisherComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         RunnerComponent,
+54 | |         FinisherComponent,
+55 | |     }
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

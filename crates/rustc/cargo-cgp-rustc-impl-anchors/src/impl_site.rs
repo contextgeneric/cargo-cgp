@@ -14,7 +14,7 @@ use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::ResolveLeaves;
-use cargo_cgp_rustc_wired_types::is_context_adt;
+use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
 use rustc_middle::ty::{self, Upcast as _};
@@ -91,10 +91,11 @@ impl<'tcx> AnchorResolver {
                 return Some(Resolved {
                     context: context.to_string(),
                     consumers: vec![trait_ref.print_only_trait_path().to_string()],
+                    // A type is a context where it carries wiring. That of a consumer trait is
+                    // always named as one, as the walk from its check names it.
+                    subject_is_context: matches!(class, ResolvedClass::Consumer(_))
+                        || carries_wiring(tcx, context),
                     class,
-                    // The wrapper is implemented directly on the context, so the subject is the
-                    // context.
-                    subject_is_context: true,
                     causes,
                 });
             }

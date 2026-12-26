@@ -10,7 +10,7 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cargo_cgp_wiring_key::WiringKey;
 
-use crate::wiring_conflicts::conflict_cx::{AREA, ConflictCx, EVERY_KEY, GENERIC_KEY};
+use crate::wiring_conflicts::conflict_cx::{AREA, ConflictCx, EVERY_KEY, UNWORDED_KEY};
 use crate::wiring_conflicts::fact_cx::{TestSpan, bytes};
 
 /// A component's key.
@@ -25,17 +25,19 @@ fn span(range: ByteRange) -> TestSpan {
     TestSpan {
         range,
         from_cgp_macro: true,
+        call: 0,
     }
 }
 
-/// The decision on an error about `conflict_trait` at [`LATER`], with rustc's labels on `labels`.
+/// The decision on an error about `conflict_trait` at [`LATER`], with rustc's labels on `labels`
+/// and a message that names no type.
 fn decide(
     cx: &ConflictCx,
     conflict_trait: ConflictTrait,
     labels: &[ByteRange],
 ) -> Option<Claim<WiringConflict>> {
     let labels: Vec<TestSpan> = labels.iter().copied().map(span).collect();
-    cx.classify_wiring_conflict(conflict_trait, span(LATER), &labels)
+    cx.classify_wiring_conflict(conflict_trait, span(LATER), &labels, None)
 }
 
 /// The conflict of a pair of entries at [`FIRST`] and [`LATER`], when the decision gives one.
@@ -191,8 +193,8 @@ fn a_place_without_an_entry_leaves_the_error() {
     }
 }
 
-// Property: of several entries of wiring tables at one place, the first that the wiring lists
-//   counts, and the conflict is reported on its table.
+// Property: of several entries of wiring tables at one place that nothing tells apart, the first
+//   that the wiring lists counts, and the conflict is reported on its table.
 #[test]
 fn the_first_listed_entry_at_a_place_counts() {
     let mut cx = table((GREETER, "GreetHello"), (GREETER, "GreetBye")).with_entry(
@@ -213,6 +215,202 @@ fn the_first_listed_entry_at_a_place_counts() {
     cx.entries.reverse();
     cx.entries[0].key = GREETER;
     assert_eq!(conflict(&cx, ConflictTrait::Delegate), on("Shop"));
+}
+
+/// A program with the entries of `Shop` and `App` at each of two places, of which only those of one
+/// context overlap, each redirecting to a path of its own.
+fn two_tables_at_each_place() -> ConflictCx {
+    let mut cx = ConflictCx::default()
+        .with_entry("Shop 1", "Shop", (GREETER, "@shop.one"), FIRST)
+        .with_entry("App 1", "App", (GREETER, "@app.one"), FIRST)
+        .with_entry("Shop 2", "Shop", (GREETER, "@shop.two"), LATER)
+        .with_entry("App 2", "App", (GREETER, "@app.two"), LATER);
+    cx.apart = vec![("Shop 1", "App 2"), ("App 1", "Shop 2")];
+    cx
+}
+
+/// A redirect of the component that `context` has twice, to `first` and to `second`.
+fn redirected(context: &str, first: &str, second: &str) -> Option<Claim<WiringConflict>> {
+    Some(Claim::Take(WiringConflict::DuplicateRedirect(
+        DuplicateRedirect {
+            context: context.to_owned(),
+            key: component(GREETER),
+            first_path: first.to_owned(),
+            second_path: second.to_owned(),
+        },
+    )))
+}
+
+// Property: of the entries at each place, the two that overlap are the pair, and of several such
+//   pairs the one whose table the message names, in every order of the entries. A name that no
+//   entry has leaves the first pair.
+// Concern: a macro of the program writes the entries of several tables at one place, and a pair of
+//   two tables would name a conflict that the program does not have.
+// Handled: a pair whose impls overlap comes before any other.
+#[test]
+fn the_entries_that_overlap_and_are_named_are_the_pair() {
+    let labels = [span(LATER), span(FIRST)];
+    let decide = |cx: &ConflictCx, named| {
+        cx.classify_wiring_conflict(ConflictTrait::Delegate, span(LATER), &labels, named)
+    };
+    let mut cx = two_tables_at_each_place();
+    let app = redirected("App", "@app.one", "@app.two");
+    let shop = redirected("Shop", "@shop.one", "@shop.two");
+    for is_reversed in [false, true] {
+        if is_reversed {
+            cx.entries.reverse();
+        }
+        assert_eq!(decide(&cx, Some("App")), app);
+        assert_eq!(decide(&cx, Some("Shop")), shop);
+        for unknown in [None, Some("Park")] {
+            let first = if is_reversed { &app } else { &shop };
+            assert_eq!(decide(&cx, unknown), *first, "{unknown:?}");
+        }
+        // The overlap counts before the name.
+        let mut only_app = cx.clone();
+        only_app.apart.push(("Shop 1", "Shop 2"));
+        assert_eq!(decide(&only_app, Some("Shop")), app);
+    }
+}
+
+// Property: two entries at the caret are the pair when no other place is marked, and only when they
+//   overlap. The error on their `IsProviderFor` impls is then dropped.
+// Concern: a macro writes the entries of two contexts at one place too, which do not conflict, and
+//   dropping an error beside them would leave a failing build without one.
+// Handled: without two that overlap there is no pair, and the error is left.
+#[test]
+fn two_entries_at_one_place_are_a_pair_when_they_overlap() {
+    let cx = ConflictCx::default()
+        .with_entry("Shop 1", "Shop", (GREETER, "@shop.one"), LATER)
+        .with_entry("App 1", "App", (GREETER, "@app.one"), LATER)
+        .with_entry("App 2", "App", (GREETER, "@app.two"), LATER)
+        .with_impl("Marker 1", "IsProviderFor", "App", LATER)
+        .with_impl("Marker 2", "IsProviderFor", "App", LATER);
+    let shop_apart = vec![("Shop 1", "App 1"), ("Shop 1", "App 2")];
+    let mut pair = cx.clone();
+    pair.apart = shop_apart.clone();
+    let labels = [LATER, LATER];
+    let expected = redirected("App", "@app.one", "@app.two");
+    assert_eq!(decide(&pair, ConflictTrait::Delegate, &labels), expected);
+    let dropped = decide(&pair, ConflictTrait::IsProviderFor, &labels);
+    assert_eq!(dropped, Some(Claim::Drop));
+
+    let mut none = cx;
+    none.apart = shop_apart;
+    none.apart.push(("App 1", "App 2"));
+    for conflict_trait in [ConflictTrait::Delegate, ConflictTrait::IsProviderFor] {
+        assert_eq!(decide(&none, conflict_trait, &labels), None);
+    }
+}
+
+// Property: of several pairs that overlap, the one whose later impl comes from the macro call of
+//   the caret is the pair, before one that the message names, in a table and in a namespace, and
+//   whichever call comes first. Of two pairs of one call, the named one is.
+// Concern: the calls of one macro write their impls at one place, and the message names one type
+//   for the entries of one key in two namespaces, or of two keys in one table.
+// Handled: the call of the later impl is compared before the name.
+#[test]
+fn the_pair_is_of_the_macro_call_of_the_caret() {
+    let caret = |call| TestSpan {
+        call,
+        ..span(LATER)
+    };
+    for is_reversed in [false, true] {
+        let names = if is_reversed {
+            ["MallNamespace", "ShopNamespace"]
+        } else {
+            ["ShopNamespace", "MallNamespace"]
+        };
+        let mut table = ConflictCx::default();
+        let mut namespace = ConflictCx::default();
+        for (impl_did, name, path) in [
+            ("first 1", names[0], "@one"),
+            ("second 1", names[1], "@one"),
+            ("first 2", names[0], "@two"),
+            ("second 2", names[1], "@two"),
+        ] {
+            table = table.with_entry(impl_did, name, (GREETER, path), LATER);
+            namespace = namespace.with_registration(impl_did, name, (GREETER, path), LATER);
+        }
+        for (mut cx, conflict_trait) in [
+            (table, ConflictTrait::Delegate),
+            (namespace, ConflictTrait::Other),
+        ] {
+            for first in ["first 1", "first 2"] {
+                cx.apart.extend([(first, "second 1"), (first, "second 2")]);
+            }
+            cx.calls = vec![
+                ("first 1", 1),
+                ("second 1", 2),
+                ("first 2", 3),
+                ("second 2", 4),
+            ];
+            for named in [None, Some(GREETER), Some(names[0]), Some(names[1])] {
+                for (call, name) in [(3, names[0]), (4, names[1])] {
+                    let found =
+                        cx.classify_wiring_conflict(conflict_trait, caret(call), &[], named);
+                    assert_eq!(
+                        found,
+                        redirected(name, "@one", "@two"),
+                        "call {call}, {named:?}"
+                    );
+                }
+            }
+            if conflict_trait == ConflictTrait::Delegate {
+                cx.calls = vec![("first 2", 3), ("second 2", 3)];
+                let found =
+                    cx.classify_wiring_conflict(conflict_trait, caret(3), &[], Some(names[1]));
+                assert_eq!(found, redirected(names[1], "@one", "@two"));
+            }
+        }
+    }
+}
+
+// Property: an `IsProviderFor` error stays when the impls beside the two do not overlap, although
+//   they are of one trait.
+#[test]
+fn twins_that_do_not_overlap_drop_nothing() {
+    let mut cx = table((GREETER, "GreetHello"), (GREETER, "GreetBye")).with_impl(
+        "Marker",
+        "IsProviderFor",
+        "App",
+        LATER,
+    );
+    let labels = [LATER, FIRST];
+    let found = decide(&cx, ConflictTrait::IsProviderFor, &labels);
+    assert_eq!(found, Some(Claim::Drop));
+    cx.apart = vec![("First", "Later")];
+    assert_eq!(decide(&cx, ConflictTrait::IsProviderFor, &labels), None);
+}
+
+// Property: the entries of a namespace are chosen as those of a table are, by the key that the
+//   message names where several pairs overlap.
+#[test]
+fn the_entries_of_a_namespace_are_chosen_alike() {
+    let mut cx = ConflictCx::default()
+        .with_registration("Shop 1", "ShopNamespace", (GREETER, "@one"), FIRST)
+        .with_registration("Mall 1", "MallNamespace", (GREETER, "@one"), FIRST)
+        .with_registration("Area 1", "MallNamespace", (AREA, "@one"), FIRST)
+        .with_registration("Mall 2", "MallNamespace", (GREETER, "@two"), LATER)
+        .with_registration("Area 2", "MallNamespace", (AREA, "@two"), LATER);
+    cx.apart = vec![
+        ("Shop 1", "Mall 2"),
+        ("Shop 1", "Area 2"),
+        ("Mall 1", "Area 2"),
+        ("Area 1", "Mall 2"),
+    ];
+    for key in [GREETER, AREA] {
+        let labels = [span(LATER), span(FIRST)];
+        let found =
+            cx.classify_wiring_conflict(ConflictTrait::Other, span(LATER), &labels, Some(key));
+        let expected = WiringConflict::DuplicateRedirect(DuplicateRedirect {
+            context: "MallNamespace".to_owned(),
+            key: component(key),
+            first_path: "@one".to_owned(),
+            second_path: "@two".to_owned(),
+        });
+        assert_eq!(found, Some(Claim::Take(expected)), "`{key}`");
+    }
 }
 
 // Property: of several labels, the first that is on an entry gives the earlier one.
@@ -454,14 +652,14 @@ fn the_covering_key_is_the_one_that_covers() {
 //   that redirect, and the one that two entries share.
 #[test]
 fn a_key_without_a_wording_leaves_the_error() {
-    let generic = |delegate| (GENERIC_KEY, delegate);
+    let unworded = |delegate| (UNWORDED_KEY, delegate);
     let plain = (GREETER, "GreetHello");
     for (first, later) in [
-        (generic("GreetHello"), plain),
-        (plain, generic("GreetHello")),
-        (generic("GreetHello"), generic("GreetBye")),
-        (generic("@one"), generic("@two")),
-        (generic("@one"), generic("GreetBye")),
+        (unworded("GreetHello"), plain),
+        (plain, unworded("GreetHello")),
+        (unworded("GreetHello"), unworded("GreetBye")),
+        (unworded("@one"), unworded("@two")),
+        (unworded("@one"), unworded("GreetBye")),
     ] {
         for (mut cx, conflict_trait, _) in pairs(first, later) {
             cx.covering = vec![("Later", "First"), ("First", "Later")];
@@ -472,7 +670,7 @@ fn a_key_without_a_wording_leaves_the_error() {
             );
         }
     }
-    for shared in [None, Some(GENERIC_KEY)] {
+    for shared in [None, Some(UNWORDED_KEY)] {
         for (mut cx, conflict_trait, _) in pairs(("@app.Item", "One"), ("@app.String", "Two")) {
             let shared = shared.map(|key| ("First", "Later", key));
             cx.shared = shared.into_iter().collect();

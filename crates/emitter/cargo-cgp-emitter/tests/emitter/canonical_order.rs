@@ -4,6 +4,7 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_emitter::{order_key, sort_canonically};
 use cargo_cgp_order::Spanless;
+use cargo_cgp_rustc_testing::{definition_of, with_expanded_tcx};
 use rustc_errors::codes::E0277;
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, Level, MultiSpan, Style, Subdiag,
@@ -315,6 +316,126 @@ fn diagnostics_that_differ_in_a_later_message_part_or_a_style_sort_the_same_in_e
             ("main message style", order_of(map, main_style)),
             ("child message style", order_of(map, child_style)),
             ("suggestion variants", order_of(map, variants)),
+        ] {
+            assert!(differ, "{part}: the keys differ");
+            assert_eq!(one, other, "{part}: one order in both arrival orders");
+        }
+    });
+}
+
+/// Two calls of `pair`, which calls `item` for each of its two names, so the four functions stand
+/// at one place in `item`.
+const NESTED_CALLS: &str = "
+macro_rules! item {
+    ($name:ident) => {
+        pub fn $name() {}
+    };
+}
+
+macro_rules! pair {
+    ($first:ident, $second:ident) => {
+        item!($first);
+        item!($second);
+    };
+}
+
+pair!(alpha, beta);
+pair!(gamma, delta);
+";
+
+/// Every order of the indices below four.
+fn orders_of_four() -> Vec<[usize; 4]> {
+    let mut orders = Vec::new();
+    for a in 0..4 {
+        for b in 0..4 {
+            for c in 0..4 {
+                for d in 0..4 {
+                    let order = [a, b, c, d];
+                    if (0..4).all(|index| order.contains(&index)) {
+                        orders.push(order);
+                    }
+                }
+            }
+        }
+    }
+    orders
+}
+
+// Concern: the errors that several calls of one macro write have one place, code, and message, so
+//   they would keep their arrival order, which varies under threads.
+// Handled: `order_key` reads the macro calls behind the primary span, the outermost first.
+// Property: for all arrival orders, `sort_canonically` puts such errors in the order of the calls
+//   in the source, an outer call before the calls inside it.
+#[test]
+fn errors_of_several_macro_calls_follow_the_calls_in_every_arrival_order() {
+    with_expanded_tcx(NESTED_CALLS, |tcx| {
+        let map = tcx.sess.source_map();
+        let names = ["alpha", "beta", "gamma", "delta"];
+        let spans = names.map(|name| tcx.def_span(definition_of(tcx, name)));
+        for span in spans {
+            assert_eq!(span.lo(), spans[0].lo(), "the functions share a place");
+            assert_eq!(span.hi(), spans[0].hi(), "the functions share a place");
+        }
+        for arrived in orders_of_four() {
+            let items: Vec<(&str, DiagInner)> = arrived
+                .iter()
+                .map(|&index| (names[index], error("m", spans[index])))
+                .collect();
+            let sorted: Vec<&str> =
+                sort_canonically(items, |(_, diag)| diag, map, Spanless::InArrivalOrder)
+                    .into_iter()
+                    .map(|(name, _)| name)
+                    .collect();
+            assert_eq!(sorted, names, "arrived as {arrived:?}");
+        }
+    });
+}
+
+// Concern: rustc shows the macro call of a label, of a note's span, and of an edit too, so two
+//   errors whose primary span no macro wrote can differ by such a call alone.
+// Handled: the detail reads the calls behind each of these spans.
+// Property: for each of the three, `sort_canonically` gives the two errors one order in both
+//   arrival orders.
+#[test]
+fn errors_that_differ_in_the_macro_call_of_another_span_sort_the_same_in_either_order() {
+    with_expanded_tcx(NESTED_CALLS, |tcx| {
+        let map = tcx.sess.source_map();
+        let written = |second: bool| {
+            let name = if second { "gamma" } else { "alpha" };
+            tcx.def_span(definition_of(tcx, name))
+        };
+        // A place that no macro wrote.
+        let caret = written(false).source_callsite();
+        assert!(!caret.from_expansion());
+        let label = |second: bool| {
+            let mut diag = error("m", caret);
+            diag.span.push_span_label(written(second), "here");
+            diag
+        };
+        let note = |second: bool| {
+            let mut diag = with_note(error("m", caret), "required here");
+            diag.children[0].span = MultiSpan::from_span(written(second));
+            diag
+        };
+        let edit = |second: bool| {
+            let mut diag = error("m", caret);
+            diag.suggestions = Suggestions::Enabled(vec![CodeSuggestion {
+                substitutions: vec![Substitution {
+                    parts: vec![SubstitutionPart {
+                        span: written(second),
+                        snippet: "x".to_owned(),
+                    }],
+                }],
+                msg: DiagMessage::from("use `x`"),
+                style: SuggestionStyle::ShowCode,
+                applicability: Applicability::MachineApplicable,
+            }]);
+            diag
+        };
+        for (part, (one, other, differ)) in [
+            ("label", order_of(map, label)),
+            ("note", order_of(map, note)),
+            ("edit", order_of(map, edit)),
         ] {
             assert!(differ, "{part}: the keys differ");
             assert_eq!(one, other, "{part}: one order in both arrival orders");

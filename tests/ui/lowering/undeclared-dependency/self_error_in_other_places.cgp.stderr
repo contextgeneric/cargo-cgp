@@ -1,0 +1,57 @@
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:23:19
+   |
+23 | impl Loader<Self::Error> {
+   |                   ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:30:31
+   |
+30 | impl<Item, Target: From<Self::Error>> Loader<Item> {
+   |                               ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:38:52
+   |
+38 |     const LIMIT: Option<u8> = Some(size_of::<Self::Error>() as u8);
+   |                                                    ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:46:11
+   |
+46 |     Self::Error: Clone,
+   |           ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:52:28
+   |
+52 | #[uses(CanRaiseError<Self::Error>)]
+   |                            ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:60:11
+   |
+60 |     Self::Error: Clone,
+   |           ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:62:29
+   |
+62 |     type Output: From<Self::Error>;
+   |                             ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+For more information about this error, try `rustc --explain E0220`.

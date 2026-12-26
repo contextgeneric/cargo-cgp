@@ -1,39 +1,20 @@
-error[E0277]: the trait bound `String: Copy` is not satisfied in `(String, u8)`
-  --> src/main.rs:15:1
+error[E0277]: [CGP-E071] the getter `pair` returns `(String, u8)` by value, and `(String, u8)` is not `Copy`
+  --> src/main.rs:14:1
    |
-15 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ within `(String, u8)`, the trait `Copy` is not implemented for `String`
+14 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
    |
-   = note: required because it appears within the type `(String, u8)`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
+   = help: return a reference, as `fn pair(&self) -> &(String, u8)`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: [CGP-E071] the getters `pair` and `name` return fields by value whose types are not `Copy`
-  --> src/main.rs:20:1
+  --> src/main.rs:19:1
    |
-20 | #[cgp_auto_getter]
+19 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
    |
    = help: return a reference, as `fn pair(&self) -> &(String, u8)`
    = help: return a reference, as `fn name(&self) -> &str`
-   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `String: Copy` is not satisfied in `(String, u8)`
-  --> src/main.rs:20:1
-   |
-20 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ within `(String, u8)`, the trait `Copy` is not implemented for `String`
-   |
-   = note: required because it appears within the type `(String, u8)`
-note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
-   |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
-   |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 For more information about this error, try `rustc --explain E0277`.

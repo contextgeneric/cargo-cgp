@@ -1,0 +1,111 @@
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:32:23
+   |
+30 | #[cgp_fn]
+   | --------- associated function or constant `greet` not found for this type parameter
+31 | pub fn wave(&self) -> u32 {
+32 |     let greet = Self::greet;
+   |                       ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+30 | #[cgp_fn]: CanGreet
+   |          ++++++++++
+30 | #[cgp_fn]: Greeter</* __Context__ */>
+   |          ++++++++++++++++++++++++++++
+
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:39:43
+   |
+36 | #[cgp_impl(new CountGreets)]
+   | ---------------------------- associated function or constant `greet` not found for this type parameter
+...
+39 |         let run = || Some(self).map(Self::greet);
+   |                                           ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+36 | #[cgp_impl(new CountGreets)]: CanGreet
+   |                             ++++++++++
+36 | #[cgp_impl(new CountGreets)]: Greeter</* __Context__ */>
+   |                             ++++++++++++++++++++++++++++
+
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:47:27
+   |
+45 | impl<Shape, Inner> AreaCalculator<Vec<Shape>> {
+   |             ----- associated function or constant `area` not found for this type parameter
+46 |     fn area(&self, shapes: &Vec<Shape>) -> f64 {
+47 |         let area = Inner::area;
+   |                           ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+45 | impl<Shape, Inner: AreaCalculator</* __Context__, Shape */>> AreaCalculator<Vec<Shape>> {
+   |                  ++++++++++++++++++++++++++++++++++++++++++
+45 | impl<Shape, Inner: CanCalculateArea</* Shape */>> AreaCalculator<Vec<Shape>> {
+   |                  +++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `greet` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:61:36
+   |
+54 |         let greet = Self::$name;
+   |                           ----- due to this macro variable
+...
+59 | #[cgp_fn]
+   | --------- associated function or constant `greet` not found for this type parameter
+60 | pub fn wave_twice(&self) -> u32 {
+61 |     greet_by_value_and_call!(self, greet)
+   |                                    ^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+59 | #[cgp_fn]: CanGreet
+   |          ++++++++++
+59 | #[cgp_fn]: Greeter</* __Context__ */>
+   |          ++++++++++++++++++++++++++++
+
+error[E0599]: the method `greet` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:61:36
+   |
+54 |         let greet = Self::$name;
+   |                           ----- due to this macro variable
+...
+61 |     greet_by_value_and_call!(self, greet)
+   |                                    ^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+  --> src/main.rs:17:5
+   |
+16 | pub trait CanGreet {
+17 |     fn greet(&self) -> u32;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+18 | }
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: Greeter<&__Context__>`
+      `__Context__: Greeter<__Context__>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+55 -         greet($context) + $context.$name()
+55 +         greet($context) + __Context__::greet()
+   |
+help: the following trait defines an item `greet`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+59 | #[cgp_fn]: CanGreet
+   |          ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

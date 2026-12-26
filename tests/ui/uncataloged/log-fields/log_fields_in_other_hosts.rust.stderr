@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:36:13
+  --> src/main.rs:37:13
    |
-36 |     log_info!(user = user; "later");
+37 |     log_info!(user = user; "later");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:18:1
    |
-17 | pub struct User;
+18 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -24,15 +24,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:28:17
+  --> src/main.rs:29:17
    |
-28 |         log_info!(user = user; "user");
+29 |         log_info!(user = user; "user");
    |                 ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:18:1
    |
-17 | pub struct User;
+18 | pub struct User;
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -49,15 +49,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `Item: LogValue` is not satisfied
-  --> src/main.rs:46:17
+  --> src/main.rs:60:17
    |
-46 |         log_info!(item = item; "item");
+60 |         log_info!(item = item; "item");
    |                 ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `Item`
-  --> src/main.rs:43:5
+  --> src/main.rs:52:5
    |
-43 |     pub struct Item;
+52 |     pub struct Item;
    |     ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -72,5 +72,30 @@ help: the trait `LogValue` is not implemented for `Item`
    = note: required for `&Item` to implement `LogValue`
    = note: required because it appears within the type `&Item`
    = note: required for the cast from `&&Item` to `&dyn LogValue`
+
+error[E0277]: the trait bound `__Price<<__Context__ as HasRateType>::Rate>: LogValue` is not satisfied
+  --> src/main.rs:64:17
+   |
+64 |         log_info!(price = price; "price");
+   |                 ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `__Price<<__Context__ as HasRateType>::Rate>`
+  --> src/main.rs:55:5
+   |
+55 |     pub struct Price {
+   |     ^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&__Price<<__Context__ as HasRateType>::Rate>` to implement `LogValue`
+   = note: required because it appears within the type `&__Price<<__Context__ as HasRateType>::Rate>`
+   = note: required for the cast from `&&__Price<<__Context__ as HasRateType>::Rate>` to `&dyn LogValue`
 
 For more information about this error, try `rustc --explain E0277`.

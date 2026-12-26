@@ -11,7 +11,7 @@ explains the compiler errors that a mistake in wiring them gives. CGP can build 
 and a builder made of several steps names what each one gives. The crate
 `cargo-cgp-builder-mistakes` decides which step a program calls too early, without the compiler. It
 asks a context for each fact that it needs. The providers here answer from the compiler, for any
-context that holds the compiler's handle. This one finds the traits that give a type:
+context that holds the compiler's handle. This one lists the bounds that set a type:
 
 ```rust
 #![feature(rustc_private)]
@@ -19,7 +19,7 @@ context that holds the compiler's handle. This one finds the traits that give a 
 extern crate rustc_middle;
 extern crate rustc_span;
 
-use cargo_cgp_builder_mistakes::{CanListOutputTraits as _, OutputTraitListerComponent};
+use cargo_cgp_builder_mistakes::{CanListOutputBounds as _, OutputBoundListerComponent};
 use cargo_cgp_facts::{DefIdTypeProviderComponent, TyTypeProviderComponent};
 use cargo_cgp_rustc_builder_mistakes::ReadProjectionClauses;
 use cargo_cgp_rustc_testing::{trait_named, with_subject};
@@ -37,26 +37,31 @@ delegate_components! {
     <'tcx> Cx<'tcx> {
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
-        OutputTraitListerComponent: ReadProjectionClauses,
+        OutputBoundListerComponent: ReadProjectionClauses,
     }
 }
 
 let program = "
     pub struct WithConfig;
     pub trait BuildConfig { type Output; }
-    pub trait BuildDatabase { type Output; }
+    pub trait BuildDatabase {}
     pub trait BuildApp {}
-    impl<T: BuildConfig<Output = WithConfig> + BuildDatabase<Output = u8>> BuildApp for T {}
+    impl<T: BuildConfig<Output = WithConfig> + BuildDatabase> BuildApp for T {}
 ";
 
 with_subject(program, "Subject = WithConfig", |tcx, output, _| {
     let mut impls = tcx.all_impls(trait_named(tcx, "BuildApp"));
-    let given = Cx { tcx }.output_traits(impls.next().expect("the impl"), output);
-    assert_eq!(given, [trait_named(tcx, "BuildConfig")]);
+    let bounds = Cx { tcx }.output_bounds(impls.next().expect("the impl"));
+    let [(trait_did, on, set)] = bounds[..] else {
+        panic!("one bound sets a type");
+    };
+    assert_eq!(trait_did, trait_named(tcx, "BuildConfig"));
+    assert_eq!(on.to_string(), "T");
+    assert_eq!(set, output);
 });
 ```
 
-The other provider tells whether `#[cgp_builder]` wrote an impl, by the name in the macro's call.
+The other provider tells whether `#[cgp_builder]` wrote an impl, by the macro's definition.
 The facts that other mistakes ask about too, such as the calls at a place, are in crates of their
 own.
 

@@ -32,6 +32,37 @@ pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
     Some(segments.join("::"))
 }
 
+/// The name of the crate that defines `def_id` when the crate exports it by no path: no module that
+/// is public from the crate's root on holds it, at any depth, under any name. `None` for an item
+/// that the crate exports, and for one of this crate.
+pub fn hiding_crate(tcx: TyCtxt<'_>, def_id: DefId) -> Option<Symbol> {
+    if def_id.is_local() {
+        return None;
+    }
+    let mut modules = vec![def_id.krate.as_def_id()];
+    let mut visited = HashSet::new();
+    while let Some(module) = modules.pop() {
+        if !visited.insert(module) {
+            continue;
+        }
+        for child in tcx.module_children(module) {
+            let Res::Def(kind, child_did) = child.res else {
+                continue;
+            };
+            if !child.vis.is_public() {
+                continue;
+            }
+            if child_did == def_id {
+                return None;
+            }
+            if kind == DefKind::Mod {
+                modules.push(child_did);
+            }
+        }
+    }
+    Some(tcx.crate_name(def_id.krate))
+}
+
 /// Whether exactly one path imports `def_id` into the module `from`, so an import of it leaves the
 /// reader nothing to choose. The paths counted are those through the crate's own modules that
 /// `from` can see, and the public paths from a direct dependency's root, following re-exports, as

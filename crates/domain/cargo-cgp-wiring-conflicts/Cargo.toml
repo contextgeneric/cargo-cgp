@@ -17,6 +17,7 @@ cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-item-names = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cgp = { workspace = true }

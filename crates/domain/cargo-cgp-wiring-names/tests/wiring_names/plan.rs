@@ -12,10 +12,11 @@
 
 use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlannerComponent};
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
-    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
+    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
+    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, MisspelledKey,
+    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
+    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
     PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
 use cgp::core::component::UseDispatch;
@@ -31,8 +32,10 @@ delegate_components! {
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
         @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
         @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
         @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
         @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
         @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
@@ -139,6 +142,17 @@ fn a_class_plan_holds_an_entry_only_for_a_note_or_fix_it_states() {
             "a type that is a whole path segment",
             plan_class(&path_type(true)),
             "CGP-E044",
+            0,
+            1,
+        ),
+        // The catalog gives `CGP-E042` a help for each of its two forms.
+        (
+            "a misspelled key",
+            plan_class(&UnresolvedWiringName::MisspelledKey(MisspelledKey {
+                key: "PricerComponet".to_owned(),
+                component: "PricerComponent".to_owned(),
+            })),
+            "CGP-E042",
             0,
             1,
         ),

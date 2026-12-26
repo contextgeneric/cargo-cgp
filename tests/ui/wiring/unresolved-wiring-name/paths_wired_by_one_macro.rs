@@ -1,15 +1,13 @@
 //! Redirects that a macro of the program writes for two contexts, to a path with a type that
 //! nothing declares.
 //!
-//! The two redirects share the place in the macro's body, so the tool reads their errors as one
-//! entry's and reports the first alone. It expects the overflow (`E0275`) of the last context
-//! alone, so the check of `Mall` keeps its own.
+//! The two redirects share the place in the macro's body, and the tool reports the type once, as
+//! `[CGP-E044]`. The checks of `Mall` and of `Kiosk` overflow (`E0275`) only because the path holds
+//! that type, so the tool drops both errors.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E044
 
 use cgp::prelude::*;

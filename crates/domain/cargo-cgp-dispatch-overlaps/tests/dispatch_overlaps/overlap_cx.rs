@@ -1,13 +1,18 @@
 //! A program with conflicting impls, given as a list, in place of the compiler.
 
 use cargo_cgp_byte_range::ByteRange;
-use cargo_cgp_dispatch_overlaps::{WalkBoundRecognizer, WalkBoundRecognizerComponent};
+use cargo_cgp_dispatch::{AutoDispatchRecognizer, AutoDispatchRecognizerComponent};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchImplRecognizer, AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizer,
+    BuiltInTypeRecognizerComponent,
+};
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
     HasLocalImplType, HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, LocalImpl,
     LocalImplLister, LocalImplListerComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
     NilRecognizer, NilRecognizerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    ParamRecognizer, ParamRecognizerComponent, SpanTypeProviderComponent, TyTypeProviderComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -22,12 +27,13 @@ pub struct PlacedImpl {
     pub trait_did: &'static str,
     /// The type that it is for.
     pub self_ty: &'static str,
-    /// Whether it has a bound on a dispatch walk.
-    pub has_walk: bool,
+    /// Whether `#[cgp_auto_dispatch]` wrote it.
+    pub is_macros: bool,
 }
 
 /// What the compiler says of a program. A type is the path that it is written by. One without a
-/// path is no struct, enum, or union, and the program's own crate is `shop`.
+/// path is no struct, enum, or union: a lowercase one is built in, and an uppercase one is a type
+/// parameter. One that starts with `<` is an associated type. The program's own crate is `shop`.
 #[derive(Clone, HasField)]
 pub struct OverlapCx {
     /// The impls of the program's own crate.
@@ -40,7 +46,7 @@ pub const BLANKET: PlacedImpl = PlacedImpl {
     place: 10,
     trait_did: "shop::HasArea",
     self_ty: "__Variants__",
-    has_walk: true,
+    is_macros: true,
 };
 
 /// An impl of `shop::HasArea` for `self_ty` that the program writes, at a place of its own.
@@ -50,7 +56,7 @@ pub fn written(self_ty: &'static str) -> PlacedImpl {
         place: 20,
         trait_did: "shop::HasArea",
         self_ty,
-        has_walk: false,
+        is_macros: false,
     }
 }
 
@@ -100,11 +106,45 @@ impl LocalImplLister {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl WalkBoundRecognizer {
-    fn has_walk_bound(&self, #[implicit] impls: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
+impl AutoDispatchImplRecognizer {
+    fn is_auto_dispatch_impl(&self, #[implicit] impls: &Vec<PlacedImpl>, impl_did: DefId) -> bool {
         impls
             .iter()
-            .any(|found| found.impl_did == impl_did && found.has_walk)
+            .any(|found| found.impl_did == impl_did && found.is_macros)
+    }
+}
+
+/// The traits of the crate `shapes` are dispatched, and so is one that the macro has an impl of.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl AutoDispatchRecognizer {
+    fn is_auto_dispatch_trait(
+        &self,
+        #[implicit] impls: &Vec<PlacedImpl>,
+        trait_did: DefId,
+    ) -> bool {
+        let mut of_macro = impls.iter().filter(|found| found.is_macros);
+        trait_did.starts_with("shapes::") || of_macro.any(|found| found.trait_did == trait_did)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl BuiltInTypeRecognizer {
+    fn is_built_in_type(&self, ty: Ty) -> bool {
+        !ty.contains("::") && !ty.starts_with(|first: char| first.is_uppercase())
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl ParamRecognizer {
+    fn is_type_param(&self, ty: Ty) -> bool {
+        is_param(ty)
+    }
+
+    fn holds_param(&self, ty: Ty) -> bool {
+        is_param(ty)
     }
 }
 
@@ -120,7 +160,7 @@ impl ItemNamer {
 #[use_type(HasTyType.{Ty = &'static str})]
 impl TypeNamer {
     fn type_name(&self, ty: Ty) -> Option<String> {
-        ty.contains("::").then(|| own_name(ty))
+        (ty.contains("::") && !ty.starts_with('<')).then(|| own_name(ty))
     }
 }
 
@@ -149,6 +189,11 @@ impl OwnNameTyPrinter {
     }
 }
 
+/// Whether the type `ty` is a type parameter.
+fn is_param(ty: &str) -> bool {
+    !ty.contains("::") && ty.starts_with(|first: char| first.is_uppercase())
+}
+
 /// The last segment of a path.
 fn own_name(path: &str) -> String {
     let (_, name) = path.rsplit_once("::").unwrap_or(("", path));
@@ -165,7 +210,10 @@ delegate_components! {
         [
             ByteRangeReaderComponent,
             LocalImplListerComponent,
-            WalkBoundRecognizerComponent,
+            AutoDispatchImplRecognizerComponent,
+            AutoDispatchRecognizerComponent,
+            BuiltInTypeRecognizerComponent,
+            ParamRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             NilRecognizerComponent,

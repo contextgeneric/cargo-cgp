@@ -1,34 +1,17 @@
 error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
-  --> src/main.rs:26:13
+  --> src/main.rs:24:13
    |
-26 |     log_info!(user = user; "local");
+24 |     log_info!(user = user; "local");
    |             ^
    |
    = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
-error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:32:13
+error[E0277]: [CGP-E083] the log fields `first` and `second` have the type `User`, which is not a `LogValue`
+  --> src/main.rs:30:13
    |
-32 |     log_info!(first = first, second = second; "pair");
-   |             ^ unsatisfied trait bound
+30 |     log_info!(first = first, second = second; "pair");
+   |             ^
    |
-help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:18:1
-   |
-18 | pub struct User {
-   | ^^^^^^^^^^^^^^^
-   = help: the following other types implement trait `LogValue`:
-             &T
-             &mut T
-             (dyn std::error::Error + 'static)
-             (dyn std::error::Error + Send + 'static)
-             (dyn std::error::Error + Send + Sync + 'static)
-             (dyn std::error::Error + Sync + 'static)
-             Arguments<'_>
-             Box<T>
-           and 33 others
-   = note: required for `&User` to implement `LogValue`
-   = note: required because it appears within the type `&User`
-   = note: required for the cast from `&&User` to `&dyn LogValue`
+   = help: with `#[handle_log]`'s macros, log them through `Debug`, as `?first` and `?second`
 
 For more information about this error, try `rustc --explain E0277`.

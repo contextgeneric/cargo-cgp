@@ -9,7 +9,7 @@ use cargo_cgp_item_names::{
 use cargo_cgp_rustc_components::{is_consumer_trait, is_provider_trait};
 use cargo_cgp_rustc_data_traits::is_data_list_recursion;
 use cargo_cgp_rustc_dispatch_walks::dispatch_walk_method;
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item, trait_name, trait_ref_outside_binder};
 use cargo_cgp_rustc_namespaces::is_namespace_lookup_trait;
 use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
@@ -45,12 +45,16 @@ use rustc_middle::ty::{self, Ty, TyCtxt};
 /// builder or an extractor names that partial value in words, as do a consumer hop and a provider
 /// hop whose context is one. The missing-delegate leaf a wiring chain bottoms out on is not
 /// rendered here: the walk re-states the root cause as the terminal leaf.
+///
+/// Precondition: the lifetimes of `context` are erased.
 pub fn label_for<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
     context: Ty<'tcx>,
 ) -> Option<DepNode> {
-    let trait_ref = pred.skip_binder().trait_ref;
+    // The type is compared with `context`, whose lifetimes are erased, so those of the binder are
+    // erased too.
+    let trait_ref = trait_ref_outside_binder(tcx, pred);
     let did = trait_ref.def_id;
     let self_ty = trait_ref.self_ty();
 
@@ -89,7 +93,7 @@ pub fn label_for<'tcx>(
         let subject = hop_subject(tcx, self_ty);
         let is_context = matches!(subject, Subject::Type(_)) && carries_wiring(tcx, self_ty);
         return Some(DepNode::Consumer {
-            trait_ref: format!("{}{generics}", tcx.item_name(did)),
+            trait_ref: format!("{}{generics}", trait_name(tcx, did)),
             subject,
             is_context,
         });
@@ -99,7 +103,7 @@ pub fn label_for<'tcx>(
     Some(DepNode::Trait {
         trait_ref: format!(
             "{}{}",
-            tcx.item_name(did),
+            trait_name(tcx, did),
             trait_generics(tcx, trait_ref, 1)
         ),
         subject: hop_subject(tcx, self_ty),
@@ -144,7 +148,7 @@ fn provider_label<'tcx>(tcx: TyCtxt<'tcx>, trait_ref: ty::TraitRef<'tcx>) -> Opt
     if let Some(provider_context) = trait_ref.args.types().nth(1) {
         let generics = trait_generics(tcx, trait_ref, 2);
         return Some(DepNode::Provider {
-            trait_ref: format!("{}{generics}", tcx.item_name(trait_ref.def_id)),
+            trait_ref: format!("{}{generics}", trait_name(tcx, trait_ref.def_id)),
             subject: hop_subject(tcx, provider_context),
             provider: render_ty(tcx, self_ty),
         });
@@ -222,7 +226,7 @@ impl<'tcx> ObligationLabeler {
 #[use_type(HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
 impl<'tcx> TraitRenderer {
     fn render_trait(&self, bound: TraitRef, skip: usize) -> String {
-        let name = self.tcx().item_name(bound.def_id);
+        let name = trait_name(self.tcx(), bound.def_id);
         format!("{name}{}", trait_generics(self.tcx(), bound, skip))
     }
 }

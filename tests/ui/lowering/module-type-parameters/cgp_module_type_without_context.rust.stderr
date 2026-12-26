@@ -1,0 +1,33 @@
+error[E0284]: type annotations needed
+  --> src/main.rs:44:19
+   |
+44 |     let doubled = Amount {
+   |                   ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
+   |
+   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
+
+error[E0284]: type annotations needed
+  --> src/main.rs:51:19
+   |
+51 |     let balance = Balance::Held(quantity);
+   |                   ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
+   |
+   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
+
+error[E0284]: type annotations needed
+  --> src/main.rs:56:12
+   |
+56 |     if let Balance::Held(_) = balance {
+   |            ^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Balance`
+   |
+   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == _`
+
+error[E0284]: type annotations needed
+  --> src/main.rs:64:18
+   |
+64 |     let amount = Amount { quantity: 3u64 };
+   |                  ^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `Amount`
+   |
+   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
+
+For more information about this error, try `rustc --explain E0284`.

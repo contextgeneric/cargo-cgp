@@ -1,0 +1,14 @@
+error[E0271]: [CGP-E005] associated type `Summary` of `Summarizer` on `UseContext` is `u64`, but `u32` is required
+  --> src/main.rs:72:9
+   |
+72 |         SummarizerComponent: Shape,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanSummarize<Shape>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@SummarizerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Summarizer<Shape>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `summarize` to the variant `Group`
+                   └─ [CGP-E116] associated type `Summary` of `Summarizer` on `UseContext` is `u64`, but `u32` is required
+
+For more information about this error, try `rustc --explain E0271`.

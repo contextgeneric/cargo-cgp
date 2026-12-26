@@ -1,7 +1,7 @@
 //! Cutting the open end off the path that a look-up is by.
 
 use cargo_cgp_facts::HasObligationType;
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_ref_outside_binder};
 use cargo_cgp_rustc_solver::may_hold_for_some_unknown;
 use cargo_cgp_rustc_spine::trim_unknown_path_tail;
 use cargo_cgp_walk::{OpenLookupTrimmer, OpenLookupTrimmerComponent};
@@ -23,7 +23,7 @@ pub fn trim_open_lookup<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
 ) -> ty::PolyTraitClause<'tcx> {
-    let trait_ref = pred.skip_binder().trait_ref;
+    let trait_ref = trait_ref_outside_binder(tcx, pred);
     let key = trait_ref.args.type_at(1);
     let Some(trimmed) = trim_unknown_path_tail(tcx, key) else {
         return pred;

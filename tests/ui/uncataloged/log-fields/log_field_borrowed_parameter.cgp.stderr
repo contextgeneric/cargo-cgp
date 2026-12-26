@@ -1,0 +1,55 @@
+error[E0277]: [CGP-E083] the log field `nick` has the type `Option<&str>`, which is not a `LogValue`
+  --> src/main.rs:27:13
+   |
+27 |     log_info!(nick = nick; "option");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?nick`
+
+error[E0277]: [CGP-E083] the log field `names` has the type `[&str]`, which is not a `LogValue`
+  --> src/main.rs:33:13
+   |
+33 |     log_info!(names = names; "slice");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?names`
+
+error[E0277]: [CGP-E083] the log field `names` has the type `Vec<&str>`, which is not a `LogValue`
+  --> src/main.rs:39:13
+   |
+39 |     log_info!(names = names; "vec");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?names`
+
+error[E0277]: [CGP-E083] the log field `name` has the type `Name<'_>`, which is not a `LogValue`
+  --> src/main.rs:45:13
+   |
+45 |     log_info!(name = name; "struct");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?name`
+
+error[E0277]: [CGP-E083] the log field `shown` has the type `dyn std::fmt::Debug`, which is not a `LogValue`
+  --> src/main.rs:51:13
+   |
+51 |     log_info!(shown = shown; "object");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shown`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:57:13
+   |
+57 |     log_info!(text = text, user = user; "beside");
+   |             ^
+
+error[E0277]: [CGP-E083] the log field `nick` has the type `Option<&str>`, which is not a `LogValue`
+  --> src/main.rs:69:17
+   |
+69 |         log_info!(nick = nick; "declared");
+   |                 ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?nick`
+
+For more information about this error, try `rustc --explain E0277`.

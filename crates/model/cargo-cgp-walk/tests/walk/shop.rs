@@ -77,7 +77,7 @@ pub fn cycle(ty: &str) -> WiringOverflow {
 
 /// The result of the walk from `node` for `App`.
 pub fn walk(cx: &TestFactCx, node: TestBound) -> SubResult<TestFactCx> {
-    cx.resolve_node(node, None, APP, &[], 0)
+    cx.resolve_seed(node, APP)
 }
 
 /// Each path of `result`: its hops, and the leaf at its end.

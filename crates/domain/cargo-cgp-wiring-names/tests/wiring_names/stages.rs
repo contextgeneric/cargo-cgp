@@ -4,16 +4,18 @@
 use std::cell::Cell;
 
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_stage::{
-    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
-    FactCxBuilderComponent, StageComponent, UnprovableRequirementReader,
+    CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
+    EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, StageComponent,
+    UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
+use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
     AttributeSource, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
-    DerivedComponentWithoutArgsStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
+    DerivedComponentNameStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
     PlanDerivedComponentName, ProviderHeader, UnresolvedWiringOverflowStage,
 };
 use cgp::prelude::*;
@@ -25,7 +27,10 @@ use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 /// it copies its requirements.
 #[derive(HasField, Default)]
 struct TestEmitter {
-    unprovable: Vec<String>,
+    unprovable: Vec<UnprovableRequirement>,
+    early_headers: Vec<&'static str>,
+    reported_headers: Vec<&'static str>,
+    missing_marker_impls: Vec<MissingMarkerImpl>,
     built: Cell<usize>,
     copied: Cell<usize>,
 }
@@ -44,9 +49,18 @@ impl<'a> FactCxBuilder<'a, &'static NamesCx> for TestEmitter {
 /// Gives the requirements that the context holds.
 #[cgp_impl(new CopyRequirements)]
 impl UnprovableRequirementReader for TestEmitter {
-    fn unprovable_requirements(&self) -> Vec<String> {
+    fn unprovable_requirements(&self) -> Vec<UnprovableRequirement> {
         self.copied.set(self.copied.get() + 1);
         self.unprovable.clone()
+    }
+}
+
+/// Gives the headers that the context holds.
+#[cgp_impl(new CopyHeaders)]
+#[use_type(cargo_cgp_facts::HasDefIdType.{DefId = &'static str})]
+impl EarlyHeaderReader for TestEmitter {
+    fn early_headers(&self) -> Vec<DefId> {
+        self.early_headers.clone()
     }
 }
 
@@ -55,12 +69,14 @@ delegate_components! {
         open { ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DefIdTypeProviderComponent: UseType<&'static str>,
         SpanTypeProviderComponent: UseType<At>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountNamesCx,
         UnprovableRequirementReaderComponent: CopyRequirements,
+        EarlyHeaderReaderComponent: CopyHeaders,
         StageComponent: FirstTake<Product![
-            DerivedComponentWithoutArgsStage,
+            DerivedComponentNameStage,
             UnresolvedWiringOverflowStage,
             ConsumerTraitAsKeyStage,
         ]>,
@@ -79,7 +95,6 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
     let key = EntryKey::<NamesCx> {
         item: None,
         trait_did: Some(GREETER.consumer),
-        span: CARET,
     };
     let header = ProviderHeader::<NamesCx> {
         impl_did: "GreetHello",
@@ -94,7 +109,8 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
     };
     Some(Box::leak(Box::new(NamesCx {
         slots: vec![(CARET, slot)],
-        headers: vec![(CARET, header)],
+        headers: vec![(CARET, header.clone())],
+        provider_headers: vec![(CARET, header)],
         params: vec![
             (GREETER.marker, vec!["T"]),
             (GREETER.provider_trait, vec!["Context", "T"]),
@@ -116,6 +132,8 @@ fn diag(code: u32, message: &'static str) -> TestDiag {
 }
 
 const MISSING_GENERICS: &str = "missing generics for struct `GreeterComponent`";
+const UNMARKED: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent<u32>, C>` is \
+                        not satisfied";
 const OVERFLOW: &str = "overflow evaluating the requirement `Person: CanGreet<u32>`";
 
 // Property: each stage reports its own mistake.
@@ -141,6 +159,69 @@ fn each_mistake_is_reported_by_its_stage() {
     assert!(worded.fix.is_none() && worded.plan.helps.len() == 1);
 }
 
+// Property: of the two errors on one header, the first is reworded and the second dropped, in
+//   either order. An error on the header of another impl is reworded too. Both errors are dropped
+//   on a header that a pass before the analysis reported.
+#[test]
+fn a_header_is_reported_once() {
+    let marked = |impl_did| {
+        let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+        cx.marked = vec![(impl_did, "here::GreeterComponent")];
+        for (_, header) in cx.headers.iter_mut().chain(&mut cx.provider_headers) {
+            header.impl_did = impl_did;
+        }
+        Some(&*Box::leak(Box::new(cx)))
+    };
+    let errors = [diag(107, MISSING_GENERICS), diag(277, UNMARKED)];
+    for (first, second) in [(&errors[0], &errors[1]), (&errors[1], &errors[0])] {
+        let mut emitter = TestEmitter::default();
+        let claim = emitter.run_stage(marked("GreetHello"), first);
+        assert!(matches!(claim, Some(Claim::Take(_))));
+        let again = emitter.run_stage(marked("GreetHello"), second);
+        assert_eq!(again, Some(Claim::Drop));
+        let other = emitter.run_stage(marked("GreetBye"), second);
+        assert!(matches!(other, Some(Claim::Take(_))));
+
+        let mut emitter = TestEmitter {
+            early_headers: vec!["GreetHello"],
+            ..TestEmitter::default()
+        };
+        let claim = emitter.run_stage(marked("GreetHello"), first);
+        assert_eq!(claim, Some(Claim::Drop));
+        let other = emitter.run_stage(marked("GreetBye"), first);
+        assert!(matches!(other, Some(Claim::Take(_))));
+    }
+}
+
+// Property: once the error on a header names the marker that its provider lacks, collected or
+//   reported, a failure elsewhere on that marker is known to follow from it, for any parameters of
+//   the header's impl. One for another component is not, and an `E0107` alone names no marker.
+#[test]
+fn a_check_behind_a_reported_header_is_known() {
+    const OF_APP: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent<u32>, App>` \
+                          is not satisfied";
+    const OF_RUNNER: &str = "the trait bound `GreetHello: IsProviderFor<RunnerComponent, App>` is \
+                             not satisfied";
+    let program = || {
+        let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+        cx.marked = vec![("GreetHello", "here::GreeterComponent")];
+        cx.params.push(("GreetHello", vec!["C"]));
+        Some(&*Box::leak(Box::new(cx)))
+    };
+    let mut collected = TestEmitter::default();
+    assert!(!collected.follows_from_missing_macro(OF_APP), "at first");
+    collected.collect_stage(program(), &diag(107, MISSING_GENERICS));
+    assert!(!collected.follows_from_missing_macro(OF_APP), "no marker");
+    collected.collect_stage(program(), &diag(277, UNMARKED));
+    let mut reported = TestEmitter::default();
+    let claim = reported.run_stage(program(), &diag(277, UNMARKED));
+    assert!(matches!(claim, Some(Claim::Take(_))));
+    for emitter in [collected, reported] {
+        assert!(emitter.follows_from_missing_macro(OF_APP));
+        assert!(!emitter.follows_from_missing_macro(OF_RUNNER));
+    }
+}
+
 // Property: a diagnostic without its code, a caret, or a handle asks no fact.
 // Concern: a fact may query the compiler, which panics or blocks while an early diagnostic is
 //   emitted.
@@ -163,6 +244,12 @@ fn an_error_outside_the_gate_asks_no_fact() {
             "a header without a handle",
         ),
         (handle(""), diag(107, "another message"), 1, "a message"),
+        (
+            handle(""),
+            diag(277, UNMARKED),
+            1,
+            "a provider of a right key",
+        ),
     ] {
         let mut emitter = TestEmitter::default();
         assert_eq!(emitter.run_stage(handle, &diag), None, "{why}");
@@ -174,17 +261,20 @@ fn an_error_outside_the_gate_asks_no_fact() {
 //   code on the same text is left, without a copy of the requirements.
 #[test]
 fn only_an_overflow_follows_from_a_wrong_name() {
-    for (code, requirement, expected, copied) in [
-        (275, "Person: CanGreet", Some(Claim::Drop), 1),
-        (275, "Robot: CanGreet", None, 1),
-        (277, "Person: CanGreet", None, 0),
+    for (code, context, expected, copied) in [
+        (275, "Person", Some(Claim::Drop), 1),
+        (275, "Robot", None, 1),
+        (277, "Person", None, 0),
     ] {
         let mut emitter = TestEmitter {
-            unprovable: vec![requirement.to_owned()],
+            unprovable: vec![UnprovableRequirement {
+                context: UnprovableContext::Exactly(context.to_owned()),
+                required: "CanGreet".to_owned(),
+            }],
             ..TestEmitter::default()
         };
         let claim = emitter.run_stage(None, &diag(code, OVERFLOW));
-        assert_eq!(claim, expected, "E0{code} beside `{requirement}`");
+        assert_eq!(claim, expected, "E0{code} beside an entry of `{context}`");
         assert_eq!(emitter.copied.get(), copied, "E0{code}");
     }
 }

@@ -1,6 +1,8 @@
 //! `CanResolveProjection` on the compiler's context, over types that the compiler built.
 
 use cargo_cgp_facts::CanResolveProjection as _;
+use cargo_cgp_rustc_solver::normalized_under;
+use cargo_cgp_rustc_testing::{definition_of, with_tcx};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_solver::support::with_subject;
@@ -54,4 +56,34 @@ fn an_unsettled_associated_type_has_no_answer() {
     check_resolved("Subject = <u8 as HasUnitType>::Unit", None);
     check_resolved("Subject = Vec<<u8 as HasUnitType>::Unit>", None);
     check_resolved("Subject<T: Iterator> = Vec<T::Item>", None);
+}
+
+// Property: under the bounds of a definition, an associated type is replaced by what an impl or a
+//   bound says that it is, also inside another type, and one that they leave open stays.
+#[test]
+fn an_associated_type_is_read_under_the_bounds_of_its_definition() {
+    let items = "
+        pub trait Give { type Given; }
+        impl<E> Give for Option<E> { type Given = Result<u16, E>; }
+        pub fn open<T: Iterator>(value: T::Item) {}
+        pub fn pinned<T: Iterator<Item = u8>>(value: Vec<T::Item>) {}
+        pub fn within<T: Iterator>(value: <Option<T::Item> as Give>::Given) {}
+        pub fn lent<'a>(value: <Option<&'a str> as Give>::Given) where 'a: 'a {}
+        pub fn plain(value: u8) {}";
+    with_tcx(items, |tcx| {
+        for (function, expected) in [
+            ("open", "<T as Iterator>::Item"),
+            ("pinned", "Vec<u8>"),
+            ("within", "Result<u16, <T as Iterator>::Item>"),
+            ("lent", "Result<u16, &str>"),
+            ("plain", "u8"),
+        ] {
+            let function_did = definition_of(tcx, function);
+            let sig = tcx.fn_sig(function_did).instantiate_identity();
+            let input = sig.skip_norm_wip().skip_binder().inputs()[0];
+            let read = normalized_under(tcx, input, function_did);
+            let shown = read.map(|ty| with_forced_trimmed_paths!(ty.to_string()));
+            assert_eq!(shown.as_deref(), Some(expected), "`{function}`");
+        }
+    });
 }

@@ -1,144 +1,144 @@
 error[E0599]: no associated function or constant named `get_count` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:31:11
+  --> src/main.rs:29:11
    |
-29 | #[cgp_fn]
+27 | #[cgp_fn]
    | --------- associated function or constant `get_count` not found for this type parameter
-30 | pub fn by_path(&self) -> u64 {
-31 |     Self::get_count(self)
+28 | pub fn by_path(&self) -> u64 {
+29 |     Self::get_count(self)
    |           ^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-29 | #[cgp_fn]: GetCount
+27 | #[cgp_fn]: GetCount
    |          ++++++++++
 
 error[E0599]: no method named `format_pair` found for type parameter `__Context__` in the current scope
-  --> src/main.rs:36:11
+  --> src/main.rs:34:11
    |
-34 | #[cgp_fn]
+32 | #[cgp_fn]
    | --------- associated function or constant `format_pair` not found for this type parameter
-35 | pub fn pair_by_path(&self) -> String {
-36 |     Self::format_pair(self, 1_u32)
+33 | pub fn pair_by_path(&self) -> String {
+34 |     Self::format_pair(self, 1_u32)
    |           ^^^^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `format_pair`, perhaps you need to restrict type parameter `__Context__` with one of them:
    |
-34 | #[cgp_fn]: CanFormatPair</* T */>
+32 | #[cgp_fn]: CanFormatPair</* T */>
    |          ++++++++++++++++++++++++
-34 | #[cgp_fn]: PairFormatter</* __Context__, T */>
+32 | #[cgp_fn]: PairFormatter</* __Context__, T */>
    |          +++++++++++++++++++++++++++++++++++++
 
 error[E0599]: the method `format_pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:45:10
+  --> src/main.rs:43:10
    |
-45 |     self.format_pair(shapes::Circle)
+43 |     self.format_pair(shapes::Circle)
    |          ^^^^^^^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `PairFormatter`
-  --> src/main.rs:26:5
+  --> src/main.rs:24:5
    |
-25 | pub trait CanFormatPair<T> {
-26 |     fn format_pair(&self, value: T) -> String;
+23 | pub trait CanFormatPair<T> {
+24 |     fn format_pair(&self, value: T) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-27 | }
+25 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: PairFormatter<&__Context__, _>`
       `__Context__: PairFormatter<__Context__, _>`
-  --> src/main.rs:24:17
+  --> src/main.rs:22:17
    |
-24 |   #[cgp_component(PairFormatter)]
+22 |   #[cgp_component(PairFormatter)]
    |  _----------------^--------------
-25 | | pub trait CanFormatPair<T> {
+23 | | pub trait CanFormatPair<T> {
    | |           ---------------^
    | |__________________________|
    |                            unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-45 -     self.format_pair(shapes::Circle)
-45 +     __Context__::format_pair(shapes::Circle)
+43 -     self.format_pair(shapes::Circle)
+43 +     __Context__::format_pair(shapes::Circle)
    |
 help: the following trait defines an item `format_pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-43 | #[cgp_fn]: CanFormatPair</* T */>
+41 | #[cgp_fn]: CanFormatPair</* T */>
    |          ++++++++++++++++++++++++
 
 error[E0599]: the method `format_pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:50:10
+  --> src/main.rs:48:10
    |
-50 |     self.format_pair(shape)
+48 |     self.format_pair(shape)
    |          ^^^^^^^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `PairFormatter`
-  --> src/main.rs:26:5
+  --> src/main.rs:24:5
    |
-25 | pub trait CanFormatPair<T> {
-26 |     fn format_pair(&self, value: T) -> String;
+23 | pub trait CanFormatPair<T> {
+24 |     fn format_pair(&self, value: T) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-27 | }
+25 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: PairFormatter<&__Context__, _>`
       `__Context__: PairFormatter<__Context__, _>`
-  --> src/main.rs:24:17
+  --> src/main.rs:22:17
    |
-24 |   #[cgp_component(PairFormatter)]
+22 |   #[cgp_component(PairFormatter)]
    |  _----------------^--------------
-25 | | pub trait CanFormatPair<T> {
+23 | | pub trait CanFormatPair<T> {
    | |           ---------------^
    | |__________________________|
    |                            unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-50 -     self.format_pair(shape)
-50 +     __Context__::format_pair(shape)
+48 -     self.format_pair(shape)
+48 +     __Context__::format_pair(shape)
    |
 help: the following trait defines an item `format_pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-48 | #[cgp_fn]: CanFormatPair</* T */>
+46 | #[cgp_fn]: CanFormatPair</* T */>
    |          ++++++++++++++++++++++++
 
 error[E0599]: the method `format_pair` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:55:10
+  --> src/main.rs:53:10
    |
-55 |     self.format_pair(self)
+53 |     self.format_pair(self)
    |          ^^^^^^^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `PairFormatter`
-  --> src/main.rs:26:5
+  --> src/main.rs:24:5
    |
-25 | pub trait CanFormatPair<T> {
-26 |     fn format_pair(&self, value: T) -> String;
+23 | pub trait CanFormatPair<T> {
+24 |     fn format_pair(&self, value: T) -> String;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-27 | }
+25 | }
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: PairFormatter<&__Context__, _>`
       `__Context__: PairFormatter<__Context__, _>`
-  --> src/main.rs:24:17
+  --> src/main.rs:22:17
    |
-24 |   #[cgp_component(PairFormatter)]
+22 |   #[cgp_component(PairFormatter)]
    |  _----------------^--------------
-25 | | pub trait CanFormatPair<T> {
+23 | | pub trait CanFormatPair<T> {
    | |           ---------------^
    | |__________________________|
    |                            unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-55 -     self.format_pair(self)
-55 +     __Context__::format_pair(self)
+53 -     self.format_pair(self)
+53 +     __Context__::format_pair(self)
    |
 help: the following trait defines an item `format_pair`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-53 | #[cgp_fn]: CanFormatPair</* T */>
+51 | #[cgp_fn]: CanFormatPair</* T */>
    |          ++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

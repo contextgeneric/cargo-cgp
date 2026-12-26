@@ -2,15 +2,14 @@
 
 use cargo_cgp_facts::{
     CanDecodeSymbol, CanReadBorrowShape, CanRenderTy, HasObligationType, HasProjectionMismatchType,
-    HasTraitRefType, HasTyType, ProjectionMismatch,
+    HasTraitRefType, ProjectionMismatch,
 };
 use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
-    CanCheckClone, CanFindFieldOwner, CanReadCopiedType, CanReadFieldType, CanReadOwnedRead,
-    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType, OwnedGetter,
-    OwnedRead,
+    CanCheckClone, CanFindFieldOwner, CanReadCopiedType, CanReadOwnedRead, CopiedFieldFix,
+    CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType, OwnedGetter, OwnedRead,
 };
 
 /// The cause that the obligation `node` states itself, for a field that is read by a copy and whose
@@ -75,20 +74,13 @@ pub fn copied_field_not_copy(
 /// of another type.
 ///
 /// Postcondition: `Some` exactly when the mismatch is on a getter that copies or clones a field
-/// that its tag names, and the struct declares that field. The struct is the one that a builder
-/// builds, where a builder is read.
+/// that its tag names. The cause is on the struct that declares the field, as `field_type_mismatch`
+/// finds it.
 ///
 /// Precondition: that of [`CanPrintTy`](cargo_cgp_facts::CanPrintTy).
 #[cgp_fn(CanNameCopiedFieldMismatch)]
-#[uses(
-    CanReadOwnedRead,
-    CanDecodeSymbol,
-    CanFindFieldOwner,
-    CanReadFieldType,
-    CanNameFieldTypeMismatch
-)]
+#[uses(CanReadOwnedRead, CanDecodeSymbol, CanNameFieldTypeMismatch)]
 #[use_type(
-    HasTyType.Ty,
     HasProjectionMismatchType.{open ProjectionMismatch},
     HasOwnedReadType.{open OwnedRead},
 )]
@@ -98,7 +90,5 @@ pub fn copied_field_type_mismatch(
 ) -> Option<FieldTypeMismatch> {
     let read: OwnedRead = self.owned_read(mismatch.trait_ref)?;
     let name = self.decode_symbol(read.tag)?;
-    let owner = self.field_owner(read.context);
-    let actual: Ty = self.field_type(owner, &name)?;
-    Some(self.field_type_mismatch(owner, name, Some(actual), mismatch.expected))
+    Some(self.field_type_mismatch(read.context, name, mismatch))
 }

@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E001] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+  --> src/main.rs:54:22
+   |
+54 | impl CheckShower for App {}
+   |                      ^^^
+...
+63 | impl __CheckMall<ShowerComponent, ()> for Mall {}
+   |                                           ---- also required here
+...
+75 |             impl CheckByOwnMacro for $context {}
+   |                                      -------- also required here
+   |
+   = note: root cause: [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanShow<()>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Shower<()>` with context `App` for provider `ShowText`
+             │   └─ [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+             ├─ [CGP-E101] consumer trait impl `CanShow<()>` for context `Mall`
+             │ └─ [CGP-E102] provider trait impl `Shower<()>` with context `Mall` for provider `ShowText`
+             │   └─ [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+             └─ [CGP-E101] consumer trait impl `CanShow<()>` for context `Shop`
+               └─ [CGP-E102] provider trait impl `Shower<()>` with context `Shop` for provider `ShowText`
+                 └─ [CGP-E127] `ShowText` implements `Shower` only with `T = String`, not `T = ()`
+
+For more information about this error, try `rustc --explain E0277`.

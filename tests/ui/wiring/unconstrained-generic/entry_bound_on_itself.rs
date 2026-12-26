@@ -1,15 +1,12 @@
 //! A hand-written entry whose only use of a parameter is a bound on the entry itself.
 //!
-//! `U` is the `Delegate` of the very impl that declares it, so the bound binds nothing, and rustc
-//! reports `U`. The tool counts each associated-type bound as binding, this one included, so
-//! `[CGP-E019]` finds no unbound parameter and rustc's `E0207` stays.
+//! `U` is the `Delegate` of the very impl that declares it, so the bound binds nothing. The tool
+//! leaves such a bound out, as the compiler does, and the `[CGP-E019]` names `U`.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E019
 
 use cgp::core::component::DelegateComponent;
 use cgp::prelude::*;

@@ -3,15 +3,15 @@
 
 use cargo_cgp_data::{
     DataBound, DataBoundReader, DataBoundReaderComponent, DataCall, DataOperation, FieldStepLister,
-    FieldStepListerComponent, HasDataBoundType, HasDataCallType, MemberNamer, MemberNamerComponent,
-    OnlyMethodNamer, OnlyMethodNamerComponent, OptionalConversionFinder,
-    OptionalConversionFinderComponent, PartialCounterpartFinder, PartialCounterpartFinderComponent,
-    RequiredStateReader, RequiredStateReaderComponent, SimilarVariantFinder,
-    SimilarVariantFinderComponent,
+    FieldStepListerComponent, HasDataBoundType, HasDataCallType, OnlyMethodNamer,
+    OnlyMethodNamerComponent, OptionalConversionFinder, OptionalConversionFinderComponent,
+    PartialCounterpartFinder, PartialCounterpartFinderComponent, RequiredStateReader,
+    RequiredStateReaderComponent, SimilarVariantFinder, SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
     DeriveChecker, DeriveCheckerComponent, HasDefIdType, HasObligationType,
-    HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
+    HasProjectionMismatchType, HasTraitRefType, HasTyType, MemberNamer, MemberNamerComponent,
+    ProjectionMismatch,
 };
 use cargo_cgp_item_names::{
     BUILD_FIELD_DERIVE, CGP_FIELD_CRATE, CGP_FIELD_EXTRA_CRATE, EXTRACT_FIELD_DERIVE,

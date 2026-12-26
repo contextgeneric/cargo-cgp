@@ -1,9 +1,9 @@
 error[E0220]: [CGP-E035] the abstract type `Freight` is used but not imported
-  --> src/main.rs:21:32
+  --> src/main.rs:19:32
    |
-21 |     let _freight: Option<Self::Freight> = None;
+19 |     let _freight: Option<Self::Freight> = None;
    |                                ^^^^^^^
    |
-   = help: import it with `#[use_type(HasFreightType.Freight)]`
+   = help: import it with `#[use_type(FreightType.Freight)]`
 
 For more information about this error, try `rustc --explain E0220`.

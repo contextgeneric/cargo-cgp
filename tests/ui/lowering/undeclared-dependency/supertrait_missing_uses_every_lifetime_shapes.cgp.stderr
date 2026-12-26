@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasName`, `for<'x, 'y> CanPair<'x, 'y, &'x u8>`, and `for<'b> TagFor<&'b str>` of the context, but the provider `GreetHello` does not declare them
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasName, for<'x, 'y> CanPair<'x, 'y, &'x u8>, for<'b> TagFor<&'b str>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Bower` requires `for<'b> TagFor<&'b str>` and `HasName` of the context, but the provider `BowHello` does not declare them
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_impl(new BowHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(for<'b> TagFor<&'b str>, HasName)]`
+
+For more information about this error, try `rustc --explain E0277`.

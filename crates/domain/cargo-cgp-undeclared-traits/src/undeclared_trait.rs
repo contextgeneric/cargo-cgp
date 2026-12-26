@@ -13,12 +13,14 @@ use crate::code::UNDECLARED_TRAIT;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UndeclaredTrait {
     /// The trait's name (a CGP consumer trait, or a `#[cgp_fn]`/`#[blanket_trait]` blanket trait),
-    /// as its declaration and the header state it.
+    /// as the header states it: the one that the module around the call has for it, or else that
+    /// of its declaration.
     pub trait_name: String,
     /// The bound the body needs, as `#[uses(…)]` writes it: the trait with the arguments the call
     /// fixes (`CanFormatPair<(u32, u64)>`), each argument the call does not give away written as
-    /// the trait's own parameter name. The trait has its public name, and last arguments that equal
-    /// their defaults are left out. `None` when the tool cannot write the bound at all.
+    /// the trait's own parameter name. The trait has the module's name for it, or else its public
+    /// one, and last arguments that equal their defaults are left out. `None` when the tool cannot
+    /// write the bound at all.
     pub bound: Option<String>,
     /// The trait's parameters the call does not give away, named in `bound` for the reader to
     /// replace.

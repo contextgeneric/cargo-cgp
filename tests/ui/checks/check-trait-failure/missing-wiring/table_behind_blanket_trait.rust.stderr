@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `Numbers: DelegateComponent<u8>` is not satisfied
+  --> src/main.rs:54:9
+   |
+54 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<u8>` is not implemented for `Numbers`
+  --> src/main.rs:38:1
+   |
+38 | pub struct Numbers;
+   | ^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             `App` implements `DelegateComponent<GreeterComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
+             `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
+           and 62 others
+note: required for `Numbers` to implement `HoldsNumbers`
+  --> src/main.rs:23:13
+   |
+23 | impl<Table> HoldsNumbers for Table where Table: DelegateComponent<u8> {}
+   |             ^^^^^^^^^^^^     ^^^^^              --------------------- unsatisfied trait bound introduced here
+note: required for `Greet` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new Greet)]
+   | ^^^^^^^^^^^^^^^^^^^^^^
+...
+32 |     Self: HasTable<Table: HoldsNumbers>,
+   |                           ------------ unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:52:1
+   |
+52 | / check_components! {
+53 | |     App {
+54 | |         GreeterComponent,
+55 | |     }
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

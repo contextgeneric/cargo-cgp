@@ -1,90 +1,90 @@
 error[E0277]: the trait bound `__Context__: HasName` is not satisfied
-  --> src/main.rs:39:1
+  --> src/main.rs:36:1
    |
-39 | #[provider_impl(new ScaledArea<Inner>)]
+36 | #[provider_impl(new ScaledArea<Inner>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
    = help: the trait `HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` is not implemented for `__Context__`
 note: required for `__Context__` to implement `HasName`
-  --> src/main.rs:23:1
+  --> src/main.rs:20:1
    |
-23 | #[cgp_auto_getter]
+20 | #[cgp_auto_getter]
    | ^^^^^^^^^^^^^^^^^^
-24 | pub trait HasName {
+21 | pub trait HasName {
    |           ^^^^^^^
 note: required by a bound in `AreaCalculator`
-  --> src/main.rs:29:10
+  --> src/main.rs:26:10
    |
-28 | #[cgp_component(AreaCalculator)]
-29 | #[extend(HasName)]
+25 | #[cgp_component(AreaCalculator)]
+26 | #[extend(HasName)]
    |          ^^^^^^^ required by this bound in `AreaCalculator`
    = note: this error originates in the attribute macro `provider_impl` which comes from the expansion of the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:36:10
+  --> src/main.rs:33:10
    |
-36 |     self.get_count() * 2
+33 |     self.get_count() * 2
    |          ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
       `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
-  --> src/main.rs:18:1
+  --> src/main.rs:15:1
    |
-18 | #[cgp_fn]
+15 | #[cgp_fn]
    | ^^^^^^^^^
-19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+16 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
    |        ^^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-34 | #[context_fn]: GetCount
+31 | #[context_fn]: GetCount
    |              ++++++++++
 
 error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:42:34
+  --> src/main.rs:39:34
    |
-42 |         let _error: Option<Self::Error> = None;
+39 |         let _error: Option<Self::Error> = None;
    |                                  ^^^^^ associated type `Error` not found
 
 error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
-  --> src/main.rs:43:27
+  --> src/main.rs:40:27
    |
-43 |         let _count = self.get_count();
+40 |         let _count = self.get_count();
    |                           ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
    |
 note: the following trait bounds were not satisfied:
       `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
       `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
-  --> src/main.rs:18:1
+  --> src/main.rs:15:1
    |
-18 | #[cgp_fn]
+15 | #[cgp_fn]
    | ^^^^^^^^^
-19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+16 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
    |        ^^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
    |
-39 | #[provider_impl(new ScaledArea<Inner>)]: GetCount
+36 | #[provider_impl(new ScaledArea<Inner>)]: GetCount
    |                                        ++++++++++
 
 error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
-  --> src/main.rs:44:16
+  --> src/main.rs:41:16
    |
-40 | impl<Inner> AreaCalculator {
+37 | impl<Inner> AreaCalculator {
    |      ----- associated function or constant `area` not found for this type parameter
 ...
-44 |         Inner::area(self) * 2.0
+41 |         Inner::area(self) * 2.0
    |                ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
    |
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
    |
-40 | impl<Inner: AreaCalculator</* __Context__ */>> AreaCalculator {
+37 | impl<Inner: AreaCalculator</* __Context__ */>> AreaCalculator {
    |           +++++++++++++++++++++++++++++++++++
-40 | impl<Inner: CanCalculateArea> AreaCalculator {
+37 | impl<Inner: CanCalculateArea> AreaCalculator {
    |           ++++++++++++++++++
 
 Some errors have detailed explanations: E0220, E0277, E0599.

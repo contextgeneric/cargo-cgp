@@ -29,6 +29,7 @@ cargo-cgp-fields = { workspace = true }
 cargo-cgp-getters = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
 cargo-cgp-leaf-case = { workspace = true }
+cargo-cgp-module-types = { workspace = true }
 cargo-cgp-partial = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-providers = { workspace = true }
@@ -62,6 +63,7 @@ cargo-cgp-rustc-labels = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-rustc-method-traits = { workspace = true }
 cargo-cgp-rustc-misdirected-impls = { workspace = true }
+cargo-cgp-rustc-module-types = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
 cargo-cgp-rustc-overflow = { workspace = true }
 cargo-cgp-rustc-partial = { workspace = true }

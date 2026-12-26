@@ -3,7 +3,7 @@
 use cargo_cgp_cause::HasLeafType;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    CanPrintTy, DeadEndLookupRecognizer, DeadEndLookupRecognizerComponent, HasTraitRefType,
+    BoundParts, CanNameTrait, CanPrintTy, CanReadBoundParts, HasBoundPartsType, HasTraitRefType,
     HasTyType,
 };
 use cargo_cgp_wiring::{
@@ -13,13 +13,13 @@ use cgp::core::field::impls::CanUpcast;
 use cgp::prelude::*;
 
 use crate::{
-    CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindProvidedComponents,
-    CanFindWrappingAdapters, CanNameTrait, CanReadUnmetLookup, DelegateLeafShape,
-    HasUnmetLookupType, NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
+    CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindMisdirectedImpl,
+    CanFindProvidedComponents, CanFindWrappingAdapters, DelegateLeafShape, HasUnmetLookupType,
+    NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
 };
 
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
-/// what its `help`s name.
+/// what its `help`s name and the impl of `wired` whose header names the wrong trait.
 ///
 /// Precondition: `parent` is on `wired`, since each fix is found for the type that `parent` is on,
 /// and `wired` has no impl of its trait, as [`core_provider_hint`] asks.
@@ -28,20 +28,24 @@ use crate::{
 #[cgp_fn(CanNameNotAProvider)]
 #[uses(
     CanPrintTy,
+    CanReadBoundParts,
     CanNameTrait,
     CanFindWrappingAdapters,
     CanFindProvidedComponents,
-    CanDecideCoreProviderHint
+    CanDecideCoreProviderHint,
+    CanFindMisdirectedImpl
 )]
-#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]
+#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef, HasBoundPartsType.{open BoundParts})]
 pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
+    let BoundParts { trait_did, .. } = self.bound_parts(parent);
     NotAProvider {
         provider: self.print_ty(wired),
-        provider_trait: self.trait_name(parent),
+        provider_trait: self.trait_name(trait_did),
         fix: NotAProviderFix {
             adapters: self.wrapping_adapters(parent),
             provides: self.provided_components(parent),
             core: self.core_provider_hint(parent),
+            misdirected_impls: self.misdirected_impl(parent).into_iter().collect(),
         },
     }
 }
@@ -52,12 +56,7 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
 /// owner and the key of `lookup`. The table of the context lacks a component or a path, that of a
 /// provider an entry, and any other owner is a provider for other arguments or no provider.
 ///
-/// A table without any entry that is neither the context nor part of the provider above it, such as
-/// one that the context names by an associated type, reads as no provider too. That misses the
-/// precondition of [`not_a_provider`], so its cause can name a fix of the provider above it.
-///
 /// [`delegate_leaf_shape`]: CanDecideDelegateLeaf::delegate_leaf_shape
-/// [`not_a_provider`]: CanNameNotAProvider::not_a_provider
 #[cgp_fn(CanNameUnmetLookup)]
 #[uses(
     CanDecideDelegateLeaf,
@@ -98,15 +97,4 @@ where
             ProviderLeaf::NotAProvider(self.not_a_provider(owner, parent)).upcast(leaf)
         }
     })
-}
-
-/// Recognizes a dead-end as a lookup whose shape no cause has.
-#[cgp_impl(new RecognizeLookupWithoutShape)]
-#[uses(CanReadUnmetLookup, CanDecideDelegateLeaf)]
-#[use_type(HasTraitRefType.TraitRef, HasTyType.Ty)]
-impl DeadEndLookupRecognizer {
-    fn is_dead_end_lookup(&self, bound: TraitRef, context: Ty, parent: Option<TraitRef>) -> bool {
-        self.unmet_lookup(bound, context, parent)
-            .is_some_and(|lookup| self.delegate_leaf_shape(&lookup).is_none())
-    }
 }

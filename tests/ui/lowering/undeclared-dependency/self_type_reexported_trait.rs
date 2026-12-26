@@ -2,14 +2,12 @@
 //! under a new name alone.
 //!
 //! `cgp-test-component-library` declares `HasFreightType` in a private module and re-exports it as
-//! `FreightType`. The help writes the name of the declaration, which this program cannot import.
-//! `no_imported_freight` has the import that compiles, `#[use_type(FreightType.Freight)]`.
+//! `FreightType`, by which this program imports it. The help writes that name, and
+//! `no_imported_freight` shows that the import compiles.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E035
 //@aux-build: cgp-test-component-library
 

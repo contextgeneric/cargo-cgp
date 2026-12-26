@@ -4,6 +4,7 @@
 //! before the diagnostic is reworded.
 
 use cargo_cgp_item_names::{LOG_VALUE_TRAIT, RAISE_TRAITS};
+use cargo_cgp_signals::unmet_bound_in_text;
 
 /// Whether a message is the `E0277` of a `?` whose error has no `From` conversion into the
 /// function's error type, as "`?` couldn't convert the error to `<__Context__ as
@@ -24,12 +25,12 @@ pub fn is_untyped_raise_bound_text(text: &str) -> bool {
             .any(|name| text.contains(&format!("{name}<_>`")))
 }
 
-/// Whether a message is the `E0277` of an unmet `LogValue` bound, as "the trait bound `User:
-/// LogValue` is not satisfied", which a log field of another type gives, or "… is not satisfied in
-/// `User`" for a field held by value. Its body-mistake stage then looks for the log call at the
+/// The type that an `E0277` on an unmet `LogValue` bound is about, such as `User` in "the trait
+/// bound `User: LogValue` is not satisfied", or "… is not satisfied in `User`" for a field held by
+/// value. `None` for any other message. The body-mistake stage then looks for the log call at the
 /// caret.
-pub fn is_log_value_bound_text(text: &str) -> bool {
-    text.starts_with("the trait bound `")
-        && (text.ends_with(&format!("{LOG_VALUE_TRAIT}` is not satisfied"))
-            || text.contains(&format!("{LOG_VALUE_TRAIT}` is not satisfied in `")))
+pub fn unlogged_type_in_text(text: &str) -> Option<&str> {
+    let (ty, trait_path) = unmet_bound_in_text(text)?.rsplit_once(": ")?;
+    let name = trait_path.rsplit("::").next();
+    (name == Some(LOG_VALUE_TRAIT)).then_some(ty)
 }

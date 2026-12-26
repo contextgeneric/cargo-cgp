@@ -27,9 +27,10 @@ use cargo_cgp_facts::{
     OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
     PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
     ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
-    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    ScopeNamerComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
+    SymbolDecoderComponent, TraitNamerComponent, TraitParamListerComponent,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
+    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
@@ -41,14 +42,14 @@ use cargo_cgp_rustc_components::{
 };
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
-    BindBound, NameItemByDefId, NameParamByKind, NameTypeByDefinition, ReadBoundParts,
-    ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap, ReadTraitGenerics,
-    RecognizeParamByKind,
+    BindBound, NameItemByDefId, NameParamByKind, NameTraitByPath, NameTypeByDefinition,
+    ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap,
+    ReadTraitGenerics, RecognizeParamByKind,
 };
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
-use cargo_cgp_rustc_import_paths::SearchModules;
+use cargo_cgp_rustc_import_paths::{ReadModuleNames, SearchModules};
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -146,12 +147,14 @@ delegate_components! {
         RedirectRecognizerComponent: RecognizeRedirectLookup,
         TyPrinterComponent: PrintErasedTy,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
+        TraitNamerComponent: NameTraitByPath,
         TypeNamerComponent: NameTypeByDefinition,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         MacroImplRecognizerComponent: RecognizeByExpansion,
         ContextParamFinderComponent: ReadContextParam,
         CallTraitFinderComponent: SearchTraitsWithMethod,
         ImportPathFinderComponent: SearchModules,
+        ScopeNamerComponent: ReadModuleNames,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -215,12 +218,14 @@ check_components! {
         RedirectRecognizerComponent,
         TyPrinterComponent,
         OwnNameTyPrinterComponent,
+        TraitNamerComponent,
         TypeNamerComponent,
         KeyDescriberComponent,
         MacroImplRecognizerComponent,
         ContextParamFinderComponent,
         CallTraitFinderComponent,
         ImportPathFinderComponent,
+        ScopeNamerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

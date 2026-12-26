@@ -5,7 +5,7 @@ use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafT
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_exprs::{declared_binding_ty, local_binding, peel_hir_refs};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_name};
 use cargo_cgp_rustc_labels::label_for;
 use cargo_cgp_rustc_method_calls::MethodCall;
 use cargo_cgp_rustc_method_traits::traits_with_method;
@@ -22,9 +22,10 @@ use rustc_middle::ty::{self, Upcast as _};
 /// alone, whatever any context wires. The block is the consumer class `[CGP-E001]`, its cause a
 /// [`Leaf::UnboundedParameter`] whose `help` names the bound to add.
 ///
-/// `None` for any other receiver, when no consumer trait or more than one declares the method, when
-/// the trait takes parameters besides `Self` (the bound to add would need arguments the call does
-/// not show), or when the item already declares the bound.
+/// `None` for any other receiver, for a parameter of an impl, which has no name for the `help` and
+/// where rustc's own help writes the bound, when no consumer trait or more than one declares the
+/// method, when the trait takes parameters besides `Self` (the bound to add would need arguments
+/// the call does not show), or when the item already declares the bound.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -43,6 +44,7 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         return None;
     };
     let item_did = tcx.parent(param_did);
+    let item = tcx.opt_item_name(item_did)?;
     // The parameter's type is built from the item's generics: `type_of` is not defined on a type
     // parameter without a default, and the bug it reports would re-enter the diagnostic context.
     let index = tcx
@@ -77,8 +79,8 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
     let trait_ref = ty::TraitRef::new(tcx, trait_did, [param_ty]);
     let leaf = Leaf::UnboundedParameter(UnboundedParameter {
         param: render_ty(tcx, param_ty),
-        trait_name: tcx.item_name(trait_did).to_string(),
-        item: tcx.item_name(item_did).to_string(),
+        trait_name: trait_name(tcx, trait_did),
+        item: item.to_string(),
     });
     let mut chain = Vec::new();
     if let Some(hop) = label_for(tcx, ty::Binder::dummy(trait_ref).upcast(tcx), param_ty) {
@@ -87,7 +89,7 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
     chain.push(ChainNode::<RealLeaf>::Leaf(leaf.clone()));
     Some(Resolved {
         context: render_ty(tcx, param_ty),
-        consumers: vec![tcx.item_name(trait_did).to_string()],
+        consumers: vec![trait_name(tcx, trait_did)],
         class: ResolvedClass::Consumer(ConsumerFailure),
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,

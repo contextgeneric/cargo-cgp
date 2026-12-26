@@ -5,11 +5,28 @@
 //! hand-built values. The decisions fill the models in from the body.
 
 use cargo_cgp_body_mistakes::{
-    LogFieldForm, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-    log_field_not_log_value_help, plan_log_field_not_log_value,
+    LogFieldForm, LogFieldNotLogValue, QuestionMarkOnForeignError, RaisedBy, SourceError,
+    UntypedRaise, WrapForeignError, log_field_not_log_value_help, plan_log_field_not_log_value,
     plan_question_mark_on_foreign_error, plan_untyped_raise, plan_wrap_foreign_error,
-    question_mark_on_foreign_error_help, untyped_raise_help, wrap_foreign_error_help,
+    question_mark_on_foreign_error_help, raise_bound_text, untyped_raise_help,
+    wrap_foreign_error_help,
 };
+
+/// The source `ParseIntError`, which `raised_by` makes a magic method raise.
+fn parse_int_error(raised_by: RaisedBy) -> SourceError {
+    SourceError {
+        ty: "ParseIntError".to_owned(),
+        raised_by,
+    }
+}
+
+/// A source that borrows, with the bound that it needs.
+fn misread() -> SourceError {
+    SourceError {
+        ty: "Misread<'_>".to_owned(),
+        raised_by: RaisedBy::BoundOverLifetimes("for<'a> CanRaiseError<Misread<'a>>".to_owned()),
+    }
+}
 
 // Property: a `?` on a foreign error names the error, and its help raises it with the magic
 //   method, typed when the impl declares no raise bound for the source, since an untyped call
@@ -17,8 +34,7 @@ use cargo_cgp_body_mistakes::{
 #[test]
 fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
     let declared = QuestionMarkOnForeignError {
-        source: "ParseIntError".to_owned(),
-        declared: true,
+        source: parse_int_error(RaisedBy::DeclaredBound),
     };
     assert_eq!(
         plan_question_mark_on_foreign_error(&declared),
@@ -29,8 +45,7 @@ fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
         "raise it with `.raise_error()?`, a magic method of `#[handle_error]`",
     );
     let undeclared = QuestionMarkOnForeignError {
-        source: "ParseIntError".to_owned(),
-        declared: false,
+        source: parse_int_error(RaisedBy::NamedType),
     };
     assert_eq!(
         question_mark_on_foreign_error_help(&undeclared),
@@ -44,7 +59,8 @@ fn question_mark_on_foreign_error_raises_the_error_typed_when_undeclared() {
 fn untyped_raise_names_the_source_or_a_placeholder() {
     let read = UntypedRaise {
         function: "parse_level".to_owned(),
-        source: Some("ParseIntError".to_owned()),
+        source: Some(parse_int_error(RaisedBy::NamedType)),
+        wraps: false,
     };
     assert_eq!(
         plan_untyped_raise(&read),
@@ -58,6 +74,7 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
     let unread = UntypedRaise {
         function: "parse_level".to_owned(),
         source: None,
+        wraps: false,
     };
     assert_eq!(
         untyped_raise_help(&unread),
@@ -66,12 +83,92 @@ fn untyped_raise_names_the_source_or_a_placeholder() {
     );
 }
 
+// Property: for a source that borrows, each help declares the bound over its lifetimes and calls
+//   the magic method without a type, while the header names the type as it is.
+#[test]
+fn a_source_that_borrows_is_declared_by_a_bound() {
+    let question = QuestionMarkOnForeignError { source: misread() };
+    assert_eq!(
+        plan_question_mark_on_foreign_error(&question),
+        "[CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`",
+    );
+    assert_eq!(
+        question_mark_on_foreign_error_help(&question),
+        "raise it with `.raise_error()?`, a magic method of `#[handle_error]`, and declare the type \
+         for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+    );
+    for wraps in [false, true] {
+        let raise = UntypedRaise {
+            function: "ask".to_owned(),
+            source: Some(misread()),
+            wraps,
+        };
+        assert_eq!(
+            untyped_raise_help(&raise),
+            "declare the type for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+        );
+    }
+    let wrap = WrapForeignError { source: misread() };
+    assert_eq!(
+        wrap_foreign_error_help(&wrap),
+        "raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`, \
+         and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseError<Misread<'a>>)]`",
+    );
+}
+
+// Property: a `.wrap_error()` on a source that a bound declares becomes a call without a type.
+#[test]
+fn a_declared_source_is_wrapped_without_its_type() {
+    let wrap = WrapForeignError {
+        source: parse_int_error(RaisedBy::DeclaredBound),
+    };
+    assert_eq!(
+        wrap_foreign_error_help(&wrap),
+        "raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`",
+    );
+}
+
+// Property: the bound ranges over each lifetime, by the trait that fits the function.
+#[test]
+fn a_raise_bound_ranges_over_each_lifetime() {
+    let one = ["'a".to_owned()];
+    let two = ["'a".to_owned(), "'b".to_owned()];
+    assert_eq!(
+        raise_bound_text(&one, "&'a str", true),
+        "for<'a> CanRaiseErrorWithContext<&'a str>",
+    );
+    assert_eq!(
+        raise_bound_text(&two, "Pair<'a, 'b>", false),
+        "for<'a, 'b> CanRaiseError<Pair<'a, 'b>>",
+    );
+}
+
+// Property: an untyped `.raise_and_wrap_error()` is named so, and its help keeps the message.
+#[test]
+fn untyped_raise_and_wrap_keeps_its_message() {
+    let mistake = UntypedRaise {
+        function: "parse_level".to_owned(),
+        source: Some(parse_int_error(RaisedBy::NamedType)),
+        wraps: true,
+    };
+    assert_eq!(
+        plan_untyped_raise(&mistake),
+        "[CGP-E081] `.raise_and_wrap_error()` raises a source error type that `parse_level` does \
+         not declare",
+    );
+    assert_eq!(
+        untyped_raise_help(&mistake),
+        "list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at \
+         the call, as `.raise_and_wrap_error::<ParseIntError>(…)`",
+    );
+}
+
 // Property: `.wrap_error()` on a foreign error names the error, and its help raises and wraps it
 //   in one call.
 #[test]
 fn wrap_error_on_foreign_error_raises_and_wraps_it() {
     let mistake = WrapForeignError {
-        source: "ParseIntError".to_owned(),
+        source: parse_int_error(RaisedBy::NamedType),
     };
     assert_eq!(
         plan_wrap_foreign_error(&mistake),
@@ -88,6 +185,7 @@ fn wrap_error_on_foreign_error_raises_and_wraps_it() {
 fn log_field(form: LogFieldForm) -> LogFieldNotLogValue {
     LogFieldNotLogValue {
         field: "user".to_owned(),
+        other_fields: Vec::new(),
         ty: "User".to_owned(),
         form,
     }
@@ -151,6 +249,7 @@ fn abstract_and_generic_log_fields_bound_their_type() {
     );
     let generic_field = LogFieldNotLogValue {
         field: "value".to_owned(),
+        other_fields: Vec::new(),
         ty: "T".to_owned(),
         form: LogFieldForm::Generic {
             function: "show_value".to_owned(),
@@ -168,4 +267,55 @@ fn abstract_and_generic_log_fields_bound_their_type() {
              `T: core::fmt::Debug` and log it as `?value`"
         ),
     );
+}
+
+// Property: several fields of one type are all named, in the header and in the shorthands of the
+//   help, whatever the form of the type is.
+#[test]
+fn several_log_fields_of_one_type_are_all_named() {
+    let of = |others: &[&str], form| LogFieldNotLogValue {
+        other_fields: others.iter().map(|other| (*other).to_owned()).collect(),
+        ..log_field(form)
+    };
+    let both = LogFieldForm::Concrete {
+        debug: true,
+        display: true,
+    };
+    let pair = of(&["buyer"], both.clone());
+    assert_eq!(
+        plan_log_field_not_log_value(&pair),
+        "[CGP-E083] the log fields `user` and `buyer` have the type `User`, which is not a \
+         `LogValue`",
+    );
+    assert_eq!(
+        log_field_not_log_value_help(&pair).as_deref(),
+        Some(
+            "with `#[handle_log]`'s macros, log them through `Debug`, as `?user` and `?buyer`, or \
+             through `Display`, as `%user` and `%buyer`"
+        ),
+    );
+    assert!(
+        plan_log_field_not_log_value(&of(&["buyer", "seller"], both))
+            .contains("the log fields `user`, `buyer`, and `seller` have the type")
+    );
+    let function = || "greet_user".to_owned();
+    let generic = LogFieldForm::Generic {
+        function: function(),
+    };
+    let abstract_type = LogFieldForm::Abstract {
+        function: function(),
+        trait_name: "HasUserType".to_owned(),
+    };
+    for (form, kind) in [(generic, "generic"), (abstract_type, "abstract")] {
+        let pair = of(&["buyer"], form);
+        assert_eq!(
+            plan_log_field_not_log_value(&pair),
+            format!(
+                "[CGP-E083] the log fields `user` and `buyer` have the {kind} type `User`, which \
+                 `greet_user` does not bound by `LogValue`"
+            ),
+        );
+        let help = log_field_not_log_value_help(&pair).expect("a bound can be written");
+        assert!(help.ends_with("log them as `?user` and `?buyer`"), "{help}");
+    }
 }

@@ -31,6 +31,10 @@ const CHAINS: &str = "
     impl Opens for Shop where Box<App>: CanSend<App> {}
     pub trait OpensShop: Opens {}
     impl OpensShop for Shop {}
+    pub struct Mall;
+    delegate_components! { Mall { MakerComponent: Sends } }
+    impl Opens for Mall where Box<App>: CanSend<App> {}
+    impl OpensShop for Mall {}
     pub struct Sends;
     impl cgp::core::component::IsProviderFor<GreeterComponent, Shop> for Sends
     where Box<App>: CanSend<App> {}
@@ -56,15 +60,19 @@ fn the_bounds_lead_to_the_traits_of_a_context() {
     });
 }
 
-// Property: an impl on a context whose bounds lead further is read too, and its type is not named
-//   as a context either. The impl of a provider is not read.
+// Property: an impl on a type of the program whose bounds lead further is read too, and its type is
+//   named as a context exactly where it carries wiring. The impl of a provider is not read.
 #[test]
-fn an_impl_on_a_context_is_named_plainly() {
+fn an_impl_on_a_type_with_wiring_is_named_as_one_on_a_context() {
     with_program(CHAINS, |program| {
         let found = program.read::<WrapperChain>(program.place("impl OpensShop for Shop"), &[]);
         assert_eq!(starts(&found), ["App: CanGreet"]);
         assert_eq!(hops(&found), ["OpensShop", "Opens", "CanSend<App>"]);
         assert!(!found.expect("a failure").subject_is_context);
+        let of_wired = program.place("impl OpensShop for Mall");
+        let found = program.read::<WrapperChain>(of_wired, &[]);
+        assert_eq!(hops(&found), ["OpensShop", "Opens", "CanSend<App>"]);
+        assert!(found.expect("a failure").subject_is_context);
         let of_provider = program.place("impl Greeter<Shop> for Sends");
         assert_eq!(program.read::<WrapperChain>(of_provider, &[]), None);
     });

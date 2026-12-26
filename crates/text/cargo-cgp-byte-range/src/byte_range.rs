@@ -5,7 +5,7 @@
 //! decides them.
 
 /// A half-open range of source bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ByteRange {
     /// The offset of the first byte.
     pub lo: u32,

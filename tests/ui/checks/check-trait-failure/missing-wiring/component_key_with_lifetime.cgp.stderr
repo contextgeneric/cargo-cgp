@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] missing wiring for `ReaderComponent<'_>` on `App`
+  --> src/main.rs:47:9
+   |
+47 |         ReporterComponent,
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ReaderComponent<'_>` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReport` for context `App`
+             └─ [CGP-E102] provider trait impl `Reporter` with context `App` for provider `ReportText`
+               └─ [CGP-E101] consumer trait impl `CanRead<'_>` for context `App`
+                 └─ [CGP-E113] missing wiring for `ReaderComponent<'_>` on `App`
+
+For more information about this error, try `rustc --explain E0277`.

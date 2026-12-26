@@ -63,22 +63,24 @@ and a requirement that such a trait holds.
 
 More questions have a trait each:
 
-- **Definitions and places:** `CanNameItem` asks for the name of a definition, and
-  `CanListTraitParams` for the generic parameters of a trait, each as a `TraitParam`.
+- **Definitions and places:** `CanNameItem` asks for the name of a definition, and `CanNameTrait`
+  for that of a trait as a message writes it, with its module where another item has the name.
+  `CanListTraitParams` asks for the generic parameters of a trait, each as a `TraitParam`.
   `CanLocateDefinition` asks where a definition stands. `CanReadByteRange` asks for the bytes that a
   place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
   which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program
-  can import a definition.
-- **Types:** `CanDecodeSymbol` asks which name a type spells, as above. `CanRecognizeLocalType` asks
-  whether the program defines a type itself. `CanResolveProjection` asks which type an associated
-  type stands for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks
-  how a message names a type, with a list of types as its macro, and `CanPrintTy` how the compiler
-  prints it. `CanPrintTyWithLifetimes` keeps the lifetimes that `CanPrintTy` erases, and
-  `CanPrintTyByOwnName` prints each type by its name alone. `CanNameType` asks for the name of its
-  declaration alone. `CanRecognizeNil` asks whether a type is the empty list, and
-  `CanRecognizeParam` whether it is or holds a generic parameter, and `CanNameTypeParam` what the
-  parameter is called. A `ProjectionMismatch` is a requirement on an associated type that does not
-  hold, with the associated type, its owner, and the type that is required.
+  can import a definition, and `CanNameInScope` by which name a module has one already.
+- **Types:** `CanDecodeSymbol` asks which name a type spells, as above, and `CanNameMember` which
+  field or variant a tag names, by a name or by a position. `CanRecognizeLocalType` asks whether the
+  program defines a type itself. `CanResolveProjection` asks which type an associated type stands
+  for. `CanReadBorrowShape` asks how a field of a type is borrowed. `CanRenderTy` asks how a message
+  names a type, with a list of types as its macro, and `CanPrintTy` how the compiler prints it.
+  `CanPrintTyWithLifetimes` keeps the lifetimes that `CanPrintTy` erases, and `CanPrintTyByOwnName`
+  prints each type by its name alone. `CanNameType` asks for the name of its declaration alone.
+  `CanRecognizeNil` asks whether a type is the empty list, and `CanRecognizeParam` whether it is or
+  holds a generic parameter, and `CanNameTypeParam` what the parameter is called. A
+  `ProjectionMismatch` is a requirement on an associated type that does not hold, with the
+  associated type, its owner, and the type that is required.
 - **Fields:** `CanReadFieldBound` asks which type a requirement on a field is on, and which field it
   names. `CanFindSimilarField` asks which field of a struct a program meant by a name that no field
   has.
@@ -95,19 +97,19 @@ More questions have a trait each:
   namespace, maps one key to. `CanRecognizeRedirect` asks whether that is a redirect in place of a
   provider, and `CanReadRedirect` which path it redirects the key to. `CanDescribeKey` words a key
   as well, with each type by its shortest path.
-  `CanRecognizeDeadEndLookup` asks whether a failed lookup only follows from another failure.
 - **Impls:** `CanFindOwnerImpl` asks whether a type implements a trait by an impl of its own.
   `CanListLocalImpls` asks which impls of the program stand at a place, each as a `LocalImpl`.
-  `CanReadImplHeader` asks which trait an impl is of, and for which types, as an `ImplHeader`, and
-  `CanListBoundedTypes` which types it bounds by a trait. `CanCheckHolds` asks whether the impls
-  satisfy a requirement, and `CanCheckHoldsUnder` whether they do together with the bounds that a
-  definition declares. `CanReadTraitRef` asks which trait a requirement is about,
-  `CanReadBoundParts` which type it is on, and `CanReadProviderContext` which context a provider has
-  to serve. `CanBuildObligation` makes such a trait a requirement again, and
-  `CanReadImplObligations` what the impl behind it requires in turn. `CanRecognizeMacroImpl` asks
-  whether one of CGP's macros wrote an impl, and `CanFindContextParam` where that macro was called.
-  `CanRecognizeMisusedDependency` asks whether an impl declares a component by its provider trait.
-  `CanFindCallTraits` asks which traits a method call can resolve through.
+  `CanReadImplHeader` asks which trait an impl is of, and for which types, as an `ImplHeader`, in
+  which `GeneratedContext` finds the context. `CanListBoundedTypes` asks which types an impl bounds
+  by a trait. `CanCheckHolds` asks whether the impls satisfy a requirement, and
+  `CanCheckHoldsUnder` whether they do together with the bounds that a definition declares.
+  `CanReadTraitRef` asks which trait a requirement is about, `CanReadBoundParts` which type it is
+  on, and `CanReadProviderContext` which context a provider has to serve. `CanBuildObligation`
+  makes such a trait a requirement again, and `CanReadImplObligations` what the impl behind it
+  requires in turn. `CanRecognizeMacroImpl` asks whether one of CGP's macros wrote an impl, and
+  `CanFindContextParam` where that macro was called. `CanRecognizeMisusedDependency` asks whether
+  an impl declares a component by its provider trait. `CanFindCallTraits` asks which traits a
+  method call can resolve through.
 - **Extensible data:** `CanReadBuilderStep` asks what a builder step builds, and
   `CanNameBuilderStepMethod` which method runs the step. `CanReadDispatchWalk` asks which method a
   hidden trait runs on the variants of an enum, and `CanReadDispatchStep` which variant is next.

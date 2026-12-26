@@ -1,0 +1,36 @@
+error[E0277]: the trait bound `UseMade: IsProviderFor<FinisherComponent, App>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         FinisherComponent,
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<FinisherComponent, App>` is not implemented for `UseMade`
+  --> src/main.rs:40:16
+   |
+40 | #[cgp_impl(new UseMade)]
+   |                ^^^^^^^
+help: the trait `IsProviderFor<FinisherComponent, __Context__>` is conditionally implemented for `UseMade`
+  --> src/main.rs:42:1
+   |
+41 |   #[uses(CanMake)]
+   |          ------- unsatisfied requirement introduced here: `_: CanMake`
+42 | / impl Finisher
+43 | | where
+44 | |     Self: HasGoal<Goal = <Self as CanMake>::Made>,
+   | |                   ------------------------------ unsatisfied requirement introduced here: `<_ as HasGoal>::Goal == <_ as CanMake>::Made`
+...  |
+49 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<FinisherComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     App {
+69 | |         FinisherComponent,
+70 | |     }
+71 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

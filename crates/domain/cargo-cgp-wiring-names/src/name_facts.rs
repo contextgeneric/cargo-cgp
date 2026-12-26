@@ -7,9 +7,9 @@ use crate::{AttributePlace, AttributeSource};
 
 /// Where a name sits in the wiring, over the context's types.
 #[cgp_module(HasNameSlotType)]
-#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
+#[use_type(HasDefIdType.DefId)]
 pub mod name_slot_types {
-    use super::{HasDefIdType, HasSpanType};
+    use super::HasDefIdType;
 
     /// The key of a wiring entry, as the program writes it.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,21 +21,20 @@ pub mod name_slot_types {
         pub item: Option<DefId>,
         /// The trait that the key names, where a type belongs.
         pub trait_did: Option<DefId>,
-        /// The place of the key.
-        pub span: Span,
     }
 
     /// Where a name sits in the wiring.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum NameSlot {
-        /// The name is the key of a wiring entry.
+        /// The name is the key of a wiring entry. The key names nothing when the name does not
+        /// resolve.
         Key {
             /// The key.
             key: EntryKey,
             /// The impl that the entry stands for.
             impl_did: DefId,
         },
-        /// The name is the value of a wiring entry.
+        /// The name is the value of a wiring entry, and resolves to nothing.
         Value {
             /// The key of the entry.
             key: EntryKey,
@@ -73,7 +72,8 @@ pub mod provider_header_types {
         /// The trait's name as written, from which the macro derives the component.
         pub written: String,
         /// The text of each argument that the trait has in the impl, the context's place and the
-        /// lifetimes included. `None` for one whose source is not at hand.
+        /// lifetimes included. `None` for one whose source is not at hand, and for a lifetime that
+        /// the header leaves out.
         pub args: Vec<Option<String>>,
         /// The provider trait that the name resolves to.
         pub provider_trait: DefId,
@@ -126,9 +126,52 @@ pub trait CanListNameSlots {
     ///
     /// Several impls share a place when one macro writes them: a `#[cgp_impl]` writes two, which
     /// both give the place of its provider, and a macro of the program can write several entries.
+    /// The name can resolve in the module of one entry and not in that of another.
     /// A type in an argument that is no path, such as a provider's own, has no place, and neither
     /// has one in a tuple, nor the provider of an impl that names its context.
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
+}
+
+/// Reading how the program writes the key of an entry.
+#[cgp_component(WrittenKeyReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadWrittenKey {
+    /// The key of the wiring entry of the impl `impl_did` as the source has it, or `None` when the
+    /// source is not at hand.
+    ///
+    /// An `@`-path reads as `@app.greeter`, with each of its segments as the source has it. Of a
+    /// group in a path, only the segment of this entry is given, and the parameters that the path
+    /// declares are left out. The answer needs no type of the program, so it is also given for a
+    /// key that has a mistake of its own.
+    ///
+    /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
+    fn written_key(&self, impl_did: DefId) -> Option<String>;
+}
+
+/// For which types another entry than one at hand wires its component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OtherEntry {
+    /// For none that the entry at hand is for.
+    None,
+    /// For some of them, as an entry of `App<u32>` does beside one of `App<T>`.
+    ForSome,
+    /// For the same type with the same arguments.
+    ForSame,
+}
+
+/// Finding whether another entry wires the component of an entry.
+#[cgp_component(OtherEntryFinder)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanFindOtherEntry {
+    /// For which types of the entry of the impl `impl_did` another entry of this crate has the key
+    /// `item`, the most that one does. An entry that names the key by a type alias counts.
+    ///
+    /// An entry for every key, such as a joined namespace, gives [`OtherEntry::ForSome`], also for
+    /// the same type, since the key can be among those that it wires. Two types with parameters
+    /// count as sharing one unless their other parts tell them apart.
+    ///
+    /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
+    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry;
 }
 
 /// Finding the header of a provider's impl.
@@ -139,8 +182,33 @@ pub trait CanFindProviderHeader {
     /// An impl of a trait that is no provider trait, such as a consumer trait, has no such header.
     ///
     /// The trait is read by what its path resolves to, so two components whose provider traits
-    /// share a name stay apart.
+    /// share a name stay apart. The calls of one macro write their headers at one place. Of these,
+    /// the one of the call that `span` comes from is given, and else the first in the order of the
+    /// crate's items.
     fn provider_header_at(&self, span: Span) -> Option<ProviderHeader>;
+
+    /// The header whose trait's path covers exactly the bytes of `span`, from its first segment to
+    /// the trait's name and without the arguments, or `None` when none does. Of several, one is
+    /// chosen as [`provider_header_at`](Self::provider_header_at) does.
+    fn header_of_path_at(&self, span: Span) -> Option<ProviderHeader>;
+
+    /// The header of the impl of a provider trait whose provider is written on exactly the bytes of
+    /// `span`, or `None` when none is. The attribute of a `#[cgp_impl]` holds that place, and the
+    /// impl of a `#[cgp_provider]` does itself. Of several, one is chosen as
+    /// [`provider_header_at`](Self::provider_header_at) does.
+    fn header_of_provider_at(&self, span: Span) -> Option<ProviderHeader>;
+}
+
+/// Reading the key that a provider's macro gave its impl.
+#[cgp_component(MarkedKeyReader)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanReadMarkedKey {
+    /// The key of the `IsProviderFor` impl that a macro wrote beside the provider's impl
+    /// `impl_did`, at the same place and for the same struct. It is the key that the attribute
+    /// names, or else what the name that the header derives resolves to. `None` when no such impl
+    /// is there, as for an impl without a macro. The impls that another call of the program's macro
+    /// writes at the same place do not count.
+    fn marked_key(&self, impl_did: DefId) -> Option<DefId>;
 }
 
 /// Listing the components that a program can reach.
@@ -219,13 +287,25 @@ pub trait CanListParamNames {
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadScope {
     /// Whether the module that holds `owner` imports `item` by a `use` that names it, also in a
-    /// list or under another name.
+    /// list. An import under another name does not count, since `item` cannot be written by its own
+    /// name then.
     fn is_imported_by_name(&self, item: DefId, owner: DefId) -> bool;
 
     /// Whether the module that holds `owner` has `item` without a path: it declares it, imports it
-    /// by name, or imports all of a module that declares or re-exports it. An import under another
-    /// name counts too, although `item` cannot be written by its own name then.
+    /// by name, or imports all of a module that declares it or re-exports it under its own name.
     fn is_in_scope(&self, item: DefId, owner: DefId) -> bool;
+}
+
+/// Finding the crate that holds an item back.
+#[cgp_component(HidingCrateFinder)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanFindHidingCrate {
+    /// The name of the crate that defines `item` when it exports the item by no path, at any depth,
+    /// or `None` when it does. An item of this crate has none.
+    ///
+    /// An exported item can still have no path to import it by, as one of a crate that this one
+    /// does not depend on directly.
+    fn hiding_crate(&self, item: DefId) -> Option<String>;
 }
 
 /// Counting the ways to import an item.

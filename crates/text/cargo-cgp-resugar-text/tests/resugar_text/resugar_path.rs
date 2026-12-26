@@ -234,3 +234,35 @@ fn a_tail_with_text_after_its_cell_does_not_continue_a_path() {
         Some("PathCons<Outer, @Inner::Assoc>"),
     );
 }
+
+// Property: a type of the program whose name only ends in `PathCons` stays as written, and a path
+//   inside its arguments or after it still resugars.
+#[test]
+fn a_name_that_ends_in_path_cons_is_no_path() {
+    for wrap in [false, true] {
+        for name in ["MyPathCons", "_PathCons", "My2PathCons"] {
+            assert_eq!(resugar_path(&format!("{name}<App, Nil>"), wrap), None);
+        }
+    }
+    assert_eq!(
+        resugar_path("MyPathCons<PathCons<App, Nil>, Nil>", false).as_deref(),
+        Some("MyPathCons<@App, Nil>"),
+    );
+    assert_eq!(
+        resugar_path("MyPathCons<App, Nil> and PathCons<App, Nil>", false).as_deref(),
+        Some("MyPathCons<App, Nil> and @App"),
+    );
+}
+
+// Property: a function type is a value segment like any other.
+#[test]
+fn resugars_a_path_with_a_function_segment() {
+    assert_eq!(
+        resugar_path(
+            "PathCons<ItemEncoderComponent, PathCons<fn(u8) -> u8, Nil>>",
+            true
+        )
+        .as_deref(),
+        Some("Path!(@ItemEncoderComponent.fn(u8) -> u8)"),
+    );
+}

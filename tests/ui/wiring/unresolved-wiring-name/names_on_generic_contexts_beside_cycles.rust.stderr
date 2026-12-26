@@ -1,0 +1,115 @@
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:38:27
+   |
+38 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+   |
+note: similarly named trait `Greeter` defined here
+  --> src/main.rs:17:1
+   |
+17 | pub trait CanGreet {
+   | ^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+38 -         GreeterComponent: GreetHi,
+38 +         GreeterComponent: Greeter,
+   |
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:68:9
+   |
+68 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+68 |         GreeterComponent: GreetHello,
+   |                       +
+help: you might be missing a type parameter
+   |
+67 |     <T, GreeterComponet> Shop<T> {
+   |       +++++++++++++++++
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:68:9
+   |
+68 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+68 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:92:9
+   |
+92 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+92 |         GreeterComponent: GreetHello,
+   |                       +
+help: you might be missing a type parameter
+   |
+91 |     <T, GreeterComponet> Robot<Vec<T>> {
+   |       +++++++++++++++++
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:92:9
+   |
+92 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+92 |         GreeterComponent: GreetHello,
+   |                       +
+
+error[E0275]: overflow evaluating the requirement `List<u32>: CanGreet`
+  --> src/main.rs:49:10
+   |
+49 |     list.greet();
+   |          ^^^^^
+
+error[E0275]: overflow evaluating the requirement `ListStore<Vec<u8>>: CanGreet`
+  --> src/main.rs:61:11
+   |
+61 |     store.greet();
+   |           ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Shop<u32>: CanGreet`
+  --> src/main.rs:79:10
+   |
+79 |     shop.greet();
+   |          ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Robot<Vec<u32>>: CanGreet`
+   --> src/main.rs:103:11
+    |
+103 |     robot.greet();
+    |           ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

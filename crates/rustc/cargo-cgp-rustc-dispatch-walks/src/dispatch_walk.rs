@@ -82,7 +82,7 @@ pub fn is_auto_dispatch_trait(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
 }
 
 /// Whether one of the bounds of the impl `impl_did` names a [dispatch walk](dispatch_walk_method).
-pub fn bounds_dispatch_walk(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+fn bounds_dispatch_walk(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
     tcx.clauses_of(impl_did)
         .instantiate_identity(tcx)
         .into_iter()

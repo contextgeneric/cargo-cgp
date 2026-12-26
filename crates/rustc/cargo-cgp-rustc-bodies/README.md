@@ -33,8 +33,9 @@ with_tcx("pub fn size(text: &str) -> usize { text.trim().len() }", |tcx| {
 ```
 
 `calls_at` keeps the calls whose method or function name is at a place, as `context.greet()` and
-`Greeter::greet()` have one. A call of a function by its plain path is none of them. Several calls
-can share a place, since a macro of the program can write them all.
+`Greeter::greet()` have one. It also finds a function that is passed on through its type, as in
+`map(Greeter::greet)`. A call of a function by its plain path is none of them. Several calls can
+share a place, since a macro of the program can write them all.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

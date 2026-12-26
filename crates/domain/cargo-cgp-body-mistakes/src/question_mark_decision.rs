@@ -3,43 +3,40 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
 use cargo_cgp_facts::{
-    CanNameTypeParam, CanRecognizeMacroImpl, CanRenderTy, HasDefIdType, HasSpanType, HasTyType,
+    CanRecognizeMacroImpl, GeneratedContext, HasDefIdType, HasSpanType, HasTyType,
 };
 use cgp::prelude::*;
 
 use crate::{
-    BodySite, CanListQuestionMarks, CanListRaisedSources, CanReadReturnedError,
-    CanReadWrittenAlias, CanRecognizeErrorTrait, HasBodySiteType, HasErrorBodyTypes,
+    BodySite, CanListQuestionMarks, CanReadReturnedError, CanReadWrittenAlias,
+    CanRecognizeErrorTrait, DescribeSource, HasBodySiteType, HasErrorBodyTypes,
     HasWrittenAliasType, QuestionMark, QuestionMarkOnForeignError, WrittenAlias,
 };
 
 /// The foreign error that the `?` at `caret` cannot convert, or `None` when the error is about
 /// something else.
 ///
-/// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret`:
+/// Postcondition: `Some` exactly when all of these hold for the first `?` at `caret` whose function
+/// returns a `Result`:
 ///
 /// - it stands in the impl of a `#[cgp_fn]`, a `#[cgp_impl]`, or a `#[cgp_module]`, and outside a
-///   closure. An `async` body counts as a closure.
-/// - its function returns a `Result` whose error is an [abstract error](IsAbstractError).
+///   closure and an `async` block.
+/// - the error of its function's `Result` is that of [the context](IsContextError).
 /// - the error type of its own `Result` can be read.
 ///
-/// A `?` in a closure returns from the closure, whose type only the compiler's type check gives.
+/// A `?` in a closure or a block returns from there, whose type only the compiler's type check
+/// gives.
 ///
-/// The error is `declared` when a bound that the impl states raises exactly that type, on whatever
-/// type the bound is. A bound over every lifetime does not count.
-///
-/// The value of a constant can hold a `?` too, which is an error of its own. When one macro of the
-/// program writes that `?` and one in a function, the constant's can be the first. It then breaks
-/// the precondition of [`returned_error`](CanReadReturnedError::returned_error), and the compiler
-/// panics.
+/// One macro of the program can write several `?`s at one place. The error is on a conversion into
+/// the error of a `Result`, so a `?` in a constant, or in a function that returns another type, is
+/// passed over.
 #[cgp_fn]
 #[uses(
     CanListQuestionMarks,
     CanRecognizeMacroImpl,
     CanReadReturnedError,
-    IsAbstractError,
-    CanListRaisedSources,
-    CanRenderTy
+    IsContextError,
+    DescribeSource
 )]
 #[use_type(
     HasSpanType.Span,
@@ -51,35 +48,41 @@ pub fn classify_question_mark_on_foreign_error(
     caret: Span,
 ) -> Option<QuestionMarkOnForeignError> {
     let marks: Vec<QuestionMark> = self.question_marks_at(caret);
-    let mark = marks.first()?;
+    let (mark, returned) = marks.into_iter().find_map(|mark| {
+        let site: BodySite = mark.site;
+        Some((mark, self.returned_error(site.function)?))
+    })?;
     let site: BodySite = mark.site;
     let impl_did = site.impl_did?;
     let source = mark.error?;
     if site.in_closure
         || !self.is_definition_impl(impl_did)
-        || !self.is_abstract_error(self.returned_error(site.function)?)
+        || !self.is_context_error(returned, impl_did)
     {
         return None;
     }
     Some(QuestionMarkOnForeignError {
-        source: self.render_ty(source),
-        declared: self.raised_sources(impl_did).contains(&source),
+        source: self.describe_source(source, site),
     })
 }
 
-/// Whether `ty` is the abstract error of a type parameter, `HasErrorType::Error` of CGP's trait.
+/// Whether `ty` is the abstract error of the context in the impl `impl_did` of a definition,
+/// `HasErrorType::Error` of CGP's trait.
 ///
-/// Any type parameter counts as the context, so the error of another one, `Other::Error`, is taken
-/// for the context's.
+/// The error of another type parameter, as `Other::Error`, is not, since the magic methods raise
+/// the context's alone. In an impl for a type of the program, no error is abstract.
 #[cgp_fn]
-#[uses(CanReadWrittenAlias, CanRecognizeErrorTrait, CanNameTypeParam)]
+#[uses(CanReadWrittenAlias, CanRecognizeErrorTrait, GeneratedContext)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty, HasWrittenAliasType.{open WrittenAlias})]
-pub fn is_abstract_error(&self, ty: Ty) -> bool {
+pub fn is_context_error(&self, ty: Ty, impl_did: DefId) -> bool {
     let Some(WrittenAlias::Associated {
         trait_did, self_ty, ..
     }) = self.written_alias(ty)
     else {
         return false;
     };
-    self.is_error_type_trait(trait_did) && self.type_param_name(self_ty).is_some()
+    self.is_error_type_trait(trait_did)
+        && self
+            .generated_context(impl_did)
+            .is_some_and(|(context, _)| context == self_ty)
 }

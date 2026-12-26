@@ -1,14 +1,12 @@
-error[E0277]: [CGP-E001] missing entry for `@app.Label` in provider `Labels`
+error[E0277]: the trait bound `@app.Label: DefaultNamespace<Labels>` is not satisfied
   --> src/main.rs:43:9
    |
 43 |         GreeterComponent,
-   |         ^^^^^^^^^^^^^^^^
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
-   = note: root cause: [CGP-E114] missing entry for `@app.Label` in provider `Labels`
-           this is required through the dependency chain:
+   = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByLabel<Labels>`
-               └─ [CGP-E114] missing entry for `@app.Label` in provider `Labels`
-   = help: add an entry for `@app.Label` to `Labels`
+               └─ [CGP-E117] the trait bound `@app.Label: DefaultNamespace<Labels>` is not satisfied
 
 For more information about this error, try `rustc --explain E0277`.

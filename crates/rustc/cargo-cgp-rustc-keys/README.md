@@ -35,8 +35,8 @@ with_subject(program, redirect, |tcx, delegate, _| {
 ```
 
 A key is a component, a path, another type, or one for every key, which is named by the trait that
-bounds it. An ordinary type with a type parameter inside it has no wording, while a path shows the
-parameter by its name. The path of a redirect leaves out the parameter that a macro adds at its end.
+bounds it. A parameter inside a type or a path shows by its name, as in `Vec<T>` and
+`@shop.Item`. The path of a redirect leaves out the parameter that a macro adds at its end.
 
 Types print with the paths that the caller has chosen. The providers that are named for a type's own
 name choose the short form themselves, since the first print of a shortest path takes a lock that is

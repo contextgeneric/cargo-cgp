@@ -1,12 +1,12 @@
 //! The questions on a getter's owned return, answered by the compiler's context.
 
 use cargo_cgp_facts::CanNameItem as _;
-use cargo_cgp_getters::{CanCheckCopy as _, CanListCopiedReturns as _};
+use cargo_cgp_getters::CanListCopiedReturns as _;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_testing::last_place_of;
 use rustc_span::Span;
 
-use crate::rustc_getters::support::{ReaderCx, with_items, with_subject};
+use crate::rustc_getters::support::{ReaderCx, with_items};
 
 /// Getters, and calls of `copy_value` that no getter macro writes.
 const SHOP: &str = "
@@ -142,30 +142,4 @@ fn a_copy_elsewhere_is_no_return() {
         let by_hand = last_place_of(cx.tcx, source, "copy_value(&4_u8)");
         assert_eq!(cx.copied_returns_at(by_hand), []);
     });
-}
-
-// Property: a type is `Copy` when its impls say so, whatever its lifetimes are, and a type
-//   parameter is not.
-#[test]
-fn a_type_is_copy_by_its_impls() {
-    let items = "pub struct Text; #[derive(Clone, Copy)] pub struct Id<T>(pub T);
-                 #[derive(Clone)] pub struct Lent<'a>(pub &'a str);
-                 impl Copy for Lent<'static> {}";
-    for (alias, expected) in [
-        ("Subject = u8", true),
-        ("Subject = (u8, Id<bool>)", true),
-        ("Subject = &'static str", true),
-        ("Subject<'a> = Lent<'a>", true),
-        ("Subject = <Vec<u8> as IntoIterator>::Item", true),
-        ("Subject = String", false),
-        ("Subject = Option<String>", false),
-        ("Subject = Id<Text>", false),
-        ("Subject = Text", false),
-        ("Subject<T> = T", false),
-        ("Subject<T> = Id<T>", false),
-    ] {
-        with_subject(items, alias, |cx, ty, _| {
-            assert_eq!(cx.is_copy(ty), expected, "`{alias}`");
-        });
-    }
 }

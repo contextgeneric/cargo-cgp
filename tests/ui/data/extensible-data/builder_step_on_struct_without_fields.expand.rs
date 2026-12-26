@@ -1,13 +1,12 @@
 #![feature(prelude_import)]
 //! A builder step called on the builder of a struct that has no fields.
 //!
-//! `build_config` sets the field `config`, which `App` does not declare. The tool knows a builder
-//! by its marker parameters, and the builder of a struct without fields has none. So the block
-//! names the generated type `__PartialApp` and its unmet `UpdateField` bound. For a struct with
-//! another field, it reads ``missing field `config` on `App` `` instead.
+//! `build_config` sets the field `config`, which `App` does not declare. The type of this builder
+//! has no marker parameter, since the struct has no field to track. The block leads with
+//! ``[CGP-E051] missing field `config` on `App` ``, as for a struct with another field, and the
+//! tree names the builder in words.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

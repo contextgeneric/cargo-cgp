@@ -1,39 +1,39 @@
 error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
-  --> src/main.rs:31:11
+  --> src/main.rs:29:11
    |
-31 |     Self::get_count(self)
+29 |     Self::get_count(self)
    |           ^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(GetCount)]`
 
 error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
-  --> src/main.rs:36:11
+  --> src/main.rs:34:11
    |
-36 |     Self::format_pair(self, 1_u32)
+34 |     Self::format_pair(self, 1_u32)
    |           ^^^^^^^^^^^
    |
-   = help: declare it as a dependency with `#[uses(CanFormatPair<T>)]`, with the type the call uses in place of `T`
+   = help: declare it as a dependency with `#[uses(CanFormatPair<u32>)]`
 
 error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
-  --> src/main.rs:45:10
+  --> src/main.rs:43:10
    |
-45 |     self.format_pair(shapes::Circle)
+43 |     self.format_pair(shapes::Circle)
    |          ^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanFormatPair<Circle>)]`
 
 error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
-  --> src/main.rs:50:10
+  --> src/main.rs:48:10
    |
-50 |     self.format_pair(shape)
+48 |     self.format_pair(shape)
    |          ^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanFormatPair<T>)]`, with the type the call uses in place of `T`
 
 error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
-  --> src/main.rs:55:10
+  --> src/main.rs:53:10
    |
-55 |     self.format_pair(self)
+53 |     self.format_pair(self)
    |          ^^^^^^^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanFormatPair<T>)]`, with the type the call uses in place of `T`

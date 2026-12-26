@@ -6,6 +6,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cgp::prelude::*;
 
+use crate::ParamKind;
 use crate::code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHOUT_VARIABLE};
 
 /// A mistake in the generic parameters of a wiring entry or a registration, as the decisions read
@@ -20,12 +21,12 @@ pub enum EntryMistake {
     EntryParametersNotInKey(EntryParametersNotInKey),
 }
 
-/// A `for <variable, …> in Table` loop in the wiring of `context` whose `key` does not use
-/// `variable`, the loop's key variable, so the variable is bound to nothing.
+/// A `for <variable, …> in Table` loop in `table` whose `key` does not use `variable`, the loop's
+/// key variable, so the variable is bound to nothing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoopKeyWithoutVariable {
-    /// The context whose wiring holds the loop.
-    pub context: String,
+    /// The wiring or namespace that holds the loop.
+    pub table: EntryTable,
     /// The loop's key variable.
     pub variable: String,
     /// The key the loop writes.
@@ -33,9 +34,7 @@ pub struct LoopKeyWithoutVariable {
 }
 
 /// A `#[default_impl(key in …)]` on the impl of `provider` that is generic over `parameter`,
-/// which the registration copies but nothing in it uses. `provider_at_key` is the provider with
-/// `key` in place of `parameter`, when the provider struct itself uses the parameter
-/// (`ShowWith<String>` for `ShowWith<T>`).
+/// which the registration copies but nothing in it uses.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenericDefaultImpl {
     /// The provider the impl is for.
@@ -44,8 +43,23 @@ pub struct GenericDefaultImpl {
     pub key: String,
     /// The impl's generic parameter nothing in the registration uses.
     pub parameter: String,
-    /// The provider with the key in place of the parameter, when the provider struct uses it.
-    pub provider_at_key: Option<String>,
+    /// How the provider struct itself uses the parameter.
+    pub provider_use: ProviderUse,
+}
+
+/// How a provider struct uses a parameter of its impl, which decides what the program can register
+/// in its place.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProviderUse {
+    /// The struct does not name the parameter.
+    Unnamed,
+    /// The struct names a type, which the key can stand for. This is the struct with the key in the
+    /// parameter's place, such as `ShowWith<String>` for `ShowWith<T>`.
+    AtKey(String),
+    /// The struct names a constant, as in `ShowPadded<N>`.
+    Value,
+    /// The struct names a lifetime, as in `ShowRef<'a>`.
+    Lifetime,
 }
 
 /// An entry for `key` in `table` binds generic `parameters` (in written order) that its key
@@ -58,9 +72,18 @@ pub struct EntryParametersNotInKey {
     /// The entry's key.
     pub key: String,
     /// The parameters the key does not use, in written order.
-    pub parameters: Vec<String>,
+    pub parameters: Vec<EntryParameter>,
     /// What in the entry uses them.
     pub used: ParameterUse,
+}
+
+/// A generic parameter of an entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EntryParameter {
+    /// Its name, such as `T` or `'a`.
+    pub name: String,
+    /// What it stands for, which decides what can be written in its place.
+    pub kind: ParamKind,
 }
 
 /// The wiring table an entry belongs to.
@@ -71,6 +94,16 @@ pub enum EntryTable {
     Context(String),
     /// A namespace defined with `cgp_namespace!`.
     Namespace(String),
+}
+
+impl EntryTable {
+    /// The table as a message names the place of an entry, such as "the wiring of `App`".
+    fn phrase(&self) -> String {
+        match self {
+            Self::Context(context) => format!("the wiring of `{context}`"),
+            Self::Namespace(namespace) => format!("the namespace `{namespace}`"),
+        }
+    }
 }
 
 /// What in an entry uses the generic parameters its key does not.
@@ -87,12 +120,13 @@ pub enum ParameterUse {
 /// The header that replaces the compiler's message for a loop whose key skips its variable.
 pub fn plan_loop_key_without_variable(mistake: &LoopKeyWithoutVariable) -> String {
     let LoopKeyWithoutVariable {
-        context,
+        table,
         variable,
         key,
     } = mistake;
     format!(
-        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in the wiring of `{context}` binds `{variable}`, but its key `{key}` does not use it"
+        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in {} binds `{variable}`, but its key `{key}` does not use it",
+        table.phrase(),
     )
 }
 
@@ -123,15 +157,22 @@ pub fn generic_default_impl_help(mistake: &GenericDefaultImpl) -> String {
         provider,
         key,
         parameter,
-        provider_at_key,
+        provider_use,
     } = mistake;
-    match provider_at_key {
-        None => format!(
+    let one = |what: &str| {
+        format!(
+            "write one {what} in place of `{parameter}` in `#[cgp_impl({provider})]`, and remove `{parameter}` from the impl's generic parameters"
+        )
+    };
+    match provider_use {
+        ProviderUse::Unnamed => format!(
             "write `{provider}`'s impl for `{key}` alone, in the concise `#[cgp_impl]` form without `{parameter}`"
         ),
-        Some(provider_at_key) => format!(
+        ProviderUse::AtKey(provider_at_key) => format!(
             "write the impl for `{key}` alone, as `#[cgp_impl({provider_at_key})]` with `{key}` in place of `{parameter}`"
         ),
+        ProviderUse::Value => one("value"),
+        ProviderUse::Lifetime => one("lifetime such as `'static`"),
     }
 }
 
@@ -143,15 +184,49 @@ pub fn plan_entry_parameters_not_in_key(mistake: &EntryParametersNotInKey) -> St
         parameters,
         ..
     } = mistake;
-    let table = match table {
-        EntryTable::Context(context) => format!("the wiring of `{context}`"),
-        EntryTable::Namespace(namespace) => format!("the namespace `{namespace}`"),
-    };
     let pronoun = if parameters.len() == 1 { "it" } else { "them" };
     format!(
-        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {table} binds {}, but its key does not use {pronoun}",
-        quoted_list(parameters),
+        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {} binds {}, but its key does not use {pronoun}",
+        table.phrase(),
+        quoted_list(&names_of(parameters)),
     )
+}
+
+/// The names of `parameters`, in the same order.
+fn names_of(parameters: &[EntryParameter]) -> Vec<String> {
+    let names = parameters.iter().map(|parameter| parameter.name.clone());
+    names.collect()
+}
+
+/// What to write in place of `parameters`, such as "a concrete type in place of `T`", with the
+/// parameters of one kind together, and the kinds in the order of their first parameter.
+fn written_in_place(parameters: &[EntryParameter]) -> String {
+    let mut kinds: Vec<ParamKind> = Vec::new();
+    for parameter in parameters {
+        if !kinds.contains(&parameter.kind) {
+            kinds.push(parameter.kind);
+        }
+    }
+    let phrases: Vec<String> = kinds
+        .into_iter()
+        .map(|kind| {
+            let of_kind = parameters.iter().filter(|parameter| parameter.kind == kind);
+            let of_kind: Vec<EntryParameter> = of_kind.cloned().collect();
+            let what = match (kind, of_kind.len()) {
+                (ParamKind::Type, 1) => "a concrete type",
+                (ParamKind::Type, _) => "concrete types",
+                (ParamKind::Const, 1) => "a value",
+                (ParamKind::Const, _) => "values",
+                (ParamKind::Lifetime, 1) => "a lifetime such as `'static`",
+                (ParamKind::Lifetime, _) => "lifetimes such as `'static`",
+            };
+            format!("{what} in place of {}", quoted_list(&names_of(&of_kind)))
+        })
+        .collect();
+    match phrases.as_slice() {
+        [rest @ .., last] if rest.len() > 1 => format!("{}, and {last}", rest.join(", ")),
+        phrases => phrases.join(" and "),
+    }
 }
 
 /// The `help` naming the fix for an entry whose key skips its parameters.
@@ -159,21 +234,16 @@ pub fn entry_parameters_not_in_key_help(mistake: &EntryParametersNotInKey) -> St
     let EntryParametersNotInKey {
         parameters, used, ..
     } = mistake;
-    let names = quoted_list(parameters);
+    let names = quoted_list(&names_of(parameters));
     let remove = format!("remove {names} from the entry's generic parameters");
-    let (types, pronoun) = if parameters.len() == 1 {
-        ("a concrete type", "it")
-    } else {
-        ("concrete types", "them")
-    };
+    let pronoun = if parameters.len() == 1 { "it" } else { "them" };
+    let written = written_in_place(parameters);
     match used {
         ParameterUse::Provider(provider) => {
-            format!("write {types} in place of {names} in `{provider}`, and {remove}")
+            format!("write {written} in `{provider}`, and {remove}")
         }
         ParameterUse::Value => {
-            format!(
-                "write {types} in place of {names} where the entry uses {pronoun}, and {remove}"
-            )
+            format!("write {written} where the entry uses {pronoun}, and {remove}")
         }
         ParameterUse::Unused => remove,
     }

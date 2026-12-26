@@ -2,13 +2,12 @@
 //! Bodies that pass an undeclared trait's function as a value instead of calling it.
 //!
 //! `LoadNumber` passes `Self::raise_error` to `map_err` without declaring `CanRaiseError`, and
-//! `SumArea` passes `Inner::area` to `map` without importing its inner provider. The tool reads the
-//! calls of a body alone, so it finds no call at either caret and leaves rustc's `E0599`, whose
-//! suggestions name the generated `__Context__` or bound the inner provider by the consumer trait.
+//! `SumArea` passes `Inner::area` to `map` without importing its inner provider. Each error names
+//! the missing declaration, as for a call. The function gets no arguments in the body, so the help
+//! on `CanRaiseError` leaves its source type for the reader. The bodies compile with
+//! `#[uses(CanRaiseError<ParseIntError>)]` and `#[use_provider(Inner: AreaCalculator)]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

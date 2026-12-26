@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Bare, ConfigError>` is not satisfied
-  --> src/main.rs:67:9
+  --> src/main.rs:64:9
    |
-67 |         ErrorRaiserComponent: ConfigError,
+64 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Bare, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |
 help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
@@ -22,20 +22,20 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
    = note: required for `Bare` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
 note: required by a bound in `__CheckBare`
-  --> src/main.rs:65:1
+  --> src/main.rs:62:1
    |
-65 | / check_components! {
-66 | |     Bare {
-67 | |         ErrorRaiserComponent: ConfigError,
-68 | |     }
-69 | | }
+62 | / check_components! {
+63 | |     Bare {
+64 | |         ErrorRaiserComponent: ConfigError,
+65 | |     }
+66 | | }
    | |_^ required by this bound in `__CheckBare`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>` is not satisfied
-  --> src/main.rs:73:9
+  --> src/main.rs:70:9
    |
-73 |         ErrorRaiserComponent: ConfigError,
+70 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |
 help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
@@ -57,20 +57,20 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
    = note: required for `RedirectLookup<Opened, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>`
    = note: required for `Opened` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
 note: required by a bound in `__CheckOpened`
-  --> src/main.rs:71:1
+  --> src/main.rs:68:1
    |
-71 | / check_components! {
-72 | |     Opened {
-73 | |         ErrorRaiserComponent: ConfigError,
-74 | |     }
-75 | | }
+68 | / check_components! {
+69 | |     Opened {
+70 | |         ErrorRaiserComponent: ConfigError,
+71 | |     }
+72 | | }
    | |_^ required by this bound in `__CheckOpened`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Service<u8>, ConfigError>` is not satisfied
-  --> src/main.rs:80:9
+  --> src/main.rs:77:9
    |
-80 |         ErrorRaiserComponent: ConfigError,
+77 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Service<u8>, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |
 help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
@@ -91,21 +91,21 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
    = note: required for `Service<u8>` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
 note: required by a bound in `CheckBareService`
-  --> src/main.rs:77:1
+  --> src/main.rs:74:1
    |
-77 | / check_components! {
-78 | |     #[check_trait(CheckBareService)]
-79 | |     Service<u8> {
-80 | |         ErrorRaiserComponent: ConfigError,
-81 | |     }
-82 | | }
+74 | / check_components! {
+75 | |     #[check_trait(CheckBareService)]
+76 | |     Service<u8> {
+77 | |         ErrorRaiserComponent: ConfigError,
+78 | |     }
+79 | | }
    | |_^ required by this bound in `CheckBareService`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>` is not satisfied
-  --> src/main.rs:87:9
+  --> src/main.rs:84:9
    |
-87 |         ErrorRaiserComponent: ConfigError,
+84 |         ErrorRaiserComponent: ConfigError,
    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>` is not implemented for `RaiseBoxedStdError`
    |
 help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
@@ -127,14 +127,14 @@ help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, P
    = note: required for `RedirectLookup<Service<u16>, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>`
    = note: required for `Service<u16>` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
 note: required by a bound in `CheckOpenedService`
-  --> src/main.rs:84:1
+  --> src/main.rs:81:1
    |
-84 | / check_components! {
-85 | |     #[check_trait(CheckOpenedService)]
-86 | |     Service<u16> {
-87 | |         ErrorRaiserComponent: ConfigError,
-88 | |     }
-89 | | }
+81 | / check_components! {
+82 | |     #[check_trait(CheckOpenedService)]
+83 | |     Service<u16> {
+84 | |         ErrorRaiserComponent: ConfigError,
+85 | |     }
+86 | | }
    | |_^ required by this bound in `CheckOpenedService`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

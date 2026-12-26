@@ -1,0 +1,72 @@
+error[E0599]: the method `build_url` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:36:28
+   |
+17 | pub struct App {
+   | -------------- method `build_url` not found for this struct because it doesn't satisfy `_: BuildUrl` or `_: HasField<Symbol<4, Chars<..>>>`
+...
+36 |     let _ = App::builder().build_url();
+   |                            ^^^^^^^^^
+   |
+note: trait bound `__PartialApp<IsNothing, IsNothing, IsNothing>: HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` was not satisfied
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_fn]
+   | ^^^^^^^^^
+24 | #[builder(url => build_url)]
+25 | pub fn local_url(&self, #[implicit] prot: &u16) -> String {
+   |        ^^^^^^^^^
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsNothing, IsNothing, IsNothing>: BuildUrl`
+           `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<3, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: BuildUrl`
+note: the trait `HasField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
+   |
+10 | pub trait HasField<Tag> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildUrl` defines an item `build_url`, perhaps you need to implement it
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `build_name` exists for struct `__PartialApp<IsNothing, IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:37:28
+   |
+17 | pub struct App {
+   | -------------- method `build_name` not found for this struct because it doesn't satisfy `_: BuildName` or `_: RegionalName`
+...
+37 |     let _ = App::builder().build_name();
+   |                            ^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+note: trait bound `__PartialApp<IsNothing, IsNothing, IsNothing>: RegionalName` was not satisfied
+  --> src/main.rs:31:8
+   |
+29 | #[cgp_fn]
+   | ---------
+30 | #[builder(name => build_name)]
+   |                   ----------
+31 | pub fn regional_name(&self, #[implicit] region: &str) -> String {
+   |        ^^^^^^^^^^^^^ unsatisfied trait bound introduced here
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsNothing, IsNothing, IsNothing>: BuildName`
+           `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsNothing, IsNothing, IsNothing>: BuildName`
+note: the trait `RegionalName` must be implemented
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_fn]
+   | ^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildName` defines an item `build_name`, perhaps you need to implement it
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

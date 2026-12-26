@@ -5,7 +5,7 @@ use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_wiring_entries::support::{ReaderCx, with_subject};
 
-/// Two components, and four tables: `Store<u16>`, `Store<u8>`, `Other`, and one that CGP defines.
+/// Two components, and the tables `Store<u16>`, `Store<u8>`, `Other`, and one that CGP defines.
 /// `Store<u16>` has an entry from the macro and one that the program wrote as an impl, and
 /// `Store<u8>` has one for every key. Every entry of this crate delegates to `Any`.
 const SHOP: &str = "use std::marker::PhantomData;\n\
@@ -26,6 +26,28 @@ const SHOP: &str = "use std::marker::PhantomData;\n\
                     type Delegate = Any;\n\
                     }";
 
+/// Tables whose entries the comparison of two types has to judge: over a parameter, with a
+/// lifetime, with one type for two places, and with an associated type.
+const GENERIC: &str = "use std::marker::PhantomData;\n\
+                       #[cgp_component(Pricer)]\n\
+                       pub trait CanPrice { fn price(&self); }\n\
+                       #[cgp_component(Greeter)]\n\
+                       pub trait CanGreet { fn greet(&self); }\n\
+                       pub struct Any;\n\
+                       pub struct Other;\n\
+                       pub struct Boxed<T>(pub PhantomData<T>);\n\
+                       pub struct Lent<'a>(pub &'a str);\n\
+                       pub struct Pair<A, B>(pub PhantomData<(A, B)>);\n\
+                       pub trait HasPart { type Part; }\n\
+                       impl HasPart for Other { type Part = u16; }\n\
+                       delegate_components! { <T> Boxed<T> { PricerComponent: Any } }\n\
+                       delegate_components! { <T> Boxed<Vec<T>> { GreeterComponent: Any } }\n\
+                       delegate_components! { Lent<'static> { GreeterComponent: Any } }\n\
+                       delegate_components! { <T> Pair<T, T> { GreeterComponent: Any } }\n\
+                       delegate_components! {\n\
+                           Pair<u8, <Other as HasPart>::Part> { PricerComponent: Any }\n\
+                       }";
+
 /// Each of `entries` as its table and its key, by their own names.
 fn shown<'tcx>(entries: &[WiringEntry<ReaderCx<'tcx>>]) -> Vec<String> {
     entries
@@ -34,27 +56,58 @@ fn shown<'tcx>(entries: &[WiringEntry<ReaderCx<'tcx>>]) -> Vec<String> {
         .collect()
 }
 
-/// Check that the compiler's context lists `expected` for the type `table`.
+/// Check that the compiler's context lists `expected` for the type `table` of [`SHOP`].
 fn check_entries(table: &str, expected: &[&str]) {
-    with_subject(SHOP, &format!("Subject = {table}"), |cx, table_ty, _| {
+    check_entries_in(SHOP, table, expected);
+}
+
+/// Check that the compiler's context lists `expected` for the type `table` of `program`.
+fn check_entries_in(program: &str, table: &str, expected: &[&str]) {
+    with_subject(program, &format!("Subject = {table}"), |cx, table_ty, _| {
         let entries = cx.wiring_entries(table_ty);
         assert_eq!(shown(&entries), expected, "the entries of `{table}`");
     });
 }
 
-// Property: for all tables, the list holds the entries of its struct, in written order, with the
-//   table and the key of each. It holds those of every instance, and none of another struct.
+// Property: for all tables, the list holds the entries of that instance, in written order, with the
+//   table and the key of each. It holds none of another instance or of another struct.
 #[test]
-fn a_table_lists_the_entries_of_its_struct() {
+fn a_table_lists_the_entries_of_its_instance() {
     let store = [
         "Store<u16>: PricerComponent",
         "Store<u16>: GreeterComponent",
-        "Store<u8>: Key",
     ];
-    for instance in ["Store<u8>", "Store<u16>", "Store<String>"] {
-        check_entries(instance, &store);
-    }
+    check_entries("Store<u16>", &store);
+    check_entries("Store<u8>", &["Store<u8>: Key"]);
+    check_entries("Store<String>", &[]);
     check_entries("Other", &["Other: GreeterComponent"]);
+}
+
+// Property: a parameter of an entry stands for any type, at the place where the entry has it.
+#[test]
+fn an_entry_over_a_parameter_is_one_of_each_instance() {
+    let [any, list] = [
+        "Boxed<T>: PricerComponent",
+        "Boxed<Vec<T>>: GreeterComponent",
+    ];
+    check_entries_in(GENERIC, "Boxed<u8>", &[any]);
+    check_entries_in(GENERIC, "Boxed<Vec<u8>>", &[any, list]);
+}
+
+// Property: an entry that differs only in a lifetime, in an associated type, or in one type for two
+//   places is listed, as the contract says.
+#[test]
+fn an_entry_that_the_comparison_cannot_rule_out_is_listed() {
+    check_entries_in(
+        GENERIC,
+        "Lent<'static>",
+        &["Lent<'static>: GreeterComponent"],
+    );
+    let twice = "Pair<T, T>: GreeterComponent";
+    let part = "Pair<u8, <Other as HasPart>::Part>: PricerComponent";
+    check_entries_in(GENERIC, "Pair<u8, u16>", &[twice, part]);
+    check_entries_in(GENERIC, "Pair<u8, String>", &[twice, part]);
+    check_entries_in(GENERIC, "Pair<u16, String>", &[twice]);
 }
 
 // Property: a type without wiring, or one that can have none of its own, has no entries.

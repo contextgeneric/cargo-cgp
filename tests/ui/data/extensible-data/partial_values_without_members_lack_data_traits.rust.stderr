@@ -1,0 +1,39 @@
+error[E0599]: the method `downcast` exists for enum `__PartialNever`, but its trait bounds were not satisfied
+  --> src/main.rs:28:34
+   |
+20 | pub enum Never {}
+   | -------------- method `downcast` not found for this enum because it doesn't satisfy `__PartialNever: CanDowncast<_>` or `__PartialNever: HasExtractor`
+...
+28 |     let _ = shape.to_extractor().downcast(PhantomData::<Shape>);
+   |                                  ^^^^^^^^
+   |
+   = note: the following trait bounds were not satisfied:
+           `__PartialNever: HasExtractor`
+           which is required by `__PartialNever: CanDowncast<_>`
+           `&__PartialNever: HasExtractor`
+           which is required by `&__PartialNever: CanDowncast<_>`
+           `&mut __PartialNever: HasExtractor`
+           which is required by `&mut __PartialNever: CanDowncast<_>`
+note: the trait `HasExtractor` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/extract_field.rs:10:1
+   |
+10 | pub trait HasExtractor {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `downcast`, perhaps you need to implement it:
+           candidate #1: `CanDowncast`
+
+error[E0599]: no method named `into_builder` found for struct `__PartialApp` in the current scope
+  --> src/main.rs:32:28
+   |
+17 | pub struct App {}
+   | -------------- method `into_builder` not found for this struct
+...
+32 |     let _ = App::builder().into_builder();
+   |                            ^^^^^^^^^^^^ method not found in `__PartialApp`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `into_builder`, perhaps you need to implement it:
+           candidate #1: `IntoBuilder`
+
+For more information about this error, try `rustc --explain E0599`.

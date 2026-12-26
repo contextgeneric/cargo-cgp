@@ -6,7 +6,7 @@
 
 use cargo_cgp_item_names::{CONS_TYPE, EITHER_TYPE, FIELD_TYPE, INDEX_TYPE, NIL_TYPE, VOID_TYPE};
 use cargo_cgp_shape::{ShapeTag, render_enum_shape, render_struct_shape};
-use cargo_cgp_syntax::{NameStart, after_opening, find_opening, opening_len};
+use cargo_cgp_syntax::{after_opening, find_opening, opening_len};
 
 use crate::spine::scan_head_tail;
 
@@ -82,7 +82,7 @@ pub fn resugar_lists(text: &str) -> Option<String> {
 fn next_cell(text: &str) -> Option<(usize, ListKind)> {
     [ListKind::Product, ListKind::Sum]
         .into_iter()
-        .filter_map(|kind| Some((find_opening(text, kind.cell(), NameStart::Alone)?, kind)))
+        .filter_map(|kind| Some((find_opening(text, kind.cell())?, kind)))
         .min_by_key(|&(index, _)| index)
 }
 

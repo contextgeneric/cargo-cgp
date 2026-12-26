@@ -8,16 +8,22 @@
 //! fuller notes survive whichever block arrived first. A caret the merged block already covers,
 //! such as the whole call around its method name, adds nothing; one elsewhere on the line is kept
 //! as a secondary caret labelled [`COALESCED_SITE_LABEL`], so no location is lost.
+//!
+//! Two errors that the tool worded are one mistake only when they say the same: their headline
+//! names the class, and a `help` can name what differs, such as the arguments of the trait to
+//! declare.
 
+use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
-use cargo_cgp_rustc_diag::main_message_text;
+use cargo_cgp_rustc_diag::{main_message_text, message_signature};
 use rustc_errors::{DiagInner, DiagMessage};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
 /// `diags` with each repeat of an earlier diagnostic merged into it: the same level, code, and
 /// plain-string message, with a primary caret on the same line of the same file. A diagnostic
-/// without a code is no repeat. The merged block sits at the earlier one's position and is the one
+/// without a code is no repeat, and neither is one with the code of an error class whose notes or
+/// helps have other texts. The merged block sits at the earlier one's position and is the one
 /// with more notes, the earlier on a tie.
 pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagInner> {
     let mut kept: Vec<DiagInner> = Vec::with_capacity(diags.len());
@@ -30,8 +36,7 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
             earlier.level() == diag.level()
                 && earlier.code.is_some()
                 && earlier.code == diag.code
-                && main_message_text(earlier).is_some()
-                && main_message_text(earlier) == main_message_text(&diag)
+                && says_the_same(earlier, &diag)
                 && earlier
                     .span
                     .primary_span()
@@ -72,6 +77,16 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
         }
     }
     kept
+}
+
+/// Whether the message of `earlier` and `later` is one plain string, and, where it is a headline of
+/// the tool, whether their notes and helps have the same texts too.
+fn says_the_same(earlier: &DiagInner, later: &DiagInner) -> bool {
+    let Some(message) = main_message_text(earlier) else {
+        return false;
+    };
+    main_message_text(later) == Some(message)
+        && (!carries_class_code(message) || message_signature(earlier) == message_signature(later))
 }
 
 /// Whether `a` and `b` start on the same line of the same file.

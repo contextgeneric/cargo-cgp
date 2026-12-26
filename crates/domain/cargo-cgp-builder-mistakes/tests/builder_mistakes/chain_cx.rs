@@ -1,16 +1,14 @@
 //! A program with composites, given as lists, in place of the compiler.
 
 use cargo_cgp_builder_mistakes::{
-    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputTraitLister,
-    OutputTraitListerComponent,
+    CompositeImplRecognizer, CompositeImplRecognizerComponent, OutputBoundLister,
+    OutputBoundListerComponent,
 };
 use cargo_cgp_facts::{
-    BodyCall, BodyCallLister, BodyCallListerComponent, BoundedTypeLister,
-    BoundedTypeListerComponent, BuilderStepMarker, BuilderStepMethodNamer,
-    BuilderStepMethodNamerComponent, BuilderStepReader, BuilderStepReaderComponent, CallTrait,
-    CallTraitFinder, CallTraitFinderComponent, CallTypeProviderComponent,
-    DefIdTypeProviderComponent, HasBodyCallTypes, HasBuilderStepMarkerType, HasDefIdType,
-    HasSpanType, HasTyType, LifetimeTyPrinter, LifetimeTyPrinterComponent,
+    BodyCall, BodyCallLister, BodyCallListerComponent, BuilderStepMethodNamer,
+    BuilderStepMethodNamerComponent, CallTypeProviderComponent, DefIdTypeProviderComponent,
+    HasBodyCallTypes, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
+    ImplHeaderReader, ImplHeaderReaderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent,
     SpanTypeProviderComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
@@ -25,9 +23,9 @@ pub struct Trait {
     pub is_step: bool,
 }
 
-/// A bound of an impl on an associated type: the impl, the trait that declares the type, and the
-/// type that it has to be.
-pub type OutputBound = (&'static str, &'static str, &'static str);
+/// A bound of an impl on an associated type: the impl, the trait that declares the type, the type
+/// that the bound is on, and the type that it sets.
+pub type OutputBound = (&'static str, &'static str, &'static str, &'static str);
 
 /// What the compiler says of a program. A place is its name, a definition its path, a call its
 /// number, and a type its text.
@@ -38,9 +36,7 @@ pub struct ProgramCx {
     /// The impls that `#[cgp_builder]` wrote.
     pub composites: Vec<&'static str>,
     pub traits: Vec<Trait>,
-    /// The bounds of each impl: the trait, and the type that it bounds.
-    pub bounds: Vec<(&'static str, &'static str, &'static str)>,
-    pub outputs: Vec<OutputBound>,
+    pub bounds: Vec<OutputBound>,
 }
 
 /// The caret of the test programs, on a call's name.
@@ -85,14 +81,14 @@ pub fn shop() -> ProgramCx {
             step("shop::BuildCache", "build_cache"),
         ],
         bounds: vec![
-            (COMPOSITE, "shop::BuildConfig", "Self"),
-            (COMPOSITE, "shop::BuildDatabase", "WithConfig"),
-            (COMPOSITE, "shop::BuildCache", "WithDatabase"),
-        ],
-        outputs: vec![
-            (COMPOSITE, "shop::BuildConfig", "WithConfig"),
-            (COMPOSITE, "shop::BuildDatabase", "WithDatabase"),
-            (COMPOSITE, "shop::BuildCache", "Built"),
+            (COMPOSITE, "shop::BuildConfig", "Self", "WithConfig"),
+            (
+                COMPOSITE,
+                "shop::BuildDatabase",
+                "WithConfig",
+                "WithDatabase",
+            ),
+            (COMPOSITE, "shop::BuildCache", "WithDatabase", "Built"),
         ],
     }
 }
@@ -127,39 +123,6 @@ impl CompositeImplRecognizer {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
-impl CallTraitFinder {
-    fn call_traits(
-        &self,
-        #[implicit] traits: &Vec<Trait>,
-        method: &str,
-    ) -> Vec<(DefId, DefId, CallTrait)> {
-        let with_method = traits.iter().filter(|declared| declared.method == method);
-        with_method
-            .map(|declared| (declared.path, declared.method, CallTrait::Blanket))
-            .collect()
-    }
-}
-
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(
-    HasDefIdType.{DefId = &'static str},
-    HasBuilderStepMarkerType.{BuilderStepMarker = BuilderStepMarker<ProgramCx>},
-)]
-impl BuilderStepReader {
-    fn builder_step_marker(
-        &self,
-        #[implicit] traits: &Vec<Trait>,
-        trait_did: DefId,
-    ) -> Option<BuilderStepMarker> {
-        let mut steps = traits.iter().filter(|declared| declared.is_step);
-        steps
-            .any(|declared| declared.path == trait_did)
-            .then_some(BuilderStepMarker::<ProgramCx>::Composite)
-    }
-}
-
-#[cgp_impl(AnswerFromProgram)]
-#[use_type(HasDefIdType.{DefId = &'static str})]
 impl BuilderStepMethodNamer {
     fn builder_step_method(
         &self,
@@ -174,33 +137,33 @@ impl BuilderStepMethodNamer {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
-impl BoundedTypeLister {
-    fn types_bounded_by(
+impl OutputBoundLister {
+    fn output_bounds(
         &self,
-        #[implicit] bounds: &Vec<(&'static str, &'static str, &'static str)>,
+        #[implicit] bounds: &Vec<OutputBound>,
         impl_did: DefId,
-        trait_did: DefId,
-    ) -> Vec<Ty> {
-        let by_trait = bounds
-            .iter()
-            .filter(|(of, by, _)| (*of, *by) == (impl_did, trait_did));
-        by_trait.map(|(_, _, bounded)| *bounded).collect()
+    ) -> Vec<(DefId, Ty, Ty)> {
+        let of_impl = bounds.iter().filter(|(of, ..)| *of == impl_did);
+        of_impl
+            .map(|(_, trait_did, on, set)| (*trait_did, *on, *set))
+            .collect()
     }
 }
 
+/// Every impl of the test programs is for `Self`.
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
-impl OutputTraitLister {
-    fn output_traits(
-        &self,
-        #[implicit] outputs: &Vec<OutputBound>,
-        impl_did: DefId,
-        output: Ty,
-    ) -> Vec<DefId> {
-        let giving = outputs
-            .iter()
-            .filter(|(of, _, given)| (*of, *given) == (impl_did, output));
-        giving.map(|(_, trait_did, _)| *trait_did).collect()
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasImplHeaderType.{open ImplHeader},
+)]
+impl ImplHeaderReader {
+    fn impl_header(&self, _impl_did: DefId) -> ImplHeader {
+        ImplHeader {
+            trait_did: "shop::BuildApp",
+            self_type: "Self",
+            first_argument: None,
+        }
     }
 }
 
@@ -224,11 +187,9 @@ delegate_components! {
         [
             BodyCallListerComponent,
             CompositeImplRecognizerComponent,
-            CallTraitFinderComponent,
-            BuilderStepReaderComponent,
             BuilderStepMethodNamerComponent,
-            BoundedTypeListerComponent,
-            OutputTraitListerComponent,
+            OutputBoundListerComponent,
+            ImplHeaderReaderComponent,
             LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,
     }

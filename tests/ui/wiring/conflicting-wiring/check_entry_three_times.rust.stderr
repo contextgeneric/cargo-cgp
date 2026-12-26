@@ -1,24 +1,24 @@
 error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, ()>` for type `App`
-  --> src/main.rs:33:1
+  --> src/main.rs:34:1
    |
-33 | // check_components! {
-34 | ||     App {
-35 | ||         GreeterComponent,
+34 | // check_components! {
+35 | ||     App {
+36 | ||         GreeterComponent,
    | ||________________________- first implementation here
-36 | |          GreeterComponent,
+37 | |          GreeterComponent,
    | |_________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, ()>` for type `App`
-  --> src/main.rs:33:1
+  --> src/main.rs:34:1
    |
-33 | // check_components! {
-34 | ||     App {
-35 | ||         GreeterComponent,
+34 | // check_components! {
+35 | ||     App {
+36 | ||         GreeterComponent,
    | ||________________________- first implementation here
-36 | |          GreeterComponent,
 37 | |          GreeterComponent,
+38 | |          GreeterComponent,
    | |_________________________^ conflicting implementation for `App`
    |
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)

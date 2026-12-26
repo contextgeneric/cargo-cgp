@@ -38,10 +38,16 @@ with_subject(program, "Subject = (ShowName, App, u8)", |tcx, types, _| {
 });
 ```
 
-The provider has to be a type of the program. There is no answer when it also has a proper impl,
-when several such impls could be meant, or when the impl has a type or constant parameter beside the
-context. The arguments of the component's trait are not compared, so the impl for the pair above
-answers for `u8`.
+The provider has to be a type of the program. There is no answer when it also has a proper impl, or
+when several such impls could be meant. The impl's own parameters are read from the provider's type,
+or from the component's arguments where the header writes a parameter alone, as `T` in `CanShow<T>`.
+A need that names any other parameter is left out. An impl does not count when its header plainly
+writes other arguments than the component's, as `CanShow<u8>` does for `u16`. The first argument is
+the context, which is not compared, so the impl for the pair above answers for `App`.
+
+A second function, `misdirected_impl`, finds the impl itself, so that the tool can tell a failure
+that the wrong header alone explains. In both functions, an impl for `GreetWith<u8>` does not count
+for `GreetWith<u16>`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

@@ -13,9 +13,12 @@ categories   = { workspace = true }
 
 [dependencies]
 cargo-cgp-claim = { workspace = true }
+cargo-cgp-dispatch = { workspace = true }
 cargo-cgp-facts = { workspace = true }
 cargo-cgp-plan = { workspace = true }
+cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }
+cargo-cgp-trait-misuse = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]

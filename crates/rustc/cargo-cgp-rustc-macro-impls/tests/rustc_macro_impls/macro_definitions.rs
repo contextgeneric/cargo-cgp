@@ -6,9 +6,9 @@ use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 // Property: an item comes from a macro of CGP by the macro's definition and its own name, whatever
 //   the program calls the macro. One that the program writes, by hand or by a macro of its own of
 //   the same name, does not.
-// Concern: a renaming import hides a macro of CGP from a comparison of the called name.
-// Handled: this reader compares the definition. `is_cgp_definition_impl` compares the called name,
-//   and misses the macro then.
+// Concern: a renaming import hides a macro of CGP from a comparison of the called name, and a macro
+//   of the program can have the name of one.
+// Handled: the readers of an impl's macro compare the definition too.
 #[test]
 fn a_macro_is_known_by_its_definition() {
     let program = "
@@ -34,10 +34,7 @@ fn a_macro_is_known_by_its_definition() {
             let found = is_from_macro_of_cgp(tcx, span, |name| name == "cgp_fn");
             assert_eq!(found, expected, "the impl of `{name}`");
             assert!(!is_from_macro_of_cgp(tcx, span, |name| name == "cgp_impl"));
-            assert!(
-                !is_cgp_definition_impl(tcx, impl_did),
-                "`{name}` by its call"
-            );
+            assert_eq!(is_cgp_definition_impl(tcx, impl_did), expected, "`{name}`");
         }
     });
 }

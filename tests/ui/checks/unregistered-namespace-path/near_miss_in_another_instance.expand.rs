@@ -2,13 +2,10 @@
 //! `Store<u8>` misses `@app.GreeterComponent`, and only `Store<u16>` wires the near miss
 //! `@App.GreeterComponent`.
 //!
-//! The block is `[CGP-E113]` on `Store<u8>`. Its first `help` says that a similar key exists in the
-//! wiring of `Store<u8>`, which is wrong: a near miss is looked for in every table of the struct
-//! `Store`, whatever its arguments.
+//! The block is `[CGP-E113]` on `Store<u8>`, whose only `help` is to wire the key. The entries of
+//! another instance of `Store` do not count, so no `help` names the near miss.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

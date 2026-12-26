@@ -14,6 +14,7 @@ const SHOP: &str = "pub mod shop {\n\
                     #[cgp_component { name: MoveKey<Item>, provider: Mover }]\n\
                     pub trait CanMove<Item> { fn move_item(&self, item: Item); }\n\
                     pub struct Coin;\n\
+                    pub struct Note<'a>(pub &'a str);\n\
                     }";
 
 /// Check that the compiler's context describes the type of `alias` as the key `expected`.
@@ -44,11 +45,18 @@ fn a_key_reads_as_its_entry_writes_it() {
     }
 }
 
-// Property: an ordinary type with a type parameter inside it has no wording. A path has one, with
-//   the parameter's name, and so has a component's key, without its arguments.
+// Property: a parameter reads by its name inside an ordinary type and a path. A lifetime is left
+//   out of a reference and reads as `'_` elsewhere. A component's key reads without its arguments.
 #[test]
-fn only_an_ordinary_type_has_no_wording_with_a_parameter() {
-    check_key("Subject<T> = Vec<T>", None);
+fn a_parameter_in_a_key_reads_by_its_name() {
+    for (alias, name) in [
+        ("Subject<T> = Vec<T>", "Vec<T>"),
+        ("Subject<T, const N: usize> = [T; N]", "[T; N]"),
+        ("Subject<'a> = &'a str", "&str"),
+        ("Subject<'a> = shop::Note<'a>", "Note<'_>"),
+    ] {
+        check_key(alias, Some(WiringKey::Type(name.to_owned())));
+    }
     let path = WiringKey::Path("@app.Item".to_owned());
     check_key("Subject<Item> = Path!(@app.Item)", Some(path));
     let component = WiringKey::Component("MoveKey".to_owned());
@@ -73,7 +81,12 @@ fn a_key_by_shortest_path_keeps_what_tells_a_type_apart() {
             "Subject = shop::Coin",
             Some(WiringKey::Type("shop::Coin".to_owned())),
         ),
-        ("Subject<T> = Vec<T>", None),
+        (
+            "Subject<T> = Option<(T, shop::Coin)>",
+            Some(WiringKey::Type(
+                "std::option::Option<(T, shop::Coin)>".to_owned(),
+            )),
+        ),
     ] {
         with_subject(SHOP, alias, |cx, key, alias_did| {
             assert_eq!(

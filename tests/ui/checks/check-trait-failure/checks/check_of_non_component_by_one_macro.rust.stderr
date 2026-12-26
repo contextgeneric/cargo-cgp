@@ -1,0 +1,65 @@
+error[E0277]: the trait bound `App: CanUseComponent<NotAKey>` is not satisfied
+  --> src/main.rs:22:21
+   |
+15 | macro_rules! check_key {
+...
+22 |                     NotAKey,
+   |                     ^^^^^^^ unsatisfied trait bound
+...
+30 | check_key!(App, Shop);
+   | --------------------- in this macro invocation
+   |
+help: the trait `CanUseComponent<NotAKey>` is not implemented for `App`
+  --> src/main.rs:18:13
+   |
+18 |             pub struct $context;
+   |             ^^^^^^^^^^^^^^^^^^^^
+...
+30 | check_key!(App, Shop);
+   | --------------------- in this macro invocation
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:20:13
+   |
+20 | /             check_components! {
+21 | |                 $context {
+22 | |                     NotAKey,
+23 | |                 }
+24 | |             }
+   | |_____________^ required by this bound in `__CheckApp`
+...
+30 |   check_key!(App, Shop);
+   |   --------------------- in this macro invocation
+
+error[E0277]: the trait bound `Shop: CanUseComponent<NotAKey>` is not satisfied
+  --> src/main.rs:22:21
+   |
+15 | macro_rules! check_key {
+...
+22 |                     NotAKey,
+   |                     ^^^^^^^ unsatisfied trait bound
+...
+30 | check_key!(App, Shop);
+   | --------------------- in this macro invocation
+   |
+help: the trait `CanUseComponent<NotAKey>` is not implemented for `Shop`
+  --> src/main.rs:18:13
+   |
+18 |             pub struct $context;
+   |             ^^^^^^^^^^^^^^^^^^^^
+...
+30 | check_key!(App, Shop);
+   | --------------------- in this macro invocation
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:20:13
+   |
+20 | /             check_components! {
+21 | |                 $context {
+22 | |                     NotAKey,
+23 | |                 }
+24 | |             }
+   | |_____________^ required by this bound in `__CheckShop`
+...
+30 |   check_key!(App, Shop);
+   |   --------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0277`.

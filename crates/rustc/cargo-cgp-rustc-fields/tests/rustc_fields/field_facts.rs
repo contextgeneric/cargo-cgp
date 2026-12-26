@@ -200,7 +200,7 @@ fn a_builder_has_the_fields_of_its_struct() {
 }
 
 // Property: a position of a tuple struct has its `Index`, only in the form that a program writes
-//   and only up to the last field. Another struct and a primitive have none.
+//   and only up to the last field. Another struct, an enum, and a primitive have none.
 #[test]
 fn only_a_position_of_a_tuple_struct_has_an_index() {
     for (ty, name, expected) in [
@@ -213,6 +213,7 @@ fn only_a_position_of_a_tuple_struct_has_an_index() {
         ("App<u8>", "0", None),
         ("Unit", "0", None),
         ("Bits", "0", None),
+        ("Side", "0", None),
         ("u8", "0", None),
     ] {
         with_subject(KINDS, &format!("Subject = {ty}"), |cx, ty, _| {

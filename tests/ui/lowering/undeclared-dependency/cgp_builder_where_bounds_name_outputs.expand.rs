@@ -4,11 +4,9 @@
 //!
 //! `build_with_maker` binds the `Output` of a trait that is no builder step, which the tool passes
 //! over for `build_config`. `build_with_bound` bounds its last output by the called step. That
-//! bound comes before the chain's in the impl, so the `[CGP-E072]` says that `build_database` runs
-//! on its own output, and its help says to call it first.
+//! bound names no output, so it leads nowhere, and the `[CGP-E072]` names `build_config` there too.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

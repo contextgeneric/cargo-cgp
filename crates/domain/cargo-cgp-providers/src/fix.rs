@@ -1,8 +1,10 @@
-//! The facts that causes in what a component is wired to carry for their `help`s alone, which are
-//! not part of a cause's identity.
+//! The facts that causes in what a component is wired to carry beside their identity, most of them
+//! for their `help`s.
 
-/// What a `help` names for a [`NotAProvider`](crate::NotAProvider). It is carried for the `help`
-/// and is not part of the leaf's identity.
+use cargo_cgp_byte_range::ByteRange;
+
+/// What a [`NotAProvider`](crate::NotAProvider) is known by beside its identity: what a `help`
+/// names, and the impls that a report of their own may be on.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct NotAProviderFix {
     /// The adapter types that make the wired type a provider of the slot's trait, each confirmed by
@@ -13,6 +15,11 @@ pub struct NotAProviderFix {
     pub provides: Vec<ProvidedComponent>,
     /// What serves the slot where the wired type is a CGP core provider that cannot.
     pub core: Option<CoreProviderHint>,
+    /// Where the impls of the wired type stand whose headers name the consumer trait, so that the
+    /// type provides nothing: one for each route to the cause, or none when a route has no such
+    /// impl. No `help` names them. A failure with this cause restates the mistakes that the headers
+    /// have reports for.
+    pub misdirected_impls: Vec<ByteRange>,
 }
 
 /// An adapter type applied to a wired type, with the `use` path that its name needs when the

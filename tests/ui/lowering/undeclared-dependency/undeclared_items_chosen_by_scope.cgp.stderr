@@ -1,0 +1,41 @@
+error[E0599]: [CGP-E030] the trait `CanDescribeSecond` is used but not declared as a dependency
+  --> src/main.rs:40:15
+   |
+40 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeSecond)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeSecond` is used but not declared as a dependency
+  --> src/main.rs:51:15
+   |
+51 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeSecond)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeSecond` is used but not declared as a dependency
+  --> src/main.rs:62:30
+   |
+62 |         Some(self).map(Self::describe).unwrap()
+   |                              ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeSecond)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeFirst` is used but not declared as a dependency
+  --> src/main.rs:71:15
+   |
+71 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeFirst)]`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:88:20
+   |
+88 |             Inner::describe(self)
+   |                    ^^^^^^^^
+   |
+   = help: import it with `#[use_provider(Inner: SecondDescriber)]`
+
+For more information about this error, try `rustc --explain E0599`.

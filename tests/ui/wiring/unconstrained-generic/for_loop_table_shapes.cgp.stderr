@@ -1,0 +1,33 @@
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `@app.ShowImplComponent` does not use it
+  --> src/main.rs:61:14
+   |
+61 |         for <T, Provider> in EmptyTable {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.ShowImplComponent` does not use it
+  --> src/main.rs:70:14
+   |
+70 |         for <T, Provider> in RenamedTable {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Kiosk` binds `T`, but its key `@app.ShowImplComponent` does not use it
+  --> src/main.rs:79:14
+   |
+79 |         for <T, Provider> in MadeTable {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Mall` binds `T`, but its key `@app.ShowImplComponent` does not use it
+  --> src/main.rs:88:14
+   |
+88 |         for <T, Provider> in ChildTable {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

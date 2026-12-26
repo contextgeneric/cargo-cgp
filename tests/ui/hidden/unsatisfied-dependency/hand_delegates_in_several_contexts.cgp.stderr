@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
-  --> src/main.rs:85:9
+  --> src/main.rs:83:9
    |
-85 |     App.greet();
+83 |     App.greet();
    |         ^^^^^
    |
    = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
@@ -11,21 +11,21 @@ error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `App` has no `IsPro
    = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { App { GreeterComponent: GreetHi } }`
 
 error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
-  --> src/main.rs:86:33
+  --> src/main.rs:84:33
    |
-86 |     Service::<u16>(PhantomData).greet();
+84 |     Service::<u16>(PhantomData).greet();
    |                                 ^^^^^
    |
    = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `Service<u16>`
              └─ [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
-   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { Service<u16> { GreeterComponent: GreetHello } }`
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { Service<u16> { GreeterComponent: GreetHi } }`
 
 error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `Every` has no `IsProviderFor` impl
-  --> src/main.rs:87:11
+  --> src/main.rs:85:11
    |
-87 |     Every.greet();
+85 |     Every.greet();
    |           ^^^^^
    |
    = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `Every` has no `IsProviderFor` impl

@@ -28,9 +28,11 @@ pub mod wiring_entry_types {
 #[cgp_component(WiringEntryLister)]
 #[use_type(HasTyType.Ty, HasWiringEntryType.WiringEntry)]
 pub trait CanListWiringEntries {
-    /// The entries on the struct, enum, or union of `table`, whatever arguments an entry gives it,
-    /// and whether a macro or the program wrote the impl. So the entries of `Store<u16>` are listed
-    /// for `Store<u8>` too, and a decision on one instance compares each entry's own table.
+    /// The entries of `table`, a struct, an enum, or a union, whether a macro or the program wrote
+    /// the impl. An entry of `<T> Store<T>` is one of `Store<u8>`, and one of `Store<u16>` is not.
+    ///
+    /// An entry whose table differs from `table` only in a lifetime, in what an associated type
+    /// stands for, or in that it takes one type twice is listed too.
     ///
     /// Entries that another crate wrote come first, and then this crate's in written order. A type
     /// of another kind has none.

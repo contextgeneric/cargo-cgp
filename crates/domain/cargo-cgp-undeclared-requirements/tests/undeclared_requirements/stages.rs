@@ -12,13 +12,13 @@ use cargo_cgp_facts::{
 use cargo_cgp_plan::{ClassPlan, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanEditBuffer, CanRunStage, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent, Reshape,
-    StageComponent,
+    DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
+    MessageSearcherComponent, Reshape, StageComponent,
 };
 use cargo_cgp_undeclared_requirements::{
-    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
-    UndeclaredRequirementStage, UnimportedAbstractType, UnimportedAbstractTypeStage,
-    UnimportedMemory,
+    IllFormedTypeStage, PlanUndeclaredRequirement, PlanUnimportedAbstractType,
+    UndeclaredRequirement, UndeclaredRequirementStage, UnimportedAbstractType,
+    UnimportedAbstractTypeStage, UnimportedMemory,
 };
 use cgp::prelude::*;
 
@@ -62,10 +62,14 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<ByteRange>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         ByteRangeReaderComponent: ReadRange,
-        [DiagnosticReaderComponent, ArgumentReaderComponent]: ReadTestDiag,
+        [DiagnosticReaderComponent, ArgumentReaderComponent, MessageSearcherComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
         StageComponent:
-            FirstTake<Product![UnimportedAbstractTypeStage, UndeclaredRequirementStage]>,
+            FirstTake<Product![
+                UnimportedAbstractTypeStage,
+                UndeclaredRequirementStage,
+                IllFormedTypeStage,
+            ]>,
 
         @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
         @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
@@ -73,8 +77,8 @@ delegate_components! {
 }
 
 impl CanEditBuffer for TestEmitter {
-    fn drop_where(&mut self, _is_sibling: &dyn Fn(&TestDiag) -> bool) {
-        unreachable!("no stage here drops a buffered diagnostic by itself");
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+        self.buffered.retain(|diag| !is_sibling(diag));
     }
 
     /// Takes the reshaped diagnostic out of the buffer, and the later ones with it.
@@ -107,6 +111,7 @@ fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(220),
         message: None,
+        notes: Vec::new(),
         arguments: vec![
             ("assoc_kind", "type"),
             ("assoc_ident", type_name),
@@ -121,6 +126,7 @@ fn unmet_bound(caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(277),
         message: Some("the trait bound `__Context__: HasName` is not satisfied"),
+        notes: Vec::new(),
         arguments: Vec::new(),
         caret: Some(caret),
     }
@@ -131,6 +137,7 @@ fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag {
     TestDiag {
         code: Some(425),
         message: Some(message),
+        notes: Vec::new(),
         arguments: Vec::new(),
         caret: Some(caret),
     }
@@ -156,13 +163,13 @@ const IMPORT: &str = "import it with `#[use_type(HasErrorType.Error)]`";
 #[test]
 fn a_type_is_reported_once_for_a_definition() {
     let mut program = shop();
-    let scalar = declares("shop::HasScalarType", Kind::AbstractType, 60, &["Scalar"]);
+    let scalar = declares("shop::HasScalarType", Kind::AbstractType, &["Scalar"]);
     program.traits.push(scalar);
     program
         .context_impls
         .push(context_impl("impl Second", 400, at(380, 395)));
-    let owner = cargo_cgp_undeclared_requirements::MethodOwner::<ProgramCx>::Impl("impl Second");
-    program.methods.push((at(440, 480), owner));
+    let owner = cargo_cgp_undeclared_requirements::ItemAround::<ProgramCx>::Impl("impl Second");
+    program.around.push((at(440, 480), owner));
     let mut emitter = emitter(program);
     let plan = plan_of(
         emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD)),
@@ -187,7 +194,7 @@ fn a_type_is_reported_once_for_a_definition() {
 }
 
 // Property: a provider's requirements are reported once, at the call of its macro, and each later
-//   error on the context in its impl is dropped.
+//   error on one of them in its impl is dropped, whether its message or a note names it.
 // Relies on: the decision's tests in `requirement_decision.rs`.
 #[test]
 fn the_requirements_of_a_provider_are_reported_once() {
@@ -202,6 +209,59 @@ fn the_requirements_of_a_provider_are_reported_once() {
     assert_eq!(plan.helps, [USES, IMPORT]);
     let repeat = emitter.run_stage(Some(()), &unmet_bound(at(142, 148)));
     assert_eq!(repeat, Some(Claim::Drop));
+    let behind = TestDiag {
+        message: Some("the trait bound `__Context__: HasField<Name>` is not satisfied"),
+        notes: vec!["required for `__Context__` to implement `HasName`"],
+        ..unmet_bound(HEADER)
+    };
+    assert_eq!(emitter.run_stage(Some(()), &behind), Some(Claim::Drop));
+}
+
+// Property: an error on a requirement over every lifetime is one on the requirement, collected and
+//   reported like any other, and one on another such bound is left.
+#[test]
+fn a_requirement_over_every_lifetime_is_reported() {
+    let mut program = shop();
+    let borrows = requires("shop::CanBorrow", "for<'b> CanBorrow<'b>", "?Context");
+    program.required = vec![(PROVIDER_IMPL, borrows)];
+    let over_lifetimes = |message| TestDiag {
+        message: Some(message),
+        ..unmet_bound(HEADER)
+    };
+    let unmet =
+        over_lifetimes("the trait bound `for<'b> __Context__: CanBorrow<'b>` is not satisfied");
+    let other =
+        over_lifetimes("the trait bound `for<'b> __Context__: CanLend<'b>` is not satisfied");
+    let mut emitter = emitter(program);
+    emitter.collect_stage(Some(()), &other);
+    assert!(emitter.unimported_memory.collected_impls.is_empty());
+    emitter.collect_stage(Some(()), &unmet);
+    assert_eq!(emitter.unimported_memory.collected_impls, [PROVIDER_IMPL]);
+    let claim = emitter.run_stage(Some(()), &unmet);
+    assert_eq!(
+        plan_of(claim, SpanPolicy::PrimaryCallSite).helps,
+        ["declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`"]
+    );
+    assert_eq!(emitter.run_stage(Some(()), &unmet), Some(Claim::Drop));
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
+}
+
+// Property: an error on another bound of the context is left, before the report and after it, and
+//   does not count as the report.
+// Concern: a declaration of the requirements leaves that error, so nothing else would report it.
+// Handled: the whole bound that the error names is compared with the requirements.
+#[test]
+fn an_error_on_another_bound_is_left() {
+    let mut emitter = emitter(shop());
+    let other = TestDiag {
+        message: Some("the trait bound `__Context__: HasAge` is not satisfied"),
+        notes: vec!["required for `__Context__` to implement `HasAges`"],
+        ..unmet_bound(HEADER)
+    };
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
+    let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+    assert!(matches!(claim, Some(Claim::Take(_))), "{claim:?}");
+    assert_eq!(emitter.run_stage(Some(()), &other), None);
 }
 
 // Property: a requirement that an import satisfies is left out when the use in the same impl is
@@ -211,6 +271,10 @@ fn the_requirements_of_a_provider_are_reported_once() {
 #[test]
 fn a_use_of_the_type_explains_its_requirement() {
     let use_of_error = missing_type("Error", IN_METHOD);
+    let unmet_type = TestDiag {
+        message: Some("the trait bound `__Context__: HasErrorType` is not satisfied"),
+        ..unmet_bound(HEADER)
+    };
     type Seen = fn(&mut TestEmitter, &TestDiag);
     let seen: [(&str, Seen); 2] = [
         ("collected", |emitter, diag| {
@@ -231,9 +295,9 @@ fn a_use_of_the_type_explains_its_requirement() {
         only_type.required.remove(0);
         let mut emitter = self::emitter(only_type);
         see(&mut emitter, &use_of_error);
-        let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        let claim = emitter.run_stage(Some(()), &unmet_type);
         assert_eq!(claim, Some(Claim::Drop), "{how}");
-        let repeat = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        let repeat = emitter.run_stage(Some(()), &unmet_type);
         assert_eq!(repeat, Some(Claim::Drop), "{how}");
     }
     // The second provider lacks the same requirement and does not use the type.
@@ -247,18 +311,24 @@ fn a_use_of_the_type_explains_its_requirement() {
     program.required.push(("impl Second", requirement));
     let mut emitter = emitter(program);
     emitter.collect_stage(Some(()), &use_of_error);
-    let claim = emitter.run_stage(Some(()), &unmet_bound(at(405, 410)));
+    let unmet_type = TestDiag {
+        caret: Some(at(405, 410)),
+        ..unmet_type
+    };
+    let claim = emitter.run_stage(Some(()), &unmet_type);
     assert_eq!(plan_of(claim, SpanPolicy::PrimaryCallSite).helps, [IMPORT]);
 }
 
-// Property: a bare use of the type, buffered as an unresolved name in the impl, becomes the report,
-//   and the requirement is left out. A name outside the impl, another name, or another code stays.
+// Property: a bare use of the type, buffered as an unresolved name, becomes the report, and the
+//   requirement is left out. An error at another place, or of another code, stays.
+// Concern: a name such as `Error<u8>` has the message of a bare use, and the import leaves it.
+// Handled: the error has to stand at the place of a bare use.
 #[test]
 fn a_bare_name_in_the_impl_becomes_the_report() {
     const ERROR: &str = "cannot find type `Error` in this scope";
     let kept = [
         unresolved(ERROR, at(300, 305)),
-        unresolved("cannot find type `Failure` in this scope", IN_METHOD),
+        unresolved(ERROR, at(172, 177)),
         TestDiag {
             code: Some(412),
             ..unresolved(ERROR, IN_METHOD)
@@ -268,7 +338,12 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
             ..unresolved(ERROR, IN_METHOD)
         },
     ];
-    let mut emitter = emitter(shop());
+    let mut program = shop();
+    program.bare = vec![
+        (PROVIDER_IMPL, "Error", IN_METHOD),
+        (PROVIDER_IMPL, "Error", at(190, 195)),
+    ];
+    let mut emitter = emitter(program);
     emitter.buffered = kept.to_vec();
     emitter.buffered.push(unresolved(ERROR, IN_METHOD));
     emitter.buffered.push(unresolved(ERROR, at(190, 195)));
@@ -285,6 +360,141 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
         1,
         "of {PROVIDER_IMPL}"
     );
+}
+
+// Property: the report of a type drops the buffered unresolved names at its bare uses, and no other
+//   diagnostic, whether or not a requirement names the type.
+// Concern: an unresolved name elsewhere, which the import leaves, would show only in the next run.
+// Handled: only the errors at the places of the bare uses are dropped.
+#[test]
+fn a_report_drops_the_bare_uses_of_its_type() {
+    const ERROR: &str = "cannot find type `Error` in this scope";
+    let kept = [
+        unresolved(ERROR, at(300, 305)),
+        unresolved("cannot find type `Failure` in this scope", IN_METHOD),
+        TestDiag {
+            code: Some(412),
+            ..unresolved(ERROR, at(190, 195))
+        },
+        TestDiag {
+            caret: None,
+            ..unresolved(ERROR, IN_METHOD)
+        },
+    ];
+    let mut program = shop();
+    program.required.clear();
+    program.bare = vec![
+        (PROVIDER_IMPL, "Error", at(110, 115)),
+        (PROVIDER_IMPL, "Error", at(190, 195)),
+    ];
+    let mut emitter = emitter(program);
+    emitter.buffered = kept.to_vec();
+    emitter.buffered.push(unresolved(ERROR, at(110, 115)));
+    emitter.buffered.push(unresolved(ERROR, at(190, 195)));
+    let use_of_error = missing_type("Error", IN_METHOD);
+    emitter.collect_stage(Some(()), &use_of_error);
+    assert_eq!(
+        emitter.buffered.len(),
+        kept.len() + 2,
+        "nothing is reported yet"
+    );
+    let claim = emitter.run_stage(Some(()), &use_of_error);
+    assert_eq!(plan_of(claim, SpanPolicy::Primary).helps, [IMPORT]);
+    assert_eq!(emitter.buffered, kept);
+}
+
+/// The error on a type of the test provider that needs the import of `Error`, without a code.
+fn ill_formed(caret: ByteRange) -> TestDiag {
+    TestDiag {
+        code: None,
+        message: Some(
+            "the type `Option<<__Context__ as cgp::HasErrorType>::Error>` is not well-formed",
+        ),
+        ..unmet_bound(caret)
+    }
+}
+
+/// The `E0276` on the method with such a type, whose label names it.
+fn stricter_method() -> TestDiag {
+    TestDiag {
+        code: Some(276),
+        message: Some("impl has stricter requirements than trait"),
+        notes: vec![
+            "impl has extra requirement \
+             `Option<<__Context__ as cgp::HasErrorType>::Error> well-formed`",
+        ],
+        ..unmet_bound(at(140, 148))
+    }
+}
+
+// Property: an error on a type that needs a requirement is dropped once an error stands for the
+//   requirement, or for the use of its type, reported or collected. Before that, it is left.
+// Concern: a build that fails without any error, when the one that names the cause is lost.
+// Handled: the stage looks for that error among the reported and the collected ones first.
+// Relies on: the tests of `is_ill_formed_by_requirements` in `requirement_decision.rs`.
+#[test]
+fn a_type_that_needs_a_reported_requirement_is_dropped() {
+    let causes = [unmet_bound(HEADER), missing_type("Error", IN_METHOD)];
+    for follows in [ill_formed(IN_METHOD), stricter_method()] {
+        for cause in &causes {
+            let mut collected = emitter(shop());
+            assert_eq!(collected.run_stage(Some(()), &follows), None, "no cause");
+            collected.collect_stage(Some(()), cause);
+            let claim = collected.run_stage(Some(()), &follows);
+            assert_eq!(claim, Some(Claim::Drop), "{follows:?} after {cause:?}");
+
+            let mut reported = emitter(shop());
+            let claim = reported.run_stage(Some(()), cause);
+            assert!(matches!(claim, Some(Claim::Take(_))), "{cause:?}");
+            let claim = reported.run_stage(Some(()), &follows);
+            assert_eq!(claim, Some(Claim::Drop), "{follows:?} after {cause:?}");
+        }
+    }
+}
+
+// Property: an error of the same kinds stays when a requirement does not explain it: on another
+//   type, on a bound of the method's own, under another code, or in another provider.
+#[test]
+fn a_type_with_another_fault_is_left() {
+    let mut program = shop();
+    program
+        .context_impls
+        .push(context_impl("impl Second", 400, at(380, 395)));
+    let second = header("shop::Greeter", "GreetSecond", Some("?Context"));
+    program.headers.push(("impl Second", second));
+    let requirement = requires("cgp::HasErrorType", "HasErrorType", "?Context");
+    program.required.push(("impl Second", requirement));
+    let mut emitter = emitter(program);
+    emitter.collect_stage(Some(()), &unmet_bound(HEADER));
+    for (diag, why) in [
+        (
+            TestDiag {
+                message: Some("the type `Named<__Context__>` is not well-formed"),
+                ..ill_formed(IN_METHOD)
+            },
+            "another type",
+        ),
+        (
+            TestDiag {
+                notes: vec!["impl has extra requirement `__Context__: HasAge`"],
+                ..stricter_method()
+            },
+            "a bound of the method",
+        ),
+        (
+            TestDiag {
+                code: Some(308),
+                ..ill_formed(IN_METHOD)
+            },
+            "another code",
+        ),
+        (
+            ill_formed(at(460, 465)),
+            "another provider, whose requirement has no error",
+        ),
+    ] {
+        assert_eq!(emitter.run_stage(Some(()), &diag), None, "{why}");
+    }
 }
 
 // Property: a diagnostic outside both gates is left, and no fact is asked about it, neither when it
@@ -348,6 +558,27 @@ fn a_failure_outside_the_gate_asks_no_fact() {
                 diag.message = Some("the trait bound `Context: HasName` is not satisfied");
             }),
             "another type",
+        ),
+        (
+            None,
+            ill_formed(IN_METHOD),
+            "an ill-formed type without a handle",
+        ),
+        (
+            Some(()),
+            TestDiag {
+                caret: None,
+                ..ill_formed(IN_METHOD)
+            },
+            "an ill-formed type without a caret",
+        ),
+        (
+            Some(()),
+            TestDiag {
+                message: Some("the type `Named<App>` is not well-formed"),
+                ..ill_formed(IN_METHOD)
+            },
+            "a type without the context",
         ),
     ] {
         let mut emitter = emitter(shop());

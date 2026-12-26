@@ -2,14 +2,11 @@
 //! A `macro_rules!` macro that writes two calls of one method name, one on the context and one on
 //! the parameter `Value`.
 //!
-//! The two calls share the caret, and rustc reports each of them. The tool reads the last call at a
-//! caret for both reports. When the call on the context is last, it prints one `[CGP-E030]`, and
-//! the missing bound on `Value` does not show. When the call on `Value` is last, it leaves both
-//! errors as rustc wrote them.
+//! The two calls share the caret, and rustc reports each of them. The tool prints a `[CGP-E030]`
+//! for the call on the context, and leaves rustc's error on `Value`, whichever call the macro
+//! writes first.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

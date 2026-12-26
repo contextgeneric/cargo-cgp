@@ -4,22 +4,24 @@
 //! so a source can hold a name that nothing declares.
 
 use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
+use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
-    CanFindProviderHeader as _, CanFindUsePlace as _, CanListComponents as _,
-    CanListNameSlots as _, CanListParamNames as _, CanListProviderNames as _,
-    CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
-    CanRecognizeEditablePlace as _, NameSlot,
+    CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
+    CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
+    CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
+    CanReadMarkedKey as _, CanReadScope as _, CanReadWrittenKey as _,
+    CanRecognizeEditablePlace as _, NameSlot, OtherEntry,
 };
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
 
 use crate::rustc_wiring_names::support::{ReaderCx, trait_named, with_names};
 
-/// The first impl of `trait_name` in the program for a type whose text is `for_type`.
-fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
-    let mut impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
+/// The impls of `trait_name` in the program for a type whose text is `for_type`, in its order.
+fn impls_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> Vec<DefId> {
+    let impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
         let rustc_hir::def::DefKind::Impl { of_trait: true } = cx.tcx.def_kind(local) else {
             return false;
         };
@@ -33,7 +35,13 @@ fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
         name.as_deref() == Some(trait_name)
             && cx.source_text(item.self_ty.span).as_deref() == Some(for_type)
     });
-    impls.next().expect("the program has the impl").to_def_id()
+    impls.map(|local| local.to_def_id()).collect()
+}
+
+/// The first of [`impls_of`].
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
+    let impls = impls_of(cx, trait_name, for_type);
+    *impls.first().expect("the program has the impl")
 }
 
 /// What a place in the wiring is, with the key's text, the definition that the key names, and, for
@@ -45,8 +53,8 @@ fn read_slots(cx: ReaderCx<'_>, source: &str, text: &str) -> Vec<String> {
         NameSlot::<ReaderCx<'_>>::Key { key, .. } => {
             format!("key {:?} trait {:?}", name(key.item), name(key.trait_did))
         }
-        NameSlot::<ReaderCx<'_>>::Value { key, .. } => {
-            let text = cx.source_text(key.span).expect("the key's source");
+        NameSlot::<ReaderCx<'_>>::Value { key, impl_did } => {
+            let text = cx.written_key(impl_did).expect("the key's source");
             format!("value of `{text}` {:?}", name(key.item))
         }
         NameSlot::<ReaderCx<'_>>::CgpImplProvider => "provider".to_owned(),
@@ -68,8 +76,8 @@ fn check_slots(items: &str, expected: &[(&str, &[&str])]) {
     });
 }
 
-// Property: a key and a value are found by their place, resolved or not, with what the key names. A
-//   type in a provider's own arguments has no place.
+// Property: a key is found by its place, resolved or not, with what it names, and a value when it
+//   resolves to nothing. A type in a provider's own arguments has no place.
 #[test]
 fn a_name_is_found_as_the_key_or_the_value_of_an_entry() {
     check_slots(
@@ -81,8 +89,14 @@ fn a_name_is_found_as_the_key_or_the_value_of_an_entry() {
             MissingComponent: UseType<Lost>,
             CanGreet: GreetTrait,
             u32: GreetNumber,
+            u64: Person,
         } }",
         &[
+            (
+                "GreeterComponent",
+                &["key Some(\"GreeterComponent\") trait None"],
+            ),
+            ("Person", &[]),
             (
                 "GreetNobody",
                 &["value of `GreeterComponent` Some(\"GreeterComponent\")"],
@@ -126,6 +140,48 @@ fn a_key_names_the_definition_of_its_type() {
             };
             let item = key.item.map(|item| cx.item_name(item));
             assert_eq!(item.as_deref(), expected, "`{value}`");
+        }
+    });
+}
+
+// Property: a key reads as the program writes it, a path by its segments, and each path of a group
+//   by its own. A segment that does not resolve, or that lacks its arguments, reads too.
+#[test]
+fn a_key_reads_as_the_program_writes_it() {
+    let items = "use cgp::prelude::*;
+        pub struct Wrap<T>(pub T);
+        pub struct Person;
+        macro_rules! wire {
+            ($name:ident) => { delegate_components! { Person { @app.$name.fixed: InMacro } } };
+        }
+        wire!(Wrap);
+        delegate_components! { Person {
+            Vec< u8 >: Plain,
+            @app.greeter: Symbols,
+            @app.{ u8, u16.last }: Grouped,
+            @app.<T> Wrap<T>: Generic,
+            <'a> @app.std::option::Option<&'a str>.(u8, u16): Types,
+            @Missing.Wrap: Mistaken,
+            @app.Symbol!(\"Big\").r#type: Strings,
+        } }";
+    with_names(items, |cx, source| {
+        for (value, expected) in [
+            ("Plain", vec!["Vec< u8 >"]),
+            ("Symbols", vec!["@app.greeter"]),
+            ("Grouped", vec!["@app.u8", "@app.u16.last"]),
+            ("Generic", vec!["@app.Wrap<T>"]),
+            ("Types", vec!["@app.std::option::Option<&'a str>.(u8, u16)"]),
+            ("Mistaken", vec!["@Missing.Wrap"]),
+            ("Strings", vec!["@app.Symbol!(\"Big\").r#type"]),
+            ("InMacro", vec!["@app.Wrap.fixed"]),
+        ] {
+            let slots = cx.name_slots_at(last_place_of(cx.tcx, source, value));
+            let keys = slots.into_iter().map(|slot| match slot {
+                NameSlot::<ReaderCx<'_>>::Value { impl_did, .. } => cx.written_key(impl_did),
+                _ => panic!("`{value}` is the value of an entry"),
+            });
+            let keys: Option<Vec<String>> = keys.collect();
+            assert_eq!(keys.expect("the source"), expected, "`{value}`");
         }
     });
 }
@@ -193,6 +249,71 @@ fn the_entries_of_one_macro_share_a_place() {
     );
 }
 
+// Property: another entry counts for the same type with the same arguments when it has the
+//   component as its key, or an alias of it, and for some types when an instance of both contexts
+//   exists. A joined namespace counts for some types. A key that does not resolve, one in a path,
+//   and one that is an alias of another type do not count.
+#[test]
+fn another_entry_counts_for_the_types_that_it_shares() {
+    let items = "use cgp::prelude::*;
+        use shop::{GreeterComponent, GreetHello};
+        pub struct Twice;
+        delegate_components! { Twice { GreeterComponent: GreetHello, Missing: GreetHello } }
+        pub type Salute = GreeterComponent;
+        pub type Number = u8;
+        pub struct Aliased;
+        delegate_components! { Aliased { Salute: GreetHello, Missing: GreetHello } }
+        pub struct Counted;
+        delegate_components! { Counted { Number: GreetHello, Missing: GreetHello } }
+        pub struct Once;
+        delegate_components! { Once { Missing: GreetHello } }
+        pub struct Path;
+        delegate_components! { Path { Missing: GreetHello, @app.GreeterComponent: GreetHello } }
+        cgp_namespace! { new Names { GreeterComponent: GreetHello } }
+        pub struct Joined;
+        delegate_components! { Joined { namespace Names; Missing: GreetHello } }
+        pub struct Of<T>(T);
+        delegate_components! { Of<u8> { Missing: GreetHello } }
+        delegate_components! { Of<u16> { GreeterComponent: GreetHello, Missing: GreetHello } }
+        pub struct Any<T>(T);
+        delegate_components! { Any<u16> { GreeterComponent: GreetHello } }
+        delegate_components! { <T> Any<T> { Missing: GreetHello } }
+        delegate_components! { <T> Any<Vec<T>> { Missing: GreetHello } }
+        pub struct AnyJoined<T>(T);
+        delegate_components! { AnyJoined<Vec<u16>> { namespace Names; } }
+        delegate_components! { <T> AnyJoined<Vec<T>> { Missing: GreetHello } }
+        delegate_components! { AnyJoined<u8> { Missing: GreetHello } }";
+    with_names(items, |cx, _| {
+        let greeter = definition_of(cx.tcx, "shop::GreeterComponent");
+        for (context, expected) in [
+            ("Twice", OtherEntry::ForSame),
+            ("Aliased", OtherEntry::ForSame),
+            ("Counted", OtherEntry::None),
+            ("Once", OtherEntry::None),
+            ("Path", OtherEntry::None),
+            ("Joined", OtherEntry::ForSome),
+            ("Of<u8>", OtherEntry::None),
+            ("Of<u16>", OtherEntry::ForSame),
+            ("Any<T>", OtherEntry::ForSome),
+            ("Any<Vec<T>>", OtherEntry::None),
+            ("AnyJoined<Vec<T>>", OtherEntry::ForSome),
+            ("AnyJoined<u8>", OtherEntry::None),
+        ] {
+            let entries: Vec<DefId> = impls_of(cx, "DelegateComponent", context);
+            let missing = *entries.last().expect("the context has an entry");
+            let missing = if context == "Path" {
+                entries[0]
+            } else {
+                missing
+            };
+            assert_eq!(cx.other_entry(missing, greeter), expected, "`{context}`");
+        }
+        let only = impls_of(cx, "DelegateComponent", "Twice")[0];
+        let itself = cx.other_entry(only, greeter);
+        assert_eq!(itself, OtherEntry::None, "the entry itself");
+    });
+}
+
 // Property: a header is found by its trait's name, with the name as written, the arguments that the
 //   trait has in the impl, and what the trait resolves to. Any other place, and a trait that is no
 //   provider trait, has none.
@@ -220,6 +341,129 @@ fn a_header_is_found_by_its_provider_trait() {
             let trait_name = last_place_of(cx.tcx, source, "CanGreet for")
                 .with_hi(last_place_of(cx.tcx, source, "CanGreet for").lo() + BytePos(8));
             assert!(cx.provider_header_at(trait_name).is_none(), "a consumer");
+        },
+    );
+}
+
+// Property: a header is found by its provider's name, which stands in the attribute of a
+//   `#[cgp_impl]` and in the impl under a `#[cgp_provider]`. The key that the macro marked the
+//   provider for is the one that the attribute names, or else what the derived name resolves to
+//   there. An impl without a macro has none, and neither does one of a consumer trait.
+// Concern: a provider can have several impls, each marked for a key of its own.
+// Handled: the impl of the marker is the one at the same place.
+#[test]
+fn a_provider_is_marked_for_the_key_that_its_macro_read() {
+    with_names(
+        "pub mod here {
+            use cgp::prelude::*;
+            use crate::shop::{CanGreet, Greeter};
+            pub struct GreeterComponent;
+            pub struct InAttribute;
+            #[cgp_impl(InAttribute)]
+            impl Greeter { fn greet(&self) {} }
+            pub struct InImpl;
+            #[cgp_provider]
+            impl<Context> Greeter<Context> for InImpl { fn greet(_context: &Context) {} }
+            pub struct Named;
+            #[cgp_impl(Named: crate::shop::GreeterComponent)]
+            impl Greeter { fn greet(&self) {} }
+            pub struct ByHand;
+            impl<Context> Greeter<Context> for ByHand { fn greet(_context: &Context) {} }
+            impl CanGreet for u8 { fn greet(&self) {} }
+            #[cgp_component(Waver)]
+            pub trait CanWave { fn wave(&self); }
+            #[cgp_impl(InAttribute)]
+            impl Waver { fn wave(&self) {} }
+        }",
+        |cx, source| {
+            let path_of = |key: DefId| cx.tcx.def_path_str(key);
+            for (place, name, expected) in [
+                (
+                    "(InAttribute)]\n            impl Greeter",
+                    11,
+                    "here::GreeterComponent",
+                ),
+                ("InImpl {", 6, "here::GreeterComponent"),
+                ("Named: ", 5, "shop::GreeterComponent"),
+                (
+                    "(InAttribute)]\n            impl Waver",
+                    11,
+                    "here::WaverComponent",
+                ),
+            ] {
+                let whole = last_place_of(cx.tcx, source, place);
+                let start = whole.lo() + BytePos(u32::from(place.starts_with('(')));
+                let provider = whole.with_lo(start).with_hi(start + BytePos(name));
+                let header = cx.header_of_provider_at(provider).expect(place);
+                let key = cx.marked_key(header.impl_did).expect(place);
+                assert_eq!(path_of(key), expected, "`{place}`");
+            }
+            let by_hand = impl_of(cx, "Greeter", "ByHand");
+            assert_eq!(cx.marked_key(by_hand), None);
+            let consumer = last_place_of(cx.tcx, source, "u8 { fn greet");
+            let consumer = consumer.with_hi(consumer.lo() + BytePos(2));
+            assert!(cx.header_of_provider_at(consumer).is_none());
+        },
+    );
+}
+
+// Property: of the headers that several calls of one macro write at one place, the one of the call
+//   that the place comes from is found, by its trait and by its provider, and its key is the one
+//   that its own macro marked.
+// Concern: an error on the header of the second call was read as a repeat of the first one's, which
+//   lost it.
+// Handled: an impl of the place's own call comes before one of another call.
+#[test]
+fn a_header_is_of_the_macro_call_of_its_place() {
+    with_names(
+        "pub mod here {
+            use cgp::prelude::*;
+            #[cgp_component(First)]
+            pub trait CanFirst { fn act(&self); }
+            #[cgp_component(Second)]
+            pub trait CanSecond { fn act(&self); }
+            pub struct Fixed<T>(pub T);
+            pub struct Twice<T>(pub T);
+            macro_rules! provide { ($provider_trait:ident, $value:ty) => {
+                #[cgp_provider]
+                impl<Context> $provider_trait<Context> for Fixed<$value> {
+                    fn act(_context: &Context) {}
+                }
+            } }
+            provide!(First, u8);
+            provide!(Second, u16);
+            macro_rules! first_for { ($value:ty) => {
+                #[cgp_provider]
+                impl<Context> First<Context> for Twice<$value> { fn act(_context: &Context) {} }
+            } }
+            first_for!(u32);
+            first_for!(u64);
+        }",
+        |cx, _| {
+            let provider_of = |did| impl_self_ty_span(cx.tcx, did).expect("the impl is local");
+            for (name, key) in [
+                ("First", "here::FirstComponent"),
+                ("Second", "here::SecondComponent"),
+            ] {
+                let impl_did = impl_of(cx, name, "Fixed<$value>");
+                let header = cx.header_of_provider_at(provider_of(impl_did));
+                assert_eq!(header.expect(name).impl_did, impl_did);
+                let marked = cx.marked_key(impl_did).expect(name);
+                assert_eq!(cx.tcx.def_path_str(marked), key);
+            }
+            let impls = impls_of(cx, "First", "Twice<$value>");
+            assert_eq!(impls.len(), 2);
+            for impl_did in impls {
+                let of_trait = cx
+                    .tcx
+                    .hir_expect_item(impl_did.expect_local())
+                    .expect_impl()
+                    .of_trait;
+                let path = of_trait.expect("the impl is of a trait").trait_ref.path;
+                let name = path.segments.last().expect("a name").ident.span;
+                let header = cx.provider_header_at(name).expect("its header");
+                assert_eq!(header.impl_did, impl_did);
+            }
         },
     );
 }
@@ -352,22 +596,30 @@ fn the_parameters_of_a_definition_are_listed() {
 }
 
 // Property: a module has in scope what it declares, and what its `use` items import by name, in a
-//   list, under another name, or by a glob of a module that declares or re-exports the item. Only
-//   a `use` that names the item is an import by name.
+//   list, or by a glob of a module that declares or re-exports the item. An item that an import or
+//   a re-export renames is not in scope. Only a `use` that names the item is an import by name.
 #[test]
 fn a_module_has_its_items_and_its_imports_in_scope() {
     for (import, by_name, in_scope) in [
         ("", false, false),
         ("use crate::shop::GreeterComponent;", true, true),
         ("use crate::shop::{CanGreet, GreeterComponent};", true, true),
-        ("use crate::shop::GreeterComponent as Key;", true, true),
+        ("use crate::shop::GreeterComponent as Key;", false, false),
+        ("use crate::shop::GreeterComponent as _;", false, false),
+        (
+            "use crate::shop::{GreeterComponent as Key, GreeterComponent};",
+            true,
+            true,
+        ),
         ("use crate::shop::*;", false, true),
         ("use crate::facade::*;", false, true),
+        ("use crate::renaming::*;", false, false),
         ("use crate::shop::{CanGreet, self};", false, false),
         ("use cgp::prelude::*;", false, false),
     ] {
         let items = format!(
             "pub mod facade {{ pub use crate::shop::GreeterComponent; }}
+            pub mod renaming {{ pub use crate::shop::GreeterComponent as Key; }}
             pub mod user {{ {import} pub struct Owner; }}"
         );
         with_names(&items, |cx, _| {
@@ -500,4 +752,104 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
             assert!(cx.attribute_place(foreign, place).is_none(), "{place:?}");
         }
     });
+}
+
+// Property: in a macro of the program, the attribute holds the provider when the macro writes both.
+//   When the call gives the provider or the trait, the source up to the impl is given, whose last
+//   attribute is the one in the macro.
+// Concern: an argument of the call stands after the macro, or before it in another file, so its
+//   place does not tell what holds it.
+// Handled: the provider counts as in the attribute only where one text holds it and the impl.
+#[test]
+fn an_attribute_in_a_macro_is_told_by_the_impl_beside_it() {
+    let items = "
+        use cgp::prelude::*;
+        use shop::{Greeter, GreeterComponent};
+        pub struct Written;
+        pub struct Fixed<T>(pub T);
+        macro_rules! both { ($name:ident) => {
+            #[cgp_impl(Written)]
+            impl Greeter { fn $name(&self) {} }
+        } }
+        both!(greet);
+        macro_rules! by_impl { ($provider:ident) => {
+            #[cgp_impl(new $provider)]
+            impl Greeter { fn greet(&self) {} }
+        } }
+        by_impl!(Given);
+        macro_rules! by_trait { ($provider_trait:ident) => {
+            #[cgp_provider]
+            impl<Context> $provider_trait<Context> for Fixed<u8> { fn greet(_context: &Context) {} }
+        } }
+        by_trait!(Greeter);";
+    with_names(items, |cx, _| {
+        let source_of = |provider| {
+            cx.attribute_source(impl_of(cx, "Greeter", provider))
+                .expect(provider)
+        };
+        let AttributeSource::HoldsProvider { before, provider } = source_of("Written") else {
+            panic!("the attribute in the macro holds the provider");
+        };
+        assert!(before.ends_with("#[cgp_impl(") && provider == "Written");
+        for (provider, attribute) in [
+            ("Given", "#[cgp_impl(new $provider)]"),
+            ("Fixed<u8>", "#[cgp_provider]"),
+        ] {
+            let AttributeSource::AboveImpl { before } = source_of(provider) else {
+                panic!("the attribute stands above the impl of `{provider}`");
+            };
+            assert!(before.trim_end().ends_with(attribute), "{before}");
+        }
+    });
+}
+
+// Property: a header is found by its trait's path without the arguments, from the first segment to
+//   the name, and by no shorter or longer place. Its key and its arguments are read though the key
+//   leaves out its lifetimes, and a lifetime that the header leaves out has no text.
+// Concern: the types of the `IsProviderFor` impl would report the key without its other arguments,
+//   while the pass over the resolver's errors runs.
+// Handled: the key is read from its path.
+#[test]
+fn a_header_is_found_by_the_path_of_its_trait() {
+    with_names(
+        "pub struct ReadAll;
+        #[cgp::prelude::cgp_provider]
+        impl<'a, Context> crate::shop::Reader<'a, Context, u8> for ReadAll {
+            fn read(_context: &Context, _from: &'a u8) {}
+        }
+        pub struct ReadAny;
+        #[cgp::prelude::cgp_provider]
+        impl<Context> shop::Reader<Context, u16> for ReadAny {
+            fn read(_context: &Context, _from: &u16) {}
+        }",
+        |cx, source| {
+            for (path, provider, args) in [
+                (
+                    "crate::shop::Reader",
+                    "ReadAll",
+                    [Some("'a"), Some("Context"), Some("u8")],
+                ),
+                (
+                    "shop::Reader<Context, u16",
+                    "ReadAny",
+                    [None, Some("Context"), Some("u16")],
+                ),
+            ] {
+                let place = last_place_of(cx.tcx, source, path);
+                let len = path.split('<').next().expect("a path").len();
+                let len = BytePos(u32::try_from(len).expect("a short path"));
+                let whole = place.with_hi(place.lo() + len);
+                let header = cx.header_of_path_at(whole).expect(path);
+                assert_eq!(header.impl_did, impl_of(cx, "Reader", provider));
+                let written: Vec<_> = header.args.iter().map(Option::as_deref).collect();
+                assert_eq!(written, args, "`{path}`");
+                let key = cx.marked_key(header.impl_did).expect(path);
+                assert_eq!(cx.tcx.def_path_str(key), "shop::ReaderComponent");
+                let name = whole.with_lo(whole.hi() - BytePos(6));
+                assert!(cx.header_of_path_at(name).is_none(), "the name alone");
+                let longer = whole.with_hi(whole.hi() + BytePos(4));
+                assert!(cx.header_of_path_at(longer).is_none(), "with an argument");
+            }
+        },
+    );
 }

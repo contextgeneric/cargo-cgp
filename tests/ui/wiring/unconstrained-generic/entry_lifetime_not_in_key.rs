@@ -1,17 +1,13 @@
-//! A per-entry lifetime that only the provider uses: `<'a> GreeterComponent: GreetRef<'a>`. The
-//! entry lowers to an impl whose associated `Delegate` names `'a`, so the lifetime is unconstrained
-//! (E0207).
+//! A per-entry lifetime that only the provider uses: `<'a> GreeterComponent: GreetRef<'a>`.
 //!
-//! The tool leaves rustc's error and its suggestion to add the lifetime to `Person`, which does not
-//! compile. `[CGP-E019]` lists only type and const parameters, since a lifetime the key leaves out is
-//! legal unless an associated type uses it; the shape is an open issue of the class.
+//! The entry lowers to an impl whose associated `Delegate` names `'a`, so rustc rejects the
+//! lifetime as unconstrained, with an `E0207` whose suggestion adds it to `Person`. The tool's
+//! `[CGP-E019]` asks for one lifetime in the entry instead.
 //!
-//! See cgp-knowledge-base/cgp/errors/wiring/unconstrained-generic.md.
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 
-//@quality: usability
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E019
 
 use core::marker::PhantomData;
 

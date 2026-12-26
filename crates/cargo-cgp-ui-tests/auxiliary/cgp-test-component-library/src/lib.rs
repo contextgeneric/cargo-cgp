@@ -7,7 +7,9 @@
 //! `cgp_test_component_library::core::GreeterComponent`.
 //!
 //! `Sealer` is re-exported from the private module `sealed` without its key, so no path reaches the
-//! key of that component.
+//! key of that component. Of the two in the module `internals`, it exports one consumer trait.
+//!
+//! `Minter` is re-exported at the root without its key, which is public in the module `mints`.
 //!
 //! `CanTally` is re-exported from the private module `tallies` as `Tally`, so a downstream crate
 //! can name that trait only by its new name. `CanCount` is public in the module `counts`, and the
@@ -19,6 +21,8 @@
 //! The private module `freights` holds a component that requires a getter and an abstract type of
 //! the context. The provider trait, the getter's trait, and the abstract type's trait are
 //! re-exported under new names, which a downstream crate can name them by alone.
+//!
+//! The public module `badges` holds the types of a `#[cgp_module]`, which a downstream crate opens.
 
 pub use cgp_test_crate_a as core;
 
@@ -44,6 +48,19 @@ mod sealed {
 }
 
 pub use sealed::Sealer;
+
+/// A component whose provider trait alone is public at the root too.
+pub mod mints {
+    use cgp::prelude::*;
+
+    /// Mints, as a component whose key is public beside its traits alone.
+    #[cgp_component(Minter)]
+    pub trait CanMint {
+        fn mint(&self) -> u64;
+    }
+}
+
+pub use mints::Minter;
 
 mod tallies {
     use cgp::prelude::*;
@@ -114,3 +131,66 @@ pub use freights::{
     HasFreightType as FreightType, HasLabel as Labelled, Shipper as ShippingProvider,
     ShipperComponent as ShippingProviderComponent,
 };
+
+mod internals {
+    use cgp::prelude::*;
+
+    /// Caches, as a component that the crate keeps to itself.
+    #[cgp_component(Cacher)]
+    pub trait CanCache {
+        fn cache(&self);
+    }
+
+    /// Stamps, as a component whose consumer trait alone is public, with a provider.
+    #[cgp_component(Stamper)]
+    pub trait CanStamp {
+        fn stamp(&self);
+    }
+
+    pub struct StampNothing;
+
+    #[cgp_impl(StampNothing)]
+    impl Stamper {
+        fn stamp(&self) {}
+    }
+}
+
+pub use internals::{CanStamp, StampNothing};
+
+/// A `#[cgp_module]` with a type that holds another, and a function that takes the inner one.
+pub mod badges {
+    use cgp::prelude::*;
+
+    /// The abstract type of a badge's code.
+    #[cgp_type]
+    pub trait HasCodeType {
+        /// The code.
+        type Code;
+    }
+
+    /// The types of a badge.
+    #[cgp_module(HasBadgeTypes)]
+    #[use_type(HasCodeType.Code)]
+    pub mod badge_types {
+        use super::HasCodeType;
+
+        /// A badge.
+        pub struct Badge {
+            /// Its code.
+            pub code: Code,
+        }
+
+        /// A lanyard with a badge.
+        pub struct Lanyard {
+            /// The badge.
+            pub badge: Badge,
+        }
+    }
+
+    /// Gives the code of a badge.
+    #[cgp_fn]
+    #[use_type(HasBadgeTypes.{open Badge}, HasCodeType.Code)]
+    pub fn read_badge(&self, badge: Badge) -> Code {
+        badge.code
+    }
+}

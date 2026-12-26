@@ -1,31 +1,37 @@
-error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
-  --> src/main.rs:32:20
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:31:20
    |
-32 |             Inner::area(&value) * 2.0
-   |                    ^^^^
+30 |         fn doubled<Inner>(value: f64) -> f64 {
+   |                    ----- associated function or constant `area` not found for this type parameter
+31 |             Inner::area(&value) * 2.0
+   |                    ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
    |
-   = help: import it with `#[use_provider(Inner: AreaCalculator)]`
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+30 |         fn doubled<Inner: CanCalculateArea>(value: f64) -> f64 {
+   |                         ++++++++++++++++++
 
 error[E0599]: the method `get_count` exists for reference `&Value`, but its trait bounds were not satisfied
-  --> src/main.rs:36:19
+  --> src/main.rs:35:19
    |
-36 |             value.get_count()
+35 |             value.get_count()
    |                   ^^^^^^^^^ method cannot be called on `&Value` due to unsatisfied trait bounds
    |
 note: the following trait bounds were not satisfied:
       `&Value: HasField<Symbol!("count")>`
       `Value: HasField<Symbol!("count")>`
-  --> src/main.rs:18:1
+  --> src/main.rs:17:1
    |
-18 | #[cgp_fn]
+17 | #[cgp_fn]
    | ^^^^^^^^^
-19 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+18 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
    |        ^^^^^^^^^
    = help: items from traits can only be used if the type parameter is bounded by the trait
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `Value` with it:
    |
-35 |         fn counted<Value: GetCount>(value: &Value) -> u64 {
+34 |         fn counted<Value: GetCount>(value: &Value) -> u64 {
    |                         ++++++++++
 
 For more information about this error, try `rustc --explain E0599`.

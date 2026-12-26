@@ -6,41 +6,73 @@
 use cargo_cgp_body_mistakes::{
     BodySite, ErrorCall, ErrorCallKind, ErrorCallLister, ErrorCallListerComponent,
     ErrorTraitRecognizer, ErrorTraitRecognizerComponent, FormattingChecker,
-    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogFieldType,
-    HasWrittenAliasType, LogField, LogFieldLister, LogFieldListerComponent, LogKeyLister,
-    LogKeyListerComponent, LogValueChecker, LogValueCheckerComponent, MatchedErrorReader,
-    MatchedErrorReaderComponent, QuestionMark, QuestionMarkLister, QuestionMarkListerComponent,
-    RaisedSourceLister, RaisedSourceListerComponent, ReturnedErrorReader,
-    ReturnedErrorReaderComponent, WrittenAlias, WrittenAliasReader, WrittenAliasReaderComponent,
+    FormattingCheckerComponent, HasBodySiteType, HasErrorBodyTypes, HasLogCallTypes,
+    HasWrittenAliasType, LogCall, LogCallLister, LogCallListerComponent, LogField, LogValueChecker,
+    LogValueCheckerComponent, MatchedErrorReader, MatchedErrorReaderComponent, QuestionMark,
+    QuestionMarkLister, QuestionMarkListerComponent, RaisedSourceLister,
+    RaisedSourceListerComponent, ReturnedErrorReader, ReturnedErrorReaderComponent, WrittenAlias,
+    WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
-    CGP_ERROR_CRATE, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
-    LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
+    CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT, CGP_ERROR_CRATE,
+    CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
+    LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
-use cargo_cgp_rustc_exprs::ExprTyper;
+use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cargo_cgp_rustc_impls::enclosing_trait_impl;
-use cargo_cgp_rustc_solver::{holds, holds_under};
+use cargo_cgp_rustc_solver::{holds, holds_under, normalized_under};
 use cgp::prelude::*;
 use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
-use rustc_hir::{self as hir, Expr, ExprKind, GenericArg, HirId, MatchSource, Node, QPath};
+use rustc_hir::{
+    self as hir, CoroutineDesugaring, CoroutineKind, CoroutineSource, Expr, ExprKind, GenericArg,
+    HirId, MatchSource, Node, PatKind, QPath,
+};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
 use rustc_span::def_id::DefId;
-use rustc_span::{Span, Symbol, sym};
+use rustc_span::{Span, Symbol, kw, sym};
 
-/// What is around the expression `expr`: the function, through any closure, and the trait impl
-/// around it.
+use crate::bound_name::param_name_ty;
+
+/// What is around the expression `expr`: the function, through any closure, and the trait impl that
+/// it is an item of.
 fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'tcx>> {
     let owner = tcx.hir_enclosing_body_owner(expr).to_def_id();
+    let function = tcx.typeck_root_def_id(owner);
     BodySite::<RustcFactTypes<'tcx>> {
-        function: tcx.typeck_root_def_id(owner),
-        impl_did: enclosing_trait_impl(tcx, owner),
-        in_closure: tcx.is_closure_like(owner),
+        function,
+        impl_did: enclosing_trait_impl(tcx, function)
+            .filter(|&impl_did| tcx.opt_parent(function) == Some(impl_did)),
+        in_closure: tcx.is_closure_like(owner) && !is_body_of_async_fn(tcx, owner),
+        takes_context: takes_context(tcx, function),
     }
+}
+
+/// Whether the first parameter of `function` is a receiver, or the context that `#[cgp_impl]`
+/// writes in place of one.
+fn takes_context(tcx: TyCtxt<'_>, function: DefId) -> bool {
+    // A constant has no parameters to read.
+    tcx.def_kind(function).is_fn_like()
+        && matches!(
+            tcx.fn_arg_idents(function).first(),
+            Some(Some(first))
+                if first.name == kw::SelfLower || first.as_str() == CGP_IMPL_CONTEXT_ARGUMENT
+        )
+}
+
+/// Whether `owner` is the coroutine that the compiler makes of the body of an `async` function.
+fn is_body_of_async_fn(tcx: TyCtxt<'_>, owner: DefId) -> bool {
+    matches!(
+        tcx.coroutine_kind(owner),
+        Some(CoroutineKind::Desugared(
+            CoroutineDesugaring::Async,
+            CoroutineSource::Fn
+        ))
+    )
 }
 
 /// Finds the `match` that the compiler lowers each `?` to.
@@ -93,13 +125,10 @@ impl<'tcx> ErrorCallLister {
         local_body_exprs(tcx)
             .filter(|expr| expr.span.overlaps(caret))
             .filter_map(|expr| {
-                let ExprKind::Call(callee, _) = expr.kind else {
-                    return None;
-                };
                 Some(ErrorCall {
                     call: expr.hir_id,
                     site: body_site(tcx, expr.hir_id),
-                    kind: error_call_kind(tcx, callee)?,
+                    kind: error_call_kind(tcx, expr)?,
                     length: (expr.span.hi() - expr.span.lo()).0,
                 })
             })
@@ -107,22 +136,19 @@ impl<'tcx> ErrorCallLister {
     }
 }
 
-/// Which call `callee` makes, when it is a qualified path to a function of one of `cgp-error`'s
-/// traits. `None` for any other callee, and for a raise whose source type the path names.
-fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> {
-    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
+/// Which call `call` is, when it goes by a qualified path to a function of one of `cgp-error`'s
+/// traits. `None` for any other expression, and for a raise whose source type the path names.
+fn error_call_kind(tcx: TyCtxt<'_>, call: &Expr<'_>) -> Option<ErrorCallKind> {
+    let ExprKind::Call(callee, _) = call.kind else {
         return None;
     };
-    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
-        return None;
-    };
-    let trait_did = tcx.parent(fn_did);
-    if WRAP_TRAITS
-        .iter()
-        .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
-    {
+    let trait_did = error_trait_of_call(tcx, callee)?;
+    if is_wrap_trait(tcx, trait_did) {
         return Some(ErrorCallKind::Wrap);
     }
+    let ExprKind::Path(QPath::Resolved(_, path)) = callee.kind else {
+        return None;
+    };
     let untyped = path
         .segments
         .iter()
@@ -130,7 +156,34 @@ fn error_call_kind(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<ErrorCallKind> 
         .nth(1)
         .and_then(|segment| segment.args)
         .is_some_and(|args| matches!(args.args, [GenericArg::Infer(_)]));
-    (untyped && is_raise_trait(tcx, trait_did)).then_some(ErrorCallKind::UntypedRaise)
+    let is_wrapped = matches!(
+        tcx.parent_hir_node(call.hir_id),
+        Node::Expr(outer) if error_call_kind(tcx, outer) == Some(ErrorCallKind::Wrap)
+    );
+    untyped.then_some(if is_wrapped {
+        ErrorCallKind::UntypedRaiseAndWrap
+    } else {
+        ErrorCallKind::UntypedRaise
+    })
+}
+
+/// The one of `cgp-error`'s traits that `callee`, a qualified path, names a function of.
+fn error_trait_of_call(tcx: TyCtxt<'_>, callee: &Expr<'_>) -> Option<DefId> {
+    let ExprKind::Path(QPath::Resolved(Some(_), path)) = callee.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::AssocFn, fn_did) = path.res else {
+        return None;
+    };
+    let trait_did = tcx.parent(fn_did);
+    (is_wrap_trait(tcx, trait_did) || is_raise_trait(tcx, trait_did)).then_some(trait_did)
+}
+
+/// Whether `trait_did` is one of `cgp-error`'s traits that wrap an error.
+fn is_wrap_trait(tcx: TyCtxt<'_>, trait_did: DefId) -> bool {
+    WRAP_TRAITS
+        .iter()
+        .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
 /// Whether `trait_did` is one of `cgp-error`'s traits that raise an error.
@@ -140,26 +193,53 @@ fn is_raise_trait(tcx: TyCtxt<'_>, trait_did: DefId) -> bool {
         .any(|name| is_cgp_item(tcx, trait_did, name, CGP_ERROR_CRATE))
 }
 
-/// Finds the `match` by its place. The macro spans it on the magic method's `.`, so it overlaps the
-/// call rather than containing it.
-#[cgp_impl(new ReadMatchOverCall)]
+/// Finds the `match` by the name that the call takes the error by, which a pattern of it binds.
+#[cgp_impl(new ReadMatchOfError)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasCallType.{Call = HirId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> MatchedErrorReader {
     fn matched_error(&self, call: Call) -> Option<Ty> {
         let tcx = self.tcx();
-        let place = tcx.hir_span(call);
-        let owner = tcx.hir_enclosing_body_owner(call);
-        let scrutinee = local_body_exprs(tcx).find_map(|expr| match expr.kind {
-            ExprKind::Match(scrutinee, _, MatchSource::Normal)
-                if expr.span.overlaps(place)
-                    && tcx.hir_enclosing_body_owner(expr.hir_id) == owner =>
-            {
-                Some(scrutinee)
-            }
-            _ => None,
-        })?;
-        result_error_type(tcx, scrutinee)
+        let error = local_binding(handled_error(tcx, tcx.hir_expect_expr(call))?)?;
+        result_error_type(tcx, scrutinee_of_err(tcx, error)?)
+    }
+}
+
+/// The argument of `call` that holds the error, when it is a call of one of `cgp-error`'s traits. A
+/// function of the traits with a context takes the context before the error, and one that wraps
+/// takes the detail after it.
+fn handled_error<'tcx>(tcx: TyCtxt<'tcx>, call: &Expr<'tcx>) -> Option<&'tcx Expr<'tcx>> {
+    let ExprKind::Call(callee, args) = call.kind else {
+        return None;
+    };
+    let trait_did = error_trait_of_call(tcx, callee)?;
+    let after = usize::from(is_wrap_trait(tcx, trait_did));
+    args.iter().rev().nth(after)
+}
+
+/// The value of the `match` whose arm for an `Err` binds the whole error as `binding`.
+fn scrutinee_of_err<'tcx>(tcx: TyCtxt<'tcx>, binding: HirId) -> Option<&'tcx Expr<'tcx>> {
+    let Node::Pat(pat) = tcx.parent_hir_node(binding) else {
+        return None;
+    };
+    let PatKind::TupleStruct(QPath::Resolved(None, path), [_], _) = pat.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::Ctor(..), ctor_did) = path.res else {
+        return None;
+    };
+    if tcx.lang_items().result_err_variant() != Some(tcx.parent(ctor_did)) {
+        return None;
+    }
+    let Node::Arm(arm) = tcx.parent_hir_node(pat.hir_id) else {
+        return None;
+    };
+    match tcx.parent_hir_node(arm.hir_id) {
+        Node::Expr(Expr {
+            kind: ExprKind::Match(scrutinee, _, MatchSource::Normal),
+            ..
+        }) => Some(scrutinee),
+        _ => None,
     }
 }
 
@@ -188,13 +268,21 @@ fn error_of_result<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> Option<Ty<'tcx>> {
 impl<'tcx> ReturnedErrorReader {
     fn returned_error(&self, function: DefId) -> Option<Ty> {
         let tcx = self.tcx();
-        let output = tcx
-            .fn_sig(function)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .output()
-            .skip_binder();
-        error_of_result(tcx, output)
+        // A constant has no signature to read.
+        if !tcx.def_kind(function).is_fn_like() {
+            return None;
+        }
+        let sig = tcx.fn_sig(function).instantiate_identity().skip_norm_wip();
+        let output = tcx.instantiate_bound_regions_with_erased(sig).output();
+        let returned = if tcx.asyncness(function).is_async() {
+            tcx.get_impl_future_output_ty(output)?
+        } else {
+            output
+        };
+        // A `Result` that the function writes itself keeps its error as written, also where a bound
+        // fixes that type.
+        error_of_result(tcx, tcx.erase_and_anonymize_regions(returned))
+            .or_else(|| error_of_result(tcx, normalized_under(tcx, returned, function)?))
     }
 }
 
@@ -213,57 +301,121 @@ impl<'tcx> ErrorTraitRecognizer {
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> RaisedSourceLister {
-    fn raised_sources(&self, impl_did: DefId) -> Vec<Ty> {
+    fn raised_sources(&self, impl_did: DefId, with_context: bool) -> Vec<Ty> {
         let tcx = self.tcx();
+        let trait_name = if with_context {
+            CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT
+        } else {
+            CAN_RAISE_ERROR_TRAIT
+        };
         tcx.clauses_of(impl_did)
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_trait_clause())
-            .map(|clause| clause.skip_binder().trait_ref)
-            .filter(|trait_ref| is_raise_trait(tcx, trait_ref.def_id))
+            .map(|clause| tcx.instantiate_bound_regions_with_erased(clause).trait_ref)
+            .filter(|trait_ref| is_cgp_item(tcx, trait_ref.def_id, trait_name, CGP_ERROR_CRATE))
             .filter_map(|trait_ref| trait_ref.args.types().nth(1))
             .map(|source| tcx.erase_and_anonymize_regions(source))
             .collect()
     }
 }
 
-/// Finds the casts that `#[handle_log]` writes, `__cgp_log_value_N as &dyn LogValue`. The macro
-/// spans what it writes for a call on the call's `!`, as the caret is. The call site of the two is
-/// that `!`, or the outermost macro call when a macro of the program writes the log call.
-#[cgp_impl(new ReadLogValueCasts)]
+/// Finds the `LogFields::new(__CGP_LOG_KEYS, &[…])` that `#[handle_log]` writes for each log call.
+/// The macro spans what it writes on the call's `!`, as the caret is.
+#[cgp_impl(new ReadLogCalls)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
     HasDefIdType.{DefId = DefId},
     HasSpanType.{Span = Span},
     HasTyType.{Ty = Ty<'tcx>},
     HasBodySiteType.{open BodySite},
-    HasLogFieldType.{open LogField},
+    HasLogCallTypes.{open LogCall, open LogField},
 )]
-impl<'tcx> LogFieldLister {
-    fn log_fields_at(&self, caret: Span) -> Vec<LogField> {
+impl<'tcx> LogCallLister {
+    fn log_calls_at(&self, caret: Span) -> Vec<LogCall> {
         let tcx = self.tcx();
-        let callsite = caret.source_callsite();
         local_body_exprs(tcx)
-            .filter(|expr| expr.span.source_callsite() == callsite)
+            .filter(|expr| is_same_place(expr.span, caret))
             .filter_map(|expr| {
-                let (position, value) = log_value_cast(tcx, expr)?;
-                Some(LogField {
-                    site: body_site(tcx, expr.hir_id),
-                    position,
-                    ty: field_value_ty(tcx, value).map(Ty::peel_refs),
+                let (keys, values) = recorded_fields(tcx, expr)?;
+                let fields = keys.into_iter().zip(values);
+                let site: BodySite = body_site(tcx, expr.hir_id);
+                Some(LogCall {
+                    site,
+                    fields: fields
+                        .filter_map(|(key, value)| {
+                            let value = log_value_cast(tcx, value)?;
+                            let ty = field_value_ty(tcx, value);
+                            let ty = ty.map(|ty| settled_ty(tcx, ty, site.function).peel_refs());
+                            Some(LogField { key, ty })
+                        })
+                        .collect(),
                 })
             })
             .collect()
     }
 }
 
-/// The position and the value of the field that `expr` casts to `cgp-log-extra`'s `LogValue`, or
-/// `None` for any other expression. The value is the expression that the binding takes a reference
-/// to, the field's own.
-fn log_value_cast<'tcx>(
+/// What `ty` stands for under the bounds of `function`. It stays as it is written when the solver
+/// cannot settle it, and when it stands for a type with a hidden definition in it, such as the
+/// struct `__Amount<…>` that `#[cgp_module]` writes for the `Amount` of the program.
+fn settled_ty<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, function: DefId) -> Ty<'tcx> {
+    let is_hidden = |part: ty::GenericArg<'tcx>| {
+        let definition = part.as_type().and_then(Ty::ty_adt_def);
+        definition.is_some_and(|definition| tcx.is_doc_hidden(definition.did()))
+    };
+    normalized_under(tcx, ty, function)
+        .filter(|settled| !settled.walk().any(is_hidden))
+        .unwrap_or(ty)
+}
+
+/// Whether `span` and `caret` cover the same text by the same macro call of the program, or by
+/// none. Everything that is written for one log call shares its `!`. An incremental compilation
+/// marks a place with the item around it, and the marks are left out.
+fn is_same_place(span: Span, caret: Span) -> bool {
+    let call_site = |span: Span| span.source_callsite().with_parent(None);
+    (span.lo(), span.hi()) == (caret.lo(), caret.hi()) && call_site(span) == call_site(caret)
+}
+
+/// The keys and the values that `expr` puts together, when it is a call with the `__CGP_LOG_KEYS`
+/// const and a list. `None` for any other expression.
+fn recorded_fields<'tcx>(
     tcx: TyCtxt<'tcx>,
-    expr: &'tcx Expr<'tcx>,
-) -> Option<(usize, &'tcx Expr<'tcx>)> {
+    expr: &Expr<'tcx>,
+) -> Option<(Vec<String>, &'tcx [Expr<'tcx>])> {
+    let ExprKind::Call(_, [keys, values]) = expr.kind else {
+        return None;
+    };
+    let ExprKind::Path(QPath::Resolved(None, path)) = keys.kind else {
+        return None;
+    };
+    let Res::Def(DefKind::Const, const_did) = path.res else {
+        return None;
+    };
+    let const_did = const_did.as_local()?;
+    if tcx.item_name(const_did).as_str() != LOG_KEYS_CONST {
+        return None;
+    }
+    let keys = referenced_array(tcx.hir_body_owned_by(const_did).value)?;
+    let keys: Option<_> = keys.iter().map(string_literal).collect();
+    Some((keys?, referenced_array(values)?))
+}
+
+/// The items of `expr` when it is a reference to an array, `&[…]`.
+fn referenced_array<'tcx>(expr: &Expr<'tcx>) -> Option<&'tcx [Expr<'tcx>]> {
+    let ExprKind::AddrOf(_, _, array) = expr.kind else {
+        return None;
+    };
+    match array.kind {
+        ExprKind::Array(items) => Some(items),
+        _ => None,
+    }
+}
+
+/// The value of the field that `expr` casts to `cgp-log-extra`'s `LogValue`, or `None` for any
+/// other expression, such as the cast of a shorthand. The value is the expression that the binding
+/// takes a reference to, the field's own.
+fn log_value_cast<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<&'tcx Expr<'tcx>> {
     let ExprKind::Cast(binding, target) = expr.kind else {
         return None;
     };
@@ -277,85 +429,28 @@ fn log_value_cast<'tcx>(
     if !is_cgp_item(tcx, trait_did, LOG_VALUE_TRAIT, CGP_LOG_EXTRA_CRATE) {
         return None;
     }
-    let ExprKind::Path(QPath::Resolved(None, path)) = binding.kind else {
+    let Node::LetStmt(local) = tcx.parent_hir_node(local_binding(binding)?) else {
         return None;
     };
-    let Res::Local(binding_id) = path.res else {
-        return None;
-    };
-    let name = tcx.hir_name(binding_id);
-    let position = name
-        .as_str()
-        .strip_prefix(LOG_VALUE_BINDING_PREFIX)?
-        .parse()
-        .ok()?;
-    let Node::LetStmt(local) = tcx.parent_hir_node(binding_id) else {
-        return None;
-    };
-    let ExprKind::AddrOf(_, _, value) = local.init?.kind else {
-        return None;
-    };
-    Some((position, value))
+    match local.init?.kind {
+        ExprKind::AddrOf(_, _, value) => Some(value),
+        _ => None,
+    }
 }
 
-/// The type of a log field's value. A parameter of the function around it takes its declared input,
-/// which keeps an abstract type that `#[use_type]` writes. Any other expression, a closure's
-/// parameter included, takes the type the typer reads. `None` when the typer reads none, or leaves
-/// part of it unknown. Lifetimes are erased, except one that the function's signature binds, which
-/// stays inside a parameter's type.
+/// The type of a log field's value, as the source writes it. A name that a parameter of the
+/// function binds takes the type that the function declares, also one of an abstract type that
+/// `#[use_type]` writes. Any other expression, a closure's parameter included, takes the type the
+/// typer reads. `None` when the typer reads none, or leaves part of it unknown. Lifetimes are
+/// erased.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
-    let owner = tcx.hir_enclosing_body_owner(value.hir_id);
-    if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
-        && let Res::Local(binding_id) = path.res
-        && !tcx.is_closure_like(owner.to_def_id())
-        && let Some(index) = tcx
-            .hir_body_owned_by(owner)
-            .params
-            .iter()
-            .position(|param| param.pat.hir_id == binding_id)
-    {
-        let input = tcx
-            .fn_sig(owner)
-            .instantiate_identity()
-            .skip_norm_wip()
-            .inputs()
-            .skip_binder()
-            .get(index)
-            .copied()?;
-        return Some(tcx.erase_and_anonymize_regions(input));
+    if let Some(ty) = local_binding(value).and_then(|name| param_name_ty(tcx, name)) {
+        return Some(ty);
     }
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let typer = ExprTyper::new(&infcx);
     let ty = typer.resolve(typer.ty(value)?);
     (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
-}
-
-/// Finds the `__CGP_LOG_KEYS` consts that `#[handle_log]` writes.
-#[cgp_impl(new ReadLogKeyConsts)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasSpanType.{Span = Span})]
-impl<'tcx> LogKeyLister {
-    fn log_keys_at(&self, caret: Span) -> Vec<Vec<String>> {
-        let tcx = self.tcx();
-        let callsite = caret.source_callsite();
-        local_body_exprs(tcx)
-            .filter(|expr| expr.span.source_callsite() == callsite)
-            .filter(|expr| {
-                // A closure has no name, so `opt_item_name` reads every body owner.
-                tcx.opt_item_name(tcx.hir_enclosing_body_owner(expr.hir_id).to_def_id())
-                    .is_some_and(|name| name.as_str() == LOG_KEYS_CONST)
-            })
-            .filter_map(|expr| {
-                let ExprKind::AddrOf(_, _, array) = expr.kind else {
-                    return None;
-                };
-                let ExprKind::Array(keys) = array.kind else {
-                    return None;
-                };
-                Some(keys.iter().map_while(string_literal).collect())
-            })
-            .collect()
-    }
 }
 
 /// The text of `expr` when it is a string literal, as each key that the macro writes is.

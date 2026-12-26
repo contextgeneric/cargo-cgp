@@ -52,7 +52,7 @@ pub use deferring_emitter::DeferringEmitter;
 pub use diagnostic_resolver::{
     CanResolveDiagnostic, DiagnosticResolver, DiagnosticResolverComponent,
 };
-pub use edit_buffer::{EditBufferInCore, ReadRequirementsFromCore};
+pub use edit_buffer::{EditBufferInCore, ReadHeadersFromCore, ReadRequirementsFromCore};
 pub use emitter_core::{
     EmitterCore, HasEmitterCore, HasEmitterCoreType, HasEmitterType,
     InnerEmitterTypeProviderComponent,
@@ -62,8 +62,8 @@ pub use flush_diagnostics::CanFlush;
 pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};
 pub use order::{order_key, sort_canonically};
 pub use output::{
-    Output, flush_registered_output, record_unprovable_requirements, register_output,
-    with_registered_buffer,
+    Output, flush_registered_output, record_early_headers, record_unprovable_requirements,
+    register_output, with_registered_buffer,
 };
 pub use placement::{Placement, placement};
 pub use question_mark::QuestionMarkCascade;

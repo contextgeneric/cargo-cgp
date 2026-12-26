@@ -17,7 +17,7 @@ use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
-use cargo_cgp_trait_misuse::CgpImplMisuses;
+use cargo_cgp_trait_misuse::{CgpImplMisuses, MissingMarkerImpl};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -27,11 +27,12 @@ use rustc_errors::{
 };
 use rustc_span::Span;
 
-/// The emitter's context, with the names behind one component and no mistake remembered.
+/// The emitter's context, with the names behind one component, and the impls that lack a marker.
 #[derive(HasField)]
 struct TestEmitter {
     names: ComponentNameMap,
     cgp_impl_misuses: CgpImplMisuses,
+    missing_marker_impls: Vec<MissingMarkerImpl>,
 }
 
 delegate_components! {
@@ -59,6 +60,7 @@ fn emitter() -> TestEmitter {
             HashMap::from([("GreeterComponent".to_owned(), names)])
         }),
         cgp_impl_misuses: None,
+        missing_marker_impls: Vec::new(),
     }
 }
 
@@ -243,6 +245,43 @@ fn a_resolved_failure_replaces_the_message() {
     assert!(!texts.iter().any(|text| text == WIRING_NOTE), "{texts:?}");
     assert_eq!(diag.span.primary_spans(), caret.get().as_slice());
     assert_eq!(diag.span.span_labels_raw().len(), 0, "{:?}", diag.span);
+}
+
+// Property: a failure on the marker that a reported impl lacks is dropped, exactly when the anchors
+//   find no cause for it. One on another marker is reworded.
+// Concern: the provider may also need something that the context lacks, which the macro does not
+//   give. Dropping that failure would leave this mistake without any error.
+// Handled: the anchors are asked first.
+#[test]
+fn a_failure_behind_a_missing_macro_is_dropped_without_a_cause_of_its_own() {
+    let missing = || MissingMarkerImpl {
+        bound: "GreetWith<T>: IsProviderFor<GreeterComponent, C>".to_owned(),
+        params: vec!["C".to_owned(), "T".to_owned()],
+    };
+    const BEHIND: &str = "the trait bound `GreetWith<u8>: IsProviderFor<GreeterComponent, App>` \
+                          is not satisfied";
+    const OTHER: &str = "the trait bound `SayBye: IsProviderFor<GreeterComponent, App>` is not \
+                         satisfied";
+    for (message, code, resolves, drops) in [
+        (BEHIND, E0277, false, true),
+        (BEHIND, E0277, true, false),
+        (BEHIND, E0271, false, false),
+        (OTHER, E0277, false, false),
+    ] {
+        let answers = Answers {
+            resolves,
+            ..Answers::default()
+        };
+        with_source(SOURCE, |_, span| {
+            let mut emitter = emitter();
+            emitter.missing_marker_impls.push(missing());
+            let mut diag = error(code, message, span((0, 11)));
+            let resolution = emitter.resolve_or_rewrite(Some(&answers), &mut diag);
+            let is_dropped = matches!(resolution, Resolution::Drop);
+            assert_eq!(is_dropped, drops, "{message} {code}, resolves: {resolves}");
+        });
+        assert_eq!(answers.asked.borrow().len(), 1, "the anchors are asked");
+    }
 }
 
 // Property: without a compiler handle, a diagnostic is not searched, and its wiring terms are
