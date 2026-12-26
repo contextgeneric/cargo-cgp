@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `Greetings: DelegateComponent<u8>` is not satisfied
-  --> src/main.rs:63:9
+  --> src/main.rs:61:9
    |
-63 |         GreeterComponent,
+61 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `DelegateComponent<u8>` is not implemented for `Greetings`
-  --> src/main.rs:47:1
+  --> src/main.rs:45:1
    |
-47 | pub struct Greetings;
+45 | pub struct Greetings;
    | ^^^^^^^^^^^^^^^^^^^^
    = help: the following other types implement trait `DelegateComponent<Key>`:
              `App` implements `DelegateComponent<GreeterComponent>`
@@ -20,22 +20,22 @@ help: the trait `DelegateComponent<u8>` is not implemented for `Greetings`
              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
            and 62 others
 note: required for `Greet` to implement `IsProviderFor<GreeterComponent, App>`
-  --> src/main.rs:33:1
+  --> src/main.rs:31:1
    |
-33 | #[cgp_impl(new Greet)]
+31 | #[cgp_impl(new Greet)]
    | ^^^^^^^^^^^^^^^^^^^^^^
 ...
-36 |     Self: HasGreetings<Table: DelegateComponent<u8>>,
+34 |     Self: HasGreetings<Table: DelegateComponent<u8>>,
    |                               --------------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:61:1
+  --> src/main.rs:59:1
    |
-61 | / check_components! {
-62 | |     App {
-63 | |         GreeterComponent,
-64 | |     }
-65 | | }
+59 | / check_components! {
+60 | |     App {
+61 | |         GreeterComponent,
+62 | |     }
+63 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

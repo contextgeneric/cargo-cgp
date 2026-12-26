@@ -49,12 +49,7 @@ pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
 /// owner and the key of `lookup`. The table of the context lacks a component or a path, that of a
 /// provider an entry, and any other owner is a provider for other arguments or no provider.
 ///
-/// A table without any entry that is neither the context nor part of the provider above it, such as
-/// one that the context names by an associated type, reads as no provider too. That misses the
-/// precondition of [`not_a_provider`], so its cause can name a fix of the provider above it.
-///
 /// [`delegate_leaf_shape`]: CanDecideDelegateLeaf::delegate_leaf_shape
-/// [`not_a_provider`]: CanNameNotAProvider::not_a_provider
 #[cgp_fn(CanNameUnmetLookup)]
 #[uses(
     CanDecideDelegateLeaf,

@@ -1,16 +1,14 @@
 //! A provider that looks a key up in a table which its context names by an associated type.
 //!
 //! `Greet` needs an entry of the context's `Table` for `u8`, and `Greetings` has none. The table is
-//! neither the context nor part of the provider's type, so the tool takes it for a type that is
-//! wired as a provider. `[CGP-E115]` then says that `Greetings` is no provider of `Greeter`, where
-//! an entry for `u8` is missing. The `help` is wrong too: `Greet` provides `Farewell`, and not
-//! `Greetings`.
+//! neither the context nor part of the provider's type, and without an entry nothing on it shows
+//! that it is a table. The bound of `Greet` does, since it looks the key up in another type than
+//! `Greet`. The `[CGP-E114]` names the missing entry and the table, and the `help` adds the entry.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E115
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E114
 
 use cgp::core::component::DelegateComponent;
 use cgp::prelude::*;

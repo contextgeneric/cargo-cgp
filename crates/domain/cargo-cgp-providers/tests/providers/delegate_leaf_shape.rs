@@ -1,14 +1,18 @@
-//! The shape of an unmet `DelegateComponent` leaf, decided over a stand-in for the compiler's facts.
+//! The shape of an unmet `DelegateComponent` leaf, decided over a stand-in for the compiler's
+//! facts.
 //!
 //! The specification is the case list on `delegate_leaf_shape`. The domain is six booleans and an
 //! optional finding, so each property is checked over every combination its precondition admits.
 
 use std::cell::Cell;
 
-use cargo_cgp_facts::{CanFindOwnerImpl, CanSplitPath, HasDefIdType, HasTraitRefType, HasTyType};
+use cargo_cgp_facts::{
+    BoundParts, CanFindOwnerImpl, CanReadBoundParts, CanSplitPath, HasDefIdType, HasTraitRefType,
+    HasTyType,
+};
 use cargo_cgp_providers::{
     CanDecideDelegateLeaf as _, CanFindOtherArguments, CanRecognizeBlanketDeadEnd,
-    CanRecognizeDispatchLookup, DelegateLeafShape, ProviderForOtherArguments, UnmetLookup,
+    DelegateLeafShape, ProviderForOtherArguments, UnmetLookup,
 };
 
 /// The types, the definition, and the obligation that every lookup of the tests is about.
@@ -17,17 +21,30 @@ const OWNER: &str = "GreetPerson";
 const KEY: &str = "GreeterComponent";
 const LOOKUP_TRAIT: &str = "DelegateComponent";
 const PARENT: &str = "GreetPerson: Greeter<App>";
+const PARENT_ON_ANOTHER_TYPE: &str = "Greet: Greeter<App>";
 
-/// A stand-in for the compiler: each fact is a field, and the solver-backed finder counts its reads.
+/// A stand-in for the compiler: each fact is a field, and the solver-backed finder counts its
+/// reads.
 struct Facts {
     on_context: bool,
     key_is_path: bool,
     has_parent: bool,
     blanket_dead_end: bool,
     other_arguments: Option<ProviderForOtherArguments>,
-    dispatch_lookup: bool,
+    parent_on_another_type: bool,
     owner_wires_other_key: bool,
     other_arguments_reads: Cell<usize>,
+}
+
+impl Facts {
+    /// The obligation above the lookup, which is on the owner or on another type.
+    fn parent(&self) -> &'static str {
+        if self.parent_on_another_type {
+            PARENT_ON_ANOTHER_TYPE
+        } else {
+            PARENT
+        }
+    }
 }
 
 impl HasTyType for Facts {
@@ -51,7 +68,7 @@ impl CanSplitPath for Facts {
 
 impl CanRecognizeBlanketDeadEnd for Facts {
     fn is_blanket_dead_end(&self, owner: &'static str, parent: &'static str) -> bool {
-        assert_eq!((owner, parent), (OWNER, PARENT));
+        assert_eq!((owner, parent), (OWNER, self.parent()));
         self.blanket_dead_end
     }
 }
@@ -61,17 +78,20 @@ impl CanFindOtherArguments for Facts {
         &self,
         parent: &'static str,
     ) -> Option<ProviderForOtherArguments> {
-        assert_eq!(parent, PARENT);
+        assert_eq!(parent, self.parent());
         self.other_arguments_reads
             .set(self.other_arguments_reads.get() + 1);
         self.other_arguments.clone()
     }
 }
 
-impl CanRecognizeDispatchLookup for Facts {
-    fn is_dispatch_lookup(&self, owner: &'static str, parent: &'static str) -> bool {
-        assert_eq!((owner, parent), (OWNER, PARENT));
-        self.dispatch_lookup
+impl CanReadBoundParts for Facts {
+    fn bound_parts(&self, bound: &'static str) -> BoundParts<Self> {
+        assert_eq!(bound, self.parent(), "the parent alone is read");
+        BoundParts::<Self> {
+            trait_did: "Greeter",
+            owner: bound.split(':').next().expect("a bound has a type"),
+        }
     }
 }
 
@@ -89,7 +109,7 @@ fn delegate_leaf_shape(facts: &Facts) -> Option<DelegateLeafShape> {
         owner: if facts.on_context { CONTEXT } else { OWNER },
         key: KEY,
         context: CONTEXT,
-        parent: facts.has_parent.then_some(PARENT),
+        parent: facts.has_parent.then_some(facts.parent()),
     })
 }
 
@@ -113,7 +133,7 @@ fn all_facts() -> impl Iterator<Item = Facts> {
             has_parent: bits & 4 != 0,
             blanket_dead_end: bits & 8 != 0,
             other_arguments,
-            dispatch_lookup: bits & 16 != 0,
+            parent_on_another_type: bits & 16 != 0,
             owner_wires_other_key: bits & 32 != 0,
             other_arguments_reads: Cell::new(0),
         })
@@ -162,19 +182,19 @@ fn a_blanket_dead_end_names_the_other_arguments() {
 }
 
 // Property: for all facts off the context, under a parent, and not on a blanket dead-end, the shape
-// is `DispatchEntry` when the owner is a delegation table (a path key, a dispatch lookup, or an
-// owner wiring another key) and `NotAProvider` otherwise.
+// is `DispatchEntry` when the owner is a table (a path key, a parent on another type, or an owner
+// wiring another key) and `NotAProvider` otherwise.
 #[test]
-fn a_delegation_table_misses_an_entry_and_anything_else_is_not_a_provider() {
+fn a_table_misses_an_entry_and_a_wired_type_is_not_a_provider() {
     for facts in
         all_facts().filter(|facts| !facts.on_context && facts.has_parent && !facts.blanket_dead_end)
     {
-        let expected = if facts.key_is_path || facts.dispatch_lookup || facts.owner_wires_other_key
-        {
-            DelegateLeafShape::DispatchEntry
-        } else {
-            DelegateLeafShape::NotAProvider
-        };
+        let expected =
+            if facts.key_is_path || facts.parent_on_another_type || facts.owner_wires_other_key {
+                DelegateLeafShape::DispatchEntry
+            } else {
+                DelegateLeafShape::NotAProvider
+            };
         assert_eq!(delegate_leaf_shape(&facts), Some(expected));
     }
 }

@@ -2,9 +2,10 @@
 
 use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
-    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
-    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
+    ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
+    ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
+    HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     HasWiringEntryType, ItemNamer, ItemNamerComponent, JoinedDelegateReaderComponent,
     KeyDescriberComponent, NilRecognizerComponent, ObligationTypeProviderComponent,
     OwnerImplFinder, OwnerImplFinderComponent, PathSplitterComponent,
@@ -459,6 +460,22 @@ impl OwnerImplFinder for TestFactCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasBoundPartsType.{open BoundParts},
+)]
+impl BoundPartsReader {
+    fn bound_parts(&self, bound: TraitRef) -> BoundParts {
+        BoundParts {
+            trait_did: bound.trait_name,
+            owner: bound.ty,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy}, HasTraitRefType.{TraitRef = TestBound})]
 impl BlanketDeadEndRecognizer for TestFactCx {
     fn is_blanket_dead_end(&self, owner: Ty, parent: TraitRef) -> bool {
@@ -532,6 +549,7 @@ delegate_components! {
             ComponentParamsReaderComponent,
             ConsumerTraitFinderComponent,
             OwnerImplFinderComponent,
+            BoundPartsReaderComponent,
             BlanketDeadEndRecognizerComponent,
             DispatchLookupRecognizerComponent,
             UnmetLookupReaderComponent,

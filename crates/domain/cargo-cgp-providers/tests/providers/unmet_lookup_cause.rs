@@ -98,7 +98,8 @@ fn the_context_lacks_a_component_or_a_path() {
     assert_eq!(cause(&cx, lookup(APP, HI_PATH), parent), Some(path));
 }
 
-// Property: a lookup in another table is the entry that the table lacks.
+// Property: a lookup in another table is the entry that the table lacks, whether the type above it
+//   holds the table, only asks about it, or is the table.
 #[test]
 fn another_table_lacks_an_entry() {
     let mut cx = program(&[]);
@@ -111,6 +112,11 @@ fn another_table_lacks_an_entry() {
     let inside = Some(greeter(Applied("Dispatch", "Table"), &[APP]));
     assert_eq!(
         cause(&cx, lookup(TABLE, GREETER), inside),
+        lacks("GreeterComponent")
+    );
+    let asked_by = Some(greeter(ADA, &[APP]));
+    assert_eq!(
+        cause(&cx, lookup(TABLE, GREETER), asked_by),
         lacks("GreeterComponent")
     );
     let itself = Some(greeter(TABLE, &[APP]));

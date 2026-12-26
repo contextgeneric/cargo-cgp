@@ -2,12 +2,14 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/causes/providers.md`.
 
-use cargo_cgp_facts::{CanFindOwnerImpl, CanSplitPath};
+use cargo_cgp_facts::{
+    BoundParts, CanFindOwnerImpl, CanReadBoundParts, CanSplitPath, HasBoundPartsType,
+};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindOtherArguments, CanRecognizeBlanketDeadEnd, CanRecognizeDispatchLookup,
-    HasUnmetLookupType, ProviderForOtherArguments, UnmetLookup,
+    CanFindOtherArguments, CanRecognizeBlanketDeadEnd, HasUnmetLookupType,
+    ProviderForOtherArguments, UnmetLookup,
 };
 
 /// Which leaf an unmet `DelegateComponent<Key>` is.
@@ -19,7 +21,7 @@ pub enum DelegateLeafShape {
     Wiring,
     /// A provider that implements the parent's trait for other arguments, with its cause.
     OtherArguments(ProviderForOtherArguments),
-    /// An entry missing from a delegation table other than the context.
+    /// An entry missing from a table other than the context's.
     DispatchEntry,
     /// A type wired where a provider was expected.
     NotAProvider,
@@ -38,8 +40,9 @@ pub enum DelegateLeafShape {
 ///   A redirect path there is an aggregate provider's own `open`
 ///   redirect, so it names the entry missing from that provider's table in place of the other
 ///   arguments, and is dropped where those arguments are not found;
-/// - on a **delegation table**, a redirect path, a dispatch lookup into a separate table, or an
-///   owner that wires some other key: the entry the table lacks;
+/// - on a **table**: the entry that it lacks. The owner is one when the key is a redirect path,
+/// when the parent is on another type, whether that type holds the table or names it in a bound,
+/// and when the owner wires some other key. The second sign alone tells a table without any entry;
 /// - on **any other type**: a type wired where a provider was expected.
 ///
 /// Postcondition: [`provider_for_other_arguments`], which takes the solver, is asked for at most
@@ -50,11 +53,11 @@ pub enum DelegateLeafShape {
 #[uses(
     CanSplitPath,
     CanFindOwnerImpl,
+    CanReadBoundParts,
     CanRecognizeBlanketDeadEnd,
-    CanRecognizeDispatchLookup,
     CanFindOtherArguments
 )]
-#[use_type(HasUnmetLookupType.{open UnmetLookup})]
+#[use_type(HasUnmetLookupType.{open UnmetLookup}, HasBoundPartsType.{open BoundParts})]
 pub fn delegate_leaf_shape(&self, lookup: &UnmetLookup) -> Option<DelegateLeafShape> {
     let owner = lookup.owner;
     let key_is_path = self.split_path(lookup.key).is_some();
@@ -74,8 +77,9 @@ pub fn delegate_leaf_shape(&self, lookup: &UnmetLookup) -> Option<DelegateLeafSh
             DelegateLeafShape::OtherArguments(other_arguments)
         });
     }
+    let parent_parts: BoundParts = self.bound_parts(parent);
     if key_is_path
-        || self.is_dispatch_lookup(owner, parent)
+        || parent_parts.owner != owner
         || self.owner_has_impl_of(lookup.lookup_trait, owner)
     {
         return Some(DelegateLeafShape::DispatchEntry);
