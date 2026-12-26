@@ -1,0 +1,30 @@
+error[E0277]: [CGP-E060] the check of `App` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:53:22
+   |
+53 | impl CheckShower for App {}
+   |                      ^^^
+   |
+   = help: check it at the parameters its provider implements: `App: String`
+
+error[E0277]: [CGP-E060] the check of `Mall` on `Mall` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:62:43
+   |
+62 | impl __CheckMall<ShowerComponent, ()> for Mall {}
+   |                                           ^^^^
+   |
+   = help: check it at the parameters its provider implements: `Mall: String`
+
+error[E0277]: [CGP-E060] the check of `$context` on `Shop` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:74:38
+   |
+70 |     macro_rules! check_components {
+...
+74 |             impl CheckByOwnMacro for $context {}
+   |                                      ^^^^^^^^
+...
+79 |     check_components!(Shop);
+   |     ----------------------- in this macro invocation
+   |
+   = help: check it at the parameters its provider implements: `$context: String`
+
+For more information about this error, try `rustc --explain E0277`.
