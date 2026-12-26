@@ -8,6 +8,7 @@ mod conflict_facts;
 mod conflict_pair;
 mod conflict_relation;
 mod conflict_stage;
+mod macro_call;
 mod orphan;
 mod orphan_candidate;
 mod orphan_decision;
@@ -34,6 +35,7 @@ pub use conflict_relation::{
     CanReadEntryTarget, CanRelateDirectEntries, CanRelateRedirects, EntryTarget,
 };
 pub use conflict_stage::WiringConflictStage;
+pub use macro_call::{CanCompareMacroCalls, MacroCallComparer, MacroCallComparerComponent};
 pub use orphan::{
     OrphanConflict, OrphanTrigger, PlanOrphanConflict, orphan_conflict_help, plan_orphan_conflict,
 };

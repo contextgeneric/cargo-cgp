@@ -14,11 +14,14 @@ use cargo_cgp_wiring_conflicts::{
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
-/// A place in the source, and whether a CGP macro generated it.
+/// A place in the source, whether a CGP macro generated it, and the call of the program's macro
+/// that it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TestSpan {
     pub range: ByteRange,
     pub from_cgp_macro: bool,
+    /// The call by its number, or 0 for none.
+    pub call: u32,
 }
 
 /// The bytes from `lo` to `hi`.

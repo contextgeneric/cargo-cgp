@@ -12,9 +12,11 @@ extern crate rustc_span;
 extern crate rustc_trait_selection;
 
 mod conflict;
+mod macro_call;
 mod orphan;
 
 pub use conflict::{
     CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait, RecognizeIsProviderFor,
 };
+pub use macro_call::CompareExpansions;
 pub use orphan::{ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition};

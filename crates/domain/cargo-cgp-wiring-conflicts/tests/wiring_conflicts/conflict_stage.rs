@@ -88,6 +88,7 @@ fn error(message: &'static str) -> TestDiag {
     let span = |lo, hi| TestSpan {
         range: bytes(lo, hi),
         from_cgp_macro: true,
+        call: 0,
     };
     TestDiag {
         code: Some(119),

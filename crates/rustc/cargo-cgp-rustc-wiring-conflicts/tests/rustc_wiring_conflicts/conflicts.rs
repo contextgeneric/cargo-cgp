@@ -4,9 +4,10 @@
 //! keys of different tables.
 
 use cargo_cgp_facts::{CanDescribeKeyByOwnName as _, CanListWiringEntries as _};
+use cargo_cgp_rustc_handle::byte_range;
 use cargo_cgp_wiring_conflicts::{
-    CanCompareKeys as _, CanDescribeNamespace as _, CanRecognizeImplOverlap as _,
-    CanRecognizeProviderMarker as _, ConflictSide,
+    CanCompareKeys as _, CanCompareMacroCalls as _, CanDescribeNamespace as _,
+    CanRecognizeImplOverlap as _, CanRecognizeProviderMarker as _, ConflictSide,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -120,6 +121,64 @@ fn two_impls_overlap_by_their_headers() {
         let expected = ("<T as Holder<T>>", "<u8 as Holder<u8>>");
         let expected = vec![(expected.0.to_owned(), expected.1.to_owned())];
         assert_eq!(overlapping, expected);
+    });
+}
+
+// Property: an impl is of the call of a place exactly when one call of a macro of the program wrote
+//   both, or the program wrote both itself. So the places of two impls that one macro writes tell
+//   the calls apart, although their bytes are the same, for the impls of an entry, of a namespace,
+//   and by hand.
+#[test]
+fn an_impl_is_of_the_call_that_wrote_it() {
+    let items = "pub struct Any;\n\
+                 pub struct App;\n\
+                 pub struct Shop;\n\
+                 pub trait Plain {}\n\
+                 #[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 cgp_namespace! { new AppNs {} }\n\
+                 cgp_namespace! { new ShopNs {} }\n\
+                 macro_rules! write { ($table:ident, $namespace:ident) => {\n\
+                     delegate_components! { $table { GreeterComponent: Any } }\n\
+                     cgp_namespace! { $namespace { GreeterComponent: Any } }\n\
+                     impl Plain for $table {}\n\
+                 } }\n\
+                 write!(App, AppNs);\n\
+                 write!(Shop, ShopNs);\n\
+                 delegate_components! { App { String: Any } }\n\
+                 impl Plain for Any {}";
+    with_subject(items, "Subject = App", |cx, _, _| {
+        let local = |name: &str| {
+            let impls = cx.tcx.all_impls(trait_named(cx.tcx, name));
+            impls.filter(|did| did.is_local()).collect::<Vec<DefId>>()
+        };
+        let named = |did: DefId| cx.tcx.impl_trait_ref(did).skip_binder().to_string();
+        let groups = [
+            local("DelegateComponent"),
+            [local("AppNs"), local("ShopNs")].concat(),
+            local("Plain"),
+        ];
+        let is_by_hand =
+            |did: DefId| named(did).contains("String") || named(did).contains("Any as");
+        for impls in groups {
+            for &one in &impls {
+                for &other in &impls {
+                    let found = cx.is_of_same_call(one, cx.tcx.def_span(other));
+                    assert_eq!(found, one == other, "{} at {}", named(one), named(other));
+                }
+            }
+            let written = impls.iter().filter(|&&did| !is_by_hand(did));
+            let places: Vec<_> = written
+                .map(|&did| byte_range(cx.tcx.def_span(did)))
+                .collect();
+            assert!(places.len() == 2, "{places:?}");
+        }
+        let [by_hand, other] =
+            [("Plain", "Any as"), ("DelegateComponent", "String")].map(|(name, part)| {
+                let mut impls = local(name).into_iter();
+                impls.find(|&did| named(did).contains(part)).expect(part)
+            });
+        assert!(cx.is_of_same_call(by_hand, cx.tcx.def_span(other)));
     });
 }
 

@@ -25,6 +25,7 @@ fn span(range: ByteRange) -> TestSpan {
     TestSpan {
         range,
         from_cgp_macro: true,
+        call: 0,
     }
 }
 
@@ -297,6 +298,68 @@ fn two_entries_at_one_place_are_a_pair_when_they_overlap() {
     none.apart.push(("App 1", "App 2"));
     for conflict_trait in [ConflictTrait::Delegate, ConflictTrait::IsProviderFor] {
         assert_eq!(decide(&none, conflict_trait, &labels), None);
+    }
+}
+
+// Property: of several pairs that overlap, the one whose later impl comes from the macro call of
+//   the caret is the pair, before one that the message names, in a table and in a namespace, and
+//   whichever call comes first. Of two pairs of one call, the named one is.
+// Concern: the calls of one macro write their impls at one place, and the message names one type
+//   for the entries of one key in two namespaces, or of two keys in one table.
+#[test]
+fn the_pair_is_of_the_macro_call_of_the_caret() {
+    let caret = |call| TestSpan {
+        call,
+        ..span(LATER)
+    };
+    for is_reversed in [false, true] {
+        let names = if is_reversed {
+            ["MallNamespace", "ShopNamespace"]
+        } else {
+            ["ShopNamespace", "MallNamespace"]
+        };
+        let mut table = ConflictCx::default();
+        let mut namespace = ConflictCx::default();
+        for (impl_did, name, path) in [
+            ("first 1", names[0], "@one"),
+            ("second 1", names[1], "@one"),
+            ("first 2", names[0], "@two"),
+            ("second 2", names[1], "@two"),
+        ] {
+            table = table.with_entry(impl_did, name, (GREETER, path), LATER);
+            namespace = namespace.with_registration(impl_did, name, (GREETER, path), LATER);
+        }
+        for (mut cx, conflict_trait) in [
+            (table, ConflictTrait::Delegate),
+            (namespace, ConflictTrait::Other),
+        ] {
+            for first in ["first 1", "first 2"] {
+                cx.apart.extend([(first, "second 1"), (first, "second 2")]);
+            }
+            cx.calls = vec![
+                ("first 1", 1),
+                ("second 1", 2),
+                ("first 2", 3),
+                ("second 2", 4),
+            ];
+            for named in [None, Some(GREETER), Some(names[0]), Some(names[1])] {
+                for (call, name) in [(3, names[0]), (4, names[1])] {
+                    let found =
+                        cx.classify_wiring_conflict(conflict_trait, caret(call), &[], named);
+                    assert_eq!(
+                        found,
+                        redirected(name, "@one", "@two"),
+                        "call {call}, {named:?}"
+                    );
+                }
+            }
+            if conflict_trait == ConflictTrait::Delegate {
+                cx.calls = vec![("first 2", 3), ("second 2", 3)];
+                let found =
+                    cx.classify_wiring_conflict(conflict_trait, caret(3), &[], Some(names[1]));
+                assert_eq!(found, redirected(names[1], "@one", "@two"));
+            }
+        }
     }
 }
 

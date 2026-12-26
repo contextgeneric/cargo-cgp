@@ -2,12 +2,13 @@
 //!
 //! Every entry of a macro stands at one place, so several pairs of entries there overlap. The type
 //! in rustc's message does not tell them apart: for `ShopNamespace` and `MallNamespace` it is the
-//! one key of both, and for `Tower` the one table of both paths. Today, the error of the second
-//! call names the namespace or the path of the first.
+//! one key of both, and for `Tower` the one table of both paths. The tool takes the pair whose
+//! later entry comes from the macro call that the error is at, so each `[CGP-E010]` names its own
+//! namespace or path.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E010
 
 use cgp::prelude::*;

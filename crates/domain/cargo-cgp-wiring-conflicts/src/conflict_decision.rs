@@ -70,15 +70,15 @@ pub fn classify_wiring_conflict(
     labels: &[Span],
     conflicting: Option<&str>,
 ) -> Option<Claim<WiringConflict>> {
-    let caret = Self::byte_range(caret);
+    let caret_range = Self::byte_range(caret);
     let others: Vec<ByteRange> = labels
         .iter()
         .map(|&label| Self::byte_range(label))
-        .filter(|&label| label != caret)
+        .filter(|&label| label != caret_range)
         .collect();
     match conflict_trait {
         ConflictTrait::IsProviderFor => self
-            .has_twin_conflict(caret, &others)
+            .has_twin_conflict(caret_range, &others)
             .then_some(Claim::Drop),
         ConflictTrait::Delegate => self
             .classify_table_conflict(caret, &others, conflicting)
@@ -140,6 +140,7 @@ pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool 
 /// conflict is reported on the table of the later one.
 #[cgp_fn(CanClassifyTableConflict)]
 #[uses(
+    CanReadByteRange,
     CanListWiringEntries,
     CanListLocalImpls,
     CanChooseConflictingPair,
@@ -149,13 +150,14 @@ pub fn has_twin_conflict(&self, caret: ByteRange, others: &[ByteRange]) -> bool 
     CanRelateDirectEntries
 )]
 #[use_type(
+    HasSpanType.Span,
     HasLocalImplType.{open LocalImpl},
     HasWiringEntryType.{open WiringEntry},
     HasConflictSideType.{open ConflictSide},
 )]
 pub fn classify_table_conflict(
     &self,
-    caret: ByteRange,
+    caret: Span,
     others: &[ByteRange],
     conflicting: Option<&str>,
 ) -> Option<WiringConflict> {
@@ -171,9 +173,10 @@ pub fn classify_table_conflict(
             .copied()
             .collect()
     };
+    let at_caret = entries_at(Self::byte_range(caret));
     let elsewhere: Vec<LocalImpl> = others.iter().flat_map(|&other| entries_at(other)).collect();
     let (earlier, later): (LocalImpl, LocalImpl) =
-        self.conflicting_pair(&entries_at(caret), &elsewhere, conflicting)?;
+        self.conflicting_pair(caret, &at_caret, &elsewhere, conflicting)?;
     let side = |chosen: &LocalImpl| {
         let mut entries = entries.iter();
         let entry: &WiringEntry = entries.find(|entry| entry.impl_did == chosen.impl_did)?;
@@ -214,6 +217,7 @@ pub fn classify_table_conflict(
 /// conflict is reported on the namespace of the later one.
 #[cgp_fn(CanClassifyNamespaceConflict)]
 #[uses(
+    CanReadByteRange,
     CanListLocalImpls,
     CanChooseConflictingPair,
     CanRecognizeNamespace,
@@ -222,10 +226,14 @@ pub fn classify_table_conflict(
     CanRelateRedirects,
     CanRelateDirectEntries
 )]
-#[use_type(HasLocalImplType.{open LocalImpl}, HasConflictSideType.{open ConflictSide})]
+#[use_type(
+    HasSpanType.Span,
+    HasLocalImplType.{open LocalImpl},
+    HasConflictSideType.{open ConflictSide},
+)]
 pub fn classify_namespace_conflict(
     &self,
-    caret: ByteRange,
+    caret: Span,
     others: &[ByteRange],
     conflicting: Option<&str>,
 ) -> Option<WiringConflict> {
@@ -235,9 +243,10 @@ pub fn classify_namespace_conflict(
             .filter(|found| self.is_namespace(found.trait_did))
             .collect()
     };
+    let at_caret = entries_at(Self::byte_range(caret));
     let elsewhere: Vec<LocalImpl> = others.iter().flat_map(|&other| entries_at(other)).collect();
     let (earlier, later): (LocalImpl, LocalImpl) =
-        self.conflicting_pair(&entries_at(caret), &elsewhere, conflicting)?;
+        self.conflicting_pair(caret, &at_caret, &elsewhere, conflicting)?;
     let side = |chosen: LocalImpl| ConflictSide {
         impl_did: chosen.impl_did,
         key: chosen.self_ty,

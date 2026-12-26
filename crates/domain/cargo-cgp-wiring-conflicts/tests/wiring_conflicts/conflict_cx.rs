@@ -14,8 +14,9 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_wiring_conflicts::{
     ConflictSide, HasConflictSideType, ImplOverlapRecognizer, ImplOverlapRecognizerComponent,
-    KeyComparer, KeyComparerComponent, NamespaceDescriber, NamespaceDescriberComponent,
-    ProviderMarkerRecognizer, ProviderMarkerRecognizerComponent,
+    KeyComparer, KeyComparerComponent, MacroCallComparer, MacroCallComparerComponent,
+    NamespaceDescriber, NamespaceDescriberComponent, ProviderMarkerRecognizer,
+    ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -51,6 +52,9 @@ pub struct ConflictCx {
     pub shared: Vec<(&'static str, &'static str, &'static str)>,
     /// The impls that do not overlap, by the two, in either order. Any others do.
     pub apart: Vec<(&'static str, &'static str)>,
+    /// The impls that a call of the program's macro writes, each with the number of the call. The
+    /// others come from none.
+    pub calls: Vec<(&'static str, u32)>,
 }
 
 impl ConflictCx {
@@ -160,6 +164,20 @@ impl ImplOverlapRecognizer {
         other: DefId,
     ) -> bool {
         !apart.contains(&(one, other)) && !apart.contains(&(other, one))
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = TestSpan})]
+impl MacroCallComparer {
+    fn is_of_same_call(
+        &self,
+        #[implicit] calls: &Vec<(&'static str, u32)>,
+        impl_did: DefId,
+        span: Span,
+    ) -> bool {
+        let call = calls.iter().find(|(of, _)| *of == impl_did);
+        call.map_or(0, |(_, call)| *call) == span.call
     }
 }
 
@@ -319,6 +337,7 @@ delegate_components! {
             JoinedDelegateReaderComponent,
             KeyComparerComponent,
             ImplOverlapRecognizerComponent,
+            MacroCallComparerComponent,
         ]: AnswerFromProgram,
     }
 }

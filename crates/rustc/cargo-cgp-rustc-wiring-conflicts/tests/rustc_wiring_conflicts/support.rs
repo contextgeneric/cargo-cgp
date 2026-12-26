@@ -7,14 +7,14 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_keys::DescribeKeyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_wiring_conflicts::{
-    CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls,
-    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
+    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use cargo_cgp_rustc_wiring_entries::ListEntriesFromImpls;
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
-    NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
-    ProviderMarkerRecognizerComponent,
+    MacroCallComparerComponent, NamespaceDescriberComponent, OrphanCandidateListerComponent,
+    OrphanTriggerReaderComponent, ProviderMarkerRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -34,6 +34,7 @@ delegate_components! {
         DefIdTypeProviderComponent: UseType<DefId>,
         KeyComparerComponent: CompareKeysByUnifying,
         ImplOverlapRecognizerComponent: CompareImplsByUnifying,
+        MacroCallComparerComponent: CompareExpansions,
         NamespaceDescriberComponent: DescribeLookupTrait,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,

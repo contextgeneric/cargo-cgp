@@ -69,6 +69,7 @@ fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag {
         caret: Some(TestSpan {
             range: bytes(lo, hi),
             from_cgp_macro: false,
+            call: 0,
         }),
         labels: Vec::new(),
     }

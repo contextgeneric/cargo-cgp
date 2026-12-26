@@ -21,6 +21,7 @@ fn classify(
     TestFactCx { candidates }.classify_orphan_conflict(TestSpan {
         range,
         from_cgp_macro,
+        call: 0,
     })
 }
 

@@ -1,89 +1,89 @@
 error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `Tower`
-  --> src/main.rs:56:18
+  --> src/main.rs:57:18
    |
-52 | macro_rules! wire_path {
+53 | macro_rules! wire_path {
 ...
-56 |                 @app.$name: GreetHello,
+57 |                 @app.$name: GreetHello,
    |                  ^^^^^^^^^
    |                  |
    |                  first implementation here
    |                  conflicting implementation for `Tower`
 ...
-68 | wire_path!(Tower, one);
+69 | wire_path!(Tower, one);
    | ---------------------- in this macro invocation
    |
    = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `GreetHello`
 
 error[E0119]: conflicting implementations of trait `IsProviderFor<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `Tower`
-  --> src/main.rs:56:18
+  --> src/main.rs:57:18
    |
-52 | macro_rules! wire_path {
+53 | macro_rules! wire_path {
 ...
-56 |                 @app.$name: GreetHello,
+57 |                 @app.$name: GreetHello,
    |                  ^^^^^^^^^
    |                  |
    |                  first implementation here
    |                  conflicting implementation for `Tower`
 ...
-69 | wire_path!(Tower, two);
+70 | wire_path!(Tower, two);
    | ---------------------- in this macro invocation
    |
    = note: downstream crates may implement trait `cgp::macro_prelude::IsProviderFor<cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, cgp::macro_prelude::PathCons<cgp::macro_prelude::Symbol<3, cgp::macro_prelude::Chars<..>>, _>>, _, _>` for type `GreetHello`
 
 error[E0119]: conflicting implementations of trait `ShopNamespace<_>` for type `GreeterComponent`
-  --> src/main.rs:39:17
+  --> src/main.rs:40:17
    |
-35 | macro_rules! register {
+36 | macro_rules! register {
 ...
-39 |                 GreeterComponent: GreetHello,
+40 |                 GreeterComponent: GreetHello,
    |                 ^^^^^^^^^^^^^^^^
    |                 |
    |                 first implementation here
    |                 conflicting implementation for `GreeterComponent`
 ...
-49 | register!(ShopNamespace);
+50 | register!(ShopNamespace);
    | ------------------------ in this macro invocation
 
 error[E0119]: conflicting implementations of trait `MallNamespace<_>` for type `GreeterComponent`
-  --> src/main.rs:39:17
+  --> src/main.rs:40:17
    |
-35 | macro_rules! register {
+36 | macro_rules! register {
 ...
-39 |                 GreeterComponent: GreetHello,
+40 |                 GreeterComponent: GreetHello,
    |                 ^^^^^^^^^^^^^^^^
    |                 |
    |                 first implementation here
    |                 conflicting implementation for `GreeterComponent`
 ...
-50 | register!(MallNamespace);
+51 | register!(MallNamespace);
    | ------------------------ in this macro invocation
 
 error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>>` for type `Tower`
-  --> src/main.rs:56:18
+  --> src/main.rs:57:18
    |
-52 | macro_rules! wire_path {
+53 | macro_rules! wire_path {
 ...
-56 |                 @app.$name: GreetHello,
+57 |                 @app.$name: GreetHello,
    |                  ^^^^^^^^^
    |                  |
    |                  first implementation here
    |                  conflicting implementation for `Tower`
 ...
-68 | wire_path!(Tower, one);
+69 | wire_path!(Tower, one);
    | ---------------------- in this macro invocation
 
 error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>>` for type `Tower`
-  --> src/main.rs:56:18
+  --> src/main.rs:57:18
    |
-52 | macro_rules! wire_path {
+53 | macro_rules! wire_path {
 ...
-56 |                 @app.$name: GreetHello,
+57 |                 @app.$name: GreetHello,
    |                  ^^^^^^^^^
    |                  |
    |                  first implementation here
    |                  conflicting implementation for `Tower`
 ...
-69 | wire_path!(Tower, two);
+70 | wire_path!(Tower, two);
    | ---------------------- in this macro invocation
 
 For more information about this error, try `rustc --explain E0119`.

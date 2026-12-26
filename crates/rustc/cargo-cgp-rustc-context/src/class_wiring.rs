@@ -53,8 +53,8 @@ use cargo_cgp_rustc_undeclared_traits::{
     SearchTraitFunctions, UnifyCallWithSignature,
 };
 use cargo_cgp_rustc_wiring_conflicts::{
-    CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait, ListOrphanImpls,
-    ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
+    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
+    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use cargo_cgp_rustc_wiring_names::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
@@ -76,8 +76,8 @@ use cargo_cgp_undeclared_traits::{
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
-    NamespaceDescriberComponent, OrphanCandidateListerComponent, OrphanTriggerReaderComponent,
-    ProviderMarkerRecognizerComponent,
+    MacroCallComparerComponent, NamespaceDescriberComponent, OrphanCandidateListerComponent,
+    OrphanTriggerReaderComponent, ProviderMarkerRecognizerComponent,
 };
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
@@ -101,6 +101,7 @@ delegate_components! {
         NamespaceDescriberComponent: DescribeLookupTrait,
         KeyComparerComponent: CompareKeysByUnifying,
         ImplOverlapRecognizerComponent: CompareImplsByUnifying,
+        MacroCallComparerComponent: CompareExpansions,
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,
@@ -177,6 +178,7 @@ check_components! {
         NamespaceDescriberComponent,
         KeyComparerComponent,
         ImplOverlapRecognizerComponent,
+        MacroCallComparerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
         PassingParamsListerComponent,
