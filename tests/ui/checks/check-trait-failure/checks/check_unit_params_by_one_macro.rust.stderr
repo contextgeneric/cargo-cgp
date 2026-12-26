@@ -1,0 +1,103 @@
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:48:21
+   |
+35 | macro_rules! show_both {
+...
+48 |                     ShowerComponent,
+   |                     ^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+56 | show_both!(App: ShowByte, Shop: ShowText);
+   | ----------------------------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, ()>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, App, u8>` is implemented for it
+  --> src/main.rs:21:1
+   |
+21 | / impl Shower<u8> {
+22 | |     fn show(&self, _value: &u8) {}
+23 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `()`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:46:13
+   |
+46 | /             check_components! {
+47 | |                 $context {
+48 | |                     ShowerComponent,
+49 | |                 }
+50 | |             }
+   | |_____________^ required by this bound in `__CheckApp`
+...
+56 |   show_both!(App: ShowByte, Shop: ShowText);
+   |   ----------------------------------------- in this macro invocation
+
+error[E0277]: the trait bound `ShowText: IsProviderFor<ShowerComponent, Shop>` is not satisfied
+  --> src/main.rs:48:21
+   |
+35 | macro_rules! show_both {
+...
+48 |                     ShowerComponent,
+   |                     ^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+56 | show_both!(App: ShowByte, Shop: ShowText);
+   | ----------------------------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<ShowerComponent, Shop, ()>` is not implemented for `ShowText`
+      but trait `IsProviderFor<ShowerComponent, Shop, String>` is implemented for it
+  --> src/main.rs:26:1
+   |
+26 | / impl Shower<String> {
+27 | |     fn show(&self, _value: &String) {}
+28 | | }
+   | |_^
+   = help: for that trait implementation, expected `String`, found `()`
+   = note: required for `Shop` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckShop`
+  --> src/main.rs:46:13
+   |
+46 | /             check_components! {
+47 | |                 $context {
+48 | |                     ShowerComponent,
+49 | |                 }
+50 | |             }
+   | |_____________^ required by this bound in `__CheckShop`
+...
+56 |   show_both!(App: ShowByte, Shop: ShowText);
+   |   ----------------------------------------- in this macro invocation
+
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, Stall<T>>` is not satisfied
+  --> src/main.rs:71:21
+   |
+58 | macro_rules! show_generic {
+...
+71 |                     ShowerComponent,
+   |                     ^^^^^^^^^^^^^^^ unsatisfied trait bound
+...
+79 | show_generic!(Mall<T>: ShowAny, Stall<T>: ShowByte);
+   | --------------------------------------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<ShowerComponent, Stall<_>, ()>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, Stall<_>, u8>` is implemented for it
+  --> src/main.rs:21:1
+   |
+21 | / impl Shower<u8> {
+22 | |     fn show(&self, _value: &u8) {}
+23 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `()`
+   = note: required for `Stall<T>` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckStall`
+  --> src/main.rs:69:13
+   |
+69 | /             check_components! {
+70 | |                 <T> $context<T> {
+71 | |                     ShowerComponent,
+72 | |                 }
+73 | |             }
+   | |_____________^ required by this bound in `__CheckStall`
+...
+79 |   show_generic!(Mall<T>: ShowAny, Stall<T>: ShowByte);
+   |   --------------------------------------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0277`.
