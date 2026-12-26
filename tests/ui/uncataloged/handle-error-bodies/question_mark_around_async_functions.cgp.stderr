@@ -1,0 +1,58 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:28:24
+   |
+28 |         Ok(parsed.await?)
+   |            ------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:36:30
+   |
+36 |         Ok(raw.parse::<u16>()?)
+   |                --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |                |
+   |                this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:44:48
+   |
+44 |     async { Ok::<u16, Error>(raw.parse::<u16>()?) }.await
+   |                                  --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |                                  |
+   |                                  this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
+  --> src/main.rs:51:74
+   |
+51 |     let parse = |raw: &str| -> Result<u16, Error> { Ok(raw.parse::<u16>()?) };
+   |                                                            --------------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
+   |                                                            |
+   |                                                            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: `?` couldn't convert the error to `String`
+  --> src/main.rs:58:26
+   |
+58 |     Ok(raw.parse::<u16>()?)
+   |            --------------^ the trait `From<ParseIntError>` is not implemented for `String`
+   |            |
+   |            this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: `String` implements trait `From<T>`:
+             From<&String>
+             From<&mut str>
+             From<&str>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+
+For more information about this error, try `rustc --explain E0277`.

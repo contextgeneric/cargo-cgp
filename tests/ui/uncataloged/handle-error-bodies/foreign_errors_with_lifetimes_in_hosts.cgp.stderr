@@ -1,0 +1,50 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `Misread<'_, '_>` into the context's abstract `Error`
+  --> src/main.rs:48:29
+   |
+48 |         Ok(read(raw, "port")?)
+   |                             ^
+   |
+   = help: raise it with `.raise_error::<Misread<'_, '_>>()?`, a magic method of `#[handle_error]`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `&str`
+  --> src/main.rs:52:18
+   |
+52 |         echo(raw).wrap_error("plain")
+   |                  ^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<&str>(…)`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `&str` into the context's abstract `Error`
+  --> src/main.rs:62:21
+   |
+62 |         Ok(echo(raw)?)
+   |                     ^
+   |
+   = help: raise it with `.raise_error::<&str>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise_in_module` does not declare
+  --> src/main.rs:66:19
+   |
+66 |         echo(raw).raise_error()
+   |                   ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(&str)]`, or name it at the call, as `.raise_error::<&str>()`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `&str` into the context's abstract `Error`
+  --> src/main.rs:73:18
+   |
+73 |     Ok(fixed(raw)?)
+   |                  ^
+   |
+   = help: raise it with `.raise_error::<&str>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `Box<dyn std::error::Error>` into the context's abstract `Error`
+  --> src/main.rs:79:18
+   |
+79 |     Ok(boxed(raw)?)
+   |                  ^
+   |
+   = help: raise it with `.raise_error::<Box<dyn std::error::Error>>()?`, a magic method of `#[handle_error]`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

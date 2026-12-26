@@ -1,0 +1,33 @@
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_scaled` does not declare
+  --> src/main.rs:23:13
+   |
+23 |             .raise_and_wrap_error("scale {scale}"),
+   |             ^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_twice` does not declare
+  --> src/main.rs:31:24
+   |
+31 |     raw.parse::<u16>().raise_error()?;
+   |                        ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_twice` does not declare
+  --> src/main.rs:32:24
+   |
+32 |     raw.parse::<char>().raise_and_wrap_error("a character")
+   |                        ^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseCharError)]`, or name it at the call, as `.raise_error::<ParseCharError>()`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `parse_plain` does not declare
+  --> src/main.rs:38:23
+   |
+38 |     raw.parse::<u16>().raise_and_wrap_error("port {raw}")
+   |                       ^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+For more information about this error, try `rustc --explain E0277`.
