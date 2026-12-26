@@ -56,6 +56,9 @@ fn a_definition_is_on_its_type_parameter() {
 
 // Property: a place in any other body has none, and neither has one in a provider for a concrete
 //   context.
+// Concern: a provider for a concrete context can have type parameters, as arguments of the
+//   component.
+// Handled: only the first argument of the provider trait is the context.
 #[test]
 fn any_other_body_is_on_no_context() {
     for items in [
@@ -63,6 +66,8 @@ fn any_other_body_is_on_no_context() {
         "impl<Shop> CanGreet for Vec<Shop> { fn greet(&self) -> u8 { place::H } }",
         "pub trait Runs { fn run(&self) -> u8; } impl<Shop> Runs for Shop { fn run(&self) -> u8 { place::H } }",
         "#[cgp_impl(new GreetHello)] impl Greeter for App { fn greet(&self) -> u8 { place::H } }",
+        "#[cgp_component(Judge)] pub trait CanJudge<T> { fn judge(&self, value: &T) -> u8; }
+         #[cgp_impl(new JudgeAll)] impl<T> Judge<T> for App { fn judge(&self, value: &T) -> u8 { place::H } }",
     ] {
         check(items, None);
     }

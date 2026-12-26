@@ -37,19 +37,17 @@ impl<'tcx> DefinitionContextReader {
 }
 
 /// The type parameter that is the context of `imp`: the type that a blanket impl is for, or else
-/// the first type argument of the provider trait.
+/// the first type argument of the provider trait. `None` when that argument is a concrete type.
 fn context_param(imp: &Impl<'_>) -> Option<String> {
     let of_provider_trait = || {
         let path = imp.of_trait?.trait_ref.path;
-        path.segments
-            .last()?
-            .args()
-            .args
-            .iter()
-            .find_map(|arg| match arg {
-                GenericArg::Type(ty) => param_name(ty.as_unambig_ty()),
-                _ => None,
-            })
+        let mut args = path.segments.last()?.args().args.iter();
+        // A later parameter is one of the component's own, beside a concrete context.
+        let context = args.find_map(|arg| match arg {
+            GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
+            _ => None,
+        })?;
+        param_name(context)
     };
     param_name(imp.self_ty).or_else(of_provider_trait)
 }
