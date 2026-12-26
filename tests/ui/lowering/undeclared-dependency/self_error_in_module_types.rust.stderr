@@ -1,0 +1,29 @@
+error[E0223]: ambiguous associated type
+  --> src/main.rs:20:18
+   |
+20 |         pub why: Self::Error,
+   |                  ^^^^^^^^^^^
+   |
+help: use fully-qualified syntax
+   |
+20 -         pub why: Self::Error,
+20 +         pub why: <Note as ErrorTypeProvider>::Error,
+   |
+20 -         pub why: Self::Error,
+20 +         pub why: <Note as HasErrorType>::Error,
+   |
+20 -         pub why: Self::Error,
+20 +         pub why: <Note as TryFrom>::Error,
+   |
+20 -         pub why: Self::Error,
+20 +         pub why: <Note as TryInto>::Error,
+   |
+
+error[E0433]: cannot find `Self` in this scope
+  --> src/main.rs:23:25
+   |
+23 |     pub type Many = Vec<Self::Error>;
+   |                         ^^^^ `Self` is only available in impls, traits, and type definitions
+
+Some errors have detailed explanations: E0223, E0433.
+For more information about an error, try `rustc --explain E0223`.
