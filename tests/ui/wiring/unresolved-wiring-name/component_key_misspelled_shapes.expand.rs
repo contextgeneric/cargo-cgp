@@ -1,14 +1,13 @@
 #![feature(prelude_import)]
 //! Wiring keys close to the name of a component, in the places where the edit differs.
 //!
-//! `Person` misspells a component that is not in scope, so rustc knows no similar name. A macro of
-//! the program writes the misspelled key of `Robot`. The key of `Crowd` is the name of a struct
-//! that is not imported, `parts::WelcomeComponent`, which only looks like `WelcomerComponent`. The
-//! import that rustc suggests is its fix.
+//! `Person` misspells a component that is not in scope, and a macro of the program writes the
+//! misspelled key of `Robot`. The edit alone would not repair the first, and an editor cannot make
+//! the second, so the `[CGP-E042]` of each names the component in a help. The key of `Crowd` is the
+//! name of a struct that is not imported, `parts::WelcomeComponent`, which only looks like
+//! `WelcomerComponent`. The import that rustc suggests is its fix, so its `E0425` stays.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

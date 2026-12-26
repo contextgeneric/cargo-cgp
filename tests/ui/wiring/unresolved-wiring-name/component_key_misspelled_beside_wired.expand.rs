@@ -2,12 +2,11 @@
 //! A wiring key that misspells a component which the same context wires already, by a provider that
 //! leads back to itself.
 //!
-//! The entry `GreeterComponent: UseContext` makes the call of `greet` a cycle of its own, which the
-//! misspelled key beside it does not explain. The tool therefore keeps the `[CGP-E020]`.
+//! The misspelled key is `[CGP-E042]`. The entry `GreeterComponent: UseContext` makes the call of
+//! `greet` a cycle of its own, which the key beside it does not explain. The tool therefore keeps
+//! the `[CGP-E020]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -13,12 +13,12 @@ use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindProviderHeader, CanListComponents,
-    CanListProviderNames, CanNameComponentOfConsumer, CanPrintRequirement,
-    CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix, EntryKey,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix,
-    KeyNamesNoComponent, NameSlot, NameSlotAt, PathTypeNotDeclared, ProviderHeader,
-    ProviderNotDeclared, UnresolvedWiringName,
+    CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
+    CanListComponents, CanListProviderNames, CanNameComponentOfConsumer, CanPrintRequirement,
+    CanReadScope, CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix,
+    EntryKey, HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake,
+    ImportFix, KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt, PathTypeNotDeclared,
+    ProviderHeader, ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
@@ -68,10 +68,37 @@ pub mod names_plan_types {
         /// The action for each diagnostic, in the order given. A `Claim::Drop` is a repeat of a
         /// diagnostic at the same span, or the consequence of another's mistake.
         pub actions: Vec<Option<Claim<NameAction>>>,
-        /// The requirements (`Person: CanGreet`) a wiring entry whose value does not resolve leaves
-        /// unprovable, as the compiler prints them: a later `E0275` overflow on one is that entry's
-        /// consequence.
+        /// The requirements (`Person: CanGreet`) that a wiring entry leaves unprovable when its key
+        /// or its value does not resolve, as the compiler prints them: a later `E0275` overflow on
+        /// one is that entry's consequence.
         pub overflow_requirements: Vec<String>,
+    }
+}
+
+/// The component that a key means which names nothing in scope.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MeantComponent {
+    /// One of the key's own name, which the module lacks.
+    Named(String),
+    /// The component of the one consumer trait whose name the key is with `Component` appended.
+    OfConsumer {
+        /// The consumer trait.
+        consumer: String,
+        /// Its component.
+        component: String,
+    },
+    /// The one with the closest name.
+    Similar(String),
+}
+
+impl MeantComponent {
+    /// The name of the component.
+    pub fn name(&self) -> &str {
+        match self {
+            Self::Named(component)
+            | Self::OfConsumer { component, .. }
+            | Self::Similar(component) => component,
+        }
     }
 }
 
@@ -125,6 +152,7 @@ pub mod names_planner_types {
     NameSlotAt,
     IsNameDeclared,
     RepeatsEarlierName,
+    RecordUnprovable,
     PlanHeaderName,
     PlanKeyName,
     PlanValueName,
@@ -159,15 +187,18 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
     for (index, (candidate, slot)) in candidates.iter().zip(&slots).enumerate() {
         let repeat = self.repeats_earlier_name(candidates, index);
         let UnresolvedNameCandidate { span, name, .. } = candidate;
+        if let Some(slot) = slot
+            && !repeat
+        {
+            self.record_unprovable(&mut planner, name, slot);
+        }
         actions.push(match slot {
             None => self.plan_header_name(candidate, repeat),
             Some(_) if repeat => Some(Claim::Drop),
             Some(NameSlot::Key { impl_did, .. }) => self
                 .plan_key_name(&mut planner, name, *impl_did, *span)
                 .map(Claim::Take),
-            Some(NameSlot::Value { key, impl_did }) => {
-                self.plan_value_name(&mut planner, name, key, *impl_did)
-            }
+            Some(NameSlot::Value { key, .. }) => self.plan_value_name(&mut planner, name, key),
             Some(NameSlot::CgpImplProvider) => {
                 self.plan_provider_name(&mut planner, name).map(Claim::Take)
             }
@@ -180,6 +211,100 @@ pub fn plan_unresolved_names(&self, candidates: &[UnresolvedNameCandidate]) -> U
         actions,
         overflow_requirements: planner.overflow_requirements,
     }
+}
+
+/// Records what the entry with `name` at `slot` leaves unprovable, whatever becomes of the error on
+/// the name, since the name resolves to nothing either way. An entry without a value leaves its
+/// key's component unprovable, and one without a key the component that the key means.
+///
+/// A component that the context also wires by another entry is left out for a key: its overflow has
+/// a cause of its own, such as a cycle.
+#[cgp_fn]
+#[uses(
+    CanListComponents,
+    CanNameItem,
+    CanFindOtherEntry,
+    ComponentMeant,
+    UnprovableRequirements
+)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasNameSlotType.{open NameSlot, open EntryKey},
+    HasComponentType.{open Component},
+    HasNamesPlannerType.{open NamesPlanner},
+)]
+pub fn record_unprovable(&self, planner: &mut NamesPlanner, name: &str, slot: &NameSlot) {
+    let (impl_did, markers): (DefId, Vec<DefId>) = match slot {
+        NameSlot::Value { key, impl_did }
+        | NameSlot::Inside {
+            key,
+            impl_did,
+            in_value: true,
+            ..
+        } => (*impl_did, key.item.into_iter().collect()),
+        NameSlot::Key { impl_did, .. } => {
+            let Some(meant) = self.component_meant(planner, name) else {
+                return;
+            };
+            let components = planner.components.get_or_insert_with(|| self.components());
+            let markers = components
+                .iter()
+                .map(|component| component.marker)
+                .filter(|&marker| self.item_name(marker) == meant.name())
+                .filter(|&marker| !self.has_other_entry(*impl_did, marker));
+            (*impl_did, markers.collect())
+        }
+        _ => return,
+    };
+    for marker in markers {
+        planner
+            .overflow_requirements
+            .extend(self.unprovable_requirements(marker, impl_did));
+    }
+}
+
+/// The component that the key `name` means: one of that name, or else the one of the consumer trait
+/// that the name was guessed from, or else the one with the closest name.
+///
+/// `None` when several consumer traits explain the name, and when no component is close to it. A
+/// name close to a component's is also passed when a type of that name is declared where the crate
+/// could import it, since the key then lacks an import.
+#[cgp_fn]
+#[uses(
+    CanListComponents,
+    CanNameItem,
+    CanFindNamedDefinitions,
+    CanNameComponentOfConsumer,
+    IsNameDeclared
+)]
+#[use_type(
+    HasDefIdType.DefId,
+    HasComponentType.{open Component},
+    HasNamesPlannerType.{open NamesPlanner},
+)]
+pub fn component_meant(&self, planner: &mut NamesPlanner, name: &str) -> Option<MeantComponent> {
+    let components = planner.components.get_or_insert_with(|| self.components());
+    let names: Vec<String> = components
+        .iter()
+        .map(|component| self.item_name(component.marker))
+        .collect();
+    if names.iter().any(|known| known == name) {
+        return Some(MeantComponent::Named(name.to_owned()));
+    }
+    if let Some(consumer) = name.strip_suffix(COMPONENT_MARKER_SUFFIX) {
+        match self.consumer_traits_named(consumer)[..] {
+            [] => {}
+            [consumer_did] => {
+                return Some(MeantComponent::OfConsumer {
+                    consumer: consumer.to_owned(),
+                    component: self.component_of_consumer(consumer_did)?,
+                });
+            }
+            _ => return None,
+        }
+    }
+    let similar = similar_name(name, names.iter().map(String::as_str))?;
+    (!self.is_name_declared(planner, name)).then(|| MeantComponent::Similar(similar.to_owned()))
 }
 
 /// Whether the candidate at `index` repeats an earlier one: the same name at the same span, with
@@ -248,22 +373,24 @@ pub fn plan_header_name(
     Some(Claim::Take(Self::new_name_action(mistake, fix)))
 }
 
-/// The action for a name that is the key of the wiring entry `impl_did`, at `span`: the one
-/// component of that name elsewhere, which needs an import, or, when the name is a consumer trait's
-/// with `Component` appended, that trait's component, named differently. `None` when several
-/// components or consumer traits have the name, when none has, and when the one component has no
-/// import path.
+/// The action for a name that is the key of the wiring entry `impl_did`, at `span`, by
+/// [the component that it means](ComponentMeant::component_meant). One of the key's own name needs
+/// an import. One of a consumer trait is named, and so is one with a similar name, as an edit where
+/// the component is in scope. `None` when the key means no component, when several have its name,
+/// and when the one that has it has no import path.
 #[cgp_fn]
 #[uses(
     CanListComponents,
     CanNameItem,
-    CanFindNamedDefinitions,
-    CanNameComponentOfConsumer,
+    CanReadScope,
+    ComponentMeant,
+    SimilarComponentFix,
     PlanMissingImport
 )]
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
+    HasReshapeType.{open Suggestion},
     HasComponentType.{open Component},
     HasNamesPlannerType.{open NamesPlanner},
     HasNamesPlanType.{open NameAction},
@@ -275,24 +402,35 @@ pub fn plan_key_name(
     impl_did: DefId,
     span: Span,
 ) -> Option<NameAction> {
+    let meant = self.component_meant(planner, name)?;
     let components = planner.components.get_or_insert_with(|| self.components());
-    if components
-        .iter()
-        .any(|component| self.item_name(component.marker) == name)
-    {
-        return self.plan_missing_import(components, name, impl_did, span);
+    match meant {
+        MeantComponent::Named(_) => self.plan_missing_import(components, name, impl_did, span),
+        MeantComponent::OfConsumer {
+            consumer,
+            component,
+        } => Some(NameAction::Reword(
+            UnresolvedWiringName::KeyNamesNoComponent(KeyNamesNoComponent {
+                key: name.to_owned(),
+                consumer,
+                component,
+            }),
+        )),
+        MeantComponent::Similar(component) => {
+            let in_scope = components.iter().any(|known| {
+                self.item_name(known.marker) == component
+                    && self.is_in_scope(known.marker, impl_did)
+            });
+            let fix: Option<Suggestion> = in_scope
+                .then(|| self.similar_component_fix(&component, span))
+                .flatten();
+            let mistake = UnresolvedWiringName::MisspelledKey(MisspelledKey {
+                key: name.to_owned(),
+                component,
+            });
+            Some(Self::new_name_action(mistake, fix))
+        }
     }
-    let consumer = name.strip_suffix(COMPONENT_MARKER_SUFFIX)?;
-    let [consumer_did] = self.consumer_traits_named(consumer)[..] else {
-        return None;
-    };
-    Some(NameAction::Reword(
-        UnresolvedWiringName::KeyNamesNoComponent(KeyNamesNoComponent {
-            key: name.to_owned(),
-            consumer: consumer.to_owned(),
-            component: self.component_of_consumer(consumer_did)?,
-        }),
-    ))
 }
 
 /// The import of the component named `name`, for a name in the wiring entry `impl_did`, at `span`.
@@ -329,13 +467,9 @@ pub fn plan_missing_import(
     Some(Self::new_name_action(mistake, fix))
 }
 
-/// The action for a name that is the value of the wiring entry `impl_did`, whose key is `key`.
-///
-/// Postcondition: the requirements that the entry leaves unprovable are recorded first, whatever
-/// the action is, since the value resolves to nothing either way.
+/// The action for a name that is the value of a wiring entry whose key is `key`.
 #[cgp_fn]
 #[uses(
-    UnprovableRequirements,
     IsNameDeclared,
     CanListComponents,
     CanReadSourceText,
@@ -353,11 +487,7 @@ pub fn plan_value_name(
     planner: &mut NamesPlanner,
     name: &str,
     key: &EntryKey,
-    impl_did: DefId,
 ) -> Option<Claim<NameAction>> {
-    planner
-        .overflow_requirements
-        .extend(self.unprovable_requirements(key, impl_did));
     if planner
         .undeclared_in_cgp_impl
         .iter()
@@ -406,12 +536,7 @@ pub fn plan_provider_name(&self, planner: &mut NamesPlanner, name: &str) -> Opti
 ///
 /// Precondition: `slot` is a place inside a path. Any other gives `None`.
 #[cgp_fn]
-#[uses(
-    UnprovableRequirements,
-    IsNameDeclared,
-    CanListComponents,
-    PlanMissingImport
-)]
+#[uses(IsNameDeclared, CanListComponents, PlanMissingImport)]
 #[use_type(
     HasSpanType.Span,
     HasNameSlotType.{open NameSlot, open EntryKey},
@@ -427,19 +552,13 @@ pub fn plan_path_name(
     span: Span,
 ) -> Option<Claim<NameAction>> {
     let NameSlot::Inside {
-        key,
         impl_did,
-        in_value,
         whole_segment,
+        ..
     } = slot
     else {
         return None;
     };
-    if *in_value {
-        planner
-            .overflow_requirements
-            .extend(self.unprovable_requirements(key, *impl_did));
-    }
     if planner.reported_in_paths.iter().any(|known| known == name) {
         return Some(Claim::Drop);
     }
@@ -462,18 +581,15 @@ pub fn plan_path_name(
     )))
 }
 
-/// The requirements a wiring entry with an unresolved value leaves unprovable, as the compiler
-/// prints them up to the component's parameters: the entry's context implementing the consumer
-/// trait of the component its key names (`Person: CanGreet`, what a call reports), and using the
-/// component (`Person: CanUseComponent<GreeterComponent`, what a check reports, closed by `>` or
-/// followed by the parameters it checks). None for a key that names no component.
+/// The requirements that the wiring entry `impl_did` leaves unprovable when it wires the component
+/// of the key `marker` to nothing, as the compiler prints them up to the component's parameters.
+/// The entry's context implements the consumer trait (`Person: CanGreet`, what a call reports), and
+/// uses the component (`Person: CanUseComponent<GreeterComponent`, what a check reports, closed by
+/// `>` or followed by the parameters it checks). None for a key that names no component.
 #[cgp_fn]
 #[uses(CanFindKeyedConsumer, CanPrintRequirement)]
-#[use_type(HasDefIdType.DefId, HasNameSlotType.{open EntryKey})]
-pub fn unprovable_requirements(&self, key: &EntryKey, impl_did: DefId) -> Vec<String> {
-    let Some(marker) = key.item else {
-        return Vec::new();
-    };
+#[use_type(HasDefIdType.DefId)]
+pub fn unprovable_requirements(&self, marker: DefId, impl_did: DefId) -> Vec<String> {
     let Some(consumer) = self.consumer_trait_keyed_by(marker) else {
         return Vec::new();
     };

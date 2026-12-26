@@ -17,10 +17,10 @@ use cargo_cgp_wiring_names::{
     HasProviderHeaderType, HasUsePlaceType, ImportPathCounter, ImportPathCounterComponent,
     KeyedConsumerFinder, KeyedConsumerFinderComponent, NameSlot, NameSlotLister,
     NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace,
-    UsePlaceFinder, UsePlaceFinderComponent,
+    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
+    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
+    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
 };
 use cgp::prelude::*;
 
@@ -53,6 +53,8 @@ pub const GREETER: Trio = Trio {
 pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
+    /// The keys that an entry elsewhere wires, each with its context.
+    pub other_entries: Vec<(&'static str, &'static str)>,
     pub trios: Vec<Trio>,
     /// The names of the types that the program could import.
     pub declared: Vec<&'static str>,
@@ -112,6 +114,14 @@ impl NameSlotLister for NamesCx {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         let slots = self.slots.iter().filter(|(at, _)| at.0 == span.0);
         slots.map(|(_, slot)| *slot).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl OtherEntryFinder for NamesCx {
+    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool {
+        self.other_entries.contains(&(impl_did, item))
     }
 }
 
@@ -337,6 +347,7 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<At>,
         [
             NameSlotListerComponent,
+            OtherEntryFinderComponent,
             ProviderHeaderFinderComponent,
             ComponentListerComponent,
             KeyedConsumerFinderComponent,

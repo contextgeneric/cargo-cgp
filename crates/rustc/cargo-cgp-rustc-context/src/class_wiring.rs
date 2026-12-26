@@ -57,9 +57,9 @@ use cargo_cgp_rustc_wiring_conflicts::{
     RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
 use cargo_cgp_rustc_wiring_names::{
-    CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse, ListImplementors,
-    PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl,
-    ReadUseItems, SearchDefinitions, SearchProviderTraits,
+    CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
+    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadOwnGenerics, ReadSlotsFromHir,
+    ReadTextBeforeImpl, ReadUseItems, SearchDefinitions, SearchProviderTraits,
 };
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -82,9 +82,9 @@ use cargo_cgp_wiring_conflicts::{
 use cargo_cgp_wiring_names::{
     AttributeReaderComponent, ComponentListerComponent, EditablePlaceRecognizerComponent,
     ImportPathCounterComponent, KeyedConsumerFinderComponent, NameSlotListerComponent,
-    NamedDefinitionFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
-    ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
-    UnresolvedWiringName, UsePlaceFinderComponent,
+    NamedDefinitionFinderComponent, OtherEntryFinderComponent, ParamNameListerComponent,
+    ProviderHeaderFinderComponent, ProviderNameListerComponent, RequirementPrinterComponent,
+    ScopeReaderComponent, UnresolvedWiringName, UsePlaceFinderComponent,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -113,6 +113,7 @@ delegate_components! {
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         LifetimeEraserComponent: EraseRegions,
         NameSlotListerComponent: ReadSlotsFromHir,
+        OtherEntryFinderComponent: CompareEntries,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
         ComponentListerComponent: SearchProviderTraits,
         KeyedConsumerFinderComponent: FindConsumerOfMarker,
@@ -187,6 +188,7 @@ check_components! {
         OwnNameNamespaceDescriberComponent,
         LifetimeEraserComponent,
         NameSlotListerComponent,
+        OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,
         ComponentListerComponent,
         KeyedConsumerFinderComponent,

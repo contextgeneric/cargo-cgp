@@ -25,6 +25,8 @@ pub enum UnresolvedWiringName {
     DerivedComponentName(DerivedComponentName),
     /// `[CGP-E042]`: a key guessed from a consumer trait's name names no component.
     KeyNamesNoComponent(KeyNamesNoComponent),
+    /// `[CGP-E042]`: a key is close to the name of a component.
+    MisspelledKey(MisspelledKey),
     /// `[CGP-E043]`: a value names a provider that is never declared.
     ProviderNotDeclared(ProviderNotDeclared),
     /// `[CGP-E038]`: `#[cgp_impl]` names a provider struct that is never declared.
@@ -97,6 +99,15 @@ pub struct KeyNamesNoComponent {
     /// The consumer trait the key names without its suffix.
     pub consumer: String,
     /// The component of that consumer trait.
+    pub component: String,
+}
+
+/// A key names no component, and `component` is the closest name of one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MisspelledKey {
+    /// The key as written.
+    pub key: String,
+    /// The component with a similar name.
     pub component: String,
 }
 
@@ -249,12 +260,18 @@ pub fn derived_component_name_fix_message(imports_component: bool) -> &'static s
     }
 }
 
+/// The message that a similar component exists, which its name follows: in a help as text, or in a
+/// fix as the edit.
+pub const SIMILAR_COMPONENT_MESSAGE: &str = "a component with a similar name exists";
+
+/// The header for the key `key`, which names no component.
+fn unknown_key_header(key: &str) -> String {
+    format!("[{KEY_NAMES_NO_COMPONENT}] the wiring key `{key}` names no component")
+}
+
 /// The coded header for a key that names no component.
 pub fn plan_key_names_no_component(name: &KeyNamesNoComponent) -> String {
-    format!(
-        "[{KEY_NAMES_NO_COMPONENT}] the wiring key `{}` names no component",
-        name.key
-    )
+    unknown_key_header(&name.key)
 }
 
 /// The `help` that names the component of the consumer trait the key was guessed from.
@@ -393,6 +410,25 @@ impl ClassPlanner<KeyNamesNoComponent> {
     }
 
     fn span_policy(&self, _class: &KeyNamesNoComponent) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Plans a key that is close to a component's name (`[CGP-E042]`).
+#[cgp_impl(new PlanMisspelledKey)]
+impl ClassPlanner<MisspelledKey> {
+    fn plan_class(&self, class: &MisspelledKey) -> ClassPlan {
+        ClassPlan {
+            header: unknown_key_header(&class.key),
+            notes: Vec::new(),
+            helps: vec![format!(
+                "{SIMILAR_COMPONENT_MESSAGE}: `{}`",
+                class.component
+            )],
+        }
+    }
+
+    fn span_policy(&self, _class: &MisspelledKey) -> SpanPolicy {
         SpanPolicy::Primary
     }
 }

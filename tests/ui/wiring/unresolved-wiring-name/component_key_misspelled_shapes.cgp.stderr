@@ -1,53 +1,42 @@
-error[E0425]: cannot find type `GreeterComponet` in this scope
-  --> src/main.rs:47:9
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:46:9
    |
-47 |         GreeterComponet: parts::GreetHello,
-   |         ^^^^^^^^^^^^^^^ not found in this scope
+46 |         GreeterComponet: parts::GreetHello,
+   |         ^^^^^^^^^^^^^^^
    |
-help: you might be missing a type parameter
-   |
-47 |         GreeterComponet<GreeterComponet>: parts::GreetHello,
-   |                        +++++++++++++++++
+   = help: a component with a similar name exists: `GreeterComponent`
 
-error[E0425]: cannot find type `WelcomerComponet` in this scope
-  --> src/main.rs:55:17
+error[E0425]: [CGP-E042] the wiring key `WelcomerComponet` names no component
+  --> src/main.rs:54:17
    |
-51 | macro_rules! wire_welcome {
+50 | macro_rules! wire_welcome {
 ...
-55 |                 WelcomerComponet: WelcomeAll,
-   |                 ^^^^^^^^^^^^^^^^ not found in this scope
+54 |                 WelcomerComponet: WelcomeAll,
+   |                 ^^^^^^^^^^^^^^^^
 ...
-63 | wire_welcome!(Robot);
+62 | wire_welcome!(Robot);
    | -------------------- in this macro invocation
    |
-note: similarly named struct `WelcomerComponent` defined here
-  --> src/main.rs:33:17
-   |
-33 | #[cgp_component(Welcomer)]
-   |                 ^^^^^^^^
-help: a struct with a similar name exists
-   |
-55 |                 WelcomerComponent: WelcomeAll,
-   |                                +
+   = help: a component with a similar name exists: `WelcomerComponent`
 
 error[E0425]: cannot find type `WelcomeComponent` in this scope
-  --> src/main.rs:69:9
+  --> src/main.rs:68:9
    |
-69 |         WelcomeComponent: WelcomeAll,
+68 |         WelcomeComponent: WelcomeAll,
    |         ^^^^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `WelcomerComponent` defined here
-  --> src/main.rs:33:17
+  --> src/main.rs:32:17
    |
-33 | #[cgp_component(Welcomer)]
+32 | #[cgp_component(Welcomer)]
    |                 ^^^^^^^^
 help: a struct with a similar name exists
    |
-69 |         WelcomerComponent: WelcomeAll,
+68 |         WelcomerComponent: WelcomeAll,
    |                +
 help: consider importing this struct
    |
-15 + use crate::parts::WelcomeComponent;
+14 + use crate::parts::WelcomeComponent;
    |
 
 For more information about this error, try `rustc --explain E0425`.

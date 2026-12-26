@@ -33,29 +33,7 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
             continue;
         };
         let impl_did = local.to_def_id();
-        let trait_path = header.trait_ref.path;
-        let is_wiring = trait_path.res.opt_def_id().is_some_and(|trait_did| {
-            is_cgp_item(
-                tcx,
-                trait_did,
-                DELEGATE_COMPONENT_TRAIT,
-                CGP_COMPONENT_CRATE,
-            )
-        });
-        if is_wiring {
-            let Some(key_ty) = trait_path
-                .segments
-                .last()
-                .and_then(|segment| segment.args)
-                .and_then(|args| {
-                    args.args.iter().find_map(|arg| match arg {
-                        GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
-                        _ => None,
-                    })
-                })
-            else {
-                continue;
-            };
+        if let Some(key_ty) = wiring_key(tcx, &header.trait_ref) {
             let key = entry_key(key_ty);
             if same_range(key_ty.span, span) {
                 slots.push(NameSlot::<RustcFactTypes<'tcx>>::Key { key, impl_did });
@@ -89,6 +67,45 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
         }
     }
     slots
+}
+
+/// Whether an entry of the crate other than `impl_did` has the key `item`, for the same type.
+pub fn has_other_entry(tcx: TyCtxt<'_>, impl_did: DefId, item: DefId) -> bool {
+    let table = |did: DefId| tcx.type_of(did).instantiate_identity().skip_norm_wip();
+    local_trait_impls(tcx).any(|local| {
+        let other = local.to_def_id();
+        let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
+            return false;
+        };
+        let key = imp
+            .of_trait
+            .and_then(|header| wiring_key(tcx, &header.trait_ref));
+        other != impl_did
+            && key.is_some_and(|key| entry_key(key).item == Some(item))
+            && table(other) == table(impl_did)
+    })
+}
+
+/// The key that `trait_ref` names when it is one of `DelegateComponent`, or `None` for another
+/// trait.
+fn wiring_key<'hir>(
+    tcx: TyCtxt<'hir>,
+    trait_ref: &rustc_hir::TraitRef<'hir>,
+) -> Option<&'hir rustc_hir::Ty<'hir>> {
+    let trait_did = trait_ref.path.res.opt_def_id()?;
+    if !is_cgp_item(
+        tcx,
+        trait_did,
+        DELEGATE_COMPONENT_TRAIT,
+        CGP_COMPONENT_CRATE,
+    ) {
+        return None;
+    }
+    let args = trait_ref.path.segments.last()?.args?;
+    args.args.iter().find_map(|arg| match arg {
+        GenericArg::Type(ty) => Some(ty.as_unambig_ty()),
+        _ => None,
+    })
 }
 
 /// The key `ty` of an entry, with what it names.

@@ -1,13 +1,10 @@
 #![feature(prelude_import)]
 //! A wiring key whose component is not imported, on a context that is then called.
 //!
-//! The key is `[CGP-E041]`, with its import. The call overflows (`E0275`) on `Person: CanGreet`,
-//! only because the entry has no key. The tool expects an overflow from an entry's value alone, so
-//! this one stays beside the report that explains it.
+//! The key is `[CGP-E041]`, with its import. The call overflows (`E0275`) on `Person: CanGreet`
+//! only because the entry has no key, so the tool drops that error.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

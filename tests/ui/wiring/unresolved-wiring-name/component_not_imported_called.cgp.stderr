@@ -1,19 +1,12 @@
 error[E0425]: [CGP-E041] the component `GreeterComponent` is not in scope
-  --> src/main.rs:36:9
+  --> src/main.rs:33:9
    |
-36 |         GreeterComponent: GreetHello,
+33 |         GreeterComponent: GreetHello,
    |         ^^^^^^^^^^^^^^^^
    |
 help: import the component
    |
-14 + use crate::parts::GreeterComponent;
+11 + use crate::parts::GreeterComponent;
    |
 
-error[E0275]: overflow evaluating the requirement `Person: CanGreet`
-  --> src/main.rs:41:12
-   |
-41 |     Person.greet();
-   |            ^^^^^
-
-Some errors have detailed explanations: E0275, E0425.
-For more information about an error, try `rustc --explain E0275`.
+For more information about this error, try `rustc --explain E0425`.

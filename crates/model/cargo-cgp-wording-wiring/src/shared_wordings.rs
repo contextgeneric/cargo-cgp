@@ -89,10 +89,10 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ConsumerTraitAsKey,
-    DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
-    PlanComponentNotImported, PlanComponentNotInModule, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+    DerivedComponentName, KeyNamesNoComponent, MisspelledKey, PathTypeNotDeclared,
+    PlanCgpImplProviderNotDeclared, PlanComponentNotImported, PlanComponentNotInModule,
+    PlanConsumerTraitAsKey, PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey,
+    PlanPathTypeNotDeclared, PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -393,6 +393,7 @@ delegate_components! {
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
         @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
         @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
         @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
         @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,

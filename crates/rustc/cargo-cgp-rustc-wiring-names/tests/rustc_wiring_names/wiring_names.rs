@@ -7,9 +7,9 @@ use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_wiring_names::{
     AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
-    CanFindProviderHeader as _, CanFindUsePlace as _, CanListComponents as _,
-    CanListNameSlots as _, CanListParamNames as _, CanListProviderNames as _,
-    CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
+    CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
+    CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
+    CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _, CanReadScope as _,
     CanRecognizeEditablePlace as _, NameSlot,
 };
 use rustc_span::BytePos;
@@ -17,9 +17,9 @@ use rustc_span::def_id::DefId;
 
 use crate::rustc_wiring_names::support::{ReaderCx, trait_named, with_names};
 
-/// The first impl of `trait_name` in the program for a type whose text is `for_type`.
-fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
-    let mut impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
+/// The impls of `trait_name` in the program for a type whose text is `for_type`, in its order.
+fn impls_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> Vec<DefId> {
+    let impls = cx.tcx.hir_crate_items(()).definitions().filter(|&local| {
         let rustc_hir::def::DefKind::Impl { of_trait: true } = cx.tcx.def_kind(local) else {
             return false;
         };
@@ -33,7 +33,13 @@ fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
         name.as_deref() == Some(trait_name)
             && cx.source_text(item.self_ty.span).as_deref() == Some(for_type)
     });
-    impls.next().expect("the program has the impl").to_def_id()
+    impls.map(|local| local.to_def_id()).collect()
+}
+
+/// The first of [`impls_of`].
+fn impl_of(cx: ReaderCx<'_>, trait_name: &str, for_type: &str) -> DefId {
+    let impls = impls_of(cx, trait_name, for_type);
+    *impls.first().expect("the program has the impl")
 }
 
 /// What a place in the wiring is, with the key's text, the definition that the key names, and, for
@@ -191,6 +197,48 @@ fn the_entries_of_one_macro_share_a_place() {
         wire! { Person Robot }",
         &[("GreetNobody", &[value, value])],
     );
+}
+
+// Property: another entry counts when it has the component as its key for the same type with the
+//   same arguments. A key that does not resolve, one in a path, and a joined namespace do not.
+#[test]
+fn another_entry_wires_the_same_key_for_the_same_type() {
+    let items = "use cgp::prelude::*;
+        use shop::{GreeterComponent, GreetHello};
+        pub struct Twice;
+        delegate_components! { Twice { GreeterComponent: GreetHello, Missing: GreetHello } }
+        pub struct Once;
+        delegate_components! { Once { Missing: GreetHello } }
+        pub struct Path;
+        delegate_components! { Path { Missing: GreetHello, @app.GreeterComponent: GreetHello } }
+        pub struct Of<T>(T);
+        delegate_components! { Of<u8> { Missing: GreetHello } }
+        delegate_components! { Of<u16> { GreeterComponent: GreetHello, Missing: GreetHello } }";
+    with_names(items, |cx, _| {
+        let greeter = definition_of(cx.tcx, "shop::GreeterComponent");
+        for (context, expected) in [
+            ("Twice", true),
+            ("Once", false),
+            ("Path", false),
+            ("Of<u8>", false),
+            ("Of<u16>", true),
+        ] {
+            let entries: Vec<DefId> = impls_of(cx, "DelegateComponent", context);
+            let missing = *entries.last().expect("the context has an entry");
+            let missing = if context == "Path" {
+                entries[0]
+            } else {
+                missing
+            };
+            assert_eq!(
+                cx.has_other_entry(missing, greeter),
+                expected,
+                "`{context}`"
+            );
+        }
+        let only = impls_of(cx, "DelegateComponent", "Twice")[0];
+        assert!(!cx.has_other_entry(only, greeter), "the entry itself");
+    });
 }
 
 // Property: a header is found by its trait's name, with the name as written, the arguments that the

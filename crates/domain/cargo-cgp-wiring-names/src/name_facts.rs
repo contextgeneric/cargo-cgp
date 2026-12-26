@@ -131,6 +131,18 @@ pub trait CanListNameSlots {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot>;
 }
 
+/// Finding whether a context wires a component twice.
+#[cgp_component(OtherEntryFinder)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanFindOtherEntry {
+    /// Whether another entry than the one of the impl `impl_did` has the key `item`, in the wiring
+    /// of the same type with the same arguments. An entry that this crate does not write out for
+    /// the key, such as a joined namespace, does not count.
+    ///
+    /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
+    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool;
+}
+
 /// Finding the header of a provider's impl.
 #[cgp_component(ProviderHeaderFinder)]
 #[use_type(HasSpanType.Span, HasProviderHeaderType.ProviderHeader)]

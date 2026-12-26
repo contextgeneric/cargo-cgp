@@ -13,7 +13,8 @@ use cgp::prelude::*;
 
 use crate::{
     COMPONENT_IMPORT_FIX_MESSAGE, CanCountImportPaths, CanFindUsePlace, CanRecognizeEditablePlace,
-    ComponentNotImported, HasUsePlaceType, UsePlace, component_import_line,
+    ComponentNotImported, HasUsePlaceType, SIMILAR_COMPONENT_MESSAGE, UsePlace,
+    component_import_line,
 };
 
 /// The fix worded `message` that makes `edits` and keeps the name at `name_span` unchanged, as a
@@ -81,4 +82,17 @@ pub fn import_fix(
         name_span,
         one_path,
     )
+}
+
+/// The fix that writes the similar name `component` in place of the key at `span`, for the reader
+/// to choose. `None` when the program cannot edit the place, as in a macro's body.
+#[cgp_fn]
+#[uses(CanRecognizeEditablePlace)]
+#[use_type(HasSpanType.Span, HasReshapeType.{open Suggestion})]
+pub fn similar_component_fix(&self, component: &str, span: Span) -> Option<Suggestion> {
+    self.can_offer_fix(span).then(|| Suggestion {
+        message: SIMILAR_COMPONENT_MESSAGE.to_owned(),
+        parts: vec![(span, component.to_owned())],
+        machine_applicable: false,
+    })
 }

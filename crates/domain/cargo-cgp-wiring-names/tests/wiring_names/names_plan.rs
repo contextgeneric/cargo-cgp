@@ -2,9 +2,9 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, KeyNamesNoComponent, NameAction, NameSlot,
-    PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared,
-    UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
+    CgpImplProviderNotDeclared, ComponentNotImported, KeyNamesNoComponent, MisspelledKey,
+    NameAction, NameSlot, PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader,
+    ProviderNotDeclared, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, program};
@@ -95,38 +95,57 @@ const TWIN: Trio = Trio {
     marker: "mall::GreeterComponent",
 };
 
-// Property: a key is one component to import, or the guessed key of one consumer trait, or left. It
-//   leaves no requirement unprovable.
+// Property: a key is one component to import, or the guessed key of one consumer trait, or left.
+//   Each component of its own name, or of the trait that it was guessed from, is left unprovable,
+//   also when the key itself is left.
 #[test]
-fn a_key_names_one_component_or_one_consumer_trait() {
+fn a_key_leaves_the_component_that_it_names_unprovable() {
     let guessed = UnresolvedWiringName::KeyNamesNoComponent(KeyNamesNoComponent {
         key: "CanGreetComponent".to_owned(),
         consumer: "CanGreet".to_owned(),
         component: "GreeterComponent".to_owned(),
     });
-    for (written, trios, private, expected) in [
+    let imported = || Some((not_imported(GREETER.marker), true));
+    let greeter = || requirements("Person");
+    let both = [greeter(), greeter()].concat();
+    for (written, trios, private, expected, unprovable) in [
         (
             "GreeterComponent",
             vec![GREETER],
             vec![],
-            Some((not_imported(GREETER.marker), true)),
+            imported(),
+            greeter(),
         ),
-        ("GreeterComponent", vec![GREETER, TWIN], vec![], None),
+        (
+            "GreeterComponent",
+            vec![GREETER, TWIN],
+            vec![],
+            None,
+            both.clone(),
+        ),
         (
             "GreeterComponent",
             vec![GREETER],
             vec![GREETER.marker],
             None,
+            greeter(),
         ),
         (
             "CanGreetComponent",
             vec![GREETER],
             vec![],
             Some((guessed, false)),
+            greeter(),
         ),
-        ("CanGreetComponent", vec![GREETER, TWIN], vec![], None),
-        ("CanWaveComponent", vec![GREETER], vec![], None),
-        ("CanGreet", vec![GREETER], vec![], None),
+        (
+            "CanGreetComponent",
+            vec![GREETER, TWIN],
+            vec![],
+            None,
+            vec![],
+        ),
+        ("CanWaveComponent", vec![GREETER], vec![], None, vec![]),
+        ("CanGreet", vec![GREETER], vec![], None, vec![]),
     ] {
         let at = At(10, written);
         let cx = NamesCx {
@@ -138,7 +157,68 @@ fn a_key_names_one_component_or_one_consumer_trait() {
         let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
         let expected = expected.as_ref().map(|(name, fix)| (name, *fix));
         assert_eq!(found, expected, "`{written}` among {trios:?}");
-        assert!(plan.overflow_requirements.is_empty());
+        assert_eq!(plan.overflow_requirements, unprovable, "`{written}`");
+    }
+}
+
+// Property: a key close to a component's name is that component misspelled, with an edit exactly
+//   where the component is in scope. It is left when a type of its name is declared, which it then
+//   lacks the import of.
+#[test]
+fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
+    let at = At(10, "GreeterComponet");
+    let misspelled = UnresolvedWiringName::MisspelledKey(MisspelledKey {
+        key: "GreeterComponet".to_owned(),
+        component: "GreeterComponent".to_owned(),
+    });
+    for (in_scope, declared, expected) in [
+        (true, false, Some((&misspelled, true))),
+        (false, false, Some((&misspelled, false))),
+        (true, true, None),
+    ] {
+        let mut cx = NamesCx {
+            slots: vec![(at, as_key())],
+            ..program(&[GREETER])
+        };
+        if in_scope {
+            cx.scope.push((GREETER.marker, true));
+        }
+        if declared {
+            cx.declared.push("GreeterComponet");
+        }
+        let plan = plan(&cx, &[at]);
+        let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+        assert_eq!(found, expected, "in scope {in_scope}, declared {declared}");
+        let unprovable = if declared {
+            vec![]
+        } else {
+            requirements("Person")
+        };
+        assert_eq!(plan.overflow_requirements, unprovable);
+    }
+}
+
+// Property: a key records nothing for a component that the same context also wires elsewhere, and
+//   is reported all the same.
+// Concern: the overflow of a cycle in the other entry would be dropped as the key's consequence.
+// Handled: only a component without another entry is recorded.
+#[test]
+fn a_component_wired_by_another_entry_keeps_its_overflow() {
+    for written in ["GreeterComponent", "CanGreetComponent", "GreeterComponet"] {
+        let at = At(10, written);
+        for (context, unprovable) in [("Person", vec![]), ("Robot", requirements("Person"))] {
+            let cx = NamesCx {
+                slots: vec![(at, as_key())],
+                other_entries: vec![(context, GREETER.marker)],
+                ..program(&[GREETER])
+            };
+            let plan = plan(&cx, &[at]);
+            assert!(plan.actions[0].is_some(), "`{written}` is reported");
+            assert_eq!(
+                plan.overflow_requirements, unprovable,
+                "`{written}` beside an entry of `{context}`"
+            );
+        }
     }
 }
 
