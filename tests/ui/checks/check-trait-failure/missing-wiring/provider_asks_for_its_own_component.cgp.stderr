@@ -1,0 +1,37 @@
+error[E0277]: the trait bound `GreetTwice<Polite>: DelegateComponent<GreeterComponent>` is not satisfied
+  --> src/main.rs:42:9
+   |
+42 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<GreeterComponent>` is not implemented for `GreetTwice<Polite>`
+  --> src/main.rs:22:16
+   |
+22 | #[cgp_impl(new GreetTwice<Tone>)]
+   |                ^^^^^^^^^^
+help: the trait `DelegateComponent<GreeterComponent>` is implemented for `App`
+  --> src/main.rs:36:9
+   |
+36 |         GreeterComponent: GreetTwice<Polite>,
+   |         ^^^^^^^^^^^^^^^^
+note: required for the provider `GreetTwice<Polite>` to implement the provider trait `Greeter` for the context `App`
+  --> src/main.rs:22:1
+   |
+22 | #[cgp_impl(new GreetTwice<Tone>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+25 |     GreetTwice<Tone>: DelegateComponent<GreeterComponent>,
+   |                       ----------------------------------- unsatisfied trait bound introduced here
+   = note: required for the context `App` to implement the consumer trait `CanGreet`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:40:1
+   |
+40 | / check_components! {
+41 | |     App {
+42 | |         GreeterComponent,
+43 | |     }
+44 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

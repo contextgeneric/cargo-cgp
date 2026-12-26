@@ -1,0 +1,19 @@
+error[E0277]: [CGP-E001] missing entry for `GreeterComponent` in provider `Spare`
+  --> src/main.rs:25:26
+   |
+25 |         GreeterComponent -> Spare,
+   |                          ^^^^^^^^
+...
+39 |         GreeterComponent,
+   |         ---------------- also required here
+   |
+   = note: root cause: [CGP-E114] missing entry for `GreeterComponent` in provider `Spare`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanGreet` for context `Bundle`
+             │ └─ [CGP-E114] missing entry for `GreeterComponent` in provider `Spare`
+             └─ [CGP-E101] consumer trait impl `CanGreet` for context `App`
+               └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `Bundle`
+                 └─ [CGP-E114] missing entry for `GreeterComponent` in provider `Spare`
+   = help: add an entry for `GreeterComponent` to `Spare`
+
+For more information about this error, try `rustc --explain E0277`.
