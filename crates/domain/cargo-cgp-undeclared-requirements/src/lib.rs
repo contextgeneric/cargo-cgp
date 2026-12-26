@@ -20,10 +20,10 @@ pub use code::{ABSTRACT_TYPE_NOT_IMPORTED, UNDECLARED_REQUIREMENT};
 pub use definition_facts::{
     AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
     BlanketImplListerComponent, CanListAssociatedItems, CanListBlanketImpls,
-    CanListContextParamImpls, CanListMethodOwners, CanListTraitRequirements, CanPrintContextBound,
+    CanListContextParamImpls, CanListItemsAround, CanListTraitRequirements, CanPrintContextBound,
     CanReadPrecedingText, CanSearchTraits, ContextBoundPrinter, ContextBoundPrinterComponent,
     ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
     PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };

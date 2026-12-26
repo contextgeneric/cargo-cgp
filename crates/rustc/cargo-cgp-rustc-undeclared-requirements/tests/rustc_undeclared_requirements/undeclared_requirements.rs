@@ -6,11 +6,12 @@ use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
     CanListAssociatedItems as _, CanListBlanketImpls as _, CanListContextParamImpls as _,
-    CanListMethodOwners as _, CanListTraitRequirements as _, CanPrintContextBound as _,
-    CanReadPrecedingText as _, CanSearchTraits as _, MethodOwner,
+    CanListItemsAround as _, CanListTraitRequirements as _, CanPrintContextBound as _,
+    CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
+use rustc_span::{BytePos, Pos as _};
 
 use crate::rustc_undeclared_requirements::support::{ReaderCx, trait_named, with_items};
 
@@ -216,42 +217,94 @@ fn the_requirements_of_a_component_stand_in_the_order_of_its_provider_trait() {
     });
 }
 
-// Property: the postcondition of `method_owners_at`: each impl or trait with a method around the
-//   place, traits first.
-// Concern: a component's default method is in its two traits and in no impl of the program.
+// Property: the postcondition of `items_around`: each trait with an item around the place, and then
+//   each impl with an item around it or a name at it in its header.
+// Concern: a component's default method is in its two traits and in no impl of the program, and a
+//   bound of a component is copied into impls.
+// Concern: a macro gives `Self` another place than the name after it, so the place of the whole
+//   path does not hold the name.
 #[test]
-fn a_place_is_in_the_methods_around_it() {
+fn a_place_is_in_the_items_around_it() {
     let items = "
+        pub trait HasMark { type Mark; }
+        pub trait HasDot { type Dot; }
         #[cgp_component(Greeter)]
-        pub trait CanGreet { fn greet(&self, _early: u8) { let _default = 1; } }
-        #[cgp_impl(new GreetHello)]
-        impl Greeter { fn greet(&self, _late: u8) { let _nested = || { let _inner = 1; }; } }
-        pub struct Bag;
-        impl Bag { pub const SIZE: usize = { 7 }; pub fn own(&self) { let _own = 1; } }
-        pub fn free() { let _free = 1; }
+        pub trait CanGreet<Item> where Self: HasDot<Dot: Default> {
+            type Output: Clone;
+            fn greet(&self, _early: u8) { let _default = 1; }
+        }
+        #[cgp_impl(new GreetHello<Inner>)]
+        #[uses(HasMark, HasDot<Dot: Default>, AsRef<i8>)]
+        impl<Inner: From<i16>> Greeter<(i32, Self::Mark)>
+        where
+            Self::Mark: Copy,
+            Inner: Into<<Self as HasMark>::Mark>,
+        {
+            type Output = i64;
+            fn greet(&self, _late: u8) { let _nested = || { let _inner = 1; }; }
+        }
+        pub struct Bag<T>(pub T);
+        impl<T> Bag<T> { pub const SIZE: usize = { 7 }; pub fn own(&self) { let _own = 1; } }
+        pub fn free() where u8: Copy { let _free = 1; }
     ";
     with_items(items, |cx, source| {
-        let owners = |text: &str| -> Vec<String> {
-            let found = cx.method_owners_at(last_place_of(cx.tcx, source, text));
-            found
-                .into_iter()
-                .map(|owner| match owner {
-                    MethodOwner::<ReaderCx<'_>>::Trait(did) => cx.item_name(did),
-                    MethodOwner::<ReaderCx<'_>>::Impl(did) => {
-                        format!("impl {}", cx.tcx.type_of(did).skip_binder())
-                    }
-                })
-                .collect()
+        let names = |found: &[ItemAround<ReaderCx<'_>>]| -> Vec<String> {
+            let items = found.iter().map(|item| match *item {
+                ItemAround::<ReaderCx<'_>>::Trait(did) => cx.item_name(did),
+                ItemAround::<ReaderCx<'_>>::Impl(did) => {
+                    format!("impl {}", cx.tcx.type_of(did).skip_binder())
+                }
+            });
+            items.collect()
         };
+        let around = |text: &str| names(&cx.items_around(last_place_of(cx.tcx, source, text)));
         for text in ["_early", "let _default = 1;"] {
-            assert_eq!(owners(text)[..2], ["CanGreet", "Greeter"], "at `{text}`");
+            assert_eq!(around(text)[..2], ["CanGreet", "Greeter"], "at `{text}`");
         }
-        for text in ["_late", "let _nested", "let _inner = 1;"] {
-            assert_eq!(owners(text), ["impl GreetHello"], "at `{text}`");
+        for text in ["_late", "let _nested", "let _inner = 1;", "i64"] {
+            assert_eq!(around(text), ["impl GreetHello<Inner>"], "at `{text}`");
         }
-        assert_eq!(owners("let _own = 1;"), ["impl Bag"]);
-        for text in ["{ 7 }", "let _free = 1;", "new GreetHello"] {
-            assert_eq!(owners(text), Vec::<String>::new(), "at `{text}`");
+        // The macro copies the bounds into the impl of the provider's marker, after the provider's.
+        let copied = ["impl GreetHello<Inner>"; 2];
+        // A name that the macro writes stands at the whole attribute.
+        for text in ["i8", "i16", "i32", "new GreetHello"] {
+            assert_eq!(around(text), copied, "at `{text}`");
+        }
+        for before in ["Self::", "HasMark>::"] {
+            let path = last_place_of(cx.tcx, source, &format!("{before}Mark"));
+            let name = path.with_lo(path.lo() + BytePos::from_usize(before.len()));
+            assert_eq!(names(&cx.items_around(name)), copied, "after `{before}`");
+        }
+        for text in ["{ 7 }", "let _own = 1;"] {
+            assert_eq!(around(text), ["impl Bag<T>"], "at `{text}`");
+        }
+        for text in ["let _free = 1;", "Bag<T>", "u8: Copy"] {
+            assert_eq!(around(text), Vec::<String>::new(), "at `{text}`");
+        }
+    });
+}
+
+// Property: a name in a bound that a component has on its context is in the impls that the macro
+//   copies the bound into, and in no trait.
+#[test]
+fn a_bound_of_a_component_is_in_its_impls_alone() {
+    let items = "
+        pub trait HasMark { type Mark; }
+        #[cgp_component(Greeter)]
+        #[extend(HasMark, From<i8>)]
+        pub trait CanGreet where Self: Into<i16> { fn greet(&self); }
+    ";
+    with_items(items, |cx, source| {
+        for text in ["i8", "i16"] {
+            let found = cx.items_around(last_place_of(cx.tcx, source, text));
+            assert!(!found.is_empty(), "at `{text}`");
+            for item in found {
+                let ItemAround::<ReaderCx<'_>>::Impl(did) = item else {
+                    panic!("a trait is around `{text}`: {item:?}");
+                };
+                let of = cx.impl_header(did).trait_did;
+                assert!(["CanGreet", "Greeter", "IsProviderFor"].contains(&&*cx.item_name(of)));
+            }
         }
     });
 }

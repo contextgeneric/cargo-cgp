@@ -2,7 +2,7 @@
 
 use cargo_cgp_undeclared_requirements::{
     ClassifyUnimportedAbstractType as _, DetectedUnimportedAbstractType, EnclosingDefinition as _,
-    MethodOwner, UnimportedAbstractType,
+    ItemAround, UnimportedAbstractType,
 };
 
 use crate::undeclared_requirements::definition_cx::{
@@ -23,7 +23,7 @@ fn a_type_is_reported_on_the_context_alone() {
     let classify = |caret, qself| shop().classify_unimported_abstract_type(caret, "Error", qself);
     for qself in ["Self", "__Context__"] {
         assert_eq!(classify(IN_METHOD, qself).as_ref(), Some(&expected));
-        assert_eq!(classify(at(300, 305), qself), None, "outside a method");
+        assert_eq!(classify(at(300, 305), qself), None, "outside the provider");
     }
     for qself in ["Inner", "Context", ""] {
         assert_eq!(classify(IN_METHOD, qself), None, "on `{qself}`");
@@ -83,11 +83,11 @@ fn one_trait_alone_has_to_declare_the_type() {
     assert_eq!(trait_of(&program), None, "no trait");
 }
 
-// Property: the postcondition of `enclosing_definition`, for each kind of owner, and the first
+// Property: the postcondition of `enclosing_definition`, for each kind of item, and the first
 //   definition decides.
 #[test]
 fn a_definition_is_told_from_an_ordinary_impl_or_trait() {
-    let enclosing = |owners: &[MethodOwner<ProgramCx>]| {
+    let enclosing = |items: &[ItemAround<ProgramCx>]| {
         let mut program = shop();
         program
             .traits
@@ -100,26 +100,26 @@ fn a_definition_is_told_from_an_ordinary_impl_or_trait() {
             ("fns::Wave", "impl Wave"),
             ("shop::HasName", "impl HasName by hand"),
         ];
-        program.methods = owners.iter().map(|&owner| (at(140, 180), owner)).collect();
+        program.around = items.iter().map(|&item| (at(140, 180), item)).collect();
         program.enclosing_definition(IN_METHOD)
     };
-    let by_hand = MethodOwner::<ProgramCx>::Impl("impl Other");
-    let plain = MethodOwner::<ProgramCx>::Trait("shop::HasName");
+    let by_hand = ItemAround::<ProgramCx>::Impl("impl Other");
+    let plain = ItemAround::<ProgramCx>::Trait("shop::HasName");
     for (owner, item) in [
-        (MethodOwner::<ProgramCx>::Impl(PROVIDER_IMPL), PROVIDER_IMPL),
+        (ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL), PROVIDER_IMPL),
         (
-            MethodOwner::<ProgramCx>::Trait("shop::CanGreet"),
+            ItemAround::<ProgramCx>::Trait("shop::CanGreet"),
             "shop::CanGreet",
         ),
         (
-            MethodOwner::<ProgramCx>::Trait("shop::Greeter"),
+            ItemAround::<ProgramCx>::Trait("shop::Greeter"),
             "shop::Greeter",
         ),
-        (MethodOwner::<ProgramCx>::Trait("fns::Wave"), "fns::Wave"),
+        (ItemAround::<ProgramCx>::Trait("fns::Wave"), "fns::Wave"),
     ] {
         assert_eq!(enclosing(&[owner]), Some(item));
         assert_eq!(enclosing(&[by_hand, plain, owner]), Some(item));
-        let later = MethodOwner::<ProgramCx>::Impl("impl Wave");
+        let later = ItemAround::<ProgramCx>::Impl("impl Wave");
         assert_eq!(enclosing(&[owner, later]), Some(item));
     }
     assert_eq!(enclosing(&[by_hand, plain]), None);

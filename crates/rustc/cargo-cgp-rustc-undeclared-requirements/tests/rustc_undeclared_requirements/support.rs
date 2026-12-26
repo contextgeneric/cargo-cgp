@@ -11,11 +11,11 @@ pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cargo_cgp_rustc_undeclared_requirements::{
     PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    ReadItemsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedItemListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, MethodOwnerListerComponent, PrecedingTextReaderComponent,
+    ContextParamImplListerComponent, ItemsAroundListerComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cgp::prelude::*;
@@ -43,7 +43,7 @@ delegate_components! {
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         ImplHeaderReaderComponent: ReadImplTraitRef,
         ItemNamerComponent: NameItemByDefId,
-        MethodOwnerListerComponent: ReadMethodsAround,
+        ItemsAroundListerComponent: ReadItemsAround,
         PrecedingTextReaderComponent: ReadSourceBefore,
         TraitRequirementListerComponent: ReadTraitClauses,
         TraitSearcherComponent: SearchTraits,

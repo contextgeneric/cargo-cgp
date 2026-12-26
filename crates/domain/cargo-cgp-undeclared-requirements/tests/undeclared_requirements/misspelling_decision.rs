@@ -20,7 +20,7 @@ fn writing(qualifier: &str, written: &str) -> (ProgramCx, ByteRange) {
     program.source = Some(source.leak());
     let place = |offset: usize| u32::try_from(offset).expect("a short text");
     let caret = at(place(lo), place(lo + written.len()));
-    program.methods[0].0 = at(140, 300);
+    program.around[0].0 = at(140, 300);
     (program, caret)
 }
 
@@ -60,7 +60,7 @@ fn a_name_without_an_import_to_correct_is_left() {
         "an unknown trait"
     );
     let mut outside = program.clone();
-    outside.methods.clear();
+    outside.around.clear();
     assert_eq!(classify(&outside, "HasErrorType"), None, "no definition");
     let mut unread = program.clone();
     unread.source = None;

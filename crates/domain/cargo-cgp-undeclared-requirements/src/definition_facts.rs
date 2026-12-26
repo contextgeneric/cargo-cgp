@@ -36,9 +36,9 @@ pub mod definition_types {
         pub bounded: Ty,
     }
 
-    /// The impl or the trait that a method belongs to.
+    /// An impl or a trait around a place.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum MethodOwner {
+    pub enum ItemAround {
         /// An impl, of a trait or of a type's own methods.
         Impl(DefId),
         /// The trait that declares the method.
@@ -94,17 +94,22 @@ pub trait CanPrintContextBound {
     ) -> String;
 }
 
-/// Finding the definitions around a place.
-#[cgp_component(MethodOwnerLister)]
-#[use_type(HasSpanType.Span, HasDefinitionTypes.MethodOwner)]
-pub trait CanListMethodOwners {
-    /// What each method of this crate belongs to whose signature or body holds `caret`, once for
-    /// each such method: those that traits declare first, and then those of impls. Several can hold
-    /// one place, since a macro can copy a method into more than one item.
+/// Finding the traits and impls around a place.
+#[cgp_component(ItemsAroundLister)]
+#[use_type(HasSpanType.Span, HasDefinitionTypes.ItemAround)]
+pub trait CanListItemsAround {
+    /// The traits and impls of this crate that hold `caret`, the traits first. Several can hold one
+    /// place, since a macro can copy what the program writes into more than one item.
+    ///
+    /// A trait holds a place in a function, type, or constant that it declares. An impl holds one
+    /// in such an item too, and the place of a name in the trait that it is for, in a bound on its
+    /// parameters, or in its `where` clause. So a name in a bound that a trait has on itself is in
+    /// no trait, and in each impl that a macro copied the bound into.
+    /// A name that a macro writes stands at the call of the macro.
     ///
     /// The answer reads the program's source alone, so it can be asked while the compiler still
     /// works out the item.
-    fn method_owners_at(&self, caret: Span) -> Vec<MethodOwner>;
+    fn items_around(&self, caret: Span) -> Vec<ItemAround>;
 }
 
 /// Listing the impls of a trait that stand under no type.

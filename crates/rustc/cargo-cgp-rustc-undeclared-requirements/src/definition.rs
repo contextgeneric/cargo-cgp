@@ -6,6 +6,8 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use std::ops::ControlFlow;
+
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasSpanType, HasTyType};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, trait_path_named};
@@ -16,13 +18,13 @@ use cargo_cgp_undeclared_requirements::{
     AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
     ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
     PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
 use cgp::prelude::*;
-use rustc_hir::def::DefKind;
-use rustc_hir::{ImplItemKind, ItemKind};
+use rustc_hir::intravisit::{self, Visitor};
+use rustc_hir::{Impl, ImplItemKind, ItemKind, PathSegment};
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
@@ -99,38 +101,43 @@ impl<'tcx> ContextBoundPrinter {
     }
 }
 
-/// Reads the methods of the crate from the HIR.
-#[cgp_impl(new ReadMethodsAround)]
+/// Reads the traits and impls of the crate from the HIR.
+#[cgp_impl(new ReadItemsAround)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
     HasDefIdType.{DefId = DefId},
     HasSpanType.{Span = Span},
-    HasDefinitionTypes.{open MethodOwner},
+    HasDefinitionTypes.{open ItemAround},
 )]
-impl<'tcx> MethodOwnerLister {
-    fn method_owners_at(&self, caret: Span) -> Vec<MethodOwner> {
+impl<'tcx> ItemsAroundLister {
+    fn items_around(&self, caret: Span) -> Vec<ItemAround> {
         let tcx = self.tcx();
-        let items = tcx.hir_crate_items(());
-        let methods = items
-            .trait_items()
-            .map(|id| id.owner_id.def_id)
-            .chain(items.impl_items().map(|id| id.owner_id.def_id));
-        methods
-            .filter(|&method| {
-                tcx.def_kind(method) == DefKind::AssocFn
-                    && tcx
-                        .hir_span_with_body(tcx.local_def_id_to_hir_id(method))
-                        .contains(caret)
-            })
-            .filter_map(|method| {
-                let parent = tcx.local_parent(method);
-                match tcx.def_kind(parent) {
-                    DefKind::Impl { .. } => Some(MethodOwner::Impl(parent.to_def_id())),
-                    DefKind::Trait => Some(MethodOwner::Trait(parent.to_def_id())),
-                    _ => None,
+        let mut traits = Vec::new();
+        let mut impls = Vec::new();
+        for id in tcx.hir_crate_items(()).free_items() {
+            let item = id.owner_id.to_def_id();
+            match tcx.hir_item(id).kind {
+                ItemKind::Trait { items, .. } => {
+                    if items
+                        .iter()
+                        .any(|item| holds(tcx, item.owner_id.def_id, caret))
+                    {
+                        traits.push(ItemAround::Trait(item));
+                    }
                 }
-            })
-            .collect()
+                ItemKind::Impl(ref imp) => {
+                    let mut members = imp.items.iter();
+                    if members.any(|item| holds(tcx, item.owner_id.def_id, caret))
+                        || is_in_header(imp, caret)
+                    {
+                        impls.push(ItemAround::Impl(item));
+                    }
+                }
+                _ => {}
+            }
+        }
+        traits.append(&mut impls);
+        traits
     }
 }
 
@@ -202,6 +209,38 @@ impl<'tcx> PrecedingTextReader {
         let source_map = self.tcx().sess.source_map();
         source_map.span_to_prev_source(span).ok()
     }
+}
+
+/// Whether the item `member` of a trait or an impl holds `caret`, in its signature or its body.
+fn holds(tcx: TyCtxt<'_>, member: LocalDefId, caret: Span) -> bool {
+    let whole = tcx.hir_span_with_body(tcx.local_def_id_to_hir_id(member));
+    whole.contains(caret)
+}
+
+/// Whether a name at `caret` stands in the trait that `imp` names, or in a bound of the impl: one
+/// in its `where` clause, one beside a parameter, or one that an attribute gives it.
+///
+/// The name's own place decides. A macro that rewrites `Self` gives the word another place, and the
+/// place of the whole path `Self::Error` then says nothing.
+fn is_in_header<'tcx>(imp: &'tcx Impl<'tcx>, caret: Span) -> bool {
+    struct FindName {
+        caret: Span,
+    }
+    impl<'tcx> Visitor<'tcx> for FindName {
+        type Result = ControlFlow<()>;
+
+        fn visit_path_segment(&mut self, segment: &'tcx PathSegment<'tcx>) -> Self::Result {
+            if segment.ident.span.contains(self.caret) {
+                return ControlFlow::Break(());
+            }
+            intravisit::walk_path_segment(self, segment)
+        }
+    }
+    let mut find = FindName { caret };
+    let in_trait = imp
+        .of_trait
+        .is_some_and(|of_trait| find.visit_trait_ref(&of_trait.trait_ref).is_break());
+    in_trait || find.visit_generics(imp.generics).is_break()
 }
 
 /// The bytes of the body of each of the impl's methods.

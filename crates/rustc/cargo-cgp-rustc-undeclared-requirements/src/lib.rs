@@ -16,6 +16,6 @@ mod use_type_misspelling;
 
 pub use definition::{
     PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    ReadItemsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 pub use use_type_misspelling::ReshapeUseTypeMisspellings;

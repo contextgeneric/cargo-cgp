@@ -1,12 +1,9 @@
 #![feature(prelude_import)]
 //! `Self::Error` without its import in a provider's associated type and in its `where` clause.
 //!
-//! The tool looks for the use inside a method alone, so it leaves rustc's `E0220`, which names the
-//! generated `__Context__`, although `#[use_type(HasErrorType.Error)]` is the fix here too.
+//! Each provider gets a `[CGP-E035]` that names the import, `#[use_type(HasErrorType.Error)]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

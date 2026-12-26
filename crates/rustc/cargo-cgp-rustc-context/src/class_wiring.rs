@@ -46,7 +46,7 @@ use cargo_cgp_rustc_trait_misuse::{
 };
 use cargo_cgp_rustc_undeclared_requirements::{
     PrintBoundOnSelf, ReadAssociatedItems, ReadBlanketImpls, ReadImplsWithContextParam,
-    ReadMethodsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
+    ReadItemsAround, ReadSourceBefore, ReadTraitClauses, SearchTraits,
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
@@ -67,7 +67,7 @@ use cargo_cgp_trait_misuse::{
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedItemListerComponent, BlanketImplListerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, MethodOwnerListerComponent, PrecedingTextReaderComponent,
+    ContextParamImplListerComponent, ItemsAroundListerComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
@@ -163,7 +163,7 @@ delegate_components! {
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         TraitRequirementListerComponent: ReadTraitClauses,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
-        MethodOwnerListerComponent: ReadMethodsAround,
+        ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
         AssociatedItemListerComponent: ReadAssociatedItems,
         TraitSearcherComponent: SearchTraits,
@@ -242,7 +242,7 @@ check_components! {
         ContextParamImplListerComponent,
         TraitRequirementListerComponent,
         ContextBoundPrinterComponent,
-        MethodOwnerListerComponent,
+        ItemsAroundListerComponent,
         BlanketImplListerComponent,
         AssociatedItemListerComponent,
         TraitSearcherComponent,

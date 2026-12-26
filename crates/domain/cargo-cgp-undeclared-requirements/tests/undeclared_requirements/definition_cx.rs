@@ -17,7 +17,7 @@ use cargo_cgp_undeclared_requirements::{
     AssociatedItemLister, AssociatedItemListerComponent, BlanketImplLister,
     BlanketImplListerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
     ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, HasDefinitionTypes,
-    MethodOwner, MethodOwnerLister, MethodOwnerListerComponent, PrecedingTextReader,
+    ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PrecedingTextReader,
     PrecedingTextReaderComponent, TraitRequirement, TraitRequirementLister,
     TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
 };
@@ -59,8 +59,8 @@ pub struct ProgramCx {
     pub required: Vec<(&'static str, TraitRequirement<ProgramCx>)>,
     /// What holds under the declarations of each impl.
     pub declared: Vec<(&'static str, Bound)>,
-    /// The methods, each with its place and what it belongs to.
-    pub methods: Vec<(ByteRange, MethodOwner<ProgramCx>)>,
+    /// The impls and traits, each with a place in it.
+    pub around: Vec<(ByteRange, ItemAround<ProgramCx>)>,
     /// The impls for a type parameter: the trait, and the impl.
     pub blanket: Vec<(&'static str, &'static str)>,
     pub traits: Vec<Trait>,
@@ -160,7 +160,7 @@ pub fn shop() -> ProgramCx {
             ),
         ],
         declared: Vec::new(),
-        methods: vec![(at(140, 180), MethodOwner::<ProgramCx>::Impl(PROVIDER_IMPL))],
+        around: vec![(at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL))],
         blanket: Vec::new(),
         traits: vec![
             declares("shop::Greeter", Kind::Provider, 10, &[]),
@@ -270,15 +270,15 @@ impl ContextBoundPrinter {
 }
 
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasSpanType.{Span = ByteRange}, HasDefinitionTypes.{open MethodOwner})]
-impl MethodOwnerLister {
-    fn method_owners_at(
+#[use_type(HasSpanType.{Span = ByteRange}, HasDefinitionTypes.{open ItemAround})]
+impl ItemsAroundLister {
+    fn items_around(
         &self,
-        #[implicit] methods: &Vec<(ByteRange, MethodOwner)>,
+        #[implicit] around: &Vec<(ByteRange, ItemAround)>,
         caret: Span,
-    ) -> Vec<MethodOwner> {
-        let around = methods.iter().filter(|(place, _)| place.contains(caret));
-        around.map(|(_, owner)| *owner).collect()
+    ) -> Vec<ItemAround> {
+        let found = around.iter().filter(|(place, _)| place.contains(caret));
+        found.map(|(_, item)| *item).collect()
     }
 }
 
@@ -481,7 +481,7 @@ delegate_components! {
             TraitRequirementListerComponent,
             HoldsUnderCheckerComponent,
             ContextBoundPrinterComponent,
-            MethodOwnerListerComponent,
+            ItemsAroundListerComponent,
             BlanketImplListerComponent,
             ContextParamFinderComponent,
             AssociatedItemListerComponent,

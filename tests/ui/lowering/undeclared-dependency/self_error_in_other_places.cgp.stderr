@@ -1,57 +1,57 @@
-error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:26:19
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:23:19
    |
-26 | impl Loader<Self::Error> {
-   |                   ^^^^^ associated type `Error` not found
-
-error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:33:31
+23 | impl Loader<Self::Error> {
+   |                   ^^^^^
    |
-33 | impl<Item, Target: From<Self::Error>> Loader<Item> {
-   |                               ^^^^^ associated type `Error` not found
-
-error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:41:52
-   |
-41 |     const LIMIT: Option<u8> = Some(size_of::<Self::Error>() as u8);
-   |                                                    ^^^^^ associated type `Error` not found
+   = help: import it with `#[use_type(HasErrorType.Error)]`
 
 error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
-  --> src/main.rs:49:11
+  --> src/main.rs:30:31
    |
-49 |     Self::Error: Clone,
+30 | impl<Item, Target: From<Self::Error>> Loader<Item> {
+   |                               ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:38:52
+   |
+38 |     const LIMIT: Option<u8> = Some(size_of::<Self::Error>() as u8);
+   |                                                    ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:46:11
+   |
+46 |     Self::Error: Clone,
    |           ^^^^^
    |
    = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:55:28
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:52:28
    |
-55 | #[uses(CanRaiseError<Self::Error>)]
-   |                            ^^^^^ associated type `Error` not found
+52 | #[uses(CanRaiseError<Self::Error>)]
+   |                            ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:63:11
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:60:11
    |
-63 |     Self::Error: Clone,
-   |           ^^^^^ help: `Self` has the following associated type: `Output`
+60 |     Self::Error: Clone,
+   |           ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
 
-error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:63:11
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:62:29
    |
-63 |     Self::Error: Clone,
-   |           ^^^^^ associated type `Error` not found
-
-error[E0220]: associated type `Error` not found for `Self`
-  --> src/main.rs:65:29
+62 |     type Output: From<Self::Error>;
+   |                             ^^^^^
    |
-65 |     type Output: From<Self::Error>;
-   |                             ^^^^^ help: `Self` has the following associated type: `Output`
-
-error[E0220]: associated type `Error` not found for `__Context__`
-  --> src/main.rs:65:29
-   |
-65 |     type Output: From<Self::Error>;
-   |                             ^^^^^ associated type `Error` not found
+   = help: import it with `#[use_type(HasErrorType.Error)]`
 
 For more information about this error, try `rustc --explain E0220`.

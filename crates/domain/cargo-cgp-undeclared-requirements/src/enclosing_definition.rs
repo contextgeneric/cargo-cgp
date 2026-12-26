@@ -7,30 +7,29 @@ use cargo_cgp_facts::{
 use cgp::prelude::*;
 
 use crate::{
-    CanListAssociatedItems, CanListBlanketImpls, CanListMethodOwners, HasDefinitionTypes,
-    MethodOwner,
+    CanListAssociatedItems, CanListBlanketImpls, CanListItemsAround, HasDefinitionTypes, ItemAround,
 };
 
-/// The impl or trait of a CGP definition with a method, its signature or its body, that holds
-/// `caret`: the first of [`method_owners_at`](CanListMethodOwners::method_owners_at) that is one.
+/// The impl or trait of a CGP definition that holds `caret`: the first of
+/// [`items_around`](CanListItemsAround::items_around) that is one.
 ///
 /// An impl is one when it declares the parameter `__Context__`. A trait is one when it is the
 /// consumer or the provider trait of a component, or has such an impl for every type, as the trait
 /// of a `#[cgp_fn]`, a `#[cgp_module]`, or a getter has.
 #[cgp_fn]
 #[uses(
-    CanListMethodOwners,
+    CanListItemsAround,
     CanFindContextParam,
     CanFindProviderTrait,
     CanReadComponentKey,
     CanListBlanketImpls
 )]
-#[use_type(HasSpanType.Span, HasDefIdType.DefId, HasDefinitionTypes.{open MethodOwner})]
+#[use_type(HasSpanType.Span, HasDefIdType.DefId, HasDefinitionTypes.{open ItemAround})]
 pub fn enclosing_definition(&self, caret: Span) -> Option<DefId> {
-    let owners: Vec<MethodOwner> = self.method_owners_at(caret);
-    owners.into_iter().find_map(|owner| match owner {
-        MethodOwner::Impl(impl_did) => self.context_param_span(impl_did).map(|_| impl_did),
-        MethodOwner::Trait(trait_did) => {
+    let items: Vec<ItemAround> = self.items_around(caret);
+    items.into_iter().find_map(|item| match item {
+        ItemAround::Impl(impl_did) => self.context_param_span(impl_did).map(|_| impl_did),
+        ItemAround::Trait(trait_did) => {
             let is_definition = self.provider_trait_of(trait_did).is_some()
                 || self.component_key_of(trait_did).is_some()
                 || self

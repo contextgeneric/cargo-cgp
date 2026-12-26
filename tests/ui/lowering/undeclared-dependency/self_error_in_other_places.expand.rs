@@ -3,13 +3,10 @@
 //! bound on a provider's parameter, a constant, the `where` clause and the `#[uses]` of a
 //! `#[cgp_fn]`, and a component's `where` clause and associated type.
 //!
-//! The tool looks for the use inside a method alone, which holds the `where` clause of a
-//! `#[cgp_fn]`. rustc's `E0220`s stay on the others. A component gets two for each place, one on
-//! `Self` and one on the generated `__Context__`.
+//! Each definition gets one `[CGP-E035]`. The component gets two, since its `where` clause is found
+//! in the impl that the macro copies it into, and the bound of its type in the trait.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

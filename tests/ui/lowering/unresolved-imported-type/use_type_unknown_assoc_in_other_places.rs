@@ -1,14 +1,12 @@
 //! A misspelled `#[use_type]` import whose type is used outside a method: in the `where` clause of
 //! a provider and of a `#[cgp_fn]`, in a provider's header, and in the bound of a component's type.
 //!
-//! The tool looks for the use inside a method alone, so it leaves rustc's help, which respells each
-//! use and leaves the import wrong.
+//! Each use gets the `help` that renames the import, in place of rustc's, which respells the use
+//! alone.
 //!
 //! CGP error class: unresolved imported abstract type (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/unresolved-imported-type.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: none
 
 use cgp::prelude::*;

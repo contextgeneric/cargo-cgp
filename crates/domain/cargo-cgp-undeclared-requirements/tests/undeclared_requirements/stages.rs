@@ -161,8 +161,8 @@ fn a_type_is_reported_once_for_a_definition() {
     program
         .context_impls
         .push(context_impl("impl Second", 400, at(380, 395)));
-    let owner = cargo_cgp_undeclared_requirements::MethodOwner::<ProgramCx>::Impl("impl Second");
-    program.methods.push((at(440, 480), owner));
+    let owner = cargo_cgp_undeclared_requirements::ItemAround::<ProgramCx>::Impl("impl Second");
+    program.around.push((at(440, 480), owner));
     let mut emitter = emitter(program);
     let plan = plan_of(
         emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD)),
