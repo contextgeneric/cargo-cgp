@@ -222,9 +222,9 @@ Fixtures are checked in parallel across a pool of workers, one throwaway crate e
 `--jobs`/`-j` setting the count (default: the machine's parallelism, capped at 16). Each fixture's
 result prints the moment it finishes, so the run streams in completion order. Snapshots are blessed
 under the toolchain the repository pins, so a toolchain bump can require a re-bless. They are also
-blessed with `CARGO_INCREMENTAL=0`, as CI runs the suite. Set it for a full run, since rustc lays
-out the labels of three fixtures differently when it compiles incrementally, which is cargo's
-default.
+blessed with `CARGO_INCREMENTAL=0`, as CI runs the suite. Set it for a full run and for every bless,
+since rustc lays out the labels of some fixtures differently when it compiles incrementally, which
+is cargo's default.
 
 By default the tool's passes run rustc's front end on one thread. `--threads N` adds
 `-Zthreads=N` to their `RUSTFLAGS`, after the ambient value or a fixture's `//@env:` one, while
@@ -253,10 +253,10 @@ it reproduces and, for a problem case, the
 it exposes. Follow it with the `//@quality:` and `//@codes:` directives. `cgp` is available to every
 fixture, so a fixture may `use cgp::prelude::*;` with no setup.
 
-Then run `cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes the snapshots, and
-review them before committing. The `.expand.rs` is worth reading as carefully as the `.stderr` pair:
-it shows the code the fixture's macros generate, so a surprise there, such as a construct left as a
-raw type-level spine, is a finding of its own.
+Then run `CARGO_INCREMENTAL=0 cargo test -p cargo-cgp-ui-tests --test ui -- --bless`, which writes
+the snapshots, and review them before committing. The `.expand.rs` is worth reading as carefully as
+the `.stderr` pair: it shows the code the fixture's macros generate, so a surprise there, such as a
+construct left as a raw type-level spine, is a finding of its own.
 
 Two catalogs in the knowledge base describe what a fixture shows, so a new fixture changes them too:
 
