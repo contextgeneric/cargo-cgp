@@ -361,9 +361,9 @@ fn impl_of(cx: ReaderCx<'_>, trait_name: &str) -> DefId {
     found
 }
 
-// Property: the sources are those of the impl's own bounds by CGP's two traits, one for each bound.
-//   A supertrait's is not listed, and an associated type stays one. Every lifetime is erased, one
-//   that the bound ranges over included.
+// Property: the sources are those of the impl's own bounds by the one asked for of CGP's two
+//   traits, one for each bound. A supertrait's is not listed, and an associated type stays one.
+//   Every lifetime is erased, one that the bound ranges over included.
 #[test]
 fn an_impl_raises_the_sources_of_its_own_bounds() {
     let items = "
@@ -377,19 +377,18 @@ fn an_impl_raises_the_sources_of_its_own_bounds() {
             O: CanRaiseError<String> + for<'b> CanRaiseError<&'b u8>,
         {}";
     with_items(items, |cx, _| {
-        let found: Vec<(String, bool)> = cx
-            .raised_sources(impl_of(cx, "Work"))
-            .into_iter()
-            .map(|source| (text(source), source.has_escaping_bound_vars()))
-            .collect();
-        let expected = [
-            ("String", false),
-            ("&str", false),
-            ("<u16 as FromStr>::Err", false),
-            ("String", false),
-            ("&u8", false),
-        ];
-        assert_eq!(found, expected.map(|(of, bound)| (of.to_owned(), bound)));
+        for (with_context, expected) in [
+            (true, vec!["&str"]),
+            (
+                false,
+                vec!["String", "<u16 as FromStr>::Err", "String", "&u8"],
+            ),
+        ] {
+            let found = cx.raised_sources(impl_of(cx, "Work"), with_context);
+            assert!(found.iter().all(|source| !source.has_escaping_bound_vars()));
+            let found: Vec<String> = found.into_iter().map(text).collect();
+            assert_eq!(found, expected, "{with_context}");
+        }
     });
 }
 

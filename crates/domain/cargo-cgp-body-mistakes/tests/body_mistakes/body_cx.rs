@@ -34,8 +34,8 @@ pub struct ProgramCx {
     pub matched: Vec<(usize, &'static str)>,
     /// The error that a function returns.
     pub returned: Vec<(&'static str, &'static str)>,
-    /// The sources that the bounds of an impl raise.
-    pub raised: Vec<(&'static str, &'static str)>,
+    /// The sources that the bounds of an impl raise, and whether by the trait with a context.
+    pub raised: Vec<(&'static str, bool, &'static str)>,
     /// The log fields, each with the place of its call.
     pub fields: Vec<(&'static str, LogField<ProgramCx>)>,
     /// The keys of the log calls, each with the place of the call.
@@ -158,10 +158,15 @@ impl ErrorTraitRecognizer {
 impl RaisedSourceLister {
     fn raised_sources(
         &self,
-        #[implicit] raised: &Vec<(&'static str, &'static str)>,
+        #[implicit] raised: &Vec<(&'static str, bool, &'static str)>,
         impl_did: DefId,
+        with_context: bool,
     ) -> Vec<Ty> {
-        at(raised, impl_did).copied().collect()
+        let declared = raised.iter();
+        declared
+            .filter(|(of, by, _)| (*of, *by) == (impl_did, with_context))
+            .map(|(_, _, source)| *source)
+            .collect()
     }
 }
 

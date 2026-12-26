@@ -7,17 +7,26 @@ use cargo_cgp_body_mistakes::{
 
 use crate::body_mistakes::body_cx::{BORROWING, BY_HAND, FOREIGN, HOST, ProgramCx, named, site};
 
-// Property: a source is declared exactly when a bound of the impl around it raises that type, also
-//   for one that borrows. A caller that knows of no bound leaves them out.
+// Property: a source is declared exactly when a bound of the impl around it raises that type by the
+//   trait that the function calls, also for one that borrows. A caller that knows of no bound
+//   leaves them out.
 #[test]
 fn a_source_is_declared_by_a_bound_of_its_impl() {
     for source in [FOREIGN, BORROWING] {
         for (raised, is_declared) in [
             (vec![], false),
-            (vec![(HOST, "String")], false),
-            (vec![(BY_HAND, source)], false),
-            (vec![(HOST, source)], true),
-            (vec![(HOST, "String"), (HOST, source), (HOST, source)], true),
+            (vec![(HOST, true, "String")], false),
+            (vec![(BY_HAND, true, source)], false),
+            (vec![(HOST, false, source)], false),
+            (vec![(HOST, true, source)], true),
+            (
+                vec![
+                    (HOST, true, "String"),
+                    (HOST, false, source),
+                    (HOST, true, source),
+                ],
+                true,
+            ),
         ] {
             let program = ProgramCx {
                 raised: raised.clone(),

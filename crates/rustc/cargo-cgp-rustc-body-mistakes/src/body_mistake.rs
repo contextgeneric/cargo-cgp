@@ -15,8 +15,9 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
-    CGP_ERROR_CRATE, CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT,
-    LOG_KEYS_CONST, LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
+    CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT, CGP_ERROR_CRATE,
+    CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
+    LOG_VALUE_BINDING_PREFIX, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
@@ -298,14 +299,19 @@ impl<'tcx> ErrorTraitRecognizer {
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
 impl<'tcx> RaisedSourceLister {
-    fn raised_sources(&self, impl_did: DefId) -> Vec<Ty> {
+    fn raised_sources(&self, impl_did: DefId, with_context: bool) -> Vec<Ty> {
         let tcx = self.tcx();
+        let trait_name = if with_context {
+            CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT
+        } else {
+            CAN_RAISE_ERROR_TRAIT
+        };
         tcx.clauses_of(impl_did)
             .clauses
             .iter()
             .filter_map(|(clause, _)| clause.as_trait_clause())
             .map(|clause| tcx.instantiate_bound_regions_with_erased(clause).trait_ref)
-            .filter(|trait_ref| is_raise_trait(tcx, trait_ref.def_id))
+            .filter(|trait_ref| is_cgp_item(tcx, trait_ref.def_id, trait_name, CGP_ERROR_CRATE))
             .filter_map(|trait_ref| trait_ref.args.types().nth(1))
             .map(|source| tcx.erase_and_anonymize_regions(source))
             .collect()

@@ -1,31 +1,31 @@
 error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
-  --> src/main.rs:22:26
+  --> src/main.rs:23:26
    |
-22 |     Ok(raw.parse::<u16>()?)
+23 |     Ok(raw.parse::<u16>()?)
    |                          ^
    |
    = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
 
 error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
-  --> src/main.rs:29:26
+  --> src/main.rs:30:26
    |
-29 |     Ok(raw.parse::<u16>()?)
+30 |     Ok(raw.parse::<u16>()?)
    |                          ^
    |
-   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
 
 error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
-  --> src/main.rs:39:26
+  --> src/main.rs:40:26
    |
-39 |     Ok(raw.parse::<u16>()?)
+40 |     Ok(raw.parse::<u16>()?)
    |                          ^
    |
    = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`
 
 error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::HasErrorType>::Error`
-  --> src/main.rs:45:12
+  --> src/main.rs:46:12
    |
-45 |     Ok(port?)
+46 |     Ok(port?)
    |        ----^ the trait `From<Source>` is not implemented for `<__Context__ as cgp::prelude::HasErrorType>::Error`
    |        |
    |        this can't be annotated with `?` because it has type `Result<_, Source>`
@@ -33,9 +33,9 @@ error[E0277]: `?` couldn't convert the error to `<__Context__ as cgp::prelude::H
    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
 
 error[E0277]: [CGP-E080] `?` cannot convert a `&str` into the context's abstract `Error`
-  --> src/main.rs:51:12
+  --> src/main.rs:52:12
    |
-51 |     Ok(port?)
+52 |     Ok(port?)
    |            ^
    |
    = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`

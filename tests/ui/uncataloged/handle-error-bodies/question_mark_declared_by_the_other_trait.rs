@@ -2,13 +2,11 @@
 //!
 //! A magic method calls `CanRaiseErrorWithContext` in a function with a receiver, and
 //! `CanRaiseError` in one without. The bounds here are by the trait that the function does not
-//! call. The tool takes them for declarations, so its helps call `.raise_error()` without a type,
-//! which fails next.
+//! call, so they declare nothing for it, and each help makes the source known in another way.
 //!
 //! CGP error class: none yet; a mistake in a `#[handle_error]` body.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E080
 
 use core::num::ParseIntError;

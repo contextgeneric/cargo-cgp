@@ -116,15 +116,16 @@ pub trait CanRecognizeErrorTrait {
 #[cgp_component(RaisedSourceLister)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanListRaisedSources {
-    /// The source types of the bounds that the impl `impl_did` states by one of CGP's two traits
-    /// that raise an error, in the compiler's order of the bounds, and one for each bound, so a
-    /// source can stand there twice. Lifetimes are erased, also one that the bound itself ranges
-    /// over, as in `for<'a> CanRaiseError<Misread<'a>>`.
+    /// The source types of the bounds that the impl `impl_did` states by CGP's trait that raises an
+    /// error with a context, or by the one without when `with_context` is false. They stand in the
+    /// compiler's order of the bounds, one for each bound, so a source can stand there twice.
+    /// Lifetimes are erased, also one that the bound itself ranges over, as in
+    /// `for<'a> CanRaiseError<Misread<'a>>`.
     ///
     /// The type that a bound is on does not count. A bound that only follows from another one, as
     /// from the supertrait of a trait in `#[uses]`, is not listed. A source that the bound writes
     /// as an associated type stays that associated type, whatever it stands for.
-    fn raised_sources(&self, impl_did: DefId) -> Vec<Ty>;
+    fn raised_sources(&self, impl_did: DefId, with_context: bool) -> Vec<Ty>;
 }
 
 /// Writing a type that borrows as a bound can.
