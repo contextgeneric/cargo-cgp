@@ -49,13 +49,13 @@ fn cause() -> AssocTypeMismatch {
         expected: "AppError".to_owned(),
         expected_normalized: None,
         actual: "String".to_owned(),
-        component: Some("ErrorTypeProviderComponent".to_owned()),
+        component: Some("keys::ErrorTypeProviderComponent".to_owned()),
         dispatch: None,
     }
 }
 
 // Property: the cause names the owner, the type that it gives, and the required one. The key that
-//   chooses the type goes with it, by its declared name, exactly where the trait has one.
+//   chooses the type goes with it, as it prints, exactly where the trait has one.
 #[test]
 fn a_mismatch_names_both_types_and_the_key() {
     let mut cx = program();

@@ -11,7 +11,6 @@ use cargo_cgp_facts::{
     HasTyType, ItemNamer, ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent,
     SymbolDecoder, SymbolDecoderComponent, TraitNamer, TraitNamerComponent,
     TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
-    TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -195,17 +194,6 @@ impl BoundPrinter {
 
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
-impl TypeNamer {
-    fn type_name(&self, ty: Ty) -> Option<String> {
-        match ty {
-            TestTy::Named(name) | TestTy::Key(name) => Some(name.to_owned()),
-            _ => None,
-        }
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy})]
 impl ProjectionResolver {
     fn resolve_projection(
         &self,
@@ -271,7 +259,6 @@ delegate_components! {
             ItemNamerComponent, TraitNamerComponent,
             TyPrinterComponent,
             BoundPrinterComponent,
-            TypeNamerComponent,
             ProjectionResolverComponent,
             AbstractTypeReaderComponent,
             DispatchedOwnerFinderComponent,

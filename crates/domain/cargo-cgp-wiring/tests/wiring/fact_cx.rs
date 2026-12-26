@@ -180,7 +180,8 @@ impl SegmentComparer {
 impl TypeNamer {
     fn type_name(&self, ty: Ty) -> Option<String> {
         match ty {
-            TestTy::Named(name) => Some(name.to_owned()),
+            // A name that is printed with its module is declared without it.
+            TestTy::Named(name) => name.rsplit("::").next().map(str::to_owned),
             TestTy::Path(_) => Some("PathCons".to_owned()),
             TestTy::Primitive(_) | TestTy::Param(_) => None,
         }

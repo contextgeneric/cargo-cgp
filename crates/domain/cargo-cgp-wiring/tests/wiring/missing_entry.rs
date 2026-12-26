@@ -12,8 +12,8 @@ use crate::wiring::fact_cx::{APP, DRAWER, NIL, OTHER, TestFactCx, UNSPELLED, ent
 const THIN: TestTy = Named("Thin");
 const CIRCLE: TestTy = Named("Circle");
 
-// Property: a missing component is named by its declaration, with the near miss of that name and
-//   the statement that would route it.
+// Property: a missing component has the near miss of its name, and the statement that would route
+//   it.
 #[test]
 fn a_missing_component_has_its_near_miss_and_its_route() {
     let entries = vec![
@@ -30,6 +30,27 @@ fn a_missing_component_has_its_near_miss_and_its_route() {
     };
     let cx = TestFactCx { entries };
     assert_eq!(cx.missing_component(APP, DRAWER), cause);
+}
+
+// Property: a missing component is named as it prints, with its module where it has one, and its
+//   near miss is that of its own name.
+#[test]
+fn a_missing_component_is_named_with_its_module() {
+    let cause = MissingWiring {
+        component: "shop::DrawerComponent".to_owned(),
+        owner: "App".to_owned(),
+        fix: MissingWiringFix {
+            similar: Some("DRAWERComponent".to_owned()),
+            routing: None,
+        },
+    };
+    let cx = TestFactCx {
+        entries: vec![entry(APP, Named("DRAWERComponent"))],
+    };
+    assert_eq!(
+        cx.missing_component(APP, Named("shop::DrawerComponent")),
+        cause
+    );
 }
 
 // Property: a key that is no struct reads as it prints.

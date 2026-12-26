@@ -1,8 +1,8 @@
 //! Naming the cause that an associated type is another type than the required one.
 
 use cargo_cgp_facts::{
-    CanNameItem, CanNameTrait, CanNameType, CanPrintTy, CanReadAbstractType, CanResolveProjection,
-    HasDefIdType, HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
+    CanNameItem, CanNameTrait, CanPrintTy, CanReadAbstractType, CanResolveProjection, HasDefIdType,
+    HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
 };
 use cgp::prelude::*;
 
@@ -58,8 +58,8 @@ pub trait CanFindDispatchedOwner {
 /// - the type that the owner gives reads as `_` where the program does not settle it;
 /// - the required type has the type that it resolves to beside it exactly where the program settles
 ///   one, and that one prints otherwise;
-/// - the component is the key by which a context chooses the type, where the trait of the mismatch
-///   declares an abstract type.
+/// - the component is the key by which a context chooses the type, as the compiler prints it, where
+///   the trait of the mismatch declares an abstract type.
 ///
 /// Precondition: the trait of the mismatch is not `HasField`, whose `Value` is the type of a field.
 /// Beside it, that of [`CanPrintTy`].
@@ -70,7 +70,6 @@ pub trait CanFindDispatchedOwner {
     CanReadAbstractType,
     CanNameItem,
     CanNameTrait,
-    CanNameType,
     CanPrintTy
 )]
 #[use_type(
@@ -110,7 +109,7 @@ pub fn assoc_type_mismatch(
         expected_normalized: resolved(expected).filter(|resolved| *resolved != required),
         expected: required,
         actual: resolved(alias).unwrap_or_else(|| "_".to_owned()),
-        component: component.map(|key| self.type_name(key).unwrap_or_else(|| self.print_ty(key))),
+        component: component.map(|key| self.print_ty(key)),
         dispatch: dispatched.map(|dispatched| dispatched.kind),
     }
 }

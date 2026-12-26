@@ -3,7 +3,7 @@
 //!
 //! `ReportBoth` needs `metric::HasUnitType` to give an `f64`, which it does, and
 //! `imperial::HasUnitType` to give a `u32`, where `App` wires a `u8`. The message names the trait
-//! with its module. The `help` names its key without one, so it does not say which entry to change.
+//! with its module, and the `help` the key of the entry to change.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

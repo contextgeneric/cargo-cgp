@@ -11,8 +11,9 @@ use crate::{
 
 /// The cause that the context `context` has no entry for `component`, the key of a component.
 ///
-/// Postcondition: the cause names the component by its declaration, as an entry writes it. A key
-/// that is no struct, and so no component's, reads as the compiler prints it.
+/// Postcondition: the cause names the key as the compiler prints it, with its module where another
+/// item has the same name. The near miss is one of the key's own name, or of the printed form of a
+/// key that is no struct.
 #[cgp_fn(CanNameMissingComponent)]
 #[uses(CanNameType, CanPrintTy, CanFindSimilarWiredKey, CanDecideMissingRoute)]
 #[use_type(HasTyType.Ty)]
@@ -26,7 +27,7 @@ pub fn missing_component(&self, context: Ty, component: Ty) -> MissingWiring {
             similar: self.similar_wired_key(context, &name),
             routing: self.missing_route(context, component),
         },
-        component: name,
+        component: self.print_ty(component),
     }
 }
 

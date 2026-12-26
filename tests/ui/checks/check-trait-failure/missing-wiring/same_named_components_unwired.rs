@@ -1,12 +1,12 @@
 //! A provider that needs two components of one name, from two modules, neither of which is wired.
 //!
 //! `ReportBoth` needs `metric::CanMeasure` and `imperial::CanMeasure`, and `App` wires neither
-//! `MeasurerComponent`. The chain names each trait with its module. The message names the keys
-//! without it, so it reads as if one entry were missing.
+//! `MeasurerComponent`. The chain names each trait with its module, and the message lists the two
+//! keys that miss an entry.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: hidden
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E113
 
 use cgp::prelude::*;

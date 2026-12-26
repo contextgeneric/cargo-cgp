@@ -1,12 +1,11 @@
 //! A context that wires another component of the name that it needs.
 //!
 //! `App` wires `imperial::MeasurerComponent`, and the check needs `metric::MeasurerComponent`. The
-//! message says that `App` lacks wiring for `MeasurerComponent`, which reads as the entry that it
-//! has.
+//! message says which of the two `App` lacks.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E113
 
 use cgp::prelude::*;

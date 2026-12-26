@@ -1,17 +1,19 @@
-error[E0277]: [CGP-E001] missing wiring for `ShowerComponent` on `App`
-  --> src/main.rs:45:9
+error[E0277]: [CGP-E001] missing wiring for `ShowerComponent<u8>` and `ShowerComponent<u16>` on `App`
+  --> src/main.rs:44:9
    |
-45 |         ReporterComponent,
+44 |         ReporterComponent,
    |         ^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ShowerComponent` on `App`
+   = note: root causes:
+             - [CGP-E113] missing wiring for `ShowerComponent<u8>` on `App`
+             - [CGP-E113] missing wiring for `ShowerComponent<u16>` on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanReport` for context `App`
              └─ [CGP-E102] provider trait impl `Reporter` with context `App` for provider `ReportNumbers`
                ├─ [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
-               │ └─ [CGP-E113] missing wiring for `ShowerComponent` on `App`
+               │ └─ [CGP-E113] missing wiring for `ShowerComponent<u8>` on `App`
                └─ [CGP-E101] consumer trait impl `CanShow<u16>` for context `App`
-                 └─ [CGP-E113] missing wiring for `ShowerComponent` on `App`
-   = help: wire `ShowerComponent` to a provider in the wiring of `App`
+                 └─ [CGP-E113] missing wiring for `ShowerComponent<u16>` on `App`
+   = help: wire `ShowerComponent<u8>` and `ShowerComponent<u16>` to providers in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

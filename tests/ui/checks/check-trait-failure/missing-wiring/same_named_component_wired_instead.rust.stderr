@@ -1,22 +1,22 @@
 error[E0277]: the trait bound `App: CanUseComponent<metric::MeasurerComponent>` is not satisfied
-  --> src/main.rs:49:9
+  --> src/main.rs:48:9
    |
-49 |         metric::MeasurerComponent,
+48 |         metric::MeasurerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `CanUseComponent<metric::MeasurerComponent>` is not implemented for `App`
-  --> src/main.rs:39:1
+  --> src/main.rs:38:1
    |
-39 | pub struct App;
+38 | pub struct App;
    | ^^^^^^^^^^^^^^
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:47:1
+  --> src/main.rs:46:1
    |
-47 | / check_components! {
-48 | |     App {
-49 | |         metric::MeasurerComponent,
-50 | |     }
-51 | | }
+46 | / check_components! {
+47 | |     App {
+48 | |         metric::MeasurerComponent,
+49 | |     }
+50 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

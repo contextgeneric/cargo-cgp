@@ -2,8 +2,7 @@
 //! A component whose key takes the parameter of its trait, needed for two types and not wired.
 //!
 //! The context needs an entry for `ShowerComponent<u8>` and one for `ShowerComponent<u16>`. The
-//! message names one `ShowerComponent`, and the `help` writes it without its argument, which no
-//! entry can do.
+//! message and its `help` name both keys with their argument.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
