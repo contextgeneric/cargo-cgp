@@ -36,6 +36,8 @@ use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upca
 use rustc_span::def_id::DefId;
 use rustc_span::{Span, Symbol, kw, sym};
 
+use crate::bound_name::param_name_ty;
+
 /// What is around the expression `expr`: the function, through any closure, and the trait impl that
 /// it is an item of.
 fn body_site<'tcx>(tcx: TyCtxt<'tcx>, expr: HirId) -> BodySite<RustcFactTypes<'tcx>> {
@@ -436,26 +438,14 @@ fn log_value_cast<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<&'tcx Ex
     }
 }
 
-/// The type of a log field's value, as the source writes it. A parameter of the function around it
-/// takes its declared input, also one of an abstract type that `#[use_type]` writes. Any other
-/// expression, a closure's parameter included, takes the type the typer reads. `None` when the
-/// typer reads none, or leaves part of it unknown. Lifetimes are erased, those that the function's
-/// signature binds included.
+/// The type of a log field's value, as the source writes it. A name that a parameter of the
+/// function binds takes the type that the function declares, also one of an abstract type that
+/// `#[use_type]` writes. Any other expression, a closure's parameter included, takes the type the
+/// typer reads. `None` when the typer reads none, or leaves part of it unknown. Lifetimes are
+/// erased.
 fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx>> {
-    let owner = tcx.hir_enclosing_body_owner(value.hir_id);
-    if let ExprKind::Path(QPath::Resolved(None, path)) = value.kind
-        && let Res::Local(binding_id) = path.res
-        && !tcx.is_closure_like(owner.to_def_id())
-        && let Some(index) = tcx
-            .hir_body_owned_by(owner)
-            .params
-            .iter()
-            .position(|param| param.pat.hir_id == binding_id)
-    {
-        let sig = tcx.fn_sig(owner).instantiate_identity().skip_norm_wip();
-        let sig = tcx.instantiate_bound_regions_with_erased(sig);
-        let input = sig.inputs().get(index).copied()?;
-        return Some(tcx.erase_and_anonymize_regions(input));
+    if let Some(ty) = local_binding(value).and_then(|name| param_name_ty(tcx, name)) {
+        return Some(ty);
     }
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let typer = ExprTyper::new(&infcx);

@@ -3,11 +3,10 @@
 //! parameter, and one that a pattern takes from a parameter.
 //!
 //! The tool names the type that an associated type stands for, also inside another type, so
-//! `log_projected` and `log_in_option` read as for a `User`. It reads no type for a name that a
-//! pattern takes from a parameter, so `log_part` keeps rustc's `E0277`.
+//! `log_projected` and `log_in_option` read as for a `User`. In `log_part`, it follows the pattern
+//! into the type of the parameter.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -43,7 +42,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                30u32,
+                29u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -85,7 +84,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                36u32,
+                35u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<
@@ -127,7 +126,7 @@ where
                 "ui",
                 "ui",
                 "src/main.rs",
-                42u32,
+                41u32,
             );
             const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
             if <Self as CanFilterLog<

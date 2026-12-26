@@ -13,6 +13,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod body_mistake;
+mod bound_name;
 mod named_lifetimes;
 
 pub use body_mistake::{

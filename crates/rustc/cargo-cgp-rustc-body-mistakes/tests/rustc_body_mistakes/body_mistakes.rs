@@ -493,6 +493,36 @@ const LOGGING: &str = "
     impl<U> LogValue for shop::__Held<U> {
         fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
     }
+    pub struct Pair<A, B>(pub A, pub B);
+    pub struct Named<'a, A> { pub left: A, pub right: &'a str }
+    #[cgp_fn]
+    #[handle_log]
+    #[use_type(HasUserType.User)]
+    #[uses(HasUserType<User: LogValue>)]
+    pub fn parts(
+        &self,
+        (a, .., b, c): (u8, u16, u32, &u64),
+        &(d, _): &(i8, u8),
+        Pair(e, (f, _)): &Pair<User, (i16, u8)>,
+        Named { right: g, left, .. }: Named<'_, i32>,
+        h @ _: i64,
+    ) {
+        /*o*/log_info!(a = a, b = b, c = c, d = d, e = e, f = f, g = g, left = left, h = h; \"parts\");
+    }
+    #[async_trait]
+    #[cgp_fn]
+    #[handle_log]
+    pub async fn later(&self, (first, _): (&u8, u16), last: u32) {
+        /*p*/log_info!(first = first, last = last; \"later\");
+    }
+    pub enum Only { One(u8) }
+    #[cgp_fn]
+    #[handle_log]
+    pub fn unread(&self, Only::One(id): Only, pairs: &[(u8, u16)]) {
+        let run = |(port, _): (u16, u8)| { /*q*/log_info!(port = port; \"closure\"); };
+        run((1, 2));
+        for (item, _) in pairs { /*r*/log_info!(id = id, item = item; \"unread\"); }
+    }
     pub fn by_hand(count: &u32) { let _ = count as &dyn LogValue; }
     #[cgp_fn]
     #[handle_log]
@@ -549,10 +579,11 @@ fn fields(list: &[(&str, Option<&str>)]) -> FoundFields {
 }
 
 // Property: the log call at the caret has its fields by their keys, with the type that the function
-//   writes for a parameter, without references, and with none for a value that cannot be read. An
-//   associated type reads as the type that it stands for, also inside another type, and stays where
-//   the bounds leave it open, and where it stands for the hidden struct of a `#[cgp_module]`. A
-//   field with a shorthand is left out, and the others keep their keys.
+//   writes for a parameter or for the part of one that a pattern takes, without references, and
+//   with none for a value that cannot be read, as what a closure's pattern or that of an enum
+//   takes. An associated type reads as the type that it stands for, also inside another type, and
+//   stays where the bounds leave it open, and where it stands for the hidden struct of a
+//   `#[cgp_module]`. A field with a shorthand is left out, and the others keep their keys.
 #[test]
 fn a_log_call_has_its_fields_and_their_keys() {
     with_items(LOGGING, |cx, source| {
@@ -597,6 +628,35 @@ fn a_log_call_has_its_fields_and_their_keys() {
                     ("plain", Some("Plain")),
                     ("held", Some("<__Context__ as Shop>::Held")),
                 ]),
+            ),
+            (
+                "/*o*/",
+                "parts",
+                false,
+                fields(&[
+                    ("a", Some("u8")),
+                    ("b", Some("u32")),
+                    ("c", Some("u64")),
+                    ("d", Some("i8")),
+                    ("e", Some("<__Context__ as HasUserType>::User")),
+                    ("f", Some("i16")),
+                    ("g", Some("str")),
+                    ("left", Some("i32")),
+                    ("h", Some("i64")),
+                ]),
+            ),
+            (
+                "/*p*/",
+                "later",
+                false,
+                fields(&[("first", Some("u8")), ("last", Some("u32"))]),
+            ),
+            ("/*q*/", "unread", true, fields(&[("port", None)])),
+            (
+                "/*r*/",
+                "unread",
+                false,
+                fields(&[("id", None), ("item", None)]),
             ),
             (
                 "/*m*/",
