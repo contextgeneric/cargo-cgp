@@ -1,0 +1,25 @@
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:28:42
+   |
+28 |                 let _inner: Option<Self::Error> = None;
+   |                                          ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:43:42
+   |
+43 |                 let _inner: Option<Self::Error> = None;
+   |                                          ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:57:38
+   |
+57 |             let _inner: Option<Self::Error> = None;
+   |                                      ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+For more information about this error, try `rustc --explain E0220`.
