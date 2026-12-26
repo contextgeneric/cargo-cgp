@@ -74,7 +74,12 @@ impl OwnCauseFinder
 where
     FieldLeaf: CanUpcast<Leaf>,
 {
-    fn own_cause(&self, bound: TraitRef, failing: &[Obligation]) -> Option<Leaf> {
+    fn own_cause(
+        &self,
+        bound: TraitRef,
+        _parent: Option<TraitRef>,
+        failing: &[Obligation],
+    ) -> Option<Leaf> {
         let cause = FieldLeaf::CopiedFieldNotCopy(self.copied_field_not_copy(bound, failing)?);
         Some(cause.upcast(PhantomData::<Leaf>))
     }

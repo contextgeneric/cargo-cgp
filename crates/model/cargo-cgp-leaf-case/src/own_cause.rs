@@ -10,11 +10,17 @@ use cgp::prelude::*;
 #[use_type(HasLeafType.Leaf, HasTraitRefType.TraitRef, HasObligationType.Obligation)]
 pub trait CanFindOwnCause {
     /// The cause that `bound` states itself, where `failing` are the bounds of its impl that do not
-    /// hold. `None` when the cause is to be looked for below them.
+    /// hold. `None` when the cause is to be looked for below them. The impl that asks for `bound`
+    /// is the one of `parent`, which is `None` where the search starts at `bound`.
     ///
     /// Precondition: the error that the search is for names a type, so the compiler has worked out
     /// its shortest paths.
-    fn own_cause(&self, bound: TraitRef, failing: &[Obligation]) -> Option<Leaf>;
+    fn own_cause(
+        &self,
+        bound: TraitRef,
+        parent: Option<TraitRef>,
+        failing: &[Obligation],
+    ) -> Option<Leaf>;
 }
 
 /// Telling the cause of a requirement whose impl lacks nothing but a check of CGP's macros.

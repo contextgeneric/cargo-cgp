@@ -147,7 +147,12 @@ impl<'tcx> LeafCaseClassifier {
 #[cgp_impl(NameRequirement)]
 #[use_type(HasLeafType.Leaf, HasTraitRefType.TraitRef, HasObligationType.Obligation)]
 impl OwnCauseFinder {
-    fn own_cause(&self, _bound: TraitRef, _failing: &[Obligation]) -> Option<Leaf> {
+    fn own_cause(
+        &self,
+        _bound: TraitRef,
+        _parent: Option<TraitRef>,
+        _failing: &[Obligation],
+    ) -> Option<Leaf> {
         None
     }
 }
