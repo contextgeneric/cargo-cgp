@@ -50,14 +50,11 @@ pub struct UnmetRequirement<DefId> {
 /// The provider at `caret` with the requirements of its component that it does not declare, or
 /// `None` when the bound that fails there has another cause.
 ///
-/// The caret is on the provider's impl, outside the bodies of its methods, where an error is about
-/// the code of the body. Or it is on the call of the macro behind the impl. Of several such impls,
-/// the first that is a provider's decides: the impl of a provider trait, for a type of its own,
-/// over a context that is a parameter.
+/// Of the [impls at the caret](ContextImplsAt), the first that is a provider's decides: the impl of
+/// a provider trait, for a type of its own, over a context that is a parameter.
 #[cgp_fn]
 #[uses(
-    CanListContextParamImpls,
-    CanReadByteRange,
+    ContextImplsAt,
     CanReadImplHeader,
     CanReadComponentKey,
     CanRecognizeParam,
@@ -77,13 +74,8 @@ pub fn classify_undeclared_requirement(
     &self,
     caret: Span,
 ) -> Option<DetectedUndeclaredRequirement<DefId>> {
-    let caret = Self::byte_range(caret);
-    let impls: Vec<ContextParamImpl> = self.context_param_impls();
-    let mut at_caret = impls.into_iter().filter(|found| {
-        (found.range.contains(caret) || found.context_param.overlaps(caret))
-            && !found.method_bodies.iter().any(|body| body.contains(caret))
-    });
-    let (provider, header, context) = at_caret.find_map(|found| {
+    let at_caret: Vec<ContextParamImpl> = self.context_impls_at(caret);
+    let (provider, header, context) = at_caret.into_iter().find_map(|found| {
         let header: ImplHeader = self.impl_header(found.impl_did);
         if self.component_key_of(header.trait_did).is_none() || self.is_type_param(header.self_type)
         {
@@ -105,6 +97,42 @@ pub fn classify_undeclared_requirement(
         impl_range: provider.range,
         requirements,
     })
+}
+
+/// The impls with the parameter `__Context__` that an error at `caret` can be about, in the order
+/// of the program.
+///
+/// Outside of every method's body, these are the impls with the caret in their text or on the call
+/// of the macro behind them. The body of a method can hold a definition of its own, whose errors
+/// are not about the impl around it. In a body, the impls that stand in it with the caret go first
+/// therefore, and without one it is the impl of the innermost body. A copy of the impl without its
+/// methods, which a macro can write for the same text, does not count there.
+#[cgp_fn]
+#[uses(CanListContextParamImpls, CanReadByteRange)]
+#[use_type(HasSpanType.Span, HasDefinitionTypes.{open ContextParamImpl})]
+pub fn context_impls_at(&self, caret: Span) -> Vec<ContextParamImpl> {
+    let caret = Self::byte_range(caret);
+    let impls: Vec<ContextParamImpl> = self.context_param_impls();
+    let bodies = impls.iter().flat_map(|found| &found.method_bodies);
+    let innermost = bodies
+        .copied()
+        .filter(|body| body.contains(caret))
+        .min_by_key(|body| body.hi - body.lo);
+    let stands_with_caret = |found: &&ContextParamImpl| {
+        let is_in_text = found.range.contains(caret);
+        let place = if is_in_text {
+            found.range
+        } else {
+            found.context_param
+        };
+        (is_in_text || place.overlaps(caret)) && innermost.is_none_or(|body| body.contains(place))
+    };
+    let standing: Vec<ContextParamImpl> = impls.iter().filter(stands_with_caret).cloned().collect();
+    let Some(innermost) = innermost.filter(|_| standing.is_empty()) else {
+        return standing;
+    };
+    let has_innermost = |found: &ContextParamImpl| found.method_bodies.contains(&innermost);
+    impls.into_iter().filter(has_innermost).collect()
 }
 
 /// The bounds on `context` that the trait of the impl `impl_did` requires and that do not hold

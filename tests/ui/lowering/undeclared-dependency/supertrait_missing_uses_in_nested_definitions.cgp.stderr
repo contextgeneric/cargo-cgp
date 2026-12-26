@@ -1,0 +1,59 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasAge` of the context, but the provider `GreetOuter` does not declare it
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new GreetOuter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasAge)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasAge` of the context, but the provider `GreetInner` does not declare it
+  --> src/main.rs:32:9
+   |
+32 |         #[cgp_impl(new GreetInner)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasAge)]`
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("age")>` is not satisfied
+  --> src/main.rs:41:30
+   |
+41 |             let in_function: Option<Aged<Self>> = None;
+   |                              ^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("age")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasAge`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasAge {
+   |           ^^^^^^
+note: required by a bound in `Aged`
+  --> src/main.rs:21:20
+   |
+21 | pub struct Aged<T: HasAge>(pub T);
+   |                    ^^^^^^ required by this bound in `Aged`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__Context__: HasField<Symbol!("age")>` is not satisfied
+  --> src/main.rs:42:13
+   |
+42 |             in_function.is_none()
+   |             ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `HasField<Symbol!("age")>` is not implemented for `__Context__`
+note: required for `__Context__` to implement `HasAge`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+17 | pub trait HasAge {
+   |           ^^^^^^
+note: required by a bound in `Aged`
+  --> src/main.rs:21:20
+   |
+21 | pub struct Aged<T: HasAge>(pub T);
+   |                    ^^^^^^ required by this bound in `Aged`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

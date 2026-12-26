@@ -2,12 +2,10 @@
 //! A provider that lacks the `HasAge` of its component, whose method returns an
 //! `Option<Aged<Self>>` that needs `HasAge` too.
 //!
-//! The `[CGP-E036]` names the import that fixes the whole provider. The tool leaves the errors
-//! inside a method's body out of it, so rustc's `E0277` on `None` stays beside the report.
+//! rustc reports the bound on the provider, on its associated type, and on `None` in the method's
+//! body. One `[CGP-E036]` names the declaration that satisfies all of them.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

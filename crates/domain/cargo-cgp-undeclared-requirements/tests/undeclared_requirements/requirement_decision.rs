@@ -39,10 +39,10 @@ fn unmet(
 }
 
 // Property: the postcondition of `classify_undeclared_requirement` on the provider's places: it is
-//   found from its header, from a signature, and from the call of its macro, and not from the body
-//   of a method or from elsewhere.
+//   found from its header, a signature, the body of a method, and the call of its macro, and not
+//   from elsewhere.
 #[test]
-fn a_provider_is_found_outside_the_bodies_of_its_methods() {
+fn a_provider_is_found_from_every_place_of_its_impl() {
     let expected = DetectedUndeclaredRequirement {
         provider_trait: "Greeter".to_owned(),
         provider: "GreetHello".to_owned(),
@@ -58,11 +58,20 @@ fn a_provider_is_found_outside_the_bodies_of_its_methods() {
             ),
         ],
     };
-    for caret in [HEADER, at(100, 200), at(142, 148), CALL, at(90, 99)] {
+    for caret in [
+        HEADER,
+        at(100, 200),
+        at(142, 148),
+        IN_METHOD,
+        at(150, 180),
+        at(195, 200),
+        CALL,
+        at(90, 99),
+    ] {
         let detected = shop().classify_undeclared_requirement(caret);
         assert_eq!(detected.as_ref(), Some(&expected), "at {caret:?}");
     }
-    for caret in [IN_METHOD, at(150, 180), at(95, 99), at(195, 205), at(0, 5)] {
+    for caret in [at(95, 99), at(195, 205), at(0, 5)] {
         let detected = shop().classify_undeclared_requirement(caret);
         assert_eq!(detected, None, "at {caret:?}");
     }
@@ -111,6 +120,50 @@ fn the_first_provider_at_the_caret_decides() {
         .context_impls
         .insert(0, context_impl("impl First", 100, CALL));
     assert_eq!(program.classify_undeclared_requirement(HEADER), None);
+}
+
+// Property: a definition inside a method's body decides for its own places, whether or not it is a
+//   provider, and the provider around it for the rest of the body.
+// Concern: both name their context `__Context__`, so an error on the inner one could be taken for
+//   the outer provider's.
+// Handled: an impl around the caret goes before a body that holds it, and of two bodies the inner.
+#[test]
+fn a_definition_inside_a_body_decides_for_itself() {
+    let mut inner = context_impl("impl Inner", 155, at(152, 154));
+    inner.range = at(155, 175);
+    inner.method_bodies = vec![at(165, 172)];
+    for (what, inner_header, expected) in [
+        (
+            "a provider",
+            header("shop::Greeter", "GreetInner", Some("?Context")),
+            Some("impl Inner"),
+        ),
+        (
+            "a function",
+            header("fns::Wave", "?Context", Some("?Context")),
+            None,
+        ),
+    ] {
+        let mut program = shop();
+        program.context_impls.push(inner.clone());
+        program.headers.push(("impl Inner", inner_header));
+        let name = requires("shop::HasName", "HasName", "?Context");
+        program.required.push(("impl Inner", name));
+        // The macro writes the provider's marker for the same text, without a method.
+        let marker = context_impl("impl Marker", 100, CALL);
+        program.context_impls.insert(0, marker);
+        program.context_impls[0].method_bodies.clear();
+        let of_marker = header("cgp::IsProviderFor", "GreetHello", Some("Key"));
+        program.headers.push(("impl Marker", of_marker));
+        let found = |caret| {
+            let found = program.classify_undeclared_requirement(caret);
+            found.map(|found| found.impl_did)
+        };
+        for caret in [at(153, 154), at(156, 158), at(166, 168)] {
+            assert_eq!(found(caret), expected, "{what} at {caret:?}");
+        }
+        assert_eq!(found(at(176, 178)), Some(PROVIDER_IMPL), "around {what}");
+    }
 }
 
 // Property: for all requirements of a trait, the answer holds those on the context that do not hold

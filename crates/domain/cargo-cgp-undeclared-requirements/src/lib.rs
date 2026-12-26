@@ -35,7 +35,7 @@ pub use requirement::{
     undeclared_requirement_helps,
 };
 pub use requirement_decision::{
-    ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement, UnmetRequirement,
+    ClassifyUndeclaredRequirement, ContextImplsAt, DetectedUndeclaredRequirement, UnmetRequirement,
     UnmetRequirements, names_requirement_text,
 };
 pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
