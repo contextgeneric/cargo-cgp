@@ -285,12 +285,13 @@ impl ContextBoundPrinter {
 /// Writes a bound with the parameters as the program names them, and with the path of its trait
 /// where the bound has one.
 #[cgp_impl(AnswerFromProgram)]
-#[use_type(HasObligationType.{Obligation = Bound})]
+#[use_type(HasObligationType.{Obligation = Bound}, HasDefIdType.{DefId = &'static str})]
 impl ErrorBoundPrinter {
     fn error_bounds(
         &self,
         #[implicit] supertraits: &Vec<(&'static str, &'static str)>,
         obligation: Obligation,
+        _definition: DefId,
     ) -> Vec<ErrorBound> {
         let above = supertraits.iter().filter(|(of, _)| *of == obligation.0);
         let bounds = std::iter::once(obligation.0).chain(above.map(|(_, bound)| *bound));

@@ -161,7 +161,7 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
                 trait_did: required.trait_did,
                 bound: self.print_context_bound(required.obligation, context, name.as_deref()),
                 type_name: self.importable_type(required.trait_did),
-                error_bounds: self.error_bounds(required.obligation),
+                error_bounds: self.error_bounds(required.obligation, impl_did),
             }
         })
         .collect()

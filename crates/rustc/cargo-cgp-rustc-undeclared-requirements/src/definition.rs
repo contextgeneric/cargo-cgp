@@ -27,12 +27,17 @@ use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Namespace, Res};
 use rustc_hir::intravisit::{self, Visitor};
 use rustc_hir::{HirId, Impl, ImplItemKind, ItemKind, Path, PathSegment};
+use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::elaborate::elaborate;
 use rustc_middle::ty::print::{FmtPrinter, Print, PrintPolyTraitClauseExt as _};
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeFoldable as _, Upcast as _};
+use rustc_middle::ty::{
+    self, Ty, TyCtxt, TypeFoldable as _, TypeVisitableExt as _, TypingMode, Unnormalized,
+    Upcast as _,
+};
 use rustc_span::def_id::{DefId, LocalDefId};
 use rustc_span::{Span, Symbol, kw};
+use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
 /// Reads the impls and their places from the HIR.
 #[cgp_impl(new ReadImplsWithContextParam)]
@@ -109,19 +114,31 @@ impl<'tcx> ContextBoundPrinter {
 /// Writes each bound as the compiler's own reports of an unmet bound do.
 #[cgp_impl(new PrintBoundsAsErrors)]
 #[uses(HasTcx<'tcx>)]
-#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>},
+)]
 impl<'tcx> ErrorBoundPrinter {
-    fn error_bounds(&self, obligation: Obligation) -> Vec<ErrorBound> {
+    fn error_bounds(&self, obligation: Obligation, definition: DefId) -> Vec<ErrorBound> {
         let tcx = self.tcx();
         let on_type = obligation.skip_binder().self_ty();
-        elaborate(tcx, [obligation.upcast(tcx)])
+        let held = elaborate(tcx, [obligation.upcast(tcx)])
             .filter_map(|clause: ty::Clause<'tcx>| clause.as_trait_clause())
-            .filter(|bound| bound.skip_binder().self_ty() == on_type)
-            .map(|bound| ErrorBound {
-                bound: text_in_error(tcx, bound.print_with_bound_constness(None)),
-                trait_path: text_in_error(tcx, bound.print_modifiers_and_trait_path()),
-            })
-            .collect()
+            .filter(|bound| bound.skip_binder().self_ty() == on_type);
+        let mut written = Vec::new();
+        for bound in held {
+            let forms = [Some(bound), settled_under(tcx, bound, definition)];
+            for bound in forms.into_iter().flatten() {
+                let bound = ErrorBound {
+                    bound: text_in_error(tcx, bound.print_with_bound_constness(None)),
+                    trait_path: text_in_error(tcx, bound.print_modifiers_and_trait_path()),
+                };
+                if !written.contains(&bound) {
+                    written.push(bound);
+                }
+            }
+        }
+        written
     }
 }
 
@@ -229,6 +246,23 @@ impl<'tcx> PrecedingTextReader {
         let source_map = self.tcx().sess.source_map();
         source_map.span_to_prev_source(span).ok()
     }
+}
+
+/// `bound` with the type that each associated type in it stands for under the declarations of
+/// `definition`, or `None` when one of them stays open.
+fn settled_under<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    bound: ty::PolyTraitClause<'tcx>,
+    definition: DefId,
+) -> Option<ty::PolyTraitClause<'tcx>> {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let env = tcx.param_env(definition);
+    let settled = ocx.normalize(&ObligationCause::dummy(), env, Unnormalized::new_wip(bound));
+    let is_settled = ocx.evaluate_obligations_error_on_ambiguity().no_errors();
+    let settled = infcx.deeply_resolve_ignoring_regions(settled);
+    // A variable means nothing outside of this inference context.
+    (is_settled && !settled.has_infer()).then_some(settled)
 }
 
 /// `value` as an error of the compiler writes it, shortened when it is too long for the width of

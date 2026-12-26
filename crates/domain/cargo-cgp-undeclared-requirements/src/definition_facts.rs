@@ -105,15 +105,16 @@ pub struct ErrorBound {
 
 /// Writing a bound as the compiler's errors do.
 #[cgp_component(ErrorBoundPrinter)]
-#[use_type(HasObligationType.Obligation)]
+#[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
 pub trait CanPrintErrorBounds {
-    /// The bounds that hold wherever `obligation` is declared, on the type that it is on:
-    /// `obligation` itself, and one for each supertrait, however far up.
+    /// The bounds that hold in `definition` once it declares `obligation`, on the type that it is
+    /// on: `obligation` itself, and one for each supertrait, however far up.
     ///
     /// Each is written as an error on it is, with the path of a trait whose name is not the only
     /// one, and shortened in the same way where it is too long for the output. Two long bounds can
-    /// therefore read alike.
-    fn error_bounds(&self, obligation: Obligation) -> Vec<ErrorBound>;
+    /// therefore read alike. The compiler can write an associated type as the type that it stands
+    /// for, so a bound with one that `definition` settles is listed in both forms.
+    fn error_bounds(&self, obligation: Obligation, definition: DefId) -> Vec<ErrorBound>;
 }
 
 /// Finding the traits and impls around a place.

@@ -250,7 +250,7 @@ fn a_bound_is_written_as_an_error_writes_it() {
         let requirements = cx.trait_requirements(impl_did).into_iter();
         let on_context: Vec<_> = requirements
             .filter(|found| found.bounded == context && cx.item_name(found.trait_did) != "Sized")
-            .map(|found| cx.error_bounds(found.obligation))
+            .map(|found| cx.error_bounds(found.obligation, impl_did))
             .collect();
         let [more, tag, own, borrowed, long] = &on_context[..] else {
             panic!("the component requires five traits: {on_context:?}");
@@ -272,6 +272,59 @@ fn a_bound_is_written_as_an_error_writes_it() {
         assert_eq!(borrowed[0].bound, "for<'b> __Context__: TagFor<&'b u8>");
         assert!(long[0].bound.ends_with(", _, _)>"), "{:?}", long[0]);
         assert!(long[0].bound.starts_with("__Context__: TagFor<"));
+    });
+}
+
+// Property: a bound with an associated type is written as it stands and with the type that the impl
+//   settles it to, from an impl of the program or from a declaration, and alone when it stays open.
+// Concern: the compiler checks a header with its associated types resolved, so the error on
+//   `TagFor<Item>` of a provider for `<u8 as HasOut>::Out` names the type behind it.
+#[test]
+fn a_bound_over_an_associated_type_is_written_in_both_forms() {
+    let items = "
+        pub trait TagFor<Tag> {}
+        pub trait HasOut { type Out; }
+        impl HasOut for u8 { type Out = u16; }
+        #[cgp_component(Greeter)]
+        #[extend(TagFor<Item>)]
+        pub trait CanGreet<Item> { fn greet(&self); }
+        #[cgp_impl(new GreetOut)]
+        #[uses(TagFor<Vec<<u8 as HasOut>::Out>>)]
+        impl Greeter<Vec<<u8 as HasOut>::Out>> { fn greet(&self) {} }
+        #[cgp_impl(new GreetPinned<Item>)]
+        #[uses(TagFor<Item::Out>)]
+        impl<Item: HasOut<Out = i32>> Greeter<<Item as HasOut>::Out> { fn greet(&self) {} }
+        #[cgp_impl(new GreetOpen<Item>)]
+        #[uses(TagFor<Item::Out>)]
+        impl<Item: HasOut> Greeter<Item::Out> { fn greet(&self) {} }
+    ";
+    with_items(items, |cx, _| {
+        for (provider, expected) in [
+            (
+                "GreetOut",
+                &[
+                    "TagFor<std::vec::Vec<<u8 as HasOut>::Out>>",
+                    "TagFor<std::vec::Vec<u16>>",
+                ][..],
+            ),
+            (
+                "GreetPinned<Item>",
+                &["TagFor<<Item as HasOut>::Out>", "TagFor<i32>"],
+            ),
+            ("GreetOpen<Item>", &["TagFor<<Item as HasOut>::Out>"]),
+        ] {
+            let impl_did = impl_of(cx, "Greeter", provider);
+            let requirements = cx.trait_requirements(impl_did).into_iter();
+            let mut tag = requirements.filter(|found| cx.item_name(found.trait_did) == "TagFor");
+            let tag = tag.next().expect("the component requires a tag").obligation;
+            let written: Vec<_> = cx
+                .error_bounds(tag, impl_did)
+                .into_iter()
+                .map(|one| one.trait_path)
+                .filter(|path| !path.ends_with("Sized"))
+                .collect();
+            assert_eq!(written, expected, "of `{provider}`");
+        }
     });
 }
 

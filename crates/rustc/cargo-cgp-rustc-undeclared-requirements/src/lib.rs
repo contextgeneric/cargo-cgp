@@ -8,8 +8,10 @@
 extern crate rustc_driver as _;
 extern crate rustc_errors;
 extern crate rustc_hir;
+extern crate rustc_infer;
 extern crate rustc_middle;
 extern crate rustc_span;
+extern crate rustc_trait_selection;
 
 mod definition;
 mod use_type_misspelling;
