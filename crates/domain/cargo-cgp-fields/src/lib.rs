@@ -15,6 +15,7 @@ mod help;
 mod leaf_cases;
 mod leaves;
 mod owned_read;
+mod read_source;
 mod reconcile;
 mod required_type;
 mod type_mismatch;
@@ -37,7 +38,7 @@ pub use describe::{
 pub use field_cause::CanNameFieldCause;
 pub use field_issue::FieldIssue;
 pub use find_issue::CanFindFieldIssue;
-pub use fix::{CopiedFieldFix, FieldFix};
+pub use fix::{CopiedFieldFix, FieldFix, ReadSource};
 pub use help::{HelpCopiedFieldNotCopy, HelpField, HelpUnderivedFields};
 pub use leaf_cases::{ClassifyCopiedField, ClassifyField, FindCopiedFieldNotCopy};
 pub use leaves::{CopiedFieldNotCopy, Field, FieldLeaf, FieldTypeMismatch, UnderivedFields};
@@ -46,6 +47,7 @@ pub use owned_read::{
     CopiedTypeReader, CopiedTypeReaderComponent, HasOwnedReadType, OwnedGetter, OwnedRead,
     OwnedReadReader, OwnedReadReaderComponent,
 };
+pub use read_source::CanTellReadSource;
 pub use reconcile::{ReconcileCopiedFieldNotCopy, ReconcileField};
 pub use required_type::{
     CanReadRequiredFieldType, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,

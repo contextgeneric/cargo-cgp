@@ -2,7 +2,9 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_cause::CanMergeCauses as _;
-use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue};
+use cargo_cgp_fields::{
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadSource,
+};
 
 use super::support::{
     DomainCx, Leaf, app_cause, consumer, dependency_tree_leaf, fix_help_messages,
@@ -163,13 +165,19 @@ fn a_tuple_field_tagged_by_a_string_names_its_index_tag() {
     );
 }
 
-/// A field `field` of `App`, of type `field_ty`, read by value through `CopyField`.
+/// A field `field` of `App`, of type `field_ty`, that a function on `App` reads by value through
+/// `CopyField`.
 fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Leaf {
+    let source = Some(ReadSource::Context);
     Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
         field: field.to_owned(),
         owner: "App".to_owned(),
         field_ty: field_ty.to_owned(),
-        fix: CopiedFieldFix { borrow, clone },
+        fix: CopiedFieldFix {
+            borrow,
+            clone,
+            source,
+        },
     })
 }
 
@@ -207,4 +215,52 @@ fn a_copied_field_keeps_the_clone_only_when_every_route_confirms_it() {
         copied_field("name", "String", BorrowShape::Str, false),
     ]);
     assert_eq!(helps, vec!["borrow the field, as `name: &str`".to_owned()]);
+}
+
+/// The field `name` of `App`, a `String` that can be cloned, read by value from `source`.
+fn name_read_from(source: Option<ReadSource>) -> Leaf {
+    Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
+        field: "name".to_owned(),
+        owner: "App".to_owned(),
+        field_ty: "String".to_owned(),
+        fix: CopiedFieldFix {
+            borrow: BorrowShape::Str,
+            clone: true,
+            source,
+        },
+    })
+}
+
+/// The `help` of `name_read_from(ReadSource::Argument)`.
+const KEEPS_THE_IN: &str = "borrow the field, as `name: &str`, or clone it and keep the `in`, as \
+                            `#[implicit(CloneField in ...)] name: String` with \
+                            `use cgp::core::field::impls::CloneField;`";
+
+/// The `help` of a read whose source is not known.
+const WRITES_NO_ATTRIBUTE: &str = "borrow the field, as `name: &str`, or clone it through \
+                                   `CloneField` in its `#[implicit]` attribute, with \
+                                   `use cgp::core::field::impls::CloneField;`";
+
+// Property: the `help` on a field of another argument keeps the attribute's `in`, and one without a
+//   known source writes no attribute (the error-code catalog's `CGP-E131`).
+#[test]
+fn a_copied_field_of_an_argument_keeps_its_source() {
+    let helps = |source| fix_help_messages(&[app_cause(name_read_from(source))]);
+    assert_eq!(helps(Some(ReadSource::Argument)), [KEEPS_THE_IN]);
+    assert_eq!(helps(None), [WRITES_NO_ATTRIBUTE]);
+}
+
+// Concern: one function reads the field from its context, and another takes the same type as an
+//   argument. The two are one cause, and either attribute would be wrong for the other function.
+// Handled: the merge keeps the source only where both routes agree on it.
+#[test]
+fn routes_with_different_sources_write_no_attribute() {
+    let [context, argument] =
+        [ReadSource::Context, ReadSource::Argument].map(|source| name_read_from(Some(source)));
+    let helps = helps_of_two_routes([context, argument.clone()]);
+    assert_eq!(helps, [WRITES_NO_ATTRIBUTE]);
+    assert_eq!(
+        helps_of_two_routes([argument.clone(), argument]),
+        [KEEPS_THE_IN]
+    );
 }

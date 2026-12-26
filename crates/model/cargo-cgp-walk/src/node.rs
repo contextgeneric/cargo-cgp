@@ -69,14 +69,14 @@ pub mod walk_nodes {
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in
     /// the context's cache. `pred` is the failing obligation, whose lifetimes the walk erases,
-    /// `parent` the trait of the obligation directly above it (needed only to classify a terminal
-    /// leaf), `context` the root context, `prefix` the chain of ancestors above `pred` (for the
-    /// cycle guard and the reuse disjointness check), and `depth` their number. `loops` has the
-    /// loops of growing lookups that the walk has met so far, to which this node adds. A
-    /// `HasField`, or an obligation with no satisfying impl, or a foreign bound with nothing
-    /// context-side to follow, is a terminal leaf; anything else descends into the unmet
-    /// `where`-obligations of the impl that would satisfy it. Only complete (untainted)
-    /// non-terminal nodes are cached.
+    /// `parent` the trait of the obligation directly above it (needed only to name the cause of a
+    /// node that ends its path), `context` the root context, `prefix` the chain of ancestors above
+    /// `pred` (for the cycle guard and the reuse disjointness check), and `depth` their number.
+    /// `loops` has the loops of growing lookups that the walk has met so far, to which this node
+    /// adds. A `HasField`, or an obligation with no satisfying impl, or a foreign bound with
+    /// nothing context-side to follow, is a terminal leaf, and an obligation with an impl can state
+    /// a cause itself. Anything else descends into the unmet `where`-obligations of the impl that
+    /// would satisfy it. Only complete (untainted) nodes that are neither are cached.
     ///
     /// Precondition: the lifetimes of `context` are erased. The error that the walk is for names a
     /// type, so the compiler has worked out its shortest paths, by which the steps and the causes
@@ -242,9 +242,10 @@ pub mod walk_nodes {
 
     /// The cached result for `key`, when it may be reused under these ancestors.
     ///
-    /// Interior-cache consult. Only complete non-terminal nodes are ever stored, so this hits only
-    /// a fully-explored subtree; reuse it only when no current ancestor lies inside it, since
-    /// otherwise splicing it would keep a branch a fresh walk's cycle guard would cut here.
+    /// Interior-cache consult. Only complete nodes whose causes do not depend on their parent are
+    /// ever stored, so this hits only a fully-explored subtree; reuse it only when no current
+    /// ancestor lies inside it, since otherwise splicing it would keep a branch a fresh walk's
+    /// cycle guard would cut here.
     pub fn reusable_cached(&self, key: &NodeKey, prefix: &[Obligation]) -> Option<SubResult> {
         let cached = self.kept_node(key)?;
         let reusable = prefix.iter().all(|ancestor| {

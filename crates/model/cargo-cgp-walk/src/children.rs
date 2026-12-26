@@ -20,8 +20,9 @@ pub mod node_step_types {
     /// What a node does after its guards.
     #[derive(Debug, Clone)]
     pub enum NodeStep {
-        /// It ends in a terminal leaf, which is not cached: its classification can read its parent,
-        /// which lies outside a leaf-rooted subtree.
+        /// It ends in a leaf, which is not cached: its classification can read its parent, which
+        /// lies outside a leaf-rooted subtree. The leaf is a terminal bound, or a cause that a
+        /// bound with an impl states itself.
         Terminal(SubResult),
         /// It matched an impl and ends here, a complete non-terminal the cache may store.
         Complete(SubResult),
@@ -165,8 +166,8 @@ pub mod select_node_children {
             .collect();
         // A bare owned `#[implicit]` read of a non-`Copy` field states its cause at `CopyField`'s
         // impl.
-        if let Some(leaf) = self.own_cause(leaf_ref, &failing) {
-            return NodeStep::Complete(self.cause_result(erased, context, leaf, self_fp));
+        if let Some(leaf) = self.own_cause(leaf_ref, parent, &failing) {
+            return NodeStep::Terminal(self.cause_result(erased, context, leaf, self_fp));
         }
         // An impl the obligation's `Self` can never use. At the walk's root, the seed is itself the
         // cause. rustc's diagnostic already names it with its helps, so the walk finds nothing.

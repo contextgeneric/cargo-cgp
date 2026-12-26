@@ -26,12 +26,24 @@ pub struct FieldFix {
 }
 
 /// What a `help` names for a [`CopiedFieldNotCopy`](crate::CopiedFieldNotCopy): the borrowed form
-/// of the field's type, and whether `CloneField` serves it. It is carried for the `help` and is not
-/// part of the leaf's identity.
+/// of the field's type, whether `CloneField` serves it, and what the field is read from. It is
+/// carried for the `help` and is not part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct CopiedFieldFix {
     /// The borrowed form of the field's type.
     pub borrow: BorrowShape,
     /// Whether the solver confirms that the field's type is `Clone`, so `CloneField` reads it.
     pub clone: bool,
+    /// What the argument reads the field from, or `None` when it is not known, or not the same for
+    /// every route to the cause.
+    pub source: Option<ReadSource>,
+}
+
+/// What an `#[implicit]` argument reads its field from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ReadSource {
+    /// The context, as a bare `#[implicit]` does.
+    Context,
+    /// Another argument, as `#[implicit(in request)]` does.
+    Argument,
 }

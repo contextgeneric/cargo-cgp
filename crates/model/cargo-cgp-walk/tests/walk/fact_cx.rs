@@ -575,10 +575,13 @@ impl OwnCauseFinder {
         &self,
         #[implicit] own_causes: &Vec<TestBound>,
         bound: TraitRef,
+        parent: Option<TraitRef>,
         failing: &[Obligation],
     ) -> Option<Leaf> {
-        (own_causes.contains(&bound) && !failing.is_empty())
-            .then(|| format!("{} itself", unmet(bound)))
+        (own_causes.contains(&bound) && !failing.is_empty()).then(|| match parent {
+            Some(parent) => format!("{} for {}", unmet(bound), unmet(parent)),
+            None => format!("{} itself", unmet(bound)),
+        })
     }
 }
 

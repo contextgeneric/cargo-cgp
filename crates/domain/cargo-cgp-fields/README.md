@@ -54,10 +54,11 @@ assert_eq!(
 It also finds the causes in a requirement on a field. `CanNameFieldCause` tells a field that is
 missing from one that lacks its derive and from one of another type, and gathers what the suggested
 fixes can name, such as the field's type. `CanNameCopiedField` and `CanNameCopiedFieldMismatch` do
-the same for a field that a function takes by value. Each asks its context for the facts about the
-program that it needs, such as which fields a struct declares. The compiler side of `cargo-cgp`
-answers them, so this crate never sees a compiler type. Each kind of cause is a plain struct, and a
-context chooses the provider that words it.
+the same for a field that a function takes by value. `CanTellReadSource` tells whether the function
+reads it from its context or from another argument, which the suggested fix depends on. Each asks
+its context for the facts about the program that it needs, such as which fields a struct declares.
+The compiler side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind
+of cause is a plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn, by a list of cases that
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes. `ClassifyField` is

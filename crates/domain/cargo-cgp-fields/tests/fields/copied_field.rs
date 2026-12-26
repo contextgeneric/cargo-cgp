@@ -2,8 +2,8 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_fields::{
-    CanNameCopiedField as _, CanNameCopiedFieldMismatch as _, CopiedFieldFix, CopiedFieldNotCopy,
-    FieldTypeMismatch, OwnedGetter,
+    CanNameCopiedField as _, CanNameCopiedFieldMismatch as _, CanTellReadSource as _,
+    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, OwnedGetter, ReadSource,
 };
 
 use super::fact_cx::TestTy::{self, Builder, Getter, Index, Named, Symbol};
@@ -58,17 +58,82 @@ fn a_copy_of_a_field_names_the_field() {
         fix: CopiedFieldFix {
             borrow: BorrowShape::Str,
             clone: true,
+            source: None,
         },
     };
     for context in [Named("App"), Builder("App")] {
         let node = read(OwnedGetter::Copy, context, Symbol("name"));
-        let found = cx.copied_field_not_copy(node, &failing);
+        let found = cx.copied_field_not_copy(node, None, &failing);
         assert_eq!(found.as_ref(), Some(&cause), "on {context:?}");
     }
     cx.cloneable.clear();
     cause.fix.clone = false;
-    let found = cx.copied_field_not_copy(copy_of_name(), &failing);
+    let found = cx.copied_field_not_copy(copy_of_name(), None, &failing);
     assert_eq!(found, Some(cause));
+}
+
+/// The bound of the trait of a function on `ty`, as a `#[cgp_fn]` gives it, with `arg` for its type
+/// parameter.
+fn function_on(ty: TestTy, arg: TestTy) -> TestBound {
+    TestBound {
+        ty,
+        trait_name: "UserName",
+        arg,
+        context: Some(arg),
+    }
+}
+
+/// The bound that a provider serves `context`, with `arg` for the parameter of its component.
+fn provider_for(context: Option<TestTy>, arg: TestTy) -> TestBound {
+    TestBound {
+        ty: Named("ReadUserName"),
+        trait_name: "RequestReader",
+        arg,
+        context,
+    }
+}
+
+// Property: the postcondition of read_source, for each kind of impl that asks for a read, and for
+//   the read of a field of the context, of its builder, and of an argument.
+//
+// Concern: a `#[cgp_fn]` with a type parameter has the shape of a provider trait's bound, whose
+//   first argument is the context.
+// Handled: only the trait of a component takes its context from the arguments. The functions here
+//   have the request in that place.
+#[test]
+fn a_read_is_from_the_context_exactly_when_the_impl_is_on_the_owner() {
+    let cx = TestFactCx {
+        provider_traits: vec!["RequestReader"],
+        ..program()
+    };
+    let (app, request) = (Named("App"), Named("Request"));
+    let context = Some(ReadSource::Context);
+    let argument = Some(ReadSource::Argument);
+    for (owner, parent, source) in [
+        (app, function_on(app, request), context),
+        (request, function_on(app, request), argument),
+        (app, function_on(Builder("App"), request), context),
+        (Builder("App"), function_on(app, request), context),
+        (app, provider_for(Some(app), request), context),
+        (request, provider_for(Some(app), request), argument),
+        (request, provider_for(Some(request), app), context),
+        (app, provider_for(None, request), None),
+    ] {
+        let found = cx.read_source(owner, Some(parent));
+        assert_eq!(found, source, "{owner:?} for {parent:?}");
+        assert_eq!(cx.read_source(owner, None), None, "{owner:?}");
+    }
+}
+
+// Property: the cause of a copied field has the source of its read.
+// Relies on: the postcondition of read_source.
+#[test]
+fn a_copy_of_a_field_has_the_source_of_its_read() {
+    let failing = [requirement(Named("String"), "Copy")];
+    let parent = Some(function_on(Named("Other"), Named("App")));
+    let found = program().copied_field_not_copy(copy_of_name(), parent, &failing);
+    let source = found.map(|cause| cause.fix.source);
+    assert_eq!(source, Some(Some(ReadSource::Argument)));
 }
 
 // Property: the read states a cause exactly when `Copy` is the one requirement that fails, on a
@@ -87,10 +152,13 @@ fn only_a_failing_copy_alone_is_a_cause() {
         &[rare],
         &[requirement(Named("T"), "Copy")],
     ] {
-        let found = cx.copied_field_not_copy(copy_of_name(), failing);
+        let found = cx.copied_field_not_copy(copy_of_name(), None, failing);
         assert_eq!(found, None, "{failing:?}");
     }
-    assert!(cx.copied_field_not_copy(copy_of_name(), &[copy]).is_some());
+    assert!(
+        cx.copied_field_not_copy(copy_of_name(), None, &[copy])
+            .is_some()
+    );
 }
 
 // Property: only a copy that names its field states the cause. A clone reads a field that is not
@@ -108,7 +176,11 @@ fn only_a_copy_that_names_its_field_is_a_cause() {
         read(OwnedGetter::Copy, Named("App"), Index(0)),
         other,
     ] {
-        assert_eq!(cx.copied_field_not_copy(node, &failing), None, "{node:?}");
+        assert_eq!(
+            cx.copied_field_not_copy(node, None, &failing),
+            None,
+            "{node:?}"
+        );
     }
 }
 

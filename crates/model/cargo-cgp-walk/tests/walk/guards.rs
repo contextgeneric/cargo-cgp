@@ -42,6 +42,36 @@ fn a_cut_walk_is_marked_and_not_kept() {
     }
 }
 
+// Concern: two impls ask for one requirement that is a cause itself, and the cause can say which
+//   impl asks for it, so the cause that one route finds must not serve the other.
+// Handled: the walk does not keep such a cause, and keeps the nodes above it.
+// Property: each route has the cause for its own parent.
+#[test]
+fn a_cause_that_reads_its_parent_is_not_kept() {
+    let own = bound("HasName", APP, &[]);
+    let routes = [bound("HasFirst", APP, &[]), bound("HasLast", APP, &[])];
+    let cx = TestFactCx {
+        own_causes: vec![own],
+        ..program(|node| match node.trait_name {
+            "CanGreet" => Some(vec![
+                bound("HasFirst", APP, &[]),
+                bound("HasLast", APP, &[]),
+            ]),
+            "HasFirst" | "HasLast" => Some(vec![bound("HasName", APP, &[])]),
+            "HasName" => Some(vec![field("name")]),
+            _ => None,
+        })
+    };
+    let result = walk(&cx, bound("CanGreet", APP, &[]));
+    let expected = [
+        "HasName of App for HasFirst of App",
+        "HasName of App for HasLast of App",
+    ];
+    assert_eq!(causes(&result), expected);
+    assert!(!is_kept(&cx, own, APP));
+    assert!(routes.iter().all(|&route| is_kept(&cx, route, APP)));
+}
+
 // Property: the deepest node that the walk enters has the depth of the cap, and one past it is
 //   cut, also when no obligation above it grows.
 #[test]
