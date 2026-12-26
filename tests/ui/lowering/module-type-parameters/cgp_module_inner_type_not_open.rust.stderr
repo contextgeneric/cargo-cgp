@@ -1,0 +1,21 @@
+error[E0308]: mismatched types
+  --> src/main.rs:54:19
+   |
+54 |     self.is_blank(shape.label)
+   |          -------- ^^^^^^^^^^^ expected associated type, found `__Label<_>`
+   |          |
+   |          arguments to this method are incorrect
+   |
+   = note: expected associated type `<__Context__ as shape_types::HasShapeTypes>::Label`
+                         found enum `__Label<<__Context__ as HasNameType>::Name>`
+   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `__Label<<__Context__ as HasNameType>::Name>` or calling a method that returns `<__Context__ as shape_types::HasShapeTypes>::Label`
+   = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+note: method defined here
+  --> src/main.rs:43:8
+   |
+41 | #[cgp_fn]
+42 | #[use_type(HasShapeTypes.{open Label})]
+43 | pub fn is_blank(&self, label: Label) -> bool {
+   |        ^^^^^^^^        ------------
+
+For more information about this error, try `rustc --explain E0308`.

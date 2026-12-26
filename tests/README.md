@@ -38,8 +38,9 @@ mirror the error catalog:
   without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
   half of a component, such as a consumer trait where its provider trait belongs), and
   `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused, lacks an
-  outlives bound, or names `Self` in a signature without `Self: Sized`, and an open import whose pin
-  takes the wrong arguments).
+  outlives bound, or names `Self` in a signature without `Self: Sized`, an open import whose pin
+  takes the wrong arguments, and a module type that a program uses without an open import or without
+  its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
   value, or provider that names nothing, or the wrong kind of item).

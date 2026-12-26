@@ -1,0 +1,9 @@
+error[E0284]: type annotations needed
+  --> src/main.rs:22:16
+   |
+22 |     let pair = QuantityPair {
+   |                ^^^^^^^^^^^^ cannot infer type for type parameter `Context` declared on the type alias `QuantityPair`
+   |
+   = note: cannot satisfy `<_ as HasQuantityType>::Quantity == u64`
+
+For more information about this error, try `rustc --explain E0284`.
