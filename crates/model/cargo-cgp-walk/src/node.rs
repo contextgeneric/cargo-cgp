@@ -185,9 +185,9 @@ pub mod walk_nodes {
             }));
         }
 
-        // Growth guard: a lookup that doubles, or on which the compiler itself gives up, is cut
-        // after a few rounds, and not at the depth cap, since each round costs a search to that
-        // limit.
+        // Growth guard: a lookup that holds its own earlier steps, and that doubles or on which the
+        // compiler itself gives up, is cut after a few rounds, and not at the depth cap, since each
+        // round costs a search to that limit.
         if self.grows_without_end(prefix, erased) {
             return Some(SubResult::cut(self.growing_lookup(prefix)));
         }

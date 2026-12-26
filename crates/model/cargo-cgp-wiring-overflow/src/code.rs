@@ -8,5 +8,5 @@ pub const WIRING_CYCLE: &str = "CGP-E020";
 
 /// `CGP-E021`: resolving a component's wiring grows without end, each step requiring the consumer
 /// trait for a larger type. Stamped on an `E0275` overflow at a check entry or a consumer-method
-/// call whose wiring walk reaches its depth limit without a repeat.
+/// call whose wiring walk meets ever larger requirements without a repeat.
 pub const GROWING_LOOKUP: &str = "CGP-E021";

@@ -95,6 +95,8 @@ pub struct TestFactCx {
     pub trimmed: Vec<(TestBound, TestBound)>,
     /// The size of each type.
     pub sizes: fn(TestTy) -> usize,
+    /// Whether a requirement, the first, is held in another one.
+    pub held: fn(TestBound, TestBound) -> bool,
     /// Whether the compiler gives up on a requirement.
     pub overflowing: fn(TestBound) -> bool,
     pub depth_cap: u32,
@@ -107,6 +109,15 @@ pub fn size(ty: TestTy) -> usize {
         Nested(depth) => 1 + depth as usize,
         _ => 1,
     }
+}
+
+/// Whether `later` holds `earlier`: each type is the same, or holds itself more often.
+pub fn held(earlier: TestBound, later: TestBound) -> bool {
+    let types = |bound: TestBound| std::iter::once(Some(bound.ty)).chain(bound.args);
+    types(earlier).zip(types(later)).all(|pair| match pair {
+        (Some(Nested(earlier)), Some(Nested(later))) => earlier <= later,
+        (earlier, later) => earlier == later,
+    })
 }
 
 /// A program with the impls `impls`, where nothing else is out of the ordinary.
@@ -122,6 +133,7 @@ pub fn program(impls: Impls) -> TestFactCx {
         unclaimed: Vec::new(),
         trimmed: Vec::new(),
         sizes: size,
+        held,
         overflowing: |_| false,
         depth_cap: 20,
         cache: ResolveCache::default(),
@@ -623,6 +635,19 @@ impl ObligationMeasurer {
 
 #[cgp_impl(AnswerFromProgram)]
 #[use_type(HasObligationType.{Obligation = TestBound})]
+impl ObligationComparer {
+    fn is_held_in(
+        &self,
+        #[implicit] held: &fn(TestBound, TestBound) -> bool,
+        earlier: Obligation,
+        later: Obligation,
+    ) -> bool {
+        held(earlier, later)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
 impl OverflowChecker {
     fn overflows(
         &self,
@@ -689,6 +714,7 @@ delegate_components! {
             DepthCapGetterComponent,
             TypeHeadReaderComponent,
             ObligationMeasurerComponent,
+            ObligationComparerComponent,
             OverflowCheckerComponent,
         ]: AnswerFromProgram,
     }

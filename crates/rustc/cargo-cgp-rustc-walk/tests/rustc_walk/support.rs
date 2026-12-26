@@ -17,16 +17,16 @@ use cargo_cgp_rustc_solver::{
 use cargo_cgp_rustc_testing::bound_on;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_walk::{
-    CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
-    ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField,
-    TrimUnknownTail,
+    CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
+    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
+    RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_walk::{
     FieldAccessRecognizerComponent, FingerprintTypeProviderComponent, LifetimeEraserComponent,
-    NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationFingerprinterComponent,
-    ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TypeErrorRecognizerComponent,
-    TypeHeadReaderComponent,
+    NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationComparerComponent,
+    ObligationFingerprinterComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
+    OpenTypeRecognizerComponent, ProviderCheckRecognizerComponent, TableLookupRecognizerComponent,
+    TypeErrorRecognizerComponent, TypeHeadReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -68,6 +68,7 @@ delegate_components! {
         TypeErrorRecognizerComponent: FindErrorType,
         TypeHeadReaderComponent: ReadAdtHead,
         ObligationMeasurerComponent: CountParts,
+        ObligationComparerComponent: CompareParts,
     }
 }
 

@@ -2,8 +2,8 @@
 //! `CanShow<Vec<T>>`, a larger type at every step, and `CanGreet`, which `App` wires to
 //! `UseContext`, so that requirement leads back to itself.
 //!
-//! The walk follows the growing requirement first, to its depth cap, and meets the loop beside it at
-//! every step. A cycle explains a lookup that never resolves more exactly than a depth cut, so the
+//! The walk follows the growing requirement first, for a few steps, and meets the loop beside it at
+//! every step. A cycle explains a lookup that never resolves more exactly than its growth, so the
 //! overflow reads as `[CGP-E020]`, and the help names `UseContext` as the provider that closes the
 //! loop.
 //!

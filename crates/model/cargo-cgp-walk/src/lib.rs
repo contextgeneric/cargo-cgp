@@ -31,7 +31,7 @@ pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use depth_cap::{DepthCapGetter, DepthCapGetterComponent, HasDepthCap, MAX_DEPTH, UseMaxDepth};
 pub use dispatch_step::CanNameDispatchStep;
-pub use growth::{CanFollowGrowth, GROWING_ROUNDS, MAX_GROWTH};
+pub use growth::{CanFollowGrowth, GROWING_ROUNDS, GROWTH_WINDOW, MAX_GROWTH, MAX_SIZE};
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
     FingerprintTypeProviderComponent, HasFingerprintType, HasNodeKeyType, LifetimeEraser,
@@ -46,8 +46,9 @@ pub use machinery::{
     ProviderCheckRecognizerComponent, TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 pub use measure::{
-    CanCheckOverflow, CanMeasureObligation, ObligationMeasurer, ObligationMeasurerComponent,
-    OverflowChecker, OverflowCheckerComponent,
+    CanCheckOverflow, CanCompareObligations, CanMeasureObligation, ObligationComparer,
+    ObligationComparerComponent, ObligationMeasurer, ObligationMeasurerComponent, OverflowChecker,
+    OverflowCheckerComponent,
 };
 pub use misdirected_impl::{
     CanReadMisdirectedImpl, MisdirectedImplReader, MisdirectedImplReaderComponent,

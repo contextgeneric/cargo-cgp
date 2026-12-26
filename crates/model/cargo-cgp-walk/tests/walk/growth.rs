@@ -1,12 +1,13 @@
 //! How far the walk follows a lookup that grows, over programs whose lookup grows in two branches.
 
 use cargo_cgp_walk::{
-    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, SubResult,
+    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, MAX_SIZE,
+    SubResult,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Named, Nested, Pair};
-use crate::walk::fact_cx::{TestBound, TestFactCx, bound, program};
+use crate::walk::fact_cx::{TestBound, TestFactCx, TestTy, bound, program};
 use crate::walk::shop::{APP, causes, paths, shown, walk};
 
 /// `App` shows a `Grow` by `ShowGrow`, which needs two larger ones, and any other type by
@@ -128,9 +129,9 @@ fn a_kept_result_is_used_below_a_known_loop() {
 //   take many seconds.
 // Handled: the walk stops at a requirement that has grown over three rounds once the solver gives
 //   up on it.
-// Property: a requirement grows without an end exactly when it is larger than the last of its
-//   stage, over three rounds, and the solver gives up on it. A chain that shrinks, one that stays
-//   as large as it is, one of two rounds, and one that the solver can answer are followed.
+// Property: a requirement grows without an end when it holds three earlier ones of its stage, and
+//   the solver gives up on it. A chain that shrinks, one of two rounds, one that holds none of the
+//   earlier ones, and one that the solver can answer are followed.
 #[test]
 fn a_requirement_grows_without_an_end_when_the_solver_gives_up_too() {
     let gives_up = TestFactCx {
@@ -155,8 +156,6 @@ fn a_requirement_grows_without_an_end_when_the_solver_gives_up_too() {
     assert!(!answers.grows_without_end(&path(&[0, 1, 2]), at(3)));
     for (above, next) in [
         (vec![4, 3, 2], 1),
-        (vec![2, 2, 2], 2),
-        (vec![0, 1, 1], 2),
         (vec![0, 1, 2], 2),
         (vec![1, 2], 3),
         (vec![], 1),
@@ -166,15 +165,56 @@ fn a_requirement_grows_without_an_end_when_the_solver_gives_up_too() {
             "{above:?}, then {next}"
         );
     }
+    let uses_up = TestFactCx {
+        held: |_, _| false,
+        ..gives_up
+    };
+    assert!(!uses_up.grows_without_end(&path(&[0, 1, 2]), at(3)));
+}
+
+// Concern: a lookup that swaps its parts at each step holds none of the one before it.
+// Handled: the last twelve requirements of the stage are read, and not the last three.
+// Property: a requirement that holds three of the last `GROWTH_WINDOW` ones of its stage grows
+//   without an end, wherever they stand among them. One further up does not count.
+#[test]
+fn a_lookup_that_takes_turns_grows_without_an_end() {
+    // The forms take turns: a type holds another one of the same form alone.
+    let taking_turns = |turns: u32| {
+        let held: fn(TestBound, TestBound) -> bool = match turns {
+            2 => |earlier, later| held_in_turn(2, earlier, later),
+            4 => |earlier, later| held_in_turn(4, earlier, later),
+            _ => |earlier, later| held_in_turn(5, earlier, later),
+        };
+        let cx = TestFactCx {
+            held,
+            overflowing: |_| true,
+            ..program(branching)
+        };
+        let path: Vec<_> = (0..30).map(|size| shown(Nested(size))).collect();
+        cx.grows_without_end(&path, shown(Nested(30)))
+    };
+    assert!(taking_turns(2));
+    assert!(taking_turns(4));
+    assert!(!taking_turns(5));
+}
+
+/// Whether `later` holds `earlier` where the forms of a `Nested` repeat after `turns` steps.
+fn held_in_turn(turns: u32, earlier: TestBound, later: TestBound) -> bool {
+    match (earlier.args, later.args) {
+        ([Some(Nested(earlier)), _], [Some(Nested(later)), _]) => {
+            earlier < later && (later - earlier).is_multiple_of(turns)
+        }
+        _ => false,
+    }
 }
 
 // Concern: a type that doubles at each step would be written out in full in the label of each, and
 //   the solver does not give up on it where the provider also lacks a field.
-// Handled: a requirement that has grown by more than `MAX_GROWTH` parts over three rounds ends its
-//   branch.
-// Property: without a sign from the solver, a requirement grows without an end exactly when it has
-//   grown over three rounds, by more than `MAX_GROWTH` parts in all. One that was as large before
-//   is followed.
+// Handled: a requirement that has grown out of three earlier ones by more than `MAX_GROWTH` parts
+//   ends its branch.
+// Property: without a sign from the solver, a requirement grows without an end exactly when it
+//   holds three earlier ones and is larger than the first of them by more than `MAX_GROWTH` parts.
+//   One that was as large before is followed.
 #[test]
 fn a_requirement_that_outgrows_the_limit_ends_its_branch() {
     // The depth of a type stands for its size.
@@ -192,7 +232,6 @@ fn a_requirement_that_outgrows_the_limit_ends_its_branch() {
         ([limit, 2 * limit, 3 * limit], 4 * limit, true),
         ([3 * limit, 3 * limit, 3 * limit], 3 * limit, false),
         ([4 * limit, 3 * limit, 2 * limit], limit, false),
-        ([0, 0, 10], 10 * limit, false),
     ] {
         let path = above.map(|size| shown(Nested(size)));
         let found = cx.grows_without_end(&path, shown(Nested(next)));
@@ -243,4 +282,64 @@ fn an_early_end_changes_neither_the_names_nor_the_causes() {
         assert_eq!(early.cut, deep.cut, "{ty:?}");
         assert!(early.reachable.len() < deep.reachable.len(), "{ty:?}");
     }
+}
+
+/// `App` shows a `Grow` by `ShowGrow`, which needs a larger one, until the fourteenth lacks a
+/// field.
+fn ending(node: TestBound) -> Option<Vec<TestBound>> {
+    match (node.trait_name, node.ty, node.args) {
+        ("Shower", Named("ShowGrow"), [_, Some(Nested(14))]) => {
+            Some(vec![bound("HasField", APP, &[Named("name")])])
+        }
+        ("Shower", Named("ShowGrow"), [_, Some(Nested(depth))]) => {
+            Some(vec![shown(Nested(depth + 1))])
+        }
+        _ => branching(node),
+    }
+}
+
+// Concern: a chain that uses up a list can grow in another part at each step, as one that doubles
+//   its state. Cut by its size, or because the solver gives up on it, it would lose its cause, or
+//   read as a lookup without an end.
+// Handled: its requirements do not hold the earlier ones, since the list gets shorter.
+// Property: such a chain is followed to its cause, whichever sign speaks for a cut.
+// Reaches: fourteen steps, after which the type has 2^14 parts, more than `MAX_GROWTH`.
+#[test]
+fn a_chain_that_grows_and_ends_keeps_its_cause() {
+    let sizes: fn(TestTy) -> usize = |ty| match ty {
+        Nested(depth) => 1_usize << depth,
+        _ => 1,
+    };
+    assert!(sizes(Nested(14)) > MAX_GROWTH);
+    for overflowing in [|_: TestBound| false, |_: TestBound| true] {
+        let cx = TestFactCx {
+            sizes,
+            held: |_, _| false,
+            overflowing,
+            depth_cap: 100,
+            ..program(ending)
+        };
+        let result = walk(&cx, shown(Nested(0)));
+        assert_eq!(causes(&result), ["HasField<name> of App"]);
+        assert_eq!(result.cut, None);
+        assert!(!result.incomplete);
+    }
+}
+
+// Concern: such a chain can still pass a size at which its labels fill the memory.
+// Handled: a requirement of more than `MAX_SIZE` parts ends its branch, whatever it holds.
+// Property: the limit is on the parts of the requirement alone.
+#[test]
+fn a_requirement_too_large_to_write_ends_its_branch() {
+    let cx = TestFactCx {
+        sizes: |ty| match ty {
+            Nested(size) => size as usize,
+            _ => 0,
+        },
+        held: |_, _| false,
+        ..program(branching)
+    };
+    let limit = u32::try_from(MAX_SIZE).expect("a small limit");
+    assert!(!cx.grows_without_end(&[], shown(Nested(limit))));
+    assert!(cx.grows_without_end(&[], shown(Nested(limit + 1))));
 }

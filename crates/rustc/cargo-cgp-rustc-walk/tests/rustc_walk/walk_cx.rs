@@ -36,20 +36,20 @@ use cargo_cgp_rustc_solver::{
 };
 use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
-    CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode, HashObligation, NodeKey,
-    ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField,
-    TrimUnknownTail,
+    CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
+    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
+    RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
     FingerprintTypeProviderComponent, HasNodeKeyType, HasSubResultType, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeper, NodeKeeperComponent, NodeKeyBuilderComponent,
-    NodeKeyTypeProviderComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
-    ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
-    OverflowCheckerComponent, ProjectionMismatchFinderComponent, ProviderCheckRecognizerComponent,
-    TableLookupRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
-    TypeHeadReaderComponent, UseMaxDepth,
+    NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
+    ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
+    OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
+    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -115,6 +115,7 @@ delegate_components! {
         TypeErrorRecognizerComponent: FindErrorType,
         TypeHeadReaderComponent: ReadAdtHead,
         ObligationMeasurerComponent: CountParts,
+        ObligationComparerComponent: CompareParts,
         OverflowCheckerComponent: AskSolverForOverflow,
         UnimplementedProviderRecognizerComponent: SharedWordings,
     }

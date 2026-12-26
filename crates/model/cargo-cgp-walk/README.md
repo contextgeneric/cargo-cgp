@@ -64,13 +64,14 @@ each of them once it answers the questions that the trait needs.
 
 Wiring can lead back to itself, or on to ever larger types, so the walk has guards. It stops at a
 requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanFollowGrowth`
-stops it long before that depth at a requirement that keeps growing, once the compiler gives up on
-it or a few steps have made it much larger. A lookup that grows in two branches would double the
-walk at each step, so once a guard has cut one, the walk goes through that loop no third time
-(`KnownLoops`). `CanNameCut` then names the provider that a program could change. `CanKeepNode`
-keeps what the walk found below a requirement, so that it follows a shared one once, and
-`ResolveCache` is the store for it. A result that a guard cut short is never kept, since another way
-to the same requirement could go further.
+stops it long before that depth at a requirement that holds its own earlier steps whole, once the
+compiler gives up on it or a few steps have made it much larger. A lookup that uses up a list does
+not hold them, so it is followed to its end however much else grows. A lookup that grows in two
+branches would double the walk at each step, so once a guard has cut one, the walk goes through that
+loop no third time (`KnownLoops`). `CanNameCut` then names the provider that a program could change.
+`CanKeepNode` keeps what the walk found below a requirement, so that it follows a shared one once,
+and `ResolveCache` is the store for it. A result that a guard cut short is never kept, since another
+way to the same requirement could go further.
 
 These are the questions:
 
@@ -86,8 +87,9 @@ These are the questions:
   through a requirement that it is now below.
 - **Requirements that grow:** `CanReadTypeHead` asks which definition a type is an instance of, by
   which the walk notices that it is at the same provider again with a larger type.
-  `CanMeasureObligation` asks how large a requirement is, and `CanCheckOverflow` whether the
-  compiler gives up on it.
+  `CanCompareObligations` asks whether a requirement holds an earlier one whole,
+  `CanMeasureObligation` how large it is, and `CanCheckOverflow` whether the compiler gives up on
+  it.
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.

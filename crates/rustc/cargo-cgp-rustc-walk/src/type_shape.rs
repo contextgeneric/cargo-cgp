@@ -2,11 +2,14 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasTyType};
 use cargo_cgp_walk::{
-    ObligationMeasurer, ObligationMeasurerComponent, TypeHeadReader, TypeHeadReaderComponent,
+    ObligationComparer, ObligationComparerComponent, ObligationMeasurer,
+    ObligationMeasurerComponent, TypeHeadReader, TypeHeadReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fx::FxHashMap;
-use rustc_middle::ty::{self, Ty, TyCtxt, TypeSuperVisitable as _, TypeVisitable, TypeVisitor};
+use rustc_middle::ty::{
+    self, GenericArg, Ty, TyCtxt, TypeSuperVisitable as _, TypeVisitable, TypeVisitor,
+};
 use rustc_span::def_id::DefId;
 
 /// Reads the definition off the compiler's type.
@@ -67,5 +70,106 @@ impl<'tcx> TypeVisitor<TyCtxt<'tcx>> for PartCounter<'tcx> {
 impl<'tcx> ObligationMeasurer {
     fn written_size(&self, obligation: Obligation) -> usize {
         written_size(obligation)
+    }
+}
+
+/// Whether `later` holds the whole of `earlier`, as
+/// [`is_held_in`](cargo_cgp_walk::CanCompareObligations::is_held_in) defines it. Lifetimes are left
+/// out.
+///
+/// Each pair of distinct parts is compared once, since a type that holds one part twice at each
+/// step has far more parts than distinct ones.
+pub fn is_held_in<'tcx>(
+    earlier: ty::PolyTraitClause<'tcx>,
+    later: ty::PolyTraitClause<'tcx>,
+) -> bool {
+    let earlier = earlier.skip_binder().trait_ref;
+    let later = later.skip_binder().trait_ref;
+    let mut known = FxHashMap::default();
+    earlier.def_id == later.def_id
+        && earlier
+            .args
+            .iter()
+            .zip(later.args)
+            .filter(|(small, _)| small.as_region().is_none())
+            .all(|(small, large)| is_part_held(small, large, &mut known))
+}
+
+/// Whether the type or constant `large` holds `small`: in one of its parts, or by a form of the
+/// same kind whose parts hold those of `small`, each the one in its place.
+fn is_part_held<'tcx>(
+    small: GenericArg<'tcx>,
+    large: GenericArg<'tcx>,
+    known: &mut FxHashMap<(GenericArg<'tcx>, GenericArg<'tcx>), bool>,
+) -> bool {
+    if small == large {
+        return true;
+    }
+    if let Some(found) = known.get(&(small, large)) {
+        return *found;
+    }
+    let parts = parts_of(large);
+    let found = parts.iter().any(|part| is_part_held(small, *part, known)) || {
+        let own = parts_of(small);
+        is_same_form(small, large)
+            && own.len() == parts.len()
+            && own
+                .iter()
+                .zip(&parts)
+                .all(|(small, large)| is_part_held(*small, *large, known))
+    };
+    known.insert((small, large), found);
+    found
+}
+
+/// Whether two types that are not equal differ in their parts alone. A type that has parts and
+/// more, such as a trait object or a closure, is compared as a whole, which gives `false` here.
+fn is_same_form<'tcx>(a: GenericArg<'tcx>, b: GenericArg<'tcx>) -> bool {
+    let (Some(a), Some(b)) = (a.as_type(), b.as_type()) else {
+        return false;
+    };
+    match (a.kind(), b.kind()) {
+        (ty::Adt(a, _), ty::Adt(b, _)) => a == b,
+        (ty::Ref(_, _, a), ty::Ref(_, _, b)) | (ty::RawPtr(_, a), ty::RawPtr(_, b)) => a == b,
+        (ty::Tuple(_), ty::Tuple(_))
+        | (ty::Slice(_), ty::Slice(_))
+        | (ty::Array(..), ty::Array(..))
+        | (ty::FnPtr(..), ty::FnPtr(..)) => true,
+        _ => false,
+    }
+}
+
+/// The types and constants that `whole` holds directly, in their order.
+fn parts_of<'tcx>(whole: GenericArg<'tcx>) -> Vec<GenericArg<'tcx>> {
+    let mut parts = PartLister { parts: Vec::new() };
+    if let Some(ty) = whole.as_type() {
+        ty.super_visit_with(&mut parts);
+    } else if let Some(constant) = whole.as_const() {
+        constant.super_visit_with(&mut parts);
+    }
+    parts.parts
+}
+
+/// Lists the parts of what it visits, without those inside them.
+struct PartLister<'tcx> {
+    parts: Vec<GenericArg<'tcx>>,
+}
+
+impl<'tcx> TypeVisitor<TyCtxt<'tcx>> for PartLister<'tcx> {
+    fn visit_ty(&mut self, ty: Ty<'tcx>) {
+        self.parts.push(ty.into());
+    }
+
+    fn visit_const(&mut self, constant: ty::Const<'tcx>) {
+        self.parts.push(constant.into());
+    }
+}
+
+/// Compares the parts of the compiler's obligations, as [`is_held_in`] does.
+#[cgp_impl(new CompareParts)]
+#[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
+impl<'tcx> ObligationComparer {
+    fn is_held_in(&self, earlier: Obligation, later: Obligation) -> bool {
+        is_held_in(earlier, later)
     }
 }
