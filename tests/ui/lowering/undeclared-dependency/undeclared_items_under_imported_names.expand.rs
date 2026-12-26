@@ -224,6 +224,39 @@ pub mod by_glob {
         }
     }
 }
+pub mod with_a_hidden_name {
+    use cgp::prelude::*;
+    use super::exports::*;
+    use super::traits::CanFormat as Formats;
+    pub trait Renders {}
+    ///The trait for the `format_digit` operation.
+    pub trait FormatDigit {
+        ///The `format_digit` operation.
+        fn format_digit(&self) -> String;
+    }
+    impl<__Context__> FormatDigit for __Context__ {
+        fn format_digit(&self) -> String {
+            self.format(1_u64)
+        }
+    }
+}
+pub mod in_a_module {
+    use cgp::prelude::*;
+    mod letters {
+        use super::super::traits::CanFormat as Formats;
+        ///The trait for the `letters` module.
+        pub trait Letters {
+            ///The `format_text` operation.
+            fn format_text(&self, text: String) -> String;
+        }
+        impl<__Context__> Letters for __Context__ {
+            fn format_text(&self, text: String) -> String {
+                self.format(text)
+            }
+        }
+    }
+    pub use letters::*;
+}
 pub mod by_foreign_glob {
     use cgp::prelude::*;
     use cgp_test_component_library::counts::*;

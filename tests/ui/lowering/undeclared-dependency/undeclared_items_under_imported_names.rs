@@ -60,6 +60,34 @@ pub mod by_glob {
     }
 }
 
+// The glob brings in `Renders`, which the module's own trait of that name hides.
+pub mod with_a_hidden_name {
+    use cgp::prelude::*;
+
+    use super::exports::*;
+    use super::traits::CanFormat as Formats;
+
+    pub trait Renders {}
+
+    #[cgp_fn]
+    pub fn format_digit(&self) -> String {
+        self.format(1_u64)
+    }
+}
+
+pub mod in_a_module {
+    use cgp::prelude::*;
+
+    #[cgp_module]
+    pub mod letters {
+        use super::super::traits::CanFormat as Formats;
+
+        pub fn format_text(&self, text: String) -> String {
+            self.format(text)
+        }
+    }
+}
+
 pub mod by_foreign_glob {
     use cgp::prelude::*;
     use cgp_test_component_library::counts::*;
