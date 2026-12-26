@@ -352,22 +352,30 @@ fn the_parameters_of_a_definition_are_listed() {
 }
 
 // Property: a module has in scope what it declares, and what its `use` items import by name, in a
-//   list, under another name, or by a glob of a module that declares or re-exports the item. Only
-//   a `use` that names the item is an import by name.
+//   list, or by a glob of a module that declares or re-exports the item. An item that an import or
+//   a re-export renames is not in scope. Only a `use` that names the item is an import by name.
 #[test]
 fn a_module_has_its_items_and_its_imports_in_scope() {
     for (import, by_name, in_scope) in [
         ("", false, false),
         ("use crate::shop::GreeterComponent;", true, true),
         ("use crate::shop::{CanGreet, GreeterComponent};", true, true),
-        ("use crate::shop::GreeterComponent as Key;", true, true),
+        ("use crate::shop::GreeterComponent as Key;", false, false),
+        ("use crate::shop::GreeterComponent as _;", false, false),
+        (
+            "use crate::shop::{GreeterComponent as Key, GreeterComponent};",
+            true,
+            true,
+        ),
         ("use crate::shop::*;", false, true),
         ("use crate::facade::*;", false, true),
+        ("use crate::renaming::*;", false, false),
         ("use crate::shop::{CanGreet, self};", false, false),
         ("use cgp::prelude::*;", false, false),
     ] {
         let items = format!(
             "pub mod facade {{ pub use crate::shop::GreeterComponent; }}
+            pub mod renaming {{ pub use crate::shop::GreeterComponent as Key; }}
             pub mod user {{ {import} pub struct Owner; }}"
         );
         with_names(&items, |cx, _| {

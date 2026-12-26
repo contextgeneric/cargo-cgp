@@ -219,12 +219,12 @@ pub trait CanListParamNames {
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadScope {
     /// Whether the module that holds `owner` imports `item` by a `use` that names it, also in a
-    /// list or under another name.
+    /// list. An import under another name does not count, since `item` cannot be written by its own
+    /// name then.
     fn is_imported_by_name(&self, item: DefId, owner: DefId) -> bool;
 
     /// Whether the module that holds `owner` has `item` without a path: it declares it, imports it
-    /// by name, or imports all of a module that declares or re-exports it. An import under another
-    /// name counts too, although `item` cannot be written by its own name then.
+    /// by name, or imports all of a module that declares it or re-exports it under its own name.
     fn is_in_scope(&self, item: DefId, owner: DefId) -> bool;
 }
 
