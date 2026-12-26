@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
-  --> src/main.rs:56:13
+  --> src/main.rs:67:13
    |
-56 |             u8,
+67 |             u8,
    |             ^^
    |
    = note: root cause: [CGP-E127] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
@@ -12,9 +12,9 @@ error[E0277]: [CGP-E001] `ShowOwn` implements `Shower` only with `T = String`, n
                  └─ [CGP-E127] `ShowOwn` implements `Shower` only with `T = String`, not `T = u8`
 
 error[E0277]: [CGP-E001] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
-  --> src/main.rs:58:13
+  --> src/main.rs:69:13
    |
-58 |             Vec<u8>,
+69 |             Vec<u8>,
    |             ^^^^^^^
    |
    = note: root cause: [CGP-E127] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
@@ -23,5 +23,18 @@ error[E0277]: [CGP-E001] `ShowAll` implements `Shower` only with `T = Vec<String
              └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
                └─ [CGP-E102] provider trait impl `Shower<Vec<u8>>` with context `App` for provider `ShowAll`
                  └─ [CGP-E127] `ShowAll` implements `Shower` only with `T = Vec<String>`, not `T = Vec<u8>`
+
+error[E0277]: [CGP-E001] `ShowBeside` implements `Shower` only with `T = (u8, <_ as HasValue>::Value)`, not `T = (u16, String)`
+  --> src/main.rs:70:13
+   |
+70 |             (u16, String),
+   |             ^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E127] `ShowBeside` implements `Shower` only with `T = (u8, <_ as HasValue>::Value)`, not `T = (u16, String)`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<(u16, String)>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Shower<(u16, String)>` with context `App` for provider `ShowBeside`
+                 └─ [CGP-E127] `ShowBeside` implements `Shower` only with `T = (u8, <_ as HasValue>::Value)`, not `T = (u16, String)`
 
 For more information about this error, try `rustc --explain E0277`.

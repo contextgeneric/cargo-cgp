@@ -3,7 +3,9 @@
 //!
 //! `ShowOwn` implements `Shower` for `<App as HasValue>::Value`, which is `String`, and `ShowAll`
 //! for a list of them. The check asks each for another type. The output names both the type that
-//! the header stands for and the one that is asked for.
+//! the header stands for and the one that is asked for. `ShowBeside` takes a `u8` beside the
+//! `Value` of its own context, and the check asks for a `u16` there. Its header reads as the impl
+//! writes it.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -110,6 +112,21 @@ impl<
 for ShowAll {}
 ///Provider `ShowAll` for [`Shower`].
 pub struct ShowAll;
+impl<__Context__> Shower<__Context__, (u8, __Context__::Value)> for ShowBeside
+where
+    __Context__: HasValue,
+{
+    fn show(__context__: &__Context__, _value: &(u8, __Context__::Value)) -> String {
+        "a pair".to_owned()
+    }
+}
+impl<__Context__> IsProviderFor<ShowerComponent, __Context__, ((u8, __Context__::Value))>
+for ShowBeside
+where
+    __Context__: HasValue,
+{}
+///Provider `ShowBeside` for [`Shower`].
+pub struct ShowBeside;
 impl DelegateComponent<ShowerComponent> for App {
     type Delegate = RedirectLookup<App, Path!(@ShowerComponent)>;
 }
@@ -186,6 +203,28 @@ where
         __Params__,
     >,
 {}
+impl<
+    __Wildcard__,
+> DelegateComponent<PathCons<ShowerComponent, PathCons<(u16, String), __Wildcard__>>>
+for App {
+    type Delegate = ShowBeside;
+}
+impl<
+    __Wildcard__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ShowerComponent, PathCons<(u16, String), __Wildcard__>>,
+    __Context__,
+    __Params__,
+> for App
+where
+    ShowBeside: IsProviderFor<
+        PathCons<ShowerComponent, PathCons<(u16, String), __Wildcard__>>,
+        __Context__,
+        __Params__,
+    >,
+{}
 trait __CheckApp<
     __Component__,
     __Params__: ?Sized,
@@ -193,4 +232,5 @@ trait __CheckApp<
 impl __CheckApp<ShowerComponent, u8> for App {}
 impl __CheckApp<ShowerComponent, String> for App {}
 impl __CheckApp<ShowerComponent, Vec<u8>> for App {}
+impl __CheckApp<ShowerComponent, (u16, String)> for App {}
 fn main() {}
