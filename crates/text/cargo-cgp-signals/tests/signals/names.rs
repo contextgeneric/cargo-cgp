@@ -2,7 +2,8 @@
 
 use cargo_cgp_signals::{
     conflicting_trait_in_text, conflicting_type_in_text, names_component,
-    overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+    overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
+    unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -145,4 +146,25 @@ fn only_the_bounds_of_a_message_name_a_component() {
     assert!(names_component(two, "FarewellComponent"));
     let outside = "`GreeterComponent` is not `IsProviderFor<FarewellComponent, App>`";
     assert!(!names_component(outside, "GreeterComponent"));
+}
+
+// Property: the bound of rustc's message on an unmet bound is read whole, also over every lifetime
+//   and before a further clause, and that of any other message is none.
+#[test]
+fn reads_the_bound_that_does_not_hold() {
+    for (text, expected) in [
+        (
+            "the trait bound `App: HasName` is not satisfied",
+            Some("App: HasName"),
+        ),
+        (
+            "the trait bound `for<'a> App: CanBorrow<'a>` is not satisfied in `Named<App>`",
+            Some("for<'a> App: CanBorrow<'a>"),
+        ),
+        ("the trait bound `App: HasName`", None),
+        ("required for `App` to implement `HasName`", None),
+        ("", None),
+    ] {
+        assert_eq!(unmet_bound_in_text(text), expected, "{text}");
+    }
 }

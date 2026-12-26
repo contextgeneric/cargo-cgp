@@ -1587,6 +1587,7 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
+ "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-stage",
  "cgp",

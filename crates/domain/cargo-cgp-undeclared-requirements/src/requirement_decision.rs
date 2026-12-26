@@ -9,9 +9,10 @@ use cargo_cgp_facts::{
     HasSpanType, HasTyType, ImplHeader,
 };
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
+use cargo_cgp_signals::unmet_bound_in_text;
 use cgp::prelude::*;
 
-use crate::signals::{required_impl_in_text, unmet_bound_in_text};
+use crate::signals::required_impl_in_text;
 use crate::{
     BareUses, CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound,
     CanPrintErrorBounds, ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType,

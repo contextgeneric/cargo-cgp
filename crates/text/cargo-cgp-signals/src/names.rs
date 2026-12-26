@@ -27,6 +27,13 @@ pub fn unresolved_type_in_text(text: &str) -> Option<&str> {
         .strip_suffix("` in this scope")
 }
 
+/// The bound that an `E0277` ``the trait bound `App: HasName` is not satisfied`` message is about,
+/// or `None` for any other message.
+pub fn unmet_bound_in_text(text: &str) -> Option<&str> {
+    let rest = text.strip_prefix("the trait bound `")?;
+    Some(rest.split_once("` is not satisfied")?.0)
+}
+
 /// The type that an `E0119` is about, such as `App<u8>` in ``conflicting implementations of trait
 /// `CanShow` for type `App<u8>` ``, or `None` for any other message. A conflict of two impls that
 /// each cover many types names none.

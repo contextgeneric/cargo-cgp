@@ -40,7 +40,7 @@ pub use requirement_decision::{
     UnmetRequirements, names_requirement_text,
 };
 pub use requirement_stage::{ConvertUnresolvedType, IsExplainedByUse, UndeclaredRequirementStage};
-pub use signals::{required_impl_in_text, unmet_bound_in_text, unresolved_assoc_type_in_text};
+pub use signals::{required_impl_in_text, unresolved_assoc_type_in_text};
 pub use unimported::{
     PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
     unimported_abstract_type_help,

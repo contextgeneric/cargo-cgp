@@ -7,7 +7,8 @@ mod phrasings;
 
 pub use names::{
     conflicting_trait_in_text, conflicting_type_in_text, names_component,
-    overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+    overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
+    unresolved_type_in_text,
 };
 pub use phrasings::{
     is_method_bounds_text, is_method_probe_advice_text, is_question_mark_cascade_text,
