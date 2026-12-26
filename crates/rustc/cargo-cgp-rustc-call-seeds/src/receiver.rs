@@ -26,8 +26,7 @@ pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty
 /// expression's type read by the expression typer ([`receiver_context`]). This reaches a use-site
 /// failure whose context is *not* on any struct-definition span but is the **value whose type
 /// fails**: the argument of a call bounded on a trait (`greet_all(app)`), where the context
-/// comes from `app`'s binding rather than from a span on `App`'s definition (rustc puts its "not
-/// implemented for `App`" span on the `#[derive(HasField)]` attribute, outside the struct item).
+/// comes from `app`'s binding rather than from a span on `App`'s definition.
 /// Every expression whose ADT `receiver_context` reads contributes, innermost first. The caller
 /// filters them to local ADTs, gates each on actually failing the trait, and takes the first that
 /// resolves.
