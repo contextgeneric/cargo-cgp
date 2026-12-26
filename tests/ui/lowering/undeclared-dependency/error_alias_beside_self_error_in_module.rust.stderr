@@ -1,0 +1,53 @@
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:19:18
+   |
+19 |         pub why: Error,
+   |                  ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+18 +     use std::error::Error;
+   |
+18 +     use std::fmt::Error;
+   |
+18 +     use std::io::Error;
+   |
+
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:26:43
+   |
+26 |     pub fn load_more(&self) -> Result<u8, Error> {
+   |                                           ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+18 +     use std::error::Error;
+   |
+18 +     use std::fmt::Error;
+   |
+18 +     use std::io::Error;
+   |
+
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:30:41
+   |
+30 |     fn load_hidden(&self) -> Result<u8, Error> {
+   |                                         ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+18 +     use std::error::Error;
+   |
+18 +     use std::fmt::Error;
+   |
+18 +     use std::io::Error;
+   |
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:22:44
+   |
+22 |     pub fn load(&self) -> Result<u8, Self::Error> {
+   |                                            ^^^^^ help: `Self` has the following associated type: `Failed`
+
+Some errors have detailed explanations: E0220, E0425.
+For more information about an error, try `rustc --explain E0220`.
