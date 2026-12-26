@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E004] field `0` on `Pair` has type `u32`, but `u64` is required
+  --> src/main.rs:31:9
+   |
+31 |         AgeGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasAge` for context `Pair`
+             └─ [CGP-E102] provider trait impl `AgeGetter` with context `Pair` for provider `UseField<Index<0>>`
+               └─ [CGP-E112] field `0` on `Pair` has type `u32`, but `u64` is required
+
+For more information about this error, try `rustc --explain E0271`.

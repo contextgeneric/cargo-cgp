@@ -43,8 +43,9 @@ where
     }
 }
 
-/// Takes any requirement as a cause of its own, so it comes last. A field by its position with
-/// another type arrives here too, and reads as if the requirement did not hold.
+/// Takes any requirement as a cause of its own, so it comes last. A field of another type arrives
+/// here too where its tag is a type of the program's own, which names no field. It reads as if the
+/// requirement did not hold.
 #[cgp_impl(new ClassifyOrdinaryBound)]
 #[uses(CanNameOrdinaryBound)]
 #[use_type(

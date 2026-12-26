@@ -213,19 +213,35 @@ fn a_required_type_has_its_resolved_form_beside_it() {
     assert_eq!(open.expected_normalized, None);
 }
 
-// Property: a requirement whose tag spells no name is no cause here, with a mismatch and without,
-//   and neither is one of another trait.
+// Property: a field of a tuple struct is named by its position where its type is another one. A
+//   requirement by a position that is not met is no cause here. Neither is one whose tag names no
+//   field, or one of another trait, with a mismatch and without.
 #[test]
-fn only_a_named_field_has_a_cause() {
-    let cx = program();
-    let by_position = field_of(Named("App"), Index(0));
+fn a_position_names_a_field_that_is_there() {
+    let mut cx = program();
+    cx.fields.push(("Pair", "1", Named("u32")));
+    let cause_of = |bound, is_mismatch: bool| {
+        let mismatch = is_mismatch.then(|| requiring(bound, Named("u64")));
+        cx.field_cause(bound, Some(PARENT), mismatch.as_ref())
+    };
+    let by_position = field_of(Named("Pair"), Index(1));
+    let expected = FieldTypeMismatch {
+        name: "1".to_owned(),
+        owner: "Pair".to_owned(),
+        expected: "u64".to_owned(),
+        expected_normalized: None,
+        actual: "u32".to_owned(),
+    };
+    let expected = Some(FieldLeaf::FieldTypeMismatch(expected));
+    assert_eq!(cause_of(by_position, true), expected);
+    assert_eq!(cause_of(by_position, false), None);
     let other = TestBound {
         trait_name: "HasFieldMut",
         ..field_of(Named("App"), Symbol("age"))
     };
-    for bound in [by_position, other] {
-        assert_eq!(cx.field_cause(bound, Some(PARENT), None), None);
-        let mismatch = requiring(bound, Named("u8"));
-        assert_eq!(cx.field_cause(bound, Some(PARENT), Some(&mismatch)), None);
+    for bound in [field_of(Named("App"), Named("Tag")), other] {
+        for is_mismatch in [false, true] {
+            assert_eq!(cause_of(bound, is_mismatch), None, "{bound:?}");
+        }
     }
 }

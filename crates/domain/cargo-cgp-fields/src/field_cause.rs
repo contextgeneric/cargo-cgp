@@ -1,8 +1,9 @@
 //! Naming the cause that a requirement on a field is.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanPrintTy, CanReadFieldBound,
-    FieldBound, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType, ProjectionMismatch,
+    CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanNameMember, CanPrintTy,
+    CanReadFieldBound, FieldBound, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType,
+    ProjectionMismatch,
 };
 use cgp::prelude::*;
 
@@ -15,8 +16,9 @@ use crate::{
 /// The cause that the requirement `bound` on a field is, under the obligation `parent`. With a
 /// `mismatch`, the type has the field, and it is of another type than the required one.
 ///
-/// `None` when `bound` is no requirement on a field, and when the tag of the field spells no name,
-/// as the `Index` of a tuple's field does not.
+/// `None` when `bound` is no requirement on a field, and when the tag of the field names none. The
+/// `Index` of a tuple's field names one by its position with a `mismatch` alone, since the struct
+/// then has the field. Without one, a position is no name that a field could be added by.
 ///
 /// Postcondition:
 ///
@@ -35,6 +37,7 @@ use crate::{
 #[uses(
     CanReadFieldBound,
     CanDecodeSymbol,
+    CanNameMember,
     CanFindFieldOwner,
     CanReadFieldType,
     CanNameFieldTypeMismatch,
@@ -62,8 +65,8 @@ pub fn field_cause(
         owner,
         tag,
     } = self.field_bound(bound)?;
-    let name = self.decode_symbol(tag)?;
     if let Some(mismatch) = mismatch {
+        let name = self.member_name(tag)?;
         let owner = self.field_owner(owner);
         let actual = self.field_type(owner, &name);
         return Some(FieldLeaf::FieldTypeMismatch(self.field_type_mismatch(
@@ -73,6 +76,7 @@ pub fn field_cause(
             mismatch.expected,
         )));
     }
+    let name = self.decode_symbol(tag)?;
     let issue = self.field_issue(owner, &name);
     let fix = match issue {
         FieldIssue::Missing => {
