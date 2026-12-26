@@ -80,6 +80,9 @@ fn contexts_around(
     };
     if let Some(ItemKind::Impl(imp)) = impl_did.map(|local| tcx.hir_expect_item(local).kind) {
         collector.visit_generics(imp.generics);
+        if let Some(header) = imp.of_trait {
+            collector.visit_trait_ref(&header.trait_ref);
+        }
         collector.visit_ty_unambig(imp.self_ty);
     }
     let node = tcx.hir_node_by_def_id(function);

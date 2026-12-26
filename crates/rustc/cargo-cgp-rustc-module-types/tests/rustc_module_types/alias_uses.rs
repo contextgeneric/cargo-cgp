@@ -84,6 +84,11 @@ fn the_contexts_are_read_off_the_signature() {
             &["Self"],
         ),
         (
+            "pub trait Holds<T> { fn run(); }
+             impl Holds<Slot<App>> for u8 { fn run() { let slot = Slot::Outside; } }",
+            &["App"],
+        ),
+        (
             "pub type Units<C> = Vec<<C as HasUnitType>::Unit>;
              pub fn run(units: Units<App>) { let slot = Slot::Outside; }",
             &[],
