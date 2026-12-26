@@ -1,0 +1,95 @@
+error[E0277]: [CGP-E036] the provider trait `Loader` requires `HasErrorType` of the context, but the provider `LoadLast` does not declare it
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new LoadLast)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error: the type `Option<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:41:15
+   |
+41 |         last: Option<<Self as HasErrorType>::Error>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:42:10
+   |
+42 |     ) -> Vec<<Self as HasErrorType>::Error> {
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:39:5
+   |
+28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+   |       -------------------------------------------------- definition of `load` from trait
+...
+39 | /     fn load(
+40 | |         &self,
+41 | |         last: Option<<Self as HasErrorType>::Error>,
+42 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+   | |___________________________________________^ impl has extra requirement `Option<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
+
+error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:43:18
+   |
+43 |         let all: Vec<<Self as HasErrorType>::Error> = last.into_iter().collect();
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: [CGP-E036] the provider trait `Picker` requires `HasItem<u8>` and `CanFail` of the context, but the provider `PickNothing` does not declare them
+  --> src/main.rs:48:1
+   |
+48 | #[cgp_impl(new PickNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasItem<u8>, CanFail)]`
+
+error: the type `Result<<__Context__ as HasItem<u8>>::Item, <__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:50:23
+   |
+50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:50:5
+   |
+34 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error>;
+   |     ------------------------------------------------------------------------------------- definition of `pick` from trait
+...
+50 |     fn pick(&self) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ impl has extra requirement `Result<<__Context__ as HasItem<u8>>::Item, <__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
+
+error: the type `Option<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:59:15
+   |
+59 |         last: Option<<Self as HasErrorType>::Error>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: the type `Vec<<__Context__ as cgp::prelude::HasErrorType>::Error>` is not well-formed
+  --> src/main.rs:60:10
+   |
+60 |     ) -> Vec<<Self as HasErrorType>::Error> {
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:57:5
+   |
+28 |       fn load(&self, last: Option<Error>) -> Vec<Error>;
+   |       -------------------------------------------------- definition of `load` from trait
+...
+57 | /     fn load(
+58 | |         &self,
+59 | |         last: Option<<Self as HasErrorType>::Error>,
+60 | |     ) -> Vec<<Self as HasErrorType>::Error> {
+   | |___________________________________________^ impl has extra requirement `Option<<__Context__ as cgp::prelude::HasErrorType>::Error> well-formed`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:61:33
+   |
+61 |         let first: Option<Self::Error> = last;
+   |                                 ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+Some errors have detailed explanations: E0220, E0276, E0277.
+For more information about an error, try `rustc --explain E0220`.
