@@ -103,24 +103,57 @@ fn an_attribute_that_cannot_take_the_component_is_not_edited() {
     check_above_impl("", text, None);
 }
 
-// Property: the last provider attribute before the impl counts, whichever impl it is of. The edit
-//   of an earlier impl is wrong, and the output that shows it is pinned as it is.
+// Property: only a provider attribute of the impl itself is edited, with other attributes and
+//   comments between the two at most.
 #[test]
-fn the_nearest_provider_attribute_counts() {
+fn only_an_attribute_of_the_impl_itself_is_edited() {
     let text = "#[cgp_provider(GreeterComponent)]";
-    check_above_impl(
-        "#[cgp_new_provider]\nimpl A {}\n#[cgp_provider]\n",
-        text,
-        Some("#[cgp_new_provider]\nimpl A {}\n#[cgp_provider(GreeterComponent)]\n"),
-    );
-    check_above_impl(
-        "#[cgp_provider]\nimpl A {}\n#[cfg_attr(all(), cgp_provider)]\n",
-        text,
-        Some("#[cgp_provider(GreeterComponent)]\nimpl A {}\n#[cfg_attr(all(), cgp_provider)]\n"),
-    );
-    check_above_impl(
-        "// Like `#[cgp_provider]`.\n#[cfg_attr(all(), cgp_provider)]\n",
-        text,
-        Some("// Like `#[cgp_provider(GreeterComponent)]`.\n#[cfg_attr(all(), cgp_provider)]\n"),
-    );
+    let conditional = "#[cfg_attr(all(), cgp_provider)]\n";
+    for own in [
+        "\n",
+        "\n#[doc = \"[a] list\"]\n#[allow(unused)]\n",
+        "\n/// Greets.\n// #[cgp_new_provider]\n",
+        " /* greets */\n/* #[cgp_new_provider] */\n",
+    ] {
+        check_above_impl(
+            &format!("#[cgp_new_provider]\nimpl A {{}}\n#[cgp_provider]{own}"),
+            text,
+            Some(&format!(
+                "#[cgp_new_provider]\nimpl A {{}}\n#[cgp_provider(GreeterComponent)]{own}"
+            )),
+        );
+    }
+    for other in [
+        "#[cgp_provider]\nimpl A {}\n",
+        "#[cgp_provider]\npub struct A;\n",
+        "// Like `#[cgp_provider]`.\n",
+        "// #[cgp_provider]\n",
+        "/// #[cgp_provider]\n",
+        "/* #[cgp_provider] */\n",
+        "/*\n#[cgp_provider]\n*/\n",
+    ] {
+        check_above_impl(other, text, None);
+        check_above_impl(&format!("{other}{conditional}"), text, None);
+    }
+}
+
+// Concern: a bracket in a string could close an attribute early, or carry the search over an
+//   earlier item to a bracket in another string.
+// Handled: the brackets inside a string do not count, also behind an escaped quote.
+#[test]
+fn a_bracket_in_a_string_closes_no_attribute() {
+    let text = "#[cgp_provider(GreeterComponent)]";
+    for string in ["a [ b", "a ] b", r#"a \" ] b"#, r"a [ \\"] {
+        let doc = format!("#[doc = \"{string}\"]\n");
+        check_above_impl(
+            &format!("#[cgp_provider]\n{doc}"),
+            text,
+            Some(&format!("#[cgp_provider(GreeterComponent)]\n{doc}")),
+        );
+        check_above_impl(
+            &format!("#[cgp_provider]\n{doc}impl A {{}}\n#[doc = \"]\"]\n"),
+            text,
+            None,
+        );
+    }
 }

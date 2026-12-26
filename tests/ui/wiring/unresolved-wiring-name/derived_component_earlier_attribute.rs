@@ -2,15 +2,13 @@
 //! attribute.
 //!
 //! The tool looks for the attribute to edit in the source above the impl. `SquareArea`'s own stands
-//! inside `cfg_attr`, where the search does not find it, so it takes the attribute of `GreetRaw`,
-//! an earlier impl. The fix of `[CGP-E070]` therefore names the key of `AreaCalculator` on the
-//! provider of `Greeter`, which is the wrong place.
+//! inside `cfg_attr`, where the search does not find it. The attribute of `GreetRaw` belongs to an
+//! earlier impl, so the search passes it over. The `help` of `[CGP-E070]` therefore writes the
+//! attribute out, and edits nothing.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E070
 
 use cgp::prelude::*;
