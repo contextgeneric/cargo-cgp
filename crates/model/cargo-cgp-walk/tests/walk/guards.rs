@@ -292,7 +292,8 @@ fn a_kept_result_stands_in_for_the_walk() {
     let has_name = bound("HasName", APP, &[]);
     let inside = shown(Named("Held"));
     let path = vec![ChainNode::<TestFactCx>::Leaf("kept".to_owned())];
-    let result = SubResult::<TestFactCx>::cause(path, "kept".to_owned(), &[has_name, inside]);
+    let result =
+        SubResult::<TestFactCx>::cause(path, "kept".to_owned(), "HasField", &[has_name, inside]);
     cx.keep_node((has_name, APP), result);
     assert_eq!(causes(&walk(&cx, has_name)), ["kept"]);
     assert_eq!(causes(&walk(&cx, shown(Named("Named")))), ["kept"]);

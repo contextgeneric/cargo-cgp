@@ -10,6 +10,7 @@ use cgp::prelude::*;
     HasTraitRefType.TraitRef,
     HasDefIdType.DefId,
     HasTyType.Ty,
+    HasBoundPartsType.{open BoundParts},
     HasProjectionMismatchType.{open ProjectionMismatch},
     HasLeafType.Leaf,
     HasChainTypes.{open ChainNode},
@@ -19,6 +20,7 @@ use cgp::prelude::*;
 #[uses(
     HasLeafType<Leaf: Clone>,
     CanBuildObligation,
+    CanJudgeObligation,
     CanFingerprint,
     CanLabelObligation,
     CanRecognizeOpenType,
@@ -29,14 +31,14 @@ pub mod end_path {
     use cargo_cgp_cause::{ChainNode, DepNode, HasChainTypes, HasLeafType};
     use cargo_cgp_claim::Claim;
     use cargo_cgp_facts::{
-        CanBuildObligation, HasDefIdType, HasObligationType, HasProjectionMismatchType,
-        HasTraitRefType, HasTyType, ProjectionMismatch,
+        BoundParts, CanBuildObligation, HasBoundPartsType, HasDefIdType, HasObligationType,
+        HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
     };
     use cargo_cgp_leaf_case::CanClassifyLeafCase;
 
     use crate::{
-        CanFingerprint, CanLabelObligation, CanRecognizeOpenType, CanRecognizeTypeError,
-        HasFingerprintType, HasSubResultType, SubResult,
+        CanFingerprint, CanJudgeObligation, CanLabelObligation, CanRecognizeOpenType,
+        CanRecognizeTypeError, HasFingerprintType, HasSubResultType, SubResult,
     };
 
     /// Build the sub-result for a terminal leaf `leaf_ref` (a `HasField`, an impl-less bound, or a
@@ -71,7 +73,8 @@ pub mod end_path {
             .is_none()
             .then(|| self.label_obligation(erased, context))
             .flatten();
-        SubResult::cause(Self::path_to_cause(hop, &leaf), leaf, &[self_fp])
+        let path = Self::path_to_cause(hop, &leaf);
+        SubResult::cause(path, leaf, self.asked_parts(erased).trait_did, &[self_fp])
     }
 
     /// Build the sub-result for a cause the node itself states, already classified as `leaf`: the
@@ -84,7 +87,7 @@ pub mod end_path {
         self_fp: Fingerprint,
     ) -> SubResult {
         let path = Self::path_to_cause(self.label_obligation(erased, context), &leaf);
-        SubResult::cause(path, leaf, &[self_fp])
+        SubResult::cause(path, leaf, self.asked_parts(erased).trait_did, &[self_fp])
     }
 
     /// Build the sub-result for a projection mismatch: the impl matched, but an associated type it
@@ -114,7 +117,8 @@ pub mod end_path {
         };
         // The leaf's own obligation is covered too, so a reuse of this node is checked against it.
         let path = Self::path_to_cause(self.label_obligation(erased, context), &leaf);
-        SubResult::cause(path, leaf, &[self_fp, self.fingerprint(leaf_poly)])
+        let covered = [self_fp, self.fingerprint(leaf_poly)];
+        SubResult::cause(path, leaf, mismatch.trait_did, &covered)
     }
 
     /// The path from a node to its own cause `leaf`, through `hop`, the node's own step, when it

@@ -41,6 +41,7 @@ pub use identity::{
 };
 pub use known_loops::{
     IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, WHOLE_ROUNDS, loop_at_end,
+    rounds_before_end,
 };
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{

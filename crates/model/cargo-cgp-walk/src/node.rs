@@ -126,13 +126,15 @@ pub mod walk_nodes {
         // can read its parent, which lies outside a leaf-rooted subtree, and it is cheap to
         // re-derive).
         if self.is_has_field(erased) {
-            return self.terminal_result(erased, leaf_ref, parent, context, self_fp);
+            let result = self.terminal_result(erased, leaf_ref, parent, context, self_fp);
+            return self.below_own_stage(erased, result);
         }
 
         match self.select_children(erased, parent, context, self_fp) {
-            NodeStep::Terminal(result) => result,
+            NodeStep::Terminal(result) => self.below_own_stage(erased, result),
             NodeStep::Complete(result) => {
-                self.cache_if_complete(key, self.with_own_dispatch_hop(erased, result))
+                let result = self.with_own_dispatch_hop(erased, result);
+                self.cache_if_complete(key, self.below_own_stage(erased, result))
             }
             NodeStep::DescendBeside(children, own) => {
                 let own = self.with_own_dispatch_hop(erased, own);
@@ -140,10 +142,12 @@ pub mod walk_nodes {
                     self.merge_children(erased, context, prefix, depth, children, loops);
                 result.causes.extend(own.causes);
                 result.reachable.extend(own.reachable);
+                let result = self.below_own_stage(erased, result);
                 self.cache_if_complete(key, self.with_nearest_routes(result))
             }
             NodeStep::Descend(children) => {
                 let result = self.merge_children(erased, context, prefix, depth, children, loops);
+                let result = self.below_own_stage(erased, result);
                 self.cache_if_complete(key, self.with_nearest_routes(result))
             }
         }
@@ -316,6 +320,21 @@ pub mod walk_nodes {
             reachable,
             end,
         }
+    }
+
+    /// `result`, found at `erased` or below it, with the stage of `erased` at the start of the
+    /// route to each cause.
+    ///
+    /// Precondition: the routes start below `erased`, so each node adds its stage once.
+    pub fn below_own_stage(&self, erased: Obligation, mut result: SubResult) -> SubResult {
+        if result.causes.is_empty() {
+            return result;
+        }
+        let stage = self.stage_of(erased);
+        for cause in &mut result.causes {
+            cause.route.insert(0, stage);
+        }
+        result
     }
 
     /// `result` with the shortest route alone to each cause, where a lookup below goes on until the

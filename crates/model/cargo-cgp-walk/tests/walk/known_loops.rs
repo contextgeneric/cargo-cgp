@@ -1,6 +1,8 @@
 //! Which loops a walk learns, and when a path would go through one of them again.
 
-use cargo_cgp_walk::{IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, loop_at_end};
+use cargo_cgp_walk::{
+    IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, loop_at_end, rounds_before_end,
+};
 
 /// The stage of the provider `head`.
 fn on(head: &'static str) -> Stage<&'static str> {
@@ -120,5 +122,34 @@ fn a_known_loop_ends_as_it_did_before() {
         }
         let found = loops.end_of_repeated(&both, on("Nested"));
         assert_eq!(found, Some(expected), "{learned:?}");
+    }
+}
+
+// Concern: an aggregate provider of the loop stands on every step to other causes too, so counting
+//   it alone would place a cause of the first round in a later one.
+// Handled: a round counts only once every stage of the loop was met.
+// Property: the postcondition of `rounds_before_end`.
+#[test]
+fn a_round_counts_once_the_route_goes_on_from_it() {
+    let show = plain("CanShow");
+    let (bundle, nested, pair) = (on("Bundle"), on("Nested"), on("Pair"));
+    let one = vec![nested];
+    let two = vec![bundle, nested];
+    for (route, stages, expected) in [
+        (vec![], &one, 0),
+        (vec![show, pair], &one, 0),
+        (vec![show, nested], &one, 0),
+        (vec![show, nested, show], &one, 0),
+        (vec![show, nested, show, nested], &one, 1),
+        (vec![show, nested, show, nested, pair], &one, 1),
+        ([show, nested].repeat(5), &one, 4),
+        (vec![bundle, nested], &two, 0),
+        (vec![bundle, nested, bundle], &two, 1),
+        ([bundle, nested].repeat(3), &two, 2),
+        ([bundle, pair].repeat(3), &two, 0),
+        (vec![bundle, pair, bundle, nested], &two, 0),
+        (vec![bundle, pair, bundle, nested, bundle], &two, 1),
+    ] {
+        assert_eq!(rounds_before_end(&route, stages), expected, "{route:?}");
     }
 }

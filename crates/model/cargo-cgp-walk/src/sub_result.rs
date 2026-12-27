@@ -4,10 +4,11 @@ use std::collections::HashSet;
 use std::hash::Hash;
 
 use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
+use cargo_cgp_facts::HasDefIdType;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
 
-use crate::{HasFingerprintType, LoopEnd, WalkEnd};
+use crate::{HasFingerprintType, LoopEnd, Stage, WalkEnd};
 
 /// The result of a node, over the context's leaf and its fingerprints, in a module without
 /// functions, so that what keeps a result needs these types and nothing else.
@@ -15,10 +16,14 @@ use crate::{HasFingerprintType, LoopEnd, WalkEnd};
 #[use_type(
     HasLeafType.Leaf,
     HasChainTypes.{open ChainNode},
+    HasDefIdType.DefId,
     HasFingerprintType.Fingerprint,
 )]
 pub mod sub_result_types {
-    use super::{ChainNode, HasChainTypes, HasFingerprintType, HasLeafType, HashSet, WalkEnd};
+    use super::{
+        ChainNode, HasChainTypes, HasDefIdType, HasFingerprintType, HasLeafType, HashSet, Stage,
+        WalkEnd,
+    };
 
     /// One root-cause sub-chain of a node's subtree: the classified leaf and the node chain from
     /// this node down to it (node-rooted: this node's own hop first, the terminal leaf node last),
@@ -30,6 +35,14 @@ pub mod sub_result_types {
         pub leaf: Leaf,
         /// The nodes from this node's own hop down to the leaf's node.
         pub path: Vec<ChainNode>,
+        /// The trait of the requirement that the leaf is about, by which causes are compared after
+        /// the walk, when the types of the requirement are gone. Two causes with one trait can
+        /// still be two mistakes, such as two fields that are missing.
+        pub required: DefId,
+        /// The stages of the nodes from this one down to the one that the cause was found at. The
+        /// path leaves out some of these nodes, and says nothing of the definitions behind the
+        /// others.
+        pub route: Vec<Stage<DefId>>,
     }
 
     /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
@@ -49,7 +62,7 @@ pub mod sub_result_types {
 
 // The ways to build a `SubResult`, on the item the module generates for it, since a module takes no
 // impl block.
-impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerprint> {
+impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, DefId, Fingerprint> {
     /// A branch that a guard cut, for `reason`: no causes, and an end that keeps it and every
     /// ancestor up the stack out of the cache.
     pub fn cut(reason: WiringOverflow) -> Self {
@@ -92,11 +105,17 @@ impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerpr
         }
     }
 
-    /// A complete node whose one cause is `leaf`, at the end of `path`; `reachable` holds the
-    /// fingerprints of the obligations the path covers.
-    pub fn cause(path: Vec<Node>, leaf: Leaf, reachable: &[Fingerprint]) -> Self {
+    /// A complete node whose one cause is `leaf`, about a requirement of the trait `required`, at
+    /// the end of `path`; `reachable` holds the fingerprints of the obligations the path covers.
+    /// The route is empty until the walk adds the stage of the node.
+    pub fn cause(path: Vec<Node>, leaf: Leaf, required: DefId, reachable: &[Fingerprint]) -> Self {
         Self {
-            causes: vec![__SubCause { path, leaf }],
+            causes: vec![__SubCause {
+                leaf,
+                path,
+                required,
+                route: Vec::new(),
+            }],
             reachable: reachable.iter().copied().collect(),
             end: WalkEnd::Complete,
         }

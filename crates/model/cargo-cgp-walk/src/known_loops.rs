@@ -94,6 +94,32 @@ fn repeats<DefId: PartialEq>(path: &[Stage<DefId>], stage: Stage<DefId>) -> usiz
     path.iter().filter(|at| **at == stage).count()
 }
 
+/// How many whole rounds of the loop of `stages` the route to a cause goes through before the round
+/// that the cause is found in.
+///
+/// A round holds each stage of the loop at least once, in any order. So a stage of the loop that
+/// also stands on another way, as an aggregate provider does, makes no round alone.
+///
+/// Postcondition: zero when `route` ends within the first round or never enters the loop, and else
+/// the number of rounds that it completes and goes on from, to another stage of the loop.
+pub fn rounds_before_end<DefId: PartialEq>(
+    route: &[Stage<DefId>],
+    stages: &[Stage<DefId>],
+) -> usize {
+    let mut rounds = 0;
+    let mut met: Vec<&Stage<DefId>> = Vec::new();
+    for stage in route.iter().filter(|stage| stages.contains(stage)) {
+        if met.len() == stages.len() {
+            rounds += 1;
+            met.clear();
+        }
+        if !met.contains(&stage) {
+            met.push(stage);
+        }
+    }
+    rounds
+}
+
 /// The stages of the loop that `path` ends in, each once: those on providers, or all of them where
 /// none is on a provider.
 ///

@@ -5,7 +5,7 @@ use std::cell::Cell;
 
 use cargo_cgp_walk::{
     CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, LoopEnd, MAX_GROWTH,
-    SubResult, WalkEnd,
+    SubResult, WalkEnd, rounds_before_end,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
@@ -365,4 +365,59 @@ fn a_lookup_that_is_given_up_in_two_branches_ends() {
     ];
     assert_eq!(paths(&result), [route]);
     assert!(ENTERED.get() > 100, "the walk went down to the cap");
+}
+
+/// `App` shows a `Grow` by `ShowGrow`, which needs a larger one, and asks each type to be named.
+fn naming(node: TestBound) -> Option<Vec<TestBound>> {
+    match (node.trait_name, node.ty, node.args) {
+        ("Shower", Named("ShowGrow"), [_, Some(ty @ Nested(depth))]) => {
+            Some(vec![bound("IsNamed", ty, &[]), shown(Nested(depth + 1))])
+        }
+        _ => branching(node),
+    }
+}
+
+// Concern: a kept part is used again below other nodes, so a count from the start of the walk would
+//   be wrong there.
+// Handled: each node puts its own stage before the routes that it hands up.
+// Property: the route to a cause has the stage of every node from the seed to the node that has the
+//   cause, in their order, and so tells the round that the cause is in, also when a kept part is
+//   used again below another node. `required` is the trait that the cause is about.
+#[test]
+fn a_cause_knows_its_trait_and_its_round() {
+    let cx = program(naming);
+    let stages = [cx.stage_of(bound("Shower", Named("ShowGrow"), &[APP, Nested(0)]))];
+    let rounds = |result: &SubResult<TestFactCx>| -> Vec<_> {
+        let causes = result.causes.iter();
+        causes
+            .map(|cause| (cause.required, rounds_before_end(&cause.route, &stages)))
+            .collect()
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    let found = rounds(&result);
+    assert!(found.len() > 3, "{found:?}");
+    for (round, cause) in found.iter().enumerate() {
+        assert_eq!(*cause, ("IsNamed", round));
+    }
+
+    // The field that `Bad` needs is found once, and then taken from the cache one step further
+    // down.
+    let cx = program(branching);
+    let nodes = |ty| {
+        [
+            shown(ty),
+            bound("Shower", APP, &[APP, ty]),
+            bound("Shower", Named("ShowAll"), &[APP, ty]),
+        ]
+    };
+    let bad = nodes(Named("Bad"));
+    let field = bound("HasField", APP, &[Named("name")]);
+    for above in [vec![], nodes(Named("Last")).to_vec()] {
+        let seed = above.first().copied().unwrap_or(bad[0]);
+        let result = walk(&cx, seed);
+        let route = above.into_iter().chain(bad).chain([field]);
+        let route: Vec<_> = route.map(|node| cx.stage_of(node)).collect();
+        assert_eq!(result.causes[0].route, route);
+        assert!(cx.kept_node(&(bad[0], APP)).is_some());
+    }
 }
