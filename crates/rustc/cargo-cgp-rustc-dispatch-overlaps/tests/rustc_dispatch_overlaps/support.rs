@@ -1,9 +1,6 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
-};
-use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
+use cargo_cgp_rustc_dispatch_overlaps::DispatchOverlapReaders;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
@@ -21,8 +18,7 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        BuiltInTypeRecognizerComponent: ReadBuiltInKind,
-        AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
+        @cargo_cgp.dispatch_overlaps: DispatchOverlapReaders,
     }
 }
 

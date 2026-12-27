@@ -10,5 +10,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod auto_dispatch_overlap;
+mod readers;
 
 pub use auto_dispatch_overlap::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
+pub use readers::DispatchOverlapReaders;

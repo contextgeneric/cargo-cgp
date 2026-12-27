@@ -208,11 +208,10 @@ delegate_components! {
         @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
         @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
         @cargo_cgp.dispatch: AnswerFromProgram,
+        @cargo_cgp.dispatch_overlaps: AnswerFromProgram,
         [
             ByteRangeReaderComponent,
             LocalImplListerComponent,
-            AutoDispatchImplRecognizerComponent,
-            BuiltInTypeRecognizerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,
