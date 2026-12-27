@@ -1,7 +1,10 @@
-//! How far the walk follows a lookup that grows, over programs whose lookup grows in two branches.
+//! How far the walk follows a lookup that grows, or that goes on beyond a limit of the walk, over
+//! programs whose lookup goes on in two branches.
+
+use std::cell::Cell;
 
 use cargo_cgp_walk::{
-    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, MAX_SIZE,
+    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, LoopEnd, MAX_GROWTH,
     SubResult, WalkEnd,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
@@ -77,7 +80,7 @@ fn a_cause_beside_a_lookup_that_grows_stays() {
             let cx = program(branching);
             let result = walk(&cx, shown(ty));
             assert_eq!(causes(&result), ["HasField<name> of App"], "{ty:?}");
-            assert!(result.end.grows(), "{ty:?}");
+            assert_eq!(result.end.loop_end(), Some(LoopEnd::Grows), "{ty:?}");
         }
     }
 }
@@ -111,7 +114,7 @@ fn a_kept_result_is_used_below_a_known_loop() {
     let step = |depth| bound("Shower", Named("ShowGrow"), &[APP, Nested(depth)]);
     let path = [step(0), step(1), step(2)];
     let mut loops = KnownLoops::default();
-    cx.learn_loop(&path, &mut loops);
+    cx.learn_loop(&path, LoopEnd::Grows, &mut loops);
     let next = step(3);
     let cut = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
     let unnamed = WiringOverflow::Growing {
@@ -324,20 +327,42 @@ fn a_chain_that_grows_and_ends_keeps_its_cause() {
     }
 }
 
-// Concern: such a chain can still pass a size at which its labels fill the memory.
-// Handled: a requirement of more than `MAX_SIZE` parts ends its branch, whatever it holds.
-// Property: the limit is on the parts of the requirement alone.
+thread_local! {
+    /// How many requirements the walk of this test has gone into.
+    static ENTERED: Cell<usize> = const { Cell::new(0) };
+}
+
+/// `lacking`, which counts the requirements that the walk goes into, and fails past a limit. A walk
+/// that doubles at each step would otherwise never end.
+fn counted(node: TestBound) -> Option<Vec<TestBound>> {
+    let entered = ENTERED.get() + 1;
+    ENTERED.set(entered);
+    assert!(entered <= 20 * 100, "the walk goes through its loop again");
+    lacking(node)
+}
+
+// Concern: a long lookup that nothing shows to grow, such as one that uses up a list, can ask for
+//   the rest in two branches. A walk that gave it up and forgot the loop would double at each step,
+//   and never end.
+// Handled: its loop is learned as that of a lookup that grows is.
+// Property: the walk goes into at most twenty requirements for each step to the depth cap, and says
+//   that it gave the lookup up. What each step lacks is reported once, by the nearest route.
+// Reaches: a program without a sign of growth, so that the walk goes down to the cap of 100.
 #[test]
-fn a_requirement_too_large_to_write_ends_its_branch() {
+fn a_lookup_that_is_given_up_in_two_branches_ends() {
+    ENTERED.set(0);
     let cx = TestFactCx {
-        sizes: |ty| match ty {
-            Nested(size) => size as usize,
-            _ => 0,
-        },
         held: |_, _| false,
-        ..program(branching)
+        depth_cap: 100,
+        ..program(counted)
     };
-    let limit = u32::try_from(MAX_SIZE).expect("a small limit");
-    assert!(!cx.grows_without_end(&[], shown(Nested(limit))));
-    assert!(cx.grows_without_end(&[], shown(Nested(limit + 1))));
+    let result = walk(&cx, shown(Nested(0)));
+    assert_eq!(result.end, WalkEnd::GivenUp);
+    let route = [
+        "CanShow<Grow> of App",
+        "Shower<App, Grow> of ShowGrow",
+        "HasField<size> of App",
+    ];
+    assert_eq!(paths(&result), [route]);
+    assert!(ENTERED.get() > 100, "the walk went down to the cap");
 }

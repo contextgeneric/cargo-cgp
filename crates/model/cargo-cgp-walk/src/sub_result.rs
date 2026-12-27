@@ -7,7 +7,7 @@ use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
 
-use crate::{HasFingerprintType, WalkEnd};
+use crate::{HasFingerprintType, LoopEnd, WalkEnd};
 
 /// The result of a node, over the context's leaf and its fingerprints, in a module without
 /// functions, so that what keeps a result needs these types and nothing else.
@@ -53,10 +53,33 @@ impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerpr
     /// A branch that a guard cut, for `reason`: no causes, and an end that keeps it and every
     /// ancestor up the stack out of the cache.
     pub fn cut(reason: WiringOverflow) -> Self {
+        Self::stopped(WalkEnd::Cut(reason))
+    }
+
+    /// A branch that reached a limit of the walk, without a sign that it grows. It is kept out of
+    /// the cache as a cut one is.
+    pub fn given_up() -> Self {
+        Self::stopped(WalkEnd::GivenUp)
+    }
+
+    /// A branch that would start one more round of a loop that the walk has met, which ended as
+    /// `end` there. A cut names no lookup here, since the first one in the loop came before it.
+    pub fn stopped_at_known_loop(end: LoopEnd) -> Self {
+        match end {
+            LoopEnd::GivenUp => Self::given_up(),
+            LoopEnd::Grows => Self::cut(WiringOverflow::Growing {
+                larger: None,
+                growing: None,
+            }),
+        }
+    }
+
+    /// A branch that the walk did not follow, which ended as `end`.
+    fn stopped(end: WalkEnd) -> Self {
         Self {
             causes: Vec::new(),
             reachable: HashSet::new(),
-            end: WalkEnd::Cut(reason),
+            end,
         }
     }
 

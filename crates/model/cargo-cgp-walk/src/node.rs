@@ -24,6 +24,7 @@ use cgp::prelude::*;
     CanKeepNode,
     CanFollowGrowth,
     CanJudgeObligation,
+    CanMeasureObligation,
     CanNameCut,
     CanNameDispatchStep,
     CanEndPath,
@@ -54,10 +55,10 @@ pub mod walk_nodes {
 
     use crate::{
         CanBuildNodeKey, CanEndPath, CanEraseLifetimes, CanFingerprint, CanFollowGrowth,
-        CanJudgeObligation, CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep,
-        CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren, HasDepthCap,
-        HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType, KnownLoops,
-        NodeStep, SubCause, SubResult, WalkEnd,
+        CanJudgeObligation, CanKeepNode, CanLabelObligation, CanMeasureObligation, CanNameCut,
+        CanNameDispatchStep, CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren,
+        HasDepthCap, HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType,
+        KnownLoops, MAX_SIZE, NodeStep, SubCause, SubResult, WalkEnd,
     };
 
     /// Resolve the whole graph below `seed`, the requirement of `context` that a walk starts at.
@@ -72,11 +73,11 @@ pub mod walk_nodes {
     /// `parent` the trait of the obligation directly above it (needed only to name the cause of a
     /// node that ends its path), `context` the root context, `prefix` the chain of ancestors above
     /// `pred` (for the cycle guard and the reuse disjointness check), and `depth` their number.
-    /// `loops` has the loops of growing lookups that the walk has met so far, to which this node
-    /// adds. A `HasField`, or an obligation with no satisfying impl, or a foreign bound with
-    /// nothing context-side to follow, is a terminal leaf, and an obligation with an impl can state
-    /// a cause itself. Anything else descends into the unmet `where`-obligations of the impl that
-    /// would satisfy it. Only complete (untainted) nodes that are neither are cached.
+    /// `loops` has the loops that the walk has stopped in so far, to which this node adds. A
+    /// `HasField`, or an obligation with no satisfying impl, or a foreign bound with nothing
+    /// context-side to follow, is a terminal leaf, and an obligation with an impl can state a cause
+    /// itself. Anything else descends into the unmet `where`-obligations of the impl that would
+    /// satisfy it. Only complete (untainted) nodes that are neither are cached.
     ///
     /// Precondition: the lifetimes of `context` are erased. The error that the walk is for names a
     /// type, so the compiler has worked out its shortest paths, by which the steps and the causes
@@ -91,11 +92,11 @@ pub mod walk_nodes {
         loops: &mut KnownLoops<DefId>,
     ) -> SubResult {
         let erased = self.erase_lifetimes(pred);
-        if let Some(cut) = self.guard_cut(erased, parent, prefix, depth) {
-            if cut.end.grows() {
-                self.learn_loop(prefix, loops);
+        if let Some(stopped) = self.guard_cut(erased, parent, prefix, depth) {
+            if let Some(end) = stopped.end.loop_end() {
+                self.learn_loop(prefix, end, loops);
             }
-            return cut;
+            return stopped;
         }
         let context = self.rooted_context(erased, context);
         let key = self.node_key(erased, context);
@@ -103,15 +104,12 @@ pub mod walk_nodes {
             return cached;
         }
 
-        // A lookup that grows in two branches would double the walk at each step. So once a guard
-        // has cut one, the walk goes through its loop no third time in a later branch. A result
-        // that is kept already costs nothing, which is why the cache is asked first. The first cut
-        // came before this one, and names the lookup.
-        if self.is_known_loop(prefix, erased, loops) {
-            return SubResult::cut(WiringOverflow::Growing {
-                larger: None,
-                growing: None,
-            });
+        // A lookup that goes on in two branches would double the walk at each step, whether it
+        // grows or was given up. So once a guard has stopped in one, the walk goes through its loop
+        // no third time in a later branch. A result that is kept already costs nothing, which is
+        // why the cache is asked first.
+        if let Some(end) = self.end_of_known_loop(prefix, erased, loops) {
+            return SubResult::stopped_at_known_loop(end);
         }
 
         let self_fp = self.fingerprint(erased);
@@ -151,8 +149,8 @@ pub mod walk_nodes {
         }
     }
 
-    /// The cut result of a node the walk must not enter: past the depth cap, an obligation already
-    /// among its ancestors, or one that grows without an end.
+    /// The result of a node the walk must not enter: past the depth cap or [`MAX_SIZE`], an
+    /// obligation already among its ancestors, or one that grows without an end.
     pub fn guard_cut(
         &self,
         erased: Obligation,
@@ -160,11 +158,16 @@ pub mod walk_nodes {
         prefix: &[Obligation],
         depth: u32,
     ) -> Option<SubResult> {
-        // Depth cap: a divergent wiring the cycle guard cannot catch (obligations that keep growing
-        // without repeating) is cut here. The cut flags the subtree incomplete so it is never
-        // cached.
-        if depth > self.depth_cap() {
-            return Some(SubResult::cut(self.growing_lookup(prefix)));
+        // The limits of the walk: its depth, and the size of a requirement that it can write out. A
+        // long lookup that ends reaches them too, such as one that uses up a list. So a stop here
+        // is a cut only with a sign that the lookup grows, and else says nothing of it. Neither
+        // result is ever cached.
+        if depth > self.depth_cap() || self.written_size(erased) > MAX_SIZE {
+            return Some(if self.has_outgrown_a_step(prefix, erased) {
+                SubResult::cut(self.growing_lookup(prefix))
+            } else {
+                SubResult::given_up()
+            });
         }
 
         // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
@@ -315,12 +318,12 @@ pub mod walk_nodes {
         }
     }
 
-    /// `result` with the shortest route alone to each cause, where a lookup below grows until the
-    /// walk gives up, and the causes in the order that they had. A provider of such a lookup is
-    /// asked again for every larger type, so what it lacks would come back at each step. Any other
+    /// `result` with the shortest route alone to each cause, where a lookup below goes on until the
+    /// walk stops, and the causes in the order that they had. A provider of such a lookup is asked
+    /// again at every step, so what it lacks would come back at each of them. Any other
     /// result is left as it is, since two routes to a cause are then two places that need it.
     pub fn with_nearest_routes(&self, mut result: SubResult) -> SubResult {
-        if !result.end.grows() {
+        if result.end.loop_end().is_none() {
             return result;
         }
         let causes = std::mem::take(&mut result.causes);

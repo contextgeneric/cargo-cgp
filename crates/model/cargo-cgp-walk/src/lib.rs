@@ -39,7 +39,9 @@ pub use identity::{
     LifetimeEraserComponent, NodeKeyBuilder, NodeKeyBuilderComponent, NodeKeyTypeProvider,
     NodeKeyTypeProviderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
 };
-pub use known_loops::{IRREGULAR_REPEATS, KnownLoops, Stage, WHOLE_ROUNDS, loop_at_end};
+pub use known_loops::{
+    IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, WHOLE_ROUNDS, loop_at_end,
+};
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,

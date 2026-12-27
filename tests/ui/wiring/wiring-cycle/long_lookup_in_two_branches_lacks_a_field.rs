@@ -2,15 +2,15 @@
 //! branches.
 //!
 //! The lookup ends in `WorkEnd`, which reads the field `volume` that `App` lacks. The tool gives up
-//! before that, and says that the lookup never resolves because it grows at every step, although
-//! each requirement is smaller than the last. It has to end within seconds, since a search that
-//! repeats both branches doubles at every step.
+//! before that, and must not say that the lookup never resolves. rustc's own error stays, whose
+//! advice to raise the recursion limit is right, and the missing field shows then. The tool has to
+//! end within seconds, since a search that repeats both branches doubles at every step.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: CGP-E021
+//@quality: usability
+//@codes: none
 
 use cgp::core::field::types::{Cons, Nil};
 use cgp::prelude::*;

@@ -132,8 +132,8 @@ pub fn resolve_provider_leaves<'tcx>(
 
 /// Why walking `top` was cut short, when a guard cut it: the obligation met again (a cycle in the
 /// wiring), or only ever larger ones (a lookup that grows). `None` when the walk ran to its leaves,
-/// as it does through a type the compiler could not resolve, and for a seed holding a type
-/// parameter.
+/// as it does through a type the compiler could not resolve, when it reached a limit without a sign
+/// that the lookup grows, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]

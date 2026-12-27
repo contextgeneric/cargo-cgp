@@ -1,7 +1,9 @@
 //! The guards of the walk, and what it keeps in the cache.
 
 use cargo_cgp_cause::ChainNode;
-use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, KnownLoops, SubResult, WalkEnd};
+use cargo_cgp_walk::{
+    CanKeepNode as _, CanWalk as _, KnownLoops, LoopEnd, MAX_SIZE, SubResult, WalkEnd,
+};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Error, Named, Nested, Pair};
@@ -72,19 +74,52 @@ fn a_cause_that_reads_its_parent_is_not_kept() {
     assert!(routes.iter().all(|&route| is_kept(&cx, route, APP)));
 }
 
-// Property: the deepest node that the walk enters has the depth of the cap, and one past it is
-//   cut, also when no obligation above it grows.
+// Property: the walk stops at a node past the depth cap, and at a requirement of more than
+//   `MAX_SIZE` parts. The stop is a cut that grows exactly when the node has outgrown an earlier
+//   step of its stage, and is given up otherwise.
+// Concern: a lookup that uses up a long list reaches a limit too, and would read as endless.
+// Handled: its steps hold none of the earlier ones, since the list gets shorter.
 #[test]
-fn only_a_node_past_the_cap_is_cut() {
-    let node = shown(Named("Held"));
-    let cx = program(shop);
-    assert!(cx.guard_cut(node, None, &[], cx.depth_cap).is_none());
-    let cut = cx.guard_cut(node, None, &[], cx.depth_cap + 1);
-    let reason = WiringOverflow::Growing {
-        larger: None,
-        growing: None,
+fn a_stop_at_a_limit_says_growth_only_with_its_sign() {
+    // The depth of a type stands for its size.
+    let cx = TestFactCx {
+        sizes: |ty| match ty {
+            Nested(size) => size as usize,
+            _ => 0,
+        },
+        ..program(shop)
     };
-    assert_eq!(cut.expect("a cut").end, WalkEnd::Cut(reason));
+    let uses_up = TestFactCx {
+        sizes: cx.sizes,
+        held: |_, _| false,
+        ..program(shop)
+    };
+    let limit = u32::try_from(MAX_SIZE).expect("a small limit");
+    let (cap, small) = (cx.depth_cap, 9);
+    let other_stage = bound("HasName", APP, &[Nested(1)]);
+    for (size, depth) in [(small, cap + 1), (limit + 1, 1)] {
+        let next = shown(Nested(size));
+        let end = |cx: &TestFactCx, above: &[TestBound]| {
+            let stopped = cx.guard_cut(next, None, above, depth);
+            stopped.expect("a stop").end.loop_end()
+        };
+        let smaller = shown(Nested(1));
+        assert_eq!(end(&cx, &[smaller]), Some(LoopEnd::Grows), "{size}");
+        for above in [vec![], vec![other_stage], vec![shown(Nested(size + 1))]] {
+            assert_eq!(end(&cx, &above), Some(LoopEnd::GivenUp), "{above:?}");
+        }
+        assert_eq!(end(&uses_up, &[smaller]), Some(LoopEnd::GivenUp), "{size}");
+    }
+    for (size, depth) in [(small, cap), (limit, 1)] {
+        let entered = cx.guard_cut(shown(Nested(size)), None, &[shown(Nested(1))], depth);
+        assert!(entered.is_none(), "{size} at {depth}");
+    }
+}
+
+// Property: a walk enters the nodes down to the depth cap, and is not complete when a node is
+//   deeper.
+#[test]
+fn a_walk_reaches_the_depth_cap() {
     // The field that `Named` needs is four steps below it.
     for (depth_cap, found) in [(4, vec!["HasField<name> of App"]), (3, vec![])] {
         let cx = TestFactCx {
@@ -122,13 +157,13 @@ fn a_cycle_is_found_whatever_its_lifetimes() {
     );
 }
 
-// Property: past the cap, a node that closes a cycle too is cut for its depth.
+// Property: past the cap, a node that closes a cycle too is given up for its depth.
 #[test]
 fn the_depth_is_the_reason_before_a_cycle() {
     let cx = program(shop);
     let node = shown(Named("Loop"));
     let cut = cx.guard_cut(node, None, &[node], cx.depth_cap + 1);
-    assert!(cut.expect("a cut").end.grows());
+    assert_eq!(cut.expect("a stop").end, WalkEnd::GivenUp);
 }
 
 // Property: a cut below one requirement leaves the causes of the others, in the order of the

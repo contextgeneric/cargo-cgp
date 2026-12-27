@@ -1,6 +1,6 @@
 //! Which loops a walk learns, and when a path would go through one of them again.
 
-use cargo_cgp_walk::{IRREGULAR_REPEATS, KnownLoops, Stage, loop_at_end};
+use cargo_cgp_walk::{IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, loop_at_end};
 
 /// The stage of the provider `head`.
 fn on(head: &'static str) -> Stage<&'static str> {
@@ -69,14 +69,16 @@ fn a_loop_without_a_regular_round_is_what_repeats_often() {
 fn a_known_loop_is_repeated_after_two_whole_rounds() {
     let mut loops = KnownLoops::default();
     let two = [on("Bundle"), on("Nested")].repeat(2);
-    assert!(
-        !loops.is_repeated_by(&two, on("Nested")),
-        "nothing is known"
-    );
-    loops.learn(&two);
-    loops.learn(&two);
-    assert_eq!(loops.loops, [[on("Bundle"), on("Nested")]], "learned once");
-    loops.learn(&[on("Bundle")]);
+    let nothing = loops.end_of_repeated(&two, on("Nested"));
+    assert_eq!(nothing, None, "nothing is known");
+    loops.learn(&two, LoopEnd::Grows);
+    loops.learn(&two, LoopEnd::Grows);
+    let learned = KnownLoop {
+        stages: vec![on("Bundle"), on("Nested")],
+        end: LoopEnd::Grows,
+    };
+    assert_eq!(loops.loops, [learned], "learned once");
+    loops.learn(&[on("Bundle")], LoopEnd::Grows);
     assert_eq!(
         loops.loops.len(),
         1,
@@ -90,7 +92,33 @@ fn a_known_loop_is_repeated_after_two_whole_rounds() {
         ([on("Bundle"), on("Both")].repeat(5), on("Bundle"), false),
         (vec![], on("Nested"), false),
     ] {
-        let found = loops.is_repeated_by(&path, next);
+        let found = loops.end_of_repeated(&path, next);
+        let expected = expected.then_some(LoopEnd::Grows);
         assert_eq!(found, expected, "{path:?}, then {next:?}");
+    }
+}
+
+// Property: a loop ends in a later branch as it did where the walk met it. Growth wins when both
+//   ends were seen, in either order, and when two loops hold the next stage.
+#[test]
+fn a_known_loop_ends_as_it_did_before() {
+    let (given_up, grows) = (LoopEnd::GivenUp, LoopEnd::Grows);
+    let one = [on("Nested")].repeat(2);
+    let both = [on("Bundle"), on("Nested")].repeat(2);
+    for (learned, expected) in [
+        (vec![(&one, given_up)], given_up),
+        (vec![(&one, given_up), (&one, given_up)], given_up),
+        (vec![(&one, grows)], grows),
+        (vec![(&one, given_up), (&one, grows)], grows),
+        (vec![(&one, grows), (&one, given_up)], grows),
+        (vec![(&one, given_up), (&both, grows)], grows),
+        (vec![(&one, grows), (&both, given_up)], grows),
+    ] {
+        let mut loops = KnownLoops::default();
+        for (path, end) in &learned {
+            loops.learn(path, *end);
+        }
+        let found = loops.end_of_repeated(&both, on("Nested"));
+        assert_eq!(found, Some(expected), "{learned:?}");
     }
 }

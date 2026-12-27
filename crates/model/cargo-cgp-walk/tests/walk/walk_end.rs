@@ -16,7 +16,7 @@ fn growing(larger: &str) -> WalkEnd {
 fn the_end_that_explains_more_wins() {
     let cycle = WalkEnd::Cut(WiringOverflow::Cycle { closing: None });
     // From the one that gives way to every other to the one that wins over every other.
-    let ends = [WalkEnd::Complete, growing("A"), cycle];
+    let ends = [WalkEnd::Complete, WalkEnd::GivenUp, growing("A"), cycle];
     for (at, end) in ends.iter().enumerate() {
         for (later_at, later) in ends.iter().enumerate() {
             let joined = end.clone().joined_with(later.clone());

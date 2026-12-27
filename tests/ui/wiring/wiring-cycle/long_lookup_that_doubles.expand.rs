@@ -2,12 +2,11 @@
 //! A lookup over a list of seventy items, whose state doubles at every step.
 //!
 //! `WorkStep` takes one item off the list at every step, and holds the state beside it twice. After
-//! some twenty steps the tool does not follow the type any further, and says that the lookup never
-//! resolves because it grows at every step. It does end, in `WorkEnd`. rustc's own error asks for a
-//! higher recursion limit, which is right.
+//! some twenty steps the tool does not follow the type any further. The lookup does end, in
+//! `WorkEnd`, so the output must not say that it never resolves. rustc's own error stays, whose
+//! advice to raise the recursion limit is right.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
