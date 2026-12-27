@@ -27,10 +27,30 @@ const CALLS: &str = "
     pub struct Person { pub age: u8 }
     pub fn needs<C: CanGreet + Clone>(_context: &C) {}
     pub fn needs_two<C: CanGreet, D: CanShow<C>>(_context: &D) {}
+    pub struct Needs<C: CanGreet + Clone>(pub C);
+    pub struct NeedsWhere<C>(pub C) where C: CanGreet;
+    pub struct NeedsTwo<'a, C: CanGreet, D: CanShow<C>>(pub &'a D, pub PhantomData<C>);
+    pub struct NeedsPlain<C: Clone>(pub C);
+    pub enum Choice<C: CanGreet> { One(C) }
+    pub struct Fields<C: CanGreet> { pub one: C }
     pub fn each<C: core::clone::Clone + self::CanGreet, D: self::CanShow<C>>(_context: &D) {}
+    pub struct Each<C: std::clone::Clone + crate::CanGreet>(pub C);
     pub fn calls_each(app: App) {
         each::<App, App>(app);
+        Each(app);
     }
+    pub fn constructs(app: App) {
+        Needs(app);
+        Needs::<App>(app);
+        NeedsWhere(app);
+        NeedsTwo::<App, App>(&app, PhantomData);
+        NeedsTwo::<Waver, App>(&app, PhantomData);
+        NeedsPlain(app);
+        Choice::One(app);
+        Fields { one: app };
+    }
+    pub struct Waver;
+    impl CanGreet for Waver { fn greet(&self) {} }
     pub fn on_app(app: &App, shape: &Shape) {
         app.greet();
         app.show(&1u8);
@@ -246,9 +266,39 @@ fn a_call_stands_for_the_bound_that_the_error_names() {
                 "impl CanWave for App",
                 &["App: CanGreet"],
             ),
+            ("Each(app)", "crate::CanGreet", &["App: CanGreet"]),
+            ("Each(app)", "std::clone::Clone", &[]),
         ] {
             let found = program.read::<BoundCall>(program.place(text), &[program.place(note)]);
             assert_eq!(starts(&found), expected, "`{text}` with a note on `{note}`");
+        }
+    });
+}
+
+// Property: the constructor of a tuple struct stands for the bounds of the struct, as a function
+//   with the same bounds does, wherever the declaration writes them and whether the call writes the
+//   types. That of an enum's variant is no such call, and neither is a struct literal.
+#[test]
+fn a_constructor_stands_for_the_bounds_of_its_struct() {
+    with_program(CALLS, |program| {
+        for (text, expected) in [
+            ("Needs(app)", &["App: CanGreet"][..]),
+            ("Needs::<App>(app)", &["App: CanGreet"]),
+            ("NeedsWhere(app)", &["App: CanGreet"]),
+            (
+                "NeedsTwo::<App, App>(&app, PhantomData)",
+                &["App: CanGreet"],
+            ),
+            (
+                "NeedsTwo::<Waver, App>(&app, PhantomData)",
+                &["App: CanShow<Waver>"],
+            ),
+            ("NeedsPlain(app)", &[]),
+            ("Choice::One(app)", &[]),
+            ("Fields { one: app }", &[]),
+        ] {
+            let found = program.read::<BoundCall>(program.place(text), &[]);
+            assert_eq!(starts(&found), expected, "`{text}`");
         }
     });
 }

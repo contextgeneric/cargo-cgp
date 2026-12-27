@@ -52,9 +52,10 @@ pub type Anchors = Product![
     // A provider trait's method called through the provider's own path
     // (`PipeHandlers::<…>::compute(&(), …)`), which asserts the provider trait directly.
     ProviderCall,
-    // A bound of a generic function the call instantiates (`fail::<App>()`), read off the
-    // function's own `where` clauses: an `E0277` whose trait no span names and whose context no
-    // receiver carries, or an `E0271` on an associated type the bound's impl constrains.
+    // A bound of a generic function or of a tuple struct that the call instantiates
+    // (`fail::<App>()`, `Holder(app)`), read off the `where` clauses of its declaration: an `E0277`
+    // whose trait no span names and whose context no receiver carries, or an `E0271` on an
+    // associated type the bound's impl constrains.
     BoundCall,
     // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait the diagnostic names in its spans, required
     // through a `where` bound or supertrait rather than a direct call.

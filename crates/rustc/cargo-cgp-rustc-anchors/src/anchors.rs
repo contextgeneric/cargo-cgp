@@ -59,7 +59,7 @@ pub enum AnchorKind {
     DataCall,
     /// A provider trait's method called through the provider's path.
     ProviderCall,
-    /// A bound of a generic function the call instantiates.
+    /// A bound of a generic function, or of a tuple struct, that the call instantiates.
     BoundCall,
     /// The use-site anchor by blanket trait.
     UseSiteBlanketTrait,

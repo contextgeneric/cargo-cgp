@@ -15,7 +15,7 @@ use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::is_context_adt;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0277};
-use rustc_hir::def::{DefKind, Res};
+use rustc_hir::def::{CtorKind, CtorOf, DefKind, Res};
 use rustc_hir::{Expr, ExprKind, QPath};
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _, TypingMode};
@@ -30,7 +30,8 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// `#[cgp_fn]`/`#[blanket_trait]` blanket trait among them, on a context that the call settles and
 /// that holds no type parameter, is seeded and walked as a call through the trait would be when it
 /// does not hold. A consumer trait heads the block as `[CGP-E001]`, a blanket trait as
-/// `[CGP-E003]`, and a builder step as `[CGP-E051]`.
+/// `[CGP-E003]`, and a builder step as `[CGP-E051]`. The constructor of a tuple struct is such a
+/// function too, with the bounds of its struct (`Holder(app)` for `struct Holder<T: GetName>(T)`).
 ///
 /// A call can fail several bounds, each with an error of its own, and rustc's note on an error
 /// points at its bound. Where one of the diagnostic's places is a bound of the declaration, that
@@ -76,16 +77,17 @@ struct GenericCall<'tcx> {
     args: &'tcx [Expr<'tcx>],
 }
 
-/// Every call in a local body to a free generic function named by path (`f::<T>(…)`, `f(…)`) that
-/// one of the diagnostic's primary spans is about ([`is_about_call`]); a caret on the turbofish
-/// is inside the callee, so it is about the call.
+/// Every call in a local body to a free generic function, or to the constructor of a generic tuple
+/// struct, named by path (`f::<T>(…)`, `f(…)`) that one of the diagnostic's primary spans is about
+/// ([`is_about_call`]); a caret on the turbofish is inside the callee, so it is about the call.
 fn generic_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<GenericCall<'tcx>> {
     local_body_exprs(tcx)
         .filter_map(|expr| {
             if let ExprKind::Call(callee, args) = expr.kind
                 && let ExprKind::Path(QPath::Resolved(None, path)) = callee.kind
-                && let Res::Def(DefKind::Fn, fn_did) = path.res
-                && !tcx.generics_of(fn_did).own_params.is_empty()
+                && let Res::Def(DefKind::Fn | DefKind::Ctor(CtorOf::Struct, CtorKind::Fn), fn_did) =
+                    path.res
+                && !path_params(tcx, fn_did).is_empty()
                 && spans
                     .iter()
                     .any(|&span| is_about_call(span, expr.span, args))
@@ -100,6 +102,16 @@ fn generic_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<GenericCall<
             }
         })
         .collect()
+}
+
+/// The generic parameters that the path of a function takes, which are those of the struct for the
+/// constructor of a tuple struct: a constructor has none of its own.
+fn path_params(tcx: TyCtxt<'_>, fn_did: DefId) -> &[ty::GenericParamDef] {
+    let owner = match tcx.def_kind(fn_did) {
+        DefKind::Ctor(..) => tcx.parent(fn_did),
+        _ => fn_did,
+    };
+    &tcx.generics_of(owner).own_params
 }
 
 /// The bounds of `call`'s function on a CGP consumer or blanket trait whose `Self` is a context,
@@ -121,9 +133,7 @@ fn failing_context_bounds<'tcx>(
     // The turbofish fills the explicit type parameters in order; `impl Trait` arguments' synthetic
     // parameters take none, and a const argument is left unknown.
     if let Some(written) = written_args(tcx, call.callee) {
-        let explicit = tcx
-            .generics_of(call.fn_did)
-            .own_params
+        let explicit = path_params(tcx, call.fn_did)
             .iter()
             .filter(|param| !matches!(param.kind, ty::GenericParamDefKind::Lifetime))
             .filter(|param| !param.kind.is_synthetic());

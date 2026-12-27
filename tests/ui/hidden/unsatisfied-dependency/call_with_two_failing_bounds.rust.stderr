@@ -1,0 +1,77 @@
+error[E0277]: the trait bound `App: GetName` is not satisfied
+  --> src/main.rs:36:10
+   |
+36 |     keep(build());
+   |     ---- ^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `GetName` is not implemented for `App`
+  --> src/main.rs:25:1
+   |
+25 | pub struct App {
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `keep`
+  --> src/main.rs:20:16
+   |
+20 | pub fn keep<T: GetName + Clone>(_value: T) {}
+   |                ^^^^^^^ required by this bound in `keep`
+
+error[E0277]: the trait bound `App: Clone` is not satisfied
+  --> src/main.rs:36:10
+   |
+36 |     keep(build());
+   |     ---- ^^^^^^^ the trait `Clone` is not implemented for `App`
+   |     |
+   |     required by a bound introduced by this call
+   |
+note: required by a bound in `keep`
+  --> src/main.rs:20:26
+   |
+20 | pub fn keep<T: GetName + Clone>(_value: T) {}
+   |                          ^^^^^ required by this bound in `keep`
+help: consider annotating `App` with `#[derive(Clone)]`
+   |
+25 + #[derive(Clone)]
+26 | pub struct App {
+   |
+
+error[E0277]: the trait bound `App: GetName` is not satisfied
+  --> src/main.rs:37:26
+   |
+37 |     let _holder = Holder(build());
+   |                   ------ ^^^^^^^ unsatisfied trait bound
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+help: the trait `GetName` is not implemented for `App`
+  --> src/main.rs:25:1
+   |
+25 | pub struct App {
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `Holder`
+  --> src/main.rs:22:22
+   |
+22 | pub struct Holder<T: GetName + Clone>(pub T);
+   |                      ^^^^^^^ required by this bound in `Holder`
+
+error[E0277]: the trait bound `App: Clone` is not satisfied
+  --> src/main.rs:37:26
+   |
+37 |     let _holder = Holder(build());
+   |                   ------ ^^^^^^^ the trait `Clone` is not implemented for `App`
+   |                   |
+   |                   required by a bound introduced by this call
+   |
+note: required by a bound in `Holder`
+  --> src/main.rs:22:32
+   |
+22 | pub struct Holder<T: GetName + Clone>(pub T);
+   |                                ^^^^^ required by this bound in `Holder`
+help: consider annotating `App` with `#[derive(Clone)]`
+   |
+25 + #[derive(Clone)]
+26 | pub struct App {
+   |
+
+For more information about this error, try `rustc --explain E0277`.
