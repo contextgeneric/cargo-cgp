@@ -15,9 +15,10 @@ that mistake with its code, message, and suggested fixes:
 ```rust
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_getters::{
-    GetterParam, GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy,
+    GetterParam, GetterReturnsNonCopy, HelpGetterReturnsNonCopy, OwnedGetter,
+    PlanGetterReturnsNonCopy,
 };
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -26,6 +27,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanGetterReturnsNonCopy,
+        ClassHelperComponent: HelpGetterReturnsNonCopy,
     }
 }
 
@@ -49,7 +51,7 @@ assert_eq!(
     "[CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["return a reference, as `fn name(&self) -> &str`"],
 );
 ```

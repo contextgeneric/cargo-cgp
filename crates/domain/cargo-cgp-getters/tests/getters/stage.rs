@@ -5,8 +5,10 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
-use cargo_cgp_getters::{GetterReturnsNonCopyStage, PlanGetterReturnsNonCopy};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_getters::{
+    GetterReturnsNonCopyStage, HelpGetterReturnsNonCopy, PlanGetterReturnsNonCopy,
+};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
@@ -82,6 +84,7 @@ delegate_components! {
         FactCxBuilderComponent: CountProgramCx,
         StageComponent: GetterReturnsNonCopyStage,
         ClassPlannerComponent: PlanGetterReturnsNonCopy,
+        ClassHelperComponent: HelpGetterReturnsNonCopy,
     }
 }
 

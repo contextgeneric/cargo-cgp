@@ -62,7 +62,7 @@ use cargo_cgp_fields::{
     DescribeUnderivedFields, Field, FieldTypeMismatch, GroupField, HelpCopiedFieldNotCopy,
     HelpField, HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
-use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
+use cargo_cgp_getters::{GetterReturnsNonCopy, HelpGetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
     ResolvedClass, WrapperFailure,
@@ -479,6 +479,7 @@ delegate_components! {
         @ClassHelperComponent.GenericDefaultImpl: HelpGenericDefaultImpl,
         @ClassHelperComponent.EntryParametersNotInKey: HelpEntryParametersNotInKey,
         @ClassHelperComponent.EntryMistake: UseDispatch,
+        @ClassHelperComponent.GetterReturnsNonCopy: HelpGetterReturnsNonCopy,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

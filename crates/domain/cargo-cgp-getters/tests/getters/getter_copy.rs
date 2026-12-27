@@ -1,14 +1,15 @@
 //! Tests for the wording of a getter trait whose owned returns are not `Copy` (`[CGP-E071]`).
 //!
-//! `plan_getter_returns_non_copy` and `getter_returns_non_copy_helps` are pure functions over the
-//! rustc-free [`GetterReturnsNonCopy`] model, so they are driven over hand-built values. The
-//! decision fills the model in when a getter macro's `copy_value` call fails.
+//! `PlanGetterReturnsNonCopy` and `HelpGetterReturnsNonCopy` word the rustc-free
+//! [`GetterReturnsNonCopy`] model, here over hand-built values. The decision fills the model in
+//! when a getter macro's `copy_value` call fails.
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_getters::{
-    CopyBound, GetterParam, GetterReturnsNonCopy, OwnedGetter, declare_bounds_text,
-    getter_returns_non_copy_helps, lent_return, param_text, plan_getter_returns_non_copy,
+    CopyBound, GetterParam, GetterReturnsNonCopy, HelpGetterReturnsNonCopy, OwnedGetter,
+    PlanGetterReturnsNonCopy, declare_bounds_text, lent_return, param_text,
 };
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 
 /// A parameter, whose type is a `&mut` reference exactly when its text says so.
 fn param(name: &str, ty: &str) -> GetterParam {
@@ -38,11 +39,11 @@ fn one_getter_names_its_return_type_and_the_borrowed_return() {
         getters: vec![getter("name", "String", BorrowShape::Str)],
     };
     assert_eq!(
-        plan_getter_returns_non_copy(&mistake),
+        PlanGetterReturnsNonCopy::plan_class(&(), &mistake).header,
         "[CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`",
     );
     assert_eq!(
-        getter_returns_non_copy_helps(&mistake),
+        HelpGetterReturnsNonCopy::class_helps(&(), &mistake),
         vec!["return a reference, as `fn name(&self) -> &str`".to_owned()],
     );
 }
@@ -58,12 +59,12 @@ fn several_getters_are_listed_with_a_help_each() {
         ],
     };
     assert_eq!(
-        plan_getter_returns_non_copy(&mistake),
+        PlanGetterReturnsNonCopy::plan_class(&(), &mistake).header,
         "[CGP-E071] the getters `name` and `config` return fields by value whose types are not \
          `Copy`",
     );
     assert_eq!(
-        getter_returns_non_copy_helps(&mistake),
+        HelpGetterReturnsNonCopy::class_helps(&(), &mistake),
         vec![
             "return a reference, as `fn name(&self) -> &str`".to_owned(),
             "return a reference, as `fn config(&self) -> &Config`".to_owned(),
@@ -99,7 +100,7 @@ fn a_help_keeps_the_parameters() {
         getters: vec![user_name],
     };
     assert_eq!(
-        getter_returns_non_copy_helps(&mistake),
+        HelpGetterReturnsNonCopy::class_helps(&(), &mistake),
         ["return a reference, as `fn user_name(request: &Request, _tag: Tag) -> &str`"],
     );
 }
@@ -148,19 +149,19 @@ fn a_type_that_a_bound_can_make_copy_is_worded_so() {
         getters: vec![item.clone()],
     };
     assert_eq!(
-        plan_getter_returns_non_copy(&one),
+        PlanGetterReturnsNonCopy::plan_class(&(), &one).header,
         "[CGP-E071] the getter `item` returns `Item` by value, and `Item` may not be `Copy`",
     );
     let both = GetterReturnsNonCopy {
         getters: vec![item, getter("name", "String", BorrowShape::Str)],
     };
     assert_eq!(
-        plan_getter_returns_non_copy(&both),
+        PlanGetterReturnsNonCopy::plan_class(&(), &both).header,
         "[CGP-E071] the getters `item` and `name` return fields by value whose types may not be \
          `Copy`",
     );
     assert_eq!(
-        getter_returns_non_copy_helps(&both),
+        HelpGetterReturnsNonCopy::class_helps(&(), &both),
         [
             "return a reference, as `fn item(&self) -> &Item`, or declare the bound `Item: Copy` \
              on the trait",
