@@ -6,10 +6,9 @@ use cargo_cgp_builder_mistakes::{
 };
 use cargo_cgp_facts::{
     BodyCall, BodyCallLister, BodyCallListerComponent, BuilderStepMethodNamer,
-    BuilderStepMethodNamerComponent, CallTypeProviderComponent, DefIdTypeProviderComponent,
-    HasBodyCallTypes, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
-    ImplHeaderReader, ImplHeaderReaderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
+    BuilderStepMethodNamerComponent, CallTypeProviderComponent, HasBodyCallTypes, HasDefIdType,
+    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
+    ImplHeaderReaderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent,
 };
 use cgp::prelude::*;
 
@@ -178,17 +177,14 @@ impl LifetimeTyPrinter {
 
 delegate_components! {
     ProgramCx {
-        [
-            SpanTypeProviderComponent,
-            DefIdTypeProviderComponent,
-            TyTypeProviderComponent,
-        ]: UseType<&'static str>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: UseType<&'static str>,
+        @cargo_cgp.builder_mistakes: AnswerFromProgram,
         CallTypeProviderComponent: UseType<usize>,
         [
             BodyCallListerComponent,
-            CompositeImplRecognizerComponent,
             BuilderStepMethodNamerComponent,
-            OutputBoundListerComponent,
             ImplHeaderReaderComponent,
             LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,

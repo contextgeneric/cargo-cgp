@@ -1,8 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
 use cargo_cgp_facts::ItemNamerComponent;
-use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
+use cargo_cgp_rustc_builder_mistakes::BuilderMistakeReaders;
 use cargo_cgp_rustc_handle::{NameItemByDefId, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
@@ -21,9 +20,8 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
+        @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
         ItemNamerComponent: NameItemByDefId,
-        OutputBoundListerComponent: ReadProjectionClauses,
     }
 }
 

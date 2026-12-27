@@ -10,5 +10,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod composite_step;
+mod readers;
 
 pub use composite_step::{ReadProjectionClauses, RecognizeBuilderExpansion};
+pub use readers::BuilderMistakeReaders;

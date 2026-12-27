@@ -36,7 +36,7 @@ use cargo_cgp_rustc_body_mistakes::{
     ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
     ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
-use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
+use cargo_cgp_rustc_builder_mistakes::BuilderMistakeReaders;
 use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
@@ -99,9 +99,8 @@ delegate_components! {
         @cargo_cgp.check_tables: CheckTableReaders,
         @cargo_cgp.entry_generics: EntryGenericReaders,
         @cargo_cgp.trait_misuse: TraitMisuseReaders,
+        @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
-        CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
-        OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
         ModuleTypeListerComponent: ScanModuleTraits,
         ModuleAliasReaderComponent: ReadAliasOfModule,
