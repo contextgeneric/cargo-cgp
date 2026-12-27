@@ -41,9 +41,7 @@ use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
 use cargo_cgp_rustc_getters::GetterReaders;
-use cargo_cgp_rustc_module_types::{
-    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
-};
+use cargo_cgp_rustc_module_types::ModuleTypeReaders;
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{ReadMisusedDependency, TraitMisuseReaders};
 use cargo_cgp_rustc_undeclared_requirements::{
@@ -100,12 +98,9 @@ delegate_components! {
         @cargo_cgp.entry_generics: EntryGenericReaders,
         @cargo_cgp.trait_misuse: TraitMisuseReaders,
         @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
+        @cargo_cgp.module_types: ModuleTypeReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         LocalEnumListerComponent: ScanLocalEnums,
-        ModuleTypeListerComponent: ScanModuleTraits,
-        ModuleAliasReaderComponent: ReadAliasOfModule,
-        AliasUseFinderComponent: ReadAliasPaths,
-        DefinitionContextReaderComponent: ReadImplHeader,
         AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
         BuiltInTypeRecognizerComponent: ReadBuiltInKind,
         QuestionMarkListerComponent: ReadTryDesugarings,

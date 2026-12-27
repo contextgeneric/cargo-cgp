@@ -1,13 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_module_types::{
-    AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
-    ModuleTypeListerComponent,
-};
 use cargo_cgp_rustc_handle::RustcFactTypes;
-use cargo_cgp_rustc_module_types::{
-    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
-};
+use cargo_cgp_rustc_module_types::ModuleTypeReaders;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
@@ -24,10 +18,7 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        ModuleTypeListerComponent: ScanModuleTraits,
-        ModuleAliasReaderComponent: ReadAliasOfModule,
-        AliasUseFinderComponent: ReadAliasPaths,
-        DefinitionContextReaderComponent: ReadImplHeader,
+        @cargo_cgp.module_types: ModuleTypeReaders,
     }
 }
 

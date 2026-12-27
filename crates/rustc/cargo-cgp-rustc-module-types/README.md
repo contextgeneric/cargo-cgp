@@ -68,6 +68,10 @@ and an alias that a program writes itself over an abstract type does not count.
 contexts that the signature around it gives. `ReadImplHeader` reads which type parameter is the
 context of the definition around a place, and which others it has.
 
+`ModuleTypeReaders` holds the answers to the questions that `cargo-cgp-module-types` defines. A
+context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.module_types: ModuleTypeReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

@@ -34,6 +34,7 @@ pub mod alias_use_types {
 
 /// Finding the alias that a place names.
 #[cgp_component(AliasUseFinder)]
+#[prefix(@cargo_cgp.module_types in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasAliasUseType.AliasUse)]
 pub trait CanFindAliasUse {
     /// The first path in the bodies of the crate that names a type alias without arguments and
