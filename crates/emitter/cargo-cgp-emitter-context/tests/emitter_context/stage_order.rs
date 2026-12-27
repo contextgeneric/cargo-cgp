@@ -2,8 +2,8 @@
 //! reads.
 //!
 //! Each test has a diagnostic that two stages claim, which it shows by running each of them alone.
-//! The whole list then has to give the claim of the one that comes first there. The messages are
-//! those that the compiler prints for the program.
+//! The whole list then has to give the claim of the one that comes first there. The diagnostics
+//! are built by hand, with what the two stages read, in the words of the compiler.
 
 use std::io;
 
@@ -342,7 +342,7 @@ impl<Inner> Summer {
         let mut unbounded = with_child(
             error(
                 E0599,
-                "no method found",
+                "no associated function or constant named `weigh` found for type parameter `__Context__`",
                 last_place_of(tcx, source, "weigh"),
             ),
             Sublevel::Help,
