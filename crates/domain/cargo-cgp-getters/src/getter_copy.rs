@@ -5,7 +5,10 @@
 
 use cargo_cgp_borrow_shape::{BorrowShape, borrowed_type};
 use cargo_cgp_phrase::quoted_list;
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::GETTER_RETURNS_NON_COPY;
@@ -81,41 +84,6 @@ pub fn lent_return(getter: &OwnedGetter) -> String {
     }
 }
 
-/// Word a [`GetterReturnsNonCopy`] into the `[CGP-E071]` header that replaces the raw `E0277`. The
-/// raw message names only the type that lacks `Copy`, at the macro's attribute. A type that a bound
-/// can make `Copy` "may not be" so, as may the types of several getters with one such type.
-///
-/// Precondition: `getters` is not empty.
-pub fn plan_getter_returns_non_copy(mistake: &GetterReturnsNonCopy) -> String {
-    match mistake.getters.as_slice() {
-        [one] => {
-            let verb = if one.missing_bounds.is_empty() {
-                "is not"
-            } else {
-                "may not be"
-            };
-            format!(
-                "[{GETTER_RETURNS_NON_COPY}] the getter `{}` returns `{}` by value, and `{}` \
-                 {verb} `Copy`",
-                one.method, one.return_ty, one.return_ty,
-            )
-        }
-        many => {
-            let names: Vec<String> = many.iter().map(|getter| getter.method.clone()).collect();
-            let verb = if many.iter().all(|getter| getter.missing_bounds.is_empty()) {
-                "are not"
-            } else {
-                "may not be"
-            };
-            format!(
-                "[{GETTER_RETURNS_NON_COPY}] the getters {} return fields by value whose types \
-                 {verb} `Copy`",
-                quoted_list(&names),
-            )
-        }
-    }
-}
-
 /// The change of the trait that declares each of `bounds`, or `None` without one.
 pub fn declare_bounds_text(bounds: &[CopyBound]) -> Option<String> {
     let of: Vec<String> = bounds
@@ -138,40 +106,76 @@ pub fn declare_bounds_text(bounds: &[CopyBound]) -> Option<String> {
     (!changes.is_empty()).then(|| changes.join(" and "))
 }
 
-/// The `help`s, one for each getter: return a reference, in the form the return type takes, or
-/// declare the bounds that let the macro copy the field.
-pub fn getter_returns_non_copy_helps(mistake: &GetterReturnsNonCopy) -> Vec<String> {
-    mistake
-        .getters
-        .iter()
-        .map(|getter| {
-            let params: Vec<String> = getter.params.iter().map(param_text).collect();
-            let lend = format!(
-                "return a reference, as `fn {}({}) -> {}`",
-                getter.method,
-                params.join(", "),
-                lent_return(getter),
-            );
-            match declare_bounds_text(&getter.missing_bounds) {
-                Some(declare) => format!("{lend}, or {declare}"),
-                None => lend,
-            }
-        })
-        .collect()
-}
-
-/// Plans the getters whose owned returns are not `Copy` (`[CGP-E071]`), with a help for each.
+/// Plans the getters whose owned returns are not `Copy` (`[CGP-E071]`).
+///
+/// rustc's message names only the type that lacks `Copy`, at the macro's attribute. A type that a
+/// bound can make `Copy` "may not be" so, as may the types of several getters with one such type.
+///
+/// Precondition: `getters` of the class is not empty.
 #[cgp_impl(new PlanGetterReturnsNonCopy)]
+#[default_impl(GetterReturnsNonCopy in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<GetterReturnsNonCopy> {
-    fn plan_class(&self, class: &GetterReturnsNonCopy) -> ClassPlan {
+    fn plan_class(&self, mistake: &GetterReturnsNonCopy) -> ClassPlan {
+        let header = match mistake.getters.as_slice() {
+            [one] => {
+                let verb = if one.missing_bounds.is_empty() {
+                    "is not"
+                } else {
+                    "may not be"
+                };
+                format!(
+                    "[{GETTER_RETURNS_NON_COPY}] the getter `{}` returns `{}` by value, and `{}` \
+                     {verb} `Copy`",
+                    one.method, one.return_ty, one.return_ty,
+                )
+            }
+            many => {
+                let names: Vec<String> = many.iter().map(|getter| getter.method.clone()).collect();
+                let verb = if many.iter().all(|getter| getter.missing_bounds.is_empty()) {
+                    "are not"
+                } else {
+                    "may not be"
+                };
+                format!(
+                    "[{GETTER_RETURNS_NON_COPY}] the getters {} return fields by value whose types \
+                     {verb} `Copy`",
+                    quoted_list(&names),
+                )
+            }
+        };
         ClassPlan {
-            header: plan_getter_returns_non_copy(class),
+            header,
             notes: Vec::new(),
-            helps: getter_returns_non_copy_helps(class),
         }
     }
 
     fn span_policy(&self, _class: &GetterReturnsNonCopy) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with each getter whose owned return is not `Copy`: return a reference, in the form the
+/// return type takes, or declare the bounds that let the macro copy the field.
+#[cgp_impl(new HelpGetterReturnsNonCopy)]
+#[default_impl(GetterReturnsNonCopy in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<GetterReturnsNonCopy> {
+    fn class_helps(&self, mistake: &GetterReturnsNonCopy) -> Vec<String> {
+        mistake
+            .getters
+            .iter()
+            .map(|getter| {
+                let params: Vec<String> = getter.params.iter().map(param_text).collect();
+                let lend = format!(
+                    "return a reference, as `fn {}({}) -> {}`",
+                    getter.method,
+                    params.join(", "),
+                    lent_return(getter),
+                );
+                match declare_bounds_text(&getter.missing_bounds) {
+                    Some(declare) => format!("{lend}, or {declare}"),
+                    None => lend,
+                }
+            })
+            .collect()
     }
 }

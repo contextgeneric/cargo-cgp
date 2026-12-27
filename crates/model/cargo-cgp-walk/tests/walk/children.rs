@@ -1,7 +1,7 @@
 //! What a node of the walk goes into, and what it ends in.
 
 use cargo_cgp_walk::{
-    CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, KnownLoops, NodeStep,
+    CanFindMissingWiring as _, CanSelectChildren as _, CanWalk as _, KnownLoops, NodeStep, WalkEnd,
 };
 
 use crate::walk::fact_cx::TestTy::{Named, Open, Pair};
@@ -25,13 +25,13 @@ fn look_up(owner: TestTy, key: &'static str) -> TestBound {
 #[test]
 fn a_requirement_that_holds_has_no_cause() {
     let result = walk(&program(shop), shown(Named("Held")));
-    assert!(result.causes.is_empty() && !result.incomplete);
+    assert!(result.causes.is_empty() && result.end == WalkEnd::Complete);
     let cx = TestFactCx {
         holding: vec![bound("HasName", APP, &[])],
         ..program(shop)
     };
     let result = walk(&cx, shown(Named("Named")));
-    assert!(result.causes.is_empty() && !result.incomplete);
+    assert!(result.causes.is_empty() && result.end == WalkEnd::Complete);
 }
 
 // Property: a path holds the hop of each node that has one, from the seed to the cause.
@@ -91,14 +91,14 @@ fn a_requirement_that_is_no_cause_is_left_out() {
         };
         let result = walk(&cx, shown(Pair("Named", "Spare")));
         assert_eq!(causes(&result), of_pair);
-        assert!(!result.incomplete);
+        assert_eq!(result.end, WalkEnd::Complete);
         let cx = TestFactCx {
             holding: vec![bound("Shower", APP, &[APP, Named("Held")])],
             ..cx
         };
         let result = walk(&cx, shown(Named("Held")));
         assert_eq!(causes(&result), of_held);
-        assert!(!result.incomplete);
+        assert_eq!(result.end, WalkEnd::Complete);
     }
 }
 
@@ -144,7 +144,7 @@ fn another_associated_type_is_a_cause_beside_a_missing_trait() {
         let holds_name = !holding.is_empty();
         let result = walk(&cx(holding), provider());
         assert_eq!(paths(&result), expected);
-        assert!(!result.incomplete);
+        assert_eq!(result.end, WalkEnd::Complete);
         assert!(
             [unit, provider()]
                 .iter()
@@ -166,7 +166,38 @@ fn an_associated_type_beside_a_loop_is_a_cause() {
     };
     let result = walk(&cx, node);
     assert_eq!(causes(&result), ["HasUnit of App is no u8"]);
-    assert!(result.incomplete && result.cut.is_some());
+    assert!(matches!(result.end, WalkEnd::Cut(_)));
+}
+
+// Property: a look-up on the context without an entry is the missing entry exactly when the
+//   compiler says that it does not hold. One without an answer has no cause, and nothing is cut.
+//   The causes beside it stay.
+// Concern: a key of the table that does not resolve can stand for any key, so the compiler finds
+//   two entries for a key that is wired. The tool said that such a component is not wired.
+// Handled: the walk asks whether the answer is open before it reports the entry.
+// Relies on: the tests of `overflows` on the compiler, for a table with such a key.
+#[test]
+fn a_look_up_without_an_answer_is_no_missing_entry() {
+    let entry = look_up(APP, "Greeter");
+    let impls: Impls = |node| {
+        (node == provider()).then(|| vec![look_up(APP, "Greeter"), bound("HasName", APP, &[])])
+    };
+    let missing = "DelegateComponent<Greeter> of App";
+    let closed: fn(TestBound) -> bool = |_| false;
+    let open: fn(TestBound) -> bool = |node| node == look_up(APP, "Greeter");
+    for (overflowing, of_entry, beside) in [
+        (closed, vec![missing], vec![missing, "HasName of App"]),
+        (open, vec![], vec!["HasName of App"]),
+    ] {
+        let cx = TestFactCx {
+            overflowing,
+            ..program(impls)
+        };
+        let result = walk(&cx, entry);
+        assert_eq!(causes(&result), of_entry);
+        assert_eq!(result.end, WalkEnd::Complete);
+        assert_eq!(causes(&walk(&cx, provider())), beside);
+    }
 }
 
 // Property: an entry that forwards its key to another table requires no associated type, so the

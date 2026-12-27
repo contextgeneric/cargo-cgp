@@ -1,0 +1,30 @@
+error[E0277]: [CGP-E001] missing fields `pitch` and `volume` on `App`
+  --> src/main.rs:63:9
+   |
+63 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E110] missing field `pitch` on `App`
+             - [CGP-E110] missing field `volume` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowNested`
+               ├─ [CGP-E101] consumer trait impl `CanShow<Vec<u8>>` for context `App`
+               │ └─ [CGP-E102] provider trait impl `Shower<Vec<u8>>` with context `App` for provider `ShowNested`
+               │   └─ [CGP-E101] consumer trait impl `CanLabel<Vec<u8>>` for context `App`
+               │     └─ [CGP-E103] redirect lookup to `@LabelerComponent` in `App`
+               │       └─ [CGP-E102] provider trait impl `Labeler<Vec<u8>>` with context `App` for provider `LabelList`
+               │         └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("pitch")>` for `CopyField`
+               │           └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("pitch")>` for `UseContext`
+               │             └─ [CGP-E110] missing field `pitch` on `App`
+               └─ [CGP-E101] consumer trait impl `CanLabel<u8>` for context `App`
+                 └─ [CGP-E103] redirect lookup to `@LabelerComponent` in `App`
+                   └─ [CGP-E102] provider trait impl `Labeler<u8>` with context `App` for provider `LabelByte`
+                     └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("volume")>` for `CopyField`
+                       └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("volume")>` for `UseContext`
+                         └─ [CGP-E110] missing field `volume` on `App`
+   = note: the lookup also grows at every step (`CanShow<Vec<u8>>`, …)
+   = help: add the fields `pitch` and `volume` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

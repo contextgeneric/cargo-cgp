@@ -16,6 +16,7 @@ use crate::wired_owner::CanFindWiredOwner;
 
 /// Telling the provider that stands for the context from any other type.
 #[cgp_component(UseContextRecognizer)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeUseContext {
     /// Whether `ty` is CGP's `UseContext`, the provider that calls the context itself. It is the

@@ -1,15 +1,15 @@
 //! Tests for the orphan-rule namespace-registration wording.
 //!
-//! `plan_orphan_conflict` and `orphan_conflict_help` are pure functions over the rustc-free
-//! [`OrphanConflict`] model, so they are driven directly over hand-built conflicts, with no
-//! compiler, no diagnostic wrapper. The decision, which `orphan_decision.rs` tests, fills the same
-//! model from facts. The header is one `[CGP-E022]` shape for both triggers (the violation is
+//! `PlanOrphanConflict` and `HelpOrphanConflict` word the rustc-free [`OrphanConflict`] model, here
+//! over hand-built conflicts. The decision, which `orphan_decision.rs` tests, fills the same model
+//! from facts. The header is one `[CGP-E022]` shape for both triggers (the violation is
 //! identical); only the `help`'s fix differs by whether the registration was a
 //! `#[default_impl]`/`#[prefix]` or a `cgp_namespace!` re-open. A path key renders in bare `@…`
 //! notation (no `Path!(…)` wrapper).
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_wiring_conflicts::{
-    OrphanConflict, OrphanTrigger, orphan_conflict_help, plan_orphan_conflict,
+    HelpOrphanConflict, OrphanConflict, OrphanTrigger, PlanOrphanConflict,
 };
 use cargo_cgp_wiring_key::WiringKey;
 
@@ -21,12 +21,14 @@ fn register_component_key() {
         trigger: OrphanTrigger::Register,
     };
     assert_eq!(
-        plan_orphan_conflict(&conflict),
+        PlanOrphanConflict::plan_class(&(), &conflict).header,
         "[CGP-E022] cannot register the foreign component `GreeterComponent` into the foreign namespace `AppNamespace`",
     );
     assert_eq!(
-        orphan_conflict_help(&conflict),
-        "own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`",
+        HelpOrphanConflict::class_helps(&(), &conflict),
+        [
+            "own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`"
+        ],
     );
 }
 
@@ -38,7 +40,7 @@ fn register_path_key() {
         trigger: OrphanTrigger::Register,
     };
     assert_eq!(
-        plan_orphan_conflict(&conflict),
+        PlanOrphanConflict::plan_class(&(), &conflict).header,
         "[CGP-E022] cannot register the foreign path `@app.AnnouncerComponent` into the foreign namespace `AppNamespace`",
     );
 }
@@ -53,11 +55,13 @@ fn reopen_gives_inheritance_fix() {
         trigger: OrphanTrigger::Reopen,
     };
     assert_eq!(
-        plan_orphan_conflict(&conflict),
+        PlanOrphanConflict::plan_class(&(), &conflict).header,
         "[CGP-E022] cannot register the foreign component `GreeterComponent` into the foreign namespace `AppNamespace`",
     );
     assert_eq!(
-        orphan_conflict_help(&conflict),
-        "to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: AppNamespace { … } }`",
+        HelpOrphanConflict::class_helps(&(), &conflict),
+        [
+            "to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: AppNamespace { … } }`"
+        ],
     );
 }

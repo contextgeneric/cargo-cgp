@@ -23,6 +23,7 @@ error[E0277]: [CGP-E001] the consumer trait `CanShow<(Grow, (u8, Loud))>` is not
                              └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("volume")>` for `CopyField`
                                └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("volume")>` for `UseContext`
                                  └─ [CGP-E110] missing field `volume` on `App`
+   = note: the lookup also grows at every step (`CanShow<Vec<Grow>>`, …)
    = help: wire `@ShowerComponent.u8` to a provider in the wiring of `App`
    = help: add the field `volume` to `App`
 

@@ -9,11 +9,12 @@ use cargo_cgp_facts::{
     DefinitionLocatorComponent, HasBodyCallTypes, HasCallType, HasDefIdType, HasImplHeaderType,
     HasSpanType, HasTyType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer,
     ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent,
-    MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, OwnNameTyPrinter,
-    OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, ScopeNamer, ScopeNamerComponent, SpanTypeProviderComponent,
-    TraitParam, TraitParamLister, TraitParamListerComponent, TyTypeProviderComponent,
-    TypeParamNamer, TypeParamNamerComponent, WrittenType,
+    MisusedDependencyRecognizer, MisusedDependencyRecognizerComponent, NameScopeChecker,
+    NameScopeCheckerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer,
+    ParamRecognizerComponent, ProviderTraitFinder, ProviderTraitFinderComponent, ScopeNamer,
+    ScopeNamerComponent, SpanTypeProviderComponent, TraitParam, TraitParamLister,
+    TraitParamListerComponent, TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
+    WrittenType,
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
@@ -82,6 +83,8 @@ pub struct ProgramCx {
     pub in_scope: Vec<(usize, &'static str)>,
     /// The names that the module around an impl has: the impl, the trait, and the name.
     pub module_names: Vec<(&'static str, &'static str, &'static str)>,
+    /// The names that a block around an impl has, in the same form.
+    pub block_names: Vec<(&'static str, &'static str, &'static str)>,
     pub fixed: Vec<Fixed>,
 }
 
@@ -185,6 +188,7 @@ pub fn shop() -> ProgramCx {
         ],
         in_scope: Vec::new(),
         module_names: Vec::new(),
+        block_names: Vec::new(),
         fixed: Vec::new(),
     }
 }
@@ -538,6 +542,22 @@ impl ScopeNamer {
     }
 }
 
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl NameScopeChecker {
+    fn is_in_scope_as(
+        &self,
+        #[implicit] module_names: &Vec<(&'static str, &'static str, &'static str)>,
+        #[implicit] block_names: &Vec<(&'static str, &'static str, &'static str)>,
+        item: DefId,
+        name: &str,
+        owner: DefId,
+    ) -> bool {
+        let mut names = module_names.iter().chain(block_names);
+        names.any(|&(of, named, written)| (of, named, written) == (owner, item, name))
+    }
+}
+
 /// Gives the place back, which is its bytes.
 #[cgp_impl(new ReadRange)]
 #[use_type(HasSpanType.{Span = ByteRange})]
@@ -549,34 +569,30 @@ impl ByteRangeReader {
 
 delegate_components! {
     ProgramCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<ByteRange>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<ByteRange>,
+        @cargo_cgp.undeclared_traits: AnswerFromProgram,
         CallTypeProviderComponent: UseType<usize>,
         ByteRangeReaderComponent: ReadRange,
         [
             BodyCallListerComponent,
-            ReceiverTypeReaderComponent,
             ImplHeaderReaderComponent,
             BoundedTypeListerComponent,
             TypeParamNamerComponent,
             ParamRecognizerComponent,
-            HeldTypeRecognizerComponent,
-            ImplParamFinderComponent,
-            BlanketTraitRecognizerComponent,
-            TraitFunctionListerComponent,
             CallTraitFinderComponent,
             DefinitionLocatorComponent,
             TraitParamListerComponent,
-            CallScopeReaderComponent,
-            FixedArgumentReaderComponent,
-            TraitBoundPrinterComponent,
             MacroImplRecognizerComponent,
             MisusedDependencyRecognizerComponent,
             ProviderTraitFinderComponent,
             ComponentKeyReaderComponent,
             ItemNamerComponent,
             ScopeNamerComponent,
+            NameScopeCheckerComponent,
             OwnNameTyPrinterComponent,
         ]: AnswerFromProgram,
     }

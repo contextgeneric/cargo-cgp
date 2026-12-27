@@ -3,8 +3,8 @@
 //! near-misses it must not.
 
 use cargo_cgp_signals::{
-    is_method_bounds_text, is_method_probe_advice_text, is_question_mark_cascade_text,
-    mentions_wiring_text,
+    is_method_bounds_text, is_method_probe_advice_text, is_no_method_text,
+    is_question_mark_cascade_text, mentions_wiring_text,
 };
 
 // Property: `mentions_wiring_text` holds for a message naming `CanUseComponent`, `IsProviderFor`,
@@ -37,6 +37,25 @@ fn method_bounds_signal_tells_the_two_e0599_shapes_apart() {
     assert!(!is_method_bounds_text(
         "no variant named `Blue` found for enum `Color`"
     ));
+}
+
+// Property: `is_no_method_text` holds for the method probe's message in its plain form, whatever
+//   the receiver, and not for the other shapes of the `E0599` (its doc).
+#[test]
+fn no_method_signal_leaves_the_other_e0599_shapes() {
+    for text in [
+        "no method named `greet` found for struct `App` in the current scope",
+        "no method named `greet` found for type parameter `&C` in the current scope",
+    ] {
+        assert!(is_no_method_text(text), "{text}");
+    }
+    for text in [
+        "no variant named `Blue` found for enum `Color`",
+        "no associated function or constant named `greet` found for struct `App` in the current scope",
+        "the method `greet` exists for struct `App`, but its trait bounds were not satisfied",
+    ] {
+        assert!(!is_no_method_text(text), "{text}");
+    }
 }
 
 // Property: `is_method_probe_advice_text` holds for each artifact of the method probe its doc

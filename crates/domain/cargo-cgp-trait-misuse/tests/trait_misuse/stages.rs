@@ -6,23 +6,25 @@ use std::cell::Cell;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, MessageSearcherComponent, Reshape, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
     ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, FollowsFromMissingMacro as _,
-    ImplForType, IsMisdirectedImpl as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
-    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-    PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
-    ProviderTraitInUses, ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
+    HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
+    HelpProviderImplWithoutMacro, HelpProviderTraitInUses, ImplForType, IsMisdirectedImpl as _,
+    MissingMarkerImpl, NonCgpTraitInCgpImpl, PlanConsumerTraitInProviderBound,
+    PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl, PlanProviderImplWithoutMacro,
+    PlanProviderTraitInUses, ProviderImplWithoutMacro, ProviderTraitInUses,
+    ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::trait_misuse::diag::{ReadTestDiag, TestDiag, error};
 use crate::trait_misuse::misuse_cx::{
     At, CALL, ProgramCx, ReadRangeOfAt, at, bound, provider_impl, shop, written,
 };
@@ -77,7 +79,7 @@ fn misused_shop() -> ProgramCx {
 struct TestEmitter {
     cgp_impl_misuses: CgpImplMisuses,
     missing_marker_impls: Vec<MissingMarkerImpl>,
-    buffered: Vec<TestDiag>,
+    buffered: Vec<TestDiag<At>>,
     built: Cell<usize>,
 }
 
@@ -94,9 +96,9 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<At>>,
         SpanTypeProviderComponent: UseType<At>,
         ByteRangeReaderComponent: ReadRangeOfAt,
         [DiagnosticReaderComponent, MessageSearcherComponent]: ReadTestDiag,
@@ -108,23 +110,29 @@ delegate_components! {
         ]>,
 
         @ClassPlannerComponent.CgpImplMisuse: UseDispatch,
+        @ClassHelperComponent.CgpImplMisuse: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
+        @ClassHelperComponent.ConsumerTraitInProviderImpl: HelpConsumerTraitInProviderImpl,
         @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
+        @ClassHelperComponent.NonCgpTraitInCgpImpl: HelpNonCgpTraitInCgpImpl,
         @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
+        @ClassHelperComponent.ConsumerTraitInProviderBound: HelpConsumerTraitInProviderBound,
         @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
+        @ClassHelperComponent.ProviderTraitInUses: HelpProviderTraitInUses,
         @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
+        @ClassHelperComponent.ProviderImplWithoutMacro: HelpProviderImplWithoutMacro,
     }
 }
 
 impl CanEditBuffer for TestEmitter {
-    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag<At>) -> bool) {
         self.buffered.retain(|diag| !is_sibling(diag));
     }
 
     fn reshape_first(
         &mut self,
-        _is_use: &dyn Fn(&TestDiag) -> bool,
-        _reshape: Reshape<Self>,
+        _is_use: &dyn Fn(&TestDiag<At>) -> bool,
+        _reshape: Reshape,
     ) -> Option<At> {
         unreachable!("no stage here reshapes a buffered diagnostic");
     }
@@ -141,17 +149,26 @@ fn emitter() -> TestEmitter {
 }
 
 /// The header of the reshape that `claim` holds, or `None` for another claim.
-fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<String> {
+fn reshaped(claim: Option<Claim<Reshape>>) -> Option<String> {
     let Some(Claim::Take(reshape)) = claim else {
         return None;
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, SpanPolicy::Primary);
     Some(reshape.plan.header)
 }
 
+/// The error `code` with `message` at `caret`.
+fn error(code: u32, message: &'static str, caret: At) -> TestDiag<At> {
+    TestDiag {
+        code: Some(code),
+        message: Some(message),
+        caret: Some(caret),
+        ..TestDiag::default()
+    }
+}
+
 /// The `E0107` on the misused name of the header.
-fn misused_header() -> TestDiag {
+fn misused_header() -> TestDiag<At> {
     error(107, "trait takes 0 generic arguments", place(HEADER))
 }
 
@@ -165,12 +182,12 @@ fn reported() -> TestEmitter {
 
 /// Errors that follow from the misused header, and others at the same places or elsewhere, each
 /// with whether it follows.
-fn siblings() -> Vec<(TestDiag, bool, &'static str)> {
+fn siblings() -> Vec<(TestDiag<At>, bool, &'static str)> {
     let body = at(150, 151);
     let mut noted = error(308, "mismatched types", body);
-    noted.note = Some("expected `&__Context__`");
+    noted.notes = vec!["expected `&__Context__`"];
     let mut labelled = error(308, "mismatched types", body);
-    labelled.label = Some("expected `&__Context__`");
+    labelled.labels = vec!["expected `&__Context__`"];
     let mut placeless = error(425, "cannot find type", body);
     placeless.caret = None;
     let mut codeless = error(425, "cannot find type", body);
@@ -225,8 +242,8 @@ fn the_errors_that_follow_from_a_misused_header_are_dropped() {
     assert_eq!(
         reshaped(claim).as_deref(),
         Some(
-            "[CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement \
-             its provider trait `Greeter`"
+            "[CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must \
+             implement its provider trait `Greeter`"
         )
     );
     let kept = siblings().into_iter().filter(|(_, follows, _)| !follows);
@@ -318,7 +335,7 @@ fn a_provider_trait_in_uses_is_reshaped() {
              dependency names its consumer trait `CanRead`"
         )
     );
-    let mut placeless = used;
+    let mut placeless = used.clone();
     placeless.caret = None;
     for (handle, diag, why) in [
         (None, used, "no handle"),
@@ -368,13 +385,13 @@ fn a_provider_without_its_macro_is_reported_and_remembered() {
 #[test]
 fn a_failure_outside_the_gate_asks_no_fact() {
     let diag = error(277, NO_MARKER, place(BY_HAND));
-    let without = |change: fn(&mut TestDiag)| {
-        let mut diag = diag;
+    let without = |change: fn(&mut TestDiag<At>)| {
+        let mut diag = diag.clone();
         change(&mut diag);
         diag
     };
     for (handle, diag, why) in [
-        (None, diag, "no handle"),
+        (None, diag.clone(), "no handle"),
         (
             Some(()),
             without(|diag| diag.code = Some(599)),
@@ -405,7 +422,7 @@ fn a_failure_outside_the_gate_asks_no_fact() {
 // Property: once an impl without its macro is remembered, a message elsewhere on a marker that the
 //   macro would write for the impl follows from the mistake. One on another provider, for another
 //   component, or on another trait does not.
-// Relies on: the tests of `is_instance_of_bound` in `bound_instance.rs`.
+// Relies on: the tests of `is_instance_of_bound` in `cargo-cgp-bound-text`.
 #[test]
 fn a_failure_that_the_missing_macro_explains_is_known() {
     const ON_APP: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, App>` is not \

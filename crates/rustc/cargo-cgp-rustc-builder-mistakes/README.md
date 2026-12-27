@@ -65,6 +65,10 @@ The other provider tells whether `#[cgp_builder]` wrote an impl, by the macro's 
 The facts that other mistakes ask about too, such as the calls at a place, are in crates of their
 own.
 
+`BuilderMistakeReaders` holds the answers to the questions that `cargo-cgp-builder-mistakes`
+defines. A context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.builder_mistakes: BuilderMistakeReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

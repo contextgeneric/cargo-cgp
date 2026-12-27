@@ -6,21 +6,25 @@ use cargo_cgp_facts::CallTrait;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_exprs::{declared_binding_ty, local_binding, peel_hir_refs};
 use cargo_cgp_rustc_handle::{HasTcx, trait_name};
+use cargo_cgp_rustc_import_paths::is_in_scope_as;
 use cargo_cgp_rustc_labels::label_for;
 use cargo_cgp_rustc_method_calls::MethodCall;
-use cargo_cgp_rustc_method_traits::traits_with_method;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, traits_with_method};
 use cargo_cgp_rustc_render::render_ty;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{self as hir, QPath};
 use rustc_middle::ty::{self, Upcast as _};
+use rustc_span::Symbol;
 
-/// The cause of a consumer-method call whose receiver is a binding typed by a type parameter of
-/// the enclosing item (`context.greet()` for `context: &Context` in `fn run<Context>`), when the
-/// item does not bound the parameter by the one consumer trait in scope that declares the method.
-/// The method exists only where the parameter has that bound, so the call fails for the bound
-/// alone, whatever any context wires. The block is the consumer class `[CGP-E001]`, its cause a
-/// [`Leaf::UnboundedParameter`] whose `help` names the bound to add.
+/// The cause of a consumer-method call whose receiver is a binding typed by a type parameter of the
+/// enclosing item (`context.greet()` for `context: &Context` in `fn run<Context>`), when the item
+/// does not bound the parameter by the one consumer trait in scope that declares the method. The
+/// method exists only where the parameter has that bound, so the call fails for the bound alone,
+/// whatever any context wires. The block is the consumer class `[CGP-E001]`, its cause a
+/// [`Leaf::UnboundedParameter`] whose `help` names the bound to add, where the item can write it:
+/// `impl Trait` is no name for a parameter, and the trait's own name has to be in scope at the
+/// item.
 ///
 /// `None` for any other receiver, for a parameter of an impl, which has no name for the `help` and
 /// where rustc's own help writes the bound, when no consumer trait or more than one declares the
@@ -52,15 +56,11 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         .param_def_id_to_index(tcx, param_did)?;
     let param_ty = ty::Ty::new_param(tcx, index, tcx.item_name(param_did));
 
-    let in_scope = tcx.in_scope_traits(call.hir_id).unwrap_or_default();
     let mut consumers =
         traits_with_method(tcx, call.method)
             .into_iter()
             .filter(|&(trait_did, _, kind)| {
-                kind == CallTrait::Consumer
-                    && in_scope
-                        .iter()
-                        .any(|candidate| candidate.def_id == trait_did)
+                kind == CallTrait::Consumer && is_trait_in_scope(tcx, call.hir_id, trait_did)
             });
     let (trait_did, _, _) = consumers.next()?;
     if consumers.next().is_some() || tcx.generics_of(trait_did).count() != 1 {
@@ -77,9 +77,25 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
     }
 
     let trait_ref = ty::TraitRef::new(tcx, trait_did, [param_ty]);
+    let param = render_ty(tcx, param_ty);
+    let consumer = trait_name(tcx, trait_did);
+    let is_named = !tcx
+        .generics_of(item_did)
+        .param_at(index as usize, tcx)
+        .kind
+        .is_synthetic();
+    // A name that another item has too comes with its path, and an import does not decide on that.
+    let is_in_scope = consumer.contains("::")
+        || is_in_scope_as(
+            tcx,
+            trait_did,
+            Symbol::intern(&consumer),
+            item_did.expect_local(),
+        );
     let leaf = Leaf::UnboundedParameter(UnboundedParameter {
-        param: render_ty(tcx, param_ty),
-        trait_name: trait_name(tcx, trait_did),
+        bound: (is_named && is_in_scope).then(|| format!("{param}: {consumer}")),
+        param,
+        trait_name: consumer,
         item: item.to_string(),
     });
     let mut chain = Vec::new();
@@ -94,5 +110,6 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,
         causes: self.from_sub_chains([(leaf, chain)]),
+        growing: None,
     })
 }

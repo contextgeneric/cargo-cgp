@@ -25,6 +25,7 @@ cargo-cgp-rejected-derives = { workspace = true }
 cargo-cgp-rewrite = { workspace = true }
 cargo-cgp-rustc-anchors = { workspace = true }
 cargo-cgp-rustc-diag = { workspace = true }
+cargo-cgp-rustc-method-calls = { workspace = true }
 cargo-cgp-rustc-overflow = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }

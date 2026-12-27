@@ -22,6 +22,7 @@ cgp = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-stage-testing = { workspace = true }
 
 [lints]
 workspace = true

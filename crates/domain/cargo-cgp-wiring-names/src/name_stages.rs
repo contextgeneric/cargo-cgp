@@ -3,25 +3,25 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadEarlyHeaders, CanReadUnprovableRequirements, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage, StageComponent, Suggestion,
+    HasFactCx, HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
 
 use crate::{
     CanListParamNames, ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName,
-    ConsumerTraitAsKey, DerivedComponentName, is_unmarked_provider_text,
+    ConsumerTraitAsKey, UnresolvedWiringName, is_unmarked_provider_text,
     is_unresolved_wiring_overflow,
 };
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
 /// type belongs and suggests `dyn`; the reshape names the component the key should be.
 #[cgp_impl(new ConsumerTraitAsKeyStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<ConsumerTraitAsKey>)]
+#[uses(CanReadDiagnostic, CanHelpClass<ConsumerTraitAsKey>, CanPlanClass<ConsumerTraitAsKey>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -35,7 +35,7 @@ where
         let name = self
             .fact_cx(handle?)
             .classify_consumer_trait_as_key(caret)?;
-        Some(Claim::Take(self.reshape_of(&name)))
+        Some(Claim::Take(self.reshape_class(&name)))
     }
 }
 
@@ -49,7 +49,8 @@ pub trait HasReportedHeaders {
 
 /// Rewords the error on a `#[cgp_impl]` or `#[cgp_provider]` header whose derived name resolves to
 /// the wrong thing: to the component's key without the parameters that it takes, or to another
-/// struct. The reshape names the key in the attribute, with the header's arguments.
+/// struct. The reshape names the key in the attribute, with the header's arguments, or says that
+/// the key is private in its crate, where no attribute can name it.
 ///
 /// For a struct without its arguments rustc gives an `E0107`, which suggests adding them to the
 /// trait's name, where they do not reach the key. For another struct it gives an `E0277`, which
@@ -69,9 +70,10 @@ pub trait HasReportedHeaders {
     HasReportedHeaders,
     CanReadEarlyHeaders,
     HasMissingMarkerImpls,
-    CanPlanClass<DerivedComponentName>,
+    CanHelpClass<UnresolvedWiringName>,
+    CanPlanClass<UnresolvedWiringName>,
 )]
-#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.{Reshape, open Suggestion})]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
         if let Some(missing) = self
@@ -85,8 +87,7 @@ impl<Handle> Stage<Handle> {
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         let DetectedDerivedName {
             header,
-            name,
-            fix,
+            mistake,
             missing,
         } = self.detect_derived_name(handle, diag)?;
         if let Some(missing) = missing {
@@ -100,22 +101,17 @@ impl<Handle> Stage<Handle> {
             return Some(Claim::Drop);
         }
         reported.push(header);
-        Some(Claim::Take(match fix {
-            Some(fix) => self.reshape_beside_fix(&name, fix),
-            None => self.reshape_of(&name),
-        }))
+        Some(Claim::Take(self.reshape_class(&mistake)))
     }
 }
 
 /// A header whose derived name is wrong, as an error shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DetectedDerivedName<DefId, Suggestion> {
+pub struct DetectedDerivedName<DefId> {
     /// The impl of the header.
     pub header: DefId,
-    /// The names, worded into the report.
-    pub name: DerivedComponentName,
-    /// The edit that names the key in the attribute, when there is one.
-    pub fix: Option<Suggestion>,
+    /// The mistake, worded into the report.
+    pub mistake: UnresolvedWiringName,
     /// The `IsProviderFor` impl that the provider lacks, when the error is about it.
     pub missing: Option<MissingMarkerImpl>,
 }
@@ -128,13 +124,12 @@ pub struct DetectedDerivedName<DefId, Suggestion> {
     HasDiagnosticType.Diagnostic,
     HasSpanType.Span,
     HasDefIdType.DefId,
-    HasReshapeType.{open Suggestion},
 )]
 pub fn detect_derived_name<Handle>(
     &self,
     handle: Option<Handle>,
     diag: &Diagnostic,
-) -> Option<DetectedDerivedName<DefId, Suggestion>>
+) -> Option<DetectedDerivedName<DefId>>
 where
     Self: for<'a> HasFactCx<
             'a,
@@ -142,8 +137,7 @@ where
             FactCx: ClassifyDerivedComponentName
                         + CanListParamNames
                         + HasSpanType<Span = Span>
-                        + HasDefIdType<DefId = DefId>
-                        + HasReshapeType<Suggestion = Suggestion>,
+                        + HasDefIdType<DefId = DefId>,
         >,
 {
     if !matches!(Self::code(diag), Some(107 | 277)) {
@@ -152,7 +146,7 @@ where
     let caret = Self::primary_span(diag)?;
     let message = Self::main_message(diag)?;
     let cx = self.fact_cx(handle?);
-    let (header, name, fix) = cx.classify_derived_component_name(caret, message)?;
+    let (header, mistake) = cx.classify_derived_component_name(caret, message)?;
     let missing = unmet_bound_in_text(message)
         .filter(|_| is_unmarked_provider_text(message))
         .map(|bound| MissingMarkerImpl {
@@ -161,8 +155,7 @@ where
         });
     Some(DetectedDerivedName {
         header,
-        name,
-        fix,
+        mistake,
         missing,
     })
 }

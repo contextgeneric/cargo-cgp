@@ -1,24 +1,15 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_entry_generics::{
-    EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
-    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent,
-};
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, DelegateReaderComponent, OwnNameTyPrinterComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, WiringEntryListerComponent,
+    DelegateReaderComponent, OwnNameTyPrinterComponent, WiringEntryListerComponent,
 };
-use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
-};
+use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_keys::PrintTyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ReadDelegateItem};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -30,18 +21,12 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.entry_generics: EntryGenericReaders,
         DelegateReaderComponent: ReadDelegateItem,
-        EntryTraitReaderComponent: RecognizeEntryTraits,
-        ImplParamListerComponent: ReadImplGenerics,
-        NamedParamListerComponent: WalkForParams,
-        OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
-        ParamBoundListerComponent: ReadParamBounds,
-        ParamImplListerComponent: ListImplsDeclaringParam,
-        ParamReplacerComponent: InstantiateParam,
         WiringEntryListerComponent: ListEntriesFromImpls,
     }
 }

@@ -1,10 +1,7 @@
 //! What the data-call anchor accepts of its own resolution.
 
 use cargo_cgp_bounds::Bound;
-use cargo_cgp_cause::{
-    CanMergeCauses as _, CauseReconcilerComponent, ChainNode, DataStateRecognizerComponent,
-    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::{CanMergeCauses as _, ChainNode, LeafTypeProviderComponent};
 use cargo_cgp_data::{FieldAlreadySet, StepsFix};
 use cargo_cgp_leaf::{DataOperationFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_anchors::AnchorInput;
@@ -20,13 +17,10 @@ struct LeafCx;
 
 delegate_components! {
     LeafCx {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseReconcilerComponent,
-            DataStateRecognizerComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -43,6 +37,7 @@ fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
 
 fn resolved_with(leaf: Leaf) -> Resolved {
     Resolved {
+        growing: None,
         context: "Person".to_owned(),
         consumers: vec!["BuildField".to_owned()],
         class: ResolvedClass::DataOperation(DataOperationFailure),

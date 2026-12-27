@@ -5,7 +5,7 @@
 //! the name `AreaCalculatorComponent`. The program declares a struct of that name, which takes a
 //! parameter and is no component. rustc reports the missing parameter as an `E0107`, and the
 //! missing `IsProviderFor` impl for `AreaKey<Square>` as an `E0277`. Both follow from the derived
-//! name, so the tool gives one `[CGP-E070]`, whose fix names the key in the attribute.
+//! name, so the tool gives one `[CGP-E070]`, whose `help` names the key in the attribute.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

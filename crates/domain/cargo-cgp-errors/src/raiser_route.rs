@@ -9,6 +9,7 @@ use crate::ErrorRoute;
 
 /// Reading the entry that wires the error raiser.
 #[cgp_component(RaiserEntryReader)]
+#[prefix(@cargo_cgp.errors in DefaultNamespace)]
 #[use_type(HasTyType.Ty, HasWiringEntryType.WiringEntry)]
 pub trait CanReadRaiserEntry {
     /// The type that `entry` maps its key to, with its lifetimes erased, when the key is CGP's

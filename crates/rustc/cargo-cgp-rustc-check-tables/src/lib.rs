@@ -12,8 +12,10 @@ extern crate rustc_span;
 extern crate rustc_trait_selection;
 
 mod check_tables;
+mod readers;
 
 pub use check_tables::{
     CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
     ReadCheckMacroOfExpansion, ReadCheckSupertrait, check_macro_at,
 };
+pub use readers::CheckTableReaders;

@@ -4,6 +4,7 @@ use cgp::prelude::*;
 
 /// Naming the fieldless variant whose `Nil` payload a cause's path looks up, for its `help`.
 #[cgp_component(FieldlessVariantNamer)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanNameFieldlessVariant<Cause> {
     /// Name `variant` as the fieldless variant whose `Nil` payload `cause` looks up, when its path

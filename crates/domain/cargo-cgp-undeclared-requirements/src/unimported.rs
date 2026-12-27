@@ -2,7 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::ABSTRACT_TYPE_NOT_IMPORTED;
@@ -17,34 +20,33 @@ pub struct UnimportedAbstractType {
     pub trait_name: String,
 }
 
-/// The `[CGP-E035]` header naming the abstract type the definition uses but does not import.
-pub fn plan_unimported_abstract_type(unimported: &UnimportedAbstractType) -> String {
-    format!(
-        "[{ABSTRACT_TYPE_NOT_IMPORTED}] the abstract type `{}` is used but not imported",
-        unimported.type_name,
-    )
-}
-
-/// The `help` naming the `#[use_type(…)]` that imports the abstract type.
-pub fn unimported_abstract_type_help(unimported: &UnimportedAbstractType) -> String {
-    format!(
-        "import it with `#[use_type({}.{})]`",
-        unimported.trait_name, unimported.type_name,
-    )
-}
-
 /// Plans an abstract type used without `#[use_type]` (`[CGP-E035]`).
 #[cgp_impl(new PlanUnimportedAbstractType)]
+#[default_impl(UnimportedAbstractType in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<UnimportedAbstractType> {
-    fn plan_class(&self, class: &UnimportedAbstractType) -> ClassPlan {
+    fn plan_class(&self, unimported: &UnimportedAbstractType) -> ClassPlan {
         ClassPlan {
-            header: plan_unimported_abstract_type(class),
+            header: format!(
+                "[{ABSTRACT_TYPE_NOT_IMPORTED}] the abstract type `{}` is used but not imported",
+                unimported.type_name,
+            ),
             notes: Vec::new(),
-            helps: vec![unimported_abstract_type_help(class)],
         }
     }
 
     fn span_policy(&self, _class: &UnimportedAbstractType) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with an abstract type used without an import: the `#[use_type(…)]` that imports it.
+#[cgp_impl(new HelpUnimportedAbstractType)]
+#[default_impl(UnimportedAbstractType in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<UnimportedAbstractType> {
+    fn class_helps(&self, unimported: &UnimportedAbstractType) -> Vec<String> {
+        vec![format!(
+            "import it with `#[use_type({}.{})]`",
+            unimported.trait_name, unimported.type_name,
+        )]
     }
 }

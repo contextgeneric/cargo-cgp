@@ -4,12 +4,16 @@
 
 mod coalesce;
 mod leaf;
+mod one_cause;
 mod real_leaf;
 mod rejected_derive;
 mod resolved;
 
 pub use coalesce::coalesce_underived_fields;
 pub use leaf::Leaf;
+pub use one_cause::{
+    NameFieldlessVariantOfLeaf, OmitStepOfLeaf, RecognizeUnimplementedProviderOfLeaf,
+};
 pub use real_leaf::RealLeaf;
 pub use rejected_derive::follows_rejected_derive;
 pub use resolved::{

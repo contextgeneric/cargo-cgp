@@ -3,7 +3,9 @@
 use std::borrow::Cow;
 
 use cargo_cgp_candidate_list::bound_candidate_list;
-use cargo_cgp_signals::is_method_probe_advice_text;
+use cargo_cgp_signals::{
+    candidate_trait_in_text, is_associated_syntax_advice_text, is_method_probe_advice_text,
+};
 use rustc_errors::{
     Applicability, CodeSuggestion, DiagInner, DiagMessage, MultiSpan, Style, Subdiag, Sublevel,
     Substitution, SubstitutionPart, SuggestionStyle, Suggestions,
@@ -86,6 +88,27 @@ pub fn strip_method_probe_advice(diag: &mut DiagInner) {
         })
     });
     strip_multispan_labels(&mut diag.span, is_method_probe_advice_text);
+}
+
+/// Drop rustc's suggestion on `diag` to call a function through the type of the value, when
+/// `is_wrong` holds for the path of the trait that declares the function and for the function's
+/// place. Everything else stays, the note that names the function included.
+pub fn drop_associated_syntax_advice(
+    diag: &mut DiagInner,
+    is_wrong: impl FnOnce(&str, Span) -> bool,
+) {
+    let candidate = diag.children.iter().find_map(|child| {
+        let DiagMessage::Str(text) = &child.messages.first()?.0 else {
+            return None;
+        };
+        Some((candidate_trait_in_text(text)?, child.span.primary_span()?))
+    });
+    if candidate.is_some_and(|(trait_path, place)| is_wrong(trait_path, place)) {
+        retain_suggestions(
+            diag,
+            |suggestion| !matches!(&suggestion.msg, DiagMessage::Str(text) if is_associated_syntax_advice_text(text)),
+        );
+    }
 }
 
 /// Keep only the structured suggestions of `diag` that `keep` accepts, whichever state they are in.

@@ -1,11 +1,11 @@
 //! Tests for the suggestions that an edit keeps.
 
-use cargo_cgp_rustc_diag::retain_substitutions;
+use cargo_cgp_rustc_diag::{drop_associated_syntax_advice, retain_substitutions, subdiag};
 use rustc_errors::{
-    Applicability, CodeSuggestion, DiagInner, Level, Substitution, SubstitutionPart,
-    SuggestionStyle, Suggestions,
+    Applicability, CodeSuggestion, DiagInner, Level, MultiSpan, Sublevel, Substitution,
+    SubstitutionPart, SuggestionStyle, Suggestions,
 };
-use rustc_span::DUMMY_SP;
+use rustc_span::{BytePos, DUMMY_SP, Span};
 
 /// A suggestion that offers each of `snippets` as an alternative.
 fn suggestion(snippets: &[&str]) -> CodeSuggestion {
@@ -53,5 +53,37 @@ fn a_suggestion_goes_with_its_last_alternative() {
         diag.suggestions = suggestions;
         retain_substitutions(&mut diag, |one| one.parts[0].snippet == "right");
         assert_eq!(shown(&diag), (vec![vec!["right"]], sealed));
+    }
+}
+
+// Property: the suggestion to call through the type of the value goes when the answer on the trait
+//   and the place of the one candidate says so, and the notes and any other suggestion stay. The
+//   question is not asked without that candidate, and the suggestion then stays.
+#[test]
+fn the_advice_on_the_call_syntax_goes_by_its_candidate() {
+    let place = Span::with_root_ctxt(BytePos(3), BytePos(8));
+    let one = "the candidate is defined in the trait `shop::Greeter`";
+    let of_impl = "the candidate is defined in an impl for the type `App`";
+    let several = "candidate #1 is defined in the trait `Greeter`";
+    for (note, is_wrong, kept) in [
+        (one, true, vec!["right"]),
+        (one, false, vec!["String::greet()", "right"]),
+        (of_impl, true, vec!["String::greet()", "right"]),
+        (several, true, vec!["String::greet()", "right"]),
+    ] {
+        let mut advice = suggestion(&["String::greet()"]);
+        advice.msg = "use associated function syntax instead".into();
+        let mut diag = DiagInner::new(Level::Error, "a method");
+        diag.suggestions = Suggestions::Enabled(vec![advice, suggestion(&["right"])]);
+        let mut candidate = subdiag(Sublevel::Note, note.to_owned());
+        candidate.span = MultiSpan::from_span(place);
+        diag.children = vec![subdiag(Sublevel::Note, "found".to_owned()), candidate];
+        drop_associated_syntax_advice(&mut diag, |trait_path, function| {
+            assert_eq!((trait_path, function), ("shop::Greeter", place));
+            is_wrong
+        });
+        let expected = kept.into_iter().map(|snippet| vec![snippet]).collect();
+        assert_eq!(shown(&diag), (expected, false), "{note}, {is_wrong}");
+        assert_eq!(diag.children.len(), 2);
     }
 }

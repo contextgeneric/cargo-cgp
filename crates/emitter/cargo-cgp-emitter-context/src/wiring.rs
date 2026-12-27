@@ -7,8 +7,8 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrderStage;
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
     CheckAtUnitParametersStage, CheckMacroReaderComponent, CheckOfNonComponentStage,
@@ -29,7 +29,7 @@ use cargo_cgp_facts::{
 use cargo_cgp_getters::GetterReturnsNonCopyStage;
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_module_types::{ModuleTypeNotOpenStage, ModuleTypeWithoutContextStage};
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
 use cargo_cgp_rustc_check_tables::ReadCheckMacroOfExpansion;
@@ -63,12 +63,10 @@ use crate::check_entry::PreferEntryWithObligation;
 use crate::crate_facts::ReadCrateFactsFromTls;
 use crate::fact_cx::BuildRustcCx;
 
-/// What every context wires alike. A context delegates each component here, and fixes the type of
-/// its inner emitter itself.
-pub struct SharedEmitterComponents;
-
-delegate_components! {
-    SharedEmitterComponents {
+// What every context wires alike. A context joins the namespace, and fixes the type of its inner
+// emitter itself. It cannot replace an entry that stands here.
+cgp_namespace! {
+    new CgpEmitterWiring {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         DefIdTypeProviderComponent: UseType<DefId>,
@@ -92,17 +90,30 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            ClassHelperComponent,
             ClassPlannerComponent,
             FailureClassWorderComponent,
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,
-        // The first stage that claims a diagnostic decides it, so the order is behavior.
+        // The first stage that claims a diagnostic decides it, so the order is behavior. A stage
+        // that has to come before another one says why. No other two are known to claim one
+        // diagnostic: their codes, their messages, or what stands at the caret tell them apart. So
+        // a new stage can go anywhere after the first entry, unless it takes an error that a
+        // present one takes too. It then needs a comment here, and a test in
+        // `tests/emitter_context/stage_order.rs`.
         StageComponent: FirstTake<Product![
+            // Never claims, and has to see every diagnostic, so nothing may claim one before it.
             RecordRejectedVariant,
+            // Drops the errors that follow from a wrong `#[cgp_impl]` header in the same impl. The
+            // stages of a generic `#[default_impl]`, of a wrapped foreign error, and of a module
+            // type that is not open would report such an error as a mistake of its own.
             CgpImplMisuseStage,
+            // Before `ReportMacrolessProvider`. A `#[cgp_provider]` header that derives another
+            // struct's name leaves the provider unmarked, as a missing macro does.
             DerivedComponentNameStage,
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
@@ -117,6 +128,8 @@ delegate_components! {
             LoopKeyStage,
             GenericDefaultImplStage,
             EntryParametersStage,
+            // Before `MissingUseProviderStage`, which does not read the type that a call is on. One
+            // macro can write a call on the context and one on an inner provider at one place.
             UndeclaredTraitStage,
             CompositeStepOutOfOrderStage,
             MissingUseProviderStage,

@@ -2,13 +2,13 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::{
     behind_pointers, is_method_bounds_text, is_unbounded_type_param_item_text,
 };
 use cargo_cgp_stage::{
     CanReadArgument, CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasFactCx, HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -16,19 +16,20 @@ use crate::{ClassifyUndeclaredTrait, UndeclaredTrait};
 
 /// Rewords the vague `E0599` a trait called in a `#[cgp_fn]`, `#[cgp_impl]`, or `#[cgp_module]`
 /// body without `#[uses(…)]` produces, since its method cannot resolve on the generated
-/// `__Context__`. The reshape names the trait and carries the `#[uses(…)]` fix, keeping the caret
-/// on the call. Gated to the two `E0599` shapes a method call and a `Self::method(…)` call produce:
-/// the method-bounds message, or, for the second, whose main message is a Fluent one, its help.
-/// Either error names the type that the call is on, [`failing_receiver`](FailingReceiver), and a
-/// call on another type than the context is left. [`ClassifyUndeclaredTrait`] confirms the rest
-/// structurally. A call whose trait the impl declares under its provider trait is dropped, since
-/// the `[CGP-E037]` on that bound states the mistake.
+/// `__Context__`. The reshape names the trait, keeping the caret on the call, and carries the
+/// `#[uses(…)]` fix where that would compile. Gated to the two `E0599` shapes a method call and a
+/// `Self::method(…)` call produce: the method-bounds message, or, for the second, whose main
+/// message is a Fluent one, its help. Either error names the type that the call is on,
+/// [`failing_receiver`](FailingReceiver), and a call on another type than the context is left.
+/// [`ClassifyUndeclaredTrait`] confirms the rest structurally. A call whose trait the impl declares
+/// under its provider trait is dropped, since the `[CGP-E037]` on that bound states the mistake.
 #[cgp_impl(new UndeclaredTraitStage)]
 #[uses(
     CanReadDiagnostic,
     FailingReceiver,
     CanReadSpans,
-    CanPlanClass<UndeclaredTrait>
+    CanHelpClass<UndeclaredTrait>,
+    CanPlanClass<UndeclaredTrait>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
@@ -45,7 +46,7 @@ where
         let claim = self
             .fact_cx(handle?)
             .classify_undeclared_trait(caret, receiver, &spans)?;
-        Some(claim.map(|undeclared| self.reshape_of(&undeclared)))
+        Some(claim.map(|undeclared| self.reshape_class(&undeclared)))
     }
 }
 

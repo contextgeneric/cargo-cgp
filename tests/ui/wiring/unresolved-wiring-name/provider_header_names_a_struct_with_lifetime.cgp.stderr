@@ -4,10 +4,7 @@ error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from
 40 | impl<'a> Reader<'a> {
    |          ^^^^^^
    |
-help: name the component in the attribute
-   |
-39 | #[cgp_impl(new ReadText: TextKey<'a>)]
-   |                        +++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new ReadText: TextKey<'a>)]`
 
 error[E0726]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey<Shape>`
   --> src/main.rs:47:6
@@ -15,9 +12,6 @@ error[E0726]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 47 | impl AreaCalculator<Square> {
    |      ^^^^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-46 | #[cgp_impl(new SquareArea: AreaKey<Square>)]
-   |                          +++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new SquareArea: AreaKey<Square>)]`
 
 For more information about this error, try `rustc --explain E0726`.

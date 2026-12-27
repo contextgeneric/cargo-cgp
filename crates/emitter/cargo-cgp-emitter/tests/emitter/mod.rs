@@ -4,6 +4,7 @@ pub mod crate_facts;
 pub mod deferred;
 pub mod emitter_core;
 pub mod generated_names;
+pub mod own_questions;
 pub mod placement;
 pub mod registry;
 pub mod support;

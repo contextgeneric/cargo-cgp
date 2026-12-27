@@ -39,6 +39,9 @@ context for each fact, and the providers of this crate answer. Some of them have
 their own, such as those that tell whether a requirement is about a field, what a context
 dereferences to, and whether a value that is read by copy could be cloned instead.
 
+`FieldReaders` holds the answers to the questions that `cargo-cgp-fields` defines. A context that
+joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.fields: FieldReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

@@ -46,20 +46,19 @@ impl<const N: usize> Stage<()> for Recorder {
 }
 
 /// What stage `n` makes of a diagnostic it claims: the odd ones drop it.
-fn claim(n: usize) -> Claim<Reshape<Recorder>> {
+fn claim(n: usize) -> Claim<Reshape> {
     if n % 2 == 1 {
         return Claim::Drop;
     }
     let plan = ClassPlan {
         header: format!("claimed by {n}"),
         notes: Vec::new(),
-        helps: Vec::new(),
     };
-    Claim::Take(Recorder::new_reshape(plan, SpanPolicy::Keep))
+    Claim::Take(Recorder::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
 }
 
 /// The claim of `Stages` on `diag`, with the stages that ran.
-fn run<Stages: Stage<Recorder, ()>>(diag: u8) -> (Option<Claim<Reshape<Recorder>>>, Vec<usize>) {
+fn run<Stages: Stage<Recorder, ()>>(diag: u8) -> (Option<Claim<Reshape>>, Vec<usize>) {
     let mut cx = Recorder::default();
     let claim = Stages::run_stage(&mut cx, None, &diag);
     (claim, cx.ran)

@@ -25,6 +25,8 @@ holds their canonical wording: read it first, and change a rule there before upd
 
 Each kind of task has a guide that holds its rules. Read the guide before the task:
 
+- **Adding a question to the compiler, a root cause, a class of mistake, or a stage:**
+  [docs/extending.md](docs/extending.md).
 - **Adding or changing a UI fixture:** [tests/README.md](tests/README.md#rules-for-the-fixtures).
 - **Improving an error message against real-world CGP code:** the knowledge base's
   [improving-errors.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/improving-errors.md),

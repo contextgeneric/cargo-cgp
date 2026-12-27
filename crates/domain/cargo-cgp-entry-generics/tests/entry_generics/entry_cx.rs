@@ -9,12 +9,11 @@ use cargo_cgp_entry_generics::{
     ParamImplLister, ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
 };
 use cargo_cgp_facts::{
-    ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, DelegateReader,
-    DelegateReaderComponent, HasDefIdType, HasSpanType, HasTyType, NamespaceRecognizer,
-    NamespaceRecognizerComponent, OwnNameKeyDescriber, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinter, OwnNameTyPrinterComponent, ParamRecognizer, ParamRecognizerComponent,
-    RedirectRecognizer, RedirectRecognizerComponent, SpanTypeProviderComponent,
-    TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    ByteRangeReader, ByteRangeReaderComponent, DelegateReader, DelegateReaderComponent,
+    HasDefIdType, HasSpanType, HasTyType, NamespaceRecognizer, NamespaceRecognizerComponent,
+    OwnNameKeyDescriber, OwnNameKeyDescriberComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
+    ParamRecognizer, ParamRecognizerComponent, RedirectRecognizer, RedirectRecognizerComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -348,25 +347,19 @@ impl OwnNameNamespaceDescriber for EntryCx {
 
 delegate_components! {
     EntryCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<&'static str>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: UseType<&'static str>,
+        @cargo_cgp.entry_generics: AnswerFromProgram,
         [
             ByteRangeReaderComponent,
-            ParamImplListerComponent,
-            ParamBoundListerComponent,
-            ImplParamListerComponent,
             DelegateReaderComponent,
-            NamedParamListerComponent,
-            ParamReplacerComponent,
-            EntryTraitReaderComponent,
             NamespaceRecognizerComponent,
             RedirectRecognizerComponent,
             TypeNamerComponent,
             ParamRecognizerComponent,
             OwnNameKeyDescriberComponent,
             OwnNameTyPrinterComponent,
-            OwnNameNamespaceDescriberComponent,
         ]: AnswerFromProgram,
     }
 }

@@ -36,6 +36,7 @@ pub struct ModuleAlias {
 
 /// Listing the types of every module.
 #[cgp_component(ModuleTypeLister)]
+#[prefix(@cargo_cgp.module_types in DefaultNamespace)]
 pub trait CanListModuleTypes {
     /// The public structs and enums with a hidden item, of every `#[cgp_module]` that the program
     /// can reach, one of another crate included. A type that holds no abstract type is left out,
@@ -49,6 +50,7 @@ pub trait CanListModuleTypes {
 
 /// Recognizing the alias of a type of a module.
 #[cgp_component(ModuleAliasReader)]
+#[prefix(@cargo_cgp.module_types in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadModuleAlias {
     /// The module type that `item` is the alias of, a private one and a type alias of the module

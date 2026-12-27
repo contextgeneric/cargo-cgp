@@ -122,6 +122,7 @@ pub mod written_impl_types {
 
 /// Listing the impls that CGP's macros give a context parameter.
 #[cgp_component(ContextImplLister)]
+#[prefix(@cargo_cgp.trait_misuse in DefaultNamespace)]
 #[use_type(HasWrittenImplTypes.ContextImpl)]
 pub trait CanListContextImpls {
     /// The trait impls of this crate that have a type parameter named `__Context__`, in the order
@@ -135,6 +136,7 @@ pub trait CanListContextImpls {
 
 /// Listing the impls for the type at a place.
 #[cgp_component(TypeImplLister)]
+#[prefix(@cargo_cgp.trait_misuse in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasWrittenImplTypes.ImplForType)]
 pub trait CanListTypeImpls {
     /// The trait impls of this crate whose `Self` type stands on exactly the bytes of `span`, in
@@ -144,6 +146,7 @@ pub trait CanListTypeImpls {
 
 /// Counting the type parameters of a trait.
 #[cgp_component(TypeParamCounter)]
+#[prefix(@cargo_cgp.trait_misuse in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanCountTypeParams {
     /// How many type parameters the trait `trait_did` declares. `Self`, lifetimes, and constants do
@@ -153,6 +156,7 @@ pub trait CanCountTypeParams {
 
 /// Recognizing a provider without the marker that CGP's macros write beside its impl.
 #[cgp_component(MissingMarkerRecognizer)]
+#[prefix(@cargo_cgp.trait_misuse in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanRecognizeMissingMarker {
     /// Whether no impl of `IsProviderFor` is for the type `provider` and the component `key`. One

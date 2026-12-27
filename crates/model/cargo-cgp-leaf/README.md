@@ -10,8 +10,9 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 in the wiring can make many traits fail. `cargo-cgp` finds what each failure comes down to, such as
 a field that a struct lacks or a component that a context does not wire. The crate of each domain,
 such as `cargo-cgp-fields`, holds the causes of one kind. This crate joins them into the enum
-`Leaf`, and holds the model of a whole failure, `Resolved`: the traits that fail and what kind they
-are, the type they fail for, and the causes. Several fields that one struct does not derive are one
+`Leaf`, and answers the few questions that concern only one kind of cause for the whole enum. It
+also holds the model of a whole failure, `Resolved`: the traits that fail and what kind they are,
+the type they fail for, and the causes. Several fields that one struct does not derive are one
 mistake, so they become one cause:
 
 ```rust

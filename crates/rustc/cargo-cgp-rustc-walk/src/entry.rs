@@ -132,8 +132,8 @@ pub fn resolve_provider_leaves<'tcx>(
 
 /// Why walking `top` was cut short, when a guard cut it: the obligation met again (a cycle in the
 /// wiring), or only ever larger ones (a lookup that grows). `None` when the walk ran to its leaves,
-/// as it does through a type the compiler could not resolve, and for a seed holding a type
-/// parameter.
+/// as it does through a type the compiler could not resolve, when it reached a limit without a sign
+/// that the lookup grows, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
@@ -155,7 +155,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = trait_ref_outside_binder(tcx, top).self_ty();
-    self.resolve_seed(top, context).cut
+    self.resolve_seed(top, context).end.into_cut()
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
@@ -224,5 +224,6 @@ pub fn compute_leaves<'tcx>(
         // The subject is the checked context itself.
         subject_is_context: true,
         causes,
+        growing: sub.growing,
     })
 }

@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
 //! A consumer method called in a module that imports the consumer trait and not the provider trait.
 //!
-//! `GreetHello` needs the field `name`, which `App` lacks. The compiler then says that no method is
-//! found, and the tool keeps that error, which never names the field. With `Greeter` in scope, the
-//! same call gets a `[CGP-E001]` that does.
+//! `GreetHello` needs the field `name`, which `App` lacks. rustc then says that no method is found,
+//! and lists the traits that declare one. The output must name the field, as it does where
+//! `Greeter` is imported too.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

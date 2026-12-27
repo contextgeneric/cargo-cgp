@@ -22,10 +22,10 @@ its text, the contexts of the function, and a list of the program's module types
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_module_types::{
     ClassifyModuleTypeNotOpen as _, DefinitionContextReader, DefinitionContextReaderComponent,
-    DefinitionContexts,
-    ModuleType, ModuleTypeLister, ModuleTypeListerComponent,
-    module_type_not_open_help,
+    DefinitionContexts, HelpModuleTypeNotOpen, ModuleType, ModuleTypeLister,
+    ModuleTypeListerComponent,
 };
+use cargo_cgp_plan::ClassHelper as _;
 use cgp::prelude::*;
 
 pub struct Program;
@@ -67,8 +67,8 @@ let mistake = Program.classify_module_type_not_open(
     "&shapes::__Label<<__Context__ as HasName>::Name>",
 );
 assert_eq!(
-    module_type_not_open_help(&mistake.expect("the two are one type")),
-    "open it in the definition's `#[use_type]`, as `#[use_type(HasShapeTypes.{open Label})]`",
+    HelpModuleTypeNotOpen::class_helps(&(), &mistake.expect("the two are one type")),
+    ["open it in the definition's `#[use_type]`, as `#[use_type(HasShapeTypes.{open Label})]`"],
 );
 ```
 

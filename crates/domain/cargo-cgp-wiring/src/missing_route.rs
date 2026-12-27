@@ -11,6 +11,7 @@ use crate::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_h
 
 /// Reading which namespace an entry for every key joins.
 #[cgp_component(NamespaceJoinReader)]
+#[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadNamespaceJoin {
     /// The namespace that the entry of the impl `join_did` joins, where the entry covers every key,
@@ -30,6 +31,7 @@ pub trait CanReadNamespaceJoin {
 
 /// Finding the path that a component is registered under.
 #[cgp_component(RegisteredPathFinder)]
+#[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindRegisteredPath {
     /// The path under which `DefaultNamespace` looks up the component whose key is `key`, whatever

@@ -35,9 +35,8 @@ impl<Handle> Stage<Handle> {
         let plan = ClassPlan {
             header: "the struct lacks this field".to_owned(),
             notes: Vec::new(),
-            helps: Vec::new(),
         };
-        Some(Claim::Take(Self::new_reshape(plan, SpanPolicy::Keep)))
+        Some(Claim::Take(Self::new_reshape(plan, Vec::new(), SpanPolicy::Keep)))
     }
 }
 

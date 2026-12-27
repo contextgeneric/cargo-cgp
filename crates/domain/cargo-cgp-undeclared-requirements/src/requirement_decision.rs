@@ -2,6 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use cargo_cgp_bound_text::is_instance_over_lifetimes;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     CanCheckHoldsUnder, CanNameInScope, CanNameItem, CanPrintTyByOwnName, CanReadByteRange,
@@ -14,9 +15,9 @@ use cgp::prelude::*;
 
 use crate::signals::{ill_formed_type_in_text, required_impl_in_text};
 use crate::{
-    BareUses, CanListContextParamImpls, CanListTraitRequirements, CanPrintContextBound,
-    CanPrintErrorBounds, ContextParamImpl, ErrorBound, HasDefinitionTypes, ImportableType,
-    TraitRequirement, is_instance_over_lifetimes,
+    BareUses, CanCheckBoundDeclaration, CanListContextParamImpls, CanListNamedItems,
+    CanListTraitRequirements, CanPrintContextBound, CanPrintErrorBounds, ContextParamImpl,
+    ErrorBound, HasDefinitionTypes, ImportableType, TraitRequirement,
 };
 
 /// A provider with the requirements that it does not declare.
@@ -47,6 +48,10 @@ pub struct UnmetRequirement<DefId> {
     pub bare_uses: Vec<ByteRange>,
     /// The bounds that the declaration makes hold, as the compiler's errors write them.
     pub error_bounds: Vec<ErrorBound>,
+    /// Whether an attribute can hold `bound`, apart from the names in it.
+    pub is_declarable: bool,
+    /// What `bound` names, its trait first, each with the name that stands in it.
+    pub named_items: Vec<(String, DefId)>,
 }
 
 /// The provider at `caret` with the requirements of its component that it does not declare, or
@@ -147,6 +152,8 @@ pub fn context_impls_at(&self, caret: Span) -> Vec<ContextParamImpl> {
     CanCheckHoldsUnder,
     CanPrintContextBound,
     CanPrintErrorBounds,
+    CanCheckBoundDeclaration,
+    CanListNamedItems,
     CanNameInScope,
     ImportableType,
     BareUses
@@ -171,6 +178,8 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
                 type_name,
                 bare_uses,
                 error_bounds: self.error_bounds(required.obligation, impl_did),
+                is_declarable: self.is_declarable(required.obligation, impl_did),
+                named_items: self.named_items(required.obligation, name.as_deref()),
             }
         });
     let mut listed = Vec::new();
@@ -181,6 +190,14 @@ pub fn unmet_requirements(&self, impl_did: DefId, context: Ty) -> Vec<UnmetRequi
         }
     }
     listed
+}
+
+/// Whether one name stands for two items in the bounds of `requirements`, such as `Red` in
+/// `TagFor<Red>` and `TagFor<Red>` for the `Red` of two modules. The bounds do not compile together
+/// then.
+pub fn share_a_name<DefId: PartialEq>(requirements: &[UnmetRequirement<DefId>]) -> bool {
+    let named = || requirements.iter().flat_map(|unmet| &unmet.named_items);
+    named().any(|(name, item)| named().any(|(other, of)| other == name && of != item))
 }
 
 /// Whether the message `text` of an error is about a bound that the declaration of one of

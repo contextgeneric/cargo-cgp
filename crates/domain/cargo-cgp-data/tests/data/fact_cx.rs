@@ -404,31 +404,27 @@ impl PartialCounterpartFinder {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
-        ObligationTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.facts.types.ObligationTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.data: AnswerFromLists,
         [
-            DataBoundReaderComponent,
             FieldBoundReaderComponent,
             SymbolDecoderComponent,
             PartialReaderComponent,
             MemberNamerComponent,
-            RequiredStateReaderComponent,
             TyPrinterComponent,
-            FieldStepListerComponent,
             SimilarFieldFinderComponent,
-            SimilarVariantFinderComponent,
             DataDeriveNamerComponent,
             DeriveCheckerComponent,
             OwnerImplFinderComponent,
             ProjectionResolverComponent,
             HoldsCheckerComponent,
-            OnlyMethodNamerComponent,
             ItemNamerComponent,
             ImportPathFinderComponent,
-            OptionalConversionFinderComponent,
-            PartialCounterpartFinderComponent,
         ]: AnswerFromLists,
     }
 }

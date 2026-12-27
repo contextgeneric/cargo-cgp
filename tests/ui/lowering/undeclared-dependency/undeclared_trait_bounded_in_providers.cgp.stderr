@@ -14,7 +14,7 @@ error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a depe
    |
    = help: declare it as a dependency with `#[uses(CanGreet)]`
 
-error[E0599]: [CGP-E030] the trait `CanPrice` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanPrice<u8>` is used but not declared as a dependency
   --> src/main.rs:55:29
    |
 55 |     shop.price(2u16) + self.price(1u8)

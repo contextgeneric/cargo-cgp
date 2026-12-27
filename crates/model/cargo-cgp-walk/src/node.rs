@@ -24,6 +24,7 @@ use cgp::prelude::*;
     CanKeepNode,
     CanFollowGrowth,
     CanJudgeObligation,
+    CanMeasureObligation,
     CanNameCut,
     CanNameDispatchStep,
     CanEndPath,
@@ -54,17 +55,28 @@ pub mod walk_nodes {
 
     use crate::{
         CanBuildNodeKey, CanEndPath, CanEraseLifetimes, CanFingerprint, CanFollowGrowth,
-        CanJudgeObligation, CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep,
-        CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren, HasDepthCap,
-        HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType, KnownLoops,
-        NodeStep, SubCause, SubResult,
+        CanJudgeObligation, CanKeepNode, CanLabelObligation, CanMeasureObligation, CanNameCut,
+        CanNameDispatchStep, CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren,
+        HasDepthCap, HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType,
+        KnownLoops, MAX_SIZE, NodeStep, SubCause, SubResult, WalkEnd, first_round_causes,
     };
 
     /// Resolve the whole graph below `seed`, the requirement of `context` that a walk starts at.
     ///
+    /// Where the result names a lookup that grows, it leaves out what the further rounds of that
+    /// lookup only repeat ([`first_round_causes`]). The loops are all known here, and each route is
+    /// whole.
+    ///
     /// Precondition: that of `resolve_node`.
     pub fn resolve_seed(&self, seed: Obligation, context: Ty) -> SubResult {
-        self.resolve_node(seed, None, context, &[], 0, &mut KnownLoops::default())
+        let mut loops = KnownLoops::default();
+        let mut result = self.resolve_node(seed, None, context, &[], 0, &mut loops);
+        if result.growing.is_some() {
+            result.causes = first_round_causes(result.causes, |cause| {
+                (!cause.recurs).then(|| (cause.required, loops.round_of(&cause.route)))
+            });
+        }
+        result
     }
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in
@@ -72,11 +84,11 @@ pub mod walk_nodes {
     /// `parent` the trait of the obligation directly above it (needed only to name the cause of a
     /// node that ends its path), `context` the root context, `prefix` the chain of ancestors above
     /// `pred` (for the cycle guard and the reuse disjointness check), and `depth` their number.
-    /// `loops` has the loops of growing lookups that the walk has met so far, to which this node
-    /// adds. A `HasField`, or an obligation with no satisfying impl, or a foreign bound with
-    /// nothing context-side to follow, is a terminal leaf, and an obligation with an impl can state
-    /// a cause itself. Anything else descends into the unmet `where`-obligations of the impl that
-    /// would satisfy it. Only complete (untainted) nodes that are neither are cached.
+    /// `loops` has the loops that the walk has stopped in so far, to which this node adds. A
+    /// `HasField`, or an obligation with no satisfying impl, or a foreign bound with nothing
+    /// context-side to follow, is a terminal leaf, and an obligation with an impl can state a cause
+    /// itself. Anything else descends into the unmet `where`-obligations of the impl that would
+    /// satisfy it. Only complete (untainted) nodes that are neither are cached.
     ///
     /// Precondition: the lifetimes of `context` are erased. The error that the walk is for names a
     /// type, so the compiler has worked out its shortest paths, by which the steps and the causes
@@ -91,11 +103,11 @@ pub mod walk_nodes {
         loops: &mut KnownLoops<DefId>,
     ) -> SubResult {
         let erased = self.erase_lifetimes(pred);
-        if let Some(cut) = self.guard_cut(erased, parent, prefix, depth) {
-            if matches!(cut.cut, Some(WiringOverflow::Growing { .. })) {
-                self.learn_loop(prefix, loops);
+        if let Some(stopped) = self.guard_cut(erased, parent, prefix, depth) {
+            if let Some(end) = stopped.end.loop_end() {
+                self.learn_loop(prefix, end, loops);
             }
-            return cut;
+            return stopped;
         }
         let context = self.rooted_context(erased, context);
         let key = self.node_key(erased, context);
@@ -103,15 +115,12 @@ pub mod walk_nodes {
             return cached;
         }
 
-        // A lookup that grows in two branches would double the walk at each step. So once a guard
-        // has cut one, the walk goes through its loop no third time in a later branch. A result
-        // that is kept already costs nothing, which is why the cache is asked first. The first cut
-        // came before this one, and names the lookup.
-        if self.is_known_loop(prefix, erased, loops) {
-            return SubResult::cut(WiringOverflow::Growing {
-                larger: None,
-                growing: None,
-            });
+        // A lookup that goes on in two branches would double the walk at each step, whether it
+        // grows or was given up. So once a guard has stopped in one, the walk goes through its loop
+        // no third time in a later branch. A result that is kept already costs nothing, which is
+        // why the cache is asked first.
+        if let Some(end) = self.end_of_known_loop(prefix, erased, loops) {
+            return SubResult::stopped_at_known_loop(end);
         }
 
         let self_fp = self.fingerprint(erased);
@@ -128,13 +137,15 @@ pub mod walk_nodes {
         // can read its parent, which lies outside a leaf-rooted subtree, and it is cheap to
         // re-derive).
         if self.is_has_field(erased) {
-            return self.terminal_result(erased, leaf_ref, parent, context, self_fp);
+            let result = self.terminal_result(erased, leaf_ref, parent, context, self_fp);
+            return self.below_own_stage(erased, result);
         }
 
         match self.select_children(erased, parent, context, self_fp) {
-            NodeStep::Terminal(result) => result,
+            NodeStep::Terminal(result) => self.below_own_stage(erased, result),
             NodeStep::Complete(result) => {
-                self.cache_if_complete(key, self.with_own_dispatch_hop(erased, result))
+                let result = self.with_own_dispatch_hop(erased, result);
+                self.cache_if_complete(key, self.below_own_stage(erased, result))
             }
             NodeStep::DescendBeside(children, own) => {
                 let own = self.with_own_dispatch_hop(erased, own);
@@ -142,17 +153,19 @@ pub mod walk_nodes {
                     self.merge_children(erased, context, prefix, depth, children, loops);
                 result.causes.extend(own.causes);
                 result.reachable.extend(own.reachable);
-                self.cache_if_complete(key, self.with_nearest_routes(result))
+                let result = self.below_own_stage(erased, result);
+                self.cache_if_complete(key, self.with_nearest_routes(result, loops))
             }
             NodeStep::Descend(children) => {
                 let result = self.merge_children(erased, context, prefix, depth, children, loops);
-                self.cache_if_complete(key, self.with_nearest_routes(result))
+                let result = self.below_own_stage(erased, result);
+                self.cache_if_complete(key, self.with_nearest_routes(result, loops))
             }
         }
     }
 
-    /// The cut result of a node the walk must not enter: past the depth cap, an obligation already
-    /// among its ancestors, or one that grows without an end.
+    /// The result of a node the walk must not enter: past the depth cap or [`MAX_SIZE`], an
+    /// obligation already among its ancestors, or one that grows without an end.
     pub fn guard_cut(
         &self,
         erased: Obligation,
@@ -160,19 +173,24 @@ pub mod walk_nodes {
         prefix: &[Obligation],
         depth: u32,
     ) -> Option<SubResult> {
-        // Depth cap: a divergent wiring the cycle guard cannot catch (obligations that keep growing
-        // without repeating) is cut here. The cut flags the subtree incomplete so it is never
-        // cached.
-        if depth > self.depth_cap() {
-            return Some(SubResult::cut(self.growing_lookup(prefix)));
+        // The limits of the walk: its depth, and the size of a requirement that it can write out. A
+        // long lookup that ends reaches them too, such as one that uses up a list. So a stop here
+        // is a cut only with a sign that the lookup grows, and else says nothing of it. Neither
+        // result is ever cached.
+        if depth > self.depth_cap() || self.written_size(erased) > MAX_SIZE {
+            return Some(if self.has_outgrown_a_step(prefix, erased) {
+                SubResult::cut(self.growing_lookup(prefix))
+            } else {
+                SubResult::given_up()
+            });
         }
 
         // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
         // loops (a `UseContext` cycle routes `Ctx: CanUseComponent<C>` straight back to itself), so
         // this branch carries no new root cause, so stop rather than descend the loop. Regions are
-        // erased so a loop that only differs by lifetime is still seen. The cut flags the subtree
-        // incomplete, which propagates up so no ancestor whose result depended on the cut is
-        // cached.
+        // erased so a loop that only differs by lifetime is still seen. The cut is the end of
+        // this result, and each ancestor takes that end over, so none whose result depended on the
+        // cut is cached.
         if prefix
             .iter()
             .any(|ancestor| self.erase_lifetimes(*ancestor) == erased)
@@ -274,8 +292,8 @@ pub mod walk_nodes {
             .collect();
         let mut causes: Vec<SubCause> = Vec::new();
         let mut reachable: HashSet<Fingerprint> = HashSet::from([self.fingerprint(erased)]);
-        let mut incomplete = false;
-        let mut cut: Option<WiringOverflow> = None;
+        let mut end = WalkEnd::Complete;
+        let mut growing = None;
         for child in children {
             // A dispatch walk's step has no hop of its own: it names the variant only for the child
             // that is the variant's own bound.
@@ -296,16 +314,8 @@ pub mod walk_nodes {
                 depth + 1,
                 loops,
             );
-            incomplete |= sub.incomplete;
-            // A cycle explains a lookup that never resolves better than growth does, so it wins.
-            match (&cut, sub.cut) {
-                (None, found @ Some(_))
-                | (
-                    Some(WiringOverflow::Growing { .. }),
-                    found @ Some(WiringOverflow::Cycle { .. }),
-                ) => cut = found,
-                _ => {}
-            }
+            end = end.joined_with(sub.end);
+            growing = growing.or(sub.growing);
             reachable.extend(sub.reachable);
             for mut sc in sub.causes {
                 if let Some(variant) = &fieldless {
@@ -321,20 +331,52 @@ pub mod walk_nodes {
         SubResult {
             causes,
             reachable,
-            incomplete,
-            cut,
+            end,
+            growing,
         }
     }
 
-    /// `result` with the shortest route alone to each cause, where a lookup below grows until the
-    /// walk gives up, and the causes in the order that they had. A provider of such a lookup is
-    /// asked again for every larger type, so what it lacks would come back at each step. Any other
-    /// result is left as it is, since two routes to a cause are then two places that need it.
-    pub fn with_nearest_routes(&self, mut result: SubResult) -> SubResult {
-        if !matches!(result.cut, Some(WiringOverflow::Growing { .. })) {
+    /// `result`, found at `erased` or below it, with the stage of `erased` at the start of the
+    /// route to each cause.
+    ///
+    /// Precondition: the routes start below `erased`, so each node adds its stage once.
+    pub fn below_own_stage(&self, erased: Obligation, mut result: SubResult) -> SubResult {
+        if result.causes.is_empty() {
             return result;
         }
-        let causes = std::mem::take(&mut result.causes);
+        let stage = self.stage_of(erased);
+        for cause in &mut result.causes {
+            cause.route.insert(0, stage);
+        }
+        result
+    }
+
+    /// `result` with the shortest route alone to each cause, where a lookup below goes on until the
+    /// walk stops, and the causes in the order that they had. A provider of such a lookup is asked
+    /// again at every step, so what it lacks would come back at each of them. Any other
+    /// result is left as it is, since two routes to a cause are then two places that need it.
+    ///
+    /// A cause whose routes end in several rounds of the `loops` that grow recurs from then on.
+    pub fn with_nearest_routes(
+        &self,
+        mut result: SubResult,
+        loops: &KnownLoops<DefId>,
+    ) -> SubResult {
+        if result.end.loop_end().is_none() && result.growing.is_none() {
+            return result;
+        }
+        let mut causes = std::mem::take(&mut result.causes);
+        let recurring: Vec<bool> = causes
+            .iter()
+            .map(|cause| {
+                let round = loops.round_of(&cause.route);
+                let mut same = causes.iter().filter(|other| other.leaf == cause.leaf);
+                same.any(|other| other.recurs || loops.round_of(&other.route) != round)
+            })
+            .collect();
+        for (cause, recurs) in std::iter::zip(&mut causes, recurring) {
+            cause.recurs = recurs;
+        }
         let is_nearest = |at: usize, cause: &SubCause| {
             causes.iter().enumerate().all(|(other_at, other)| {
                 other.leaf != cause.leaf || (cause.path.len(), at) <= (other.path.len(), other_at)
@@ -353,7 +395,7 @@ pub mod walk_nodes {
     /// return it. An incomplete subtree is never cached, so a later reuse can never under-report a
     /// branch a guard curtailed.
     pub fn cache_if_complete(&self, key: NodeKey, result: SubResult) -> SubResult {
-        if !result.incomplete {
+        if result.end == WalkEnd::Complete {
             self.keep_node(key, result.clone());
         }
         result

@@ -5,15 +5,15 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, StageComponent,
 };
-use cargo_cgp_wiring_conflicts::{OrphanConflictStage, PlanOrphanConflict};
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
+use cargo_cgp_wiring_conflicts::{HelpOrphanConflict, OrphanConflictStage, PlanOrphanConflict};
 use cgp::prelude::*;
 
-use crate::wiring_conflicts::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_conflicts::fact_cx::{TestFactCx, TestSpan, bytes, registration};
 
 /// rustc's message of the `E0210` on a registration.
@@ -39,18 +39,19 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<TestSpan>>,
         SpanTypeProviderComponent: UseType<TestSpan>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountFactCx,
         ClassPlannerComponent: PlanOrphanConflict,
+        ClassHelperComponent: HelpOrphanConflict,
         StageComponent: OrphanConflictStage,
     }
 }
 
 /// What the stage claims, and how many fact contexts it built, for `diag` in a program with one
 /// registration at bytes 10 to 20.
-fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter>>>, usize) {
+fn run(handle: Option<()>, diag: &TestDiag<TestSpan>) -> (Option<Claim<Reshape>>, usize) {
     let mut emitter = TestEmitter {
         facts: TestFactCx {
             candidates: vec![registration("GreeterComponent", bytes(10, 20))],
@@ -63,7 +64,7 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter
 }
 
 /// An error of `code` and `message` on the bytes from `lo` to `hi`, which no macro generated.
-fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag {
+fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag<TestSpan> {
     TestDiag {
         code: Some(code),
         message: Some(message),
@@ -72,7 +73,7 @@ fn error(code: u32, message: &'static str, lo: u32, hi: u32) -> TestDiag {
             from_cgp_macro: false,
             call: 0,
         }),
-        labels: Vec::new(),
+        ..TestDiag::default()
     }
 }
 
@@ -92,7 +93,6 @@ fn an_orphan_error_on_a_registration_is_reshaped() {
              namespace `AppNamespace`"
         );
         assert_eq!(reshape.span, SpanPolicy::Primary);
-        assert_eq!(reshape.fix, None);
     }
 }
 

@@ -7,6 +7,7 @@ use crate::{FieldSteps, StepsFix};
 
 /// Listing the builder steps that set a field.
 #[cgp_component(FieldStepLister)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListFieldSteps {
     /// The methods of the builder steps of this crate that set the field `name` of the struct
@@ -15,10 +16,11 @@ pub trait CanListFieldSteps {
     ///
     /// A step for one field sets the field of that name, and a step for the fields of a record sets
     /// each of them. A step counts when the type that it gives the field is the field's own, with
-    /// the lifetimes left out and an associated type taken for the type that it stands for. It
-    /// counts too when that type holds a type or constant parameter of the step, or when its impl
-    /// states none, since the two cannot be compared then. These are left out: a step that starts
-    /// a build, a chain of steps, and a program's own trait that builds a field.
+    /// the lifetimes left out and an associated type taken for the type that it stands for. Where
+    /// that type holds a type or constant parameter of the step, some choice of the parameters has
+    /// to give the field's type, whether or not it meets their bounds. A step counts too when the
+    /// compiler cannot settle that, or when its impl states no type. These are left out: a step
+    /// that starts a build, a chain of steps, and a program's own trait that builds a field.
     ///
     /// The list is empty when `target` is no struct that declares the field.
     fn field_steps(&self, target: Ty, name: &str) -> Vec<String>;

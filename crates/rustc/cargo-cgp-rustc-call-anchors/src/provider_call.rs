@@ -11,7 +11,7 @@ use cargo_cgp_rustc_components::is_provider_trait;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_calls::is_about_call;
-use cargo_cgp_rustc_method_traits::trait_items_named;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, trait_items_named};
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::ResolveProviderLeaves;
 use cargo_cgp_rustc_wired_types::carries_wiring;
@@ -40,15 +40,9 @@ impl<'tcx> AnchorResolver {
             let Some(provider) = call.provider else {
                 continue;
             };
-            let in_scope = tcx.in_scope_traits(call.scope).unwrap_or_default();
-            let candidates =
-                provider_fns_named(tcx, call.name)
-                    .into_iter()
-                    .filter(|&(trait_did, _)| {
-                        in_scope
-                            .iter()
-                            .any(|candidate| candidate.def_id == trait_did)
-                    });
+            let candidates = provider_fns_named(tcx, call.name)
+                .into_iter()
+                .filter(|&(trait_did, _)| is_trait_in_scope(tcx, call.scope, trait_did));
             for (trait_did, fn_did) in candidates {
                 let Some(top) =
                     seed_from_call(tcx, provider, trait_did, fn_did, call.args, CallForm::Path)

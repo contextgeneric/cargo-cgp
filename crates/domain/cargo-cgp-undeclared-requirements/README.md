@@ -14,8 +14,10 @@ messages, and suggested fixes. It also words the help on an import that misspell
 reads the names out of the compiler's message about one:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_undeclared_requirements::{PlanUnimportedAbstractType, UnimportedAbstractType};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_undeclared_requirements::{
+    HelpUnimportedAbstractType, PlanUnimportedAbstractType, UnimportedAbstractType,
+};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -24,6 +26,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanUnimportedAbstractType,
+        ClassHelperComponent: HelpUnimportedAbstractType,
     }
 }
 
@@ -38,7 +41,7 @@ assert_eq!(
     "[CGP-E035] the abstract type `Error` is used but not imported",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["import it with `#[use_type(HasErrorType.Error)]`"],
 );
 ```

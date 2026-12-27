@@ -1,10 +1,10 @@
 //! Log fields of generic, opaque, and associated types, and of a tuple.
 //!
 //! The help for a tuple logs it through `Debug`. A `Vec<T>` gets no help, since the tool asks for
-//! `Debug` without the function's own bound `T: Debug`. For `Items::Item`, the help bounds the
-//! context by `Iterator`, and for an `impl Debug` it bounds the type that the function writes,
-//! neither of which compiles. The tool keeps rustc's `E0277` for the hidden type of a call, and for
-//! an associated type of another one.
+//! `Debug` without the function's own bound `T: Debug`. `Items::Item` and an `impl Debug` get none
+//! either: `#[uses]` reaches the types of the context alone, and an `impl Debug` has no name to
+//! bound it by. The tool keeps rustc's `E0277` for the hidden type of a call, and for an associated
+//! type of another one.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

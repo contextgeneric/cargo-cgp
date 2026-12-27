@@ -41,6 +41,7 @@ pub mod trait_function_types {
 
 /// Reading the type that a receiver is declared with.
 #[cgp_component(ReceiverTypeReader)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasReceiverType.ReceiverType, HasCallType.Call)]
 pub trait CanReadReceiverType {
     /// What the receiver of the method call `call` is declared with, when it is a variable. A
@@ -56,6 +57,7 @@ pub trait CanReadReceiverType {
 
 /// Finding the type that a parameter of an impl is.
 #[cgp_component(ImplParamFinder)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanFindImplParam {
     /// The type parameter `param` as a type of the impl `impl_did`, or `None` when it is the
@@ -65,6 +67,7 @@ pub trait CanFindImplParam {
 
 /// Telling whether a type holds another one.
 #[cgp_component(HeldTypeRecognizer)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeHeldType {
     /// Whether `held` stands in `ty` at any depth, as `Inner` does in `Scaled<Vec<Inner>>`. A type
@@ -74,6 +77,7 @@ pub trait CanRecognizeHeldType {
 
 /// Recognizing a blanket trait.
 #[cgp_component(BlanketTraitRecognizer)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeBlanketTrait {
     /// Whether the trait `trait_did` has an impl for a type parameter whose bounds lead to CGP, as
@@ -88,6 +92,7 @@ pub trait CanRecognizeBlanketTrait {
 
 /// Listing the functions of a name.
 #[cgp_component(TraitFunctionLister)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasTraitFunctionType.TraitFunction)]
 pub trait CanListTraitFunctions {
     /// The functions named `name` that a trait declares, in this crate or another, whatever the
@@ -97,6 +102,7 @@ pub trait CanListTraitFunctions {
 
 /// Telling whether a trait is in scope at a call.
 #[cgp_component(CallScopeReader)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasCallType.Call, HasDefIdType.DefId)]
 pub trait CanReadCallScope {
     /// Whether the trait `trait_did` is in scope at `call`, as the compiler's look-up of a method
@@ -109,6 +115,7 @@ pub trait CanReadCallScope {
 
 /// Reading the arguments that a call gives a trait.
 #[cgp_component(FixedArgumentReader)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasCallType.Call, HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadFixedArguments {
     /// The arguments of its trait that `call` fixes when it calls `function`: one for each
@@ -137,6 +144,7 @@ pub trait CanReadFixedArguments {
 
 /// Writing the bound by a trait.
 #[cgp_component(TraitBoundPrinter)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanPrintTraitBound {
     /// The trait `trait_did` with `arguments`, one for each of its parameters after `Self`, as a

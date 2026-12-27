@@ -43,7 +43,7 @@ const CHAINS: &str = "
 
 // Property: the walk starts at the first trait of CGP on a context that the bounds lead to, through
 //   the base of an associated type too, below a step for each impl on the way. The type of the impl
-//   is not named as a context.
+//   is not named as a context. Of several lookups that grow, the first is kept.
 #[test]
 fn the_bounds_lead_to_the_traits_of_a_context() {
     with_program(CHAINS, |program| {
@@ -57,6 +57,8 @@ fn the_bounds_lead_to_the_traits_of_a_context() {
 
         let found = program.read::<WrapperChain>(program.place("impl ShipsApp for Box<App>"), &[]);
         assert_eq!(starts(&found), ["App: CanMake", "App: CanGreet"]);
+        let growing = found.and_then(|resolved| resolved.growing);
+        assert_eq!(growing.as_deref(), Some("App: CanMake"));
     });
 }
 

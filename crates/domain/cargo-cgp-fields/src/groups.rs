@@ -3,10 +3,15 @@
 use cargo_cgp_cause::{Group, Grouped, capped_list};
 use cargo_cgp_phrase::quoted_list;
 
+/// The fields to add to the struct `owner`.
+pub fn add_fields_group(owner: &str) -> Group {
+    Group::new("add-fields", owner)
+}
+
 /// Add the missing field `field` to the struct `owner`.
 pub fn add_field_help(owner: &str, field: &str) -> Grouped {
     Grouped {
-        group: Group::new("add-fields", owner),
+        group: add_fields_group(owner),
         item: Some(field.to_owned()),
         word: |group, fields| {
             let noun = if fields.len() == 1 { "field" } else { "fields" };

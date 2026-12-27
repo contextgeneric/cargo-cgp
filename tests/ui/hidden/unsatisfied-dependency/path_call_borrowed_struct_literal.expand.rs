@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! A consumer method called through its trait's path, on a borrowed struct literal.
 //!
-//! `App` lacks the field `name`. The tool names `Mark`, the type that the method returns, as the
-//! context that is not wired, and its `help` asks to wire it. With the same value in a variable,
-//! the output names the missing field on `App`.
+//! `App` lacks the field `name`. The output names that field on `App`. The provider's body makes a
+//! `Mark`, which is shorter than the literal and is not taken for the context.
 //!
 //! CGP error class: unsatisfied dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

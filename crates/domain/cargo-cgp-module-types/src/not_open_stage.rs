@@ -2,9 +2,9 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
-    CanReadDiagnostic, CanReadNotes, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
+    CanReadDiagnostic, CanReadNotes, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass,
     Stage, StageComponent,
 };
 use cgp::prelude::*;
@@ -17,7 +17,12 @@ use crate::{ClassifyModuleTypeNotOpen, ModuleTypeNotOpen, compared_types_in_text
 /// one side, so the types of the modules are listed only for such a one. The body is still checked
 /// when the error arrives, so the decision reads the types off the note.
 #[cgp_impl(new ModuleTypeNotOpenStage)]
-#[uses(CanReadDiagnostic, CanReadNotes, CanPlanClass<ModuleTypeNotOpen>)]
+#[uses(
+    CanReadDiagnostic,
+    CanReadNotes,
+    CanHelpClass<ModuleTypeNotOpen>,
+    CanPlanClass<ModuleTypeNotOpen>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -37,6 +42,6 @@ where
         let mistake = self
             .fact_cx(handle?)
             .classify_module_type_not_open(caret, expected, found)?;
-        Some(Claim::Take(self.reshape_of(&mistake)))
+        Some(Claim::Take(self.reshape_class(&mistake)))
     }
 }

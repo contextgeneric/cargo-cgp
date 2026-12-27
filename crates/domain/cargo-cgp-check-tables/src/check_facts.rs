@@ -43,6 +43,7 @@ pub mod check_impl_types {
 
 /// Finding the checks that a place in the source stands for.
 #[cgp_component(CheckImplFinder)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasCheckImplType.CheckImpl)]
 pub trait CanFindCheckImpls {
     /// The check impls whose context stands at exactly `span`. A check macro puts the context on
@@ -62,6 +63,7 @@ pub trait CanFindCheckImpls {
 
 /// Telling whether a component takes parameters.
 #[cgp_component(ParameterizedComponentRecognizer)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeParameterizedComponent {
     /// Whether the consumer trait of the component whose key is `key` has a parameter: a type, a
@@ -71,6 +73,7 @@ pub trait CanRecognizeParameterizedComponent {
 
 /// Listing the parameters at which a check would pass.
 #[cgp_component(PassingParamsLister)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasTyType.Ty, HasCheckImplType.CheckImpl)]
 pub trait CanListPassingParams {
     /// The parameters that the context of `check` can use its component at, each as the one type
@@ -103,6 +106,7 @@ pub trait CanReadCheckMacro {
 
 /// Reading the check that an impl stands for.
 #[cgp_component(CheckImplReader)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasCheckImplType.CheckImpl)]
 pub trait CanReadCheckImpl {
     /// The check that the trait impl `impl_did` stands for, or `None` when its trait is no check
@@ -118,6 +122,7 @@ pub trait CanReadCheckImpl {
 
 /// Telling whether the wiring of an entry conflicts with itself.
 #[cgp_component(RepeatedWiringRecognizer)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeRepeatedWiring {
     /// Whether two entries of this crate at least wire the component that the check impl `impl_did`

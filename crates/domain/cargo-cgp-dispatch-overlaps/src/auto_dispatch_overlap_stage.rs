@@ -2,11 +2,11 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -20,7 +20,13 @@ use crate::{
 /// trait. [`ClassifyAutoDispatchOverlap`] looks for the two impls at the carets, so a conflict
 /// between two impls the program wrote keeps rustc's error.
 #[cgp_impl(new AutoDispatchOverlapStage)]
-#[uses(CanReadDiagnostic, CanSearchMessages, CanReadSpans, CanPlanClass<AutoDispatchOverlap>)]
+#[uses(
+    CanReadDiagnostic,
+    CanSearchMessages,
+    CanReadSpans,
+    CanHelpClass<AutoDispatchOverlap>,
+    CanPlanClass<AutoDispatchOverlap>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -45,6 +51,6 @@ where
         let overlap = self
             .fact_cx(handle?)
             .classify_auto_dispatch_overlap(&Self::labelled_spans(diag), conflict)?;
-        Some(Claim::Take(self.reshape_of(&overlap)))
+        Some(Claim::Take(self.reshape_class(&overlap)))
     }
 }

@@ -2,7 +2,7 @@
 //!
 //! Two headers name the trait by a path, one of them under `#[cgp_new_provider]`. A key takes two
 //! lifetimes, and one macro of the program writes two headers. Each header gives one `[CGP-E070]`,
-//! whose fix or help gives the key the lifetimes that the header writes.
+//! whose `help` gives the key the lifetimes that the header writes.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 

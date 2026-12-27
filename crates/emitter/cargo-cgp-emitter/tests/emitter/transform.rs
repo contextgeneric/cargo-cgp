@@ -13,12 +13,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use cargo_cgp_buffer::BufEntry;
-use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_emitter::{
     CanFlush, CanTransform, CheckEntryPreferrer, CheckEntryPreferrerComponent, CrateFactReader,
     CrateFactReaderComponent, DeferringEmitter, DiagnosticResolver, DiagnosticResolverComponent,
@@ -136,9 +132,8 @@ impl<Handle> Stage<Handle> {
             let plan = ClassPlan {
                 header: RESHAPED.to_owned(),
                 notes: Vec::new(),
-                helps: Vec::new(),
             };
-            Claim::Take(Self::new_reshape(plan, SpanPolicy::Keep))
+            Claim::Take(Self::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
         })
     }
 }
@@ -175,23 +170,18 @@ impl<Handle> CheckEntryPreferrer<Handle> {
 
 delegate_components! {
     TestEmitter {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<Span>,
+        @cargo_cgp.wording: SharedWordings,
         CheckEntryPreferrerComponent: WithoutCheckEntries,
         InnerEmitterTypeProviderComponent: UseType<Recorder>,
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
-        SpanTypeProviderComponent: UseType<Span>,
         CrateFactReaderComponent: WithoutCgp,
         MessageCxBuilderComponent: BuildMessageCx,
         DiagnosticResolverComponent: DeclineEvery,
         StageComponent: DecideByMessage,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 

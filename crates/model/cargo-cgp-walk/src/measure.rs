@@ -1,5 +1,5 @@
 //! The questions of how large a requirement is, whether it has grown out of another one, and
-//! whether the compiler gives up on it.
+//! whether the compiler leaves it without an answer.
 
 use cargo_cgp_facts::HasObligationType;
 use cgp::prelude::*;
@@ -31,13 +31,19 @@ pub trait CanCompareObligations {
     fn is_held_in(&self, earlier: Obligation, later: Obligation) -> bool;
 }
 
-/// Asking whether a requirement is one that the compiler gives up on.
+/// Asking whether a requirement is one that the compiler leaves without an answer.
 #[cgp_component(OverflowChecker)]
 #[use_type(HasObligationType.Obligation)]
 pub trait CanCheckOverflow {
-    /// Whether the trait solver reaches its limit before it knows whether `obligation` holds, as
-    /// for one that leads to ever larger ones. `false` when something below `obligation` fails,
-    /// since it does not hold then, however far the rest leads.
+    /// Whether the trait solver says neither that `obligation` holds nor that it does not. There
+    /// are two reasons:
+    ///
+    /// - **Its limit:** it gives up, as on a requirement that leads to ever larger ones. The answer
+    ///   is `false` when something below `obligation` fails, since it does not hold then, however
+    ///   far the rest leads.
+    /// - **A name that does not resolve:** the type of such a name can stand for any type. So a
+    ///   table with such a key has two entries for each key that it wires, and none of them answers
+    ///   a look-up of that key. The look-up of a key without an entry of its own holds there.
     ///
     /// Precondition: `obligation` holds no type that the program leaves open.
     fn overflows(&self, obligation: Obligation) -> bool;

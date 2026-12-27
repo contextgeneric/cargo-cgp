@@ -15,6 +15,7 @@ pub struct DefinitionContexts {
 
 /// Reading the contexts of the CGP definition around a place.
 #[cgp_component(DefinitionContextReader)]
+#[prefix(@cargo_cgp.module_types in DefaultNamespace)]
 #[use_type(HasSpanType.Span)]
 pub trait CanReadDefinitionContext {
     /// The contexts of the definition whose body holds `caret`. `None` outside the impl of a

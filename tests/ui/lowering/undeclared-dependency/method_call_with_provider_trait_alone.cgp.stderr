@@ -1,0 +1,59 @@
+error[E0599]: no method named `add_to` found for struct `AddOne` in the current scope
+  --> src/main.rs:39:16
+   |
+25 |     #[cgp_impl(new AddOne)]
+   |                    ------ method `add_to` not found for this struct
+...
+39 |         AddOne.add_to(app, 1)
+   |                ^^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Adder`
+  --> src/main.rs:22:9
+   |
+21 |     pub trait CanAdd {
+22 |         fn add_to(&self, more: u32) -> u32;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     }
+   |
+note: the method is available on trait `CanAdd` for `AddOne`
+  --> src/main.rs:20:5
+   |
+20 |     #[cgp_component(Adder)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^ the method is available here
+   = help: items from traits can only be used if the trait is in scope
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+   |
+39 -         AddOne.add_to(app, 1)
+39 +         AddOne::add_to(app, 1)
+   |
+help: trait `CanAdd` which provides `add_to` is implemented but not in scope; perhaps you want to import it
+   |
+36 +     use crate::parts::CanAdd;
+   |
+
+error[E0599]: no method named `add_to` found for reference `&App` in the current scope
+  --> src/main.rs:43:13
+   |
+43 |         app.add_to(1)
+   |             ^^^^^^ this is an associated function, not a method
+   |
+   = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Adder`
+  --> src/main.rs:22:9
+   |
+21 |     pub trait CanAdd {
+22 |         fn add_to(&self, more: u32) -> u32;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 |     }
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanAdd` defines an item `add_to`, perhaps you need to implement it
+  --> src/main.rs:21:5
+   |
+21 |     pub trait CanAdd {
+   |     ^^^^^^^^^^^^^^^^
+22 |         fn add_to(&self, more: u32) -> u32;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

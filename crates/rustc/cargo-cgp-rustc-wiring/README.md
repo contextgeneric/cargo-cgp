@@ -54,6 +54,9 @@ The other providers read which namespace a table joins, recognize a requirement 
 in a table or a namespace, compare one segment of a path with another, and spell a path. A fact that other
 decisions ask as well, such as the entries of a table, has its provider in another crate.
 
+`WiringReaders` holds the answers to the questions that `cargo-cgp-wiring` defines. A context that
+joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.wiring: WiringReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

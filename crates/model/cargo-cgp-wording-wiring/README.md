@@ -15,12 +15,8 @@ so a context that delegates to it words them all:
 ```rust
 use std::collections::HashSet;
 
-use cargo_cgp_cause::{
-    CanMergeCauses, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    ChainNode, DepNode, FixClearerComponent, LeafTypeProviderComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
-};
-use cargo_cgp_diagnosis_plan::{FailureClassWorderComponent, PlanResolved, RenderNote};
+use cargo_cgp_cause::{CanMergeCauses, ChainNode, DepNode, LeafTypeProviderComponent, Subject};
+use cargo_cgp_diagnosis_plan::{PlanResolved, RenderNote};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::DiagKind;
@@ -36,15 +32,10 @@ struct App {
 
 delegate_components! {
     App {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -74,6 +65,7 @@ let resolved = Resolved {
     class: ResolvedClass::Consumer(ConsumerFailure),
     subject_is_context: true,
     causes: app.from_sub_chains([(missing, path)]),
+    growing: None,
 };
 
 let message = "the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied";
@@ -94,9 +86,14 @@ this is required through the dependency chain:
 );
 ```
 
-A context may still choose another provider for any of these components. An endless lookup is not in
-the table, since `cargo-cgp-wiring-overflow` words that mistake alone. The compiler side of
-`cargo-cgp` finds the mistakes, and this crate never sees a compiler type.
+For a class of mistake, the crate that defines it also registers its providers, and the table picks
+them up from there.
+
+A context may still choose another provider for any of these components. It then has an entry for
+each component in place of the one for the path, which covers them all.
+
+An endless lookup is not in the table, since `cargo-cgp-wiring-overflow` words that mistake alone.
+The compiler side of `cargo-cgp` finds the mistakes, and this crate never sees a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

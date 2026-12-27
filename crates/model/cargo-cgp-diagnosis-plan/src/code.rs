@@ -24,9 +24,9 @@ pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 
 /// `CGP-E005`: an associated type the context supplies does not match the one a provider requires.
 /// Stamped on a `type mismatch resolving <Ctx as HasErrorType>::Error == AppError` (`E0271`) that
-/// the typed resolver traced through CGP wiring to a projection other than `HasField`'s, most often
-/// a CGP abstract type a context binds one way while a provider pins it another. The sibling of
-/// [`FIELD_TYPE_MISMATCH`].
+/// the typed resolver traced through CGP wiring to a projection other than that of a field with a
+/// name, most often a CGP abstract type a context binds one way while a provider pins it another.
+/// The sibling of [`FIELD_TYPE_MISMATCH`].
 pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
 // Extensible data (`CGP-E050` to `CGP-E059`).

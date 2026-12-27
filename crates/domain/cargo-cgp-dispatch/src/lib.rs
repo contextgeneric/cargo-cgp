@@ -7,6 +7,7 @@ mod describe;
 mod dispatch_owner;
 mod dispatched_trait;
 mod fix;
+mod group_cause;
 mod groups;
 mod help;
 mod leaf_cases;
@@ -27,6 +28,7 @@ pub use dispatched_trait::{
     AutoDispatchRecognizer, AutoDispatchRecognizerComponent, CanRecognizeAutoDispatch,
 };
 pub use fix::PayloadFix;
+pub use group_cause::{GroupFieldlessVariant, GroupPayloadWithoutTrait};
 pub use help::{HelpFieldlessVariant, HelpPayloadWithoutTrait};
 pub use leaf_cases::ClassifyPayload;
 pub use leaves::{DispatchLeaf, FieldlessVariant, PayloadWithoutTrait};

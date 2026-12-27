@@ -63,15 +63,17 @@ into a cause. `CanFindMissingWiring` finds the entry that a context's wiring lac
 each of them once it answers the questions that the trait needs.
 
 Wiring can lead back to itself, or on to ever larger types, so the walk has guards. It stops at a
-requirement that it is already below, and at the depth that `HasDepthCap` sets. `CanFollowGrowth`
-stops it long before that depth at a requirement that holds its own earlier steps whole, once the
-compiler gives up on it or a few steps have made it much larger. A lookup that uses up a list does
-not hold them, so it is followed to its end however much else grows. A lookup that grows in two
-branches would double the walk at each step, so once a guard has cut one, the walk goes through that
-loop no third time (`KnownLoops`). `CanNameCut` then names the provider that a program could change.
-`CanKeepNode` keeps what the walk found below a requirement, so that it follows a shared one once,
-and `ResolveCache` is the store for it. A result that a guard cut short is never kept, since another
-way to the same requirement could go further.
+requirement that it is already below, at the depth that `HasDepthCap` sets, and at a requirement
+that is too large to write out. `CanFollowGrowth` stops it long before that depth at a requirement
+that holds its own earlier steps whole, once the compiler gives up on it or a few steps have made it
+much larger. A lookup that uses up a list does not hold them, so it is followed however much else
+grows. Where it is so long that the walk reaches a limit, it is given up, and nothing is said of it.
+`WalkEnd` tells the ends apart. A lookup that goes on in two branches would double the walk at each
+step, so once a guard has stopped in one, the walk goes through that loop no third time
+(`KnownLoops`). `CanNameCut` then names the provider that a program could change. `CanKeepNode`
+keeps what the walk found below a requirement, so that it follows a shared one once, and
+`ResolveCache` is the store for it. A result that a guard cut short is never kept, since another way
+to the same requirement could go further.
 
 These are the questions:
 
@@ -88,8 +90,9 @@ These are the questions:
 - **Requirements that grow:** `CanReadTypeHead` asks which definition a type is an instance of, by
   which the walk notices that it is at the same provider again with a larger type.
   `CanCompareObligations` asks whether a requirement holds an earlier one whole,
-  `CanMeasureObligation` how large it is, and `CanCheckOverflow` whether the compiler gives up on
-  it.
+  `CanMeasureObligation` how large it is, and `CanCheckOverflow` whether the compiler leaves it
+  without an answer, as it does when it gives up. The walk also asks the last one about an entry
+  that seems to be missing, since a key that does not resolve can stand for that entry's key.
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.

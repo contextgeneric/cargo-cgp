@@ -3,8 +3,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cargo_cgp_wiring_key::WiringKey;
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::ORPHAN_FOREIGN_NAMESPACE;
@@ -50,50 +53,48 @@ fn orphan_phrase(key: &WiringKey) -> String {
     }
 }
 
-/// Word an [`OrphanConflict`] into the `[CGP-E022]` header that replaces the raw `E0210`/`E0117`
-/// message. It names the foreign namespace and key, where an `E0210` names the machinery parameter
-/// and an `E0117` neither. The kept caret, on the offending macro or on an impl written by hand,
-/// says *where*; this says *what*.
-pub fn plan_orphan_conflict(conflict: &OrphanConflict) -> String {
-    format!(
-        "[{ORPHAN_FOREIGN_NAMESPACE}] cannot register the foreign {} into the foreign namespace \
-         `{}`",
-        orphan_phrase(&conflict.key),
-        conflict.namespace,
-    )
-}
-
-/// The `help` accompanying the header: the ownership-based fix, which is the one thing the raw
-/// coherence error never states. It differs by [`OrphanTrigger`]: a registration is fixed by owning
-/// one end (a local key, or registering from the namespace's own crate), while a re-open is fixed
-/// by inheriting the namespace into a new local one instead of extending it in place.
-pub fn orphan_conflict_help(conflict: &OrphanConflict) -> String {
-    match conflict.trigger {
-        OrphanTrigger::Register => format!(
-            "own one end of the wiring: key it on a component defined in this crate, or register \
-             it from the crate that defines `{}`",
-            conflict.namespace,
-        ),
-        OrphanTrigger::Reopen => format!(
-            "to extend a foreign namespace, define a new local namespace that inherits it: \
-             `cgp_namespace! {{ new MyNamespace: {} {{ … }} }}`",
-            conflict.namespace,
-        ),
-    }
-}
-
-/// Plans an orphan-rule namespace registration (`[CGP-E022]`), with its ownership fix.
+/// Plans an orphan-rule namespace registration (`[CGP-E022]`). The header names the foreign
+/// namespace and key, where an `E0210` names the machinery parameter and an `E0117` neither.
 #[cgp_impl(new PlanOrphanConflict)]
+#[default_impl(OrphanConflict in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<OrphanConflict> {
-    fn plan_class(&self, class: &OrphanConflict) -> ClassPlan {
+    fn plan_class(&self, conflict: &OrphanConflict) -> ClassPlan {
         ClassPlan {
-            header: plan_orphan_conflict(class),
+            header: format!(
+                "[{ORPHAN_FOREIGN_NAMESPACE}] cannot register the foreign {} into the foreign \
+                 namespace `{}`",
+                orphan_phrase(&conflict.key),
+                conflict.namespace,
+            ),
             notes: Vec::new(),
-            helps: vec![orphan_conflict_help(class)],
         }
     }
 
     fn span_policy(&self, _class: &OrphanConflict) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with an orphan-rule namespace registration, by its [`OrphanTrigger`]: a registration is
+/// fixed by owning one end (a local key, or registering from the namespace's own crate), while a
+/// re-open is fixed by inheriting the namespace into a new local one instead of extending it in
+/// place.
+#[cgp_impl(new HelpOrphanConflict)]
+#[default_impl(OrphanConflict in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<OrphanConflict> {
+    fn class_helps(&self, conflict: &OrphanConflict) -> Vec<String> {
+        let help = match conflict.trigger {
+            OrphanTrigger::Register => format!(
+                "own one end of the wiring: key it on a component defined in this crate, or \
+                 register it from the crate that defines `{}`",
+                conflict.namespace,
+            ),
+            OrphanTrigger::Reopen => format!(
+                "to extend a foreign namespace, define a new local namespace that inherits it: \
+                 `cgp_namespace! {{ new MyNamespace: {} {{ … }} }}`",
+                conflict.namespace,
+            ),
+        };
+        vec![help]
     }
 }

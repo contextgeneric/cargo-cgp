@@ -2,7 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -135,144 +138,6 @@ pub enum CheckTraitName {
     },
 }
 
-/// The header that replaces the compiler's message for the check of an entry that conflicts with
-/// another one.
-pub fn plan_duplicate_check(mistake: &DuplicateCheck) -> String {
-    let DuplicateCheck {
-        context,
-        entry,
-        form,
-        conflict,
-    } = mistake;
-    let count = match conflict {
-        CheckConflict::Overlapping => {
-            return format!(
-                "[{DUPLICATE_CHECK}] the check of `{entry}` for `{context}` overlaps another one"
-            );
-        }
-        CheckConflict::ImplByHand => {
-            return format!(
-                "[{DUPLICATE_CHECK}] the check of `{entry}` for `{context}` conflicts with an impl that the program writes"
-            );
-        }
-        CheckConflict::RepeatedProvider => {
-            return format!(
-                "[{DUPLICATE_CHECK}] `{}` checks the provider `{entry}` more than once for `{context}`",
-                form.macro_name()
-            );
-        }
-        CheckConflict::Repeated { times: 0..=2 } => "twice".to_owned(),
-        CheckConflict::Repeated { times } => format!("{times} times"),
-    };
-    let table = form.macro_name();
-    format!("[{DUPLICATE_CHECK}] `{table}` checks `{entry}` {count} for `{context}`")
-}
-
-/// The `help` naming the fix for the check of an entry that conflicts with another one.
-pub fn duplicate_check_help(mistake: &DuplicateCheck) -> String {
-    let DuplicateCheck {
-        entry,
-        form,
-        conflict,
-        ..
-    } = mistake;
-    match (conflict, form) {
-        // An entry that this macro reads twice is wired twice, so the repeat is in one attribute.
-        (CheckConflict::Repeated { .. }, CheckForm::DelegateAndCheckComponents) => {
-            "name each parameter once in `#[check_params(...)]`".to_owned()
-        }
-        (CheckConflict::Repeated { times: 0..=2 }, CheckForm::CheckComponents) => {
-            format!("remove one of the two `{entry}` entries")
-        }
-        (CheckConflict::Repeated { times }, CheckForm::CheckComponents) => {
-            format!("remove all but one of the {times} `{entry}` entries")
-        }
-        (CheckConflict::Overlapping, _) => {
-            format!("remove `{entry}`, or the check that it overlaps")
-        }
-        (CheckConflict::RepeatedProvider, _) => {
-            "name each provider once in `#[check_providers(...)]`".to_owned()
-        }
-        (CheckConflict::ImplByHand, form) => format!(
-            "remove that impl, since `{}` writes each impl of its check trait",
-            form.macro_name()
-        ),
-    }
-}
-
-/// The header that replaces the compiler's message for two check tables that share a check trait's
-/// name.
-pub fn plan_duplicate_check_trait(mistake: &DuplicateCheckTrait) -> String {
-    let DuplicateCheckTrait {
-        name,
-        first,
-        second,
-    } = mistake;
-    match name {
-        CheckTraitName::Derived { context } => format!(
-            "[{DUPLICATE_CHECK_TRAIT}] two `{}` tables in one module check `{context}`",
-            second.macro_name()
-        ),
-        CheckTraitName::Given { check_trait } => format!(
-            "[{DUPLICATE_CHECK_TRAIT}] {} in one module name their check trait `{check_trait}`",
-            check_tables(first, second)
-        ),
-    }
-}
-
-/// The `help` naming the fix for two check tables that share a check trait's name.
-pub fn duplicate_check_trait_help(mistake: &DuplicateCheckTrait) -> String {
-    match &mistake.name {
-        CheckTraitName::Derived { .. } => {
-            "merge the two tables, or name one table's check trait with `#[check_trait(...)]`"
-        }
-        CheckTraitName::Given { .. } if mistake.first == mistake.second => {
-            "merge the two tables, or give one of them another `#[check_trait(...)]` name"
-        }
-        CheckTraitName::Given { .. } => "give one of the tables another `#[check_trait(...)]` name",
-    }
-    .to_owned()
-}
-
-/// The header that replaces the compiler's message for an entry checked at the unit parameters.
-pub fn plan_check_at_unit_parameters(mistake: &CheckAtUnitParameters) -> String {
-    let CheckAtUnitParameters { context, entry, .. } = mistake;
-    format!(
-        "[{CHECK_AT_UNIT_PARAMETERS}] the check of `{entry}` on `{context}` names no parameters, so it checks the component at the unit parameters `()`"
-    )
-}
-
-/// The `help` naming the fix for an entry checked at the unit parameters.
-pub fn check_at_unit_parameters_help(mistake: &CheckAtUnitParameters) -> String {
-    let CheckAtUnitParameters {
-        entry,
-        parameters,
-        form,
-        ..
-    } = mistake;
-    let check = match (form, parameters.as_slice()) {
-        (CheckForm::DelegateAndCheckComponents, _) => {
-            format!("#[check_params({})]", parameters.join(", "))
-        }
-        (CheckForm::CheckComponents, [single]) => format!("{entry}: {single}"),
-        (CheckForm::CheckComponents, _) => {
-            format!("{entry}: [{}]", parameters.join(", "))
-        }
-    };
-    format!("check it at the parameters its provider implements: `{check}`")
-}
-
-/// The header that replaces the compiler's message for an entry that names no component.
-pub fn plan_check_of_non_component(mistake: &CheckOfNonComponent) -> String {
-    let CheckOfNonComponent { context, key } = mistake;
-    format!("[{CHECK_OF_NON_COMPONENT}] the check of `{key}` on `{context}` names no component")
-}
-
-/// The `help` naming the fix for an entry that names no component.
-pub fn check_of_non_component_help() -> String {
-    "name the key that `#[cgp_component]` defines, such as `GreeterComponent`".to_owned()
-}
-
 /// The two check tables of a [`DuplicateCheckTrait`], each named by its macro:
 /// "two `check_components!` tables" for one macro, and "a `check_components!` table and a
 /// `delegate_and_check_components!` table", in written order, for two.
@@ -290,12 +155,36 @@ fn check_tables(first: &CheckForm, second: &CheckForm) -> String {
 
 /// Plans the check of an entry that conflicts with another one (`[CGP-E015]`).
 #[cgp_impl(new PlanDuplicateCheck)]
+#[default_impl(DuplicateCheck in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateCheck> {
-    fn plan_class(&self, class: &DuplicateCheck) -> ClassPlan {
+    fn plan_class(&self, mistake: &DuplicateCheck) -> ClassPlan {
+        let DuplicateCheck {
+            context,
+            entry,
+            form,
+            conflict,
+        } = mistake;
+        let table = form.macro_name();
+        let sentence = match conflict {
+            CheckConflict::Overlapping => {
+                format!("the check of `{entry}` for `{context}` overlaps another one")
+            }
+            CheckConflict::ImplByHand => format!(
+                "the check of `{entry}` for `{context}` conflicts with an impl that the program writes"
+            ),
+            CheckConflict::RepeatedProvider => {
+                format!("`{table}` checks the provider `{entry}` more than once for `{context}`")
+            }
+            CheckConflict::Repeated { times: 0..=2 } => {
+                format!("`{table}` checks `{entry}` twice for `{context}`")
+            }
+            CheckConflict::Repeated { times } => {
+                format!("`{table}` checks `{entry}` {times} times for `{context}`")
+            }
+        };
         ClassPlan {
-            header: plan_duplicate_check(class),
+            header: format!("[{DUPLICATE_CHECK}] {sentence}"),
             notes: Vec::new(),
-            helps: vec![duplicate_check_help(class)],
         }
     }
 
@@ -305,14 +194,68 @@ impl ClassPlanner<DuplicateCheck> {
     }
 }
 
+/// Helps with the check of an entry that conflicts with another one: the check or the impl to
+/// remove.
+#[cgp_impl(new HelpDuplicateCheck)]
+#[default_impl(DuplicateCheck in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<DuplicateCheck> {
+    fn class_helps(&self, mistake: &DuplicateCheck) -> Vec<String> {
+        let DuplicateCheck {
+            entry,
+            form,
+            conflict,
+            ..
+        } = mistake;
+        let help = match (conflict, form) {
+            // An entry that this macro reads twice is wired twice, so the repeat is in one
+            // attribute.
+            (CheckConflict::Repeated { .. }, CheckForm::DelegateAndCheckComponents) => {
+                "name each parameter once in `#[check_params(...)]`".to_owned()
+            }
+            (CheckConflict::Repeated { times: 0..=2 }, CheckForm::CheckComponents) => {
+                format!("remove one of the two `{entry}` entries")
+            }
+            (CheckConflict::Repeated { times }, CheckForm::CheckComponents) => {
+                format!("remove all but one of the {times} `{entry}` entries")
+            }
+            (CheckConflict::Overlapping, _) => {
+                format!("remove `{entry}`, or the check that it overlaps")
+            }
+            (CheckConflict::RepeatedProvider, _) => {
+                "name each provider once in `#[check_providers(...)]`".to_owned()
+            }
+            (CheckConflict::ImplByHand, form) => format!(
+                "remove that impl, since `{}` writes each impl of its check trait",
+                form.macro_name()
+            ),
+        };
+        vec![help]
+    }
+}
+
 /// Plans two check tables whose check traits share a name (`[CGP-E016]`).
 #[cgp_impl(new PlanDuplicateCheckTrait)]
+#[default_impl(DuplicateCheckTrait in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateCheckTrait> {
-    fn plan_class(&self, class: &DuplicateCheckTrait) -> ClassPlan {
+    fn plan_class(&self, mistake: &DuplicateCheckTrait) -> ClassPlan {
+        let DuplicateCheckTrait {
+            name,
+            first,
+            second,
+        } = mistake;
+        let header = match name {
+            CheckTraitName::Derived { context } => format!(
+                "[{DUPLICATE_CHECK_TRAIT}] two `{}` tables in one module check `{context}`",
+                second.macro_name()
+            ),
+            CheckTraitName::Given { check_trait } => format!(
+                "[{DUPLICATE_CHECK_TRAIT}] {} in one module name their check trait `{check_trait}`",
+                check_tables(first, second)
+            ),
+        };
         ClassPlan {
-            header: plan_duplicate_check_trait(class),
+            header,
             notes: Vec::new(),
-            helps: vec![duplicate_check_trait_help(class)],
         }
     }
 
@@ -326,14 +269,38 @@ impl ClassPlanner<DuplicateCheckTrait> {
     }
 }
 
+/// Helps with two check tables that share a check trait's name: merge them, or name one of the
+/// traits.
+#[cgp_impl(new HelpDuplicateCheckTrait)]
+#[default_impl(DuplicateCheckTrait in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<DuplicateCheckTrait> {
+    fn class_helps(&self, mistake: &DuplicateCheckTrait) -> Vec<String> {
+        let help = match &mistake.name {
+            CheckTraitName::Derived { .. } => {
+                "merge the two tables, or name one table's check trait with `#[check_trait(...)]`"
+            }
+            CheckTraitName::Given { .. } if mistake.first == mistake.second => {
+                "merge the two tables, or give one of them another `#[check_trait(...)]` name"
+            }
+            CheckTraitName::Given { .. } => {
+                "give one of the tables another `#[check_trait(...)]` name"
+            }
+        };
+        vec![help.to_owned()]
+    }
+}
+
 /// Plans a check entry that names no parameters for a component that takes some (`[CGP-E060]`).
 #[cgp_impl(new PlanCheckAtUnitParameters)]
+#[default_impl(CheckAtUnitParameters in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CheckAtUnitParameters> {
-    fn plan_class(&self, class: &CheckAtUnitParameters) -> ClassPlan {
+    fn plan_class(&self, mistake: &CheckAtUnitParameters) -> ClassPlan {
+        let CheckAtUnitParameters { context, entry, .. } = mistake;
         ClassPlan {
-            header: plan_check_at_unit_parameters(class),
+            header: format!(
+                "[{CHECK_AT_UNIT_PARAMETERS}] the check of `{entry}` on `{context}` names no parameters, so it checks the component at the unit parameters `()`"
+            ),
             notes: Vec::new(),
-            helps: vec![check_at_unit_parameters_help(class)],
         }
     }
 
@@ -344,19 +311,58 @@ impl ClassPlanner<CheckAtUnitParameters> {
     }
 }
 
+/// Helps with an entry checked at the unit parameters: the entry with the parameters that its
+/// provider implements.
+#[cgp_impl(new HelpCheckAtUnitParameters)]
+#[default_impl(CheckAtUnitParameters in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<CheckAtUnitParameters> {
+    fn class_helps(&self, mistake: &CheckAtUnitParameters) -> Vec<String> {
+        let CheckAtUnitParameters {
+            entry,
+            parameters,
+            form,
+            ..
+        } = mistake;
+        let check = match (form, parameters.as_slice()) {
+            (CheckForm::DelegateAndCheckComponents, _) => {
+                format!("#[check_params({})]", parameters.join(", "))
+            }
+            (CheckForm::CheckComponents, [single]) => format!("{entry}: {single}"),
+            (CheckForm::CheckComponents, _) => {
+                format!("{entry}: [{}]", parameters.join(", "))
+            }
+        };
+        vec![format!(
+            "check it at the parameters its provider implements: `{check}`"
+        )]
+    }
+}
+
 /// Plans a check entry that names a type which is no component's key (`[CGP-E062]`).
 #[cgp_impl(new PlanCheckOfNonComponent)]
+#[default_impl(CheckOfNonComponent in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CheckOfNonComponent> {
-    fn plan_class(&self, class: &CheckOfNonComponent) -> ClassPlan {
+    fn plan_class(&self, mistake: &CheckOfNonComponent) -> ClassPlan {
+        let CheckOfNonComponent { context, key } = mistake;
         ClassPlan {
-            header: plan_check_of_non_component(class),
+            header: format!(
+                "[{CHECK_OF_NON_COMPONENT}] the check of `{key}` on `{context}` names no component"
+            ),
             notes: Vec::new(),
-            helps: vec![check_of_non_component_help()],
         }
     }
 
     fn span_policy(&self, _class: &CheckOfNonComponent) -> SpanPolicy {
         // rustc's labels name the generated check trait, so the caret on the entry stays alone.
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a check entry that names no component: what kind of name belongs there.
+#[cgp_impl(new HelpCheckOfNonComponent)]
+#[default_impl(CheckOfNonComponent in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<CheckOfNonComponent> {
+    fn class_helps(&self, _class: &CheckOfNonComponent) -> Vec<String> {
+        vec!["name the key that `#[cgp_component]` defines, such as `GreeterComponent`".to_owned()]
     }
 }

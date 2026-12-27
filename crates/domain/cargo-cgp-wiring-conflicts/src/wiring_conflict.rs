@@ -2,8 +2,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cargo_cgp_wiring_key::WiringKey;
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -135,109 +138,18 @@ pub struct DuplicateRedirect {
     pub second_path: String,
 }
 
-/// The coded header for two entries that wire the same key directly.
-pub fn plan_duplicate_wiring(conflict: &DuplicateWiring) -> String {
-    let DuplicateWiring { context, key } = conflict;
-    format!(
-        "[{DUPLICATE_WIRING}] conflicting wiring: `{context}` wires {} twice",
-        key_noun(key),
-    )
-}
-
-/// The coded header for two entries whose distinct keys overlap.
-pub fn plan_overlapping_wiring(conflict: &OverlappingWiring) -> String {
-    let OverlappingWiring {
-        context,
-        conflicting,
-        first,
-    } = conflict;
-    format!(
-        "[{OVERLAPPING_WIRING}] conflicting wiring: `{context}` wires {}, which {} already covers",
-        conflicting_phrase(conflicting),
-        source_phrase(first),
-    )
-}
-
-/// The coded header for a context that joins more than one namespace.
-pub fn plan_multiple_namespaces(conflict: &MultipleNamespaces) -> String {
-    let MultipleNamespaces {
-        context,
-        first,
-        second,
-    } = conflict;
-    format!(
-        "[{MULTIPLE_NAMESPACES}] conflicting wiring: `{context}` joins both `{first}` and \
-         `{second}`, but a target type in `delegate_components!` can join only one namespace",
-    )
-}
-
-/// The coded header for a key that one entry redirects and the other wires directly.
-pub fn plan_redirect_collision(conflict: &RedirectCollision) -> String {
-    let RedirectCollision {
-        context, key, path, ..
-    } = conflict;
-    format!(
-        "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it is \
-         redirected to `{path}`",
-        key_noun(key),
-    )
-}
-
-/// The `help` that names how to fix a redirect collision: wire the direct entry's provider under
-/// the redirected key rather than setting the key directly, kept out of the header so the headline
-/// stays one short sentence. A redirect looks a component up with its type parameters appended to
-/// the path, so for a generic component the key takes them as a generic segment each,
-/// `@AreaCalculatorComponent.<Shape> Shape`, which serves every parameter value the direct entry
-/// served. The help is omitted when the direct entry names no provider a reader wrote.
-pub fn redirect_collision_help(conflict: &RedirectCollision) -> Option<String> {
-    let RedirectCollision {
-        path,
-        provider,
-        params,
-        ..
-    } = conflict;
-    let provider = provider.as_ref()?;
-    let key = if params.is_empty() {
-        path.clone()
-    } else {
-        format!("{path}.<{}> {}", params.join(", "), params.join("."))
-    };
-    Some(format!(
-        "wire the provider `{provider}` with the key `{key}`"
-    ))
-}
-
-/// The coded header for a key that is redirected more than once.
-pub fn plan_duplicate_redirect(conflict: &DuplicateRedirect) -> String {
-    let DuplicateRedirect {
-        context,
-        key,
-        first_path,
-        second_path,
-    } = conflict;
-    if first_path == second_path {
-        format!(
-            "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, both times \
-             to `{first_path}`",
-            key_noun(key),
-        )
-    } else {
-        format!(
-            "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, to \
-             `{first_path}` and to `{second_path}`",
-            key_noun(key),
-        )
-    }
-}
-
 /// Plans two entries that wire one key (`[CGP-E010]`), whose carets are the fix.
 #[cgp_impl(new PlanDuplicateWiring)]
+#[default_impl(DuplicateWiring in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateWiring> {
-    fn plan_class(&self, class: &DuplicateWiring) -> ClassPlan {
+    fn plan_class(&self, conflict: &DuplicateWiring) -> ClassPlan {
+        let DuplicateWiring { context, key } = conflict;
         ClassPlan {
-            header: plan_duplicate_wiring(class),
+            header: format!(
+                "[{DUPLICATE_WIRING}] conflicting wiring: `{context}` wires {} twice",
+                key_noun(key),
+            ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -249,12 +161,21 @@ impl ClassPlanner<DuplicateWiring> {
 
 /// Plans two entries whose keys overlap (`[CGP-E011]`), whose carets are the fix.
 #[cgp_impl(new PlanOverlappingWiring)]
+#[default_impl(OverlappingWiring in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<OverlappingWiring> {
-    fn plan_class(&self, class: &OverlappingWiring) -> ClassPlan {
+    fn plan_class(&self, conflict: &OverlappingWiring) -> ClassPlan {
+        let OverlappingWiring {
+            context,
+            conflicting,
+            first,
+        } = conflict;
         ClassPlan {
-            header: plan_overlapping_wiring(class),
+            header: format!(
+                "[{OVERLAPPING_WIRING}] conflicting wiring: `{context}` wires {}, which {} already covers",
+                conflicting_phrase(conflicting),
+                source_phrase(first),
+            ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -266,12 +187,21 @@ impl ClassPlanner<OverlappingWiring> {
 
 /// Plans a context that joins two namespaces (`[CGP-E012]`), whose carets are the fix.
 #[cgp_impl(new PlanMultipleNamespaces)]
+#[default_impl(MultipleNamespaces in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<MultipleNamespaces> {
-    fn plan_class(&self, class: &MultipleNamespaces) -> ClassPlan {
+    fn plan_class(&self, conflict: &MultipleNamespaces) -> ClassPlan {
+        let MultipleNamespaces {
+            context,
+            first,
+            second,
+        } = conflict;
         ClassPlan {
-            header: plan_multiple_namespaces(class),
+            header: format!(
+                "[{MULTIPLE_NAMESPACES}] conflicting wiring: `{context}` joins both `{first}` and \
+                 `{second}`, but a target type in `delegate_components!` can join only one \
+                 namespace",
+            ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -281,15 +211,21 @@ impl ClassPlanner<MultipleNamespaces> {
     }
 }
 
-/// Plans a key that one entry redirects and another wires (`[CGP-E013]`), with a help when a reader
-/// wrote the provider.
+/// Plans a key that one entry redirects and another wires (`[CGP-E013]`).
 #[cgp_impl(new PlanRedirectCollision)]
+#[default_impl(RedirectCollision in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<RedirectCollision> {
-    fn plan_class(&self, class: &RedirectCollision) -> ClassPlan {
+    fn plan_class(&self, conflict: &RedirectCollision) -> ClassPlan {
+        let RedirectCollision {
+            context, key, path, ..
+        } = conflict;
         ClassPlan {
-            header: plan_redirect_collision(class),
+            header: format!(
+                "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it \
+                 is redirected to `{path}`",
+                key_noun(key),
+            ),
             notes: Vec::new(),
-            helps: redirect_collision_help(class).into_iter().collect(),
         }
     }
 
@@ -299,14 +235,62 @@ impl ClassPlanner<RedirectCollision> {
     }
 }
 
+/// Helps with a key that one entry redirects and another wires: the provider of the direct entry,
+/// wired under the redirected key. A redirect looks a component up with its type parameters
+/// appended to the path. So for a generic component the key takes a generic segment for each, as
+/// `@AreaCalculatorComponent.<Shape> Shape`, which serves every parameter value the direct entry
+/// served. There is no help when the direct entry names no provider a reader wrote.
+#[cgp_impl(new HelpRedirectCollision)]
+#[default_impl(RedirectCollision in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<RedirectCollision> {
+    fn class_helps(&self, conflict: &RedirectCollision) -> Vec<String> {
+        let RedirectCollision {
+            path,
+            provider,
+            params,
+            ..
+        } = conflict;
+        let Some(provider) = provider.as_ref() else {
+            return Vec::new();
+        };
+        let key = if params.is_empty() {
+            path.clone()
+        } else {
+            format!("{path}.<{}> {}", params.join(", "), params.join("."))
+        };
+        vec![format!(
+            "wire the provider `{provider}` with the key `{key}`"
+        )]
+    }
+}
+
 /// Plans a key that is redirected twice (`[CGP-E014]`), whose carets are the fix.
 #[cgp_impl(new PlanDuplicateRedirect)]
+#[default_impl(DuplicateRedirect in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateRedirect> {
-    fn plan_class(&self, class: &DuplicateRedirect) -> ClassPlan {
+    fn plan_class(&self, conflict: &DuplicateRedirect) -> ClassPlan {
+        let DuplicateRedirect {
+            context,
+            key,
+            first_path,
+            second_path,
+        } = conflict;
+        let header = if first_path == second_path {
+            format!(
+                "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, both \
+                 times to `{first_path}`",
+                key_noun(key),
+            )
+        } else {
+            format!(
+                "[{DUPLICATE_REDIRECT}] conflicting wiring: `{context}` redirects {} twice, to \
+                 `{first_path}` and to `{second_path}`",
+                key_noun(key),
+            )
+        };
         ClassPlan {
-            header: plan_duplicate_redirect(class),
+            header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

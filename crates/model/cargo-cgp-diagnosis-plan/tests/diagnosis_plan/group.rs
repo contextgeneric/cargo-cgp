@@ -27,6 +27,7 @@ fn failure(context: &str, consumer: &str, fields: &[&str]) -> Resolved {
     }));
 
     Resolved {
+        growing: None,
         context: context.to_owned(),
         consumers: vec![consumer.to_owned()],
         class: ResolvedClass::Consumer(ConsumerFailure),
@@ -115,6 +116,7 @@ fn failure_with_fix(consumer: &str, fix: FieldFix) -> Resolved {
         fix,
     });
     Resolved {
+        growing: None,
         causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
         ..failure("App", consumer, &[])
     }
@@ -154,6 +156,7 @@ fn bound_failure(context: &str, consumer: &str, summary: &str) -> Resolved {
         fix: None,
     });
     Resolved {
+        growing: None,
         causes: LeafCx.from_sub_chains([(leaf.clone(), vec![ChainNode::Leaf(leaf)])]),
         ..failure(context, consumer, &[])
     }

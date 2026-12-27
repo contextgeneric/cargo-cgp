@@ -16,7 +16,7 @@ with their sentences, codes, and suggested fixes:
 use cargo_cgp_cause::{
     CanDescribeCause, CanHelpCause, CauseDescriberComponent, CauseHelperComponent, merge_helps,
 };
-use cargo_cgp_fields::{DescribeField, Field, FieldFix, FieldIssue, HelpField};
+use cargo_cgp_fields::{DescribeField, Field, FieldFix, FieldIssue, FieldTyText, HelpField};
 use cgp::prelude::*;
 
 /// A context that words this one kind of cause.
@@ -35,7 +35,7 @@ let cause = Field {
     issue: FieldIssue::Missing,
     fix: FieldFix {
         confirmed: true,
-        ty: Some("f64".to_owned()),
+        ty: Some(FieldTyText::Writable("f64".to_owned())),
         ..FieldFix::default()
     },
 };

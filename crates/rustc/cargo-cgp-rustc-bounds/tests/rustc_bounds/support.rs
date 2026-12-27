@@ -4,20 +4,18 @@ use cargo_cgp_bounds::{
     BoundPrinterComponent, DynProviderReaderComponent, DynTraitRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, SymbolDecoderComponent,
-    TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent,
+    ConsumerTraitFinderComponent, SymbolDecoderComponent, TraitNamerComponent, TyPrinterComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
 use cargo_cgp_rustc_components::SearchConsumerBlankets;
-use cargo_cgp_rustc_handle::NameTraitByPath;
+use cargo_cgp_rustc_handle::{NameTraitByPath, RustcFactTypes};
 use cargo_cgp_rustc_keys::PrintErasedTy;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_spine::DecodeSymbolFromTy;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -29,9 +27,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         BoundPrinterComponent: PrintFoldedBound,
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         DynProviderReaderComponent: ReadUseDynObligation,

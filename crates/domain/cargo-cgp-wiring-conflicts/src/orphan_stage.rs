@@ -2,9 +2,9 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass, Stage,
     StageComponent,
 };
 use cgp::prelude::*;
@@ -19,7 +19,7 @@ use crate::{ClassifyOrphanConflict, OrphanConflict, mentions_orphan_param_text};
 /// `__Table__`) before the impl scan runs. The rarer `E0117`, which an impl written by hand gets,
 /// names none, so the decision alone confirms it.
 #[cgp_impl(new OrphanConflictStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<OrphanConflict>)]
+#[uses(CanReadDiagnostic, CanHelpClass<OrphanConflict>, CanPlanClass<OrphanConflict>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -33,6 +33,6 @@ where
         }
         let caret = Self::primary_span(diag)?;
         let conflict = self.fact_cx(handle?).classify_orphan_conflict(caret)?;
-        Some(Claim::Take(self.reshape_of(&conflict)))
+        Some(Claim::Take(self.reshape_class(&conflict)))
     }
 }

@@ -3,6 +3,7 @@
 use cargo_cgp_cause::{
     CanMergeCauses, Causes, ChainNode, DepNode, HasChainTypes, HasLeafType, Subject,
 };
+use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_anchors::{
     AnchorInput, AnchorKind, AnchorResolver, AnchorResolverComponent, AnchorRule, HasAnchorRule,
@@ -11,13 +12,13 @@ use cargo_cgp_rustc_anchors::{
 use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_check_impls::can_use_component_supertrait;
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_rustc_solver::holds;
-use cargo_cgp_rustc_walk::ResolveLeaves;
+use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
 use rustc_middle::ty::print::PrintTraitRefExt as _;
-use rustc_middle::ty::{self, Upcast as _};
+use rustc_middle::ty::{self, TyCtxt, Upcast as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -25,7 +26,8 @@ use crate::enclosing_impls::{enclosing_trait_impls, is_about_impl};
 
 /// The impl-site anchor: resolves the root cause(s) of a CGP wiring failure reported *inside a
 /// hand-written `impl` block*. A bound of the impl's own `where` clause at the caret comes first,
-/// when it requires a CGP consumer trait of a context. Its failure is that context's own. Otherwise
+/// when it requires a CGP consumer trait of a context, or an entry of a context's table. Its
+/// failure is that context's own. Otherwise
 /// an impl on a context fails for its unmet supertraits that are CGP consumer traits or blanket
 /// traits, with the tree headed by the impl's own trait. `None` when no enclosing impl has either,
 /// or when the walk finds no cause behind it.
@@ -54,10 +56,10 @@ impl<'tcx> AnchorResolver {
                 continue;
             }
             // The impl's own `where` clause can name a concrete context (`where Inner: CanCompute`
-            // on a provider, `where App: CanRun` on a wrapper of a foreign type), and the compiler
-            // reports such a bound failing at the bound itself. That is a real wiring failure, so
-            // recover it as the consumer obligation it is, de-duplicating into that context's own
-            // check.
+            // on a provider, `where App: CanRun` on a wrapper of a foreign type, `where Table:
+            // DelegateComponent<Key>` on a hand-written entry), and the compiler reports such a
+            // bound failing at the bound itself. That is a real wiring failure, so recover it as
+            // the obligation it is, de-duplicating into that context's own check.
             if let Some(resolved) = self.where_bound_on_context(impl_did, spans) {
                 return Some(resolved);
             }
@@ -87,16 +89,17 @@ impl<'tcx> AnchorResolver {
             // reported on its own rather than de-duplicated into the `check_components!` entry for
             // the supertrait.
             let obligation: ty::PolyTraitClause<'_> = ty::Binder::dummy(trait_ref).upcast(tcx);
-            if let Some((class, causes)) = self.wrapper_consumer_causes(obligation, context) {
+            if let Some(found) = self.wrapper_consumer_causes(obligation, context) {
                 return Some(Resolved {
                     context: context.to_string(),
                     consumers: vec![trait_ref.print_only_trait_path().to_string()],
                     // A type is a context where it carries wiring. That of a consumer trait is
                     // always named as one, as the walk from its check names it.
-                    subject_is_context: matches!(class, ResolvedClass::Consumer(_))
+                    subject_is_context: matches!(found.class, ResolvedClass::Consumer(_))
                         || carries_wiring(tcx, context),
-                    class,
-                    causes,
+                    class: found.class,
+                    causes: found.causes,
+                    growing: found.growing,
                 });
             }
         }
@@ -113,18 +116,22 @@ impl HasAnchorRule for ImplSite {
 }
 
 /// Recover a dependency named directly in an impl's own `where` clause, at the bound one of the
-/// primary `spans` lies on: an unmet `Ctx: Consumer` bound whose `Ctx` is a *concrete* context
-/// ([`is_context_adt`]) and whose trait is a CGP consumer (`where Inner: CanCompute` on a provider,
-/// `where App: CanRun` on a wrapper of another type). Walked as the consumer obligation it is, it
-/// yields that context's own root-cause tree: the same `Resolved` the context's `check_components!`
-/// entry produces, so the two de-duplicate. `None` when no such bound lies at the caret, or when
-/// the walk finds no cause behind one. A normal provider's dependencies bind the *generic* context
-/// (`Ctx: HasName`, `Self` a type parameter), which is no context ADT, so this fires only on a
-/// concrete one.
+/// primary `spans` lies on: an unmet bound on a *concrete* context ([`is_context_adt`]) whose trait
+/// is a CGP consumer (`where Inner: CanCompute` on a provider, `where App: CanRun` on a wrapper of
+/// another type) or a lookup in the context's table ([`is_lookup_of_other_key`]). Walked as the
+/// obligation it is, a consumer trait yields that context's own root-cause tree: the same
+/// `Resolved` the context's `check_components!` entry produces, so the two de-duplicate. `None`
+/// when no such bound lies at the caret, or when the walk finds no cause behind one. A normal
+/// provider's dependencies bind the *generic* context (`Ctx: HasName`, `Self` a type parameter),
+/// which is no context ADT, so this fires only on a concrete one.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 fn where_bound_on_context<'tcx>(&self, impl_did: DefId, spans: &[Span]) -> Option<Resolved> {
     let tcx = self.tcx();
+    let impl_ref = tcx
+        .impl_trait_ref(impl_did)
+        .instantiate_identity()
+        .skip_norm_wip();
     for &(clause, bound_span) in tcx.clauses_of(impl_did).clauses {
         if !spans.iter().any(|&span| bound_span.overlaps(span)) {
             continue;
@@ -136,25 +143,56 @@ fn where_bound_on_context<'tcx>(&self, impl_did: DefId, spans: &[Span]) -> Optio
         if !is_context_adt(tcx, trait_ref.self_ty()) {
             continue;
         }
-        if consumer_provider_trait(tcx, trait_ref.def_id).is_none() {
+        if consumer_provider_trait(tcx, trait_ref.def_id).is_none()
+            && !is_lookup_of_other_key(tcx, impl_ref, trait_ref)
+        {
             continue;
         }
         if holds(tcx, bound) {
             continue;
         }
-        if let Some(resolved) = self.resolve_leaves(bound) {
+        if let Some(mut resolved) = self.resolve_leaves(bound) {
+            class_for(tcx, bound).apply(&mut resolved);
             return Some(resolved);
         }
     }
     None
 }
 
+/// Whether `bound`, of the impl of `impl_ref`, looks up an entry in a table for another key than
+/// the one that the impl itself writes an entry for.
+///
+/// An entry that requires its own key of another table forwards to that table, as the arrow of
+/// `delegate_components!` does. The anchor of such an entry reads its failure as that of the
+/// component that the entry wires.
+fn is_lookup_of_other_key<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    impl_ref: ty::TraitRef<'tcx>,
+    bound: ty::TraitRef<'tcx>,
+) -> bool {
+    is_cgp_item(
+        tcx,
+        bound.def_id,
+        DELEGATE_COMPONENT_TRAIT,
+        CGP_COMPONENT_CRATE,
+    ) && (bound.def_id != impl_ref.def_id || bound.args.type_at(1) != impl_ref.args.type_at(1))
+}
+
+/// What the walks from the supertraits of a wrapper trait found.
+struct WrapperCauses {
+    /// Whether the wrapper is itself a CGP consumer trait, as a class for the wording of the
+    /// header.
+    class: ResolvedClass,
+    /// The causes behind every supertrait, headed by the wrapper.
+    causes: Causes<RealLeaf>,
+    /// The first larger requirement of the first of these lookups that grows.
+    growing: Option<String>,
+}
+
 /// Recover the causes of each unmet supertrait of a wrapper obligation `Self: Wrapper` that is a
 /// CGP consumer trait or a blanket trait, whose `Self` is the `context` [`ImplSite`] read, each
-/// tree headed by the wrapper's own `trait impl` node. Returns whether the wrapper is itself a CGP
-/// consumer, as a class (for the header wording), and the causes, or `None` when no such supertrait
-/// is unmet for a cause that the walk finds, so a plain bound like `Send` is skipped rather than
-/// mis-recovered.
+/// tree headed by the wrapper's own `trait impl` node. `None` when no such supertrait is unmet for
+/// a cause that the walk finds, so a plain bound like `Send` is skipped rather than mis-recovered.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -166,7 +204,7 @@ fn wrapper_consumer_causes<'tcx>(
     &self,
     obligation: ty::PolyTraitClause<'tcx>,
     context: ty::Ty<'tcx>,
-) -> Option<(ResolvedClass, Causes<RealLeaf>)> {
+) -> Option<WrapperCauses> {
     let tcx = self.tcx();
     let trait_ref = obligation.skip_binder().trait_ref;
     let wrapper = trait_ref.print_only_trait_path().to_string();
@@ -176,6 +214,7 @@ fn wrapper_consumer_causes<'tcx>(
     };
 
     let mut causes: Vec<Causes<RealLeaf>> = Vec::new();
+    let mut growing: Option<String> = None;
     // Each supertrait the wrapper trait carries, instantiated for this `Self`. A CGP consumer trait
     // among them that does not hold is the wiring failure the wrapper surfaces.
     for &(clause, _) in tcx
@@ -205,6 +244,7 @@ fn wrapper_consumer_causes<'tcx>(
             continue;
         };
         causes.push(resolved.causes);
+        growing = growing.or(resolved.growing);
     }
 
     if causes.is_empty() {
@@ -223,5 +263,9 @@ fn wrapper_consumer_causes<'tcx>(
     } else {
         ResolvedClass::Wrapper(WrapperFailure)
     };
-    Some((class, causes))
+    Some(WrapperCauses {
+        class,
+        causes,
+        growing,
+    })
 }

@@ -65,6 +65,10 @@ program never counts, whatever its bounds name.
 
 Another provider tells a built-in type, such as a number or a tuple, from one that a crate defines.
 
+`DispatchOverlapReaders` holds the answers to the questions that `cargo-cgp-dispatch-overlaps`
+defines. A context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.dispatch_overlaps: DispatchOverlapReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

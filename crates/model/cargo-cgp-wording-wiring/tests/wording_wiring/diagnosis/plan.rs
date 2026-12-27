@@ -335,3 +335,35 @@ fn plans_a_use_site_method_failure() {
         Some("[CGP-E001] missing field `name` on `Person`")
     );
 }
+
+// Concern: a block that lists causes beside a lookup that grows would read as complete, and the
+//   reader would meet the growth only once the causes are fixed.
+// Handled: one more note says so.
+// Property: the note is there exactly when a lookup grows, after the note on the causes. The
+//   headlines, the helps, and the note on the causes do not depend on it.
+#[test]
+fn a_lookup_that_grows_adds_one_note_alone() {
+    let plan_with = |growing: Option<&str>| {
+        let resolved = Resolved {
+            growing: growing.map(str::to_owned),
+            ..cgp_resolved(
+                "Rectangle",
+                &["CanCalculateArea"],
+                vec![missing_field_cause()],
+            )
+        };
+        let message = "the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied";
+        plan_resolved(DiagKind::Check, Some(message), &resolved, &empty_names())
+    };
+    let (alone, beside) = (
+        plan_with(None),
+        plan_with(Some("CanCalculateArea<Vec<u8>>")),
+    );
+    let note = "the lookup also grows at every step (`CanCalculateArea<Vec<u8>>`, …)".to_owned();
+    assert_eq!(notes(&alone).len(), 1);
+    assert_eq!(notes(&beside), [notes(&alone), vec![note]].concat());
+    assert_eq!(beside.header, alone.header);
+    assert_eq!(beside.class_header, alone.class_header);
+    assert_eq!(beside.declined_header, alone.declined_header);
+    assert_eq!(beside.helps, alone.helps);
+}

@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Telling the impl of a composite from any other.
 #[cgp_component(CompositeImplRecognizer)]
+#[prefix(@cargo_cgp.builder_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeCompositeImpl {
     /// Whether the impl `impl_did` is of this crate and `#[cgp_builder]` wrote it. The macro is
@@ -15,6 +16,7 @@ pub trait CanRecognizeCompositeImpl {
 
 /// Listing the types that an impl's bounds set.
 #[cgp_component(OutputBoundLister)]
+#[prefix(@cargo_cgp.builder_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanListOutputBounds {
     /// The bounds of the impl `impl_did` that set an associated type to a type, in the compiler's

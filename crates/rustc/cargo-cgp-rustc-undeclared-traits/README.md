@@ -63,6 +63,10 @@ find an impl's own parameter, tell whether a type holds it, and recognize a blan
 that of a `#[cgp_fn]`. All of them work without the compiler's type check, which has failed on the
 call.
 
+`UndeclaredTraitReaders` holds the answers to the questions that `cargo-cgp-undeclared-traits`
+defines. A context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.undeclared_traits: UndeclaredTraitReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

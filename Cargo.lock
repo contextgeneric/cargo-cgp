@@ -45,6 +45,7 @@ dependencies = [
 name = "cargo-cgp-body-mistakes"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
@@ -52,13 +53,20 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
- "cargo-cgp-trait-misuse",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
 [[package]]
 name = "cargo-cgp-borrow-shape"
 version = "0.2.0"
+
+[[package]]
+name = "cargo-cgp-bound-text"
+version = "0.2.0"
+dependencies = [
+ "cargo-cgp-rewrite",
+]
 
 [[package]]
 name = "cargo-cgp-bounds"
@@ -92,6 +100,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -131,6 +140,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -178,6 +188,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
+ "cargo-cgp-wiring-overflow",
  "cgp",
 ]
 
@@ -198,6 +209,7 @@ dependencies = [
 name = "cargo-cgp-dispatch-overlaps"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-byte-range",
  "cargo-cgp-claim",
  "cargo-cgp-dispatch",
@@ -205,7 +217,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
- "cargo-cgp-trait-misuse",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -279,6 +291,7 @@ dependencies = [
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-name-map",
  "cargo-cgp-rustc-resolver",
+ "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-undeclared-requirements",
  "cargo-cgp-rustc-wiring-names",
  "cargo-cgp-stage",
@@ -303,6 +316,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cargo-cgp-wiring-key",
  "cgp",
 ]
@@ -408,6 +422,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -479,6 +494,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -543,6 +559,7 @@ dependencies = [
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -691,7 +708,9 @@ dependencies = [
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-exprs",
+ "cargo-cgp-rustc-fields",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-import-paths",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
@@ -786,7 +805,6 @@ dependencies = [
  "cargo-cgp-check-tables",
  "cargo-cgp-claim",
  "cargo-cgp-data",
- "cargo-cgp-diagnosis-plan",
  "cargo-cgp-dispatch",
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-entry-generics",
@@ -828,6 +846,7 @@ dependencies = [
  "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-module-types",
@@ -1035,6 +1054,7 @@ dependencies = [
  "cargo-cgp-byte-range",
  "cargo-cgp-caret",
  "cargo-cgp-cause",
+ "cargo-cgp-item-names",
  "cargo-cgp-leaf",
  "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-blanket-traits",
@@ -1126,8 +1146,10 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-caret",
  "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+ "cgp",
 ]
 
 [[package]]
@@ -1296,6 +1318,7 @@ dependencies = [
  "cargo-cgp-rewrite",
  "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-diag",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-overflow",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-signals",
@@ -1350,6 +1373,7 @@ dependencies = [
 name = "cargo-cgp-rustc-trait-misuse"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-rustc-components",
@@ -1569,6 +1593,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-cgp-stage-testing"
+version = "0.2.0"
+dependencies = [
+ "cargo-cgp-facts",
+ "cargo-cgp-stage",
+ "cgp",
+]
+
+[[package]]
 name = "cargo-cgp-strip-paths"
 version = "0.2.0"
 dependencies = [
@@ -1591,15 +1624,16 @@ dependencies = [
 name = "cargo-cgp-trait-misuse"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-byte-range",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-item-names",
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
- "cargo-cgp-rewrite",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -1622,6 +1656,7 @@ dependencies = [
 name = "cargo-cgp-undeclared-requirements"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-byte-range",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
@@ -1631,6 +1666,7 @@ dependencies = [
  "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -1645,6 +1681,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cgp",
 ]
 
@@ -1686,6 +1723,7 @@ dependencies = [
  "cargo-cgp-plan",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cargo-cgp-wiring-key",
  "cgp",
 ]
@@ -1698,6 +1736,7 @@ version = "0.2.0"
 name = "cargo-cgp-wiring-names"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-byte-range",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
@@ -1706,6 +1745,7 @@ dependencies = [
  "cargo-cgp-signals",
  "cargo-cgp-similar",
  "cargo-cgp-stage",
+ "cargo-cgp-stage-testing",
  "cargo-cgp-trait-misuse",
  "cgp",
 ]

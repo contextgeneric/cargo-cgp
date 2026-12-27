@@ -14,4 +14,23 @@ error[E0277]: [CGP-E002] missing field `name` on `App`
    = help: a similar field exists on `App`: `nmae`
    = help: add the field `name` to `App`
 
+error[E0277]: `Mark` doesn't implement `std::fmt::Display`
+  --> src/main.rs:55:10
+   |
+55 |     show(greet_with(&app));
+   |     ---- ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `Mark`
+  --> src/main.rs:18:1
+   |
+18 | pub struct Mark;
+   | ^^^^^^^^^^^^^^^
+note: required by a bound in `show`
+  --> src/main.rs:48:12
+   |
+48 | fn show<T: Display>(_value: T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
 For more information about this error, try `rustc --explain E0277`.

@@ -11,11 +11,10 @@ use cargo_cgp_facts::{
     SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring_names::{
-    AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
-    ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
-    EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
-    HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
-    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
+    ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder,
+    HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
     KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
     NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
     OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
@@ -29,10 +28,6 @@ use cgp::prelude::*;
 /// A place in the source: where it starts, and its text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct At(pub u32, pub &'static str);
-
-/// Where the provider of an attribute ends, and where the impl under one starts.
-pub const PROVIDER_END: u32 = 500;
-pub const IMPL_START: u32 = 900;
 
 /// One component of a program, by the paths of its three definitions.
 #[derive(Debug, Clone, Copy)]
@@ -249,8 +244,18 @@ impl RequirementPrinter {
         impl_did.to_owned()
     }
 
-    fn print_item(&self, item: DefId) -> String {
-        last(item).to_owned()
+    /// An item whose name another one has goes by its whole path, as in the compiler's messages.
+    fn print_item(
+        &self,
+        #[implicit] marked: &Vec<(&'static str, &'static str)>,
+        item: DefId,
+    ) -> String {
+        let is_taken = |(_, key): &(&str, DefId)| *key != item && last(key) == last(item);
+        if marked.iter().any(is_taken) {
+            item.to_owned()
+        } else {
+            last(item).to_owned()
+        }
     }
 }
 
@@ -335,17 +340,10 @@ impl EditablePlaceRecognizer for NamesCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = At})]
+#[use_type(HasDefIdType.{DefId = &'static str})]
 impl AttributeReader for NamesCx {
     fn attribute_source(&self, _impl_did: DefId) -> Option<AttributeSource> {
         self.attribute.clone()
-    }
-
-    fn attribute_place(&self, _impl_did: DefId, place: AttributePlace) -> Option<Span> {
-        Some(match place {
-            AttributePlace::AfterProvider => At(PROVIDER_END, ""),
-            AttributePlace::BeforeImpl(back) => At(IMPL_START - back, ""),
-        })
     }
 }
 
@@ -405,28 +403,14 @@ impl ByteRangeReader {
 
 delegate_components! {
     NamesCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<At>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<At>,
+        @cargo_cgp.wiring_names: AnswerFromLists,
         [
-            NameSlotListerComponent,
-            OtherEntryFinderComponent,
-            WrittenKeyReaderComponent,
-            ProviderHeaderFinderComponent,
-            MarkedKeyReaderComponent,
-            ComponentListerComponent,
-            KeyedConsumerFinderComponent,
-            NamedDefinitionFinderComponent,
-            ProviderNameListerComponent,
-            RequirementPrinterComponent,
-            ParamNameListerComponent,
-            ScopeReaderComponent,
             ImportPathFinderComponent,
-            HidingCrateFinderComponent,
-            ImportPathCounterComponent,
-            UsePlaceFinderComponent,
-            EditablePlaceRecognizerComponent,
-            AttributeReaderComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             ProviderTraitFinderComponent,

@@ -1,13 +1,13 @@
 #![feature(prelude_import)]
 //! Log fields that are not `LogValue`s, from an implicit argument, a call, under another key,
-//! behind references, and at a level chosen at runtime.
+//! behind references, at a level chosen at runtime, behind a dereference, and from a constant.
 //!
 //! The tool names each field by its key and its type without references. Its help writes the
-//! shorthand over the key, as `?who`, which records a variable `who`. That does not fit
-//! `log_other_key`, whose variable is `user`.
+//! shorthand over the key, as `?user`, which records a variable `user`. The value of `log_call` is
+//! no variable, and that of `log_other_key` is a variable of another name, so neither has a help.
+//! The shorthand also records a variable that the value dereferences, and a constant.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -245,6 +245,91 @@ where
                     LogEvent {
                         site: &__CGP_LOG_SITE,
                         message: format_args!("any"),
+                        fields: LogFields::new(
+                            __CGP_LOG_KEYS,
+                            &[__cgp_log_value_0 as &dyn LogValue],
+                        ),
+                    },
+                );
+            }
+        };
+    }
+}
+///The trait for the `log_deref` operation.
+pub trait LogDeref {
+    ///The `log_deref` operation.
+    fn log_deref(&self, user: &User);
+}
+impl<__Context__> LogDeref for __Context__
+where
+    Self: CanFilterLog<LevelInfo>
+        + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
+{
+    fn log_deref(&self, user: &User) {
+        {
+            static __CGP_LOG_SITE: LogSite = LogSite::new(
+                "ui",
+                "ui",
+                "src/main.rs",
+                61u32,
+            );
+            const __CGP_LOG_KEYS: &[&str; 1] = &["user"];
+            if <Self as CanFilterLog<
+                LevelInfo,
+            >>::log_enabled(&LevelInfo, &__CGP_LOG_SITE, __CGP_LOG_KEYS) {
+                let __cgp_log_value_0 = &(*user);
+                <Self as CanLogWithContext<
+                    LevelInfo,
+                    LogEvent<'_>,
+                >>::log_with_context(
+                    ::core::borrow::Borrow::<Self>::borrow(&self),
+                    LevelInfo,
+                    LogEvent {
+                        site: &__CGP_LOG_SITE,
+                        message: format_args!("deref"),
+                        fields: LogFields::new(
+                            __CGP_LOG_KEYS,
+                            &[__cgp_log_value_0 as &dyn LogValue],
+                        ),
+                    },
+                );
+            }
+        };
+    }
+}
+const LIMIT: Id = Id;
+///The trait for the `log_constant` operation.
+pub trait LogConstant {
+    ///The `log_constant` operation.
+    fn log_constant(&self);
+}
+impl<__Context__> LogConstant for __Context__
+where
+    Self: CanFilterLog<LevelInfo>
+        + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
+{
+    fn log_constant(&self) {
+        {
+            static __CGP_LOG_SITE: LogSite = LogSite::new(
+                "ui",
+                "ui",
+                "src/main.rs",
+                69u32,
+            );
+            const __CGP_LOG_KEYS: &[&str; 1] = &["LIMIT"];
+            if <Self as CanFilterLog<
+                LevelInfo,
+            >>::log_enabled(&LevelInfo, &__CGP_LOG_SITE, __CGP_LOG_KEYS) {
+                let __cgp_log_value_0 = &(LIMIT);
+                <Self as CanLogWithContext<
+                    LevelInfo,
+                    LogEvent<'_>,
+                >>::log_with_context(
+                    ::core::borrow::Borrow::<Self>::borrow(&self),
+                    LevelInfo,
+                    LogEvent {
+                        site: &__CGP_LOG_SITE,
+                        message: format_args!("constant"),
                         fields: LogFields::new(
                             __CGP_LOG_KEYS,
                             &[__cgp_log_value_0 as &dyn LogValue],

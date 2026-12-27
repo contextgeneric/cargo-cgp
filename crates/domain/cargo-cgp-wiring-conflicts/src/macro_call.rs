@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Telling whether an impl and a place come from one macro call.
 #[cgp_component(MacroCallComparer)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasSpanType.Span)]
 pub trait CanCompareMacroCalls {
     /// Whether the place that the impl `impl_did` is spanned on comes from the same macro call as

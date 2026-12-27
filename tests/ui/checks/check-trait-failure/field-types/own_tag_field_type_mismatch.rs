@@ -2,15 +2,13 @@
 //! requires.
 //!
 //! `App` implements `HasField` by hand for the tag `Volume`, with a `u32`, and `GreetByVolume`
-//! requires a `u64` there. The tag spells no name, so the tool takes the requirement for an
-//! ordinary bound. It says that `App: HasField<Volume>` is not satisfied, although `App` implements
-//! it, and drops both types, which rustc's error states.
+//! requires a `u64` there. The tag spells no name, so the output cannot name a field. It must name
+//! the tag and both types, and not say that `App` lacks `HasField<Volume>`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E005 CGP-E101 CGP-E102 CGP-E116
 
 use cgp::core::field::traits::HasField;
 use cgp::prelude::*;

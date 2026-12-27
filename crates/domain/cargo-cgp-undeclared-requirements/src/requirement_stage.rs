@@ -3,17 +3,18 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
-    AbstractTypeUse, ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement,
+    AbstractTypeUse, ClassifyUndeclaredRequirement, Declaration, DetectedUndeclaredRequirement,
     HasUnimportedMemory, IsUnresolvedTypeAt, Requirement, UndeclaredRequirement,
     UnimportedAbstractType, UnmetRequirement, names_context_bound_text, names_requirement_text,
+    share_a_name,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
@@ -32,6 +33,7 @@ use crate::{
     HasUnimportedMemory,
     DetectUndeclared<Handle>,
     IsExplainedByUse,
+    CanHelpClass<UndeclaredRequirement>,
     CanPlanClass<UndeclaredRequirement>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
@@ -51,29 +53,37 @@ impl<Handle> Stage<Handle> {
             return Some(Claim::Drop);
         }
         reported_impls.push(detected.impl_did);
-        let mut requirements = Vec::new();
-        for required in detected.requirements {
-            if self.is_explained_by_use(&required, detected.impl_did) {
-                continue;
-            }
-            let UnmetRequirement {
-                bound, type_name, ..
-            } = required;
-            requirements.push(Requirement {
-                import: type_name.map(|name| format!("{bound}.{name}")),
-                bound,
-            });
-        }
-        if requirements.is_empty() {
+        let mut unmet = detected.requirements;
+        unmet.retain(|required| !self.is_explained_by_use(required, detected.impl_did));
+        if unmet.is_empty() {
             return Some(Claim::Drop);
         }
+        let requirements = named_requirements(unmet);
         let undeclared = UndeclaredRequirement {
             provider_trait: detected.provider_trait,
             provider: detected.provider,
             requirements,
         };
-        Some(Claim::Take(self.reshape_of(&undeclared)))
+        Some(Claim::Take(self.reshape_class(&undeclared)))
     }
+}
+
+/// Each of `unmet` with its declaration, which none of them has where one name stands for two items
+/// among them.
+fn named_requirements<DefId: PartialEq>(unmet: Vec<UnmetRequirement<DefId>>) -> Vec<Requirement> {
+    let is_ambiguous = share_a_name(&unmet);
+    let named = unmet.into_iter().map(|required| {
+        let bound = required.bound;
+        let declaration = if is_ambiguous || !required.is_declarable {
+            Declaration::Unwritable
+        } else if let Some(name) = required.type_name {
+            Declaration::UseType(format!("{bound}.{name}"))
+        } else {
+            Declaration::Uses(bound.clone())
+        };
+        Requirement { bound, declaration }
+    });
+    named.collect()
 }
 
 /// The provider and the requirements that `diag` is about: an `E0277` on the generated context, on
@@ -146,7 +156,12 @@ pub fn is_explained_by_use(&mut self, required: &UnmetRequirement<DefId>, impl_d
 /// the requirement that names the trait is where the use is recognized. Returns whether one was
 /// found.
 #[cgp_fn]
-#[uses(IsUnresolvedTypeAt, CanEditBuffer, CanPlanClass<UnimportedAbstractType>)]
+#[uses(
+    IsUnresolvedTypeAt,
+    CanEditBuffer,
+    CanHelpClass<UnimportedAbstractType>,
+    CanPlanClass<UnimportedAbstractType>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 pub fn convert_unresolved_type(
     &mut self,
@@ -154,6 +169,6 @@ pub fn convert_unresolved_type(
     bare_uses: &[ByteRange],
 ) -> bool {
     let is_use = |diag: &Diagnostic| Self::is_unresolved_type_at(diag, bare_uses);
-    let reshape: Reshape = self.reshape_of(unimported);
+    let reshape: Reshape = self.reshape_class(unimported);
     self.reshape_first(&is_use, reshape).is_some()
 }

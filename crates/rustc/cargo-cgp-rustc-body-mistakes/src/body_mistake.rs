@@ -29,7 +29,7 @@ use rustc_ast::LitKind;
 use rustc_hir::def::{DefKind, Res};
 use rustc_hir::{
     self as hir, CoroutineDesugaring, CoroutineKind, CoroutineSource, Expr, ExprKind, GenericArg,
-    HirId, MatchSource, Node, PatKind, QPath,
+    HirId, MatchSource, Node, PatKind, QPath, UnOp,
 };
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode, Upcast as _};
@@ -347,7 +347,12 @@ impl<'tcx> LogCallLister {
                             let value = log_value_cast(tcx, value)?;
                             let ty = field_value_ty(tcx, value);
                             let ty = ty.map(|ty| settled_ty(tcx, ty, site.function).peel_refs());
-                            Some(LogField { key, ty })
+                            let is_variable_of_key = is_variable_named(tcx, value, &key);
+                            Some(LogField {
+                                key,
+                                ty,
+                                is_variable_of_key,
+                            })
                         })
                         .collect(),
                 })
@@ -451,6 +456,31 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx
     let typer = ExprTyper::new(&infcx);
     let ty = typer.resolve(typer.ty(value)?);
     (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
+}
+
+/// Whether `value` is the variable, the constant, or the static `name`. A reference to it counts,
+/// and so does what it refers to, `*name`. The value behind a pointer type, such as a guard, is
+/// another one than the pointer that has the name.
+fn is_variable_named<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>, name: &str) -> bool {
+    match value.kind {
+        ExprKind::AddrOf(_, _, inner) => is_variable_named(tcx, inner, name),
+        ExprKind::Unary(UnOp::Deref, inner) => {
+            field_value_ty(tcx, inner).is_some_and(Ty::is_ref)
+                && is_variable_named(tcx, inner, name)
+        }
+        ExprKind::Path(QPath::Resolved(None, path)) => {
+            let is_value = matches!(
+                path.res,
+                Res::Local(_)
+                    | Res::Def(
+                        DefKind::Const | DefKind::Static { .. } | DefKind::ConstParam,
+                        _
+                    )
+            );
+            matches!(path.segments, [only] if is_value && only.ident.as_str() == name)
+        }
+        _ => false,
+    }
 }
 
 /// The text of `expr` when it is a string literal, as each key that the macro writes is.

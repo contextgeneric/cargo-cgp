@@ -1,16 +1,15 @@
 //! Tests for the wording of the mistakes in a check table.
 //!
-//! Each mistake's header and help are pure functions over its rustc-free model, so they are driven
-//! over hand-built mistakes; the decisions fill the same models in from the generated items an
-//! error lands on.
+//! The providers of each mistake's header and help word its rustc-free model, here over hand-built
+//! mistakes. The decisions fill the same models in from the generated items an error lands on.
 
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckConflict, CheckForm, CheckOfNonComponent, CheckTraitName,
-    DuplicateCheck, DuplicateCheckTrait, check_at_unit_parameters_help,
-    check_of_non_component_help, duplicate_check_help, duplicate_check_trait_help,
-    plan_check_at_unit_parameters, plan_check_of_non_component, plan_duplicate_check,
-    plan_duplicate_check_trait,
+    DuplicateCheck, DuplicateCheckTrait, HelpCheckAtUnitParameters, HelpCheckOfNonComponent,
+    HelpDuplicateCheck, HelpDuplicateCheckTrait, PlanCheckAtUnitParameters,
+    PlanCheckOfNonComponent, PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 
 // Property: a conflict names the entry as the table wrote it and the context, and says what it is
 //   with. The `help` names two entries only where the table has two, and the attribute where the
@@ -66,8 +65,8 @@ fn a_conflict_of_a_check_names_its_kind() {
             form: form.clone(),
             conflict,
         };
-        assert_eq!(plan_duplicate_check(&mistake), header);
-        assert_eq!(duplicate_check_help(&mistake), help);
+        assert_eq!(PlanDuplicateCheck::plan_class(&(), &mistake).header, header);
+        assert_eq!(HelpDuplicateCheck::class_helps(&(), &mistake), [help]);
     }
     let of_provider = DuplicateCheck {
         context: "App".to_owned(),
@@ -76,12 +75,12 @@ fn a_conflict_of_a_check_names_its_kind() {
         conflict: CheckConflict::RepeatedProvider,
     };
     assert_eq!(
-        plan_duplicate_check(&of_provider),
+        PlanDuplicateCheck::plan_class(&(), &of_provider).header,
         "[CGP-E015] `check_components!` checks the provider `GreetHello` more than once for `App`"
     );
     assert_eq!(
-        duplicate_check_help(&of_provider),
-        "name each provider once in `#[check_providers(...)]`"
+        HelpDuplicateCheck::class_helps(&(), &of_provider),
+        ["name each provider once in `#[check_providers(...)]`"]
     );
 }
 
@@ -106,10 +105,14 @@ fn two_tables_with_a_derived_check_trait_name_the_context_and_their_macro() {
             first: form.clone(),
             second: form.clone(),
         };
-        assert_eq!(plan_duplicate_check_trait(&mistake), header, "{form:?}");
         assert_eq!(
-            duplicate_check_trait_help(&mistake),
-            "merge the two tables, or name one table's check trait with `#[check_trait(...)]`",
+            PlanDuplicateCheckTrait::plan_class(&(), &mistake).header,
+            header,
+            "{form:?}"
+        );
+        assert_eq!(
+            HelpDuplicateCheckTrait::class_helps(&(), &mistake),
+            ["merge the two tables, or name one table's check trait with `#[check_trait(...)]`"],
             "{form:?}",
         );
     }
@@ -127,12 +130,12 @@ fn two_tables_with_a_given_check_trait_name_it() {
         second: CheckForm::CheckComponents,
     };
     assert_eq!(
-        plan_duplicate_check_trait(&mistake),
+        PlanDuplicateCheckTrait::plan_class(&(), &mistake).header,
         "[CGP-E016] two `check_components!` tables in one module name their check trait `CheckApp`",
     );
     assert_eq!(
-        duplicate_check_trait_help(&mistake),
-        "merge the two tables, or give one of them another `#[check_trait(...)]` name",
+        HelpDuplicateCheckTrait::class_helps(&(), &mistake),
+        ["merge the two tables, or give one of them another `#[check_trait(...)]` name"],
     );
 }
 
@@ -148,12 +151,12 @@ fn tables_of_two_macros_with_a_given_check_trait_name_each_macro() {
         second: CheckForm::DelegateAndCheckComponents,
     };
     assert_eq!(
-        plan_duplicate_check_trait(&mistake),
+        PlanDuplicateCheckTrait::plan_class(&(), &mistake).header,
         "[CGP-E016] a `check_components!` table and a `delegate_and_check_components!` table in one module name their check trait `CheckApp`",
     );
     assert_eq!(
-        duplicate_check_trait_help(&mistake),
-        "give one of the tables another `#[check_trait(...)]` name",
+        HelpDuplicateCheckTrait::class_helps(&(), &mistake),
+        ["give one of the tables another `#[check_trait(...)]` name"],
     );
 }
 
@@ -167,31 +170,43 @@ fn a_check_at_unit_parameters_names_the_parameters_to_check() {
     };
     let delegate_and_check = mistake(CheckForm::DelegateAndCheckComponents, &["Rectangle"]);
     assert_eq!(
-        plan_check_at_unit_parameters(&delegate_and_check),
+        PlanCheckAtUnitParameters::plan_class(&(), &delegate_and_check).header,
         "[CGP-E060] the check of `AreaCalculatorComponent` on `App` names no parameters, so it \
          checks the component at the unit parameters `()`",
     );
     assert_eq!(
-        check_at_unit_parameters_help(&delegate_and_check),
-        "check it at the parameters its provider implements: `#[check_params(Rectangle)]`",
+        HelpCheckAtUnitParameters::class_helps(&(), &delegate_and_check),
+        ["check it at the parameters its provider implements: `#[check_params(Rectangle)]`"],
     );
     assert_eq!(
-        check_at_unit_parameters_help(&mistake(CheckForm::CheckComponents, &["Rectangle"])),
-        "check it at the parameters its provider implements: `AreaCalculatorComponent: Rectangle`",
+        HelpCheckAtUnitParameters::class_helps(
+            &(),
+            &mistake(CheckForm::CheckComponents, &["Rectangle"])
+        ),
+        [
+            "check it at the parameters its provider implements: `AreaCalculatorComponent: Rectangle`"
+        ],
     );
     assert_eq!(
-        check_at_unit_parameters_help(&mistake(
-            CheckForm::CheckComponents,
-            &["Rectangle", "Circle"]
-        )),
-        "check it at the parameters its provider implements: `AreaCalculatorComponent: [Rectangle, Circle]`",
+        HelpCheckAtUnitParameters::class_helps(
+            &(),
+            &mistake(CheckForm::CheckComponents, &["Rectangle", "Circle"])
+        ),
+        [
+            "check it at the parameters its provider implements: `AreaCalculatorComponent: [Rectangle, Circle]`"
+        ],
     );
     assert_eq!(
-        check_at_unit_parameters_help(&mistake(
-            CheckForm::DelegateAndCheckComponents,
-            &["Rectangle", "Circle"],
-        )),
-        "check it at the parameters its provider implements: `#[check_params(Rectangle, Circle)]`",
+        HelpCheckAtUnitParameters::class_helps(
+            &(),
+            &mistake(
+                CheckForm::DelegateAndCheckComponents,
+                &["Rectangle", "Circle"],
+            )
+        ),
+        [
+            "check it at the parameters its provider implements: `#[check_params(Rectangle, Circle)]`"
+        ],
     );
 }
 
@@ -204,11 +219,11 @@ fn a_check_of_no_component_asks_for_a_key() {
         key: "NotAKey".to_owned(),
     };
     assert_eq!(
-        plan_check_of_non_component(&mistake),
+        PlanCheckOfNonComponent::plan_class(&(), &mistake).header,
         "[CGP-E062] the check of `NotAKey` on `App` names no component",
     );
     assert_eq!(
-        check_of_non_component_help(),
-        "name the key that `#[cgp_component]` defines, such as `GreeterComponent`",
+        HelpCheckOfNonComponent::class_helps(&(), &mistake),
+        ["name the key that `#[cgp_component]` defines, such as `GreeterComponent`"],
     );
 }

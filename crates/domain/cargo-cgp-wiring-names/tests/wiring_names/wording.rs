@@ -2,21 +2,20 @@
 //! `[CGP-E040]` to `[CGP-E044]`), and of a component a provider header derives that does not
 //! (`[CGP-E041]`, `[CGP-E070]`).
 //!
-//! Each mistake's header, note, and help are pure functions over its rustc-free model, driven here
-//! over hand-built values; `derived_component_name_fix_message` words the fix that replaces a help,
-//! and `component_import_line` the line the import's fix inserts.
+//! The providers of each mistake's header, note, and help word its rustc-free model, here over
+//! hand-built values. `component_import_line` words the line that the import's fix inserts.
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
-    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared,
-    ProviderNotDeclared, cgp_impl_provider_not_declared_help, component_import_line,
-    component_not_imported_help, component_not_in_module_help, component_not_in_module_note,
-    component_private_help, consumer_trait_as_key_help, derived_component_name_fix_message,
-    derived_component_name_help, derived_component_name_note, key_names_no_component_help,
-    path_type_not_declared_help, plan_cgp_impl_provider_not_declared, plan_component_not_imported,
-    plan_component_not_in_module, plan_component_private, plan_consumer_trait_as_key,
-    plan_derived_component_name, plan_key_names_no_component, plan_path_type_not_declared,
-    plan_provider_not_declared, provider_not_declared_help,
+    ConsumerTraitAsKey, DerivedComponentName, HelpCgpImplProviderNotDeclared,
+    HelpComponentNotImported, HelpComponentNotInModule, HelpComponentPrivate,
+    HelpConsumerTraitAsKey, HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey,
+    HelpPathTypeNotDeclared, HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey,
+    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
+    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, ProviderNotDeclared, component_import_line,
 };
 
 #[test]
@@ -26,12 +25,12 @@ fn a_consumer_trait_as_a_key_names_its_component() {
         component: "GreeterComponent".to_owned(),
     };
     assert_eq!(
-        plan_consumer_trait_as_key(&name),
+        PlanConsumerTraitAsKey::plan_class(&(), &name).header,
         "[CGP-E040] the wiring key `CanGreet` is a consumer trait, but a key names a component",
     );
     assert_eq!(
-        consumer_trait_as_key_help(&name),
-        "name its component instead: `GreeterComponent`",
+        HelpConsumerTraitAsKey::class_helps(&(), &name),
+        ["name its component instead: `GreeterComponent`"],
     );
 }
 
@@ -42,12 +41,12 @@ fn a_component_not_in_scope_names_its_import() {
         path: "cgp::core::error::ErrorTypeProviderComponent".to_owned(),
     };
     assert_eq!(
-        plan_component_not_imported(&name),
+        PlanComponentNotImported::plan_class(&(), &name).header,
         "[CGP-E041] the component `ErrorTypeProviderComponent` is not in scope",
     );
     assert_eq!(
-        component_not_imported_help(&name),
-        "import it with `use cgp::core::error::ErrorTypeProviderComponent;`",
+        HelpComponentNotImported::class_helps(&(), &name),
+        ["import it with `use cgp::core::error::ErrorTypeProviderComponent;`"],
     );
 }
 
@@ -79,12 +78,28 @@ fn a_key_guessed_from_a_trait_names_the_real_component() {
         component: "ScalarTypeProviderComponent".to_owned(),
     };
     assert_eq!(
-        plan_key_names_no_component(&name),
+        PlanKeyNamesNoComponent::plan_class(&(), &name).header,
         "[CGP-E042] the wiring key `HasScalarTypeComponent` names no component",
     );
     assert_eq!(
-        key_names_no_component_help(&name),
-        "name the component of `HasScalarType` instead: `ScalarTypeProviderComponent`",
+        HelpKeyNamesNoComponent::class_helps(&(), &name),
+        ["name the component of `HasScalarType` instead: `ScalarTypeProviderComponent`"],
+    );
+}
+
+#[test]
+fn a_misspelled_key_names_the_similar_component() {
+    let name = MisspelledKey {
+        key: "GreeterComponet".to_owned(),
+        component: "GreeterComponent".to_owned(),
+    };
+    assert_eq!(
+        PlanMisspelledKey::plan_class(&(), &name).header,
+        "[CGP-E042] the wiring key `GreeterComponet` names no component",
+    );
+    assert_eq!(
+        HelpMisspelledKey::class_helps(&(), &name),
+        ["a component with a similar name exists: `GreeterComponent`"],
     );
 }
 
@@ -96,18 +111,18 @@ fn an_undeclared_provider_has_a_help_only_for_a_near_miss() {
         near_miss: None,
     };
     assert_eq!(
-        plan_provider_not_declared(&without),
+        PlanProviderNotDeclared::plan_class(&(), &without).header,
         "[CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared",
     );
-    assert_eq!(provider_not_declared_help(&without), None);
+    assert!(HelpProviderNotDeclared::class_helps(&(), &without).is_empty());
     let with = ProviderNotDeclared {
         provider: "GreetHelo".to_owned(),
         key: "GreeterComponent".to_owned(),
         near_miss: Some("GreetHello".to_owned()),
     };
     assert_eq!(
-        provider_not_declared_help(&with).as_deref(),
-        Some("a provider of `GreeterComponent` with a similar name exists: `GreetHello`"),
+        HelpProviderNotDeclared::class_helps(&(), &with),
+        ["a provider of `GreeterComponent` with a similar name exists: `GreetHello`"],
     );
 }
 
@@ -117,12 +132,12 @@ fn a_cgp_impl_provider_not_declared_names_the_new_keyword() {
         provider: "GreetHello".to_owned(),
     };
     assert_eq!(
-        plan_cgp_impl_provider_not_declared(&name),
+        PlanCgpImplProviderNotDeclared::plan_class(&(), &name).header,
         "[CGP-E038] the provider `GreetHello` is not declared",
     );
     assert_eq!(
-        cgp_impl_provider_not_declared_help(&name),
-        "declare it with `#[cgp_impl(new GreetHello)]`",
+        HelpCgpImplProviderNotDeclared::class_helps(&(), &name),
+        ["declare it with `#[cgp_impl(new GreetHello)]`"],
     );
 }
 
@@ -133,25 +148,25 @@ fn an_undeclared_path_type_has_a_help_only_for_a_whole_segment() {
         whole_segment: true,
     };
     assert_eq!(
-        plan_path_type_not_declared(&segment),
+        PlanPathTypeNotDeclared::plan_class(&(), &segment).header,
         "[CGP-E044] the type `Missing` in a wiring path is not declared",
     );
     assert_eq!(
-        path_type_not_declared_help(&segment).as_deref(),
-        Some(
+        HelpPathTypeNotDeclared::class_helps(&(), &segment),
+        [
             "declare or import the type `Missing`, or write the segment in lowercase to make it a \
              symbol"
-        ),
+        ],
     );
     let nested = PathTypeNotDeclared {
         name: "Missing".to_owned(),
         whole_segment: false,
     };
     assert_eq!(
-        plan_path_type_not_declared(&nested),
+        PlanPathTypeNotDeclared::plan_class(&(), &nested).header,
         "[CGP-E044] the type `Missing` in a wiring path is not declared",
     );
-    assert_eq!(path_type_not_declared_help(&nested), None);
+    assert!(HelpPathTypeNotDeclared::class_helps(&(), &nested).is_empty());
 }
 
 #[test]
@@ -162,18 +177,22 @@ fn a_header_through_a_module_without_the_component_names_the_defining_module() {
         trait_path: "crate::components::Greeter".to_owned(),
     };
     assert_eq!(
-        plan_component_not_in_module(&name),
+        PlanComponentNotInModule::plan_class(&(), &name).header,
         "[CGP-E041] the component `GreeterComponent` is not in module `crate::facade`",
     );
     assert_eq!(
-        component_not_in_module_note(&name),
-        "the header names its provider trait through `crate::facade`, so the macro names the \
-         trait's component through that module too",
+        PlanComponentNotInModule::plan_class(&(), &name).notes,
+        [
+            "the header names its provider trait through `crate::facade`, so the macro names the \
+             trait's component through that module too"
+        ],
     );
     assert_eq!(
-        component_not_in_module_help(&name),
-        "name the trait as `crate::components::Greeter`, through the module that defines its \
-         component, or re-export `GreeterComponent` from `crate::facade` beside the trait",
+        HelpComponentNotInModule::class_helps(&(), &name),
+        [
+            "name the trait as `crate::components::Greeter`, through the module that defines its \
+             component, or re-export `GreeterComponent` from `crate::facade` beside the trait"
+        ],
     );
 }
 
@@ -187,12 +206,12 @@ fn a_private_component_names_the_crate_that_can_export_it() {
         exported_trait: "Greeter".to_owned(),
     };
     assert_eq!(
-        plan_component_private(&name),
+        PlanComponentPrivate::plan_class(&(), &name).header,
         "[CGP-E041] the component `GreeterComponent` is private in `shop`",
     );
     assert_eq!(
-        component_private_help(&name),
-        "export `GreeterComponent` from `shop` beside the trait `Greeter`",
+        HelpComponentPrivate::class_helps(&(), &name),
+        ["export `GreeterComponent` from `shop` beside the trait `Greeter`"],
     );
 }
 
@@ -203,24 +222,24 @@ fn a_renamed_import_names_the_real_component_in_the_attribute() {
         written: "G".to_owned(),
         provider_trait: "Greeter".to_owned(),
         component: "GreeterComponent".to_owned(),
-        attribute: "#[cgp_impl(new GreetHello: GreeterComponent)]".to_owned(),
+        attribute: Some("#[cgp_impl(new GreetHello: GreeterComponent)]".to_owned()),
         imports_component: true,
     };
     assert_eq!(
-        plan_derived_component_name(&name),
-        "[CGP-E070] the header derives the component `GComponent` from the trait name `G`, but \
-         the component of `Greeter` is `GreeterComponent`",
+        PlanDerivedComponentName::plan_class(&(), &name).header,
+        "[CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the \
+         component of `Greeter` is `GreeterComponent`",
     );
     assert_eq!(
-        derived_component_name_note(&name).as_deref(),
-        Some(
+        PlanDerivedComponentName::plan_class(&(), &name).notes,
+        [
             "`G` imports `Greeter` under another name, so the import of `GreeterComponent` reads \
              as unused while the header names `G`"
-        ),
+        ],
     );
     assert_eq!(
-        derived_component_name_help(&name),
-        "name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`",
+        HelpDerivedComponentName::class_helps(&(), &name),
+        ["name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`"],
     );
 }
 
@@ -231,13 +250,17 @@ fn a_renamed_key_names_the_attribute_form_without_a_note() {
         written: "AreaCalculator".to_owned(),
         provider_trait: "AreaCalculator".to_owned(),
         component: "AreaComponent".to_owned(),
-        attribute: "#[cgp_impl(new UnitArea: AreaComponent)]".to_owned(),
+        attribute: Some("#[cgp_impl(new UnitArea: AreaComponent)]".to_owned()),
         imports_component: true,
     };
-    assert_eq!(derived_component_name_note(&name), None);
+    assert!(
+        PlanDerivedComponentName::plan_class(&(), &name)
+            .notes
+            .is_empty()
+    );
     assert_eq!(
-        derived_component_name_help(&name),
-        "name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]`",
+        HelpDerivedComponentName::class_helps(&(), &name),
+        ["name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]`"],
     );
 }
 
@@ -248,21 +271,41 @@ fn a_renamed_import_without_the_component_s_import_has_no_note() {
         written: "G".to_owned(),
         provider_trait: "Greeter".to_owned(),
         component: "GreeterComponent".to_owned(),
-        attribute: "#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]".to_owned(),
+        attribute: Some(
+            "#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]".to_owned(),
+        ),
         imports_component: false,
     };
-    assert_eq!(derived_component_name_note(&name), None);
+    assert!(
+        PlanDerivedComponentName::plan_class(&(), &name)
+            .notes
+            .is_empty()
+    );
 }
 
-// Property: the fix of a derived name says that it imports the component exactly when it does.
+// Property: a header whose component the program cannot name gets no help, and keeps the header of
+//   one whose component it can name.
 #[test]
-fn a_derived_name_s_fix_says_whether_it_imports_the_component() {
+fn a_derived_name_of_a_component_that_cannot_be_named_has_no_help() {
+    let nameable = DerivedComponentName {
+        derived: "GreeterComponent".to_owned(),
+        written: "Greeter".to_owned(),
+        provider_trait: "Greeter".to_owned(),
+        component: "shop::GreeterComponent".to_owned(),
+        attribute: Some("#[cgp_impl(new GreetHello: shop::GreeterComponent)]".to_owned()),
+        imports_component: false,
+    };
+    let unnameable = DerivedComponentName {
+        attribute: None,
+        ..nameable.clone()
+    };
     assert_eq!(
-        derived_component_name_fix_message(false),
-        "name the component in the attribute",
+        HelpDerivedComponentName::class_helps(&(), &nameable).len(),
+        1
     );
+    assert!(HelpDerivedComponentName::class_helps(&(), &unnameable).is_empty());
     assert_eq!(
-        derived_component_name_fix_message(true),
-        "import the component and name it in the attribute",
+        PlanDerivedComponentName::plan_class(&(), &unnameable),
+        PlanDerivedComponentName::plan_class(&(), &nameable),
     );
 }

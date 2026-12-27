@@ -1,17 +1,15 @@
 error[E0599]: [CGP-E030] the trait `Tally` is used but not declared as a dependency
-  --> src/main.rs:20:10
+  --> src/main.rs:21:10
    |
-20 |     self.tally() * 2
+21 |     self.tally() * 2
    |          ^^^^^
    |
    = help: declare it as a dependency with `#[uses(Tally)]`
 
-error[E0599]: [CGP-E030] the trait `CanTally` is used but not declared as a dependency
-  --> src/main.rs:28:15
+error[E0599]: [CGP-E030] the trait `Tally` is used but not declared as a dependency
+  --> src/main.rs:29:15
    |
-28 |         Self::tally(self) * 3
+29 |         Self::tally(self) * 3
    |               ^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(Tally)]`
 
 For more information about this error, try `rustc --explain E0599`.

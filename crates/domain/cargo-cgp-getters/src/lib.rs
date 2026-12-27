@@ -17,9 +17,8 @@ pub use copy_facts::{
     ReturnCopyChecker, ReturnCopyCheckerComponent,
 };
 pub use getter_copy::{
-    CopyBound, GetterParam, GetterReturnsNonCopy, OwnedGetter, PlanGetterReturnsNonCopy,
-    declare_bounds_text, getter_returns_non_copy_helps, lent_return, param_text,
-    plan_getter_returns_non_copy,
+    CopyBound, GetterParam, GetterReturnsNonCopy, HelpGetterReturnsNonCopy, OwnedGetter,
+    PlanGetterReturnsNonCopy, declare_bounds_text, lent_return, param_text,
 };
 pub use getter_copy_decision::ClassifyGetterReturnsNonCopy;
 pub use getter_copy_stage::GetterReturnsNonCopyStage;

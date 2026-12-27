@@ -36,6 +36,7 @@ impl AnchorResolver {
             class: ResolvedClass::Consumer(ConsumerFailure),
             subject_is_context: true,
             causes: Causes::<RealLeaf>::default(),
+            growing: None,
         })
     }
 }

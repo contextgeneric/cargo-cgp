@@ -3,7 +3,7 @@
 use cargo_cgp_facts::ProjectionMismatch;
 use cargo_cgp_fields::{
     CanFindFieldIssue as _, CanNameFieldCause as _, Field, FieldFix, FieldIssue, FieldLeaf,
-    FieldTypeMismatch,
+    FieldTyText, FieldTypeMismatch,
 };
 
 use super::fact_cx::TestTy::{self, Builder, Index, Named, Symbol};
@@ -140,7 +140,7 @@ fn a_missing_field_has_the_facts_of_its_helps() {
         issue: FieldIssue::Missing,
         fix: FieldFix {
             confirmed: true,
-            ty: Some("u32".to_owned()),
+            ty: Some(FieldTyText::Writable("u32".to_owned())),
             ..FieldFix::default()
         },
     };
@@ -154,6 +154,19 @@ fn a_missing_field_has_the_facts_of_its_helps() {
     assert_eq!(slip.similar.as_deref(), Some("first_name"));
     let position = unmet(&cx, "Pair", "1").fix;
     assert_eq!(position.index_tag.as_deref(), Some("Index<1>"));
+}
+
+// Property: the type of a missing field says whether its text leaves out a lifetime.
+#[test]
+fn a_missing_field_says_whether_its_type_omits_a_lifetime() {
+    let mut cx = program();
+    cx.required = vec![("HasAge", Symbol("age"), Named("&str"))];
+    let text = "&str".to_owned();
+    let writable = Some(FieldTyText::Writable(text.clone()));
+    assert_eq!(unmet(&cx, "App", "age").fix.ty, writable);
+    cx.borrowing = vec![Named("&str")];
+    let omitted = Some(FieldTyText::OmitsLifetime(text));
+    assert_eq!(unmet(&cx, "App", "age").fix.ty, omitted);
 }
 
 /// The cause where the field `name` of `owner` has to be `expected`.

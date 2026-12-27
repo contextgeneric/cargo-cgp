@@ -1,5 +1,5 @@
-//! Which loops of a growing lookup a walk has met, so that it goes through none of them again in
-//! every branch.
+//! Which loops a walk has met in a lookup that grows or that it gave up, so that it goes through
+//! none of them again in every branch.
 
 use crate::repeating_tail;
 
@@ -21,11 +21,29 @@ pub struct Stage<DefId> {
     pub on_provider: bool,
 }
 
-/// The loops that one walk has met, each by its stages.
+/// How the walk ended in a loop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoopEnd {
+    /// The walk reached a limit, and nothing showed that the lookup grows.
+    GivenUp,
+    /// The lookup was seen to grow.
+    Grows,
+}
+
+/// A loop that a walk has met.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KnownLoop<DefId> {
+    /// The stages of the loop, without an order.
+    pub stages: Vec<Stage<DefId>>,
+    /// How the walk ended in it: `Grows` once one of its branches was seen to grow.
+    pub end: LoopEnd,
+}
+
+/// The loops that one walk has met.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KnownLoops<DefId> {
-    /// The stages of each loop, without an order.
-    pub loops: Vec<Vec<Stage<DefId>>>,
+    /// Each loop, once.
+    pub loops: Vec<KnownLoop<DefId>>,
 }
 
 impl<DefId> Default for KnownLoops<DefId> {
@@ -36,34 +54,84 @@ impl<DefId> Default for KnownLoops<DefId> {
 }
 
 impl<DefId: Copy + PartialEq> KnownLoops<DefId> {
-    /// Learn the loop that `path` ends in ([`loop_at_end`]). A path without one teaches nothing.
-    pub fn learn(&mut self, path: &[Stage<DefId>]) {
-        let found = loop_at_end(path);
-        if !found.is_empty() && !self.loops.contains(&found) {
-            self.loops.push(found);
+    /// Learn the loop that `path` ends in ([`loop_at_end`]), where the walk ended as `end`. A path
+    /// without a loop teaches nothing, and a loop that has grown once stays one that grows.
+    pub fn learn(&mut self, path: &[Stage<DefId>], end: LoopEnd) {
+        let stages = loop_at_end(path);
+        if stages.is_empty() {
+            return;
+        }
+        match self.loops.iter_mut().find(|known| known.stages == stages) {
+            None => self.loops.push(KnownLoop { stages, end }),
+            Some(known) if end == LoopEnd::Grows => known.end = end,
+            Some(_) => {}
         }
     }
 
-    /// Whether `next`, below `path`, would start one more round of a loop that the walk has met.
+    /// How the walk ended in the loop of which `next`, below `path`, would start one more round.
+    /// `None` when it would start no round of a loop that the walk has met.
     ///
     /// The path has to hold the whole loop, and not `next` alone, because a provider of the loop
     /// can stand on the way to another cause as well, as an aggregate provider does on every step.
     ///
-    /// Postcondition: `true` only when `next` is a stage of a loop of which `path` holds each stage
-    /// at least [`WHOLE_ROUNDS`] times.
-    pub fn is_repeated_by(&self, path: &[Stage<DefId>], next: Stage<DefId>) -> bool {
-        self.loops.iter().any(|known| {
-            known.contains(&next)
-                && known
-                    .iter()
-                    .all(|stage| repeats(path, *stage) >= WHOLE_ROUNDS)
-        })
+    /// Postcondition: an end only when `next` is a stage of a loop of which `path` holds each stage
+    /// at least [`WHOLE_ROUNDS`] times. Of several such loops, one that grows decides.
+    pub fn end_of_repeated(&self, path: &[Stage<DefId>], next: Stage<DefId>) -> Option<LoopEnd> {
+        let repeated = |known: &&KnownLoop<DefId>| {
+            let mut stages = known.stages.iter();
+            known.stages.contains(&next)
+                && stages.all(|stage| repeats(path, *stage) >= WHOLE_ROUNDS)
+        };
+        let mut ends = self.loops.iter().filter(repeated).map(|known| known.end);
+        let first = ends.next()?;
+        let grows = first == LoopEnd::Grows || ends.any(|end| end == LoopEnd::Grows);
+        Some(if grows { LoopEnd::Grows } else { first })
+    }
+
+    /// The round of a growing lookup that the end of `route` is in, from zero: the most whole
+    /// rounds that the route goes through of one of the loops that grow. A loop that was given up
+    /// counts for nothing, since its steps can be the items of a long list.
+    pub fn round_of(&self, route: &[Stage<DefId>]) -> usize {
+        let growing = self
+            .loops
+            .iter()
+            .filter(|known| known.end == LoopEnd::Grows);
+        growing
+            .map(|known| rounds_before_end(route, &known.stages))
+            .max()
+            .unwrap_or(0)
     }
 }
 
 /// How often `path` holds `stage`.
 fn repeats<DefId: PartialEq>(path: &[Stage<DefId>], stage: Stage<DefId>) -> usize {
     path.iter().filter(|at| **at == stage).count()
+}
+
+/// How many whole rounds of the loop of `stages` the route to a cause goes through before the round
+/// that the cause is found in.
+///
+/// A round holds each stage of the loop at least once, in any order. So a stage of the loop that
+/// also stands on another way, as an aggregate provider does, makes no round alone.
+///
+/// Postcondition: zero when `route` ends within the first round or never enters the loop, and else
+/// the number of rounds that it completes and goes on from, to another stage of the loop.
+pub fn rounds_before_end<DefId: PartialEq>(
+    route: &[Stage<DefId>],
+    stages: &[Stage<DefId>],
+) -> usize {
+    let mut rounds = 0;
+    let mut met: Vec<&Stage<DefId>> = Vec::new();
+    for stage in route.iter().filter(|stage| stages.contains(stage)) {
+        if met.len() == stages.len() {
+            rounds += 1;
+            met.clear();
+        }
+        if !met.contains(&stage) {
+            met.push(stage);
+        }
+    }
+    rounds
 }
 
 /// The stages of the loop that `path` ends in, each once: those on providers, or all of them where

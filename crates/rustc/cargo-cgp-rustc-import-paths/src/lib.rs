@@ -16,4 +16,4 @@ mod name_in_module;
 pub use import_path::{
     SearchModules, has_one_import_path, hiding_crate, import_path, public_dependency_path,
 };
-pub use name_in_module::{ReadModuleNames, name_in_module};
+pub use name_in_module::{ReadModuleNames, ReadScopesAround, is_in_scope_as, name_in_module};

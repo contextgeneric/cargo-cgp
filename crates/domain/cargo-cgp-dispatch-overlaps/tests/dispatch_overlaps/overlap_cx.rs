@@ -202,17 +202,16 @@ fn own_name(path: &str) -> String {
 
 delegate_components! {
     OverlapCx {
-        SpanTypeProviderComponent: UseType<u32>,
-        [
-            DefIdTypeProviderComponent,
-            TyTypeProviderComponent,
-        ]: UseType<&'static str>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<u32>,
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.dispatch: AnswerFromProgram,
+        @cargo_cgp.dispatch_overlaps: AnswerFromProgram,
         [
             ByteRangeReaderComponent,
             LocalImplListerComponent,
-            AutoDispatchImplRecognizerComponent,
-            AutoDispatchRecognizerComponent,
-            BuiltInTypeRecognizerComponent,
             ParamRecognizerComponent,
             ItemNamerComponent,
             TypeNamerComponent,

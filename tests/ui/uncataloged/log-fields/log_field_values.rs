@@ -1,14 +1,14 @@
 //! Log fields that are not `LogValue`s, from an implicit argument, a call, under another key,
-//! behind references, and at a level chosen at runtime.
+//! behind references, at a level chosen at runtime, behind a dereference, and from a constant.
 //!
 //! The tool names each field by its key and its type without references. Its help writes the
-//! shorthand over the key, as `?who`, which records a variable `who`. That does not fit
-//! `log_other_key`, whose variable is `user`.
+//! shorthand over the key, as `?user`, which records a variable `user`. The value of `log_call` is
+//! no variable, and that of `log_other_key` is a variable of another name, so neither has a help.
+//! The shorthand also records a variable that the value dereferences, and a constant.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;
@@ -53,6 +53,20 @@ pub fn log_references(&self, user: &&mut User) {
 #[handle_log]
 pub fn log_any(&self, level: cgp::core::log::AnyLogLevel, user: &User) {
     log_any_level!(level, user = user; "any");
+}
+
+#[cgp_fn]
+#[handle_log]
+pub fn log_deref(&self, user: &User) {
+    log_info!(user = *user; "deref");
+}
+
+const LIMIT: Id = Id;
+
+#[cgp_fn]
+#[handle_log]
+pub fn log_constant(&self) {
+    log_info!(LIMIT = LIMIT; "constant");
 }
 
 fn main() {}

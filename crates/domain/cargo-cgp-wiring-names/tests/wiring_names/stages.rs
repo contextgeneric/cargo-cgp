@@ -5,22 +5,30 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
     EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, StageComponent,
     UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
-    AttributeSource, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
-    DerivedComponentNameStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, ProviderHeader, UnresolvedWiringOverflowStage,
+    AttributeSource, CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule,
+    ComponentPrivate, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
+    DerivedComponentNameStage, EntryKey, HelpCgpImplProviderNotDeclared, HelpComponentNotImported,
+    HelpComponentNotInModule, HelpComponentPrivate, HelpConsumerTraitAsKey,
+    HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey, HelpPathTypeNotDeclared,
+    HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey, NameSlot, PathTypeNotDeclared,
+    PlanCgpImplProviderNotDeclared, PlanComponentNotImported, PlanComponentNotInModule,
+    PlanComponentPrivate, PlanConsumerTraitAsKey, PlanDerivedComponentName,
+    PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared, PlanProviderNotDeclared,
+    ProviderHeader, ProviderNotDeclared, UnresolvedWiringName, UnresolvedWiringOverflowStage,
 };
+use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::wiring_names::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 
 /// A context that runs the stages, and counts the fact contexts that it builds and the times that
@@ -66,9 +74,9 @@ impl EarlyHeaderReader for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<At>>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         SpanTypeProviderComponent: UseType<At>,
         DiagnosticReaderComponent: ReadTestDiag,
@@ -81,8 +89,28 @@ delegate_components! {
             ConsumerTraitAsKeyStage,
         ]>,
 
+        @ClassPlannerComponent.UnresolvedWiringName: UseDispatch,
+        @ClassHelperComponent.UnresolvedWiringName: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
+        @ClassHelperComponent.ConsumerTraitAsKey: HelpConsumerTraitAsKey,
+        @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
+        @ClassHelperComponent.ComponentNotImported: HelpComponentNotImported,
+        @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassHelperComponent.ComponentNotInModule: HelpComponentNotInModule,
+        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
+        @ClassHelperComponent.ComponentPrivate: HelpComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
+        @ClassHelperComponent.DerivedComponentName: HelpDerivedComponentName,
+        @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassHelperComponent.KeyNamesNoComponent: HelpKeyNamesNoComponent,
+        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
+        @ClassHelperComponent.MisspelledKey: HelpMisspelledKey,
+        @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
+        @ClassHelperComponent.ProviderNotDeclared: HelpProviderNotDeclared,
+        @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
+        @ClassHelperComponent.CgpImplProviderNotDeclared: HelpCgpImplProviderNotDeclared,
+        @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
+        @ClassHelperComponent.PathTypeNotDeclared: HelpPathTypeNotDeclared,
     }
 }
 
@@ -123,11 +151,12 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
 }
 
 /// The diagnostic with `code` and `message` at the caret.
-fn diag(code: u32, message: &'static str) -> TestDiag {
+fn diag(code: u32, message: &'static str) -> TestDiag<At> {
     TestDiag {
         code: Some(code),
         message: Some(message),
         caret: Some(CARET),
+        ..TestDiag::default()
     }
 }
 
@@ -140,7 +169,7 @@ const OVERFLOW: &str = "overflow evaluating the requirement `Person: CanGreet<u3
 // Relies on: the tests of the decisions, and the wording's in `wording.rs`.
 #[test]
 fn each_mistake_is_reported_by_its_stage() {
-    let header_of = |diag: &TestDiag, before: &str| {
+    let header_of = |diag: &TestDiag<At>, before: &str| {
         let claim = TestEmitter::default().run_stage(handle(before), diag);
         match claim {
             Some(Claim::Take(reshape)) => reshape,
@@ -149,14 +178,21 @@ fn each_mistake_is_reported_by_its_stage() {
     };
     let key = header_of(&diag(782, "expected a type, found a trait"), "");
     assert!(key.plan.header.starts_with("[CGP-E040]"));
-    assert_eq!(key.fix, None);
 
-    let edited = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
-    assert!(edited.plan.header.starts_with("[CGP-E070]"));
-    assert!(edited.fix.is_some() && edited.plan.helps.is_empty());
-    let conditional = "#[cfg_attr(all(), cgp_provider)]\n";
-    let worded = header_of(&diag(107, MISSING_GENERICS), conditional);
-    assert!(worded.fix.is_none() && worded.plan.helps.len() == 1);
+    let derived = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
+    assert!(derived.plan.header.starts_with("[CGP-E070]"));
+    assert_eq!(derived.helps.len(), 1);
+
+    let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+    cx.marked = vec![("GreetHello", "here::GreeterComponent")];
+    cx.private = vec![(GREETER.marker, "shop")];
+    let of_private = Some(&*Box::leak(Box::new(cx)));
+    let claim = TestEmitter::default().run_stage(of_private, &diag(277, UNMARKED));
+    let Some(Claim::Take(private)) = claim else {
+        panic!("the stage reshapes the error on a private key");
+    };
+    assert!(private.plan.header.starts_with("[CGP-E041]"));
+    assert_eq!(private.helps.len(), 1);
 }
 
 // Property: of the two errors on one header, the first is reworded and the second dropped, in

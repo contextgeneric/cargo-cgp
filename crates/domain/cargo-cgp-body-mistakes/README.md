@@ -15,8 +15,10 @@ error of another type, a `.raise_error()` whose type nothing declares, and a log
 be logged:
 
 ```rust
-use cargo_cgp_body_mistakes::{PlanWrapForeignError, RaisedBy, SourceError, WrapForeignError};
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_body_mistakes::{
+    HelpWrapForeignError, PlanWrapForeignError, RaisedBy, SourceError, WrapForeignError,
+};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +27,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanWrapForeignError,
+        ClassHelperComponent: HelpWrapForeignError,
     }
 }
 
@@ -42,7 +45,7 @@ assert_eq!(
      `ParseIntError`",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["raise and wrap it in one call: replace `.wrap_error(…)` with \
       `.raise_and_wrap_error::<ParseIntError>(…)`"],
 );

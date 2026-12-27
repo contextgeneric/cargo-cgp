@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Reading the type that an impl requires a field to have.
 #[cgp_component(RequiredFieldTypeReader)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasTyType.Ty)]
 pub trait CanReadRequiredFieldType {
     /// The type that the impl behind `parent` requires for the field of `bound`, one of its

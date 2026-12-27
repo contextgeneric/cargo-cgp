@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Telling the impls that `#[cgp_auto_dispatch]` writes from any other.
 #[cgp_component(AutoDispatchImplRecognizer)]
+#[prefix(@cargo_cgp.dispatch_overlaps in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeAutoDispatchImpl {
     /// Whether the impl `impl_did` is of this crate and `#[cgp_auto_dispatch]` wrote it: the
@@ -18,6 +19,7 @@ pub trait CanRecognizeAutoDispatchImpl {
 
 /// Telling the types that no crate defines from any other.
 #[cgp_component(BuiltInTypeRecognizer)]
+#[prefix(@cargo_cgp.dispatch_overlaps in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeBuiltInType {
     /// Whether `ty` is a type of the language, such as a number, a tuple, an array, a reference, or

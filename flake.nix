@@ -87,7 +87,7 @@
           };
 
           # Build only the two shipped binaries, with the workspace's other published crates
-          # as their dependencies. The two crates that are never published, which serve the
+          # as their dependencies. The crates that are never published, which serve the
           # tests alone, are left out.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 

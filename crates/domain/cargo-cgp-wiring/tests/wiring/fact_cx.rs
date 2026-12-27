@@ -253,23 +253,21 @@ impl NamespaceLookupReader {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.wiring: AnswerFromLists,
         [
             WiringEntryListerComponent,
             KeyDescriberComponent,
             PathSplitterComponent,
-            PathRendererComponent,
             ComponentParamsReaderComponent,
-            SegmentComparerComponent,
             TypeNamerComponent,
-            NamespaceJoinReaderComponent,
             JoinedDelegateReaderComponent,
-            RegisteredPathFinderComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
-            NamespaceLookupReaderComponent,
         ]: AnswerFromLists,
     }
 }

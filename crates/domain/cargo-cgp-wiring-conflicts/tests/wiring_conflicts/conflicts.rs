@@ -1,14 +1,15 @@
 //! Tests for the duplicate-key wiring-conflict wording.
 //!
-//! Each shape's header is a pure function over its rustc-free model, so it is driven directly over
-//! hand-built conflicts, with no compiler, no diagnostic wrapper. The decision fills the same
-//! models in from the facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an
-//! `@`-path renders in bare notation (no `Path!(…)` wrapper).
+//! The provider of each shape's header words its rustc-free model, here over hand-built conflicts,
+//! as does the one of the redirect collision's help. The decision fills the same models in from the
+//! facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an `@`-path renders in
+//! bare notation (no `Path!(…)` wrapper).
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, RedirectCollision,
-    plan_duplicate_redirect, plan_duplicate_wiring, plan_multiple_namespaces,
-    plan_overlapping_wiring, plan_redirect_collision, redirect_collision_help,
+    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
+    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
+    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision,
 };
 use cargo_cgp_wiring_key::WiringKey;
 
@@ -19,7 +20,7 @@ fn duplicate_component_key() {
         key: WiringKey::Component("GreeterComponent".to_owned()),
     };
     assert_eq!(
-        plan_duplicate_wiring(&conflict),
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
         "[CGP-E010] conflicting wiring: `Person` wires component `GreeterComponent` twice",
     );
 }
@@ -31,7 +32,7 @@ fn duplicate_path_key() {
         key: WiringKey::Path("@cgp.core.error.ErrorTypeProviderComponent".to_owned()),
     };
     assert_eq!(
-        plan_duplicate_wiring(&conflict),
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
         "[CGP-E010] conflicting wiring: `App` wires `@cgp.core.error.ErrorTypeProviderComponent` twice",
     );
 }
@@ -44,7 +45,7 @@ fn duplicate_type_key() {
         key: WiringKey::Type("String".to_owned()),
     };
     assert_eq!(
-        plan_duplicate_wiring(&conflict),
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
         "[CGP-E010] conflicting wiring: `DefaultImpls1<ShowImplComponent>` wires type `String` twice",
     );
 }
@@ -57,7 +58,7 @@ fn overlap_bare_component_over_namespace() {
         first: WiringKey::Blanket("DefaultNamespace".to_owned()),
     };
     assert_eq!(
-        plan_overlapping_wiring(&conflict),
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
         "[CGP-E011] conflicting wiring: `App` wires component `ErrorTypeProviderComponent`, which `DefaultNamespace` already covers",
     );
 }
@@ -70,7 +71,7 @@ fn overlap_path_over_namespace() {
         first: WiringKey::Blanket("AppNamespace".to_owned()),
     };
     assert_eq!(
-        plan_overlapping_wiring(&conflict),
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
         "[CGP-E011] conflicting wiring: `App` wires `@app.GreeterComponent`, which `AppNamespace` already covers",
     );
 }
@@ -85,7 +86,7 @@ fn overlap_path_prefix_of_path() {
         first: WiringKey::Path("@cgp.core.error.ErrorTypeProviderComponent".to_owned()),
     };
     assert_eq!(
-        plan_overlapping_wiring(&conflict),
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
         "[CGP-E011] conflicting wiring: `App` wires `@cgp.core.error.ErrorTypeProviderComponent.String`, which `@cgp.core.error.ErrorTypeProviderComponent` already covers",
     );
 }
@@ -100,7 +101,7 @@ fn multiple_namespaces() {
         second: "GreeterTable".to_owned(),
     };
     assert_eq!(
-        plan_multiple_namespaces(&conflict),
+        PlanMultipleNamespaces::plan_class(&(), &conflict).header,
         "[CGP-E012] conflicting wiring: `App` joins both `DefaultNamespace` and `GreeterTable`, but a target type in `delegate_components!` can join only one namespace",
     );
 }
@@ -120,12 +121,12 @@ fn redirect_collides_with_direct_wiring() {
         params: Vec::new(),
     };
     assert_eq!(
-        plan_redirect_collision(&conflict),
+        PlanRedirectCollision::plan_class(&(), &conflict).header,
         "[CGP-E013] conflicting wiring: `Person` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent`",
     );
     assert_eq!(
-        redirect_collision_help(&conflict).as_deref(),
-        Some("wire the provider `GreetHello` with the key `@GreeterComponent`"),
+        HelpRedirectCollision::class_helps(&(), &conflict),
+        ["wire the provider `GreetHello` with the key `@GreeterComponent`"],
     );
 }
 
@@ -142,11 +143,10 @@ fn redirect_of_generic_component_names_a_generic_key() {
         params: vec!["Shape".to_owned()],
     };
     assert_eq!(
-        redirect_collision_help(&conflict).as_deref(),
-        Some(
-            "wire the provider `UseDelegate<AreaTable>` with the key \
-             `@AreaCalculatorComponent.<Shape> Shape`"
-        ),
+        HelpRedirectCollision::class_helps(&(), &conflict),
+        [
+            "wire the provider `UseDelegate<AreaTable>` with the key `@AreaCalculatorComponent.<Shape> Shape`"
+        ],
     );
 
     let conflict = RedirectCollision {
@@ -157,8 +157,8 @@ fn redirect_of_generic_component_names_a_generic_key() {
         params: vec!["A".to_owned(), "B".to_owned()],
     };
     assert_eq!(
-        redirect_collision_help(&conflict).as_deref(),
-        Some("wire the provider `PairProvider` with the key `@PairComponent.<A, B> A.B`"),
+        HelpRedirectCollision::class_helps(&(), &conflict),
+        ["wire the provider `PairProvider` with the key `@PairComponent.<A, B> A.B`"],
     );
 
     // With no provider a reader wrote, there is nothing to wire under the key.
@@ -169,7 +169,7 @@ fn redirect_of_generic_component_names_a_generic_key() {
         provider: None,
         params: vec!["A".to_owned(), "B".to_owned()],
     };
-    assert_eq!(redirect_collision_help(&conflict), None);
+    assert!(HelpRedirectCollision::class_helps(&(), &conflict).is_empty());
 }
 
 #[test]
@@ -181,7 +181,7 @@ fn redirect_without_a_written_provider_has_no_help() {
         provider: None,
         params: Vec::new(),
     };
-    assert_eq!(redirect_collision_help(&conflict), None);
+    assert!(HelpRedirectCollision::class_helps(&(), &conflict).is_empty());
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn duplicate_redirect_to_different_paths() {
         second_path: "@app.bar".to_owned(),
     };
     assert_eq!(
-        plan_duplicate_redirect(&conflict),
+        PlanDuplicateRedirect::plan_class(&(), &conflict).header,
         "[CGP-E014] conflicting wiring: `App` redirects component `FooComponent` twice, to `@app.foo` and to `@app.bar`",
     );
 }
@@ -207,7 +207,7 @@ fn duplicate_redirect_to_same_path() {
         second_path: "@GreeterComponent".to_owned(),
     };
     assert_eq!(
-        plan_duplicate_redirect(&conflict),
+        PlanDuplicateRedirect::plan_class(&(), &conflict).header,
         "[CGP-E014] conflicting wiring: `Person` redirects component `GreeterComponent` twice, both times to `@GreeterComponent`",
     );
 }
@@ -228,10 +228,14 @@ fn keys() -> [WiringKey; 4] {
 #[test]
 fn a_key_wired_twice_is_worded_by_its_kind() {
     let headers = keys().map(|key| {
-        plan_duplicate_wiring(&DuplicateWiring {
-            context: "App".to_owned(),
-            key,
-        })
+        PlanDuplicateWiring::plan_class(
+            &(),
+            &DuplicateWiring {
+                context: "App".to_owned(),
+                key,
+            },
+        )
+        .header
     });
     let wired = |key: &str| format!("[CGP-E010] conflicting wiring: `App` wires {key} twice");
     assert_eq!(
@@ -265,11 +269,15 @@ fn each_overlapping_key_is_worded_by_its_own_kind() {
     for (key, collides) in keys().into_iter().zip(conflicting) {
         for (other, covers) in keys().into_iter().zip(first) {
             assert_eq!(
-                plan_overlapping_wiring(&OverlappingWiring {
-                    context: "App".to_owned(),
-                    conflicting: key.clone(),
-                    first: other,
-                }),
+                PlanOverlappingWiring::plan_class(
+                    &(),
+                    &OverlappingWiring {
+                        context: "App".to_owned(),
+                        conflicting: key.clone(),
+                        first: other,
+                    }
+                )
+                .header,
                 format!(
                     "[CGP-E011] conflicting wiring: `App` wires {collides}, which {covers} already \
                      covers"

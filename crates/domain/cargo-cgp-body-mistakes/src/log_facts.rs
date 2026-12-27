@@ -36,11 +36,15 @@ pub mod log_call_types {
         /// parameter, as in `Option<&str>`. So the type meets the precondition of
         /// [`is_log_value`](super::CanCheckLogValue::is_log_value).
         pub ty: Option<Ty>,
+        /// Whether the value is the variable or the constant that has the key for a name, a
+        /// reference to it, or what it refers to.
+        pub is_variable_of_key: bool,
     }
 }
 
 /// Listing the log calls at a place.
 #[cgp_component(LogCallLister)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasLogCallTypes.LogCall)]
 pub trait CanListLogCalls {
     /// The log calls at `caret`, in the order of the crate's bodies. `#[handle_log]` puts what it
@@ -54,6 +58,7 @@ pub trait CanListLogCalls {
 
 /// Checking whether a type can be logged.
 #[cgp_component(LogValueChecker)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanCheckLogValue {
     /// Whether `ty` implements CGP's `LogValue`, by the impls and by the bounds that `function` and
@@ -68,6 +73,7 @@ pub trait CanCheckLogValue {
 
 /// Checking how a type can be formatted.
 #[cgp_component(FormattingChecker)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckFormatting {
     /// Whether `ty` implements the standard `Debug`, without any bound to rely on.

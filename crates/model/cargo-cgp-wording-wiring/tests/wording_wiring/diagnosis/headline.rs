@@ -185,6 +185,7 @@ fn a_coalesced_block_names_each_subject_when_its_causes_are_mixed() {
     );
     // Two providers checked on one context and failing for different causes are two subjects.
     let provider_check = |provider: &str, cause: Cause| Resolved {
+        growing: None,
         class: ResolvedClass::Provider(ProviderFailure {
             provider: provider.to_owned(),
         }),

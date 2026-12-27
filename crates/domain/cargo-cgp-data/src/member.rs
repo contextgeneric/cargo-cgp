@@ -6,6 +6,7 @@ use cgp::prelude::*;
 
 /// Finding the variant that a program meant by a name.
 #[cgp_component(SimilarVariantFinder)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindSimilarVariant {
     /// The variant of the enum `owner` whose name is a likely slip of `name`, such as `Circle` for
@@ -18,6 +19,7 @@ pub trait CanFindSimilarVariant {
 
 /// Reading the state that an update needs a field to be in.
 #[cgp_component(RequiredStateReader)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasProjectionMismatchType.ProjectionMismatch)]
 pub trait CanReadRequiredState {
     /// The state in which the update behind `mismatch` has to find its field, or `None` when the

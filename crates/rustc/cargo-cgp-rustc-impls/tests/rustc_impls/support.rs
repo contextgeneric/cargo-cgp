@@ -1,11 +1,10 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    BoundedTypeListerComponent, DefIdTypeProviderComponent, ImplHeaderReaderComponent,
-    ItemNamerComponent, LocalImplListerComponent, OwnerImplFinderComponent,
-    TyTypeProviderComponent, TypeNamerComponent,
+    BoundedTypeListerComponent, ImplHeaderReaderComponent, ItemNamerComponent,
+    LocalImplListerComponent, OwnerImplFinderComponent, TypeNamerComponent,
 };
-use cargo_cgp_rustc_handle::{NameItemByDefId, NameTypeByDefinition};
+use cargo_cgp_rustc_handle::{NameItemByDefId, NameTypeByDefinition, RustcFactTypes};
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
@@ -23,8 +22,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         ItemNamerComponent: NameItemByDefId,
         TypeNamerComponent: NameTypeByDefinition,
         OwnerImplFinderComponent: FindOwnerAmongImpls,

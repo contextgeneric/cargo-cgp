@@ -2,12 +2,10 @@
 //! A generic function that takes its context as `impl HasPort` and calls a consumer method that the
 //! argument is not bounded by.
 //!
-//! The `[CGP-E129]` names the cause. Its help asks for the bound `impl HasPort: CanGreet`, which a
-//! signature cannot write. The fix is `impl HasPort + CanGreet`, as rustc's own help says.
+//! The `[CGP-E129]` names the cause. It has no help, since a signature cannot write the bound
+//! `impl HasPort: CanGreet`. The fix is `impl HasPort + CanGreet`.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

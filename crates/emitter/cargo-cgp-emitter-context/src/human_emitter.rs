@@ -4,8 +4,8 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
@@ -13,16 +13,11 @@ use cargo_cgp_emitter::{
     CanFlush, CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
     EmitterCore, InnerEmitterTypeProviderComponent,
 };
-use cargo_cgp_facts::{
-    ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
-};
+use cargo_cgp_facts::ByteRangeReaderComponent;
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
-use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_stage::{
-    ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
-    DiagnosticTypeProviderComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent,
-    MessageSearcherComponent, NoteReaderComponent, SpanReaderComponent, StageComponent,
+    BufferEditorComponent, EarlyHeaderReaderComponent, FactCxBuilderComponent, StageComponent,
     UnprovableRequirementReaderComponent,
 };
 use cgp::core::field::types::Life;
@@ -31,7 +26,7 @@ use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::source_map::SourceMap;
 
-use crate::SharedEmitterComponents;
+use crate::CgpEmitterWiring;
 use crate::memory::EmitterMemory;
 
 /// Transforms CGP diagnostics before handing them to the compiler's emitter for human-readable
@@ -84,36 +79,9 @@ impl Drop for HumanCgpEmitter {
 
 delegate_components! {
     HumanCgpEmitter {
+        namespace CgpEmitterWiring;
+
         InnerEmitterTypeProviderComponent: UseType<AnnotateSnippetEmitter>,
-        [
-            DiagnosticTypeProviderComponent,
-            SpanTypeProviderComponent,
-            DefIdTypeProviderComponent,
-            DiagnosticReaderComponent,
-            MessageSearcherComponent,
-            NoteReaderComponent,
-            SpanReaderComponent,
-            ArgumentReaderComponent,
-            ByteRangeReaderComponent,
-            BufferEditorComponent,
-            UnprovableRequirementReaderComponent,
-            EarlyHeaderReaderComponent,
-            CrateFactReaderComponent,
-            CheckMacroReaderComponent,
-            MessageCxBuilderComponent,
-            FactCxBuilderComponent,
-            CheckEntryPreferrerComponent,
-            DiagnosticResolverComponent,
-            StageComponent,
-            LeafTypeProviderComponent,
-            CauseDescriberComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            ClassPlannerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedEmitterComponents,
     }
 }
 
@@ -132,6 +100,7 @@ check_components! {
         [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             FixClearerComponent,

@@ -1,8 +1,11 @@
-//! How far the walk follows a lookup that grows, over programs whose lookup grows in two branches.
+//! How far the walk follows a lookup that grows, or that goes on beyond a limit of the walk, over
+//! programs whose lookup goes on in two branches.
+
+use std::cell::Cell;
 
 use cargo_cgp_walk::{
-    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, MAX_SIZE,
-    SubResult,
+    CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, LoopEnd, MAX_GROWTH,
+    SubResult, WalkEnd, rounds_before_end,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
@@ -46,8 +49,8 @@ fn branching(node: TestBound) -> Option<Vec<TestBound>> {
 /// Whether the reason of `result` is the lookup that grows from a `Grow`, with its names.
 fn is_named(result: &SubResult<TestFactCx>) -> bool {
     matches!(
-        &result.cut,
-        Some(WiringOverflow::Growing { larger: Some(larger), growing: Some(_) })
+        &result.end,
+        WalkEnd::Cut(WiringOverflow::Growing { larger: Some(larger), growing: Some(_) })
             if larger == "CanShow<Grow<Grow>>"
     )
 }
@@ -65,12 +68,11 @@ fn a_lookup_that_grows_in_two_branches_ends() {
         ..program(branching)
     };
     let result = walk(&cx, shown(Nested(0)));
-    assert!(is_named(&result), "{:?}", result.cut);
-    assert!(result.incomplete);
+    assert!(is_named(&result), "{:?}", result.end);
 }
 
 // Property: a cause beside the lookup that grows stays, before it and after it, and however many
-//   steps of another provider lead there.
+//   steps of another provider lead there. The result names what grows beside it.
 #[test]
 fn a_cause_beside_a_lookup_that_grows_stays() {
     for other in ["Bad", "Step"] {
@@ -78,7 +80,8 @@ fn a_cause_beside_a_lookup_that_grows_stays() {
             let cx = program(branching);
             let result = walk(&cx, shown(ty));
             assert_eq!(causes(&result), ["HasField<name> of App"], "{ty:?}");
-            assert!(result.incomplete, "{ty:?}");
+            assert_eq!(result.end.loop_end(), Some(LoopEnd::Grows), "{ty:?}");
+            assert_eq!(result.growing.as_deref(), Some("CanShow<Grow<Grow>>"));
         }
     }
 }
@@ -112,17 +115,17 @@ fn a_kept_result_is_used_below_a_known_loop() {
     let step = |depth| bound("Shower", Named("ShowGrow"), &[APP, Nested(depth)]);
     let path = [step(0), step(1), step(2)];
     let mut loops = KnownLoops::default();
-    cx.learn_loop(&path, &mut loops);
+    cx.learn_loop(&path, LoopEnd::Grows, &mut loops);
     let next = step(3);
     let cut = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
     let unnamed = WiringOverflow::Growing {
         larger: None,
         growing: None,
     };
-    assert_eq!(cut.cut, Some(unnamed));
+    assert_eq!(cut.end, WalkEnd::Cut(unnamed));
     cx.keep_node((next, APP), SubResult::<TestFactCx>::empty(next));
     let kept = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
-    assert_eq!(kept.cut, None);
+    assert_eq!(kept.end, WalkEnd::Complete);
 }
 
 // Concern: each round costs the trait solver a search to its limit, so 85 rounds to the depth cap
@@ -253,7 +256,7 @@ fn a_lookup_that_doubles_ends_by_its_size() {
         ..program(lacking)
     };
     let result = walk(&cx, shown(Nested(0)));
-    assert!(is_named(&result), "{:?}", result.cut);
+    assert!(is_named(&result), "{:?}", result.end);
     assert_eq!(causes(&result), ["HasField<size> of App"]);
     let deepest = result.reachable.iter().flat_map(|node| node.args).flatten();
     let deepest = deepest.filter_map(|arg| match arg {
@@ -279,7 +282,7 @@ fn an_early_end_changes_neither_the_names_nor_the_causes() {
         };
         let (deep, early) = (walk(&deep, shown(ty)), walk(&early, shown(ty)));
         assert_eq!(paths(&early), paths(&deep), "{ty:?}");
-        assert_eq!(early.cut, deep.cut, "{ty:?}");
+        assert_eq!(early.end, deep.end, "{ty:?}");
         assert!(early.reachable.len() < deep.reachable.len(), "{ty:?}");
     }
 }
@@ -321,25 +324,194 @@ fn a_chain_that_grows_and_ends_keeps_its_cause() {
         };
         let result = walk(&cx, shown(Nested(0)));
         assert_eq!(causes(&result), ["HasField<name> of App"]);
-        assert_eq!(result.cut, None);
-        assert!(!result.incomplete);
+        assert_eq!(result.end, WalkEnd::Complete);
     }
 }
 
-// Concern: such a chain can still pass a size at which its labels fill the memory.
-// Handled: a requirement of more than `MAX_SIZE` parts ends its branch, whatever it holds.
-// Property: the limit is on the parts of the requirement alone.
+thread_local! {
+    /// How many requirements the walk of this test has gone into.
+    static ENTERED: Cell<usize> = const { Cell::new(0) };
+}
+
+/// `lacking`, which counts the requirements that the walk goes into, and fails past a limit. A walk
+/// that doubles at each step would otherwise never end.
+fn counted(node: TestBound) -> Option<Vec<TestBound>> {
+    let entered = ENTERED.get() + 1;
+    ENTERED.set(entered);
+    assert!(entered <= 20 * 100, "the walk goes through its loop again");
+    lacking(node)
+}
+
+// Concern: a long lookup that nothing shows to grow, such as one that uses up a list, can ask for
+//   the rest in two branches. A walk that gave it up and forgot the loop would double at each step,
+//   and never end.
+// Handled: its loop is learned as that of a lookup that grows is.
+// Property: the walk goes into at most twenty requirements for each step to the depth cap, and says
+//   that it gave the lookup up. What each step lacks is reported once, by the nearest route.
+// Reaches: a program without a sign of growth, so that the walk goes down to the cap of 100.
 #[test]
-fn a_requirement_too_large_to_write_ends_its_branch() {
+fn a_lookup_that_is_given_up_in_two_branches_ends() {
+    ENTERED.set(0);
     let cx = TestFactCx {
-        sizes: |ty| match ty {
-            Nested(size) => size as usize,
-            _ => 0,
-        },
         held: |_, _| false,
-        ..program(branching)
+        depth_cap: 100,
+        ..program(counted)
     };
-    let limit = u32::try_from(MAX_SIZE).expect("a small limit");
-    assert!(!cx.grows_without_end(&[], shown(Nested(limit))));
-    assert!(cx.grows_without_end(&[], shown(Nested(limit + 1))));
+    let result = walk(&cx, shown(Nested(0)));
+    assert_eq!(result.end, WalkEnd::GivenUp);
+    assert_eq!(result.growing, None, "nothing shows that it grows");
+    let route = [
+        "CanShow<Grow> of App",
+        "Shower<App, Grow> of ShowGrow",
+        "HasField<size> of App",
+    ];
+    assert_eq!(paths(&result), [route]);
+    assert!(ENTERED.get() > 100, "the walk went down to the cap");
+}
+
+/// `App` shows a `Grow` by `ShowGrow`, which needs a larger one, and asks each type to be named.
+fn naming(node: TestBound) -> Option<Vec<TestBound>> {
+    match (node.trait_name, node.ty, node.args) {
+        ("Shower", Named("ShowGrow"), [_, Some(ty @ Nested(depth))]) => {
+            Some(vec![bound("IsNamed", ty, &[]), shown(Nested(depth + 1))])
+        }
+        _ => branching(node),
+    }
+}
+
+// Concern: a kept part is used again below other nodes, so a count from the start of the walk would
+//   be wrong there.
+// Handled: each node puts its own stage before the routes that it hands up.
+// Property: the route to a cause has the stage of every node from the seed to the node that has the
+//   cause, in their order, and so tells the round that the cause is in, also when a kept part is
+//   used again below another node. `required` is the trait that the cause is about.
+#[test]
+fn a_cause_knows_its_trait_and_its_round() {
+    let cx = program(naming);
+    let stages = [cx.stage_of(bound("Shower", Named("ShowGrow"), &[APP, Nested(0)]))];
+    let rounds = |result: &SubResult<TestFactCx>| -> Vec<_> {
+        let causes = result.causes.iter();
+        causes
+            .map(|cause| (cause.required, rounds_before_end(&cause.route, &stages)))
+            .collect()
+    };
+    // The walk from a seed leaves the later rounds out, so this one starts at a node.
+    let seed = shown(Nested(0));
+    let result = cx.resolve_node(seed, None, APP, &[], 0, &mut KnownLoops::default());
+    let found = rounds(&result);
+    assert!(found.len() > 3, "{found:?}");
+    for (round, cause) in found.iter().enumerate() {
+        assert_eq!(*cause, ("IsNamed", round));
+    }
+
+    // The field that `Bad` needs is found once, and then taken from the cache one step further
+    // down.
+    let cx = program(branching);
+    let nodes = |ty| {
+        [
+            shown(ty),
+            bound("Shower", APP, &[APP, ty]),
+            bound("Shower", Named("ShowAll"), &[APP, ty]),
+        ]
+    };
+    let bad = nodes(Named("Bad"));
+    let field = bound("HasField", APP, &[Named("name")]);
+    for above in [vec![], nodes(Named("Last")).to_vec()] {
+        let seed = above.first().copied().unwrap_or(bad[0]);
+        let result = walk(&cx, seed);
+        let route = above.into_iter().chain(bad).chain([field]);
+        let route: Vec<_> = route.map(|node| cx.stage_of(node)).collect();
+        assert_eq!(result.causes[0].route, route);
+        assert!(cx.kept_node(&(bad[0], APP)).is_some());
+    }
+}
+
+/// `naming`, where the third type also has to be sized, and each type needs a named field of `App`
+/// beside it.
+fn naming_and_more(node: TestBound) -> Option<Vec<TestBound>> {
+    let mut needs = naming(node)?;
+    if let ("Shower", Named("ShowGrow"), [_, Some(ty)]) = (node.trait_name, node.ty, node.args) {
+        if ty == Nested(2) {
+            needs.push(bound("IsSized", ty, &[]));
+        }
+        needs.push(bound("HasField", APP, &[Named("size")]));
+    }
+    Some(needs)
+}
+
+// Concern: the filter on later rounds could take a mistake with it that no earlier round shows, or
+//   a cause that has nothing to do with the lookup.
+// Handled: only a cause on the same trait in an earlier round leaves one out, and a way beside the
+//   loop is in no round of it.
+// Property: a lookup that grows shows the causes of its first round, in their order, a cause of a
+//   later round on a trait that no earlier one lacks, and each cause beside the lookup.
+#[test]
+fn a_growing_lookup_shows_its_first_round() {
+    let first = [
+        "IsNamed of Grow",
+        "IsSized of Grow<Grow<Grow>>",
+        "HasField<size> of App",
+    ];
+    let result = walk(&program(naming_and_more), shown(Nested(0)));
+    let mut found = causes(&result);
+    found.sort_unstable();
+    let mut expected = first.to_vec();
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+
+    let beside = walk(&program(naming_and_more), shown(Pair("Step", "Grow")));
+    let found = causes(&beside);
+    assert!(found.contains(&"HasField<name> of App"), "{found:?}");
+    assert_eq!(found.len(), 1 + first.len(), "{found:?}");
+}
+
+// Concern: each step of a long lookup that uses up a list can lack a trait of its own item.
+// Handled: the filter is for a lookup that grows alone.
+// Property: a lookup that is given up keeps the cause of every step.
+#[test]
+fn a_lookup_that_is_given_up_keeps_every_cause() {
+    let cx = TestFactCx {
+        held: |_, _| false,
+        ..program(naming)
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    assert_eq!(result.end, WalkEnd::GivenUp);
+    let named = result
+        .causes
+        .iter()
+        .filter(|cause| cause.required == "IsNamed");
+    assert!(named.count() > 3);
+}
+
+/// `branching` in one branch, where the first type needs a field of `App`, and each larger one
+/// another field.
+fn labelling(node: TestBound) -> Option<Vec<TestBound>> {
+    match (node.trait_name, node.ty, node.args) {
+        ("CanShow", APP, [Some(Named("Loop")), _]) => Some(vec![shown(Named("Loop"))]),
+        ("Shower", Named("ShowGrow"), [_, Some(Nested(depth))]) => {
+            let read = if depth == 0 { "volume" } else { "pitch" };
+            Some(vec![
+                bound("HasField", APP, &[Named(read)]),
+                shown(Nested(depth + 1)),
+            ])
+        }
+        _ => branching(node),
+    }
+}
+
+// Concern: two missing fields are causes on one trait, so the filter would take the one that only
+//   the larger types read for a repeat of the first.
+// Handled: a cause that comes back unchanged in a further round does not grow, and stays.
+// Property: a lookup that grows shows both fields, each once and by its nearest route, also beside
+//   a cycle, which wins as the end of the walk.
+#[test]
+fn a_cause_that_comes_back_unchanged_stays() {
+    for (ty, above) in [(Nested(0), 0), (Pair("Loop", "Grow"), 2)] {
+        let result = walk(&program(labelling), shown(ty));
+        let fields = ["HasField<volume> of App", "HasField<pitch> of App"];
+        assert_eq!(causes(&result), fields, "{ty:?}");
+        let lengths: Vec<_> = paths(&result).iter().map(Vec::len).collect();
+        assert_eq!(lengths, [above + 3, above + 5], "{ty:?}");
+        assert!(result.growing.is_some(), "{ty:?}");
+    }
 }

@@ -62,6 +62,7 @@ fn a_trait_is_reported_only_in_the_impl_of_a_definition() {
         trait_name: "CanGreet".to_owned(),
         bound: Some("CanGreet".to_owned()),
         unresolved: Vec::new(),
+        is_in_scope: false,
     });
     assert_eq!(classify(&greeting(), &[]), Some(taken));
     let left: [(&str, Change); 5] = [
@@ -432,6 +433,37 @@ fn a_trait_has_the_name_that_the_module_gives_it() {
     assert_eq!(named(&[(FN_IMPL, "shop::Greeter", "Greets")]), own);
 }
 
+// Property: the trait is in scope exactly when the module has a name for it, or a block around the
+//   definition has the name of the bound, which leaves out the arguments. Another name in a block
+//   does not count, and neither does one around another impl.
+#[test]
+fn a_trait_is_in_scope_by_the_name_of_its_bound() {
+    type Names = Vec<(&'static str, &'static str, &'static str)>;
+    let trait_as = |of, name| vec![(of, "shop::CanGreet", name)];
+    let cases: [(Names, Names, bool); 6] = [
+        (vec![], vec![], false),
+        (trait_as(FN_IMPL, "CanGreet"), vec![], true),
+        (trait_as(FN_IMPL, "Greets"), vec![], true),
+        (vec![], trait_as(FN_IMPL, "CanGreet"), true),
+        (vec![], trait_as(FN_IMPL, "Greets"), false),
+        (vec![], trait_as(PROVIDER_IMPL, "CanGreet"), false),
+    ];
+    for (module_names, block_names, expected) in cases {
+        let mut program = greeting();
+        program.traits[1].params = types(&["A"]);
+        program.fixed = vec![fixes(1, "shop::CanGreet", "?Self", &[Some("u8")])];
+        program.module_names.clone_from(&module_names);
+        program.block_names.clone_from(&block_names);
+        match classify(&program, &[]) {
+            Some(Claim::Take(found)) => assert_eq!(
+                found.is_in_scope, expected,
+                "{module_names:?}, {block_names:?}"
+            ),
+            other => panic!("{other:?}"),
+        }
+    }
+}
+
 // Property: the arguments of a call are compared with the function's inputs after the receiver
 //   exactly when the call is a method call, since only a call by a path writes the receiver.
 #[test]
@@ -499,6 +531,7 @@ fn a_bound_has_the_arguments_that_an_attribute_can_name() {
         trait_name: "CanGreet".to_owned(),
         bound: None,
         unresolved: Vec::new(),
+        is_in_scope: false,
     };
     assert_eq!(classify(&program, &[]), Some(Claim::Take(without)));
 }

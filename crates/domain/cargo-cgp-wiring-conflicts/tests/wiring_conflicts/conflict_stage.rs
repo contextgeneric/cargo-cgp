@@ -5,21 +5,22 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, SpanReaderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
-    PlanRedirectCollision, RedirectCollision, WiringConflict, WiringConflictStage,
+    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
+    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
+    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+    WiringConflictStage,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::wiring_conflicts::conflict_cx::ConflictCx;
-use crate::wiring_conflicts::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_conflicts::fact_cx::{TestSpan, bytes};
 
 /// rustc's messages of the two errors on a key that `App` wires twice, and of one on a namespace.
@@ -57,25 +58,31 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<TestSpan>>,
         SpanTypeProviderComponent: UseType<TestSpan>,
         [DiagnosticReaderComponent, SpanReaderComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountConflictCx,
         StageComponent: WiringConflictStage,
 
         @ClassPlannerComponent.DuplicateWiring: PlanDuplicateWiring,
+        @ClassHelperComponent.DuplicateWiring: NoClassHelp,
         @ClassPlannerComponent.OverlappingWiring: PlanOverlappingWiring,
+        @ClassHelperComponent.OverlappingWiring: NoClassHelp,
         @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
+        @ClassHelperComponent.MultipleNamespaces: NoClassHelp,
         @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
+        @ClassHelperComponent.RedirectCollision: HelpRedirectCollision,
         @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
+        @ClassHelperComponent.DuplicateRedirect: NoClassHelp,
         @ClassPlannerComponent.WiringConflict: UseDispatch,
+        @ClassHelperComponent.WiringConflict: UseDispatch,
     }
 }
 
 /// What the stage claims for `diag`, and how many fact contexts it built.
-fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter>>>, usize) {
+fn run(handle: Option<()>, diag: &TestDiag<TestSpan>) -> (Option<Claim<Reshape>>, usize) {
     let mut emitter = TestEmitter {
         built: Cell::new(0),
     };
@@ -84,7 +91,7 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter
 }
 
 /// The `E0119` with `message` whose caret is on the later entry and whose labels are on both.
-fn error(message: &'static str) -> TestDiag {
+fn error(message: &'static str) -> TestDiag<TestSpan> {
     let span = |lo, hi| TestSpan {
         range: bytes(lo, hi),
         from_cgp_macro: true,
@@ -94,7 +101,8 @@ fn error(message: &'static str) -> TestDiag {
         code: Some(119),
         message: Some(message),
         caret: Some(span(30, 40)),
-        labels: vec![span(30, 40), span(10, 20)],
+        label_places: vec![span(10, 20)],
+        ..TestDiag::default()
     }
 }
 
@@ -116,7 +124,6 @@ fn an_error_on_a_key_wired_twice_is_reported_once() {
             )
         );
         assert_eq!(reshape.span, SpanPolicy::Keep);
-        assert_eq!(reshape.fix, None);
     }
     assert_eq!(run(Some(()), &error(PROVIDER_FOR)).0, Some(Claim::Drop));
 }

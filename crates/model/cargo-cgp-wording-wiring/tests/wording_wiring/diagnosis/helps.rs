@@ -20,7 +20,7 @@ fn typed_missing_field(name: &str, owner: &str, ty: Option<&str>) -> Leaf {
         issue: FieldIssue::Missing,
         fix: FieldFix {
             confirmed: true,
-            ty: ty.map(str::to_owned),
+            ty: ty.map(|ty| cargo_cgp_fields::FieldTyText::Writable(ty.to_owned())),
             similar: None,
             index_tag: None,
         },
@@ -140,7 +140,7 @@ fn a_near_miss_is_named_before_the_fix() {
         issue: FieldIssue::Missing,
         fix: FieldFix {
             confirmed: true,
-            ty: Some("String".to_owned()),
+            ty: Some(cargo_cgp_fields::FieldTyText::Writable("String".to_owned())),
             similar: Some("first_name".to_owned()),
             index_tag: None,
         },

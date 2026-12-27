@@ -13,8 +13,8 @@ attribute that declares it. This crate holds that mistake with its code, message
 It also holds the same mistake for an inner provider, which a provider calls without importing it:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_undeclared_traits::{PlanUndeclaredTrait, UndeclaredTrait};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_undeclared_traits::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -23,6 +23,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanUndeclaredTrait,
+        ClassHelperComponent: HelpUndeclaredTrait,
     }
 }
 
@@ -30,6 +31,7 @@ let mistake = UndeclaredTrait {
     trait_name: "GetCount".to_owned(),
     bound: Some("GetCount".to_owned()),
     unresolved: Vec::new(),
+    is_in_scope: true,
 };
 let plan = App.plan_class(&mistake);
 
@@ -38,13 +40,14 @@ assert_eq!(
     "[CGP-E030] the trait `GetCount` is used but not declared as a dependency",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["declare it as a dependency with `#[uses(GetCount)]`"],
 );
 ```
 
-A message has no help when the tool cannot write the bound to declare. Each class of mistake is a
-plain struct, and a context chooses the provider that words it.
+A message has no help when the tool cannot write the bound to declare, or when the trait's name is
+not in scope where the attribute would stand. Each class of mistake is a plain struct, and a context
+chooses the provider that words it.
 
 The crate also decides which of these mistakes a compiler error is about. `UndeclaredTraitStage`
 takes the errors on a call of an undeclared trait, and `MissingUseProviderStage` those on an inner

@@ -1,10 +1,10 @@
 //! Helping with the causes in a context's wiring or a provider's table.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
-use crate::groups::{add_entry_help, missing_entry_lead, missing_wiring_lead, wire_help};
+use crate::groups::{add_entry_help, wire_help};
 use crate::{KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, RoutingHint};
 
 /// Helps with a component that the context does not wire.
@@ -24,10 +24,6 @@ impl CauseHelper<MissingWiring> {
             helps.push(Help::Grouped(wire_help(owner, component)));
         }
         helps
-    }
-
-    fn shared_lead(&self, cause: &MissingWiring) -> Option<Grouped> {
-        Some(missing_wiring_lead(&cause.owner, &cause.component))
     }
 }
 
@@ -54,10 +50,6 @@ impl CauseHelper<MissingRedirectWiring> {
         }
         helps
     }
-
-    fn shared_lead(&self, cause: &MissingRedirectWiring) -> Option<Grouped> {
-        Some(missing_wiring_lead(&cause.context, &cause.path))
-    }
 }
 
 /// Helps with an entry that a provider's table lacks.
@@ -70,10 +62,6 @@ impl CauseHelper<MissingDispatchEntry> {
         } else {
             Vec::new()
         }
-    }
-
-    fn shared_lead(&self, cause: &MissingDispatchEntry) -> Option<Grouped> {
-        Some(missing_entry_lead(&cause.table, &cause.key))
     }
 }
 

@@ -1,20 +1,16 @@
 //! The walk on the compiler's facts, where every requirement that ends a path is its own cause.
 
 use cargo_cgp_bounds::Bound;
-use cargo_cgp_cause::{
-    CauseReconcilerComponent, FieldlessVariantNamerComponent, FixClearerComponent, HasLeafType,
-    LeafTypeProviderComponent, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::{HasLeafType, LeafTypeProviderComponent};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, ComponentKeyReaderComponent, DataDeriveNamerComponent,
-    DataTraitRecognizerComponent, DefIdTypeProviderComponent, DeriveCheckerComponent,
-    DispatchStepReaderComponent, DispatchWalkReaderComponent, HasObligationType,
-    HasProjectionMismatchType, HasTraitRefType, HasTyType, HoldsCheckerComponent,
-    ImplObligationReaderComponent, NilRecognizerComponent, ObligationBuilderComponent,
-    ObligationTypeProviderComponent, ProjectionMismatch, ProviderContextReaderComponent,
+    DataTraitRecognizerComponent, DeriveCheckerComponent, DispatchStepReaderComponent,
+    DispatchWalkReaderComponent, HasObligationType, HasProjectionMismatchType, HasTraitRefType,
+    HasTyType, HoldsCheckerComponent, ImplObligationReaderComponent, NilRecognizerComponent,
+    ObligationBuilderComponent, ProjectionMismatch, ProviderContextReaderComponent,
     ProviderTraitFinderComponent, RedirectRecognizerComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent,
+    TyPrinterComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::{
@@ -26,7 +22,7 @@ use cargo_cgp_rustc_components::{ReadConsumerBlanket, ReadProviderBlanket};
 use cargo_cgp_rustc_data::ReadDeclaredKind;
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
-use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument};
+use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument, RustcFactTypes};
 use cargo_cgp_rustc_keys::{PrintErasedTy, RecognizeRedirectLookup};
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
@@ -55,7 +51,6 @@ use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context of a walk.
 #[derive(Clone, Copy, HasField)]
@@ -66,15 +61,14 @@ pub struct WalkCx<'tcx> {
 
 delegate_components! {
     <'tcx> WalkCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wording: SharedWordings,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         NodeKeyTypeProviderComponent: UseType<NodeKey>,
         LeafTypeProviderComponent: UseType<Leaf>,
         BoundPartsReaderComponent: ReadBoundParts,
-        CauseReconcilerComponent: SharedWordings,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ContextRecognizerComponent: RecognizeContextAdt,
         DataDeriveNamerComponent: LookUpDerive,
@@ -85,8 +79,6 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         FailedCheckExplainerComponent: NameRequirement,
         FieldAccessRecognizerComponent: RecognizeHasField,
-        FieldlessVariantNamerComponent: SharedWordings,
-        FixClearerComponent: SharedWordings,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,
         LeafCaseClassifierComponent: NameRequirement,
@@ -107,7 +99,6 @@ delegate_components! {
         ProviderContextReaderComponent: ReadContextArgument,
         ProviderTraitFinderComponent: ReadConsumerBlanket,
         RedirectRecognizerComponent: RecognizeRedirectLookup,
-        StepOmitterComponent: SharedWordings,
         TableLookupRecognizerComponent: RecognizeDelegateComponent,
         TraitRefReaderComponent: SkipObligationBinder,
         TraitRendererComponent: RenderTraitGenerics,
@@ -117,7 +108,6 @@ delegate_components! {
         ObligationMeasurerComponent: CountParts,
         ObligationComparerComponent: CompareParts,
         OverflowCheckerComponent: AskSolverForOverflow,
-        UnimplementedProviderRecognizerComponent: SharedWordings,
     }
 }
 

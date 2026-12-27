@@ -6,11 +6,14 @@
 // The compiler's internal libraries come from the sysroot through `rustc_private`. The crate that
 // holds them all is `rustc_driver`, which a test of this crate needs to link.
 extern crate rustc_driver as _;
+extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod is_trait_in_scope;
 mod trait_items_named;
 mod traits_with_method;
 
+pub use is_trait_in_scope::is_trait_in_scope;
 pub use trait_items_named::trait_items_named;
 pub use traits_with_method::{SearchTraitsWithMethod, traits_with_method};

@@ -17,9 +17,11 @@ use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
 use cargo_cgp_rustc_diag::{
-    diag_kind, diagnostic_spans, is_no_matching_item, is_question_mark_cascade, main_message_text,
-    mentions_wiring, rewrite_messages, strip_method_probe_advice, subdiag,
+    diag_kind, diagnostic_spans, drop_associated_syntax_advice, is_no_matching_item,
+    is_question_mark_cascade, main_message_text, mentions_wiring, rewrite_messages,
+    strip_method_probe_advice, subdiag,
 };
+use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
@@ -46,7 +48,7 @@ use rustc_span::Span;
 )]
 pub fn resolve_or_rewrite(
     &self,
-    cx: Option<impl CanResolveFailure + CanExplainOverflow>,
+    cx: Option<impl CanResolveFailure + CanExplainOverflow + CanFindLeftOutContext>,
     diag: &mut DiagInner,
 ) -> Resolution {
     if let Some((resolved, span, at_call)) = try_resolve(cx.as_ref(), diag) {
@@ -81,6 +83,16 @@ pub fn resolve_or_rewrite(
         && mentions_wiring(diag)
     {
         strip_method_probe_advice(diag);
+    }
+    // Any other method error keeps the probe's notes, which name the types and the functions, and
+    // loses only the suggestion that cannot compile.
+    if diag.code == Some(E0599)
+        && let Some(caret) = diag.span.primary_span()
+        && let Some(cx) = &cx
+    {
+        drop_associated_syntax_advice(diag, |trait_path, function| {
+            cx.leaves_out_context(caret, trait_path, function)
+        });
     }
     // A wiring overflow is worded by why its lookup never resolves; one the walk does not explain
     // (it follows from an unresolved type, say) keeps rustc's wording.
@@ -155,7 +167,8 @@ pub fn try_resolve(
     // the call's tag argument (a variant extracted twice is an `E0308`). Both are reported while
     // the calling body is type-checked, as the method-bounds `E0599` is, so the solver may run. The
     // first is also what a call through a `#[cgp_auto_dispatch]` trait gives when the enum lacks a
-    // data derive. The gates of the anchors let these two shapes reach only the anchors that read
+    // data derive, and what a call of a consumer trait gives where the provider trait is not
+    // imported. The gates of the anchors let these two shapes reach only the anchors that read
     // them.
     let data_call_only = is_no_matching_item(diag) || diag.code == Some(E0308);
     // Only a diagnostic reporting an unmet obligation has a chain to walk: a projection or

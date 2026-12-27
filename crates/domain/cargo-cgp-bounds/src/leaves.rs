@@ -28,12 +28,17 @@ pub struct UnboundedParameter {
     pub trait_name: String,
     /// The generic item that declares the parameter, e.g. `run`.
     pub item: String,
+    /// The bound that the item has to declare, e.g. `Context: CanGreet`, or `None` where the item
+    /// cannot write it as it stands, since the parameter is an `impl Trait` or the trait has
+    /// another name there.
+    pub bound: Option<String>,
 }
 
 /// An associated type the wiring projects through that carries a different type from the one a
-/// provider requires. As for a field of the wrong type, the trait bound itself
-/// holds and only the `<owner as Trait>::Assoc == expected` projection fails; unlike it, the
-/// projection is *not* `HasField`'s `Value`. The archetype is a CGP [abstract
+/// provider requires. As for a field of the wrong type, the trait bound itself holds and only the
+/// `<owner as Trait>::Assoc == expected` projection fails; unlike it, the projection names no
+/// field, though it can be the `Value` of `HasField` for a tag of the program's own. The archetype
+/// is a CGP [abstract
 /// type](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/abstract-types.md):
 /// the context binds `HasErrorType::Error` to one concrete type by wiring
 /// `ErrorTypeProviderComponent` to `UseType<T>`, while a provider pins it to another with the
@@ -43,7 +48,8 @@ pub struct UnboundedParameter {
 pub struct AssocTypeMismatch {
     /// The associated type's name, e.g. `Error`.
     pub assoc: String,
-    /// The trait that declares it, e.g. `HasErrorType`.
+    /// The trait that declares it, e.g. `HasErrorType`, or with its arguments where they tell two
+    /// such causes apart, e.g. `HasField<Volume>`.
     pub trait_name: String,
     /// The type the projection is taken on: the context for an abstract type, e.g. `App`.
     pub owner: String,

@@ -21,6 +21,7 @@ pub mod conflict_side_types {
 
 /// Recognizing the trait whose impls stand beside those of every entry and provider.
 #[cgp_component(ProviderMarkerRecognizer)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeProviderMarker {
     /// Whether `trait_did` is CGP's `IsProviderFor`, and not a trait of the program with that name.
@@ -29,6 +30,7 @@ pub trait CanRecognizeProviderMarker {
 
 /// Recognizing two impls that the compiler can reject as conflicting.
 #[cgp_component(ImplOverlapRecognizer)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeImplOverlap {
     /// Whether the impls `one` and `other` are of one trait and cover a common case, with some
@@ -42,6 +44,7 @@ pub trait CanRecognizeImplOverlap {
 
 /// Describing the namespace that an entry is in.
 #[cgp_component(NamespaceDescriber)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanDescribeNamespace {
     /// The namespace that the impl `impl_did` has an entry in, as a program names it: by its trait
@@ -58,6 +61,7 @@ pub trait CanDescribeNamespace {
 
 /// Comparing the keys of two entries, each of which may hold parameters of its impl.
 #[cgp_component(KeyComparer)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasTyType.Ty, HasConflictSideType.ConflictSide)]
 pub trait CanCompareKeys {
     /// Whether the key of `general` matches every key that the key of `specific` does, with some

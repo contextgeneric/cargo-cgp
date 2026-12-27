@@ -15,8 +15,10 @@ holds that mistake with its code, message, and suggested fix, which depends on t
 impl names:
 
 ```rust
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap};
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchOverlap, HelpAutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap,
+};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +27,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanAutoDispatchOverlap,
+        ClassHelperComponent: HelpAutoDispatchOverlap,
     }
 }
 
@@ -41,7 +44,7 @@ assert_eq!(
      for `Shape` overlaps it",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum whose \
       behavior differs from its payloads'"],
 );

@@ -3,42 +3,8 @@
     "children": [
       {
         "level": "help",
-        "message": "import the component and name it in the attribute",
-        "spans": [
-          {
-            "applicability": "MachineApplicable",
-            "column": 1,
-            "end_column": 1,
-            "end_line": 39,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 39,
-            "primary": true,
-            "replacement": "    use crate::components::GreeterComponent;\n"
-          },
-          {
-            "applicability": "MachineApplicable",
-            "column": 30,
-            "end_column": 30,
-            "end_line": 43,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 43,
-            "primary": true,
-            "replacement": ": GreeterComponent"
-          },
-          {
-            "applicability": "MachineApplicable",
-            "column": 10,
-            "end_column": 11,
-            "end_line": 44,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 44,
-            "primary": true,
-            "replacement": "G"
-          }
-        ]
+        "message": "name the component in the attribute: `#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]`",
+        "spans": []
       }
     ],
     "code": "E0425",
@@ -49,7 +15,7 @@
         "column": 10,
         "file": "src/main.rs",
         "label": null,
-        "line": 44,
+        "line": 41,
         "primary": true
       }
     ]
@@ -69,10 +35,10 @@
             "applicability": "MachineApplicable",
             "column": 41,
             "end_column": 59,
-            "end_line": 54,
+            "end_line": 51,
             "file": "src/main.rs",
             "label": null,
-            "line": 54,
+            "line": 51,
             "primary": true,
             "replacement": ""
           },
@@ -80,10 +46,10 @@
             "applicability": "MachineApplicable",
             "column": 28,
             "end_column": 29,
-            "end_line": 54,
+            "end_line": 51,
             "file": "src/main.rs",
             "label": null,
-            "line": 54,
+            "line": 51,
             "primary": true,
             "replacement": ""
           },
@@ -91,10 +57,10 @@
             "applicability": "MachineApplicable",
             "column": 59,
             "end_column": 60,
-            "end_line": 54,
+            "end_line": 51,
             "file": "src/main.rs",
             "label": null,
-            "line": 54,
+            "line": 51,
             "primary": true,
             "replacement": ""
           }
@@ -109,7 +75,7 @@
         "column": 43,
         "file": "src/main.rs",
         "label": null,
-        "line": 54,
+        "line": 51,
         "primary": true
       }
     ]
@@ -123,31 +89,8 @@
       },
       {
         "level": "help",
-        "message": "name the component in the attribute",
-        "spans": [
-          {
-            "applicability": "MachineApplicable",
-            "column": 19,
-            "end_column": 19,
-            "end_line": 58,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 58,
-            "primary": true,
-            "replacement": "(GreeterComponent)"
-          },
-          {
-            "applicability": "MachineApplicable",
-            "column": 19,
-            "end_column": 20,
-            "end_line": 59,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 59,
-            "primary": true,
-            "replacement": "G"
-          }
-        ]
+        "message": "name the component in the attribute: `#[cgp_provider(GreeterComponent)]`",
+        "spans": []
       }
     ],
     "code": "E0425",
@@ -158,7 +101,7 @@
         "column": 19,
         "file": "src/main.rs",
         "label": null,
-        "line": 59,
+        "line": 56,
         "primary": true
       }
     ]
@@ -167,31 +110,8 @@
     "children": [
       {
         "level": "help",
-        "message": "name the component in the attribute",
-        "spans": [
-          {
-            "applicability": "MachineApplicable",
-            "column": 30,
-            "end_column": 30,
-            "end_line": 73,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 73,
-            "primary": true,
-            "replacement": ": AreaCalculatorComponent<Square>"
-          },
-          {
-            "applicability": "MachineApplicable",
-            "column": 10,
-            "end_column": 24,
-            "end_line": 74,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 74,
-            "primary": true,
-            "replacement": "AreaCalculator"
-          }
-        ]
+        "message": "name the component in the attribute: `#[cgp_impl(new SquareArea: AreaCalculatorComponent<Square>)]`",
+        "spans": []
       }
     ],
     "code": "E0107",
@@ -202,7 +122,7 @@
         "column": 10,
         "file": "src/main.rs",
         "label": null,
-        "line": 74,
+        "line": 71,
         "primary": true
       }
     ]
@@ -211,31 +131,8 @@
     "children": [
       {
         "level": "help",
-        "message": "name the component in the attribute",
-        "spans": [
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 27,
-            "end_column": 27,
-            "end_line": 80,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 80,
-            "primary": true,
-            "replacement": ": AreaCalculatorComponent<Shape>"
-          },
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 10,
-            "end_column": 24,
-            "end_line": 81,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 81,
-            "primary": true,
-            "replacement": "AreaCalculator"
-          }
-        ]
+        "message": "name the component in the attribute: `#[cgp_impl(new AnyArea: AreaCalculatorComponent<Shape>)]`",
+        "spans": []
       }
     ],
     "code": "E0107",
@@ -246,7 +143,7 @@
         "column": 10,
         "file": "src/main.rs",
         "label": null,
-        "line": 81,
+        "line": 78,
         "primary": true
       }
     ]
@@ -261,21 +158,21 @@
             "column": 5,
             "file": "src/main.rs",
             "label": "",
-            "line": 29,
+            "line": 26,
             "primary": false
           },
           {
             "column": 32,
             "file": "src/main.rs",
             "label": "",
-            "line": 33,
+            "line": 30,
             "primary": false
           },
           {
             "column": 19,
             "file": "src/main.rs",
             "label": null,
-            "line": 31,
+            "line": 28,
             "primary": true
           }
         ]
@@ -289,14 +186,14 @@
         "column": 10,
         "file": "src/main.rs",
         "label": "expected 2 generic arguments",
-        "line": 81,
+        "line": 78,
         "primary": true
       },
       {
         "column": 5,
         "file": "src/main.rs",
         "label": "supplied 1 generic argument",
-        "line": 80,
+        "line": 77,
         "primary": false
       }
     ]

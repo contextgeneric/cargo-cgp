@@ -49,6 +49,10 @@ for each fact, and the providers of this crate answer. They list the impls that 
 context parameter and the impls for the type at a place, count a trait's type parameters, and tell
 whether a provider lacks the marker that a macro writes beside its impl.
 
+`TraitMisuseReaders` holds the answers to the questions that `cargo-cgp-trait-misuse` defines. A
+context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.trait_misuse: TraitMisuseReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

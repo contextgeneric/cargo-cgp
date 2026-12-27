@@ -11,6 +11,7 @@ error[E0277]: [CGP-E001] missing field `volume` on `App`
                └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("volume")>` for `CopyField`
                  └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("volume")>` for `UseContext`
                    └─ [CGP-E110] missing field `volume` on `App`
+   = note: the lookup also grows at every step (`CanShow<(u8, u8)>`, …)
    = help: add the field `volume` to `App`
 
 For more information about this error, try `rustc --explain E0277`.

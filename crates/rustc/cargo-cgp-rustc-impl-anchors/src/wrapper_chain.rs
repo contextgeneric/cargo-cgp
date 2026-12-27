@@ -69,7 +69,7 @@ impl<'tcx> AnchorResolver {
 
             // Descend each unmet supertrait of the impl's own trait, collecting a cause per CGP
             // handoff reached beneath it.
-            let mut causes: Vec<(Leaf, Vec<ChainNode<RealLeaf>>)> = Vec::new();
+            let mut found = ChainCauses::default();
             for &(clause, _) in tcx
                 .explicit_super_clauses_of(trait_ref.def_id)
                 .skip_binder()
@@ -81,14 +81,14 @@ impl<'tcx> AnchorResolver {
                 if holds(tcx, sup) {
                     continue;
                 }
-                self.collect_wrapper_chain_causes(sup, &[], 0, &mut causes);
+                self.collect_wrapper_chain_causes(sup, &[], 0, &mut found);
             }
 
-            if !causes.is_empty() {
+            if !found.causes.is_empty() {
                 // Head every cause's paths with the impl's own trait (the code the programmer
                 // wrote), and keep one cause per distinct leaf, since separate supertraits can
                 // descend to the same one.
-                let causes = self.from_sub_chains(causes).headed_by(&top_node);
+                let causes = self.from_sub_chains(found.causes).headed_by(&top_node);
                 return Some(Resolved {
                     context: self_ty.to_string(),
                     consumers: vec![wrapper],
@@ -105,6 +105,7 @@ impl<'tcx> AnchorResolver {
                     // leads to the CGP trait.
                     subject_is_context: carries_wiring(tcx, self_ty),
                     causes,
+                    growing: found.growing,
                 });
             }
         }
@@ -124,9 +125,18 @@ impl HasAnchorRule for WrapperChain {
 /// (`CanAddApiRoutes → CanAddMainApiRoutes → CanAddRoute → …`) are only a few hops.
 const MAX_WRAPPER_DEPTH: u32 = 32;
 
+/// What a descent through ordinary traits has found so far.
+#[derive(Default)]
+struct ChainCauses {
+    /// Each cause, with the chain from the first bound of the descent.
+    causes: Vec<(Leaf, Vec<ChainNode<RealLeaf>>)>,
+    /// The first larger requirement of the first lookup that grows among the consumers met.
+    growing: Option<String>,
+}
+
 /// Descend `obligation` (an unmet ordinary-trait bound) looking for the nearest CGP consumer on a
 /// context beneath it, and append a cause per one found to `out`. Such a consumer obligation
-/// (`App: CanHandleApi<GreetApi>`) is the handoff: `consumer_handoff_causes` recovers its
+/// (`App: CanHandleApi<GreetApi>`) is the handoff: `consumer_handoff` recovers its
 /// dependency tree, the descent stops there (that recovery walks the CGP chain the rest of the
 /// way), and the ordinary hops that led here are prepended as `trait impl` nodes. Anything else is
 /// descended through its satisfying impl's `where`-clause obligations ([`wrapper_chain_children`]),
@@ -141,13 +151,13 @@ const MAX_WRAPPER_DEPTH: u32 = 32;
 /// within [`MAX_WRAPPER_DEPTH`], contributes nothing: only a genuine CGP consumer is ever reported,
 /// so a wandering descent cannot fabricate a cause.
 #[cgp_fn]
-#[uses(HasTcx<'tcx>, ConsumerHandoffCauses<'tcx>)]
+#[uses(HasTcx<'tcx>, ConsumerHandoff<'tcx>)]
 fn collect_wrapper_chain_causes<'tcx>(
     &self,
     obligation: ty::PolyTraitClause<'tcx>,
     chain: &[DepNode],
     depth: u32,
-    out: &mut Vec<(Leaf, Vec<ChainNode<RealLeaf>>)>,
+    out: &mut ChainCauses,
 ) {
     let tcx = self.tcx();
     if depth > MAX_WRAPPER_DEPTH {
@@ -156,14 +166,16 @@ fn collect_wrapper_chain_causes<'tcx>(
 
     // The handoff: `obligation` is a CGP consumer on a context. Recover its cause tree and
     // prepend the chain of ordinary hops that led here.
-    if let Some(causes) = self.consumer_handoff_causes(obligation) {
+    if let Some(resolved) = self.consumer_handoff(obligation) {
         // Prepend the ordinary hops that led here to each path. `WrapperChain` groups them
         // by leaf, so alternative routes reaching one cause down different branches all survive.
-        for cause in causes.iter() {
+        for cause in resolved.causes.iter() {
             for path in &cause.paths {
-                out.push((cause.leaf.clone(), prepend_chain(chain, path.clone())));
+                let path = prepend_chain(chain, path.clone());
+                out.causes.push((cause.leaf.clone(), path));
             }
         }
+        out.growing = out.growing.take().or(resolved.growing);
         return;
     }
 
@@ -190,20 +202,17 @@ fn collect_wrapper_chain_causes<'tcx>(
     }
 }
 
-/// Recover a cause per root cause of `obligation` when it *is* a CGP consumer trait on a context
-/// (`App: CanHandleApi<GreetApi>`): the handoff the wrapper-chain descent hands off to the ordinary
-/// walk. `obligation` already is the consumer obligation the walk wants, with its concrete
-/// component parameters preserved, so it is walked directly, with no
+/// What the walk finds behind `obligation`, with a cause per root cause, when it *is* a CGP
+/// consumer trait on a context (`App: CanHandleApi<GreetApi>`): the handoff the wrapper-chain
+/// descent hands off to the ordinary walk. `obligation` already is the consumer obligation the walk
+/// wants, with its concrete component parameters preserved, so it is walked directly, with no
 /// `CanUseComponent`/`IsProviderFor` detour, and the returned trees are already headed by the
 /// consumer node. `None` when `obligation`'s `Self` is not a context ADT, when its trait is not a
 /// CGP consumer, or when the walk finds no cause, so the descent keeps walking rather than
 /// stopping.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
-fn consumer_handoff_causes<'tcx>(
-    &self,
-    obligation: ty::PolyTraitClause<'tcx>,
-) -> Option<Causes<RealLeaf>> {
+fn consumer_handoff<'tcx>(&self, obligation: ty::PolyTraitClause<'tcx>) -> Option<Resolved> {
     let tcx = self.tcx();
     let trait_ref = obligation.skip_binder().trait_ref;
     let context = tcx.erase_and_anonymize_regions(trait_ref.self_ty());
@@ -213,8 +222,7 @@ fn consumer_handoff_causes<'tcx>(
     // A CGP consumer trait pairs with a provider trait through its blanket impl; a plain trait does
     // not, so it is not a handoff.
     consumer_provider_trait(tcx, trait_ref.def_id)?;
-    let resolved = self.resolve_leaves(obligation)?;
-    Some(resolved.causes)
+    self.resolve_leaves(obligation)
 }
 
 /// The obligations to descend from an unmet ordinary-trait bound: the `where`-clause obligations of

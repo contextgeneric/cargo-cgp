@@ -47,6 +47,10 @@ writes itself, and tell whether its component takes parameters and whether its e
 When an entry leaves the parameters out, `MatchProviderImpls` lists those at which the check would
 pass.
 
+`CheckTableReaders` holds the answers to the questions that `cargo-cgp-check-tables` defines. It
+leaves out `CanReadCheckMacro`, which a stage asks of its own context. A context that joins
+`DefaultNamespace` wires them all with one entry, `@cargo_cgp.check_tables: CheckTableReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

@@ -56,6 +56,7 @@ pub mod node_step_types {
     CanReadTraitRef,
     CanReadImplObligations,
     CanCheckHolds,
+    CanCheckOverflow,
     CanRecognizeDataTrait,
     CanNameDataDerive,
     CanCheckDerive,
@@ -74,9 +75,9 @@ pub mod select_node_children {
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
     use crate::{
-        CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch, CanJudgeObligation,
-        CanReadMisdirectedImpl, HasFingerprintType, HasNodeStepType, HasSubResultType, NodeStep,
-        SubResult,
+        CanCheckOverflow, CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch,
+        CanJudgeObligation, CanReadMisdirectedImpl, HasFingerprintType, HasNodeStepType,
+        HasSubResultType, NodeStep, SubResult,
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own
@@ -93,6 +94,10 @@ pub mod select_node_children {
     /// simply absent, which is the cause to report. The one exception is an entry that *delegates*
     /// the key to another table (`Key -> Table`): the context does carry it, and the failure is
     /// that table's lookup, so the walk descends there instead of blaming the context.
+    ///
+    /// A look-up on the context whose answer is open ends without a cause. A key of the table that
+    /// does not resolve is an error type, which can stand for any key. The solver then finds two
+    /// entries for a key that the context does wire.
     ///
     /// A provider whose `#[cgp_impl]` header names the consumer trait has no provider-trait impl,
     /// so the obligation would end at "not a provider", a consequence of the header `[CGP-E032]`
@@ -117,6 +122,9 @@ pub mod select_node_children {
         if let Some(missing) = self.missing_context_wiring(erased, context) {
             delegated = self.delegated_table_lookups(erased, context);
             if delegated.is_empty() {
+                if self.overflows(missing) {
+                    return NodeStep::Complete(SubResult::empty(self_fp));
+                }
                 return NodeStep::Terminal(self.terminal_result(
                     missing,
                     self.trait_ref_of(missing),

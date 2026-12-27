@@ -109,6 +109,32 @@ fn the_calls_at_one_place_are_searched_together() {
     assert_eq!(reported(&program, "User"), both);
 }
 
+// Property: the keys are variables exactly when that holds for every reported field, also for one
+//   whose key another call has already, and a field of another type does not count.
+#[test]
+fn every_reported_key_has_to_be_a_variable() {
+    let user = Some("User");
+    for (others, expected) in [
+        (&[][..], true),
+        (&[(0, 0)], false),
+        (&[(0, 1)], false),
+        (&[(1, 0)], false),
+        (&[(0, 2)], true),
+    ] {
+        let mut program = logging(&[]);
+        program.log_calls = vec![
+            log_call(&[("a", user), ("b", user), ("c", Some("Shop"))]),
+            log_call(&[("a", user)]),
+        ];
+        for &(call, field) in others {
+            program.log_calls[call].1.fields[field].is_variable_of_key = false;
+        }
+        let mistake = program.classify_log_field_not_log_value(CARET, "User");
+        let mistake = mistake.expect("two fields are no `LogValue`");
+        assert_eq!(mistake.keys_are_variables, expected, "{others:?}");
+    }
+}
+
 // Property: a field is reported only in the impl of a definition.
 #[test]
 fn a_field_outside_a_definition_is_left() {
@@ -131,10 +157,10 @@ fn a_field_outside_a_definition_is_left() {
 #[test]
 fn the_form_follows_from_how_the_type_is_written() {
     let function = || "parse_port".to_owned();
-    let associated = |ty: &str, trait_name: &str| {
+    let associated = |ty: &str, trait_name: Option<&str>| {
         let form = LogFieldForm::Abstract {
             function: function(),
-            trait_name: trait_name.to_owned(),
+            trait_name: trait_name.map(str::to_owned),
         };
         Some((ty.to_owned(), form))
     };
@@ -142,8 +168,9 @@ fn the_form_follows_from_how_the_type_is_written() {
         let form = LogFieldForm::Concrete { debug, display };
         Some((format!("written {ty}"), form))
     };
-    let generic = LogFieldForm::Generic {
+    let generic = |is_named| LogFieldForm::Generic {
         function: function(),
+        is_named,
     };
     let program = ProgramCx {
         debug: vec!["Both", "OnlyDebug"],
@@ -151,14 +178,18 @@ fn the_form_follows_from_how_the_type_is_written() {
         ..ProgramCx::default()
     };
     for (ty, expected) in [
-        ("?T", Some(("T".to_owned(), generic))),
+        ("?T", Some(("T".to_owned(), generic(true)))),
+        (
+            "?impl Debug",
+            Some(("impl Debug".to_owned(), generic(false))),
+        ),
         (
             "<?Self as shop::HasUserType>::shop::User",
-            associated("User", "HasUserType"),
+            associated("User", Some("HasUserType")),
         ),
         (
             "<?Items as core::Iterator>::core::Item",
-            associated("Item", "Iterator"),
+            associated("Item", None),
         ),
         ("<u8 as shop::HasItem>::shop::Item", None),
         ("<<?Self as shop::A>::shop::B as shop::C>::shop::D", None),
@@ -169,7 +200,7 @@ fn the_form_follows_from_how_the_type_is_written() {
         ("Neither", concrete("Neither", false, false)),
     ] {
         assert_eq!(
-            program.log_field_type_form(ty, FUNCTION),
+            program.log_field_type_form(ty, FUNCTION, Some("?Self")),
             expected,
             "`{ty}`"
         );
@@ -184,6 +215,7 @@ fn the_form_follows_from_how_the_type_is_written() {
             other_fields: Vec::new(),
             ty,
             form,
+            keys_are_variables: true,
         });
         let found = whole.classify_log_field_not_log_value(CARET, ty);
         assert_eq!(found, mistake, "`{ty}`");

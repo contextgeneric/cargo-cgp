@@ -5,7 +5,10 @@
 //! to `CGP-E034` entries of `cgp-knowledge-base/cargo-cgp/error-code.md`.
 
 use cargo_cgp_phrase::with_arguments;
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -64,83 +67,20 @@ pub struct ConsumerTraitInProviderBound {
     pub arguments: Vec<String>,
 }
 
-/// The coded header for a consumer trait in a `#[cgp_impl]` header.
-pub fn plan_consumer_trait_in_provider_impl(misuse: &ConsumerTraitInProviderImpl) -> String {
-    let ConsumerTraitInProviderImpl {
-        consumer, provider, ..
-    } = misuse;
-    format!(
-        "[{CONSUMER_TRAIT_IN_PROVIDER_IMPL}] `{consumer}` is a consumer trait, but a `#[cgp_impl]` \
-         provider must implement its provider trait `{provider}`",
-    )
-}
-
-/// The `help` that names the provider trait a `#[cgp_impl]` header should target.
-pub fn consumer_trait_in_provider_impl_help(misuse: &ConsumerTraitInProviderImpl) -> String {
-    let ConsumerTraitInProviderImpl {
-        consumer,
-        provider,
-        arguments,
-    } = misuse;
-    format!(
-        "change the impl header to target the provider trait: `impl {}` (not `impl {}`)",
-        with_arguments(provider, arguments),
-        with_arguments(consumer, arguments),
-    )
-}
-
-/// The coded header for a trait that is not a CGP component in a `#[cgp_impl]` header.
-pub fn plan_non_cgp_trait_in_cgp_impl(misuse: &NonCgpTraitInCgpImpl) -> String {
-    format!(
-        "[{NON_CGP_TRAIT_IN_CGP_IMPL}] `#[cgp_impl]` can only implement a CGP component's provider \
-         trait, but `{}` is not a CGP component",
-        misuse.trait_name,
-    )
-}
-
-/// The `help` that makes the trait a component, or drops `#[cgp_impl]`.
-pub fn non_cgp_trait_in_cgp_impl_help(misuse: &NonCgpTraitInCgpImpl) -> String {
-    let NonCgpTraitInCgpImpl { trait_name } = misuse;
-    format!(
-        "make `{trait_name}` a component, as in `#[cgp_component({trait_name}Provider)]`, and \
-         implement its provider trait here (`impl {trait_name}Provider`), or drop `#[cgp_impl]` \
-         and write a plain `impl` if it is an ordinary trait",
-    )
-}
-
-/// The coded header for a consumer trait in an inner-provider bound.
-pub fn plan_consumer_trait_in_provider_bound(misuse: &ConsumerTraitInProviderBound) -> String {
-    let ConsumerTraitInProviderBound {
-        consumer, provider, ..
-    } = misuse;
-    format!(
-        "[{CONSUMER_TRAIT_IN_PROVIDER_BOUND}] `{consumer}` is a consumer trait and cannot bound an \
-         inner provider; a higher-order provider imports its provider trait `{provider}`",
-    )
-}
-
-/// The `help` that names the provider trait an inner-provider bound should name.
-pub fn consumer_trait_in_provider_bound_help(misuse: &ConsumerTraitInProviderBound) -> String {
-    let ConsumerTraitInProviderBound {
-        consumer,
-        provider,
-        arguments,
-    } = misuse;
-    format!(
-        "name the provider trait in the bound, idiomatically `#[use_provider(… : {})]` (not the \
-         consumer trait `{consumer}`)",
-        with_arguments(provider, arguments),
-    )
-}
-
 /// Plans a `#[cgp_impl]` header that names a consumer trait (`[CGP-E032]`).
 #[cgp_impl(new PlanConsumerTraitInProviderImpl)]
+#[default_impl(ConsumerTraitInProviderImpl in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ConsumerTraitInProviderImpl> {
-    fn plan_class(&self, class: &ConsumerTraitInProviderImpl) -> ClassPlan {
+    fn plan_class(&self, misuse: &ConsumerTraitInProviderImpl) -> ClassPlan {
+        let ConsumerTraitInProviderImpl {
+            consumer, provider, ..
+        } = misuse;
         ClassPlan {
-            header: plan_consumer_trait_in_provider_impl(class),
+            header: format!(
+                "[{CONSUMER_TRAIT_IN_PROVIDER_IMPL}] `{consumer}` is a consumer trait, but a \
+                 `#[cgp_impl]` provider must implement its provider trait `{provider}`",
+            ),
             notes: Vec::new(),
-            helps: vec![consumer_trait_in_provider_impl_help(class)],
         }
     }
 
@@ -151,14 +91,36 @@ impl ClassPlanner<ConsumerTraitInProviderImpl> {
     }
 }
 
+/// Helps with a `#[cgp_impl]` header that names a consumer trait: the provider trait to target.
+#[cgp_impl(new HelpConsumerTraitInProviderImpl)]
+#[default_impl(ConsumerTraitInProviderImpl in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<ConsumerTraitInProviderImpl> {
+    fn class_helps(&self, misuse: &ConsumerTraitInProviderImpl) -> Vec<String> {
+        let ConsumerTraitInProviderImpl {
+            consumer,
+            provider,
+            arguments,
+        } = misuse;
+        vec![format!(
+            "change the impl header to target the provider trait: `impl {}` (not `impl {}`)",
+            with_arguments(provider, arguments),
+            with_arguments(consumer, arguments),
+        )]
+    }
+}
+
 /// Plans a `#[cgp_impl]` header that names a trait of no component (`[CGP-E033]`).
 #[cgp_impl(new PlanNonCgpTraitInCgpImpl)]
+#[default_impl(NonCgpTraitInCgpImpl in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<NonCgpTraitInCgpImpl> {
-    fn plan_class(&self, class: &NonCgpTraitInCgpImpl) -> ClassPlan {
+    fn plan_class(&self, misuse: &NonCgpTraitInCgpImpl) -> ClassPlan {
         ClassPlan {
-            header: plan_non_cgp_trait_in_cgp_impl(class),
+            header: format!(
+                "[{NON_CGP_TRAIT_IN_CGP_IMPL}] `#[cgp_impl]` can only implement a CGP component's \
+                 provider trait, but `{}` is not a CGP component",
+                misuse.trait_name,
+            ),
             notes: Vec::new(),
-            helps: vec![non_cgp_trait_in_cgp_impl_help(class)],
         }
     }
 
@@ -169,14 +131,36 @@ impl ClassPlanner<NonCgpTraitInCgpImpl> {
     }
 }
 
+/// Helps with a `#[cgp_impl]` header that names a trait of no component: make the trait a
+/// component, or drop `#[cgp_impl]`.
+#[cgp_impl(new HelpNonCgpTraitInCgpImpl)]
+#[default_impl(NonCgpTraitInCgpImpl in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<NonCgpTraitInCgpImpl> {
+    fn class_helps(&self, misuse: &NonCgpTraitInCgpImpl) -> Vec<String> {
+        let NonCgpTraitInCgpImpl { trait_name } = misuse;
+        vec![format!(
+            "make `{trait_name}` a component, as in `#[cgp_component({trait_name}Provider)]`, and \
+             implement its provider trait here (`impl {trait_name}Provider`), or drop \
+             `#[cgp_impl]` and write a plain `impl` if it is an ordinary trait",
+        )]
+    }
+}
+
 /// Plans an inner-provider bound that names a consumer trait (`[CGP-E034]`).
 #[cgp_impl(new PlanConsumerTraitInProviderBound)]
+#[default_impl(ConsumerTraitInProviderBound in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ConsumerTraitInProviderBound> {
-    fn plan_class(&self, class: &ConsumerTraitInProviderBound) -> ClassPlan {
+    fn plan_class(&self, misuse: &ConsumerTraitInProviderBound) -> ClassPlan {
+        let ConsumerTraitInProviderBound {
+            consumer, provider, ..
+        } = misuse;
         ClassPlan {
-            header: plan_consumer_trait_in_provider_bound(class),
+            header: format!(
+                "[{CONSUMER_TRAIT_IN_PROVIDER_BOUND}] `{consumer}` is a consumer trait and cannot \
+                 bound an inner provider; a higher-order provider imports its provider trait \
+                 `{provider}`",
+            ),
             notes: Vec::new(),
-            helps: vec![consumer_trait_in_provider_bound_help(class)],
         }
     }
 
@@ -184,5 +168,23 @@ impl ClassPlanner<ConsumerTraitInProviderBound> {
         // rustc's caret is already on the misused trait's name, and its "expected N generic
         // arguments" label does not fit the header.
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with an inner-provider bound that names a consumer trait: the provider trait to name.
+#[cgp_impl(new HelpConsumerTraitInProviderBound)]
+#[default_impl(ConsumerTraitInProviderBound in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<ConsumerTraitInProviderBound> {
+    fn class_helps(&self, misuse: &ConsumerTraitInProviderBound) -> Vec<String> {
+        let ConsumerTraitInProviderBound {
+            consumer,
+            provider,
+            arguments,
+        } = misuse;
+        vec![format!(
+            "name the provider trait in the bound, idiomatically `#[use_provider(… : {})]` (not \
+             the consumer trait `{consumer}`)",
+            with_arguments(provider, arguments),
+        )]
     }
 }

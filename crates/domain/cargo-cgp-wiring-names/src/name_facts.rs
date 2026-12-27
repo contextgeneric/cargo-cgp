@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cgp::prelude::*;
 
-use crate::{AttributePlace, AttributeSource};
+use crate::AttributeSource;
 
 /// Where a name sits in the wiring, over the context's types.
 #[cgp_module(HasNameSlotType)]
@@ -118,6 +118,7 @@ pub mod use_place_types {
 
 /// Finding where a name sits in the wiring.
 #[cgp_component(NameSlotLister)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasNameSlotType.NameSlot)]
 pub trait CanListNameSlots {
     /// Every place in the wiring that covers exactly the bytes of `span`, in the order that the
@@ -134,6 +135,7 @@ pub trait CanListNameSlots {
 
 /// Reading how the program writes the key of an entry.
 #[cgp_component(WrittenKeyReader)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadWrittenKey {
     /// The key of the wiring entry of the impl `impl_did` as the source has it, or `None` when the
@@ -161,6 +163,7 @@ pub enum OtherEntry {
 
 /// Finding whether another entry wires the component of an entry.
 #[cgp_component(OtherEntryFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindOtherEntry {
     /// For which types of the entry of the impl `impl_did` another entry of this crate has the key
@@ -176,6 +179,7 @@ pub trait CanFindOtherEntry {
 
 /// Finding the header of a provider's impl.
 #[cgp_component(ProviderHeaderFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasProviderHeaderType.ProviderHeader)]
 pub trait CanFindProviderHeader {
     /// The header whose trait's name covers exactly the bytes of `span`, or `None` when none does.
@@ -201,6 +205,7 @@ pub trait CanFindProviderHeader {
 
 /// Reading the key that a provider's macro gave its impl.
 #[cgp_component(MarkedKeyReader)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadMarkedKey {
     /// The key of the `IsProviderFor` impl that a macro wrote beside the provider's impl
@@ -213,6 +218,7 @@ pub trait CanReadMarkedKey {
 
 /// Listing the components that a program can reach.
 #[cgp_component(ComponentLister)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasComponentType.Component)]
 pub trait CanListComponents {
     /// Every component of this crate and of the crates that it reaches, private ones included.
@@ -221,6 +227,7 @@ pub trait CanListComponents {
 
 /// Finding the consumer trait that a definition is the key of.
 #[cgp_component(KeyedConsumerFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindKeyedConsumer {
     /// The consumer trait of the component whose key is the definition `item`, or `None` when
@@ -232,6 +239,7 @@ pub trait CanFindKeyedConsumer {
 
 /// Finding the definitions of a name.
 #[cgp_component(NamedDefinitionFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindNamedDefinitions {
     /// The consumer traits named `name`, among those of this crate and of the crates that it
@@ -249,6 +257,7 @@ pub trait CanFindNamedDefinitions {
 
 /// Listing the providers of a component.
 #[cgp_component(ProviderNameLister)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListProviderNames {
     /// The names of the structs, enums, and unions that implement the provider trait
@@ -264,6 +273,7 @@ pub trait CanListProviderNames {
 /// that the emitter holds. A decision therefore asks only while no diagnostic is being emitted, as
 /// the plan after name resolution does.
 #[cgp_component(RequirementPrinter)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanPrintRequirement {
     /// The type that the impl `impl_did` implements its trait for, as a message prints it.
@@ -275,6 +285,7 @@ pub trait CanPrintRequirement {
 
 /// Listing the generic parameters of a definition.
 #[cgp_component(ParamNameLister)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListParamNames {
     /// The names of the generic parameters that `item` declares, in order: its lifetimes, each with
@@ -284,6 +295,7 @@ pub trait CanListParamNames {
 
 /// Reading what a module has in scope.
 #[cgp_component(ScopeReader)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadScope {
     /// Whether the module that holds `owner` imports `item` by a `use` that names it, also in a
@@ -298,6 +310,7 @@ pub trait CanReadScope {
 
 /// Finding the crate that holds an item back.
 #[cgp_component(HidingCrateFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindHidingCrate {
     /// The name of the crate that defines `item` when it exports the item by no path, at any depth,
@@ -310,6 +323,7 @@ pub trait CanFindHidingCrate {
 
 /// Counting the ways to import an item.
 #[cgp_component(ImportPathCounter)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanCountImportPaths {
     /// Whether exactly one path imports `item` into the module that holds `owner`, so that an
@@ -321,6 +335,7 @@ pub trait CanCountImportPaths {
 
 /// Finding where a `use` line goes.
 #[cgp_component(UsePlaceFinder)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasUsePlaceType.UsePlace)]
 pub trait CanFindUsePlace {
     /// Where a `use` line goes in the module that holds `owner`: before the first `use` that the
@@ -334,6 +349,7 @@ pub trait CanFindUsePlace {
 
 /// Telling whether a fix can edit a place.
 #[cgp_component(EditablePlaceRecognizer)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasSpanType.Span)]
 pub trait CanRecognizeEditablePlace {
     /// Whether an editor can offer a fix on the name at `span`: no macro wrote it, or a derive did
@@ -349,13 +365,10 @@ pub trait CanRecognizeEditablePlace {
 
 /// Reading the attribute of a provider's impl.
 #[cgp_component(AttributeReader)]
-#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
+#[use_type(HasDefIdType.DefId)]
 pub trait CanReadAttribute {
     /// The source that the attribute of the impl `impl_did` is found in, or `None` when it is not
     /// at hand. The macro takes the attribute away, so only the source still has it.
     fn attribute_source(&self, impl_did: DefId) -> Option<AttributeSource>;
-
-    /// The empty place `place` of the source of the impl `impl_did`, or `None` when the impl is of
-    /// another crate.
-    fn attribute_place(&self, impl_did: DefId, place: AttributePlace) -> Option<Span>;
 }

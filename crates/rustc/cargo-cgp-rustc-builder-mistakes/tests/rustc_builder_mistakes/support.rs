@@ -1,14 +1,12 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
-use cargo_cgp_facts::{DefIdTypeProviderComponent, ItemNamerComponent, TyTypeProviderComponent};
-use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
-use cargo_cgp_rustc_handle::NameItemByDefId;
+use cargo_cgp_facts::ItemNamerComponent;
+use cargo_cgp_rustc_builder_mistakes::BuilderMistakeReaders;
+use cargo_cgp_rustc_handle::{NameItemByDefId, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
-use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 /// The compiler handle, as the context that the readers take it from.
 #[derive(Clone, Copy, HasField)]
@@ -19,11 +17,11 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
         ItemNamerComponent: NameItemByDefId,
-        OutputBoundListerComponent: ReadProjectionClauses,
     }
 }
 

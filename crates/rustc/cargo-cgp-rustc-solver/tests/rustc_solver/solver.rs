@@ -3,6 +3,7 @@
 
 use cargo_cgp_facts::{CanCheckHolds as _, CanCheckHoldsUnder as _};
 use cargo_cgp_rustc_solver::{may_hold_for_some_unknown, overflows};
+use cargo_cgp_rustc_testing::{definition_of, with_expanded_tcx};
 use rustc_middle::ty::{self, Ty, Upcast as _};
 
 use crate::rustc_solver::support::{ReaderCx, trait_named, with_subject};
@@ -159,6 +160,50 @@ fn a_requirement_overflows_when_nothing_answers_it() {
         with_subject(items, alias, |cx, ty, _| {
             let found = overflows(cx.tcx, requirement(cx, "IsPriced", ty));
             assert_eq!(found, expected, "{alias}");
+        });
+    }
+}
+
+// Property: the look-up of a key in a table where another entry's key does not resolve has no
+//   answer when the key has an entry too, and holds when it has none. The unresolved key can stand
+//   for the one that is asked for, so it is a second entry in the first case, and the only one in
+//   the other. Without such an entry, the look-up holds exactly for a key with an entry, as it does
+//   in another table.
+#[test]
+fn an_unresolved_key_stands_for_the_key_of_a_look_up() {
+    let items = |lost: &str| {
+        format!(
+            "use cgp::prelude::*;
+            #[cgp_component(Greeter)] pub trait CanGreet {{ fn greet(&self); }}
+            #[cgp_component(Runner)] pub trait CanRun {{ fn run(&self); }}
+            pub struct Greets;
+            pub struct App;
+            pub struct Shop;
+            delegate_components! {{ App {{ {lost} GreeterComponent: Greets }} }}
+            delegate_components! {{ Shop {{ GreeterComponent: Greets }} }}"
+        )
+    };
+    let (wired, unwired) = ("GreeterComponent", "RunnerComponent");
+    let lost = "LostComponent: Greets,";
+    let (holds, fails, open) = ((true, false), (false, false), (false, true));
+    for (lost, table, key, answer) in [
+        ("", "App", wired, holds),
+        ("", "App", unwired, fails),
+        (lost, "App", wired, open),
+        (lost, "App", unwired, holds),
+        (lost, "Shop", wired, holds),
+        (lost, "Shop", unwired, fails),
+    ] {
+        with_expanded_tcx(&items(lost), |tcx| {
+            let ty = |name| {
+                let of_item = tcx.type_of(definition_of(tcx, name));
+                of_item.instantiate_identity().skip_norm_wip()
+            };
+            let trait_did = trait_named(tcx, "DelegateComponent");
+            let bound = ty::TraitRef::new(tcx, trait_did, [ty(table), ty(key)]);
+            let look_up: ty::PolyTraitClause<'_> = ty::Binder::dummy(bound).upcast(tcx);
+            let found = (ReaderCx { tcx }.holds(look_up), overflows(tcx, look_up));
+            assert_eq!(found, answer, "`{key}` of `{table}` beside `{lost}`");
         });
     }
 }

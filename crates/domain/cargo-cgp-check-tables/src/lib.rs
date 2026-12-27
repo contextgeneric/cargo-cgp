@@ -26,11 +26,10 @@ pub use check_facts::{
 };
 pub use check_tables::{
     CheckAtUnitParameters, CheckConflict, CheckForm, CheckMistake, CheckOfNonComponent,
-    CheckTraitName, DuplicateCheck, DuplicateCheckTrait, PlanCheckAtUnitParameters,
-    PlanCheckOfNonComponent, PlanDuplicateCheck, PlanDuplicateCheckTrait,
-    check_at_unit_parameters_help, check_of_non_component_help, duplicate_check_help,
-    duplicate_check_trait_help, plan_check_at_unit_parameters, plan_check_of_non_component,
-    plan_duplicate_check, plan_duplicate_check_trait,
+    CheckTraitName, DuplicateCheck, DuplicateCheckTrait, HelpCheckAtUnitParameters,
+    HelpCheckOfNonComponent, HelpDuplicateCheck, HelpDuplicateCheckTrait,
+    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
+    PlanDuplicateCheckTrait,
 };
 pub use check_trait_name::check_trait_name;
 pub use code::{

@@ -1,6 +1,8 @@
 //! Which loops a walk learns, and when a path would go through one of them again.
 
-use cargo_cgp_walk::{IRREGULAR_REPEATS, KnownLoops, Stage, loop_at_end};
+use cargo_cgp_walk::{
+    IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, loop_at_end, rounds_before_end,
+};
 
 /// The stage of the provider `head`.
 fn on(head: &'static str) -> Stage<&'static str> {
@@ -69,14 +71,16 @@ fn a_loop_without_a_regular_round_is_what_repeats_often() {
 fn a_known_loop_is_repeated_after_two_whole_rounds() {
     let mut loops = KnownLoops::default();
     let two = [on("Bundle"), on("Nested")].repeat(2);
-    assert!(
-        !loops.is_repeated_by(&two, on("Nested")),
-        "nothing is known"
-    );
-    loops.learn(&two);
-    loops.learn(&two);
-    assert_eq!(loops.loops, [[on("Bundle"), on("Nested")]], "learned once");
-    loops.learn(&[on("Bundle")]);
+    let nothing = loops.end_of_repeated(&two, on("Nested"));
+    assert_eq!(nothing, None, "nothing is known");
+    loops.learn(&two, LoopEnd::Grows);
+    loops.learn(&two, LoopEnd::Grows);
+    let learned = KnownLoop {
+        stages: vec![on("Bundle"), on("Nested")],
+        end: LoopEnd::Grows,
+    };
+    assert_eq!(loops.loops, [learned], "learned once");
+    loops.learn(&[on("Bundle")], LoopEnd::Grows);
     assert_eq!(
         loops.loops.len(),
         1,
@@ -90,7 +94,98 @@ fn a_known_loop_is_repeated_after_two_whole_rounds() {
         ([on("Bundle"), on("Both")].repeat(5), on("Bundle"), false),
         (vec![], on("Nested"), false),
     ] {
-        let found = loops.is_repeated_by(&path, next);
+        let found = loops.end_of_repeated(&path, next);
+        let expected = expected.then_some(LoopEnd::Grows);
         assert_eq!(found, expected, "{path:?}, then {next:?}");
+    }
+}
+
+// Property: a loop ends in a later branch as it did where the walk met it. Growth wins when both
+//   ends were seen, in either order, and when two loops hold the next stage.
+#[test]
+fn a_known_loop_ends_as_it_did_before() {
+    let (given_up, grows) = (LoopEnd::GivenUp, LoopEnd::Grows);
+    let one = [on("Nested")].repeat(2);
+    let both = [on("Bundle"), on("Nested")].repeat(2);
+    for (learned, expected) in [
+        (vec![(&one, given_up)], given_up),
+        (vec![(&one, given_up), (&one, given_up)], given_up),
+        (vec![(&one, grows)], grows),
+        (vec![(&one, given_up), (&one, grows)], grows),
+        (vec![(&one, grows), (&one, given_up)], grows),
+        (vec![(&one, given_up), (&both, grows)], grows),
+        (vec![(&one, grows), (&both, given_up)], grows),
+    ] {
+        let mut loops = KnownLoops::default();
+        for (path, end) in &learned {
+            loops.learn(path, *end);
+        }
+        let found = loops.end_of_repeated(&both, on("Nested"));
+        assert_eq!(found, Some(expected), "{learned:?}");
+    }
+}
+
+// Concern: an aggregate provider of the loop stands on every step to other causes too, so counting
+//   it alone would place a cause of the first round in a later one.
+// Handled: a round counts only once every stage of the loop was met.
+// Property: the postcondition of `rounds_before_end`.
+#[test]
+fn a_round_counts_once_the_route_goes_on_from_it() {
+    let show = plain("CanShow");
+    let (bundle, nested, pair) = (on("Bundle"), on("Nested"), on("Pair"));
+    let one = vec![nested];
+    let two = vec![bundle, nested];
+    for (route, stages, expected) in [
+        (vec![], &one, 0),
+        (vec![show, pair], &one, 0),
+        (vec![show, nested], &one, 0),
+        (vec![show, nested, show], &one, 0),
+        (vec![show, nested, show, nested], &one, 1),
+        (vec![show, nested, show, nested, pair], &one, 1),
+        ([show, nested].repeat(5), &one, 4),
+        (vec![bundle, nested], &two, 0),
+        (vec![bundle, nested, bundle], &two, 1),
+        ([bundle, nested].repeat(3), &two, 2),
+        ([bundle, pair].repeat(3), &two, 0),
+        (vec![bundle, pair, bundle, nested], &two, 0),
+        (vec![bundle, pair, bundle, nested, bundle], &two, 1),
+    ] {
+        assert_eq!(rounds_before_end(&route, stages), expected, "{route:?}");
+    }
+}
+
+// Property: a route is in the last round of the loop, among those that grow, that it goes through
+//   most often, and in the first round when it goes through none. A loop that was given up does not
+//   count.
+#[test]
+fn the_round_of_a_route_is_counted_by_the_loops_that_grow() {
+    let nested = [on("Nested")].repeat(3);
+    let both = [on("Bundle"), on("Pair")].repeat(3);
+    let route = [on("Nested")].repeat(3);
+    let mixed = [&route[..], &both[..]].concat();
+    for (learned, route, expected) in [
+        (vec![], &route, 0),
+        (vec![(&nested, LoopEnd::GivenUp)], &route, 0),
+        (vec![(&nested, LoopEnd::Grows)], &route, 2),
+        (vec![(&nested, LoopEnd::Grows)], &both, 0),
+        (
+            vec![(&both, LoopEnd::Grows), (&nested, LoopEnd::GivenUp)],
+            &mixed,
+            2,
+        ),
+        (
+            vec![
+                (&nested[..2].to_vec(), LoopEnd::Grows),
+                (&both, LoopEnd::Grows),
+            ],
+            &mixed,
+            2,
+        ),
+    ] {
+        let mut loops = KnownLoops::default();
+        for (path, end) in &learned {
+            loops.learn(path, *end);
+        }
+        assert_eq!(loops.round_of(route), expected, "{learned:?}, {route:?}");
     }
 }

@@ -1,9 +1,9 @@
 //! Tests for the wording of a composite step called out of order (`[CGP-E072]`).
 
 use cargo_cgp_builder_mistakes::{
-    CompositeStepOutOfOrder, StepPlace, composite_step_out_of_order_help,
-    plan_composite_step_out_of_order,
+    CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
 };
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 
 // Property: for all m: CompositeStepOutOfOrder of a later step, the header names m.step, m.input,
 //   and m.producer each once and in that role, and the help names m.producer as the step to call
@@ -18,13 +18,13 @@ fn the_out_of_order_step_names_its_input_and_the_step_that_produces_it() {
         },
     };
     assert_eq!(
-        plan_composite_step_out_of_order(&model),
+        PlanCompositeStepOutOfOrder::plan_class(&(), &model).header,
         "[CGP-E072] the builder step `build_database` runs on `WithConfig`, the output of \
          `build_config` in the chain that `#[use_builder]` declares",
     );
     assert_eq!(
-        composite_step_out_of_order_help(&model),
-        "call `build_config` first, as the chain declares",
+        HelpCompositeStepOutOfOrder::class_helps(&(), &model),
+        ["call `build_config` first, as the chain declares"],
     );
 }
 
@@ -37,12 +37,12 @@ fn a_repeated_step_is_named_alone() {
         place: StepPlace::Earlier,
     };
     assert_eq!(
-        plan_composite_step_out_of_order(&model),
+        PlanCompositeStepOutOfOrder::plan_class(&(), &model).header,
         "[CGP-E072] the builder step `build_config` is called again, after the chain that \
          `#[use_builder]` declares has run it",
     );
     assert_eq!(
-        composite_step_out_of_order_help(&model),
-        "remove this call of `build_config`",
+        HelpCompositeStepOutOfOrder::class_helps(&(), &model),
+        ["remove this call of `build_config`"],
     );
 }

@@ -35,3 +35,19 @@ pub trait CanNameInScope {
     /// Precondition: `owner` is a definition of this crate.
     fn name_in_scope(&self, item: DefId, owner: DefId) -> Option<String>;
 }
+
+/// Telling whether a definition can use an item by a name.
+#[cgp_component(NameScopeChecker)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanCheckNameInScope {
+    /// Whether `name`, without a path, stands for the type, the trait, or the module `item` where
+    /// the definition `owner` is declared. The declarations and the `use` items of the blocks
+    /// around `owner` count, from the inside out, and then those of its module. What the body of
+    /// `owner` itself imports does not, since its signature cannot use it.
+    ///
+    /// The limits of [`CanNameInScope`] hold here too: the names of the prelude are not found, and
+    /// one that a glob brings in can be missed beside another glob that leads to the same module.
+    ///
+    /// Precondition: `owner` is a definition of this crate.
+    fn is_in_scope_as(&self, item: DefId, name: &str, owner: DefId) -> bool;
+}

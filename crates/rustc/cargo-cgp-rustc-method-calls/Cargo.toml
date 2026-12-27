@@ -12,8 +12,10 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cgp = { workspace = true }
 cargo-cgp-caret = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 
 [dev-dependencies]

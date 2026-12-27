@@ -61,6 +61,7 @@ cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
 cargo-cgp-rustc-labels = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
+cargo-cgp-rustc-method-calls = { workspace = true }
 cargo-cgp-rustc-method-traits = { workspace = true }
 cargo-cgp-rustc-misdirected-impls = { workspace = true }
 cargo-cgp-rustc-module-types = { workspace = true }
@@ -93,7 +94,6 @@ cargo-cgp-wording-wiring = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-borrow-shape = { workspace = true }
-cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 # The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }

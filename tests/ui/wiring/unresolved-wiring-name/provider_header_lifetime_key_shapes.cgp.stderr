@@ -4,15 +4,7 @@ error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from
 35 | impl<'a> parts::Reader<'a> {
    |          ^^^^^^^^^^^^^
    |
-help: import the component and name it in the attribute
-   |
-12 + use crate::parts::ReaderComponent;
-13 | use cgp::prelude::*;
-14 |
-...
-34 |
-35 ~ #[cgp_impl(new ReadThroughModule: ReaderComponent<'a>)]
-   |
+   = help: name the component in the attribute: `#[cgp_impl(new ReadThroughModule: crate::parts::ReaderComponent<'a>)]`
 
 error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
   --> src/main.rs:42:19
@@ -20,15 +12,7 @@ error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from
 42 | impl<'a, Context> crate::parts::Reader<'a, Context> for ReadByContext {
    |                   ^^^^^^^^^^^^^^^^^^^^
    |
-help: import the component and name it in the attribute
-   |
-12 + use crate::parts::ReaderComponent;
-13 | use cgp::prelude::*;
-14 |
-...
-41 |
-42 ~ #[cgp_new_provider(ReaderComponent<'a>)]
-   |
+   = help: name the component in the attribute: `#[cgp_new_provider(crate::parts::ReaderComponent<'a>)]`
 
 error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
   --> src/main.rs:49:10
@@ -36,10 +20,7 @@ error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from
 49 | impl<'x> Picker<'x, 'static> {
    |          ^^^^^^
    |
-help: name the component in the attribute
-   |
-48 | #[cgp_impl(new PickFirst: PickerComponent<'x, 'static>)]
-   |                         ++++++++++++++++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new PickFirst: PickerComponent<'x, 'static>)]`
 
 error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
   --> src/main.rs:58:22

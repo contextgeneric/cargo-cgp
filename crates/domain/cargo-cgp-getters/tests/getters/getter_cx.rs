@@ -2,9 +2,8 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_facts::{
-    BorrowShapeReader, BorrowShapeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, SpanTypeProviderComponent, TyRenderer,
-    TyRendererComponent, TyTypeProviderComponent,
+    BorrowShapeReader, BorrowShapeReaderComponent, HasDefIdType, HasSpanType, HasTyType, ItemNamer,
+    ItemNamerComponent, TyRenderer, TyRendererComponent,
 };
 use cargo_cgp_getters::{
     CopiedReturn, CopiedReturnLister, CopiedReturnListerComponent, CopyAnswer, GetterParam,
@@ -146,15 +145,11 @@ impl BorrowShapeReader {
 
 delegate_components! {
     ProgramCx {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: UseType<&'static str>,
+        @cargo_cgp.getters: AnswerFromProgram,
         [
-            SpanTypeProviderComponent,
-            DefIdTypeProviderComponent,
-            TyTypeProviderComponent,
-        ]: UseType<&'static str>,
-        [
-            CopiedReturnListerComponent,
-            ReturnCopyCheckerComponent,
-            MethodParamListerComponent,
             ItemNamerComponent,
             TyRendererComponent,
             BorrowShapeReaderComponent,

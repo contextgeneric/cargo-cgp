@@ -1,14 +1,14 @@
 //! Tests for the wording of an impl that overlaps a `#[cgp_auto_dispatch]` trait's blanket impl
 //! (`[CGP-E023]`).
 //!
-//! The header, the note, and the help are pure functions over the rustc-free
-//! [`AutoDispatchOverlap`] model, driven here over hand-built values. The decision fills the model
-//! in from the two impls that the compiler reports.
+//! `PlanAutoDispatchOverlap` and `HelpAutoDispatchOverlap` word the rustc-free
+//! [`AutoDispatchOverlap`] model, here over hand-built values. The decision fills the model in from
+//! the two impls that the compiler reports.
 
 use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchOverlap, OverlapTarget, auto_dispatch_overlap_help, auto_dispatch_overlap_note,
-    plan_auto_dispatch_overlap,
+    AutoDispatchOverlap, HelpAutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap,
 };
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 
 /// An impl of `HasArea` for `self_ty`, which is `target`.
 fn overlap(self_ty: &str, target: OverlapTarget) -> AutoDispatchOverlap {
@@ -30,7 +30,7 @@ fn the_header_names_the_trait_and_the_type() {
         ("Shape", OverlapTarget::Extensible),
     ] {
         assert_eq!(
-            plan_auto_dispatch_overlap(&overlap(self_ty, target)),
+            PlanAutoDispatchOverlap::plan_class(&(), &overlap(self_ty, target)).header,
             format!(
                 "[CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, \
                  so the impl for `{self_ty}` overlaps it"
@@ -46,23 +46,29 @@ fn the_header_names_the_trait_and_the_type() {
 fn a_type_of_another_crate_moves_into_a_local_payload() {
     let nil = overlap("Nil", OverlapTarget::Nil);
     assert_eq!(
-        auto_dispatch_overlap_note(&nil),
-        "`Nil` belongs to another crate, which may make it an extensible type in a later version",
+        PlanAutoDispatchOverlap::plan_class(&(), &nil).notes,
+        ["`Nil` belongs to another crate, which may make it an extensible type in a later version"],
     );
     assert_eq!(
-        auto_dispatch_overlap_help(&nil),
-        "give each fieldless variant a local payload struct, and implement `HasArea` for that \
-         struct, or dispatch the enum with `#[derive_dispatch]`",
+        HelpAutoDispatchOverlap::class_helps(&(), &nil),
+        [
+            "give each fieldless variant a local payload struct, and implement `HasArea` for that \
+             struct, or dispatch the enum with `#[derive_dispatch]`"
+        ],
     );
     let foreign = overlap("String", OverlapTarget::Foreign);
     assert_eq!(
-        auto_dispatch_overlap_note(&foreign),
-        "`String` belongs to another crate, which may make it an extensible type in a later version",
+        PlanAutoDispatchOverlap::plan_class(&(), &foreign).notes,
+        [
+            "`String` belongs to another crate, which may make it an extensible type in a later version"
+        ],
     );
     assert_eq!(
-        auto_dispatch_overlap_help(&foreign),
-        "hold `String` in a local payload struct, and implement `HasArea` for that struct, or \
-         dispatch the enum with `#[derive_dispatch]`",
+        HelpAutoDispatchOverlap::class_helps(&(), &foreign),
+        [
+            "hold `String` in a local payload struct, and implement `HasArea` for that struct, or \
+             dispatch the enum with `#[derive_dispatch]`"
+        ],
     );
 }
 
@@ -72,13 +78,13 @@ fn a_type_of_another_crate_moves_into_a_local_payload() {
 fn a_built_in_type_moves_into_a_local_payload() {
     let built_in = overlap("(f64, f64)", OverlapTarget::BuiltIn);
     assert_eq!(
-        auto_dispatch_overlap_note(&built_in),
-        "`(f64, f64)` is a built-in type, which another crate may make an extensible type",
+        PlanAutoDispatchOverlap::plan_class(&(), &built_in).notes,
+        ["`(f64, f64)` is a built-in type, which another crate may make an extensible type"],
     );
     let foreign = overlap("(f64, f64)", OverlapTarget::Foreign);
     assert_eq!(
-        auto_dispatch_overlap_help(&built_in),
-        auto_dispatch_overlap_help(&foreign),
+        HelpAutoDispatchOverlap::class_helps(&(), &built_in),
+        HelpAutoDispatchOverlap::class_helps(&(), &foreign),
     );
 }
 
@@ -88,13 +94,13 @@ fn a_built_in_type_moves_into_a_local_payload() {
 fn an_associated_type_moves_into_a_local_payload() {
     let associated = overlap("String", OverlapTarget::Associated);
     assert_eq!(
-        auto_dispatch_overlap_note(&associated),
-        "another crate may make `String` an extensible type",
+        PlanAutoDispatchOverlap::plan_class(&(), &associated).notes,
+        ["another crate may make `String` an extensible type"],
     );
     let foreign = overlap("String", OverlapTarget::Foreign);
     assert_eq!(
-        auto_dispatch_overlap_help(&associated),
-        auto_dispatch_overlap_help(&foreign),
+        HelpAutoDispatchOverlap::class_helps(&(), &associated),
+        HelpAutoDispatchOverlap::class_helps(&(), &foreign),
     );
 }
 
@@ -104,13 +110,17 @@ fn an_associated_type_moves_into_a_local_payload() {
 fn an_extensible_type_needs_no_impl() {
     let extensible = overlap("Shape", OverlapTarget::Extensible);
     assert_eq!(
-        auto_dispatch_overlap_note(&extensible),
-        "`Shape` is an extensible type, so the macro already implements `HasArea` for it by calling \
-         each variant's payload",
+        PlanAutoDispatchOverlap::plan_class(&(), &extensible).notes,
+        [
+            "`Shape` is an extensible type, so the macro already implements `HasArea` for it by \
+             calling each variant's payload"
+        ],
     );
     assert_eq!(
-        auto_dispatch_overlap_help(&extensible),
-        "remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum whose \
-         behavior differs from its payloads'",
+        HelpAutoDispatchOverlap::class_helps(&(), &extensible),
+        [
+            "remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum \
+             whose behavior differs from its payloads'"
+        ],
     );
 }

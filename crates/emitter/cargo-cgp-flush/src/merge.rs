@@ -17,8 +17,9 @@ use crate::ChainNodeSet;
 /// site in the source as its caret and every other site as a labelled secondary span
 /// ([`merged_span`]), and one root-cause note built by folding *every* member's causes into a
 /// single dependency graph, so a chain that runs through another collapses into it, independent
-/// chains to the shared cause render side by side, and no member's chain is dropped. The headline
-/// takes the class code of the member written first in the source.
+/// chains to the shared cause render side by side, and no member's chain is dropped. Where a
+/// member's lookup grows, one more note says so for the first of them. The headline takes the class
+/// code of the member written first in the source.
 #[cgp_fn]
 #[uses(CoalescedHeadline, RenderNote, CanHelpCause<Leaf>, PostprocessDiag)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode}, CanMergeCauses.{open Causes})]
@@ -42,6 +43,7 @@ pub fn merged_diag(
     let note = PendingNote {
         causes,
         header_leaf: None,
+        growing: resolveds.iter().find_map(|member| member.growing.clone()),
     };
     let mut children: Vec<_> = self
         .render_note(&note, seen)

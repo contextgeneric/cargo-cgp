@@ -6,7 +6,7 @@ error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a depe
    |
    = help: declare it as a dependency with `#[uses(Describe)]`
 
-error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `Describe<bool>` is used but not declared as a dependency
   --> src/main.rs:45:10
    |
 45 |     self.describe(true);
@@ -14,7 +14,7 @@ error[E0599]: [CGP-E030] the trait `Describe` is used but not declared as a depe
    |
    = help: declare it as a dependency with `#[uses(Describe<bool>)]`
 
-error[E0599]: [CGP-E030] the trait `Pair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `Pair<bool>` is used but not declared as a dependency
   --> src/main.rs:50:10
    |
 50 |     self.pair(true, false);

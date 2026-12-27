@@ -41,6 +41,7 @@ impl<'tcx> AnchorResolver {
         for context in context_candidates_from_spans(tcx, &input.spans) {
             let mut causes: Vec<Causes> = Vec::new();
             let mut consumers: Vec<String> = Vec::new();
+            let mut growing: Option<String> = None;
             for (marker, params) in delegated_check_targets(tcx, context) {
                 // Map the wired marker to its consumer trait and walk the real obligation
                 // `Ctx: Consumer<params…>`, not a `CanUseComponent`/`IsProviderFor` wrapper.
@@ -65,6 +66,7 @@ impl<'tcx> AnchorResolver {
                     // Unioned below, so a cause several wired components reach keeps every
                     // component's path rather than only the first's.
                     causes.push(resolved.causes);
+                    growing = growing.or(resolved.growing);
                 }
             }
             if !causes.is_empty() {
@@ -77,6 +79,7 @@ impl<'tcx> AnchorResolver {
                     // The subject is the checked context itself.
                     subject_is_context: true,
                     causes: self.union_causes(causes),
+                    growing,
                 });
             }
         }

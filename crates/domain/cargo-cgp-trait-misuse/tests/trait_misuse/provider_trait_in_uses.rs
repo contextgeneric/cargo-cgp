@@ -1,7 +1,8 @@
 //! Tests for the wording of a provider trait named in `#[uses]` (`[CGP-E037]`).
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_trait_misuse::{
-    ProviderTraitInUses, plan_provider_trait_in_uses, provider_trait_in_uses_help,
+    HelpProviderTraitInUses, PlanProviderTraitInUses, ProviderTraitInUses,
 };
 
 #[test]
@@ -12,14 +13,16 @@ fn a_provider_trait_in_uses_names_the_consumer_trait_to_declare() {
         arguments: Vec::new(),
     };
     assert_eq!(
-        plan_provider_trait_in_uses(&misuse),
+        PlanProviderTraitInUses::plan_class(&(), &misuse).header,
         "[CGP-E037] `AreaCalculator` is a provider trait and cannot be a `#[uses]` dependency; a \
          dependency names its consumer trait `CanCalculateArea`",
     );
     assert_eq!(
-        provider_trait_in_uses_help(&misuse),
-        "name the consumer trait instead: `#[uses(CanCalculateArea)]` (not the provider trait \
-         `AreaCalculator`)",
+        HelpProviderTraitInUses::class_helps(&(), &misuse),
+        [
+            "name the consumer trait instead: `#[uses(CanCalculateArea)]` (not the provider trait \
+             `AreaCalculator`)"
+        ],
     );
 }
 
@@ -36,14 +39,16 @@ fn a_generic_provider_trait_in_uses_names_the_consumer_trait_with_its_arguments(
         arguments: vec!["'static".to_owned(), "Text".to_owned()],
     };
     assert_eq!(
-        provider_trait_in_uses_help(&misuse),
-        "name the consumer trait instead: `#[uses(CanRead<'static, Text>)]` (not the provider trait \
-         `Reader`)",
+        HelpProviderTraitInUses::class_helps(&(), &misuse),
+        [
+            "name the consumer trait instead: `#[uses(CanRead<'static, Text>)]` (not the provider \
+             trait `Reader`)"
+        ],
     );
     assert_eq!(
-        plan_provider_trait_in_uses(&misuse),
-        "[CGP-E037] `Reader` is a provider trait and cannot be a `#[uses]` dependency; a dependency \
-         names its consumer trait `CanRead`",
+        PlanProviderTraitInUses::plan_class(&(), &misuse).header,
+        "[CGP-E037] `Reader` is a provider trait and cannot be a `#[uses]` dependency; a \
+         dependency names its consumer trait `CanRead`",
         "the header names the traits bare",
     );
 }

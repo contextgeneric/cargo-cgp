@@ -1,29 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{
-    ByteRangeReaderComponent, DefIdTypeProviderComponent, ImplHeaderReaderComponent,
-    ItemNamerComponent, ObligationTypeProviderComponent, SpanTypeProviderComponent,
-    TyTypeProviderComponent,
-};
-use cargo_cgp_rustc_handle::{NameItemByDefId, ReadRangeOfSpan};
+use cargo_cgp_facts::{ByteRangeReaderComponent, ImplHeaderReaderComponent, ItemNamerComponent};
+use cargo_cgp_rustc_handle::{NameItemByDefId, ReadRangeOfSpan, RustcFactTypes};
 use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::{with_expanded_tcx, with_tcx};
-use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
-    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
-};
-use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
-    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
-    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
-    TraitRequirementListerComponent, TraitSearcherComponent,
-};
+use cargo_cgp_rustc_undeclared_requirements::UndeclaredRequirementReaders;
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 /// The compiler handle, as the context that the readers take it from.
 #[derive(Clone, Copy, HasField)]
@@ -34,24 +18,13 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
-        AssociatedTypeListerComponent: ReadAssociatedTypes,
-        BareTypeListerComponent: ReadUnresolvedTypes,
-        BlanketImplListerComponent: ReadBlanketImpls,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders,
         ByteRangeReaderComponent: ReadRangeOfSpan,
-        ContextBoundPrinterComponent: PrintBoundOnSelf,
-        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
-        ContextParamImplListerComponent: ReadImplsWithContextParam,
         ImplHeaderReaderComponent: ReadImplTraitRef,
         ItemNamerComponent: NameItemByDefId,
-        ItemsAroundListerComponent: ReadItemsAround,
-        PathTraitReaderComponent: ReadResolvedPaths,
-        PrecedingTextReaderComponent: ReadSourceBefore,
-        TraitRequirementListerComponent: ReadTraitClauses,
-        TraitSearcherComponent: SearchTraits,
     }
 }
 

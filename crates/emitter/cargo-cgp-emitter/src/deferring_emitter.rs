@@ -17,7 +17,8 @@ use crate::deferred::{SharedTarget, is_deferring, register_target, take_queued};
 use crate::output::lock_output;
 use crate::{
     CanPreferCheckEntry, CanTransform, CheckEntryLookup, DeferredTarget, EmitterCore,
-    HasEmitterCore, HasEmitterCoreType, HasEmitterType, Output, contain, defer, register_output,
+    HasEmitterCore, HasEmitterCoreType, HasEmitterType, Output, contain, defer,
+    is_from_own_question, register_output,
 };
 
 impl<Context> DeferredTarget for Context
@@ -96,7 +97,8 @@ impl<E: Emitter + DynSend + 'static> DeferringEmitter<E> {
 
 impl<E: Emitter> Emitter for DeferringEmitter<E> {
     /// Queue `diag` while the analysis runs, or while the processing of the queue holds the
-    /// transforming half, as when a query a transform forced emits. Transform it now otherwise.
+    /// transforming half, as when a query a transform forced emits. Transform it now otherwise. A
+    /// warning that a question of the tool caused is left out ([`is_from_own_question`]).
     fn emit_diagnostic(&mut self, diag: DiagInner) {
         if is_deferring() {
             return defer(diag);
@@ -104,6 +106,7 @@ impl<E: Emitter> Emitter for DeferringEmitter<E> {
         match self.emitter.try_lock() {
             Ok(mut emitter) => emitter.transform(diag),
             Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner().transform(diag),
+            Err(TryLockError::WouldBlock) if is_from_own_question(&diag) => {}
             Err(TryLockError::WouldBlock) => defer(diag),
         }
     }

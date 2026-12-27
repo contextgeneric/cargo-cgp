@@ -4,6 +4,7 @@ use std::collections::HashSet;
 
 use cargo_cgp_cause::{Cause, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_leaf::{Leaf, RealLeaf};
+use cargo_cgp_wiring_overflow::growing_lookup_note;
 use cgp::prelude::*;
 
 use crate::note::CauseNotes;
@@ -21,14 +22,22 @@ pub struct PendingNote {
     pub causes: Vec<Cause<RealLeaf>>,
     /// The leaf the header states, if any, whose lead is then redundant.
     pub header_leaf: Option<Leaf>,
+    /// The first larger requirement of a lookup that grows beside the causes, if any.
+    pub growing: Option<String>,
 }
 
 /// Render `note` against `seen`, the subtrees the compilation's earlier notes already drew. A
 /// caller with no such context (a unit test, or any single-diagnostic use) passes a fresh set.
-/// Yields one note, or none when there are no causes.
+///
+/// Postcondition: no note without a cause. With one, the note on the causes comes first, and is the
+/// same whether a lookup grows or not. The note on that lookup follows it exactly when one does.
 #[cgp_fn]
 #[uses(CauseNotes)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode})]
 pub fn render_note(&self, note: &PendingNote, seen: &mut HashSet<ChainNode>) -> Vec<String> {
-    self.cause_notes(&note.causes, note.header_leaf.as_ref(), seen)
+    let mut notes = self.cause_notes(&note.causes, note.header_leaf.as_ref(), seen);
+    if !notes.is_empty() {
+        notes.extend(note.growing.as_deref().map(growing_lookup_note));
+    }
+    notes
 }

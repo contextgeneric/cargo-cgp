@@ -75,6 +75,10 @@ The rest answer for an error of the orphan rule, which rejects the registration 
 key in another crate's namespace. They list the registrations that it can be about, tell which
 construct wrote one, and recognize the code of CGP's macros whose names start with `cgp_`.
 
+`WiringConflictReaders` holds the answers to the questions that `cargo-cgp-wiring-conflicts`
+defines. A context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.wiring_conflicts: WiringConflictReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

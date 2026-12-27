@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E001] missing wiring for `GreeterComponent` on `App`
+  --> src/main.rs:27:9
+   |
+27 |     App.greet();
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `App`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `App`
+   = help: wire `GreeterComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.

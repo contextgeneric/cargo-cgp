@@ -2,9 +2,10 @@
 //! A component that requires `HasName` and `Fn(&u8) -> u8` of the context, neither of them
 //! declared.
 //!
-//! The `[CGP-E036]` writes the second as `Fn<(&u8,)>`, the form that the compiler has for it. In
-//! `#[uses]`, that form gives an `E0637` and an `E0658`, and `#[uses(Fn(&u8) -> u8)]` compiles.
-//! rustc's own error on the requirement stays beside the report.
+//! The `[CGP-E036]` writes the second as `Fn<(&u8,)>`, the form that the compiler has for it. An
+//! attribute cannot hold that form, so the tool gives no help, also none for `HasName` alone. The
+//! fix is `#[uses(HasName, Fn(&u8) -> u8)]`. rustc's own error on the requirement stays beside the
+//! report.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

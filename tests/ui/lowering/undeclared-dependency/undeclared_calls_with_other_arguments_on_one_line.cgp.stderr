@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanPair<u8>` is used but not declared as a dependency
   --> src/main.rs:21:10
    |
 21 |     self.pair(1_u8) + self.pair(true)
@@ -6,7 +6,7 @@ error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a depen
    |
    = help: declare it as a dependency with `#[uses(CanPair<u8>)]`
 
-error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanPair<bool>` is used but not declared as a dependency
   --> src/main.rs:21:28
    |
 21 |     self.pair(1_u8) + self.pair(true)
@@ -14,7 +14,7 @@ error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a depen
    |
    = help: declare it as a dependency with `#[uses(CanPair<bool>)]`
 
-error[E0599]: [CGP-E030] the trait `CanPair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanPair<u8>` is used but not declared as a dependency
   --> src/main.rs:26:10
    |
 26 |     self.pair(1_u8) + self.pair(2_u8)
@@ -61,10 +61,5 @@ note: `CanPair` defines an item `pair`, perhaps you need to implement it
     | ^^^^^^^^^^^^^^^^^^^^
  16 |     fn pair(&self, first: A) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: use associated function syntax instead
-    |
- 31 -     String::new().pair(1_u8)
- 31 +     String::pair(1_u8)
-    |
 
 For more information about this error, try `rustc --explain E0599`.

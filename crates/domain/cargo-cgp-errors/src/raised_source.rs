@@ -25,6 +25,7 @@ pub mod raised_source_types {
 
 /// Reading a bound on the kind of a source error.
 #[cgp_component(RaisedSourceReader)]
+#[prefix(@cargo_cgp.errors in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasRaisedSourceType.RaisedSource)]
 pub trait CanReadRaisedSource {
     /// The type that `bound` is on, with the provider and the context of `parent`, when `bound`
@@ -36,6 +37,7 @@ pub trait CanReadRaisedSource {
 
 /// Checking how a source error can be formatted.
 #[cgp_component(FormatChecker)]
+#[prefix(@cargo_cgp.errors in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckFormat {
     /// Whether the impls of the program, of its dependencies, and of the compiler itself implement

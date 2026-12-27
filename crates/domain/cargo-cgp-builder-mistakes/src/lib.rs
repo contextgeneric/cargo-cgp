@@ -16,8 +16,7 @@ pub use chain_facts::{
 };
 pub use code::COMPOSITE_STEP_OUT_OF_ORDER;
 pub use composite_step::{
-    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
-    composite_step_out_of_order_help, plan_composite_step_out_of_order,
+    CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
 };
 pub use composite_step_decision::{ChainSteps, ClassifyCompositeStepOutOfOrder};
 pub use composite_step_stage::CompositeStepOutOfOrderStage;

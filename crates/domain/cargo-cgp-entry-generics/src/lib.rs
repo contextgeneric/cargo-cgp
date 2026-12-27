@@ -26,10 +26,9 @@ pub use entry_facts::{
 };
 pub use entry_generics::{
     EntryMistake, EntryParameter, EntryParametersNotInKey, EntryTable, GenericDefaultImpl,
+    HelpEntryParametersNotInKey, HelpGenericDefaultImpl, HelpLoopKeyWithoutVariable,
     LoopKeyWithoutVariable, ParameterUse, PlanEntryParametersNotInKey, PlanGenericDefaultImpl,
-    PlanLoopKeyWithoutVariable, ProviderUse, entry_parameters_not_in_key_help,
-    generic_default_impl_help, loop_key_without_variable_help, plan_entry_parameters_not_in_key,
-    plan_generic_default_impl, plan_loop_key_without_variable,
+    PlanLoopKeyWithoutVariable, ProviderUse,
 };
 pub use entry_parameters_decision::{
     CanBindLoopVariable, CanConfirmRegistration, CanReadParameterUse,

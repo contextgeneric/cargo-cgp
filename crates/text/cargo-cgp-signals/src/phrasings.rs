@@ -21,12 +21,23 @@ pub fn mentions_wiring_text(text: &str) -> bool {
 }
 
 /// Whether a main message is the method-bounds `E0599` shape, "the method `…` exists … but its
-/// trait bounds were not satisfied". It is the one `E0599` form the typed resolver may run on. A
-/// *resolution*-class `E0599` (`no variant named …`) is emitted mid-`clauses_of`, where running the
-/// solver re-enters the diagnostic context and aborts the compiler, so the distinction is
-/// load-bearing (see `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
+/// trait bounds were not satisfied". It and the method probe's "no method named" are the `E0599`
+/// forms the typed resolver may run on. A *resolution*-class `E0599` (`no variant named …`) is
+/// emitted mid-`clauses_of`, where running the solver re-enters the diagnostic context and aborts
+/// the compiler, so the resolver must never run on one (see
+/// `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
 pub fn is_method_bounds_text(text: &str) -> bool {
     text.contains("trait bounds were not satisfied")
+}
+
+/// Whether a main message is the plain form of the method probe's "no method named `…` found for …
+/// in the current scope". rustc writes this form over its usual, translatable message, and also
+/// over that of the method-bounds shape, when it lists more than one trait that declares an item of
+/// the name. A component gives two, its consumer trait and its provider trait, where the provider
+/// trait is not in scope. A *resolution*-class `E0599` ("no variant named …", "no associated item
+/// named …") is not one of them.
+pub fn is_no_method_text(text: &str) -> bool {
+    text.starts_with("no method named `") && text.ends_with(" in the current scope")
 }
 
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from
@@ -56,7 +67,14 @@ pub fn is_method_probe_advice_text(text: &str) -> bool {
         || text.starts_with("found the following associated functions")
         || text.starts_with("the candidate is defined in")
         || text.starts_with("the candidates are defined in")
-        || text.starts_with("use associated function syntax instead")
+        || is_associated_syntax_advice_text(text)
+}
+
+/// Whether a message is rustc's suggestion to call a function of the method's name through the
+/// type of the value, `String::greet()`, in place of `text.greet()`. It is right for a function
+/// without a receiver, and wrong for a provider trait's where the call leaves out the context.
+pub fn is_associated_syntax_advice_text(text: &str) -> bool {
+    text.starts_with("use associated function syntax instead")
 }
 
 /// Whether a main message is a `?`-operator error: the `Try`/`FromResidual` shape rustc emits

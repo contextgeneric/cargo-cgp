@@ -9,16 +9,18 @@ use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
 };
-use cargo_cgp_plan::{ClassPlan, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanEditBuffer, CanRunStage, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
     MessageSearcherComponent, Reshape, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_undeclared_requirements::{
-    IllFormedTypeStage, PlanUndeclaredRequirement, PlanUnimportedAbstractType,
-    UndeclaredRequirement, UndeclaredRequirementStage, UnimportedAbstractType,
-    UnimportedAbstractTypeStage, UnimportedMemory,
+    HelpUndeclaredRequirement, HelpUnimportedAbstractType, IllFormedTypeStage,
+    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
+    UndeclaredRequirementStage, UnimportedAbstractType, UnimportedAbstractTypeStage,
+    UnimportedMemory,
 };
 use cgp::prelude::*;
 
@@ -26,7 +28,6 @@ use crate::undeclared_requirements::definition_cx::{
     IN_METHOD, Kind, PROVIDER_IMPL, ProgramCx, ReadRange, at, context_impl, declares, header,
     requires, shop,
 };
-use crate::undeclared_requirements::diag::{ReadTestDiag, TestDiag};
 
 /// The header of the test provider.
 const HEADER: ByteRange = ByteRange { lo: 105, hi: 112 };
@@ -37,9 +38,9 @@ const HEADER: ByteRange = ByteRange { lo: 105, hi: 112 };
 struct TestEmitter {
     unimported_memory: UnimportedMemory<&'static str>,
     program: ProgramCx,
-    buffered: Vec<TestDiag>,
-    /// The plans written into the buffer.
-    written: Vec<ClassPlan>,
+    buffered: Vec<TestDiag<ByteRange>>,
+    /// The reshapes written into the buffer.
+    written: Vec<Reshape>,
     built: Cell<usize>,
 }
 
@@ -56,9 +57,9 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<ByteRange>>,
         SpanTypeProviderComponent: UseType<ByteRange>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         ByteRangeReaderComponent: ReadRange,
@@ -72,25 +73,27 @@ delegate_components! {
             ]>,
 
         @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
+        @ClassHelperComponent.UnimportedAbstractType: HelpUnimportedAbstractType,
         @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
+        @ClassHelperComponent.UndeclaredRequirement: HelpUndeclaredRequirement,
     }
 }
 
 impl CanEditBuffer for TestEmitter {
-    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag<ByteRange>) -> bool) {
         self.buffered.retain(|diag| !is_sibling(diag));
     }
 
     /// Takes the reshaped diagnostic out of the buffer, and the later ones with it.
     fn reshape_first(
         &mut self,
-        is_use: &dyn Fn(&TestDiag) -> bool,
-        reshape: Reshape<Self>,
+        is_use: &dyn Fn(&TestDiag<ByteRange>) -> bool,
+        reshape: Reshape,
     ) -> Option<ByteRange> {
         let first = self.buffered.iter().position(is_use)?;
         let caret = self.buffered[first].caret;
         self.buffered.retain(|diag| !is_use(diag));
-        self.written.push(reshape.plan);
+        self.written.push(reshape);
         caret
     }
 }
@@ -107,50 +110,46 @@ fn emitter(program: ProgramCx) -> TestEmitter {
 }
 
 /// The `E0220` on the type `type_name` of the context at `caret`.
-fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag {
+fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(220),
-        message: None,
-        notes: Vec::new(),
         arguments: vec![
             ("assoc_kind", "type"),
             ("assoc_ident", type_name),
             ("qself", "__Context__"),
         ],
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
 /// The `E0277` on a bound of the context at `caret`.
-fn unmet_bound(caret: ByteRange) -> TestDiag {
+fn unmet_bound(caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(277),
         message: Some("the trait bound `__Context__: HasName` is not satisfied"),
-        notes: Vec::new(),
-        arguments: Vec::new(),
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
 /// The `E0425` on the bare name `Error` at `caret`.
-fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag {
+fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(425),
         message: Some(message),
-        notes: Vec::new(),
-        arguments: Vec::new(),
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
-/// What `claim` does: the plan of its reshape, whose spans are `span`.
-fn plan_of(claim: Option<Claim<Reshape<TestEmitter>>>, span: SpanPolicy) -> ClassPlan {
+/// The reshape of `claim`, whose spans are `span`.
+fn reshape_in(claim: Option<Claim<Reshape>>, span: SpanPolicy) -> Reshape {
     let Some(Claim::Take(reshape)) = claim else {
         panic!("the claim is no reshape: {claim:?}");
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, span);
-    reshape.plan
+    reshape
 }
 
 /// The helps on the two requirements of the test provider.
@@ -171,15 +170,15 @@ fn a_type_is_reported_once_for_a_definition() {
     let owner = cargo_cgp_undeclared_requirements::ItemAround::<ProgramCx>::Impl("impl Second");
     program.around.push((at(440, 480), owner));
     let mut emitter = emitter(program);
-    let plan = plan_of(
+    let reshape = reshape_in(
         emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD)),
         SpanPolicy::Primary,
     );
     assert_eq!(
-        plan.header,
+        reshape.plan.header,
         "[CGP-E035] the abstract type `Error` is used but not imported"
     );
-    assert_eq!(plan.helps, [IMPORT]);
+    assert_eq!(reshape.helps, [IMPORT]);
     for (type_name, caret, is_new) in [
         ("Error", at(170, 175), false),
         ("Scalar", IN_METHOD, true),
@@ -200,13 +199,13 @@ fn a_type_is_reported_once_for_a_definition() {
 fn the_requirements_of_a_provider_are_reported_once() {
     let mut emitter = emitter(shop());
     let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
-    let plan = plan_of(claim, SpanPolicy::PrimaryCallSite);
+    let reshape = reshape_in(claim, SpanPolicy::PrimaryCallSite);
     assert_eq!(
-        plan.header,
+        reshape.plan.header,
         "[CGP-E036] the provider trait `Greeter` requires `HasName` and `HasErrorType` of the \
          context, but the provider `GreetHello` does not declare them"
     );
-    assert_eq!(plan.helps, [USES, IMPORT]);
+    assert_eq!(reshape.helps, [USES, IMPORT]);
     let repeat = emitter.run_stage(Some(()), &unmet_bound(at(142, 148)));
     assert_eq!(repeat, Some(Claim::Drop));
     let behind = TestDiag {
@@ -215,6 +214,40 @@ fn the_requirements_of_a_provider_are_reported_once() {
         ..unmet_bound(HEADER)
     };
     assert_eq!(emitter.run_stage(Some(()), &behind), Some(Claim::Drop));
+}
+
+// Property: the report has its helps exactly when an attribute can hold each requirement and no
+//   name stands for two items among them, and its header is the same without them.
+// Concern: a requirement that the report of a bare type covers is not in the report, so its names
+//   must not count.
+// Handled: the names are compared among the requirements that are left.
+#[test]
+fn a_report_has_helps_only_for_what_an_attribute_can_hold() {
+    let report = |change: fn(&mut ProgramCx), is_imported: bool| {
+        let mut program = shop();
+        change(&mut program);
+        let mut emitter = emitter(program);
+        if is_imported {
+            emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD));
+        }
+        let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        reshape_in(claim, SpanPolicy::PrimaryCallSite)
+    };
+    let whole = report(|_| {}, false);
+    assert_eq!(whole.helps, [USES, IMPORT]);
+    let shares_a_name: fn(&mut ProgramCx) = |program| {
+        program.argument_types = vec![("HasErrorType", "one::HasName")];
+    };
+    for change in [
+        shares_a_name,
+        |program| program.undeclarable = vec![(PROVIDER_IMPL, "HasName")],
+        |program| program.undeclarable = vec![(PROVIDER_IMPL, "HasErrorType")],
+    ] {
+        let without = report(change, false);
+        assert!(without.helps.is_empty(), "{:?}", without.helps);
+        assert_eq!(without.plan, whole.plan);
+    }
+    assert_eq!(report(shares_a_name, true).helps, [USES]);
 }
 
 // Property: an error on a requirement over every lifetime is one on the requirement, collected and
@@ -239,7 +272,7 @@ fn a_requirement_over_every_lifetime_is_reported() {
     assert_eq!(emitter.unimported_memory.collected_impls, [PROVIDER_IMPL]);
     let claim = emitter.run_stage(Some(()), &unmet);
     assert_eq!(
-        plan_of(claim, SpanPolicy::PrimaryCallSite).helps,
+        reshape_in(claim, SpanPolicy::PrimaryCallSite).helps,
         ["declare it as a dependency with `#[uses(for<'b> CanBorrow<'b>)]`"]
     );
     assert_eq!(emitter.run_stage(Some(()), &unmet), Some(Claim::Drop));
@@ -275,7 +308,7 @@ fn a_use_of_the_type_explains_its_requirement() {
         message: Some("the trait bound `__Context__: HasErrorType` is not satisfied"),
         ..unmet_bound(HEADER)
     };
-    type Seen = fn(&mut TestEmitter, &TestDiag);
+    type Seen = fn(&mut TestEmitter, &TestDiag<ByteRange>);
     let seen: [(&str, Seen); 2] = [
         ("collected", |emitter, diag| {
             emitter.collect_stage(Some(()), diag)
@@ -288,8 +321,8 @@ fn a_use_of_the_type_explains_its_requirement() {
         let mut emitter = emitter(shop());
         see(&mut emitter, &use_of_error);
         let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
-        let plan = plan_of(claim, SpanPolicy::PrimaryCallSite);
-        assert_eq!(plan.helps, [USES], "{how}");
+        let reshape = reshape_in(claim, SpanPolicy::PrimaryCallSite);
+        assert_eq!(reshape.helps, [USES], "{how}");
 
         let mut only_type = shop();
         only_type.required.remove(0);
@@ -316,7 +349,10 @@ fn a_use_of_the_type_explains_its_requirement() {
         ..unmet_type
     };
     let claim = emitter.run_stage(Some(()), &unmet_type);
-    assert_eq!(plan_of(claim, SpanPolicy::PrimaryCallSite).helps, [IMPORT]);
+    assert_eq!(
+        reshape_in(claim, SpanPolicy::PrimaryCallSite).helps,
+        [IMPORT]
+    );
 }
 
 // Property: a bare use of the type, buffered as an unresolved name, becomes the report, and the
@@ -348,9 +384,13 @@ fn a_bare_name_in_the_impl_becomes_the_report() {
     emitter.buffered.push(unresolved(ERROR, IN_METHOD));
     emitter.buffered.push(unresolved(ERROR, at(190, 195)));
     let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
-    assert_eq!(plan_of(claim, SpanPolicy::PrimaryCallSite).helps, [USES]);
+    assert_eq!(reshape_in(claim, SpanPolicy::PrimaryCallSite).helps, [USES]);
     assert_eq!(emitter.buffered, kept);
-    let helps: Vec<_> = emitter.written.iter().map(|plan| &plan.helps).collect();
+    let helps: Vec<_> = emitter
+        .written
+        .iter()
+        .map(|reshape| &reshape.helps)
+        .collect();
     assert_eq!(helps, [&[IMPORT.to_owned()]]);
     // The use is remembered, so the same type of the same impl is no second report.
     let later = emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD));
@@ -399,12 +439,12 @@ fn a_report_drops_the_bare_uses_of_its_type() {
         "nothing is reported yet"
     );
     let claim = emitter.run_stage(Some(()), &use_of_error);
-    assert_eq!(plan_of(claim, SpanPolicy::Primary).helps, [IMPORT]);
+    assert_eq!(reshape_in(claim, SpanPolicy::Primary).helps, [IMPORT]);
     assert_eq!(emitter.buffered, kept);
 }
 
 /// The error on a type of the test provider that needs the import of `Error`, without a code.
-fn ill_formed(caret: ByteRange) -> TestDiag {
+fn ill_formed(caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: None,
         message: Some(
@@ -415,13 +455,13 @@ fn ill_formed(caret: ByteRange) -> TestDiag {
 }
 
 /// The `E0276` on the method with such a type, whose label names it.
-fn stricter_method() -> TestDiag {
+fn stricter_method() -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(276),
         message: Some("impl has stricter requirements than trait"),
         notes: vec![
-            "impl has extra requirement \
-             `Option<<__Context__ as cgp::HasErrorType>::Error> well-formed`",
+            "impl has extra requirement `Option<<__Context__ as cgp::HasErrorType>::Error> \
+             well-formed`",
         ],
         ..unmet_bound(at(140, 148))
     }
@@ -503,12 +543,12 @@ fn a_type_with_another_fault_is_left() {
 // Handled: each stage builds the fact context after its gate.
 #[test]
 fn a_failure_outside_the_gate_asks_no_fact() {
-    let of_type = |change: fn(&mut TestDiag)| {
+    let of_type = |change: fn(&mut TestDiag<ByteRange>)| {
         let mut diag = missing_type("Error", IN_METHOD);
         change(&mut diag);
         diag
     };
-    let of_bound = |change: fn(&mut TestDiag)| {
+    let of_bound = |change: fn(&mut TestDiag<ByteRange>)| {
         let mut diag = unmet_bound(HEADER);
         change(&mut diag);
         diag

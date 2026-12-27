@@ -2,8 +2,8 @@
 //! share.
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_plan::CanPlanClass;
-use cargo_cgp_stage::{HasReshapeType, ReshapeOf, report_once};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
+use cargo_cgp_stage::{HasReshapeType, ReshapeClass, report_once};
 use cgp::prelude::*;
 
 use crate::EntryMistake;
@@ -19,9 +19,9 @@ pub trait HasReportedEntryMistakes {
 /// holds it as reported already. rustc's suggestions to remove the parameter or add it to the
 /// context are not the fix, and the caret stays on the parameter alone.
 #[cgp_fn]
-#[uses(HasReportedEntryMistakes, CanPlanClass<EntryMistake>)]
+#[uses(HasReportedEntryMistakes, CanHelpClass<EntryMistake>, CanPlanClass<EntryMistake>)]
 #[use_type(HasReshapeType.Reshape)]
 pub fn report_entry_mistake(&mut self, mistake: EntryMistake) -> Claim<Reshape> {
-    let reshape = self.reshape_of(&mistake);
+    let reshape = self.reshape_class(&mistake);
     report_once(self.reported_entry_mistakes(), mistake, reshape)
 }

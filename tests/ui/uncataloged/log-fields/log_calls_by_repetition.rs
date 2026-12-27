@@ -3,7 +3,8 @@
 //!
 //! `log_each!` writes three functions whose log calls share their place, and two of them log a
 //! wrong field. The type of each error tells which of the two it is about. Each use of `log_one!`
-//! writes one call, which stands apart from that of the other use.
+//! writes one call, which stands apart from that of the other use. No key is the name of the
+//! variable that it records, so no help writes a shorthand over it.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 

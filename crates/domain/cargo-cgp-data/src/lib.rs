@@ -10,6 +10,7 @@ mod data_call;
 mod data_cause;
 mod describe;
 mod fix;
+mod group_cause;
 mod groups;
 mod help;
 mod leaf_cases;
@@ -44,6 +45,7 @@ pub use describe::{
     DescribeVariantsNotExtracted,
 };
 pub use fix::{FieldSteps, StepsFix, SuggestedCall};
+pub use group_cause::GroupDataTraitUnimplemented;
 pub use help::{
     HelpDataTraitUnimplemented, HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet,
     HelpMissingVariant, HelpPartialLacksDataTrait,

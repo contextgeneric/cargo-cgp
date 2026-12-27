@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:20:16
+   |
+20 | #[cgp_impl(new SealByWax)]
+   |                ^^^^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside the trait `Sealer`
+
+For more information about this error, try `rustc --explain E0277`.

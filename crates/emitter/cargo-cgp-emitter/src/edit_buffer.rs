@@ -21,7 +21,7 @@ use crate::{EmitterCore, HasEmitterCoreType};
     HasEmitterCoreType.{open EmitterCore},
     HasDiagnosticType.{Diagnostic = DiagInner},
     HasSpanType.{Span = Span},
-    HasReshapeType.{open Reshape},
+    HasReshapeType.{Reshape = Reshape},
 )]
 impl BufferEditor {
     fn drop_where(
@@ -51,11 +51,11 @@ impl BufferEditor {
             if !is_use(diag) {
                 return true;
             }
-            let Some(Reshape { plan, span, .. }) = reshape.take() else {
+            let Some(Reshape { plan, helps, span }) = reshape.take() else {
                 return false;
             };
             reshaped = diag.span.primary_span();
-            apply_reshape(diag, plan, span);
+            apply_reshape(diag, plan, helps, span);
             true
         });
         reshaped

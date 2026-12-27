@@ -2,7 +2,8 @@
 //! them for a concrete context.
 //!
 //! The `[CGP-E083]` is the one error of each provider. The checks and the calls add none, since the
-//! mistake is in the body and not in a bound.
+//! mistake is in the body and not in a bound. The key `guest` is not the name of its variable, so
+//! that error has no help.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 

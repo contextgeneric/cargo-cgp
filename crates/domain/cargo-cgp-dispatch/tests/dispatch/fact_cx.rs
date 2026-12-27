@@ -344,16 +344,17 @@ impl TyPrinter {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
-        ObligationTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.facts.types.ObligationTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.dispatch: AnswerFromLists,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
         [
             BoundPartsReaderComponent,
             DispatchWalkReaderComponent,
-            AutoDispatchRecognizerComponent,
-            UseContextRecognizerComponent,
             ComponentKeyReaderComponent,
             ConsumerTraitFinderComponent,
             ProviderContextReaderComponent,
@@ -363,10 +364,6 @@ delegate_components! {
             LocalTypeRecognizerComponent,
             OwnerImplFinderComponent,
             DispatchStepReaderComponent,
-            PayloadImplFinderComponent,
-            VariantCheckerComponent,
-            LocalPayloadRecognizerComponent,
-            FirstPayloadReaderComponent,
             ProjectionResolverComponent,
             NilRecognizerComponent,
             TraitNamerComponent,

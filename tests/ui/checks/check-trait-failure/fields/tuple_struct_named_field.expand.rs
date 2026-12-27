@@ -1,13 +1,11 @@
 #![feature(prelude_import)]
 //! A tuple-struct context reached through an implicit argument that reads a named field.
 //!
-//! `greet` reads the field `name`, which `Person` lacks. The compiler says that no method is found,
-//! and the tool keeps that error, which names neither the field nor the trait's bound. The fix is
-//! to give `Person` named fields, since a tuple struct cannot gain one.
+//! `greet` reads the field `name`, which `Person` lacks. rustc says that no method is found. The
+//! output must name the field, without a hint to add it, since a tuple struct cannot gain a named
+//! field.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

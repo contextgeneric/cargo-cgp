@@ -1,10 +1,7 @@
 //! A program that may not type-check, and a context whose walk tells only from where it starts.
 
 use cargo_cgp_bounds::Bound;
-use cargo_cgp_cause::{
-    CanMergeCauses as _, CauseReconcilerComponent, ChainNode, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::{CanMergeCauses as _, ChainNode, LeafTypeProviderComponent};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_anchors::{AnchorInput, AnchorResolver};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
@@ -25,12 +22,10 @@ pub struct StartCx<'tcx> {
 
 delegate_components! {
     <'tcx> StartCx<'tcx> {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseReconcilerComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -41,6 +36,7 @@ impl<'tcx> StartCx<'tcx> {
         let leaf = Leaf::Bound(Bound { summary, fix: None });
         let path = vec![ChainNode::<RealLeaf>::Leaf(leaf.clone())];
         Resolved {
+            growing: None,
             context: context.to_string(),
             consumers: vec![self.tcx.item_name(top.def_id()).to_string()],
             class: ResolvedClass::Consumer(ConsumerFailure),

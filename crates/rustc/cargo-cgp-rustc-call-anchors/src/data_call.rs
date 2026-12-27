@@ -11,7 +11,7 @@ use cargo_cgp_rustc_data_traits::is_data_operation;
 use cargo_cgp_rustc_exprs::{lower_hir_ty, peel_hir_refs};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range};
 use cargo_cgp_rustc_method_calls::is_about_call;
-use cargo_cgp_rustc_method_traits::trait_items_named;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, trait_items_named};
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cgp::prelude::*;
@@ -73,14 +73,9 @@ fn resolve_data_call<'tcx>(&self, spans: &[Span]) -> Option<Resolved> {
             continue;
         };
         let method_call = call.form == CallForm::DataMethod;
-        let in_scope = tcx.in_scope_traits(call.scope).unwrap_or_default();
         let candidates = data_fns_named(tcx, call.name, method_call)
             .into_iter()
-            .filter(|&(trait_did, _)| {
-                in_scope
-                    .iter()
-                    .any(|candidate| candidate.def_id == trait_did)
-            });
+            .filter(|&(trait_did, _)| is_trait_in_scope(tcx, call.scope, trait_did));
         for (trait_did, fn_did) in candidates {
             let Some(top) = seed_from_call(tcx, subject, trait_did, fn_did, call.args, call.form)
             else {

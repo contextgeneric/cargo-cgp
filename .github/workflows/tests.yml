@@ -119,6 +119,36 @@ jobs:
       - name: Build the docs with warnings denied
         run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --document-private-items
 
+  test-stable:
+    name: Compiler-free crates on stable
+    runs-on: ubuntu-latest
+    # The crates that link no compiler internals promise to build and to pass their tests on any
+    # toolchain. The other jobs use the pinned nightly alone, so they would not notice a feature
+    # or a dependency that breaks the promise.
+    timeout-minutes: 30
+    steps:
+      - name: Check out cargo-cgp
+        uses: actions/checkout@v4
+        with:
+          path: cargo-cgp
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+      # The key has a prefix of its own, so that no job restores the build of another toolchain.
+      - name: Cache the cargo registry and target directory
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            cargo-cgp/target
+          key: ${{ runner.os }}-stable-cargo-${{ hashFiles('cargo-cgp/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-stable-cargo-
+      - name: Test the crates
+        run: |
+          crates=$(printf -- '-p %s ' $(basename -a crates/{text,model,domain}/*))
+          cargo +stable test $crates -p cargo-cgp-expand
+
   test:
     name: UI suite
     runs-on: ubuntu-latest

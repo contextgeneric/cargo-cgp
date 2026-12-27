@@ -3,8 +3,9 @@
 //!
 //! The values are an `Option` of a parameter, a `String`, what a getter of the context returns, and
 //! the context inside another type. `#[uses]` fixes none of them, so the tool leaves rustc's
-//! errors, which name the type of each value. Their last suggestion, a call without the value, does
-//! not compile.
+//! errors, which name the type of each value. It drops only their suggestion of a call without the
+//! value, such as `String::greet()`. The provider trait's function is what rustc found, and that
+//! call gives it no context.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

@@ -1,6 +1,6 @@
 //! The wiring, on the compiler's context, of the facts that the decisions on each class of mistake
-//! ask, and of the planners that word a class. The passes over name resolution's errors reach no
-//! context of the emitter, so they word what they find through this one.
+//! ask, and the check that the context words a class. The passes over name resolution's errors
+//! reach no context of the emitter, so they word what they find through this one.
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
@@ -29,59 +29,30 @@ use cargo_cgp_module_types::{
     AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
     ModuleTypeListerComponent,
 };
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
-use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
-    ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
-    ReadTryDesugarings, RecognizeErrorTraitByCrate,
-};
-use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
-use cargo_cgp_rustc_check_tables::{
-    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait,
-};
-use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
-use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
-};
-use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
-use cargo_cgp_rustc_module_types::{
-    ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
-};
+use cargo_cgp_rustc_body_mistakes::BodyMistakeReaders;
+use cargo_cgp_rustc_builder_mistakes::BuilderMistakeReaders;
+use cargo_cgp_rustc_check_tables::CheckTableReaders;
+use cargo_cgp_rustc_dispatch_overlaps::DispatchOverlapReaders;
+use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
+use cargo_cgp_rustc_getters::GetterReaders;
+use cargo_cgp_rustc_module_types::ModuleTypeReaders;
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
-use cargo_cgp_rustc_trait_misuse::{
-    CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
-    SearchMarkerImpls,
-};
-use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
-    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
-};
-use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
-    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
-};
-use cargo_cgp_rustc_wiring_conflicts::{
-    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
-    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
-};
-use cargo_cgp_rustc_wiring_names::{
-    CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
-    SearchDefinitions, SearchProviderTraits,
-};
+use cargo_cgp_rustc_trait_misuse::{ReadMisusedDependency, TraitMisuseReaders};
+use cargo_cgp_rustc_undeclared_requirements::UndeclaredRequirementReaders;
+use cargo_cgp_rustc_undeclared_traits::UndeclaredTraitReaders;
+use cargo_cgp_rustc_wiring_conflicts::WiringConflictReaders;
+use cargo_cgp_rustc_wiring_names::WiringNameReaders;
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
     TypeParamCounterComponent,
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
-    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
-    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
+    BoundDeclarationCheckerComponent, ContextBoundPrinterComponent,
+    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
+    NamedItemListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
@@ -102,98 +73,26 @@ use cargo_cgp_wiring_names::{
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
     UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
-use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 
 use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        OrphanCandidateListerComponent: ListOrphanImpls,
-        OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
-        CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
-        ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
-        NamespaceDescriberComponent: DescribeLookupTrait,
-        KeyComparerComponent: CompareKeysByUnifying,
-        ImplOverlapRecognizerComponent: CompareImplsByUnifying,
-        MacroCallComparerComponent: CompareExpansions,
-        CheckImplFinderComponent: FindCheckImplBySelfTy,
-        ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
-        PassingParamsListerComponent: MatchProviderImpls,
-        CheckImplReaderComponent: ReadCheckSupertrait,
-        RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
-        ParamImplListerComponent: ListImplsDeclaringParam,
-        ParamBoundListerComponent: ReadParamBounds,
-        ImplParamListerComponent: ReadImplGenerics,
-        NamedParamListerComponent: WalkForParams,
-        ParamReplacerComponent: InstantiateParam,
-        EntryTraitReaderComponent: RecognizeEntryTraits,
-        OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
-        NameSlotListerComponent: ReadSlotsFromHir,
-        WrittenKeyReaderComponent: ReadKeyFromSource,
-        OtherEntryFinderComponent: CompareEntries,
-        ProviderHeaderFinderComponent: ReadHeaderFromHir,
-        MarkedKeyReaderComponent: ReadMarkerImplBeside,
-        ComponentListerComponent: SearchProviderTraits,
-        KeyedConsumerFinderComponent: FindConsumerOfMarker,
-        NamedDefinitionFinderComponent: SearchDefinitions,
-        ProviderNameListerComponent: ListImplementors,
-        RequirementPrinterComponent: PrintAsCompiler,
-        ParamNameListerComponent: ReadOwnGenerics,
-        ScopeReaderComponent: ReadUseItems,
-        HidingCrateFinderComponent: SearchDefiningCrate,
-        ImportPathCounterComponent: CountPathsInModules,
-        UsePlaceFinderComponent: FindFirstUse,
-        EditablePlaceRecognizerComponent: CompareSourceFiles,
-        AttributeReaderComponent: ReadTextBeforeImpl,
-        ContextImplListerComponent: ReadContextImpls,
-        TypeImplListerComponent: ReadImplsForType,
-        TypeParamCounterComponent: CountOwnTypeParams,
-        MissingMarkerRecognizerComponent: SearchMarkerImpls,
+        @cargo_cgp.getters: GetterReaders,
+        @cargo_cgp.wiring_names: WiringNameReaders,
+        @cargo_cgp.wiring_conflicts: WiringConflictReaders,
+        @cargo_cgp.check_tables: CheckTableReaders,
+        @cargo_cgp.entry_generics: EntryGenericReaders,
+        @cargo_cgp.trait_misuse: TraitMisuseReaders,
+        @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
+        @cargo_cgp.module_types: ModuleTypeReaders,
+        @cargo_cgp.dispatch_overlaps: DispatchOverlapReaders,
+        @cargo_cgp.body_mistakes: BodyMistakeReaders,
+        @cargo_cgp.undeclared_traits: UndeclaredTraitReaders,
+        @cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
-        CopiedReturnListerComponent: ReadCopyCallsFromHir,
-        ReturnCopyCheckerComponent: AskSolverForReturn,
-        MethodParamListerComponent: ReadParamsOfSignature,
-        CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
-        OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,
-        ModuleTypeListerComponent: ScanModuleTraits,
-        ModuleAliasReaderComponent: ReadAliasOfModule,
-        AliasUseFinderComponent: ReadAliasPaths,
-        DefinitionContextReaderComponent: ReadImplHeader,
-        AutoDispatchImplRecognizerComponent: RecognizeAutoDispatchExpansion,
-        BuiltInTypeRecognizerComponent: ReadBuiltInKind,
-        QuestionMarkListerComponent: ReadTryDesugarings,
-        ErrorCallListerComponent: ReadQualifiedCalls,
-        MatchedErrorReaderComponent: ReadMatchOfError,
-        ReturnedErrorReaderComponent: ReadSignatureOutput,
-        ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
-        RaisedSourceListerComponent: ReadRaiseClauses,
-        LifetimeNamerComponent: NameErasedLifetimes,
-        LogCallListerComponent: ReadLogCalls,
-        LogValueCheckerComponent: AskSolverForLogValue,
-        FormattingCheckerComponent: AskSolverForFormatting,
-        WrittenAliasReaderComponent: ReadAliasKind,
-        ReceiverTypeReaderComponent: ReadReceiverBinding,
-        ImplParamFinderComponent: FindAmongImplGenerics,
-        HeldTypeRecognizerComponent: SearchTypeArguments,
-        BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
-        TraitFunctionListerComponent: SearchTraitFunctions,
-        CallScopeReaderComponent: ReadTraitsInScope,
-        FixedArgumentReaderComponent: UnifyCallWithSignature,
-        TraitBoundPrinterComponent: PrintTraitRefTrimmed,
-        ContextParamImplListerComponent: ReadImplsWithContextParam,
-        TraitRequirementListerComponent: ReadTraitClauses,
-        ContextBoundPrinterComponent: PrintBoundOnSelf,
-        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
-        ItemsAroundListerComponent: ReadItemsAround,
-        BlanketImplListerComponent: ReadBlanketImpls,
-        AssociatedTypeListerComponent: ReadAssociatedTypes,
-        BareTypeListerComponent: ReadUnresolvedTypes,
-        TraitSearcherComponent: SearchTraits,
-        PathTraitReaderComponent: ReadResolvedPaths,
-        PrecedingTextReaderComponent: ReadSourceBefore,
-        ClassPlannerComponent: SharedWordings,
     }
 }
 
@@ -275,6 +174,8 @@ check_components! {
         ContextParamImplListerComponent,
         TraitRequirementListerComponent,
         ContextBoundPrinterComponent,
+        BoundDeclarationCheckerComponent,
+        NamedItemListerComponent,
         ErrorBoundPrinterComponent,
         ItemsAroundListerComponent,
         BlanketImplListerComponent,
@@ -283,6 +184,6 @@ check_components! {
         PathTraitReaderComponent,
         TraitSearcherComponent,
         PrecedingTextReaderComponent,
-        ClassPlannerComponent: UnresolvedWiringName,
+        [ClassHelperComponent, ClassPlannerComponent]: UnresolvedWiringName,
     }
 }

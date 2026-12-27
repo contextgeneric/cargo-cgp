@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E003] missing field `nick` on `App`
+  --> src/main.rs:54:20
+   |
+54 |     App { age: 1 }.greet();
+   |                    ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `nick` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Greet` for `App`
+             └─ [CGP-E110] missing field `nick` on `App`
+   = help: add the field `nick` to `App`
+
+For more information about this error, try `rustc --explain E0599`.

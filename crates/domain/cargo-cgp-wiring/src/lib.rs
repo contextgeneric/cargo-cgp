@@ -6,6 +6,7 @@ mod answer;
 mod code;
 mod describe;
 mod fix;
+mod group_cause;
 mod groups;
 mod help;
 mod key_segment_fix;
@@ -26,6 +27,7 @@ pub use describe::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
 };
 pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
+pub use group_cause::{GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring};
 pub use help::{HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring};
 pub use key_segment_fix::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,

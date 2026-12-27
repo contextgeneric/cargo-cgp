@@ -5,7 +5,7 @@
 //! `ShowPair` provides `CanShow<T>` by requiring `CanShow<(T, T)>`, and reads `volume`, which `App`
 //! does not declare. rustc's error is about the field, and so is the tool's, by the way from the
 //! first type alone. The compiler finds the missing field before it gives up on the growth, so the
-//! tool stops by the size of the type here. That the lookup grows shows once the field is there.
+//! tool stops by the size of the type here. A note says that the lookup grows as well.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 extern crate std;

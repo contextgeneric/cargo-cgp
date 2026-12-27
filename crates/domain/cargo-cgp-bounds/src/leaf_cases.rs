@@ -7,7 +7,9 @@ use cargo_cgp_leaf_case::{LeafCaseClassifier, LeafCaseClassifierComponent};
 use cgp::core::field::impls::CanUpcast;
 use cgp::prelude::*;
 
-use crate::{BoundLeaf, CanNameAssocTypeMismatch, CanNameOrdinaryBound};
+use crate::{
+    AssocTypeMismatch, BoundLeaf, CanNameAssocTypeMismatch, CanNameOrdinaryBound, CanPrintBound,
+};
 
 /// Takes the mismatch of an associated type, and leaves one on `HasField`, whose `Value` is the
 /// type of a field.
@@ -43,9 +45,39 @@ where
     }
 }
 
-/// Takes any requirement as a cause of its own, so it comes last. A field of another type arrives
-/// here too where its tag is a type of the program's own, which names no field. It reads as if the
-/// requirement did not hold.
+/// Takes any mismatch that is left, one on `HasField` included, so it comes after the case of a
+/// field that its tag names. A tag that is a type of the program's own names no field, so the type
+/// that is not the required one reads as the `Value` of `HasField`. The trait has its arguments
+/// there, since the tag alone tells two such fields apart.
+#[cgp_impl(new ClassifyRemainingMismatch)]
+#[uses(CanNameAssocTypeMismatch, CanPrintBound)]
+#[use_type(
+    HasLeafType.Leaf,
+    HasTyType.Ty,
+    HasTraitRefType.TraitRef,
+    HasProjectionMismatchType.ProjectionMismatch,
+)]
+impl LeafCaseClassifier
+where
+    BoundLeaf: CanUpcast<Leaf>,
+{
+    fn classify_leaf_case(
+        &self,
+        bound: TraitRef,
+        _context: Ty,
+        parent: Option<TraitRef>,
+        mismatch: Option<&ProjectionMismatch>,
+    ) -> Option<Claim<Leaf>> {
+        let cause = BoundLeaf::AssocTypeMismatch(AssocTypeMismatch {
+            trait_name: self.print_bound_trait(bound),
+            ..self.assoc_type_mismatch(mismatch?, parent)
+        });
+        Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
+    }
+}
+
+/// Takes any requirement as a cause of its own, so it comes last. It says that the requirement does
+/// not hold, so each case of a mismatch comes before it.
 #[cgp_impl(new ClassifyOrdinaryBound)]
 #[uses(CanNameOrdinaryBound)]
 #[use_type(

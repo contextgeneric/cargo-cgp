@@ -1,12 +1,11 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    BoundPartsReaderComponent, CanResolveProjection as _, DefIdTypeProviderComponent,
-    HoldsCheckerComponent, HoldsUnderCheckerComponent, ImplObligationReaderComponent,
-    ObligationTypeProviderComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    BoundPartsReaderComponent, CanResolveProjection as _, HoldsCheckerComponent,
+    HoldsUnderCheckerComponent, ImplObligationReaderComponent, ProjectionResolverComponent,
+    ProviderContextReaderComponent, TraitRefReaderComponent,
 };
-use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument};
+use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument, RustcFactTypes};
 use cargo_cgp_rustc_solver::{
     AskSolver, AskSolverUnder, CheckProjectionsOfImpl, MatchImplHeader, NormalizeProjection,
     SkipObligationBinder,
@@ -27,10 +26,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         BoundPartsReaderComponent: ReadBoundParts,
         ProviderContextReaderComponent: ReadContextArgument,
         HoldsCheckerComponent: AskSolver,

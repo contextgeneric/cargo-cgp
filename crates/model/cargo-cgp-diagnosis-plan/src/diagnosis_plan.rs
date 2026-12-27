@@ -99,6 +99,7 @@ pub fn plan_resolved(
         note: PendingNote {
             header_leaf,
             causes,
+            growing: resolved.growing.clone(),
         },
     }
 }

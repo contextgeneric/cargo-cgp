@@ -54,6 +54,7 @@ fn failure(consumer: &str, fields: &[&str], class: ResolvedClass) -> Resolved {
         }
     }));
     Resolved {
+        growing: None,
         context: "App".to_owned(),
         consumers: vec![consumer.to_owned()],
         class,
@@ -88,6 +89,7 @@ fn child(level: Sublevel, text: &str) -> Subdiag {
 fn resolution(consumer: &str, fields: &[&str], caret: Span, coalescible: bool) -> BufEntry {
     let resolved = failure(consumer, fields, ResolvedClass::Consumer(ConsumerFailure));
     let note = PendingNote {
+        growing: None,
         causes: resolved.causes.iter().cloned().collect(),
         header_leaf: None,
     };
@@ -326,6 +328,44 @@ fn a_merged_block_states_underived_fields_as_one_fix() {
     });
 }
 
+// Property: a merged block says that a lookup grows exactly when that of a member does, once, for
+//   the first such member, between the note on the causes and the fixes. Its other parts stay the
+//   same.
+#[test]
+fn a_merged_block_says_once_that_a_lookup_grows() {
+    with_source(SOURCE, |_, span| {
+        let children = |growing: [Option<&str>; 3]| -> Vec<(Sublevel, String)> {
+            let members = ["CanFoo", "CanBar", "CanBaz"].iter().zip(growing);
+            let members: Vec<Resolved> = members
+                .map(|(consumer, growing)| Resolved {
+                    growing: growing.map(str::to_owned),
+                    ..failure(
+                        consumer,
+                        &["name"],
+                        ResolvedClass::Consumer(ConsumerFailure),
+                    )
+                })
+                .collect();
+            let diags = [FIRST, SECOND, THIRD].map(|place| error("a header", span(place)));
+            let members: Vec<&Resolved> = members.iter().collect();
+            let diags: Vec<&DiagInner> = diags.iter().collect();
+            let merged = LeafCx.merged_diag(&members, &diags, &mut ChainNodeSet::new());
+            let children = merged.children.iter();
+            children
+                .map(|child| (child.level, text(&child.messages)))
+                .collect()
+        };
+        let mut expected = children([None; 3]);
+        assert_eq!(expected.len(), 2);
+        let note = "the lookup also grows at every step (`CanShow<Vec<u8>>`, …)";
+        expected.insert(1, (Sublevel::Note, note.to_owned()));
+        let (vec, option) = (Some("CanShow<Vec<u8>>"), Some("CanShow<Option<u8>>"));
+        for growing in [[vec, None, None], [None, vec, None], [None, vec, option]] {
+            assert_eq!(children(growing), expected, "{growing:?}");
+        }
+    });
+}
+
 /// A buffered resolution that fails `consumer` through `shared` on a missing field.
 fn through_shared(consumer: &str, shared: &str, caret: Span, coalescible: bool) -> BufEntry {
     let mut resolved = failure(
@@ -346,6 +386,7 @@ fn through_shared(consumer: &str, shared: &str, caret: Span, coalescible: bool) 
     }));
     resolved.causes = causes;
     let note = PendingNote {
+        growing: None,
         causes: resolved.causes.iter().cloned().collect(),
         header_leaf: None,
     };
@@ -424,6 +465,7 @@ fn a_note_goes_ahead_of_the_first_help() {
             ResolvedClass::Consumer(ConsumerFailure),
         );
         let note = PendingNote {
+            growing: None,
             causes: resolved.causes.iter().cloned().collect(),
             header_leaf: None,
         };

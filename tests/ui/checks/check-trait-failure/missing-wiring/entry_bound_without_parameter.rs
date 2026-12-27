@@ -2,15 +2,13 @@
 //! lacks.
 //!
 //! The bound of the entry names no parameter, so the compiler reports it on the impl, and the check
-//! of `App` passes. rustc's error names the missing entry, the one for `SpareComponent`. The tool
-//! says in its place that `Bundle` has no wiring for `GreeterComponent`, which is the entry that
-//! the impl writes, so its text lacks the cause.
+//! of `App` passes. The output must name the entry for `SpareComponent`, and not the one for
+//! `GreeterComponent`, which the impl writes.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E113
 
 use cgp::core::component::{DelegateComponent, IsProviderFor};
 use cgp::prelude::*;

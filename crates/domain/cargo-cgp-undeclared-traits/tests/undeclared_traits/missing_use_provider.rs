@@ -1,8 +1,9 @@
 //! Tests for the wording of an inner provider that a higher-order provider never imported
 //! (`[CGP-E031]`).
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_undeclared_traits::{
-    MissingUseProvider, missing_use_provider_help, plan_missing_use_provider,
+    HelpMissingUseProvider, MissingUseProvider, PlanMissingUseProvider,
 };
 
 #[test]
@@ -13,12 +14,12 @@ fn inner_provider_not_imported() {
         unresolved: Vec::new(),
     };
     assert_eq!(
-        plan_missing_use_provider(&missing),
+        PlanMissingUseProvider::plan_class(&(), &missing).header,
         "[CGP-E031] the inner provider `InnerCalculator` is used but not imported",
     );
     assert_eq!(
-        missing_use_provider_help(&missing).as_deref(),
-        Some("import it with `#[use_provider(InnerCalculator: AreaCalculator)]`"),
+        HelpMissingUseProvider::class_helps(&(), &missing),
+        ["import it with `#[use_provider(InnerCalculator: AreaCalculator)]`"],
     );
 }
 
@@ -30,8 +31,8 @@ fn a_generic_component_is_imported_with_its_parameters() {
         unresolved: Vec::new(),
     };
     assert_eq!(
-        missing_use_provider_help(&missing).as_deref(),
-        Some("import it with `#[use_provider(Inner: AreaCalculator<Shape>)]`"),
+        HelpMissingUseProvider::class_helps(&(), &missing),
+        ["import it with `#[use_provider(Inner: AreaCalculator<Shape>)]`"],
     );
     let unresolved = MissingUseProvider {
         inner: "Inner".to_owned(),
@@ -39,11 +40,11 @@ fn a_generic_component_is_imported_with_its_parameters() {
         unresolved: vec!["Shape".to_owned()],
     };
     assert_eq!(
-        missing_use_provider_help(&unresolved).as_deref(),
-        Some(
+        HelpMissingUseProvider::class_helps(&(), &unresolved),
+        [
             "import it with `#[use_provider(Inner: AreaCalculator<Shape>)]`, with the type the \
              call uses in place of `Shape`"
-        ),
+        ],
     );
     let several = MissingUseProvider {
         inner: "Inner".to_owned(),
@@ -51,11 +52,11 @@ fn a_generic_component_is_imported_with_its_parameters() {
         unresolved: vec!["A".to_owned(), "B".to_owned()],
     };
     assert_eq!(
-        missing_use_provider_help(&several).as_deref(),
-        Some(
-            "import it with `#[use_provider(Inner: Combiner<A, B>)]`, with the types the call \
-             uses in place of `A` and `B`"
-        ),
+        HelpMissingUseProvider::class_helps(&(), &several),
+        [
+            "import it with `#[use_provider(Inner: Combiner<A, B>)]`, with the types the call uses \
+             in place of `A` and `B`"
+        ],
     );
 }
 
@@ -66,5 +67,5 @@ fn an_inner_provider_whose_bound_cannot_be_written_gets_no_help() {
         provider_trait: None,
         unresolved: Vec::new(),
     };
-    assert_eq!(missing_use_provider_help(&missing), None);
+    assert!(HelpMissingUseProvider::class_helps(&(), &missing).is_empty());
 }

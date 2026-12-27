@@ -12,12 +12,11 @@ use cargo_cgp_body_mistakes::{
     WrittenAliasReader, WrittenAliasReaderComponent,
 };
 use cargo_cgp_facts::{
-    CallTypeProviderComponent, DefIdTypeProviderComponent, HasCallType, HasDefIdType,
-    HasImplHeaderType, HasSpanType, HasTyType, ImplHeader, ImplHeaderReader,
-    ImplHeaderReaderComponent, ItemNamer, ItemNamerComponent, MacroImplRecognizer,
-    MacroImplRecognizerComponent, ParamRecognizer, ParamRecognizerComponent,
-    SpanTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
-    TyTypeProviderComponent, TypeParamNamer, TypeParamNamerComponent,
+    CallTypeProviderComponent, HasCallType, HasDefIdType, HasImplHeaderType, HasSpanType,
+    HasTyType, ImplHeader, ImplHeaderReader, ImplHeaderReaderComponent, ItemNamer,
+    ItemNamerComponent, MacroImplRecognizer, MacroImplRecognizerComponent, ParamRecognizer,
+    ParamRecognizerComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TypeParamNamer, TypeParamNamerComponent,
 };
 use cgp::prelude::*;
 
@@ -352,6 +351,7 @@ pub fn log_call(fields: &[(&str, Option<&'static str>)]) -> (&'static str, LogCa
     let fields = fields.iter().map(|(key, ty)| LogField::<ProgramCx> {
         key: (*key).to_owned(),
         ty: *ty,
+        is_variable_of_key: true,
     });
     let call = LogCall::<ProgramCx> {
         site: site(Some(HOST)),
@@ -378,24 +378,12 @@ pub fn mark(
 
 delegate_components! {
     ProgramCx {
-        [
-            SpanTypeProviderComponent,
-            DefIdTypeProviderComponent,
-            TyTypeProviderComponent,
-        ]: UseType<&'static str>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: UseType<&'static str>,
+        @cargo_cgp.body_mistakes: AnswerFromProgram,
         CallTypeProviderComponent: UseType<usize>,
         [
-            QuestionMarkListerComponent,
-            ErrorCallListerComponent,
-            MatchedErrorReaderComponent,
-            ReturnedErrorReaderComponent,
-            ErrorTraitRecognizerComponent,
-            RaisedSourceListerComponent,
-            LifetimeNamerComponent,
-            LogCallListerComponent,
-            LogValueCheckerComponent,
-            FormattingCheckerComponent,
-            WrittenAliasReaderComponent,
             ParamRecognizerComponent,
             TypeParamNamerComponent,
             ImplHeaderReaderComponent,

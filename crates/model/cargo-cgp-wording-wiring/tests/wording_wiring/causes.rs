@@ -86,7 +86,7 @@ fn routes_that_differ_in_help_facts_alone_are_one_path() {
             issue: FieldIssue::Missing,
             fix: FieldFix {
                 confirmed: true,
-                ty: Some(ty.to_owned()),
+                ty: Some(cargo_cgp_fields::FieldTyText::Writable(ty.to_owned())),
                 ..FieldFix::default()
             },
         })

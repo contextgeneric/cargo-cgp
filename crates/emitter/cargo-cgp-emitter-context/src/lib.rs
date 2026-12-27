@@ -28,4 +28,4 @@ pub use human_emitter::HumanCgpEmitter;
 pub use install::install;
 pub use json_emitter::JsonCgpEmitter;
 pub use message_cx::{BuildMessageCx, MessageCx};
-pub use wiring::SharedEmitterComponents;
+pub use wiring::CgpEmitterWiring;

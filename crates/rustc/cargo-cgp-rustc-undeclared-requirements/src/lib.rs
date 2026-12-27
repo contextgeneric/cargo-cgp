@@ -13,13 +13,17 @@ extern crate rustc_middle;
 extern crate rustc_span;
 extern crate rustc_trait_selection;
 
+mod declarable_bound;
 mod declared_bound;
 mod definition;
+mod readers;
 mod use_type_misspelling;
 
+pub use declarable_bound::{CheckTraitAndLifetimes, WalkBoundArguments};
 pub use definition::{
     PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
     ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
     ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
 };
+pub use readers::UndeclaredRequirementReaders;
 pub use use_type_misspelling::ReshapeUseTypeMisspellings;

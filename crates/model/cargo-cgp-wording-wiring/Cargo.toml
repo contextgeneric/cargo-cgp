@@ -12,33 +12,33 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
-cargo-cgp-body-mistakes = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
-cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-check-tables = { workspace = true }
 cargo-cgp-data = { workspace = true }
 cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-dispatch = { workspace = true }
-cargo-cgp-dispatch-overlaps = { workspace = true }
 cargo-cgp-entry-generics = { workspace = true }
 cargo-cgp-errors = { workspace = true }
 cargo-cgp-fields = { workspace = true }
-cargo-cgp-getters = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
-cargo-cgp-module-types = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-providers = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
-cargo-cgp-undeclared-requirements = { workspace = true }
-cargo-cgp-undeclared-traits = { workspace = true }
 cargo-cgp-wiring = { workspace = true }
 cargo-cgp-wiring-conflicts = { workspace = true }
 cargo-cgp-wiring-names = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]
+cargo-cgp-body-mistakes = { workspace = true }
+cargo-cgp-builder-mistakes = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-dispatch-overlaps = { workspace = true }
+cargo-cgp-getters = { workspace = true }
+cargo-cgp-module-types = { workspace = true }
+cargo-cgp-undeclared-requirements = { workspace = true }
+cargo-cgp-undeclared-traits = { workspace = true }
 # The parts of a cause and of a failure that the tests build, the graph and the name map that they
 # read, and the crates that alone declare some codes.
 cargo-cgp-borrow-shape = { workspace = true }

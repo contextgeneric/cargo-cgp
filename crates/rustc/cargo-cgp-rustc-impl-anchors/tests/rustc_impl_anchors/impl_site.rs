@@ -7,6 +7,7 @@ use crate::rustc_impl_anchors::support::{hops, starts, with_program};
 
 /// `App` lacks what the traits above `CanRun` need. `Plain` is an ordinary trait that it lacks too.
 const IMPLS: &str = "
+    use cgp::core::component::DelegateComponent;
     #[cgp_component(Greeter)]
     pub trait CanGreet { fn greet(&self); }
     #[cgp_fn]
@@ -34,11 +35,26 @@ const IMPLS: &str = "
     #[cgp_component(Closer)]
     pub trait CanClose: CanGreet { fn close(&self); }
     impl CanClose for App { fn close(&self) {} }
+    pub struct SpareKey;
+    pub struct OtherKey;
+    pub struct Bundle;
+    impl DelegateComponent<OtherKey> for Bundle { type Delegate = Greets; }
+    impl DelegateComponent<GreeterComponent> for Bundle
+    where
+        Bundle: DelegateComponent<SpareKey>,
+        Bundle : DelegateComponent<OtherKey>,
+        Mall: DelegateComponent<GreeterComponent>,
+        App: DelegateComponent<GreeterComponent>,
+    {
+        type Delegate = Greets;
+    }
+    impl Plain for Bundle where App: DelegateComponent<SpareKey> {}
 ";
 
 // Property: an impl on a context stands for each trait of CGP above its own that does not hold, and
 //   for no ordinary one. The chain starts at the impl's trait. A call that forwards to such a trait
-//   counts as the impl, and other code in a body does not.
+//   counts as the impl, and other code in a body does not. Of several lookups that grow, the first
+//   is kept.
 #[test]
 fn an_impl_stands_for_the_traits_above_its_own() {
     with_program(IMPLS, |program| {
@@ -51,6 +67,7 @@ fn an_impl_stands_for_the_traits_above_its_own() {
             );
             assert_eq!(hops(&found), ["CanRun"], "`{text}`");
             let resolved = found.expect("a failure");
+            assert_eq!(resolved.growing.as_deref(), Some("App: CanGreet"));
             assert_eq!(resolved.class, ResolvedClass::Wrapper(WrapperFailure));
             assert_eq!(
                 (&resolved.context[..], &resolved.consumers[..]),
@@ -85,6 +102,36 @@ fn a_bound_of_an_impl_stands_for_itself() {
         assert_eq!(hops(&found), Vec::<String>::new());
         let ordinary = program.place("u8: Plain");
         assert_eq!(program.read::<ImplSite>(ordinary, &[]), None);
+    });
+}
+
+// Property: a bound that looks up an entry in the table of a context, at the caret, stands for
+//   itself when the table lacks the entry. One that the table has gives nothing.
+// Concern: the entry of `Key -> Table` requires its own key of the other table, and has an anchor
+//   of its own, which names the component that the entry wires.
+// Handled: a bound for the key of the entry itself gives nothing.
+#[test]
+fn a_bound_on_an_entry_of_a_table_stands_for_itself() {
+    with_program(IMPLS, |program| {
+        for (text, expected) in [
+            (
+                "Bundle: DelegateComponent<SpareKey>",
+                &["Bundle: DelegateComponent<SpareKey>"][..],
+            ),
+            (
+                "App: DelegateComponent<SpareKey>",
+                &["App: DelegateComponent<SpareKey>"],
+            ),
+            ("Bundle : DelegateComponent<OtherKey>", &[]),
+            ("Mall: DelegateComponent<GreeterComponent>", &[]),
+            ("App: DelegateComponent<GreeterComponent>", &[]),
+        ] {
+            let found = program.read::<ImplSite>(program.place(text), &[]);
+            assert_eq!(starts(&found), expected, "`{text}`");
+            if let Some(resolved) = found {
+                assert_eq!(resolved.class, ResolvedClass::Wrapper(WrapperFailure));
+            }
+        }
     });
 }
 

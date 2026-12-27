@@ -27,7 +27,9 @@ mod fallback;
 mod flush_diagnostics;
 mod generated_names;
 mod order;
+mod order_detail;
 mod output;
+mod own_questions;
 mod placement;
 mod question_mark;
 mod read_diag_inner;
@@ -59,12 +61,13 @@ pub use emitter_core::{
 };
 pub use fallback::{render_or_untransformed, transform_or_original};
 pub use flush_diagnostics::CanFlush;
-pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};
+pub use generated_names::{drop_buffered_macro_suggestions, drop_generated_names};
 pub use order::{order_key, sort_canonically};
 pub use output::{
     Output, flush_registered_output, record_early_headers, record_unprovable_requirements,
     register_output, with_registered_buffer,
 };
+pub use own_questions::{TransformingHere, is_from_own_question};
 pub use placement::{Placement, placement};
 pub use question_mark::QuestionMarkCascade;
 pub use read_diag_inner::ReadDiagInner;

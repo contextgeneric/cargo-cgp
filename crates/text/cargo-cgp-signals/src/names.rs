@@ -97,3 +97,11 @@ fn bound_component(rendered: &str) -> &str {
         .unwrap_or(rendered.len());
     &rendered[..end]
 }
+
+/// The trait of the one function without a receiver that rustc found for a method call, by its path
+/// as the note `` the candidate is defined in the trait `shop::Greeter` `` prints it. `None` for
+/// any other message, such as one of several candidates or one on an impl.
+pub fn candidate_trait_in_text(text: &str) -> Option<&str> {
+    text.strip_prefix("the candidate is defined in the trait `")?
+        .strip_suffix('`')
+}

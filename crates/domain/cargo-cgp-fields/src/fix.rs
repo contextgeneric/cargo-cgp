@@ -16,13 +16,22 @@ pub struct FieldFix {
     /// The type the requirement gives the field (the `f64` of
     /// `HasField<Symbol!("height"), Value = f64>`), or `None` when no requirement states a concrete
     /// one.
-    pub ty: Option<String>,
+    pub ty: Option<FieldTyText>,
     /// A field the struct carries whose name is a likely slip of the missing one (`similar_name` in
     /// `cargo-cgp-similar`), such as `first_name` for `frist_name`.
     pub similar: Option<String>,
     /// The `Index<N>` tag of the tuple field the missing field's name is the position of, when the
     /// struct is a tuple struct and the tag was written as `Symbol!("N")`.
     pub index_tag: Option<String>,
+}
+
+/// The type that a requirement gives a field, as its text.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum FieldTyText {
+    /// A struct can declare the field with the text as it is.
+    Writable(String),
+    /// The text leaves out a lifetime that a struct has to name, as `&str` does.
+    OmitsLifetime(String),
 }
 
 /// What a `help` names for a [`CopiedFieldNotCopy`](crate::CopiedFieldNotCopy): the borrowed form

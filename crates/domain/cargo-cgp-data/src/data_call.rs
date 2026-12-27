@@ -25,6 +25,7 @@ pub mod data_call_types {
 
 /// Naming the method that a trait is called by.
 #[cgp_component(OnlyMethodNamer)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanNameOnlyMethod {
     /// The name of the one method that the trait `trait_did` declares, such as `downcast` for
@@ -34,6 +35,7 @@ pub trait CanNameOnlyMethod {
 
 /// Finding the conversion of a builder to one whose fields are optional.
 #[cgp_component(OptionalConversionFinder)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTyType.Ty, HasDataCallType.DataCall)]
 pub trait CanFindOptionalConversion {
     /// The call of CGP's `ToOptional` on a value of the type `builder`, or `None` when the program
@@ -45,6 +47,7 @@ pub trait CanFindOptionalConversion {
 
 /// Finding the operation that a partial value takes.
 #[cgp_component(PartialCounterpartFinder)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasDataCallType.DataCall)]
 pub trait CanFindPartialCounterpart {
     /// The call that does to a builder or an extractor what `called` does to a struct or an enum,

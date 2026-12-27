@@ -4,16 +4,14 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_emitter::Resolution;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
+use cargo_cgp_rustc_diag::push_suggestion;
+use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
@@ -24,6 +22,7 @@ use cgp::prelude::*;
 use rustc_errors::codes::{E0119, E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{
     DiagArgValue, DiagInner, DiagMessage, ErrCode, Level, MultiSpan, Style, Subdiag, Sublevel,
+    Suggestions,
 };
 use rustc_span::Span;
 
@@ -37,15 +36,10 @@ struct TestEmitter {
 
 delegate_components! {
     TestEmitter {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -77,6 +71,14 @@ struct Answers {
     asked: RefCell<Vec<bool>>,
     resolves: bool,
     overflow: Option<Explains>,
+    leaves_out_context: bool,
+}
+
+impl CanFindLeftOutContext for &Answers {
+    fn leaves_out_context(&self, _caret: Span, trait_path: &str, _function: Span) -> bool {
+        assert_eq!(trait_path, "Greeter");
+        self.leaves_out_context
+    }
 }
 
 impl CanResolveFailure for &Answers {
@@ -84,6 +86,7 @@ impl CanResolveFailure for &Answers {
         self.asked.borrow_mut().push(input.data_call_only);
         self.resolves.then(|| {
             let resolved = Resolved {
+                growing: None,
                 context: "App".to_owned(),
                 consumers: vec!["CanGreet".to_owned()],
                 class: ResolvedClass::Consumer(ConsumerFailure),
@@ -106,6 +109,7 @@ const SOURCE: &str = "app.greet();";
 const BOUND: &str = "the trait bound `App: Clone` is not satisfied";
 const METHOD_BOUNDS: &str =
     "the method `greet` exists for struct `App`, but its trait bounds were not satisfied";
+const NO_METHOD: &str = "no method named `greet` found for struct `App` in the current scope";
 const OVERFLOW: &str =
     "overflow evaluating the requirement `App: CanUseComponent<GreeterComponent>`";
 const ADVICE: &str = "found the following associated functions; to be used as methods, functions must have a `self` parameter";
@@ -158,20 +162,22 @@ fn step(answers: &Answers, build: impl FnOnce(Span) -> DiagInner) -> (Resolution
 //   of a data operation gives as well, which they are told. They are asked about nothing else.
 #[test]
 fn only_an_unmet_requirement_is_searched() {
-    let unknown_method = |caret| {
-        let mut diag = error(E0599, DiagMessage::Inline("no method named".into()), caret);
+    let probe_error = |message: DiagMessage, caret| {
+        let mut diag = error(E0599, message, caret);
         for (name, value) in [("item_kind", "method"), ("item_ident", "finalize_build")] {
             let value = DiagArgValue::Str(value.into());
             diag.args.insert(name.into(), value);
         }
         diag
     };
+    let unknown_method = |at| probe_error(DiagMessage::Inline("no method named".into()), at);
+    let unknown_method_of_two_traits = |at| probe_error(NO_METHOD.into(), at);
     let without_place = |caret| {
         let mut diag = error(E0277, BOUND, caret);
         diag.span = MultiSpan::new();
         diag
     };
-    let cases: [(&str, Build<'_>, Option<bool>); 9] = [
+    let cases: [(&str, Build<'_>, Option<bool>); 11] = [
         ("a bound", &|at| error(E0277, BOUND, at), Some(false)),
         (
             "a projection",
@@ -189,6 +195,16 @@ fn only_an_unmet_requirement_is_searched() {
             Some(true),
         ),
         ("an unknown method", &unknown_method, Some(true)),
+        (
+            "an unknown method that several traits declare",
+            &unknown_method_of_two_traits,
+            Some(true),
+        ),
+        (
+            "the text of an unknown method alone",
+            &|at| error(E0599, NO_METHOD, at),
+            None,
+        ),
         (
             "an unknown variant",
             &|at| error(E0599, "no variant named `Square`", at),
@@ -311,6 +327,43 @@ fn wrong_advice_on_a_wired_method_is_dropped() {
         });
         let found = texts(&diag).iter().any(|text| text == ADVICE);
         assert_eq!(found, kept, "{note}");
+    }
+}
+
+// Property: a method error that nothing resolved loses rustc's suggestion of a call without the
+//   value exactly when the call leaves the context out, whichever of the two messages it has, and
+//   it keeps the notes. An error of another code keeps the suggestion.
+#[test]
+fn a_suggested_call_without_the_context_is_dropped() {
+    const CANDIDATE: &str = "the candidate is defined in the trait `Greeter`";
+    for (code, message, leaves_out_context, kept) in [
+        (E0599, METHOD_BOUNDS, true, false),
+        (E0599, NO_METHOD, true, false),
+        (E0599, NO_METHOD, false, true),
+        (E0277, BOUND, true, true),
+    ] {
+        let answers = Answers {
+            leaves_out_context,
+            ..Answers::default()
+        };
+        let (_, diag) = step(&answers, |at| {
+            let mut diag = with_notes(error(code, message, at), &[CANDIDATE]);
+            diag.children[0].span = MultiSpan::from_span(at);
+            let advice = "use associated function syntax instead".to_owned();
+            push_suggestion(
+                &mut diag,
+                advice,
+                vec![(at, "App::greet()".to_owned())],
+                true,
+            );
+            diag
+        });
+        let Suggestions::Enabled(suggestions) = &diag.suggestions else {
+            panic!("the suggestions stay enabled");
+        };
+        let case = format!("{message}, {leaves_out_context}");
+        assert_eq!(!suggestions.is_empty(), kept, "{case}");
+        assert!(texts(&diag).iter().any(|text| text == CANDIDATE), "{case}");
     }
 }
 

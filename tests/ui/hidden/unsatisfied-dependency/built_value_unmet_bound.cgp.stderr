@@ -1,0 +1,32 @@
+error[E0277]: [CGP-E003] missing field `name` on `App`
+  --> src/main.rs:33:17
+   |
+33 |     keep(Holder(app));
+   |                 ^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `GetName` for `App`
+             └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
+
+error[E0277]: the trait bound `Holder<App>: Clone` is not satisfied
+  --> src/main.rs:33:10
+   |
+33 |     keep(Holder(app));
+   |     ---- ^^^^^^^^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `Clone` is not implemented for `Holder<App>`
+  --> src/main.rs:20:1
+   |
+20 | pub struct Holder<T: GetName>(pub T);
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `keep`
+  --> src/main.rs:22:16
+   |
+22 | pub fn keep<T: Clone>(_value: T) {}
+   |                ^^^^^ required by this bound in `keep`
+
+For more information about this error, try `rustc --explain E0277`.

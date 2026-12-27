@@ -2,7 +2,10 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/module-types.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::MODULE_TYPE_WITHOUT_CONTEXT;
@@ -22,50 +25,46 @@ pub struct ModuleTypeWithoutContext {
     pub macro_call: Option<String>,
 }
 
-/// The coded header that replaces rustc's message for a module type without its context.
-pub fn plan_module_type_without_context(mistake: &ModuleTypeWithoutContext) -> String {
-    format!(
-        "[{MODULE_TYPE_WITHOUT_CONTEXT}] the context of the module type `{}` cannot be inferred",
-        mistake.name
-    )
-}
-
-/// The note that says why the context is missing, when a CGP macro would have written it.
-pub fn module_type_without_context_note(mistake: &ModuleTypeWithoutContext) -> Option<String> {
-    let macro_call = mistake.macro_call.as_ref()?;
-    Some(format!(
-        "CGP's macros write the context of a module type into a body, but not inside the call of \
-         another macro, such as this `{macro_call}!`"
-    ))
-}
-
-/// The `help` that writes the context.
-pub fn module_type_without_context_help(mistake: &ModuleTypeWithoutContext) -> String {
-    let context = mistake.context.as_deref().unwrap_or("…");
-    let others = ", _".repeat(mistake.params_after_context);
-    let written = format!("`{}::<{context}{others}>`", mistake.written);
-    match mistake.context {
-        Some(_) => format!("write the context after the type's name, as {written}"),
-        None => format!(
-            "write the context after the type's name, as {written} with the context in place of `…`"
-        ),
-    }
-}
-
-/// Plans a module type without its context (`[CGP-E074]`).
+/// Plans a module type without its context (`[CGP-E074]`), with a note on why the context is
+/// missing where a CGP macro would have written it.
 #[cgp_impl(new PlanModuleTypeWithoutContext)]
+#[default_impl(ModuleTypeWithoutContext in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ModuleTypeWithoutContext> {
-    fn plan_class(&self, class: &ModuleTypeWithoutContext) -> ClassPlan {
+    fn plan_class(&self, mistake: &ModuleTypeWithoutContext) -> ClassPlan {
+        let why = mistake.macro_call.iter().map(|macro_call| {
+            format!(
+                "CGP's macros write the context of a module type into a body, but not inside the \
+                 call of another macro, such as this `{macro_call}!`"
+            )
+        });
         ClassPlan {
-            header: plan_module_type_without_context(class),
-            notes: module_type_without_context_note(class)
-                .into_iter()
-                .collect(),
-            helps: vec![module_type_without_context_help(class)],
+            header: format!(
+                "[{MODULE_TYPE_WITHOUT_CONTEXT}] the context of the module type `{}` cannot be inferred",
+                mistake.name
+            ),
+            notes: why.collect(),
         }
     }
 
     fn span_policy(&self, _class: &ModuleTypeWithoutContext) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a module type without its context: the type with the context written.
+#[cgp_impl(new HelpModuleTypeWithoutContext)]
+#[default_impl(ModuleTypeWithoutContext in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<ModuleTypeWithoutContext> {
+    fn class_helps(&self, mistake: &ModuleTypeWithoutContext) -> Vec<String> {
+        let context = mistake.context.as_deref().unwrap_or("…");
+        let others = ", _".repeat(mistake.params_after_context);
+        let written = format!("`{}::<{context}{others}>`", mistake.written);
+        let help = match mistake.context {
+            Some(_) => format!("write the context after the type's name, as {written}"),
+            None => format!(
+                "write the context after the type's name, as {written} with the context in place of `…`"
+            ),
+        };
+        vec![help]
     }
 }

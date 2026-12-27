@@ -22,16 +22,16 @@ use cargo_cgp_facts::{
     ImplObligationReaderComponent, ImportPathFinderComponent, ItemNamerComponent,
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
     LifetimeTyPrinterComponent, LocalImplListerComponent, LocalTypeRecognizerComponent,
-    MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
-    ObligationBuilderComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
-    ScopeNamerComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitNamerComponent, TraitParamListerComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
-    WiringEntryListerComponent,
+    MacroImplRecognizerComponent, NameScopeCheckerComponent, NamespaceRecognizerComponent,
+    NilRecognizerComponent, ObligationBuilderComponent, ObligationTypeProviderComponent,
+    OmittedLifetimeCheckerComponent, OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent,
+    OwnerImplFinderComponent, ParamRecognizerComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderContextReaderComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, RedirectRecognizerComponent, ScopeNamerComponent,
+    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    TypeParamNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
@@ -42,14 +42,14 @@ use cargo_cgp_rustc_components::{
 };
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
-    BindBound, NameItemByDefId, NameParamByKind, NameTraitByPath, NameTypeByDefinition,
-    ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap,
-    ReadTraitGenerics, RecognizeParamByKind,
+    BindBound, FindLifetimeInParts, NameItemByDefId, NameParamByKind, NameTraitByPath,
+    NameTypeByDefinition, ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan,
+    ReadSourceMap, ReadTraitGenerics, RecognizeParamByKind, RustcFactTypes,
 };
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
-use cargo_cgp_rustc_import_paths::{ReadModuleNames, SearchModules};
+use cargo_cgp_rustc_import_paths::{ReadModuleNames, ReadScopesAround, SearchModules};
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -67,18 +67,19 @@ use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_hir::HirId;
-use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 use crate::{RustcCache, RustcWalkTypes};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
-/// compiler the facts that a decision asks for. This module wires those that the crates of
-/// readers below the classifiers answer. The others are wired beside the leaf classifier, beside
-/// the walk, beside the list of the anchors, and, for the readers of the classes of mistakes, in
-/// `class_wiring`. A reader that never needs the cache takes the `TyCtxt` alone.
+/// compiler the facts that a decision asks for. This module wires those that the crates of readers
+/// below the classifiers answer. The others are wired beside the leaf classifier, beside the walk,
+/// beside the list of the anchors, and, for the readers of the classes of mistakes, in
+/// `class_wiring`. The context joins `DefaultNamespace`, so where the components of a domain have a
+/// prefix, one entry at that path wires the readers of the whole domain. The questions about causes
+/// and classes have the path `@cargo_cgp.wording`. A reader that never needs the cache takes the
+/// `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.
@@ -97,16 +98,16 @@ impl HasResolveCache for RustcCx<'_, '_> {
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        TyTypeProviderComponent: UseType<ty::Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wording: SharedWordings,
         SymbolDecoderComponent: DecodeSymbolFromTy,
         PathSplitterComponent: SplitPathCons,
         NilRecognizerComponent: RecognizeNilByDefId,
         ParamRecognizerComponent: RecognizeParamByKind,
         TypeParamNamerComponent: NameParamByKind,
+        OmittedLifetimeCheckerComponent: FindLifetimeInParts,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         SourceTextReaderComponent: ReadSourceMap,
         ItemNamerComponent: NameItemByDefId,
@@ -155,15 +156,8 @@ delegate_components! {
         CallTraitFinderComponent: SearchTraitsWithMethod,
         ImportPathFinderComponent: SearchModules,
         ScopeNamerComponent: ReadModuleNames,
+        NameScopeCheckerComponent: ReadScopesAround,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseReconcilerComponent,
-            DataStateRecognizerComponent,
-            FieldlessVariantNamerComponent,
-            FixClearerComponent,
-            StepOmitterComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -179,6 +173,7 @@ check_components! {
         NilRecognizerComponent,
         ParamRecognizerComponent,
         TypeParamNamerComponent,
+        OmittedLifetimeCheckerComponent,
         ByteRangeReaderComponent,
         SourceTextReaderComponent,
         ItemNamerComponent,
@@ -226,6 +221,7 @@ check_components! {
         CallTraitFinderComponent,
         ImportPathFinderComponent,
         ScopeNamerComponent,
+        NameScopeCheckerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

@@ -2,7 +2,8 @@
 //! compiler collected.
 
 use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
-use cargo_cgp_rustc_solver::impl_accepts;
+use cargo_cgp_rustc_solver::{has_instance, impl_accepts};
+use cargo_cgp_rustc_testing::{definition_of, with_tcx};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
@@ -177,4 +178,78 @@ fn an_impl_takes_the_types_that_its_parameters_allow() {
             assert_eq!(found, takes_argument, "{types}");
         });
     }
+}
+
+/// The settled types that the test of `has_instance` asks for.
+const EVERY_TYPE: &[&str] = &[
+    "string",
+    "bytes",
+    "three",
+    "equal",
+    "mixed",
+    "borrowed",
+    "labeled",
+    "strings",
+    "own",
+    "own_items",
+];
+
+// Property: the postcondition of `has_instance`, and the claim before it. The parameters of the
+//   type are chosen, and those of the required type, in its own definition, are not.
+#[test]
+fn a_type_has_the_instances_that_its_parameters_give() {
+    let items = "
+        pub trait HasUnit { type Unit; }
+        pub struct App;
+        impl HasUnit for App { type Unit = String; }
+        pub fn vector<T>(value: Vec<T>) {}
+        pub fn array<T, const N: usize>(value: [T; N]) {}
+        pub fn pair<T>(value: (T, T)) {}
+        pub fn copied<T: Copy>(value: T) {}
+        pub fn lent<'a, T>(value: (&'a str, T)) where 'a: 'a {}
+        pub fn unit<T: HasUnit>(value: T::Unit) {}
+        pub fn units<T: HasUnit>(value: Vec<T::Unit>) {}
+        pub fn beside<T>(value: (T, <App as HasUnit>::Unit)) {}
+        pub mod required {
+            use super::{App, HasUnit};
+            pub fn string(value: String) {}
+            pub fn bytes(value: Vec<u8>) {}
+            pub fn three(value: [u8; 3]) {}
+            pub fn equal(value: (u8, u8)) {}
+            pub fn mixed(value: (u8, u16)) {}
+            pub fn borrowed(value: (&'static str, u8)) {}
+            pub fn labeled(value: (u8, <App as HasUnit>::Unit)) {}
+            pub fn strings(value: (String, String)) {}
+            pub fn own<U>(value: U) {}
+            pub fn own_items<U>(value: Vec<U>) {}
+            pub fn open<U: HasUnit>(value: U::Unit) {}
+        }";
+    with_tcx(items, |tcx| {
+        let input = |function: &str| {
+            let function_did = definition_of(tcx, function);
+            let sig = tcx.fn_sig(function_did).instantiate_identity();
+            let ty = sig.skip_norm_wip().skip_binder().inputs()[0];
+            (function_did, ty)
+        };
+        // The required types that some choice gives. Every type has `open`, which is not settled.
+        for (function, given) in [
+            ("vector", &["bytes", "own_items"][..]),
+            ("array", &["three"]),
+            ("pair", &["equal", "strings"]),
+            ("copied", EVERY_TYPE),
+            ("lent", &["borrowed"]),
+            ("unit", EVERY_TYPE),
+            ("units", &["bytes", "own_items"]),
+            ("beside", &["labeled", "strings"]),
+        ] {
+            let (definition, ty) = input(function);
+            let all = EVERY_TYPE.iter().chain(&["open"]).copied();
+            let found = all.filter(|required| {
+                let (_, required) = input(&format!("required::{required}"));
+                has_instance(tcx, definition, ty, required)
+            });
+            let found: Vec<_> = found.collect();
+            assert_eq!(found, [given, &["open"]].concat(), "`{ty}`");
+        }
+    });
 }

@@ -10,10 +10,12 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod data;
+mod readers;
 mod similar_variant;
 
 pub use data::{
     CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
     ReadDeclaredKind, ReadRequiredMapper, SearchBuilderSteps, SearchTraitItems, derive_applies,
 };
+pub use readers::DataReaders;
 pub use similar_variant::similar_variant;

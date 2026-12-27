@@ -6,6 +6,7 @@ mod children;
 mod context;
 mod depth_cap;
 mod dispatch_step;
+mod first_round;
 mod growth;
 mod identity;
 mod known_loops;
@@ -26,11 +27,13 @@ mod sub_result;
 mod type_head;
 mod unsettled;
 mod vocabulary;
+mod walk_end;
 
 pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use depth_cap::{DepthCapGetter, DepthCapGetterComponent, HasDepthCap, MAX_DEPTH, UseMaxDepth};
 pub use dispatch_step::CanNameDispatchStep;
+pub use first_round::first_round_causes;
 pub use growth::{CanFollowGrowth, GROWING_ROUNDS, GROWTH_WINDOW, MAX_GROWTH, MAX_SIZE};
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,
@@ -38,7 +41,10 @@ pub use identity::{
     LifetimeEraserComponent, NodeKeyBuilder, NodeKeyBuilderComponent, NodeKeyTypeProvider,
     NodeKeyTypeProviderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
 };
-pub use known_loops::{IRREGULAR_REPEATS, KnownLoops, Stage, WHOLE_ROUNDS, loop_at_end};
+pub use known_loops::{
+    IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, WHOLE_ROUNDS, loop_at_end,
+    rounds_before_end,
+};
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
     CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
@@ -73,3 +79,4 @@ pub use unsettled::{
     TypeErrorRecognizer, TypeErrorRecognizerComponent,
 };
 pub use vocabulary::CanJudgeObligation;
+pub use walk_end::WalkEnd;

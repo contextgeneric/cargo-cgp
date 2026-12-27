@@ -11,9 +11,11 @@ extern crate rustc_span;
 
 mod dispatch_mismatch;
 mod dispatch_payload;
+mod readers;
 
 pub use dispatch_mismatch::RecognizeUseContextByDefId;
 pub use dispatch_payload::{
     LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
     RecognizeByWalkImpl,
 };
+pub use readers::DispatchReaders;

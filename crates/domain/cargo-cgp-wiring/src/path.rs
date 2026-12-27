@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Spelling a path as a program writes it.
 #[cgp_component(PathRenderer)]
+#[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRenderPath {
     /// The `@`-path that `path` is, such as `@app.GreeterComponent`, or `None` when `path` is no

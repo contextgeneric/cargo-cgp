@@ -125,17 +125,16 @@ impl MacroCallComparer {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<TestSpan>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<TestSpan>,
+        @cargo_cgp.wiring_conflicts: AnswerFromLists,
         [
-            OrphanCandidateListerComponent,
             ByteRangeReaderComponent,
-            CgpMacroSpanRecognizerComponent,
             ItemNamerComponent,
             OwnNameKeyDescriberComponent,
-            OrphanTriggerReaderComponent,
-            MacroCallComparerComponent,
         ]: AnswerFromLists,
     }
 }

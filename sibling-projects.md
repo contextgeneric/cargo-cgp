@@ -8,7 +8,8 @@ step, so treat this table as the authoritative list of what exists alongside thi
 
 This repository's own documentation lives in the knowledge base, under its `cargo-cgp/` directory:
 the usage reference, the implementation documents, the pending-issue list, and the `[CGP-Exxx]`
-error-code catalog.
+error-code catalog. Two short guides for contributors are here instead, in [docs/](docs): the
+path of an error through the code, and the steps to extend the tool.
 
 | Project | Repository | Branch/tag to read | What it is |
 |---|---|---|---|

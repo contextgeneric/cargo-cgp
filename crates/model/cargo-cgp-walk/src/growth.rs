@@ -17,7 +17,7 @@ pub const GROWTH_WINDOW: usize = 4 * GROWING_ROUNDS;
 /// amount is more than a thousand parts.
 pub const MAX_GROWTH: usize = 4096;
 
-/// How many parts a requirement may have before the walk stops at it, whatever it has grown out of.
+/// How many parts a requirement may have before the walk stops at it, whether it grows or not.
 /// The label of a step writes its requirement out, so one that is much larger would fill the
 /// memory. A chain that doubles a type at each step and ends passes the limit after about twenty
 /// steps.
@@ -49,8 +49,8 @@ pub mod follow_growth {
 
     use crate::{
         CanCheckOverflow, CanCompareObligations, CanJudgeObligation, CanMeasureObligation,
-        CanNameCut, CanReadTypeHead, GROWING_ROUNDS, GROWTH_WINDOW, KnownLoops, MAX_GROWTH,
-        MAX_SIZE, Stage,
+        CanNameCut, CanReadTypeHead, GROWING_ROUNDS, GROWTH_WINDOW, KnownLoops, LoopEnd,
+        MAX_GROWTH, Stage,
     };
 
     /// The stage of a loop that `at` is.
@@ -63,11 +63,41 @@ pub mod follow_growth {
         }
     }
 
-    /// Whether `next`, below `path`, belongs to a lookup that grows without an end: it
-    /// [holds](CanCompareObligations::is_held_in) [`GROWING_ROUNDS`] earlier and smaller
-    /// requirements of its stage, of the last [`GROWTH_WINDOW`], and either the compiler gives up
-    /// on it or it is larger than the first of those by more than [`MAX_GROWTH`] parts. A
-    /// requirement of more than [`MAX_SIZE`] parts counts too, since the walk cannot write it out.
+    /// The sizes of the requirements of `path` that `next` has grown out of, the nearest first, and
+    /// at most `count` of them: the smaller ones of its stage, of the last [`GROWTH_WINDOW`], that
+    /// it [holds](CanCompareObligations::is_held_in).
+    pub fn sizes_outgrown(
+        &self,
+        path: &[Obligation],
+        next: Obligation,
+        count: usize,
+    ) -> Vec<usize> {
+        let stage = self.stage_of(next);
+        let size_of_next = self.written_size(next);
+        path.iter()
+            .rev()
+            .filter(|at| self.stage_of(**at) == stage)
+            .take(GROWTH_WINDOW)
+            .map(|at| (*at, self.written_size(*at)))
+            .filter(|(at, size)| *size < size_of_next && self.is_held_in(*at, next))
+            .map(|(_, size)| size)
+            .take(count)
+            .collect()
+    }
+
+    /// Whether `next`, at which the walk stops for a limit of its own, shows that the lookup below
+    /// `path` grows: it has outgrown an earlier requirement of its stage. A lookup that uses up a
+    /// list shows no such sign, however long it is.
+    ///
+    /// In any endless row of requirements, one holds an earlier one, but that need not be the last.
+    /// So `false` does not say that the lookup ends.
+    pub fn has_outgrown_a_step(&self, path: &[Obligation], next: Obligation) -> bool {
+        !self.sizes_outgrown(path, next, 1).is_empty()
+    }
+
+    /// Whether `next`, below `path`, belongs to a lookup that grows without an end: it has
+    /// outgrown [`GROWING_ROUNDS`] earlier requirements of its stage, and either the compiler gives
+    /// up on it or it is larger than the first of those by more than [`MAX_GROWTH`] parts.
     ///
     /// Each further round would cost the solver another search to its limit, and is one more of the
     /// same. These are the reasons for each sign:
@@ -80,39 +110,30 @@ pub mod follow_growth {
     /// - **The size:** the compiler does not give up where a requirement beside the larger one
     ///   fails, such as a missing field. A type that doubles is then cut by its size.
     pub fn grows_without_end(&self, path: &[Obligation], next: Obligation) -> bool {
-        let stage = self.stage_of(next);
-        let size_of_next = self.written_size(next);
-        if size_of_next > MAX_SIZE {
-            return true;
-        }
-        let outgrown = path
-            .iter()
-            .rev()
-            .filter(|at| self.stage_of(**at) == stage)
-            .take(GROWTH_WINDOW)
-            .map(|at| (*at, self.written_size(*at)))
-            .filter(|(at, size)| *size < size_of_next && self.is_held_in(*at, next))
-            .nth(GROWING_ROUNDS - 1);
-        outgrown.is_some_and(|(_, size)| size_of_next - size > MAX_GROWTH || self.overflows(next))
+        let outgrown = self.sizes_outgrown(path, next, GROWING_ROUNDS);
+        outgrown
+            .get(GROWING_ROUNDS - 1)
+            .is_some_and(|size| self.written_size(next) - size > MAX_GROWTH || self.overflows(next))
     }
 
-    /// Learn the loop that `path`, which a guard cut because it grows, ends in.
-    pub fn learn_loop(&self, path: &[Obligation], loops: &mut KnownLoops<DefId>) {
+    /// Learn the loop that `path` ends in, where the walk stopped as `end`.
+    pub fn learn_loop(&self, path: &[Obligation], end: LoopEnd, loops: &mut KnownLoops<DefId>) {
         let path: Vec<_> = path.iter().map(|at| self.stage_of(*at)).collect();
-        loops.learn(&path);
+        loops.learn(&path, end);
     }
 
-    /// Whether `next`, below `path`, would start one more round of a loop that the walk has met.
-    pub fn is_known_loop(
+    /// How the walk ended in the loop of which `next`, below `path`, would start one more round.
+    /// `None` when it would start no round of a loop that the walk has met.
+    pub fn end_of_known_loop(
         &self,
         path: &[Obligation],
         next: Obligation,
         loops: &KnownLoops<DefId>,
-    ) -> bool {
+    ) -> Option<LoopEnd> {
         if loops.loops.is_empty() {
-            return false;
+            return None;
         }
         let path: Vec<_> = path.iter().map(|at| self.stage_of(*at)).collect();
-        loops.is_repeated_by(&path, self.stage_of(next))
+        loops.end_of_repeated(&path, self.stage_of(next))
     }
 }

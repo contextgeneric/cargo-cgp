@@ -673,6 +673,61 @@ fn a_log_call_has_its_fields_and_their_keys() {
     });
 }
 
+// Property: a value is the variable of its key exactly when it is a variable, a constant, or a
+//   static that has the key for a name, a reference to one, or what one refers to. A raw key is
+//   compared by its name.
+// Concern: `*held` can be the value inside a guard, and the shorthand would log the guard.
+// Handled: only the dereference of a reference counts.
+#[test]
+fn a_value_is_the_variable_of_its_key_by_its_name() {
+    let items = "
+        #[derive(Clone, Copy)]
+        pub struct User { pub id: u8 }
+        pub fn make() -> u8 { 1 }
+        pub const LIMIT: u8 = 1;
+        pub static COUNT: u8 = 1;
+        pub mod other { pub const LIMIT: u8 = 1; }
+        #[cgp_fn]
+        #[handle_log]
+        pub fn values(&self, id: u8, user: User, #[implicit] size: u8, r#type: u8) {
+            let count = 1_u8;
+            /*a*/log_info!(
+                id = id, size = size, count = count, by_ref = &count, id2 = &id, r#type = r#type,
+                name = id, made = make(), user = user.id, count2 = count;
+                \"values\"
+            );
+            /*b*/log_info!(id = &&id, count = id; \"others\");
+        }
+        #[cgp_fn]
+        #[handle_log]
+        pub fn places(&self, lent: &u8, twice: &&u8, held: Box<u8>, inside: &Box<u8>) {
+            /*c*/log_info!(
+                lent = *lent, twice = **twice, again = *lent, held = *held, inside = **inside;
+                \"dereferenced\"
+            );
+            /*d*/log_info!(lent = &*lent, LIMIT = LIMIT, COUNT = COUNT; \"more\");
+            /*e*/log_info!(LIMIT = other::LIMIT, MAX = LIMIT, COUNT = &COUNT; \"paths\");
+        }
+    ";
+    with_items(items, |cx, source| {
+        for (at, expected) in [
+            ("/*a*/", &["id", "size", "count", "type"][..]),
+            ("/*b*/", &["id"]),
+            ("/*c*/", &["lent", "twice"]),
+            ("/*d*/", &["lent", "LIMIT", "COUNT"]),
+            ("/*e*/", &["COUNT"]),
+        ] {
+            let calls = cx.log_calls_at(caret_of(cx, source, at, 0));
+            let [call] = calls.as_slice() else {
+                panic!("one call is there: {calls:?}");
+            };
+            let found = call.fields.iter().filter(|field| field.is_variable_of_key);
+            let found: Vec<&str> = found.map(|field| &*field.key).collect();
+            assert_eq!(found, expected, "`{at}`");
+        }
+    });
+}
+
 // Property: two calls that a macro of the program writes stand apart, and so do the calls of two
 //   uses of it. Those that one use repeats at one place are all listed there, in the order of the
 //   bodies.

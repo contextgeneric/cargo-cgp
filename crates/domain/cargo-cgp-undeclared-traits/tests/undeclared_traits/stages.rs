@@ -6,22 +6,23 @@ use std::cell::Cell;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{SpanTypeProviderComponent, WrittenType};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanRunStage, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
     MessageSearcherComponent, Reshape, SpanReaderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_undeclared_traits::{
-    MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, bounded_receiver_in_text,
+    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, MissingUseProviderStage,
+    PlanMissingUseProvider, PlanUndeclaredTrait, ReceiverType, UndeclaredTrait,
+    UndeclaredTraitStage, bounded_receiver_in_text,
 };
 use cgp::prelude::*;
 
 use crate::undeclared_traits::call_cx::{
     CARET, FN_IMPL, Fixed, Kind, PROVIDER_IMPL, ProgramCx, at, call_in, declared, shop,
 };
-use crate::undeclared_traits::diag::{ReadTestDiag, TestDiag};
 
 /// The message on a method whose bounds do not hold.
 const METHOD_BOUNDS: &str =
@@ -50,9 +51,9 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<ByteRange>>,
         SpanTypeProviderComponent: UseType<ByteRange>,
         [
             ArgumentReaderComponent,
@@ -64,7 +65,9 @@ delegate_components! {
         StageComponent: FirstTake<Product![UndeclaredTraitStage, MissingUseProviderStage]>,
 
         @ClassPlannerComponent.UndeclaredTrait: PlanUndeclaredTrait,
+        @ClassHelperComponent.UndeclaredTrait: HelpUndeclaredTrait,
         @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
+        @ClassHelperComponent.MissingUseProvider: HelpMissingUseProvider,
     }
 }
 
@@ -103,24 +106,28 @@ fn not_imported() -> ProgramCx {
     program
 }
 
+/// The arguments of a message that names the type `ty`, or of one that names none.
+fn argument_ty(ty: Option<&'static str>) -> Vec<(&'static str, &'static str)> {
+    ty.map(|ty| ("ty", ty)).into_iter().collect()
+}
+
 /// The `E0599` with `message` and `help` at the caret, on the context where the message is no text.
-fn error(message: Option<&'static str>, help: Option<&'static str>) -> TestDiag {
+fn error(message: Option<&'static str>, help: Option<&'static str>) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(599),
         message,
-        help,
-        ty: message.is_none().then_some("Self"),
+        notes: help.into_iter().collect(),
+        arguments: argument_ty(message.is_none().then_some("Self")),
         caret: Some(CARET),
-        note: None,
+        ..TestDiag::default()
     }
 }
 
 /// The header of the reshape that `claim` holds, or `None` for another claim.
-fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<String> {
+fn reshaped(claim: Option<Claim<Reshape>>) -> Option<String> {
     let Some(Claim::Take(reshape)) = claim else {
         return None;
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, SpanPolicy::Primary);
     Some(reshape.plan.header)
 }
@@ -140,8 +147,8 @@ fn an_undeclared_trait_is_reshaped_or_dropped() {
     ] {
         let claim = emitter(undeclared()).run_stage(Some(()), &diag);
         assert_eq!(reshaped(claim), Some(header("CanGreet")));
-        let mut noted = diag;
-        noted.note = Some(at(50, 60));
+        let mut noted = diag.clone();
+        noted.note_places = vec![at(50, 60)];
         let claim = emitter(undeclared()).run_stage(Some(()), &noted);
         assert_eq!(reshaped(claim), Some(header("Greet")));
         let mut misused = undeclared();
@@ -172,7 +179,7 @@ fn a_call_on_another_type_than_the_context_is_left() {
         (Some("Value"), false),
         (None, false),
     ] {
-        of_argument.ty = ty;
+        of_argument.arguments = argument_ty(ty);
         let claim = emitter(undeclared()).run_stage(Some(()), &of_argument);
         assert_eq!(claim.is_some(), taken, "{ty:?}");
     }
@@ -185,8 +192,8 @@ fn a_method_bounds_message_names_its_type() {
     for (message, expected) in [
         (METHOD_BOUNDS, Some("&Self")),
         (
-            "the associated function or constant `new` exists for struct `Pair<u8, [bool; 2]>`, but \
-             its trait bounds were not satisfied",
+            "the associated function or constant `new` exists for struct `Pair<u8, [bool; 2]>`, \
+             but its trait bounds were not satisfied",
             Some("Pair<u8, [bool; 2]>"),
         ),
         ("no method named `greet` found for struct `App`", None),
@@ -218,13 +225,13 @@ fn an_inner_provider_is_reshaped() {
 #[test]
 fn a_failure_outside_the_gate_asks_no_fact() {
     let diag = error(Some(METHOD_BOUNDS), Some(UNBOUNDED));
-    let without = |change: fn(&mut TestDiag)| {
-        let mut diag = diag;
+    let without = |change: fn(&mut TestDiag<ByteRange>)| {
+        let mut diag = diag.clone();
         change(&mut diag);
         diag
     };
     for (handle, diag, why) in [
-        (None, diag, "no handle"),
+        (None, diag.clone(), "no handle"),
         (
             Some(()),
             without(|diag| diag.code = Some(277)),

@@ -1,112 +1,86 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
-use cargo_cgp_body_mistakes::{
-    LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
-    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
-};
 use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
 use cargo_cgp_cause::{
-    AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
-    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
-    UnimplementedProviderRecognizerComponent,
+    AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
+    CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
+    FixClearerComponent, IsDataState, KeepAgreedField, LeaveUnchanged, NeverGrouped, NoHelp,
+    ResetField, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
-use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
-    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
-    PlanDuplicateCheckTrait,
-};
+use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
     DescribeFieldNotOptional, DescribeFieldsAreOptional, DescribeFieldsNotSet,
     DescribeMissingVariant, DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted,
     DescribeVariantTypeMismatch, DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional,
-    FieldsAreOptional, FieldsNotSet, HelpDataTraitUnimplemented, HelpFieldAlreadySet,
-    HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait,
-    MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    FieldsAreOptional, FieldsNotSet, GroupDataTraitUnimplemented, HelpDataTraitUnimplemented,
+    HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant,
+    HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_diagnosis_plan::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
     WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,
 };
 use cargo_cgp_dispatch::{
-    DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
-    HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
+    DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, GroupFieldlessVariant,
+    GroupPayloadWithoutTrait, HelpFieldlessVariant, HelpPayloadWithoutTrait, PayloadWithoutTrait,
+    ReconcilePayloadWithoutTrait,
 };
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
-use cargo_cgp_entry_generics::{
-    EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
-    PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
-};
+use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_errors::{
     DescribeSourceWithoutErrorKind, HelpSourceWithoutErrorKind, ReconcileSourceWithoutErrorKind,
     SourceWithoutErrorKind,
 };
 use cargo_cgp_fields::{
     CopiedFieldNotCopy, DescribeCopiedFieldNotCopy, DescribeField, DescribeFieldTypeMismatch,
-    DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
-    HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
+    DescribeUnderivedFields, Field, FieldTypeMismatch, GroupField, HelpCopiedFieldNotCopy,
+    HelpField, HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
-use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
-    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
-    ResolvedClass, WrapperFailure,
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, NameFieldlessVariantOfLeaf,
+    OmitStepOfLeaf, ProviderFailure, RecognizeUnimplementedProviderOfLeaf, ResolvedClass,
+    WrapperFailure,
 };
-use cargo_cgp_module_types::{
-    ModuleTypeNotOpen, ModuleTypeWithoutContext, PlanModuleTypeNotOpen,
-    PlanModuleTypeWithoutContext,
-};
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp};
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
     HelpNotAProvider, HelpWiringWithoutProviderFor, NotAProvider, ProviderForOtherArguments,
     RecognizeNotAProvider, ReconcileNotAProvider, WiringWithoutProviderFor,
 };
-use cargo_cgp_trait_misuse::{
-    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
-    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-    PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
-    ProviderTraitInUses,
-};
-use cargo_cgp_undeclared_requirements::{
-    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
-    UnimportedAbstractType,
-};
-use cargo_cgp_undeclared_traits::{
-    MissingUseProvider, PlanMissingUseProvider, PlanUndeclaredTrait, UndeclaredTrait,
-};
+use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
+    GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring,
     HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry,
     MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring,
     ReconcileMissingWiring,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OrphanConflict, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict,
-    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, WiringConflict,
 };
-use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
-    ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, MisspelledKey,
-    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
-    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
-};
-use cgp::core::component::UseDispatch;
+use cargo_cgp_wiring_names::UnresolvedWiringName;
+use cgp::core::component::{DefaultImpls1, UseDispatch};
 use cgp::prelude::*;
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
-/// [`Leaf`] through the one for the struct it holds. It words each class of mistake, and each class
-/// of a resolved failure, through a provider for the class's struct in the same way. A context
-/// delegates each of these components here.
+/// [`Leaf`] through the one for the struct it holds. Three questions concern one kind of cause
+/// alone, so a provider for the whole [`Leaf`] answers them, without an entry for each other kind.
+/// A class of a resolved failure has a provider for its struct as well.
+///
+/// The providers of a class of mistake register themselves, with
+/// `#[default_impl(Class in DefaultImpls1<ClassPlannerComponent>)]` on the one that plans it and
+/// the same for [`ClassHelperComponent`] on the one that helps with it. So a new class needs an
+/// entry here only when it never has a fix, or when it is an enum over other classes. A class that
+/// is not registered fails the check of a context that reports it, as a type without that
+/// `DefaultImpls1`.
+///
+/// A context that joins `DefaultNamespace` wires all of it at the path
+/// `@cargo_cgp.wording`, and any other context delegates the components that it needs here.
 pub struct SharedWordings;
 
 delegate_components! {
@@ -114,6 +88,7 @@ delegate_components! {
         open {
             CauseDescriberComponent,
             CauseHelperComponent,
+            CauseGrouperComponent,
             FixClearerComponent,
             CauseReconcilerComponent,
             StepOmitterComponent,
@@ -121,8 +96,17 @@ delegate_components! {
             FieldlessVariantNamerComponent,
             DataStateRecognizerComponent,
             ClassPlannerComponent,
+            ClassHelperComponent,
             FailureClassWorderComponent,
         };
+
+        for <Class, Planner> in DefaultImpls1<ClassPlannerComponent> {
+            @ClassPlannerComponent.Class: Planner,
+        }
+
+        for <Class, Helper> in DefaultImpls1<ClassHelperComponent> {
+            @ClassHelperComponent.Class: Helper,
+        }
 
         @CauseDescriberComponent.Field: DescribeField,
         @CauseDescriberComponent.FieldTypeMismatch: DescribeFieldTypeMismatch,
@@ -181,6 +165,36 @@ delegate_components! {
             VariantTypeMismatch,
         ]: NoHelp,
         @CauseHelperComponent.Leaf: UseDispatch,
+
+        @CauseGrouperComponent.Field: GroupField,
+        @CauseGrouperComponent.MissingWiring: GroupMissingWiring,
+        @CauseGrouperComponent.MissingRedirectWiring: GroupMissingRedirectWiring,
+        @CauseGrouperComponent.MissingDispatchEntry: GroupMissingDispatchEntry,
+        @CauseGrouperComponent.DataTraitUnimplemented: GroupDataTraitUnimplemented,
+        @CauseGrouperComponent.PayloadWithoutTrait: GroupPayloadWithoutTrait,
+        @CauseGrouperComponent.FieldlessVariant: GroupFieldlessVariant,
+        @CauseGrouperComponent.[
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            NotAProvider,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            FieldAlreadySet,
+            FieldsNotSet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            FieldNotOptional,
+            FieldsAreOptional,
+            PartialLacksDataTrait,
+            SourceWithoutErrorKind,
+        ]: NeverGrouped,
+        @CauseGrouperComponent.Leaf: UseDispatch,
 
         @FixClearerComponent.[
             Field,
@@ -252,94 +266,13 @@ delegate_components! {
         @CauseReconcilerComponent.Leaf: UseDispatch,
 
         @StepOmitterComponent.FieldsNotSet: OmitUnsetFieldStep,
-        @StepOmitterComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingRedirectWiring,
-            MissingDispatchEntry,
-            NotAProvider,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: LeaveUnchanged,
-        @StepOmitterComponent.Leaf: UseDispatch,
+        @StepOmitterComponent.Leaf: OmitStepOfLeaf,
 
         @UnimplementedProviderRecognizerComponent.NotAProvider: RecognizeNotAProvider,
-        @UnimplementedProviderRecognizerComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingRedirectWiring,
-            MissingDispatchEntry,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            FieldsNotSet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: AnswerNo,
-        @UnimplementedProviderRecognizerComponent.Leaf: UseDispatch,
+        @UnimplementedProviderRecognizerComponent.Leaf: RecognizeUnimplementedProviderOfLeaf,
 
         @FieldlessVariantNamerComponent.MissingRedirectWiring: NameNilPayloadVariant,
-        @FieldlessVariantNamerComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingDispatchEntry,
-            NotAProvider,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            FieldsNotSet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: LeaveUnchanged,
-        @FieldlessVariantNamerComponent.Leaf: UseDispatch,
+        @FieldlessVariantNamerComponent.Leaf: NameFieldlessVariantOfLeaf,
 
         @DataStateRecognizerComponent.[
             Field,
@@ -373,48 +306,14 @@ delegate_components! {
         ]: AnswerNo,
         @DataStateRecognizerComponent.Leaf: UseDispatch,
 
-        @ClassPlannerComponent.DuplicateWiring: PlanDuplicateWiring,
-        @ClassPlannerComponent.OverlappingWiring: PlanOverlappingWiring,
-        @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
-        @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
-        @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
-        @ClassPlannerComponent.OrphanConflict: PlanOrphanConflict,
-        @ClassPlannerComponent.AutoDispatchOverlap: PlanAutoDispatchOverlap,
-        @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
-        @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
-        @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
-        @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
-        @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
-        @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
-        @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,
-        @ClassPlannerComponent.UndeclaredTrait: PlanUndeclaredTrait,
-        @ClassPlannerComponent.CompositeStepOutOfOrder: PlanCompositeStepOutOfOrder,
-        @ClassPlannerComponent.QuestionMarkOnForeignError: PlanQuestionMarkOnForeignError,
-        @ClassPlannerComponent.UntypedRaise: PlanUntypedRaise,
-        @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
-        @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
-        @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
-        @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
-        @ClassPlannerComponent.GetterReturnsNonCopy: PlanGetterReturnsNonCopy,
-        @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
-        @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
-        @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
-        @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
-        @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
-        @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
-        @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
-        @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
-        @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
-        @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
-        @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
-        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
-        @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
-        @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
-        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
-        @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
-        @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
-        @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
-        @ClassPlannerComponent.[
+        // The classes that never have a fix, and the enums, which pass on to a variant's struct.
+        @ClassHelperComponent.[
+            DuplicateWiring,
+            OverlappingWiring,
+            MultipleNamespaces,
+            DuplicateRedirect,
+        ]: NoClassHelp,
+        @[ClassPlannerComponent, ClassHelperComponent].[
             WiringConflict,
             CheckMistake,
             EntryMistake,

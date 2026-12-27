@@ -12,6 +12,7 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-bound-text = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
 cargo-cgp-claim = { workspace = true }
 cargo-cgp-facts = { workspace = true }
@@ -22,6 +23,9 @@ cargo-cgp-signals = { workspace = true }
 cargo-cgp-similar = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-stage-testing = { workspace = true }
 
 [lints]
 workspace = true

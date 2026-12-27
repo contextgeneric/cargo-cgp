@@ -49,6 +49,7 @@ pub mod copied_return_types {
 
 /// Listing the methods that copy what they return.
 #[cgp_component(CopiedReturnLister)]
+#[prefix(@cargo_cgp.getters in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasCopiedReturnType.CopiedReturn)]
 pub trait CanListCopiedReturns {
     /// The methods of traits whose body has a call of CGP's `copy_value` that the macro call behind
@@ -88,6 +89,7 @@ pub mod method_param_types {
 
 /// Listing the parameters of a method.
 #[cgp_component(MethodParamLister)]
+#[prefix(@cargo_cgp.getters in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasMethodParamType.MethodParam)]
 pub trait CanListMethodParams {
     /// The parameters of `method`, a method that a trait declares, in their order, with the
@@ -97,6 +99,7 @@ pub trait CanListMethodParams {
 
 /// Checking whether a method's return is `Copy`.
 #[cgp_component(ReturnCopyChecker)]
+#[prefix(@cargo_cgp.getters in DefaultNamespace)]
 #[use_type(HasCopiedReturnType.{CopiedReturn, CopyAnswer})]
 pub trait CanCheckReturnCopy {
     /// Whether the return of `copied` is `Copy` under the bounds that the impl declares, and

@@ -1,9 +1,10 @@
-//! The edits a reshaping stage makes to a diagnostic, as values over the context's span type.
+//! The edits that replace a diagnostic's wording, as values: the reshape of a stage, and the
+//! structured suggestion that the pass over unresolved names adds.
 
 use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
-/// The edits of a reshaping stage.
+/// The edits of a diagnostic, over the context's span type.
 #[cgp_module(HasReshapeType)]
 #[use_type(HasSpanType.Span)]
 pub mod reshape_types {
@@ -23,34 +24,21 @@ pub mod reshape_types {
         pub machine_applicable: bool,
     }
 
-    /// Every edit a reshaping stage makes to its diagnostic, as data: the class's wording and which
-    /// of rustc's spans stay. Replacing the header always drops rustc's own notes and suggestions.
+    /// Every edit a reshaping stage makes to its diagnostic, as data: the class's wording, its
+    /// helps, and which of rustc's spans stay. Replacing the header always drops rustc's own notes
+    /// and suggestions.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct Reshape {
-        /// The class's wording: the header, notes, and helps that replace rustc's.
+        /// The class's wording: the header and the notes that replace rustc's.
         pub plan: ClassPlan,
+        /// The `help`s that name the fix, in order, which follow the notes.
+        pub helps: Vec<String>,
         /// Which of rustc's spans stay.
         pub span: SpanPolicy,
-        /// A fix added as a structured suggestion after the plan's helps, boxed since few stages
-        /// give one.
-        pub fix: Option<Box<Suggestion>>,
     }
 
-    /// The reshape most stages make: `plan` over `span`, without a fix.
-    pub fn new_reshape(plan: ClassPlan, span: SpanPolicy) -> Reshape {
-        Reshape {
-            plan,
-            span,
-            fix: None,
-        }
-    }
-
-    /// The reshape that writes `plan` over `span` and then adds `fix`.
-    pub fn new_reshape_with_fix(plan: ClassPlan, span: SpanPolicy, fix: Suggestion) -> Reshape {
-        Reshape {
-            plan,
-            span,
-            fix: Some(Box::new(fix)),
-        }
+    /// The reshape that writes `plan` and then `helps` over `span`.
+    pub fn new_reshape(plan: ClassPlan, helps: Vec<String>, span: SpanPolicy) -> Reshape {
+        Reshape { plan, helps, span }
     }
 }

@@ -25,7 +25,7 @@ pub use dyn_field::{
 };
 pub use fix::{BoundHint, DispatchMismatchOwner};
 pub use help::{HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter};
-pub use leaf_cases::{ClassifyAssocType, ClassifyOrdinaryBound};
+pub use leaf_cases::{ClassifyAssocType, ClassifyOrdinaryBound, ClassifyRemainingMismatch};
 pub use leaves::{AssocTypeMismatch, Bound, BoundLeaf, UnboundedParameter};
 pub use ordinary_bound::{
     BoundPrinter, BoundPrinterComponent, CanNameOrdinaryBound, CanPrintBound,

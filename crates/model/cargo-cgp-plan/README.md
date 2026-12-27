@@ -8,12 +8,16 @@ a compiler error.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 replaces the compiler errors that a mistake in wiring them gives. It sorts such errors into classes,
-one for each kind of mistake. This crate gives a class its plan: the header, notes, and helps of the
-new message, and which of the places that the compiler marked stay marked. A provider plans each
-class, and a context picks the provider:
+one for each kind of mistake. This crate gives a class its plan: the header and the notes of the new
+message, and which of the places that the compiler marked stay marked. The helps, which name the
+fix, are a separate question, so that a change to them cannot change what the message says of the
+mistake. A provider answers each question for a class, and a context picks the providers:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    CanHelpClass, CanPlanClass, ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner,
+    ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 /// One key wired twice.
@@ -27,7 +31,6 @@ impl ClassPlanner<DuplicateKey> {
         ClassPlan {
             header: format!("`{}` is wired twice", class.key),
             notes: Vec::new(),
-            helps: vec!["remove one of the entries".to_owned()],
         }
     }
 
@@ -37,18 +40,29 @@ impl ClassPlanner<DuplicateKey> {
     }
 }
 
+#[cgp_impl(new HelpDuplicateKey)]
+impl ClassHelper<DuplicateKey> {
+    fn class_helps(&self, _class: &DuplicateKey) -> Vec<String> {
+        vec!["remove one of the entries".to_owned()]
+    }
+}
+
 struct App;
 
 delegate_components! {
     App {
         ClassPlannerComponent: PlanDuplicateKey,
+        ClassHelperComponent: HelpDuplicateKey,
     }
 }
 
 let mistake = DuplicateKey { key: "GreeterComponent".to_owned() };
 assert_eq!(App.plan_class(&mistake).header, "`GreeterComponent` is wired twice");
 assert_eq!(App.span_policy(&mistake), SpanPolicy::Keep);
+assert_eq!(App.class_helps(&mistake), ["remove one of the entries"]);
 ```
+
+A class without a fix to name takes the provider `NoClassHelp`.
 
 The crate also has smaller parts of a report. `internal_error_note` writes the note on an error that
 `cargo-cgp` shows as the compiler wrote it, because of a bug in the tool. `COALESCED_SITE_LABEL`

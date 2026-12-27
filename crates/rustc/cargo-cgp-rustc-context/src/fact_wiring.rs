@@ -39,21 +39,11 @@ use cargo_cgp_providers::{
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
-use cargo_cgp_rustc_data::{
-    CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
-    ReadDeclaredKind, ReadRequiredMapper, SearchBuilderSteps, SearchTraitItems,
-};
+use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
-use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
-    RecognizeByWalkImpl, RecognizeUseContextByDefId,
-};
-use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
-use cargo_cgp_rustc_fields::{
-    AskSolverForClone, CompareDeclaredNames, ReadBuilderTarget, ReadConstraintOfImpl,
-    ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
-    ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
-};
+use cargo_cgp_rustc_dispatch::DispatchReaders;
+use cargo_cgp_rustc_errors::ErrorReaders;
+use cargo_cgp_rustc_fields::{CompareDeclaredNames, FieldReaders, ReadHasFieldBound};
 use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
@@ -62,9 +52,7 @@ use cargo_cgp_rustc_providers::{
     SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
-use cargo_cgp_rustc_wiring::{
-    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
-};
+use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
     RegisteredPathFinderComponent, SegmentComparerComponent,
@@ -75,30 +63,18 @@ use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
+        @cargo_cgp.data: DataReaders,
+        @cargo_cgp.fields: FieldReaders,
+        @cargo_cgp.wiring: WiringReaders,
+        @cargo_cgp.errors: ErrorReaders,
+        @cargo_cgp.dispatch: DispatchReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
-        DataBoundReaderComponent: ReadDataTraitBound,
         MemberNamerComponent: DecodeTag,
-        RequiredStateReaderComponent: ReadRequiredMapper,
-        FieldStepListerComponent: SearchBuilderSteps,
-        SimilarVariantFinderComponent: CompareVariantNames,
-        OnlyMethodNamerComponent: SearchTraitItems,
-        OptionalConversionFinderComponent: FindToOptional,
-        PartialCounterpartFinderComponent: LookUpCounterpart,
         BorrowShapeReaderComponent: ReadShapeOfTy,
         FieldBoundReaderComponent: ReadHasFieldBound,
         SimilarFieldFinderComponent: CompareDeclaredNames,
-        NamedFieldsRecognizerComponent: ReadStructKind,
-        DeclaredFieldFinderComponent: SearchNamedFields,
-        FieldTypeReaderComponent: ReadFieldDeclaration,
-        DerefTargetReaderComponent: SearchDerefImpls,
-        FieldOwnerFinderComponent: ReadBuilderTarget,
-        TupleIndexNamerComponent: ReadTuplePosition,
-        RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
-        OwnedReadReaderComponent: ReadOwnedGetter,
-        CopiedTypeReaderComponent: ReadCopyClause,
-        CloneCheckerComponent: AskSolverForClone,
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: JudgeEachArgument,
@@ -114,24 +90,10 @@ delegate_components! {
         CoreProviderReaderComponent: RecognizeByDefinition,
         MisdirectedImplFinderComponent: FindMisdirectedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        PathRendererComponent: SpellPathCons,
-        SegmentComparerComponent: CompareWithoutLifetimes,
-        NamespaceJoinReaderComponent: ReadBoundOfJoin,
-        RegisteredPathFinderComponent: SearchRegistrations,
-        NamespaceLookupReaderComponent: ReadLookupOfBound,
         BoundPrinterComponent: PrintFoldedBound,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
-        AutoDispatchRecognizerComponent: RecognizeByWalkImpl,
-        UseContextRecognizerComponent: RecognizeUseContextByDefId,
-        PayloadImplFinderComponent: LookUpImplsOfKind,
-        VariantCheckerComponent: ReadVariantNames,
-        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
-        FirstPayloadReaderComponent: ReadFirstPayload,
-        RaisedSourceReaderComponent: ReadRaiserObligation,
-        FormatCheckerComponent: AskSolverForFormat,
-        RaiserEntryReaderComponent: ReadRaiserDelegate,
     }
 }
 

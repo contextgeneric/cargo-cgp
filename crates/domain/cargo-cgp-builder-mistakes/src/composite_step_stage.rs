@@ -2,11 +2,11 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::{behind_pointers, is_unbounded_type_param_item_text};
 use cargo_cgp_stage::{
     CanReadArgument, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -21,7 +21,13 @@ use crate::{ClassifyCompositeStepOutOfOrder, CompositeStepOutOfOrder};
 /// parameter, which says how far the body has come. [`ClassifyCompositeStepOutOfOrder`] confirms it
 /// structurally.
 #[cgp_impl(new CompositeStepOutOfOrderStage)]
-#[uses(CanReadArgument, CanReadDiagnostic, CanSearchMessages, CanPlanClass<CompositeStepOutOfOrder>)]
+#[uses(
+    CanReadArgument,
+    CanReadDiagnostic,
+    CanSearchMessages,
+    CanHelpClass<CompositeStepOutOfOrder>,
+    CanPlanClass<CompositeStepOutOfOrder>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -42,6 +48,6 @@ where
         let out_of_order = self
             .fact_cx(handle?)
             .classify_composite_step_out_of_order(caret, receiver)?;
-        Some(Claim::Take(self.reshape_of(&out_of_order)))
+        Some(Claim::Take(self.reshape_class(&out_of_order)))
     }
 }

@@ -27,6 +27,7 @@ members  = [
     "crates/text/cargo-cgp-missing-field",
     "crates/text/cargo-cgp-postprocess",
     "crates/text/cargo-cgp-rewrite",
+    "crates/text/cargo-cgp-bound-text",
     "crates/text/cargo-cgp-text-pass",
     "crates/model/cargo-cgp-claim",
     "crates/model/cargo-cgp-plan",
@@ -34,6 +35,7 @@ members  = [
     "crates/model/cargo-cgp-borrow-shape",
     "crates/model/cargo-cgp-facts",
     "crates/model/cargo-cgp-stage",
+    "crates/model/cargo-cgp-stage-testing",
     "crates/model/cargo-cgp-partial",
     "crates/model/cargo-cgp-cause",
     "crates/model/cargo-cgp-graph",
@@ -230,13 +232,16 @@ cargo-cgp-postprocess = { version = "=0.2.0", path = "crates/text/cargo-cgp-post
 # Rewording a wiring message to name the traits behind a component marker, with the map of those
 # traits' names.
 cargo-cgp-rewrite = { version = "=0.2.0", path = "crates/text/cargo-cgp-rewrite" }
+# Whether a bound or a type in the compiler's text is an instance of another one, by its parameters
+# or by its lifetimes.
+cargo-cgp-bound-text = { version = "=0.2.0", path = "crates/text/cargo-cgp-bound-text" }
 # The component of one step over a message's text, the list that runs several in order, and who built
 # the message.
 cargo-cgp-text-pass = { version = "=0.2.0", path = "crates/text/cargo-cgp-text-pass" }
 # What a handler makes of an input that is its own, and the list that tries handlers in order.
 cargo-cgp-claim = { version = "=0.2.0", path = "crates/model/cargo-cgp-claim" }
-# The plan of a reshaped diagnostic: its header, notes, and helps, which of rustc's spans stay, and
-# the component that asks for it.
+# The plan of a reshaped diagnostic: its header, its notes, and which of rustc's spans stay. Also
+# the components that ask for the plan and for the helps.
 cargo-cgp-plan = { version = "=0.2.0", path = "crates/model/cargo-cgp-plan" }
 # The key of a wiring entry, and whether a rendered key can be pasted as one.
 cargo-cgp-wiring-key = { version = "=0.2.0", path = "crates/model/cargo-cgp-wiring-key" }
@@ -248,6 +253,9 @@ cargo-cgp-facts = { version = "=0.2.0", path = "crates/model/cargo-cgp-facts" }
 # The step that recognizes one class of mistake and reshapes its diagnostic, what it reads and edits
 # through its context, and the list that runs several in order.
 cargo-cgp-stage = { version = "=0.2.0", path = "crates/model/cargo-cgp-stage" }
+# The diagnostic of the tests of the stages, and its reader. It is not published, so its line has no
+# version, as that of `cargo-cgp-rustc-testing` has none.
+cargo-cgp-stage-testing = { path = "crates/model/cargo-cgp-stage-testing" }
 # A partial value of extensible data, a builder or an extractor: what it holds, as a question to the
 # compiler, and its name in words.
 cargo-cgp-partial = { version = "=0.2.0", path = "crates/model/cargo-cgp-partial" }

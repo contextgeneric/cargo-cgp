@@ -4,10 +4,7 @@ error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` fro
 41 | #[cgp_impl(new GreetWith<T>)]
    |                ^^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-41 | #[cgp_impl(new GreetWith<T>: GreetKey)]
-   |                            ++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new GreetWith<T>: GreetKey)]`
 
 error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from the trait name `Shower`, but the component of `Shower` is `ShowKey`
   --> src/main.rs:46:16
@@ -15,10 +12,7 @@ error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from
 46 | #[cgp_impl(new ShowAs<Value>)]
    |                ^^^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-46 | #[cgp_impl(new ShowAs<Value>: ShowKey)]
-   |                             +++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new ShowAs<Value>: ShowKey)]`
 
 error[E0277]: [CGP-E001] `GreetWith<u8>` is not a provider of `Runner`
   --> src/main.rs:65:9

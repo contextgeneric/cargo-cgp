@@ -136,7 +136,10 @@ declare several. The auxiliary crates and the fixtures they back:
   (downstream: the orphan-safe wirings against it). They back the foreign registrations in
   [`ui/wiring/orphan-rule/`](ui/wiring/orphan-rule), the `upstream_*` fixtures,
   [`ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs`](ui/wiring/unconstrained-generic/for_loop_upstream_table_of_types.rs),
-  and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs).
+  and the clean [`ui/ok/cross_crate_wiring.rs`](ui/ok/cross_crate_wiring.rs). The second one alone
+  backs
+  [`ui/wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs`](ui/wiring/unresolved-wiring-name/component_key_of_indirect_dependency.rs),
+  through the provider trait of the first one that it re-exports without its key.
 - `cgp-test-foreign-pipeline`: a pipeline context and its wiring for the `foreign_context_*` fixtures
   in [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency), whose root cause the
   tool recovers though the context is defined in another crate, and for
@@ -159,7 +162,8 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs`](ui/wiring/unresolved-wiring-name/derived_component_fix_two_paths.rs),
   whose provider header needs such a key.
   Its private module `sealed` holds a component whose provider trait alone is public, for
-  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs)
+  [`ui/wiring/unresolved-wiring-name/component_key_private.rs`](ui/wiring/unresolved-wiring-name/component_key_private.rs),
+  [`ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs`](ui/wiring/unresolved-wiring-name/component_key_private_beside_own_type.rs),
   and
   [`ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs`](ui/wiring/unresolved-wiring-name/component_key_private_shapes.rs).
   Its private module `internals` holds a component that nothing exports, for
@@ -287,6 +291,40 @@ Two catalogs in the knowledge base describe what a fixture shows, so a new fixtu
   compare the entry of each code that the fixture shows with the output, such as its `help`, and
   correct the entry where they differ. An entry names no single fixture, so search the catalog for
   the code.
+
+## Programs to try with a change
+
+A change to the tool can read right on the program it was written for and still hide the error of
+another one. Before you add a fixture, try variants of its program with the tool from before your
+change and with the new one, and compare the two outputs. An error that only the old output has
+needs an explanation, namely another error of the same program that covers its cause.
+
+These variants have found the most mistakes:
+
+- **A second mistake:** beside the mistake that your change words, give the program a missing
+  field, a field of another type, a bound that is not met, or a component that is not wired. Also
+  pass the value of a failing call to a function that needs a trait which the value lacks. Both
+  mistakes should still show, since a change that drops an error can take a second one with it.
+- **Other instances:** use the same provider for another type, component, or argument, and give one
+  of the uses a mistake that the others lack.
+- **Renamed imports:** import the trait, the macro, or the component's key under another name,
+  through a glob, or inside a function. A program can also have two items of one name in two
+  modules.
+- **Macros of the program:** let a `macro_rules!` macro write the whole definition, take the name
+  as an argument, or write two items in one call, and call one macro twice. All that one call
+  writes can share a place in the source.
+- **Other definitions:** put the mistake into each kind of definition that can hold it, such as a
+  `#[cgp_fn]`, a `#[cgp_impl]`, a `#[cgp_module]`, and the default method of a component, and also
+  into a closure or a nested function.
+- **Generic contexts:** give the context a type parameter, a lifetime, or a `where` clause, and
+  check a provider with a parameter of its own.
+- **Incremental builds:** run the fixture with `CARGO_INCREMENTAL=1` when your change compares
+  places in the source, because rustc then marks each place inside a function with the function's
+  item.
+- **Threads:** run it with `--threads default --iterations 6` when two errors are at one place,
+  since their order can vary.
+
+A variant that shows something new becomes a fixture. One fixture for each finding is enough.
 
 ## Rules for the fixtures
 

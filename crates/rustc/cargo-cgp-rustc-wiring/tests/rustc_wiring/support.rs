@@ -1,24 +1,17 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    ComponentParamsReaderComponent, DefIdTypeProviderComponent, JoinedDelegateReaderComponent,
-    KeyDescriberComponent, PathSplitterComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent, TypeNamerComponent, WiringEntryListerComponent,
+    ComponentParamsReaderComponent, JoinedDelegateReaderComponent, KeyDescriberComponent,
+    PathSplitterComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_rustc_components::ReadProviderGenerics;
-use cargo_cgp_rustc_handle::NameTypeByDefinition;
+use cargo_cgp_rustc_handle::{NameTypeByDefinition, RustcFactTypes};
 use cargo_cgp_rustc_keys::DescribeKeyByShortestPath;
 use cargo_cgp_rustc_spine::SplitPathCons;
-use cargo_cgp_rustc_wiring::{
-    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
-};
+use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ResolveForwarding};
-use cargo_cgp_wiring::{
-    NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
-    RegisteredPathFinderComponent, SegmentComparerComponent,
-};
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -30,20 +23,16 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wiring: WiringReaders,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         JoinedDelegateReaderComponent: ResolveForwarding,
         KeyDescriberComponent: DescribeKeyByShortestPath,
-        NamespaceJoinReaderComponent: ReadBoundOfJoin,
-        PathRendererComponent: SpellPathCons,
         PathSplitterComponent: SplitPathCons,
-        RegisteredPathFinderComponent: SearchRegistrations,
-        SegmentComparerComponent: CompareWithoutLifetimes,
         TypeNamerComponent: NameTypeByDefinition,
         WiringEntryListerComponent: ListEntriesFromImpls,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        NamespaceLookupReaderComponent: ReadLookupOfBound,
     }
 }
 

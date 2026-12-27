@@ -25,6 +25,7 @@ mod member;
 mod misused_dependency;
 mod namespace;
 mod obligation;
+mod omitted_lifetime;
 mod owner_impl;
 mod param;
 mod path;
@@ -81,7 +82,8 @@ pub use impl_header::{
     ImplHeaderReaderComponent,
 };
 pub use import_path::{
-    CanFindImportPath, CanNameInScope, ImportPathFinder, ImportPathFinderComponent, ScopeNamer,
+    CanCheckNameInScope, CanFindImportPath, CanNameInScope, ImportPathFinder,
+    ImportPathFinderComponent, NameScopeChecker, NameScopeCheckerComponent, ScopeNamer,
     ScopeNamerComponent,
 };
 pub use item_name::{
@@ -110,6 +112,9 @@ pub use obligation::{
     CanBuildObligation, CanReadImplObligations, CanReadTraitRef, ImplObligationReader,
     ImplObligationReaderComponent, ObligationBuilder, ObligationBuilderComponent, TraitRefReader,
     TraitRefReaderComponent,
+};
+pub use omitted_lifetime::{
+    CanCheckOmittedLifetime, OmittedLifetimeChecker, OmittedLifetimeCheckerComponent,
 };
 pub use owner_impl::{CanFindOwnerImpl, OwnerImplFinder, OwnerImplFinderComponent};
 pub use param::{
