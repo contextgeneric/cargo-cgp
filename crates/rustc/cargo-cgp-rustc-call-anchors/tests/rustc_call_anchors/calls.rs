@@ -27,6 +27,10 @@ const CALLS: &str = "
     pub struct Person { pub age: u8 }
     pub fn needs<C: CanGreet + Clone>(_context: &C) {}
     pub fn needs_two<C: CanGreet, D: CanShow<C>>(_context: &D) {}
+    pub fn each<C: core::clone::Clone + self::CanGreet, D: self::CanShow<C>>(_context: &D) {}
+    pub fn calls_each(app: App) {
+        each::<App, App>(app);
+    }
     pub fn on_app(app: &App, shape: &Shape) {
         app.greet();
         app.show(&1u8);
@@ -213,6 +217,38 @@ fn a_generic_function_stands_for_its_bounds() {
         for text in ["app.greet()", "needs(held)"] {
             let found = program.read::<BoundCall>(program.place(text), &[]);
             assert_eq!(found, None, "`{text}`");
+        }
+    });
+}
+
+// Concern: an error on one bound of a call could be taken for the failure of another one, and
+//   disappear as its repeat.
+// Handled: rustc's note points at the bound, and that bound alone is read.
+// Property: with a bound of the declaration among the places of an error, the call stands for that
+//   bound, or for nothing where it is an ordinary one. Any other place changes nothing.
+#[test]
+fn a_call_stands_for_the_bound_that_the_error_names() {
+    with_program(CALLS, |program| {
+        for (text, note, expected) in [
+            (
+                "each::<App, App>(app)",
+                "self::CanGreet",
+                &["App: CanGreet"][..],
+            ),
+            (
+                "each::<App, App>(app)",
+                "self::CanShow<C>",
+                &["App: CanShow<App>"],
+            ),
+            ("each::<App, App>(app)", "core::clone::Clone", &[]),
+            (
+                "each::<App, App>(app)",
+                "impl CanWave for App",
+                &["App: CanGreet"],
+            ),
+        ] {
+            let found = program.read::<BoundCall>(program.place(text), &[program.place(note)]);
+            assert_eq!(starts(&found), expected, "`{text}` with a note on `{note}`");
         }
     });
 }

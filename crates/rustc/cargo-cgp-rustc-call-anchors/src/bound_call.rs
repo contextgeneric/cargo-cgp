@@ -30,15 +30,21 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 /// `#[cgp_fn]`/`#[blanket_trait]` blanket trait among them, on a context that the call settles and
 /// that holds no type parameter, is seeded and walked as a call through the trait would be when it
 /// does not hold. A consumer trait heads the block as `[CGP-E001]`, a blanket trait as
-/// `[CGP-E003]`, and a builder step as `[CGP-E051]`. `None` when no such call sits at the
-/// diagnostic's primary spans, or no bound on a context fails resolvably.
+/// `[CGP-E003]`, and a builder step as `[CGP-E051]`.
+///
+/// A call can fail several bounds, each with an error of its own, and rustc's note on an error
+/// points at its bound. Where one of the diagnostic's places is a bound of the declaration, that
+/// one alone is tried, so an error on another bound of the call keeps its own cause.
+///
+/// `None` when no such call sits at the diagnostic's primary spans, or no bound on a context fails
+/// resolvably.
 #[cgp_impl(new BoundCall)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
         let tcx = self.tcx();
         for call in generic_calls_at(tcx, input.primary_spans) {
-            for top in failing_context_bounds(tcx, &call) {
+            for top in failing_context_bounds(tcx, &call, &input.spans) {
                 if let Some(mut resolved) = self.resolve_leaves(top) {
                     class_for(tcx, top).apply(&mut resolved);
                     return Some(resolved);
@@ -100,9 +106,12 @@ fn generic_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<GenericCall<
 /// instantiated for the call, that do not hold. The function's parameters start as fresh variables;
 /// its turbofish's written types and its arguments' types, as [`ExprTyper`] reads them, are unified
 /// in, and whatever stays unknown becomes a rigid placeholder the walk never reports on.
+///
+/// Only the bounds at one of `places` count, where any bound of the declaration is there.
 fn failing_context_bounds<'tcx>(
     tcx: TyCtxt<'tcx>,
     call: &GenericCall<'tcx>,
+    places: &[Span],
 ) -> Vec<ty::PolyTraitClause<'tcx>> {
     let param_env = ty::ParamEnv::empty();
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
@@ -135,9 +144,16 @@ fn failing_context_bounds<'tcx>(
     });
     let _ = ocx.try_evaluate_obligations();
 
-    tcx.clauses_of(call.fn_did)
+    let bounds: Vec<_> = tcx
+        .clauses_of(call.fn_did)
         .instantiate(tcx, fn_args)
         .into_iter()
+        .collect();
+    let is_named = |span: Span| places.contains(&span);
+    let any_named = bounds.iter().any(|&(_, span)| is_named(span));
+    bounds
+        .into_iter()
+        .filter(|&(_, span)| !any_named || is_named(span))
         .filter_map(|(clause, _)| {
             let clause = infcx.deeply_resolve_ignoring_regions(clause.skip_norm_wip());
             let clause = tcx.erase_and_anonymize_regions(unknowns_to_placeholders(tcx, clause));
