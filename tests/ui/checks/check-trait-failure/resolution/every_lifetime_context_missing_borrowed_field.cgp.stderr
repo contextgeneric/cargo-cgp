@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] missing field `note` on `View<'_>`
+  --> src/main.rs:54:27
+   |
+54 | check_components! { App { ViewerComponent } }
+   |                           ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `note` on `View<'_>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanView` for context `App`
+             └─ [CGP-E102] provider trait impl `Viewer` with context `App` for provider `ViewWith<GreetWithNote>`
+               └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetWithNote`
+                 └─ [CGP-E110] missing field `note` on `View<'_>`
+   = help: add the field `note: &str` to `View<'_>`
+
+For more information about this error, try `rustc --explain E0277`.

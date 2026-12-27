@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] the wiring of `GreeterComponent` on `View<'_>` has no `IsProviderFor` impl
+  --> src/main.rs:38:5
+   |
+38 |     need_every_view(1_u8);
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `View<'_>` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `View<'_>`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `View<'_>` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { View<'_> { GreeterComponent: GreetHello } }`
+
+For more information about this error, try `rustc --explain E0277`.

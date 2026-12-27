@@ -1,0 +1,31 @@
+error[E0277]: the trait bound `View<'a>: CanUseComponent<GreeterComponent>` is not satisfied
+  --> src/main.rs:38:37
+   |
+38 | check_components! { <'a> View<'a> { GreeterComponent } }
+   |                                     ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<_, Chars<..>>>` is not implemented for `View<'a>`
+      but trait `HasField<Symbol<_, Chars<..>>>` is implemented for `View<'_>`
+  --> src/main.rs:33:9
+   |
+33 |     pub text: &'a str,
+   |         ^^^^
+note: required for `GreetWithNote` to implement `IsProviderFor<GreeterComponent, View<'a>>`
+  --> src/main.rs:23:1
+   |
+23 | #[cgp_provider]
+   | ^^^^^^^^^^^^^^^
+24 | impl<'a> Greeter<View<'a>> for GreetWithNote
+   |                                ^^^^^^^^^^^^^
+25 | where
+26 |     View<'a>: HasField<Symbol!("note"), Value = &'a str>,
+   |                                         --------------- unsatisfied trait bound introduced here
+   = note: required for `View<'a>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckView`
+  --> src/main.rs:38:1
+   |
+38 | check_components! { <'a> View<'a> { GreeterComponent } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckView`
+   = note: this error originates in the attribute macro `cgp_provider` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
