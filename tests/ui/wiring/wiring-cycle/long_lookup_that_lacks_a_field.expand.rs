@@ -5,8 +5,7 @@
 //! beside it. The tool gives up before the list is empty. The lookup does end, so the output must
 //! not say that it never resolves. rustc's own error stays, whose advice to raise the recursion
 //! limit is right. The output never names the field `volume` that `WorkEnd` reads and `App` lacks.
-//! It does not with a higher recursion limit either, since the tool has a limit of its own. It also
-//! has a warning that the tool's own questions to the solver cause.
+//! It does not with a higher recursion limit either, since the tool has a limit of its own.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md

@@ -16,29 +16,4 @@ note: required by a bound in `__CheckApp`
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: overflow evaluating the requirement `App: IsProviderFor<WorkerComponent, App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- |
- = note: which requires `RedirectLookup<App, Path!(@WorkerComponent)>: IsProviderFor<WorkerComponent, App, State<Cons<u8, Cons<u8, _>>>>`
- = note: which requires `WorkStep: Worker<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `App: CanTest<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>>`
- = note: which requires `App: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `RedirectLookup<App, Path!(@TesterComponent)>: Tester<App, State<Cons<u8, Cons<u8, _>>>>`
- = note: which requires `TestStep: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `App: CanTest<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>>`
- = note: which requires `App: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `RedirectLookup<App, Path!(@TesterComponent)>: Tester<App, State<Cons<u8, Cons<u8, _>>>>`
- = note: which requires `TestStep: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `App: CanTest<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>>`
- = note: which requires `App: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `RedirectLookup<App, Path!(@TesterComponent)>: Tester<App, State<Cons<u8, Cons<u8, _>>>>`
- = note: which requires `TestStep: Tester<App, State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>`
- = note: which requires `App: CanTest<State<Cons<u8, Cons<u8, Cons<u8, Cons<u8, Cons<u8, _>>>>>>>`
- = note: and so on...
- = help: consider adding a manual `impl` of auto traits like `Send` for intermediate types, if auto traits are involved
- = help: or consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`ui`)
- = note: this lint is attached to the whole crate and can't be disabled on a per-function basis
- = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
- = note: for more information, see issue #159228 <https://github.com/rust-lang/rust/issues/159228>
- = note: `#[warn(recursion_depth_exceeding_limit)]` (part of `#[warn(future_incompatible)]`) on by default
-
 For more information about this error, try `rustc --explain E0275`.

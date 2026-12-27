@@ -28,6 +28,7 @@ mod flush_diagnostics;
 mod generated_names;
 mod order;
 mod output;
+mod own_questions;
 mod placement;
 mod question_mark;
 mod read_diag_inner;
@@ -65,6 +66,7 @@ pub use output::{
     Output, flush_registered_output, record_early_headers, record_unprovable_requirements,
     register_output, with_registered_buffer,
 };
+pub use own_questions::{TransformingHere, is_from_own_question};
 pub use placement::{Placement, placement};
 pub use question_mark::QuestionMarkCascade;
 pub use read_diag_inner::ReadDiagInner;

@@ -28,7 +28,7 @@ use rustc_middle::util::Providers;
 use rustc_session::Session;
 
 use crate::output::lock_output;
-use crate::{CheckEntryLookup, LocalSlot, Registry, contain, sort_canonically};
+use crate::{CheckEntryLookup, LocalSlot, Registry, TransformingHere, contain, sort_canonically};
 
 /// The most batches the processing takes from the queue. Each batch after the first holds the
 /// diagnostics that the previous batch's queries emitted; past the cap, the rest is kept
@@ -201,6 +201,7 @@ fn transform_queue(tcx: TyCtxt<'_>) -> Option<Box<dyn Any + Send>> {
         )
     };
     let stopped = {
+        let _transforming = TransformingHere::mark();
         let mut target = lock_output(&target);
         let mut first = Some(take_ordered());
         if let Some(first) = &first {

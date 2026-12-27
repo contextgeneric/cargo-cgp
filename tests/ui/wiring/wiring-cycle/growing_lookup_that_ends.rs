@@ -6,13 +6,9 @@
 //! one, since the list gets shorter, and keeps rustc's error, whose advice to raise the recursion
 //! limit is right here.
 //!
-//! The tool also prints a warning that rustc does not give for this program. Its own questions to
-//! the solver, on the steps of the lookup, go past the recursion limit.
-//!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: none
 
 use cgp::core::field::types::{Cons, Nil};
