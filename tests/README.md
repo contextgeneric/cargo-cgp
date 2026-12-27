@@ -299,7 +299,8 @@ needs an explanation, namely another error of the same program that covers its c
 These variants have found the most mistakes:
 
 - **A second mistake:** beside the mistake that your change words, give the program a missing
-  field, a field of another type, a bound that is not met, or a component that is not wired. Both
+  field, a field of another type, a bound that is not met, or a component that is not wired. Also
+  pass the value of a failing call to a function that needs a trait which the value lacks. Both
   mistakes should still show, since a change that drops an error can take a second one with it.
 - **Other instances:** use the same provider for another type, component, or argument, and give one
   of the uses a mistake that the others lack.
