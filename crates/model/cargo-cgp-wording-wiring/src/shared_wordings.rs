@@ -64,8 +64,9 @@ use cargo_cgp_fields::{
 };
 use cargo_cgp_getters::{GetterReturnsNonCopy, HelpGetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
-    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, ProviderFailure,
-    ResolvedClass, WrapperFailure,
+    BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, NameFieldlessVariantOfLeaf,
+    OmitStepOfLeaf, ProviderFailure, RecognizeUnimplementedProviderOfLeaf, ResolvedClass,
+    WrapperFailure,
 };
 use cargo_cgp_module_types::{
     HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleTypeNotOpen,
@@ -121,9 +122,10 @@ use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
-/// [`Leaf`] through the one for the struct it holds. It words each class of mistake, and each class
-/// of a resolved failure, through a provider for the class's struct in the same way. A context
-/// delegates each of these components here.
+/// [`Leaf`] through the one for the struct it holds. Three questions concern one kind of cause
+/// alone, so a provider for the whole [`Leaf`] answers them, without an entry for each other kind.
+/// The table words each class of mistake, and each class of a resolved failure, through a provider
+/// for the class's struct. A context delegates each of these components here.
 pub struct SharedWordings;
 
 delegate_components! {
@@ -301,94 +303,13 @@ delegate_components! {
         @CauseReconcilerComponent.Leaf: UseDispatch,
 
         @StepOmitterComponent.FieldsNotSet: OmitUnsetFieldStep,
-        @StepOmitterComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingRedirectWiring,
-            MissingDispatchEntry,
-            NotAProvider,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: LeaveUnchanged,
-        @StepOmitterComponent.Leaf: UseDispatch,
+        @StepOmitterComponent.Leaf: OmitStepOfLeaf,
 
         @UnimplementedProviderRecognizerComponent.NotAProvider: RecognizeNotAProvider,
-        @UnimplementedProviderRecognizerComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingRedirectWiring,
-            MissingDispatchEntry,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            FieldsNotSet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: AnswerNo,
-        @UnimplementedProviderRecognizerComponent.Leaf: UseDispatch,
+        @UnimplementedProviderRecognizerComponent.Leaf: RecognizeUnimplementedProviderOfLeaf,
 
         @FieldlessVariantNamerComponent.MissingRedirectWiring: NameNilPayloadVariant,
-        @FieldlessVariantNamerComponent.[
-            Field,
-            FieldTypeMismatch,
-            UnderivedFields,
-            CopiedFieldNotCopy,
-            MissingWiring,
-            MissingDispatchEntry,
-            NotAProvider,
-            ProviderForOtherArguments,
-            WiringWithoutProviderFor,
-            UnboundedParameter,
-            AssocTypeMismatch,
-            Bound,
-            FieldAlreadySet,
-            FieldsNotSet,
-            MissingVariant,
-            VariantAlreadyExtracted,
-            FieldsAreOptional,
-            VariantsNotExtracted,
-            VariantTypeMismatch,
-            DataTraitUnimplemented,
-            FieldNotOptional,
-            PartialLacksDataTrait,
-            PayloadWithoutTrait,
-            FieldlessVariant,
-            SourceWithoutErrorKind,
-        ]: LeaveUnchanged,
-        @FieldlessVariantNamerComponent.Leaf: UseDispatch,
+        @FieldlessVariantNamerComponent.Leaf: NameFieldlessVariantOfLeaf,
 
         @DataStateRecognizerComponent.[
             Field,
