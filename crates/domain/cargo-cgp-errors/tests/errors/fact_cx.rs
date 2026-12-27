@@ -172,14 +172,14 @@ impl TyRenderer {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<usize>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<usize>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.errors: AnswerFromLists,
         [
-            RaisedSourceReaderComponent,
-            FormatCheckerComponent,
             WiringEntryListerComponent,
-            RaiserEntryReaderComponent,
             RedirectReaderComponent,
             LocalTypeRecognizerComponent,
             TyPrinterComponent,

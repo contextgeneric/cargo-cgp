@@ -1,12 +1,9 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_errors::{
-    FormatCheckerComponent, RaisedSourceReaderComponent, RaiserEntryReaderComponent,
-};
 use cargo_cgp_facts::{
     CanResolveProjection as _, ProjectionResolverComponent, WiringEntryListerComponent,
 };
-use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
+use cargo_cgp_rustc_errors::ErrorReaders;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_testing::bound_on;
@@ -27,10 +24,8 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        FormatCheckerComponent: AskSolverForFormat,
+        @cargo_cgp.errors: ErrorReaders,
         ProjectionResolverComponent: NormalizeProjection,
-        RaisedSourceReaderComponent: ReadRaiserObligation,
-        RaiserEntryReaderComponent: ReadRaiserDelegate,
         WiringEntryListerComponent: ListEntriesFromImpls,
     }
 }

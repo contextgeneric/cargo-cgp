@@ -45,7 +45,7 @@ use cargo_cgp_rustc_dispatch::{
     LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
     RecognizeByWalkImpl, RecognizeUseContextByDefId,
 };
-use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
+use cargo_cgp_rustc_errors::ErrorReaders;
 use cargo_cgp_rustc_fields::{CompareDeclaredNames, FieldReaders, ReadHasFieldBound};
 use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
@@ -69,6 +69,7 @@ delegate_components! {
         @cargo_cgp.data: DataReaders,
         @cargo_cgp.fields: FieldReaders,
         @cargo_cgp.wiring: WiringReaders,
+        @cargo_cgp.errors: ErrorReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -101,9 +102,6 @@ delegate_components! {
         VariantCheckerComponent: ReadVariantNames,
         LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
         FirstPayloadReaderComponent: ReadFirstPayload,
-        RaisedSourceReaderComponent: ReadRaiserObligation,
-        FormatCheckerComponent: AskSolverForFormat,
-        RaiserEntryReaderComponent: ReadRaiserDelegate,
     }
 }
 

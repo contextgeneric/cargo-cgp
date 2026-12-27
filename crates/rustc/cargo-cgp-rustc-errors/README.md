@@ -47,6 +47,9 @@ with_subject("", "Subject = Vec<u8>", |tcx, source, _| {
 The other providers read which error a requirement is about, with the context and the provider that
 should raise it, and which provider the context's wiring names for raising errors.
 
+`ErrorReaders` holds the answers to the questions that `cargo-cgp-errors` defines. A context that
+joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.errors: ErrorReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
