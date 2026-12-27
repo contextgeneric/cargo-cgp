@@ -5,7 +5,7 @@
 
 use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_macro_names::{ELIDED_LIFETIME_HELP, elide_generated_lifetimes, reserved_names};
-use cargo_cgp_rustc_diag::retain_substitutions;
+use cargo_cgp_rustc_diag::{drop_attribute_splices, retain_substitutions};
 use cargo_cgp_rustc_handle::links_cgp;
 use rustc_errors::codes::E0106;
 use rustc_errors::{
@@ -17,12 +17,13 @@ use rustc_span::source_map::SourceMap;
 
 use crate::with_registered_buffer;
 
-/// Edit every diagnostic that is buffered as it stands as [`drop_generated_names`] does: write an
-/// `E0106` suggestion's generated lifetime as `'_`, then drop each suggested substitution that
-/// inserts a reserved name the source file it edits never writes. A pending diagnostic and a
-/// resolved failure are left alone, as is a crate that does not link CGP. Call once name resolution
-/// is over, while a `TyCtxt` is available.
-pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
+/// Edit every diagnostic that is buffered as it stands as the emitter does for a later one: drop
+/// each suggestion that splices an attribute ([`drop_attribute_splices`]), write an `E0106`
+/// suggestion's generated lifetime as `'_`, and drop each suggested substitution that inserts a
+/// reserved name the source file it edits never writes ([`drop_generated_names`]). A pending
+/// diagnostic and a resolved failure are left alone, as is a crate that does not link CGP. Call
+/// once name resolution is over, while a `TyCtxt` is available.
+pub fn drop_buffered_macro_suggestions(tcx: TyCtxt<'_>) {
     if !links_cgp(tcx) {
         return;
     }
@@ -30,6 +31,7 @@ pub fn drop_generated_name_suggestions(tcx: TyCtxt<'_>) {
     with_registered_buffer(|buffer| {
         for entry in buffer {
             if let BufEntry::Plain(diag) = entry {
+                drop_attribute_splices(diag);
                 drop_generated_names(diag, source_map);
             }
         }

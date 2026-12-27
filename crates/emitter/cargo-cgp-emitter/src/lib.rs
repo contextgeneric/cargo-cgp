@@ -60,7 +60,7 @@ pub use emitter_core::{
 };
 pub use fallback::{render_or_untransformed, transform_or_original};
 pub use flush_diagnostics::CanFlush;
-pub use generated_names::{drop_generated_name_suggestions, drop_generated_names};
+pub use generated_names::{drop_buffered_macro_suggestions, drop_generated_names};
 pub use order::{order_key, sort_canonically};
 pub use output::{
     Output, flush_registered_output, record_early_headers, record_unprovable_requirements,

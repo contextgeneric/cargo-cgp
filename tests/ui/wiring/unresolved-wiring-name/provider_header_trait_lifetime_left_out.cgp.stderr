@@ -5,10 +5,6 @@ error[E0726]: implicit elided lifetime not allowed here
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: indicate the anonymous lifetime
-   |
-32 | #'_, [cgp_impl(new ReadLength)]
-   |  +++
 
 error[E0726]: implicit elided lifetime not allowed here
   --> src/main.rs:39:1
@@ -17,10 +13,6 @@ error[E0726]: implicit elided lifetime not allowed here
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: indicate the anonymous lifetime
-   |
-39 | #'_, [cgp_impl(new ScanLength)]
-   |  +++
 
 error[E0726]: [CGP-E070] the header derives the component `ScannerComponent` from the trait name `Scanner`, but the component of `Scanner` is `ScannerComponent<'a>`
   --> src/main.rs:40:6
