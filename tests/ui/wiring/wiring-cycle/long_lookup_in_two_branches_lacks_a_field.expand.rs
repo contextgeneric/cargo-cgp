@@ -2,7 +2,7 @@
 //! A lookup over a list of seventy items whose every step asks for the rest of the list in two
 //! branches.
 //!
-//! The lookup ends in `WorkEnd`, which reads the field `volume` that `App` lacks. The tool gives up
+//! The lookup ends in `WorkEnd`, which reads `_volume`, a field that `App` lacks. The tool gives up
 //! before that, and must not say that the lookup never resolves. rustc's own error stays, whose
 //! advice to raise the recursion limit is right, and the missing field shows then. The tool has to
 //! end within seconds, since a search that repeats both branches doubles at every step.

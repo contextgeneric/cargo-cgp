@@ -188,9 +188,9 @@ pub mod walk_nodes {
         // Cycle guard: if this exact obligation already appears among its own ancestors, the wiring
         // loops (a `UseContext` cycle routes `Ctx: CanUseComponent<C>` straight back to itself), so
         // this branch carries no new root cause, so stop rather than descend the loop. Regions are
-        // erased so a loop that only differs by lifetime is still seen. The cut flags the subtree
-        // incomplete, which propagates up so no ancestor whose result depended on the cut is
-        // cached.
+        // erased so a loop that only differs by lifetime is still seen. The cut is the end of
+        // this result, and each ancestor takes that end over, so none whose result depended on the
+        // cut is cached.
         if prefix
             .iter()
             .any(|ancestor| self.erase_lifetimes(*ancestor) == erased)

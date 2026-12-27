@@ -1,4 +1,5 @@
-//! Anchoring a failing bound of a generic function at the call that instantiates it.
+//! Anchoring a failing bound of a generic function, or of a tuple struct, at the call that
+//! instantiates it.
 
 use cargo_cgp_leaf::Resolved;
 use cargo_cgp_rustc_anchors::{
@@ -66,13 +67,14 @@ impl HasAnchorRule for BoundCall {
     };
 }
 
-/// A failing bound of a call's generic function: on its trait (`E0277`), or on an associated type
+/// A failing bound of what a call names: on its trait (`E0277`), or on an associated type
 /// it constrains (`E0271`).
 fn called_function_bound(input: &AnchorInput<'_>) -> bool {
     matches!(input.code, Some(E0277) | Some(E0271))
 }
 
-/// One call to a generic function named by path, found at the diagnostic's primary spans.
+/// One call to a generic function, or to the constructor of a generic tuple struct, found at the
+/// diagnostic's primary spans.
 struct GenericCall<'tcx> {
     fn_did: DefId,
     callee: &'tcx rustc_hir::Path<'tcx>,

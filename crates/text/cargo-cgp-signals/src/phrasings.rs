@@ -24,7 +24,7 @@ pub fn mentions_wiring_text(text: &str) -> bool {
 /// trait bounds were not satisfied". It and the method probe's "no method named" are the `E0599`
 /// forms the typed resolver may run on. A *resolution*-class `E0599` (`no variant named …`) is
 /// emitted mid-`clauses_of`, where running the solver re-enters the diagnostic context and aborts
-/// the compiler, so the distinction is load-bearing (see
+/// the compiler, so the resolver must never run on one (see
 /// `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
 pub fn is_method_bounds_text(text: &str) -> bool {
     text.contains("trait bounds were not satisfied")

@@ -3,7 +3,7 @@
 //! `WorkStep` takes one item off the list at every step, and puts more than that into the state
 //! beside it. The tool gives up before the list is empty. The lookup does end, so the output must
 //! not say that it never resolves. rustc's own error stays, whose advice to raise the recursion
-//! limit is right. The output never names the field `volume` that `WorkEnd` reads and `App` lacks.
+//! limit is right. The output never names the field `_volume` that `WorkEnd` reads and `App` lacks.
 //! It does not with a higher recursion limit either, since the tool has a limit of its own.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
