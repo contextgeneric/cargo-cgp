@@ -125,7 +125,8 @@ use cgp::prelude::*;
 /// [`Leaf`] through the one for the struct it holds. Three questions concern one kind of cause
 /// alone, so a provider for the whole [`Leaf`] answers them, without an entry for each other kind.
 /// The table words each class of mistake, and each class of a resolved failure, through a provider
-/// for the class's struct. A context delegates each of these components here.
+/// for the class's struct. A context that joins `DefaultNamespace` wires all of it at the path
+/// `@cargo_cgp.wording`, and any other context delegates the components that it needs here.
 pub struct SharedWordings;
 
 delegate_components! {

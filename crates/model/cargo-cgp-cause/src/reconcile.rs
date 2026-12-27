@@ -9,6 +9,7 @@ use crate::{HasLeafType, HoldsCause};
 /// route's fact would not fix the other route. A context that wires an enum of causes to
 /// [`UseDispatch`](cgp::core::component::UseDispatch) folds the payload of its variant.
 #[cgp_component(CauseReconciler)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 #[use_type(HasLeafType.Leaf)]
 pub trait CanReconcileCause<Cause> {

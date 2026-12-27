@@ -1,10 +1,7 @@
 //! The walk on the compiler's facts, where every requirement that ends a path is its own cause.
 
 use cargo_cgp_bounds::Bound;
-use cargo_cgp_cause::{
-    CauseReconcilerComponent, FieldlessVariantNamerComponent, FixClearerComponent, HasLeafType,
-    LeafTypeProviderComponent, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::{HasLeafType, LeafTypeProviderComponent};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, ComponentKeyReaderComponent, DataDeriveNamerComponent,
@@ -67,11 +64,11 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wording: SharedWordings,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         NodeKeyTypeProviderComponent: UseType<NodeKey>,
         LeafTypeProviderComponent: UseType<Leaf>,
         BoundPartsReaderComponent: ReadBoundParts,
-        CauseReconcilerComponent: SharedWordings,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ContextRecognizerComponent: RecognizeContextAdt,
         DataDeriveNamerComponent: LookUpDerive,
@@ -82,8 +79,6 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         FailedCheckExplainerComponent: NameRequirement,
         FieldAccessRecognizerComponent: RecognizeHasField,
-        FieldlessVariantNamerComponent: SharedWordings,
-        FixClearerComponent: SharedWordings,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,
         LeafCaseClassifierComponent: NameRequirement,
@@ -104,7 +99,6 @@ delegate_components! {
         ProviderContextReaderComponent: ReadContextArgument,
         ProviderTraitFinderComponent: ReadConsumerBlanket,
         RedirectRecognizerComponent: RecognizeRedirectLookup,
-        StepOmitterComponent: SharedWordings,
         TableLookupRecognizerComponent: RecognizeDelegateComponent,
         TraitRefReaderComponent: SkipObligationBinder,
         TraitRendererComponent: RenderTraitGenerics,
@@ -114,7 +108,6 @@ delegate_components! {
         ObligationMeasurerComponent: CountParts,
         ObligationComparerComponent: CompareParts,
         OverflowCheckerComponent: AskSolverForOverflow,
-        UnimplementedProviderRecognizerComponent: SharedWordings,
     }
 }
 

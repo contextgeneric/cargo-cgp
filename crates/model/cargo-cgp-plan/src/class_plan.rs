@@ -26,6 +26,7 @@ pub struct ClassPlan {
 /// wires an enum of classes to [`UseDispatch`](cgp::core::component::UseDispatch) words it as the
 /// payload of its variant.
 #[cgp_component(ClassPlanner)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanPlanClass<Class> {
     /// The header and the notes of `class`.

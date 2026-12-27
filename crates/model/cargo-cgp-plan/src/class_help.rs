@@ -7,6 +7,7 @@ use cgp::prelude::*;
 /// classes to [`UseDispatch`](cgp::core::component::UseDispatch) helps with the payload of its
 /// variant.
 #[cgp_component(ClassHelper)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanHelpClass<Class> {
     /// The `help`s that name the fix of `class`, in order. Empty where the tool can state none.

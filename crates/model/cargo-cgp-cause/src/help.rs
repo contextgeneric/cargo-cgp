@@ -8,6 +8,7 @@ use crate::Help;
 /// enum of causes to [`UseDispatch`](cgp::core::component::UseDispatch) answers for the payload of
 /// its variant.
 #[cgp_component(CauseHelper)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanHelpCause<Cause> {
     /// The helps that `cause` calls for: a near miss first, since a slipped name is the likelier

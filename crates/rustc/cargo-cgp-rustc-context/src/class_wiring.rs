@@ -1,6 +1,6 @@
 //! The wiring, on the compiler's context, of the facts that the decisions on each class of mistake
-//! ask, and of the providers that word a class. The passes over name resolution's errors reach no
-//! context of the emitter, so they word what they find through this one.
+//! ask, and the check that the context words a class. The passes over name resolution's errors
+//! reach no context of the emitter, so they word what they find through this one.
 
 use cargo_cgp_body_mistakes::{
     ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
@@ -73,7 +73,6 @@ use cargo_cgp_wiring_names::{
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
     UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
-use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 
 use crate::RustcCx;
@@ -94,7 +93,6 @@ delegate_components! {
         @cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         LocalEnumListerComponent: ScanLocalEnums,
-        [ClassHelperComponent, ClassPlannerComponent]: SharedWordings,
     }
 }
 

@@ -5,6 +5,7 @@ use cgp::prelude::*;
 /// Recognizing the state of a field or a variant that an extensible-data operation does not allow,
 /// its absence included.
 #[cgp_component(DataStateRecognizer)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanRecognizeDataState<Cause> {
     /// Whether `cause` is the state of a field or variant that an extensible-data operation does

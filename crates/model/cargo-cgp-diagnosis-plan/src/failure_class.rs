@@ -39,6 +39,7 @@ impl<'a> From<&'a Resolved> for FailedSubject<'a> {
 /// can never be confused. A context that wires [`ResolvedClass`] to
 /// [`UseDispatch`](cgp::core::component::UseDispatch) words it as the struct of its variant.
 #[cgp_component(FailureClassWorder)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanWordFailureClass<Class> {
     /// The class sentence: which traits fail for `subject`, as `class` words the failure.

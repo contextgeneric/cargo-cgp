@@ -13,6 +13,7 @@ use crate::HasLeafType;
 /// Property: for all c, clearing c changes neither its sentence nor its code, and clearing it again
 ///   changes nothing.
 #[cgp_component(FixClearer)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanClearFix<Cause> {
     /// Reset the `help` facts of `cause`.

@@ -77,8 +77,9 @@ use crate::{RustcCache, RustcWalkTypes};
 /// below the classifiers answer. The others are wired beside the leaf classifier, beside the walk,
 /// beside the list of the anchors, and, for the readers of the classes of mistakes, in
 /// `class_wiring`. The context joins `DefaultNamespace`, so where the components of a domain have a
-/// prefix, one entry at that path wires the readers of the whole domain. A reader that never needs
-/// the cache takes the `TyCtxt` alone.
+/// prefix, one entry at that path wires the readers of the whole domain. The questions about causes
+/// and classes have the path `@cargo_cgp.wording`. A reader that never needs the cache takes the
+/// `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.
@@ -100,6 +101,7 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wording: SharedWordings,
         SymbolDecoderComponent: DecodeSymbolFromTy,
         PathSplitterComponent: SplitPathCons,
         NilRecognizerComponent: RecognizeNilByDefId,
@@ -156,14 +158,6 @@ delegate_components! {
         ScopeNamerComponent: ReadModuleNames,
         NameScopeCheckerComponent: ReadScopesAround,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseReconcilerComponent,
-            DataStateRecognizerComponent,
-            FieldlessVariantNamerComponent,
-            FixClearerComponent,
-            StepOmitterComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 

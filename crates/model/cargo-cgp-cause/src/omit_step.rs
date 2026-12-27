@@ -4,6 +4,7 @@ use cgp::prelude::*;
 
 /// Leaving a builder step out of the steps that a cause's `help` names.
 #[cgp_component(StepOmitter)]
+#[prefix(@cargo_cgp.wording in DefaultNamespace)]
 #[derive_dispatch]
 pub trait CanOmitStep<Cause> {
     /// Leave out the step whose method is `step` where `cause` names the steps that set a field. A
