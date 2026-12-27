@@ -213,6 +213,8 @@ RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --document-private-it
 CARGO_INCREMENTAL=0 cargo test
 CARGO_INCREMENTAL=1 cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/ provider_header
 CARGO_INCREMENTAL=0 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3
+cargo +stable test -p cargo-cgp-expand \
+  $(printf -- '-p %s ' $(basename -a crates/{text,model,domain}/*))
 ```
 
 The driver and the crates under `crates/rustc/` and `crates/emitter/` build only with the pinned
@@ -222,9 +224,11 @@ suite, which expects a sibling `cgp` checkout at `../cgp` and a sibling `cgp-cra
 `../cgp-crates`, where one of its auxiliary crates finds an error backend. The snapshots are made
 without incremental compilation, because rustc lays out a few of its errors differently with it, so
 `cargo test` runs with it turned off. The next command turns it on for the fixtures on log fields
-and on the headers of providers, since a user's check compiles incrementally by default. The last
-command runs the suite again with rustc's own thread count, three times over, to check that the
-output does not depend on the threads.
+and on the headers of providers, since a user's check compiles incrementally by default. The one
+after it runs the suite again with rustc's own thread count, three times over, to check that the
+output does not depend on the threads. The last command needs a stable toolchain. It tests the text,
+model, and domain crates and `cargo-cgp-expand` there, because they link no compiler internals and
+promise to build on any toolchain.
 
 ## Learn more
 
