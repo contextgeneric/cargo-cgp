@@ -188,6 +188,7 @@ fn log_field(form: LogFieldForm) -> LogFieldNotLogValue {
         other_fields: Vec::new(),
         ty: "User".to_owned(),
         form,
+        keys_are_variables: true,
     }
 }
 
@@ -233,7 +234,7 @@ fn concrete_log_field_names_each_shorthand_its_type_allows() {
 fn abstract_and_generic_log_fields_bound_their_type() {
     let abstract_field = log_field(LogFieldForm::Abstract {
         function: "greet_user".to_owned(),
-        trait_name: "HasUserType".to_owned(),
+        trait_name: Some("HasUserType".to_owned()),
     });
     assert_eq!(
         plan_log_field_not_log_value(&abstract_field),
@@ -253,7 +254,9 @@ fn abstract_and_generic_log_fields_bound_their_type() {
         ty: "T".to_owned(),
         form: LogFieldForm::Generic {
             function: "show_value".to_owned(),
+            is_named: true,
         },
+        keys_are_variables: true,
     };
     assert_eq!(
         plan_log_field_not_log_value(&generic_field),
@@ -267,6 +270,49 @@ fn abstract_and_generic_log_fields_bound_their_type() {
              `T: core::fmt::Debug` and log it as `?value`"
         ),
     );
+}
+
+// Property: the help is there exactly when each part of it can be written: the shorthands, for
+//   which the keys have to be variables, and the bound, for which the type needs a name or a trait
+//   of the context. The header does not depend on that.
+#[test]
+fn a_help_that_cannot_be_written_is_left_out() {
+    let function = || "greet_user".to_owned();
+    let generic = |is_named| LogFieldForm::Generic {
+        function: function(),
+        is_named,
+    };
+    let associated = |trait_name: Option<&str>| LogFieldForm::Abstract {
+        function: function(),
+        trait_name: trait_name.map(str::to_owned),
+    };
+    let concrete = LogFieldForm::Concrete {
+        debug: true,
+        display: true,
+    };
+    for (form, unwritable) in [
+        (concrete, None),
+        (generic(true), Some(generic(false))),
+        (associated(Some("HasUserType")), Some(associated(None))),
+    ] {
+        let whole = log_field(form);
+        assert!(log_field_not_log_value_help(&whole).is_some());
+        let without_variable = LogFieldNotLogValue {
+            keys_are_variables: false,
+            ..whole.clone()
+        };
+        for without in unwritable
+            .map(log_field)
+            .into_iter()
+            .chain([without_variable])
+        {
+            assert_eq!(log_field_not_log_value_help(&without), None, "{without:?}");
+            assert_eq!(
+                plan_log_field_not_log_value(&without),
+                plan_log_field_not_log_value(&whole)
+            );
+        }
+    }
 }
 
 // Property: several fields of one type are all named, in the header and in the shorthands of the
@@ -301,10 +347,11 @@ fn several_log_fields_of_one_type_are_all_named() {
     let function = || "greet_user".to_owned();
     let generic = LogFieldForm::Generic {
         function: function(),
+        is_named: true,
     };
     let abstract_type = LogFieldForm::Abstract {
         function: function(),
-        trait_name: "HasUserType".to_owned(),
+        trait_name: Some("HasUserType".to_owned()),
     };
     for (form, kind) in [(generic, "generic"), (abstract_type, "abstract")] {
         let pair = of(&["buyer"], form);

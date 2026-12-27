@@ -2,13 +2,12 @@
 //! behind references, and at a level chosen at runtime.
 //!
 //! The tool names each field by its key and its type without references. Its help writes the
-//! shorthand over the key, as `?who`, which records a variable `who`. That does not fit
-//! `log_other_key`, whose variable is `user`.
+//! shorthand over the key, as `?user`, which records a variable `user`. The value of `log_call` is
+//! no variable, and that of `log_other_key` is a variable of another name, so neither has a help.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E083
 
 use cgp::prelude::*;

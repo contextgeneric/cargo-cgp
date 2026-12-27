@@ -347,7 +347,12 @@ impl<'tcx> LogCallLister {
                             let value = log_value_cast(tcx, value)?;
                             let ty = field_value_ty(tcx, value);
                             let ty = ty.map(|ty| settled_ty(tcx, ty, site.function).peel_refs());
-                            Some(LogField { key, ty })
+                            let is_variable_of_key = is_variable_named(tcx, value, &key);
+                            Some(LogField {
+                                key,
+                                ty,
+                                is_variable_of_key,
+                            })
                         })
                         .collect(),
                 })
@@ -451,6 +456,16 @@ fn field_value_ty<'tcx>(tcx: TyCtxt<'tcx>, value: &Expr<'tcx>) -> Option<Ty<'tcx
     let typer = ExprTyper::new(&infcx);
     let ty = typer.resolve(typer.ty(value)?);
     (!ty.has_non_region_infer()).then(|| tcx.erase_and_anonymize_regions(ty))
+}
+
+/// Whether `value` is the variable `name`, behind references or not.
+fn is_variable_named(tcx: TyCtxt<'_>, value: &Expr<'_>, name: &str) -> bool {
+    let mut value = value;
+    while let ExprKind::AddrOf(_, _, inner) = value.kind {
+        value = inner;
+    }
+    let variable = local_binding(value).and_then(|binding| tcx.hir_opt_name(binding));
+    variable.is_some_and(|variable| variable.as_str() == name)
 }
 
 /// The text of `expr` when it is a string literal, as each key that the macro writes is.

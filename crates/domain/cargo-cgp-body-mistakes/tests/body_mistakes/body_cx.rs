@@ -352,6 +352,7 @@ pub fn log_call(fields: &[(&str, Option<&'static str>)]) -> (&'static str, LogCa
     let fields = fields.iter().map(|(key, ty)| LogField::<ProgramCx> {
         key: (*key).to_owned(),
         ty: *ty,
+        is_variable_of_key: true,
     });
     let call = LogCall::<ProgramCx> {
         site: site(Some(HOST)),

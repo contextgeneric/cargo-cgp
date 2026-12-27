@@ -1,13 +1,13 @@
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:31:13
+  --> src/main.rs:30:13
    |
-31 |     log_info!(user = user; "implicit");
+30 |     log_info!(user = user; "implicit");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User {
+16 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -24,15 +24,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied in `User`
-  --> src/main.rs:37:13
+  --> src/main.rs:36:13
    |
-37 |     log_info!(user = make_user(); "call");
+36 |     log_info!(user = make_user(); "call");
    |             ^ unsatisfied trait bound
    |
 help: within `User`, the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User {
+16 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -45,22 +45,22 @@ help: within `User`, the trait `LogValue` is not implemented for `User`
              Box<T>
            and 33 others
 note: required because it appears within the type `User`
-  --> src/main.rs:17:12
+  --> src/main.rs:16:12
    |
-17 | pub struct User {
+16 | pub struct User {
    |            ^^^^
    = note: required for the cast from `&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:43:13
+  --> src/main.rs:42:13
    |
-43 |     log_info!(who = user, r#type = 1_u32; "key");
+42 |     log_info!(who = user, r#type = 1_u32; "key");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User {
+16 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -77,15 +77,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:49:13
+  --> src/main.rs:48:13
    |
-49 |     log_info!(user = user; "references");
+48 |     log_info!(user = user; "references");
    |             ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User {
+16 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T
@@ -104,15 +104,15 @@ help: the trait `LogValue` is not implemented for `User`
    = note: required for the cast from `&&&mut User` to `&dyn LogValue`
 
 error[E0277]: the trait bound `User: LogValue` is not satisfied
-  --> src/main.rs:55:18
+  --> src/main.rs:54:18
    |
-55 |     log_any_level!(level, user = user; "any");
+54 |     log_any_level!(level, user = user; "any");
    |                  ^ unsatisfied trait bound
    |
 help: the trait `LogValue` is not implemented for `User`
-  --> src/main.rs:17:1
+  --> src/main.rs:16:1
    |
-17 | pub struct User {
+16 | pub struct User {
    | ^^^^^^^^^^^^^^^
    = help: the following other types implement trait `LogValue`:
              &T

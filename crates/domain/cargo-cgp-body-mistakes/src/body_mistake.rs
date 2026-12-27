@@ -73,6 +73,9 @@ pub struct LogFieldNotLogValue {
     pub ty: String,
     /// The form of the type, which decides the fix.
     pub form: LogFieldForm,
+    /// Whether each field records the variable that has its key for a name. A shorthand, as
+    /// `?user`, records that variable alone.
+    pub keys_are_variables: bool,
 }
 
 /// The form of the type of a log field, which decides the fix.
@@ -85,17 +88,20 @@ pub enum LogFieldForm {
         /// Whether the type implements `Display`.
         display: bool,
     },
-    /// An abstract type that the function imports from `trait_name`.
+    /// An associated type, such as an abstract type that the function imports from `trait_name`.
     Abstract {
         /// The function whose body logs the fields.
         function: String,
-        /// The trait that declares the type, e.g. `HasUserType`.
-        trait_name: String,
+        /// The trait of the context that declares the type, e.g. `HasUserType`, or `None` when it
+        /// is the type of another parameter, which no bound on the context reaches.
+        trait_name: Option<String>,
     },
     /// A generic parameter of the function.
     Generic {
         /// The function whose body logs the fields.
         function: String,
+        /// Whether the parameter has a name to bound it by, which an `impl Trait` lacks.
+        is_named: bool,
     },
 }
 
@@ -221,7 +227,7 @@ pub fn plan_log_field_not_log_value(mistake: &LogFieldNotLogValue) -> String {
             "[{LOG_FIELD_NOT_LOG_VALUE}] {fields} the abstract type `{ty}`, which `{function}` \
              does not bound by `LogValue`"
         ),
-        LogFieldForm::Generic { function } => format!(
+        LogFieldForm::Generic { function, .. } => format!(
             "[{LOG_FIELD_NOT_LOG_VALUE}] {fields} the generic type `{ty}`, which `{function}` does \
              not bound by `LogValue`"
         ),
@@ -235,9 +241,14 @@ fn log_field_keys(mistake: &LogFieldNotLogValue) -> Vec<String> {
 }
 
 /// The `help` that names the fix for log fields whose type is not a `LogValue`, by the form of the
-/// type. `None` for a concrete type that no formatting shorthand logs.
+/// type. `None` for a concrete type that no formatting shorthand logs, and where a part of the help
+/// cannot be written: the shorthand of a key that is no variable's name, or the bound of a type
+/// that has no name, or whose trait is not one of the context's.
 pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<String> {
     let LogFieldNotLogValue { ty, form, .. } = mistake;
+    if !mistake.keys_are_variables {
+        return None;
+    }
     let keys = log_field_keys(mistake);
     let them = if mistake.other_fields.is_empty() {
         "it"
@@ -262,17 +273,21 @@ pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<Str
                 )
             })
         }
-        LogFieldForm::Abstract { trait_name, .. } => Some(format!(
-            "bound it, as `#[uses({trait_name}<{ty}: LogValue>)]` with \
+        LogFieldForm::Abstract { trait_name, .. } => trait_name.as_ref().map(|trait_name| {
+            format!(
+                "bound it, as `#[uses({trait_name}<{ty}: LogValue>)]` with \
              `use cgp::core::log::LogValue;`, or as \
              `#[uses({trait_name}<{ty}: core::fmt::Debug>)]` and log {them} as {}",
-            with_sigil('?')
-        )),
-        LogFieldForm::Generic { .. } => Some(format!(
-            "bound it, as `{ty}: LogValue` with `use cgp::core::log::LogValue;`, or as \
+                with_sigil('?')
+            )
+        }),
+        LogFieldForm::Generic { is_named, .. } => is_named.then(|| {
+            format!(
+                "bound it, as `{ty}: LogValue` with `use cgp::core::log::LogValue;`, or as \
              `{ty}: core::fmt::Debug` and log {them} as {}",
-            with_sigil('?')
-        )),
+                with_sigil('?')
+            )
+        }),
     }
 }
 

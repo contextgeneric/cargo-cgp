@@ -71,6 +71,7 @@ fn log_field(debug: bool) -> LogFieldNotLogValue {
             debug,
             display: false,
         },
+        keys_are_variables: true,
     }
 }
 
