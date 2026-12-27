@@ -53,7 +53,6 @@ fn claim(n: usize) -> Claim<Reshape> {
     let plan = ClassPlan {
         header: format!("claimed by {n}"),
         notes: Vec::new(),
-        helps: Vec::new(),
     };
     Claim::Take(Recorder::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
 }

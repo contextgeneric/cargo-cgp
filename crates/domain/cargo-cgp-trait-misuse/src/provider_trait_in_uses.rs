@@ -36,7 +36,6 @@ impl ClassPlanner<ProviderTraitInUses> {
                 misuse.consumer,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

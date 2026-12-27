@@ -29,7 +29,6 @@ impl ClassPlanner<UnimportedAbstractType> {
                 unimported.type_name,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

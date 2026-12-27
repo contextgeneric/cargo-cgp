@@ -49,7 +49,6 @@ impl ClassPlanner<UndeclaredTrait> {
                 "[{UNDECLARED_TRAIT}] the trait `{missing}` is used but not declared as a dependency"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

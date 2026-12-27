@@ -61,7 +61,6 @@ impl ClassPlanner<UndeclaredRequirement> {
                 undeclared.provider,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

@@ -55,7 +55,6 @@ impl ClassPlanner<CompositeStepOutOfOrder> {
         ClassPlan {
             header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

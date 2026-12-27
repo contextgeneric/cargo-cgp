@@ -65,7 +65,6 @@ impl ClassPlanner<OrphanConflict> {
                 conflict.namespace,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

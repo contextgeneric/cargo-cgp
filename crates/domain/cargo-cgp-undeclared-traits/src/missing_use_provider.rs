@@ -34,7 +34,6 @@ impl ClassPlanner<MissingUseProvider> {
                 missing.inner,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

@@ -183,7 +183,6 @@ impl ClassPlanner<DuplicateCheck> {
         ClassPlan {
             header: format!("[{DUPLICATE_CHECK}] {sentence}"),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -253,7 +252,6 @@ impl ClassPlanner<DuplicateCheckTrait> {
         ClassPlan {
             header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -297,7 +295,6 @@ impl ClassPlanner<CheckAtUnitParameters> {
                 "[{CHECK_AT_UNIT_PARAMETERS}] the check of `{entry}` on `{context}` names no parameters, so it checks the component at the unit parameters `()`"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -344,7 +341,6 @@ impl ClassPlanner<CheckOfNonComponent> {
                 "[{CHECK_OF_NON_COMPONENT}] the check of `{key}` on `{context}` names no component"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

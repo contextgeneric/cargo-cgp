@@ -148,7 +148,6 @@ impl ClassPlanner<DuplicateWiring> {
                 key_noun(key),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -174,7 +173,6 @@ impl ClassPlanner<OverlappingWiring> {
                 source_phrase(first),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -200,7 +198,6 @@ impl ClassPlanner<MultipleNamespaces> {
                  namespace",
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -224,7 +221,6 @@ impl ClassPlanner<RedirectCollision> {
                 key_noun(key),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -288,7 +284,6 @@ impl ClassPlanner<DuplicateRedirect> {
         ClassPlan {
             header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

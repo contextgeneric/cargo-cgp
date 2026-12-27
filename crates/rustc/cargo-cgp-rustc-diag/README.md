@@ -25,7 +25,6 @@ let mut diag = DiagInner::new(Level::Error, "conflicting implementations of trai
 let plan = ClassPlan {
     header: "the key `GreeterComponent` is wired twice".to_owned(),
     notes: Vec::new(),
-    helps: Vec::new(),
 };
 let helps = vec!["remove one of the entries".to_owned()];
 apply_reshape(&mut diag, plan, helps, SpanPolicy::Keep);

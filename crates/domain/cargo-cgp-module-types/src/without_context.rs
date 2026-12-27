@@ -41,7 +41,6 @@ impl ClassPlanner<ModuleTypeWithoutContext> {
                 mistake.name
             ),
             notes: why.collect(),
-            helps: Vec::new(),
         }
     }
 

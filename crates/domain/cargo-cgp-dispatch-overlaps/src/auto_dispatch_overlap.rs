@@ -75,7 +75,6 @@ impl ClassPlanner<AutoDispatchOverlap> {
                  every extensible type, so the impl for `{self_ty}` overlaps it"
             ),
             notes: vec![reason],
-            helps: Vec::new(),
         }
     }
 

@@ -37,7 +37,6 @@ impl ClassPlanner<ProviderImplWithoutMacro> {
                 mistake.provider_trait, mistake.provider,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

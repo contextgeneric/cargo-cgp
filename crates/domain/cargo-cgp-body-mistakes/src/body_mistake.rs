@@ -146,7 +146,6 @@ impl ClassPlanner<QuestionMarkOnForeignError> {
                 mistake.source.ty
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -191,7 +190,6 @@ impl ClassPlanner<UntypedRaise> {
                 mistake.function
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -238,7 +236,6 @@ impl ClassPlanner<WrapForeignError> {
                 mistake.source.ty
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -291,7 +288,6 @@ impl ClassPlanner<LogFieldNotLogValue> {
         ClassPlan {
             header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

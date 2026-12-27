@@ -79,7 +79,6 @@ impl ClassPlanner<ConsumerTraitInProviderImpl> {
                  `#[cgp_impl]` provider must implement its provider trait `{provider}`",
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -118,7 +117,6 @@ impl ClassPlanner<NonCgpTraitInCgpImpl> {
                 misuse.trait_name,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -157,7 +155,6 @@ impl ClassPlanner<ConsumerTraitInProviderBound> {
                  `{provider}`",
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

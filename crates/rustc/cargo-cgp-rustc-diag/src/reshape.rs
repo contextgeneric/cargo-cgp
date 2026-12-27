@@ -33,10 +33,6 @@ pub fn apply_reshape(diag: &mut DiagInner, plan: ClassPlan, helps: Vec<String>, 
         .notes
         .into_iter()
         .map(|note| subdiag(Sublevel::Note, note));
-    let helps = plan
-        .helps
-        .into_iter()
-        .chain(helps)
-        .map(|help| subdiag(Sublevel::Help, help));
+    let helps = helps.into_iter().map(|help| subdiag(Sublevel::Help, help));
     diag.children.extend(notes.chain(helps));
 }

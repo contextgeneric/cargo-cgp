@@ -171,7 +171,6 @@ impl ClassPlanner<LoopKeyWithoutVariable> {
                 table.phrase(),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -206,7 +205,6 @@ impl ClassPlanner<GenericDefaultImpl> {
                 "[{GENERIC_DEFAULT_IMPL}] `#[default_impl]` cannot register `{provider}` for `{key}`, because the provider's impl is generic over `{parameter}`"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -263,7 +261,6 @@ impl ClassPlanner<EntryParametersNotInKey> {
                 quoted_list(&names_of(parameters)),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

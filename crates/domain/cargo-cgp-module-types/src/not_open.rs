@@ -74,7 +74,6 @@ impl ClassPlanner<ModuleTypeNotOpen> {
                 quoted_list(&traits),
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

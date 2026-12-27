@@ -136,7 +136,6 @@ impl<Handle> Stage<Handle> {
             let plan = ClassPlan {
                 header: RESHAPED.to_owned(),
                 notes: Vec::new(),
-                helps: Vec::new(),
             };
             Claim::Take(Self::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
         })

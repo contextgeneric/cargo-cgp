@@ -193,7 +193,6 @@ impl ClassPlanner<ConsumerTraitAsKey> {
                 name.consumer,
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -220,7 +219,6 @@ impl ClassPlanner<ComponentNotImported> {
                 name.component
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -253,7 +251,6 @@ impl ClassPlanner<ComponentNotInModule> {
                 "the header names its provider trait through `{module}`, so the macro names the \
                  trait's component through that module too"
             )],
-            helps: Vec::new(),
         }
     }
 
@@ -293,7 +290,6 @@ impl ClassPlanner<ComponentPrivate> {
                 "[{COMPONENT_NOT_IMPORTED}] the component `{component}` is private in `{crate_name}`"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -344,7 +340,6 @@ impl ClassPlanner<DerivedComponentName> {
                  trait name `{written}`, but the component of `{provider_trait}` is `{component}`"
             ),
             notes: why.into_iter().collect(),
-            helps: Vec::new(),
         }
     }
 
@@ -374,7 +369,6 @@ impl ClassPlanner<KeyNamesNoComponent> {
         ClassPlan {
             header: unknown_key_header(&name.key),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -402,7 +396,6 @@ impl ClassPlanner<MisspelledKey> {
         ClassPlan {
             header: unknown_key_header(&class.key),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -432,7 +425,6 @@ impl ClassPlanner<ProviderNotDeclared> {
                 "[{PROVIDER_NOT_DECLARED}] the provider `{provider}` wired for `{key}` is not declared"
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -464,7 +456,6 @@ impl ClassPlanner<CgpImplProviderNotDeclared> {
                 name.provider
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 
@@ -494,7 +485,6 @@ impl ClassPlanner<PathTypeNotDeclared> {
                 name.name
             ),
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

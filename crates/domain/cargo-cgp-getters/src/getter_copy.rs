@@ -144,7 +144,6 @@ impl ClassPlanner<GetterReturnsNonCopy> {
         ClassPlan {
             header,
             notes: Vec::new(),
-            helps: Vec::new(),
         }
     }
 

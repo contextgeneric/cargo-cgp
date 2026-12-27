@@ -50,7 +50,6 @@ fn plan() -> ClassPlan {
     ClassPlan {
         header: HEADER.to_owned(),
         notes: vec!["why it fails".to_owned()],
-        helps: Vec::new(),
     }
 }
 
