@@ -45,10 +45,7 @@ use cargo_cgp_rustc_undeclared_requirements::{
     ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
     ReadSourceBefore, ReadTraitClauses, ReadUnresolvedTypes, SearchTraits, WalkBoundArguments,
 };
-use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
-    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
-};
+use cargo_cgp_rustc_undeclared_traits::UndeclaredTraitReaders;
 use cargo_cgp_rustc_wiring_conflicts::WiringConflictReaders;
 use cargo_cgp_rustc_wiring_names::WiringNameReaders;
 use cargo_cgp_trait_misuse::{
@@ -97,16 +94,9 @@ delegate_components! {
         @cargo_cgp.module_types: ModuleTypeReaders,
         @cargo_cgp.dispatch_overlaps: DispatchOverlapReaders,
         @cargo_cgp.body_mistakes: BodyMistakeReaders,
+        @cargo_cgp.undeclared_traits: UndeclaredTraitReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         LocalEnumListerComponent: ScanLocalEnums,
-        ReceiverTypeReaderComponent: ReadReceiverBinding,
-        ImplParamFinderComponent: FindAmongImplGenerics,
-        HeldTypeRecognizerComponent: SearchTypeArguments,
-        BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
-        TraitFunctionListerComponent: SearchTraitFunctions,
-        CallScopeReaderComponent: ReadTraitsInScope,
-        FixedArgumentReaderComponent: UnifyCallWithSignature,
-        TraitBoundPrinterComponent: PrintTraitRefTrimmed,
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         TraitRequirementListerComponent: ReadTraitClauses,
         ContextBoundPrinterComponent: PrintBoundOnSelf,

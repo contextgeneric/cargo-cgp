@@ -9,15 +9,7 @@ use cargo_cgp_rustc_handle::{NameItemByDefId, NameParamByKind, ReadDefSpan, Rust
 use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
-use cargo_cgp_rustc_undeclared_traits::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
-    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
-};
-use cargo_cgp_undeclared_traits::{
-    BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
-    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
-    TraitBoundPrinterComponent, TraitFunctionListerComponent,
-};
+use cargo_cgp_rustc_undeclared_traits::UndeclaredTraitReaders;
 use cgp::prelude::*;
 use rustc_hir::HirId;
 use rustc_middle::ty::TyCtxt;
@@ -34,20 +26,13 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.undeclared_traits: UndeclaredTraitReaders,
         CallTypeProviderComponent: UseType<HirId>,
         BodyCallListerComponent: ReadCallsFromHir,
         DefinitionLocatorComponent: ReadDefSpan,
-        CallScopeReaderComponent: ReadTraitsInScope,
-        FixedArgumentReaderComponent: UnifyCallWithSignature,
         ImplHeaderReaderComponent: ReadImplTraitRef,
-        HeldTypeRecognizerComponent: SearchTypeArguments,
-        ImplParamFinderComponent: FindAmongImplGenerics,
         ItemNamerComponent: NameItemByDefId,
-        ReceiverTypeReaderComponent: ReadReceiverBinding,
-        TraitBoundPrinterComponent: PrintTraitRefTrimmed,
-        TraitFunctionListerComponent: SearchTraitFunctions,
         TypeParamNamerComponent: NameParamByKind,
-        BlanketTraitRecognizerComponent: RecognizeBlanketByImpls,
     }
 }
 
