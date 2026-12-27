@@ -4,7 +4,7 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::TraitParam;
 use cargo_cgp_undeclared_requirements::{
     ClassifyUndeclaredRequirement as _, DetectedUndeclaredRequirement, UnmetRequirement,
-    is_ill_formed_by_requirements, names_requirement_text,
+    is_ill_formed_by_requirements, names_requirement_text, share_a_name,
 };
 
 use crate::undeclared_requirements::definition_cx::{
@@ -36,6 +36,11 @@ fn unmet(
         type_name: type_name.map(str::to_owned),
         bare_uses: Vec::new(),
         error_bounds: vec![error_bound(in_error, "?Context")],
+        is_declarable: true,
+        named_items: vec![(
+            bound.split('<').next().unwrap_or(bound).to_owned(),
+            trait_did,
+        )],
     }
 }
 
@@ -238,6 +243,65 @@ fn a_repeated_requirement_is_listed_once() {
     );
 }
 
+/// A requirement that names `items`, each by its name and its path.
+fn naming(items: &[(&str, &'static str)]) -> UnmetRequirement<&'static str> {
+    let items = items.iter().map(|&(name, item)| (name.to_owned(), item));
+    UnmetRequirement {
+        named_items: items.collect(),
+        ..giving(&[])
+    }
+}
+
+// Property: requirements share a name exactly when it stands for two items among all that they
+//   name, in one requirement or in two. An item that is named twice shares nothing, and neither do
+//   two items by other names.
+#[test]
+fn a_name_is_shared_by_two_items_alone() {
+    let tag = ("HasTag", "one::HasTag");
+    let red = ("Red", "one::Red");
+    for (requirements, expected) in [
+        (vec![], false),
+        (vec![naming(&[tag, red])], false),
+        (vec![naming(&[tag, red, red]), naming(&[tag])], false),
+        (vec![naming(&[tag, red, ("Red", "two::Red")])], true),
+        (
+            vec![naming(&[tag]), naming(&[("HasTag", "two::HasTag")])],
+            true,
+        ),
+        (
+            vec![naming(&[tag]), naming(&[("Tagged", "two::HasTag")])],
+            false,
+        ),
+        (
+            vec![naming(&[tag, red]), naming(&[tag, ("Red", "two::Red")])],
+            true,
+        ),
+        // A trait and a type of one name.
+        (vec![naming(&[tag, ("HasTag", "one::kinds::HasTag")])], true),
+    ] {
+        assert_eq!(share_a_name(&requirements), expected, "{requirements:?}");
+    }
+}
+
+// Property: a requirement says whether the attribute can hold its bound, for its own impl.
+#[test]
+fn a_requirement_says_whether_an_attribute_can_hold_it() {
+    for (of, expected) in [(PROVIDER_IMPL, false), ("impl Other", true)] {
+        let program = with(|program| program.undeclarable = vec![]);
+        let program = ProgramCx {
+            undeclarable: vec![(of, "HasName")],
+            ..program
+        };
+        let found = program.classify_undeclared_requirement(HEADER);
+        let requirements = found.expect("two requirements are unmet").requirements;
+        let declarable: Vec<bool> = requirements
+            .iter()
+            .map(|unmet| unmet.is_declarable)
+            .collect();
+        assert_eq!(declarable, [expected, true], "{of}");
+    }
+}
+
 // Property: a requirement has the bare uses of its type in the provider, and one without a type to
 //   import has none.
 #[test]
@@ -393,6 +457,8 @@ fn giving(types: &[&str]) -> UnmetRequirement<&'static str> {
         type_name: None,
         bare_uses: Vec::new(),
         error_bounds: vec![bound],
+        is_declarable: true,
+        named_items: Vec::new(),
     }
 }
 

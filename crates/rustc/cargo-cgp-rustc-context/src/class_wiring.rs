@@ -56,9 +56,9 @@ use cargo_cgp_rustc_trait_misuse::{
     SearchMarkerImpls,
 };
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
-    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
+    CheckTraitAndLifetimes, PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes,
+    ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
+    ReadSourceBefore, ReadTraitClauses, ReadUnresolvedTypes, SearchTraits, WalkBoundArguments,
 };
 use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
@@ -80,8 +80,9 @@ use cargo_cgp_trait_misuse::{
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
-    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
-    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
+    BoundDeclarationCheckerComponent, ContextBoundPrinterComponent,
+    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
+    NamedItemListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cargo_cgp_undeclared_traits::{
@@ -185,6 +186,8 @@ delegate_components! {
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         TraitRequirementListerComponent: ReadTraitClauses,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
+        BoundDeclarationCheckerComponent: CheckTraitAndLifetimes,
+        NamedItemListerComponent: WalkBoundArguments,
         ErrorBoundPrinterComponent: PrintBoundsAsErrors,
         ItemsAroundListerComponent: ReadItemsAround,
         BlanketImplListerComponent: ReadBlanketImpls,
@@ -275,6 +278,8 @@ check_components! {
         ContextParamImplListerComponent,
         TraitRequirementListerComponent,
         ContextBoundPrinterComponent,
+        BoundDeclarationCheckerComponent,
+        NamedItemListerComponent,
         ErrorBoundPrinterComponent,
         ItemsAroundListerComponent,
         BlanketImplListerComponent,

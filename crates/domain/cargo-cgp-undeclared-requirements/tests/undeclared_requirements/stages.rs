@@ -217,6 +217,40 @@ fn the_requirements_of_a_provider_are_reported_once() {
     assert_eq!(emitter.run_stage(Some(()), &behind), Some(Claim::Drop));
 }
 
+// Property: the report has its helps exactly when an attribute can hold each requirement and no
+//   name stands for two items among them, and its header is the same without them.
+// Concern: a requirement that the report of a bare type covers is not in the report, so its names
+//   must not count.
+// Handled: the names are compared among the requirements that are left.
+#[test]
+fn a_report_has_helps_only_for_what_an_attribute_can_hold() {
+    let report = |change: fn(&mut ProgramCx), is_imported: bool| {
+        let mut program = shop();
+        change(&mut program);
+        let mut emitter = emitter(program);
+        if is_imported {
+            emitter.run_stage(Some(()), &missing_type("Error", IN_METHOD));
+        }
+        let claim = emitter.run_stage(Some(()), &unmet_bound(HEADER));
+        plan_of(claim, SpanPolicy::PrimaryCallSite)
+    };
+    let whole = report(|_| {}, false);
+    assert_eq!(whole.helps, [USES, IMPORT]);
+    let shares_a_name: fn(&mut ProgramCx) = |program| {
+        program.argument_types = vec![("HasErrorType", "one::HasName")];
+    };
+    for change in [
+        shares_a_name,
+        |program| program.undeclarable = vec![(PROVIDER_IMPL, "HasName")],
+        |program| program.undeclarable = vec![(PROVIDER_IMPL, "HasErrorType")],
+    ] {
+        let without = report(change, false);
+        assert!(without.helps.is_empty(), "{:?}", without.helps);
+        assert_eq!(without.header, whole.header);
+    }
+    assert_eq!(report(shares_a_name, true).helps, [USES]);
+}
+
 // Property: an error on a requirement over every lifetime is one on the requirement, collected and
 //   reported like any other, and one on another such bound is left.
 #[test]

@@ -5,10 +5,11 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{CanNameItem as _, CanReadByteRange, CanReadImplHeader as _};
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_requirements::{
-    CanListAssociatedTypes as _, CanListBareTypes as _, CanListBlanketImpls as _,
-    CanListContextParamImpls as _, CanListItemsAround as _, CanListTraitRequirements as _,
-    CanPrintContextBound as _, CanPrintErrorBounds as _, CanReadPathTrait as _,
-    CanReadPrecedingText as _, CanSearchTraits as _, ItemAround,
+    CanCheckBoundDeclaration as _, CanListAssociatedTypes as _, CanListBareTypes as _,
+    CanListBlanketImpls as _, CanListContextParamImpls as _, CanListItemsAround as _,
+    CanListNamedItems as _, CanListTraitRequirements as _, CanPrintContextBound as _,
+    CanPrintErrorBounds as _, CanReadPathTrait as _, CanReadPrecedingText as _,
+    CanSearchTraits as _, ItemAround,
 };
 use rustc_hir::def_id::DefId;
 use rustc_middle::ty::Ty;
@@ -211,6 +212,133 @@ fn a_bound_has_the_lifetimes_that_its_declaration_needs() {
             let impl_did = impl_of(cx, &format!("Greeter{at}"), &format!("GreetHello{at}"));
             let context = cx.impl_header(impl_did).first_argument.expect("a context");
             assert_eq!(bounds_on(cx, impl_did, context), ["Sized", bound]);
+        }
+    });
+}
+
+// Property: the postcondition of `is_declarable`. Each bound that no attribute can hold stands
+//   beside one of its shape that an attribute can.
+#[test]
+fn an_attribute_can_hold_a_bound_with_named_lifetimes() {
+    // The generics of the provider's impl, the arguments of its trait, the bound of the component,
+    // which calls its lifetime `'a`, and the answer.
+    let cases = [
+        ("", "'_, K", "HasName", true),
+        ("", "'_, K", "TagFor<&'a K>", false),
+        ("'c, ", "'c, K", "TagFor<&'a K>", true),
+        ("", "'_, K", "TagFor<Name<'a>>", false),
+        ("", "'_, K", "TagFor<&'static K>", true),
+        ("", "'_, K", "TagFor<Box<dyn Local>>", true),
+        ("", "'_, K", "TagFor<Box<dyn Local + 'a>>", false),
+        ("", "'_, K", "TagFor<fn(&u8) -> &u8>", true),
+        ("", "'_, K", "Fn(&u8) -> u8", false),
+        ("", "'_, K", "FnOnce() -> u8", false),
+        ("", "'_, K", "TagFor<fn(u8) -> u8>", true),
+        ("", "'_, K", "for<'b> TagFor<&'b u8>", true),
+        ("'c, ", "'c, K", "for<'b> TagFor<&'b u8>", true),
+        ("'b, ", "'b, K", "for<'b> TagFor<&'b u8>", false),
+        ("'b, ", "'b, K", "for<'b> TagFor<(&'b u8, &'a u8)>", false),
+        (
+            "'x, ",
+            "'x, K",
+            "TagFor<for<'x> fn(&'x u8) -> &'x u8>",
+            false,
+        ),
+        (
+            "'c, ",
+            "'c, K",
+            "TagFor<for<'x> fn(&'x u8) -> &'x u8>",
+            true,
+        ),
+    ];
+    for (generics, arguments, bound, expected) in cases {
+        let items = format!(
+            "
+            pub struct Name<'n>(pub &'n str);
+            pub trait Local {{}}
+            pub trait HasName {{}}
+            pub trait TagFor<T: ?Sized> {{}}
+            #[cgp_component(Greeter)]
+            #[extend({bound})]
+            pub trait CanGreet<'a, K: 'static> {{ fn greet(&self, k: &'a K); }}
+            pub struct GreetHello;
+            pub trait Mark<'a, K> {{}}
+            impl<{generics}K> Mark<{arguments}> for GreetHello {{}}
+            "
+        );
+        with_items(&items, |cx, _| {
+            // The provider lacks the requirement, so an impl of another trait gives the lifetimes.
+            let impl_did = impl_of(cx, "Mark", "GreetHello");
+            let consumer = trait_named(cx.tcx, "CanGreet");
+            let mark = cx.tcx.impl_trait_ref(impl_did).instantiate_identity();
+            let args = mark.skip_norm_wip().args;
+            let bounds = cx.tcx.clauses_of(consumer).instantiate(cx.tcx, args);
+            let found = bounds
+                .into_iter()
+                .filter_map(|(clause, _)| clause.skip_norm_wip().as_trait_clause())
+                .find(|found| {
+                    let name = cx.item_name(found.def_id());
+                    let whole = bound.rsplit_once("> ").map_or(bound, |(_, path)| path);
+                    !name.contains("Sized") && (whole.starts_with(&name) || bound.contains(&name))
+                })
+                .unwrap_or_else(|| panic!("`{bound}` is a supertrait"));
+            assert_eq!(
+                cx.is_declarable(found, impl_did),
+                expected,
+                "`{bound}` for `impl<{generics}K> Mark<{arguments}>`"
+            );
+        });
+    }
+}
+
+// Property: the postcondition of `named_items`: the trait first, by the given name or its own, and
+//   then each type and trait in its arguments, at any depth. A primitive and a parameter are left.
+#[test]
+fn a_bound_names_its_trait_and_the_types_in_it() {
+    let items = "
+        pub mod one { pub struct Red; }
+        pub mod two { pub struct Red; }
+        pub struct Bag<T>(pub T);
+        pub trait Local {}
+        pub trait HasItem { type Item; }
+        pub trait TagFor<T: ?Sized> {}
+        #[cgp_component(Greeter)]
+        #[extend(TagFor<(Bag<one::Red>, two::Red, u8, K, dyn Local, <K as HasItem>::Item)>)]
+        pub trait CanGreet<K: HasItem> { fn greet(&self, k: K); }
+        #[cgp_impl(new GreetHello)]
+        #[uses(TagFor<(Bag<one::Red>, two::Red, u8, K, dyn Local, <K as HasItem>::Item)>)]
+        impl<K: HasItem> Greeter<K> { fn greet(&self, _k: K) {} }
+    ";
+    let items = items.replace("dyn Local, ", "Box<dyn Local>, ");
+    with_items(&items, |cx, _| {
+        let impl_did = impl_of(cx, "Greeter", "GreetHello");
+        let requirements = cx.trait_requirements(impl_did);
+        let mut found = requirements.iter();
+        let tag = found.find(|found| cx.item_name(found.trait_did) == "TagFor");
+        let bound = tag.expect("the component requires it").obligation;
+        let path = |item| cx.tcx.def_path(item).to_string_no_crate_verbose();
+        let named = |name| -> Vec<(String, String)> {
+            let items = cx.named_items(bound, name).into_iter();
+            items.map(|(name, item)| (name, path(item))).collect()
+        };
+        for (given, trait_name) in [(None, "TagFor"), (Some("Tagged"), "Tagged")] {
+            let mut items = named(given);
+            assert_eq!(
+                items.remove(0),
+                (trait_name.to_owned(), "::TagFor".to_owned())
+            );
+            items.retain(|(name, _)| !["Box", "Global"].contains(&&**name));
+            let items: Vec<(&str, &str)> = items.iter().map(|(a, b)| (&**a, &**b)).collect();
+            assert_eq!(
+                items,
+                [
+                    ("Bag", "::Bag"),
+                    ("Red", "::one::Red"),
+                    ("Red", "::two::Red"),
+                    ("Local", "::Local"),
+                    ("HasItem", "::HasItem"),
+                ]
+            );
         }
     });
 }

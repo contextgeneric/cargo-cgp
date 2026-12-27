@@ -1,9 +1,9 @@
 //! A component that requires two traits of one name, and one trait for two types of one name.
 //!
-//! The message and the help write each without its module, as `HasTag`, `HasTag`, `TagFor<Red>`,
-//! and `TagFor<Red>`. The help does not compile as it stands: the provider has to write
-//! `#[uses(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]`. The four are different
-//! requirements, so none of them may be left out as a repeat.
+//! The message writes each without its module, as `HasTag`, `HasTag`, `TagFor<Red>`, and
+//! `TagFor<Red>`. A declaration in that form does not compile, so the tool gives no help. The
+//! provider has to write `#[uses(one::HasTag, two::HasTag, TagFor<one::Red>, TagFor<two::Red>)]`.
+//! The four are different requirements, so none of them may be left out as a repeat.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

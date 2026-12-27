@@ -14,12 +14,14 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeLister, AssociatedTypeListerComponent, BareTypeLister, BareTypeListerComponent,
-    BlanketImplLister, BlanketImplListerComponent, ContextBoundPrinter,
-    ContextBoundPrinterComponent, ContextParamImpl, ContextParamImplLister,
-    ContextParamImplListerComponent, ErrorBound, ErrorBoundPrinter, ErrorBoundPrinterComponent,
-    HasDefinitionTypes, ItemAround, ItemsAroundLister, ItemsAroundListerComponent, PathTraitReader,
-    PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent, TraitRequirement,
-    TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher, TraitSearcherComponent,
+    BlanketImplLister, BlanketImplListerComponent, BoundDeclarationChecker,
+    BoundDeclarationCheckerComponent, ContextBoundPrinter, ContextBoundPrinterComponent,
+    ContextParamImpl, ContextParamImplLister, ContextParamImplListerComponent, ErrorBound,
+    ErrorBoundPrinter, ErrorBoundPrinterComponent, HasDefinitionTypes, ItemAround,
+    ItemsAroundLister, ItemsAroundListerComponent, NamedItemLister, NamedItemListerComponent,
+    PathTraitReader, PathTraitReaderComponent, PrecedingTextReader, PrecedingTextReaderComponent,
+    TraitRequirement, TraitRequirementLister, TraitRequirementListerComponent, TraitSearcher,
+    TraitSearcherComponent,
 };
 use cgp::prelude::*;
 
@@ -59,6 +61,10 @@ pub struct ProgramCx {
     pub required: Vec<(&'static str, TraitRequirement<ProgramCx>)>,
     /// What each trait with supertraits brings along: the text of a bound, and that of another one.
     pub supertraits: Vec<(&'static str, &'static str)>,
+    /// The bounds that no attribute can hold: the impl, and the text of the bound.
+    pub undeclarable: Vec<(&'static str, &'static str)>,
+    /// The types that the arguments of a bound name: the text of the bound, and the type.
+    pub argument_types: Vec<(&'static str, &'static str)>,
     /// What holds under the declarations of each impl.
     pub declared: Vec<(&'static str, Bound)>,
     /// The impls and traits, each with a place in it.
@@ -186,6 +192,8 @@ pub fn shop() -> ProgramCx {
             ),
         ],
         supertraits: Vec::new(),
+        undeclarable: Vec::new(),
+        argument_types: Vec::new(),
         declared: Vec::new(),
         around: vec![(at(140, 180), ItemAround::<ProgramCx>::Impl(PROVIDER_IMPL))],
         blanket: Vec::new(),
@@ -295,6 +303,44 @@ impl ContextBoundPrinter {
         let bound = obligation.0.replace(context, "Self");
         let arguments = bound.find('<').map_or("", |start| &bound[start..]);
         name.map_or(bound.clone(), |name| format!("{name}{arguments}"))
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = Bound}, HasDefIdType.{DefId = &'static str})]
+impl BoundDeclarationChecker {
+    fn is_declarable(
+        &self,
+        #[implicit] undeclarable: &Vec<(&'static str, &'static str)>,
+        obligation: Obligation,
+        impl_did: DefId,
+    ) -> bool {
+        !undeclarable.contains(&(impl_did, obligation.0))
+    }
+}
+
+/// Names each item by the last segment of its path.
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(
+    HasObligationType.{Obligation = Bound},
+    HasDefIdType.{DefId = &'static str},
+)]
+impl NamedItemLister {
+    fn named_items(
+        &self,
+        #[implicit] required: &Vec<(&'static str, TraitRequirement<ProgramCx>)>,
+        #[implicit] argument_types: &Vec<(&'static str, &'static str)>,
+        obligation: Obligation,
+        name: Option<&str>,
+    ) -> Vec<(String, DefId)> {
+        let mut requirements = required.iter();
+        let found = requirements.find(|(_, required)| required.obligation == obligation);
+        let trait_did = found.expect("a requirement of the program").1.trait_did;
+        let trait_name = name.unwrap_or_else(|| last_segment(trait_did)).to_owned();
+        let types = argument_types.iter().filter(|(of, _)| *of == obligation.0);
+        std::iter::once((trait_name, trait_did))
+            .chain(types.map(|&(_, ty)| (last_segment(ty).to_owned(), ty)))
+            .collect()
     }
 }
 
@@ -531,6 +577,8 @@ delegate_components! {
             TraitRequirementListerComponent,
             HoldsUnderCheckerComponent,
             ContextBoundPrinterComponent,
+            BoundDeclarationCheckerComponent,
+            NamedItemListerComponent,
             ErrorBoundPrinterComponent,
             ItemsAroundListerComponent,
             BlanketImplListerComponent,

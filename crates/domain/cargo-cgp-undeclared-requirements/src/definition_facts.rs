@@ -98,6 +98,34 @@ pub trait CanPrintContextBound {
     ) -> String;
 }
 
+/// Telling whether an attribute can hold a bound as it is written.
+#[cgp_component(BoundDeclarationChecker)]
+#[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
+pub trait CanCheckBoundDeclaration {
+    /// Whether the text that [`CanPrintContextBound`] gives `obligation` compiles as an argument of
+    /// `#[uses(…)]` on the impl `impl_did`, as far as its trait and its lifetimes decide. It does
+    /// not in these cases:
+    ///
+    /// - The trait is one of the `Fn` family, or of the `AsyncFn` one, whose arguments the text
+    ///   writes in angle brackets.
+    /// - The impl has no name for a lifetime of the bound, as for the one of `Keeper<'_, K>`.
+    /// - A `for<'b>` of the bound gives a lifetime a name that is taken around it, by the impl or
+    ///   by another `for<'b>`.
+    ///
+    /// Whether the names of the traits and types are in scope there is not answered.
+    fn is_declarable(&self, obligation: Obligation, impl_did: DefId) -> bool;
+}
+
+/// Listing what a bound names.
+#[cgp_component(NamedItemLister)]
+#[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
+pub trait CanListNamedItems {
+    /// The trait of `obligation`, and then the structs, enums, unions, and traits that its
+    /// arguments name, each with the name that [`CanPrintContextBound`] writes for it. The trait
+    /// has the name `name` where one is given. One that is named twice is listed twice.
+    fn named_items(&self, obligation: Obligation, name: Option<&str>) -> Vec<(String, DefId)>;
+}
+
 /// A bound as the compiler's errors write it, in each of the two forms that they have for one, with
 /// the types that need it.
 #[derive(Debug, Clone, PartialEq, Eq)]

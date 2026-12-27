@@ -11,9 +11,10 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    AbstractTypeUse, ClassifyUndeclaredRequirement, DetectedUndeclaredRequirement,
+    AbstractTypeUse, ClassifyUndeclaredRequirement, Declaration, DetectedUndeclaredRequirement,
     HasUnimportedMemory, IsUnresolvedTypeAt, Requirement, UndeclaredRequirement,
     UnimportedAbstractType, UnmetRequirement, names_context_bound_text, names_requirement_text,
+    share_a_name,
 };
 
 /// Rewords the first `E0277` on the generated `__Context__` that a provider gets for a requirement
@@ -51,22 +52,12 @@ impl<Handle> Stage<Handle> {
             return Some(Claim::Drop);
         }
         reported_impls.push(detected.impl_did);
-        let mut requirements = Vec::new();
-        for required in detected.requirements {
-            if self.is_explained_by_use(&required, detected.impl_did) {
-                continue;
-            }
-            let UnmetRequirement {
-                bound, type_name, ..
-            } = required;
-            requirements.push(Requirement {
-                import: type_name.map(|name| format!("{bound}.{name}")),
-                bound,
-            });
-        }
-        if requirements.is_empty() {
+        let mut unmet = detected.requirements;
+        unmet.retain(|required| !self.is_explained_by_use(required, detected.impl_did));
+        if unmet.is_empty() {
             return Some(Claim::Drop);
         }
+        let requirements = named_requirements(unmet);
         let undeclared = UndeclaredRequirement {
             provider_trait: detected.provider_trait,
             provider: detected.provider,
@@ -74,6 +65,24 @@ impl<Handle> Stage<Handle> {
         };
         Some(Claim::Take(self.reshape_of(&undeclared)))
     }
+}
+
+/// Each of `unmet` with its declaration, which none of them has where one name stands for two items
+/// among them.
+fn named_requirements<DefId: PartialEq>(unmet: Vec<UnmetRequirement<DefId>>) -> Vec<Requirement> {
+    let is_ambiguous = share_a_name(&unmet);
+    let named = unmet.into_iter().map(|required| {
+        let bound = required.bound;
+        let declaration = if is_ambiguous || !required.is_declarable {
+            Declaration::Unwritable
+        } else if let Some(name) = required.type_name {
+            Declaration::UseType(format!("{bound}.{name}"))
+        } else {
+            Declaration::Uses(bound.clone())
+        };
+        Requirement { bound, declaration }
+    });
+    named.collect()
 }
 
 /// The provider and the requirements that `diag` is about: an `E0277` on the generated context, on

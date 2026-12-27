@@ -26,9 +26,19 @@ pub struct UndeclaredRequirement {
 pub struct Requirement {
     /// The required trait, with its arguments (`HasName`, `TagFor<u32>`).
     pub bound: String,
-    /// For an abstract-type component, the `#[use_type(…)]` spec that imports its type
-    /// (`HasErrorType.Error`); `None` for any other trait, which `#[uses(…)]` declares.
-    pub import: Option<String>,
+    /// How the provider declares it.
+    pub declaration: Declaration,
+}
+
+/// How a provider declares a requirement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Declaration {
+    /// With `#[uses(…)]`, of this bound (`TagFor<u32>`).
+    Uses(String),
+    /// With `#[use_type(…)]`, of the type of an abstract-type component (`HasErrorType.Error`).
+    UseType(String),
+    /// In no way that the tool can write.
+    Unwritable,
 }
 
 /// The `[CGP-E036]` header naming the requirements the provider does not declare.
@@ -48,19 +58,18 @@ pub fn plan_undeclared_requirement(undeclared: &UndeclaredRequirement) -> String
 }
 
 /// The `help`s naming the declarations: one `#[uses(…)]` for the traits it declares, and one
-/// `#[use_type(…)]` for the abstract types it imports.
+/// `#[use_type(…)]` for the abstract types it imports. Empty when one of the requirements has no
+/// declaration to write, since the others alone would pass for the whole fix.
 pub fn undeclared_requirement_helps(undeclared: &UndeclaredRequirement) -> Vec<String> {
-    let uses: Vec<&str> = undeclared
-        .requirements
-        .iter()
-        .filter(|requirement| requirement.import.is_none())
-        .map(|requirement| requirement.bound.as_str())
-        .collect();
-    let imports: Vec<&str> = undeclared
-        .requirements
-        .iter()
-        .filter_map(|requirement| requirement.import.as_deref())
-        .collect();
+    let mut uses: Vec<&str> = Vec::new();
+    let mut imports: Vec<&str> = Vec::new();
+    for requirement in &undeclared.requirements {
+        match &requirement.declaration {
+            Declaration::Uses(bound) => uses.push(bound),
+            Declaration::UseType(import) => imports.push(import),
+            Declaration::Unwritable => return Vec::new(),
+        }
+    }
     let mut helps = Vec::new();
     match uses.len() {
         0 => {}
@@ -85,7 +94,7 @@ pub fn undeclared_requirement_helps(undeclared: &UndeclaredRequirement) -> Vec<S
 }
 
 /// Plans the requirements that a provider does not declare (`[CGP-E036]`), with a help for each
-/// kind of declaration.
+/// kind of declaration, where each of them can be written.
 #[cgp_impl(new PlanUndeclaredRequirement)]
 impl ClassPlanner<UndeclaredRequirement> {
     fn plan_class(&self, class: &UndeclaredRequirement) -> ClassPlan {

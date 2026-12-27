@@ -10,14 +10,15 @@ use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::{with_expanded_tcx, with_tcx};
 use cargo_cgp_rustc_undeclared_requirements::{
-    PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes, ReadBlanketImpls,
-    ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths, ReadSourceBefore,
-    ReadTraitClauses, ReadUnresolvedTypes, SearchTraits,
+    CheckTraitAndLifetimes, PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes,
+    ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
+    ReadSourceBefore, ReadTraitClauses, ReadUnresolvedTypes, SearchTraits, WalkBoundArguments,
 };
 use cargo_cgp_undeclared_requirements::{
     AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
-    ContextBoundPrinterComponent, ContextParamImplListerComponent, ErrorBoundPrinterComponent,
-    ItemsAroundListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
+    BoundDeclarationCheckerComponent, ContextBoundPrinterComponent,
+    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
+    NamedItemListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
     TraitRequirementListerComponent, TraitSearcherComponent,
 };
 use cgp::prelude::*;
@@ -43,6 +44,8 @@ delegate_components! {
         BlanketImplListerComponent: ReadBlanketImpls,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         ContextBoundPrinterComponent: PrintBoundOnSelf,
+        BoundDeclarationCheckerComponent: CheckTraitAndLifetimes,
+        NamedItemListerComponent: WalkBoundArguments,
         ErrorBoundPrinterComponent: PrintBoundsAsErrors,
         ContextParamImplListerComponent: ReadImplsWithContextParam,
         ImplHeaderReaderComponent: ReadImplTraitRef,
