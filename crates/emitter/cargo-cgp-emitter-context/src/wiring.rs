@@ -63,12 +63,10 @@ use crate::check_entry::PreferEntryWithObligation;
 use crate::crate_facts::ReadCrateFactsFromTls;
 use crate::fact_cx::BuildRustcCx;
 
-/// What every context wires alike. A context delegates each component here, and fixes the type of
-/// its inner emitter itself.
-pub struct SharedEmitterComponents;
-
-delegate_components! {
-    SharedEmitterComponents {
+// What every context wires alike. A context joins the namespace, and fixes the type of its inner
+// emitter itself. It cannot replace an entry that stands here.
+cgp_namespace! {
+    new CgpEmitterWiring {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         SpanTypeProviderComponent: UseType<Span>,
         DefIdTypeProviderComponent: UseType<DefId>,
