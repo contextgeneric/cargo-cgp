@@ -88,8 +88,9 @@ These are the questions:
 - **Requirements that grow:** `CanReadTypeHead` asks which definition a type is an instance of, by
   which the walk notices that it is at the same provider again with a larger type.
   `CanCompareObligations` asks whether a requirement holds an earlier one whole,
-  `CanMeasureObligation` how large it is, and `CanCheckOverflow` whether the compiler gives up on
-  it.
+  `CanMeasureObligation` how large it is, and `CanCheckOverflow` whether the compiler leaves it
+  without an answer, as it does when it gives up. The walk also asks the last one about an entry
+  that seems to be missing, since a key that does not resolve can stand for that entry's key.
 - **Types that nothing settles:** `CanRecognizeOpenType` asks whether a requirement is on a type
   that a call leaves open, and `CanRecognizeTypeError` whether it is on one that another error
   spoiled.

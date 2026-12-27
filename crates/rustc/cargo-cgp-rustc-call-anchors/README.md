@@ -43,8 +43,9 @@ assert!(!(BoundCall::RULE.gate)(&not_found));
 extensible data. `DispatchCall` reads a method that the compiler did not find, of a
 `#[cgp_auto_dispatch]` trait or of another trait that is imported at the call. `ProviderCall` reads
 a function that is called on a provider itself, and `BoundCall` the bounds of a generic function or
-of a tuple struct. A method name can fit several traits, so each part asks whether the requirement
-that it found holds, and leaves the call alone when it does.
+of a tuple struct, but not an error on the value that such a call gives. A method name can fit
+several traits, so each part asks whether the requirement that it found holds, and leaves the call
+alone when it does.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
