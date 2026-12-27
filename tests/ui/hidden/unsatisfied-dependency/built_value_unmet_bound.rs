@@ -3,13 +3,11 @@
 //!
 //! `App` lacks the field `name` that the bound of `Holder` reads. The `Holder` that is built has no
 //! `Clone`, which is a mistake of its own that rustc reports on the whole constructor call. The
-//! output should have both errors. The tool reads the second one as the failure of `Holder`'s
-//! bound, and drops it as a repeat.
+//! output must have both errors, and not take the second one for the failure of `Holder`'s bound.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E110
 
 use cgp::prelude::*;

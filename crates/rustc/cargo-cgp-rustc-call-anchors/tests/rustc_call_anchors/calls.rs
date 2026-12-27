@@ -2,6 +2,7 @@
 
 use cargo_cgp_leaf::{ConsumerFailure, DataOperationFailure, ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_call_anchors::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
+use rustc_span::Span;
 
 use crate::rustc_call_anchors::support::{starts, with_program};
 
@@ -231,11 +232,11 @@ fn a_generic_function_stands_for_its_bounds() {
             ("needs(app)", "App: CanGreet"),
             ("needs_two::<App, App>(app)", "App: CanGreet"),
         ] {
-            let found = program.read::<BoundCall>(program.place(text), &[]);
+            let found = program.read::<BoundCall>(program.callee(text), &[]);
             assert_eq!(starts(&found), [expected], "`{text}`");
         }
         for text in ["app.greet()", "needs(held)"] {
-            let found = program.read::<BoundCall>(program.place(text), &[]);
+            let found = program.read::<BoundCall>(program.callee(text), &[]);
             assert_eq!(found, None, "`{text}`");
         }
     });
@@ -269,8 +270,35 @@ fn a_call_stands_for_the_bound_that_the_error_names() {
             ("Each(app)", "crate::CanGreet", &["App: CanGreet"]),
             ("Each(app)", "std::clone::Clone", &[]),
         ] {
-            let found = program.read::<BoundCall>(program.place(text), &[program.place(note)]);
+            let found = program.read::<BoundCall>(program.callee(text), &[program.place(note)]);
             assert_eq!(starts(&found), expected, "`{text}` with a note on `{note}`");
+        }
+    });
+}
+
+// Concern: the value that a call gives can lack a trait too, as `Needs(app)` in `keep(Needs(app))`.
+//   That error could be taken for the failure of the call's own bound, and disappear as its repeat.
+// Handled: rustc marks the whole call there, and the function or an argument for a bound of the
+//   call. An error that points at a bound of the declaration is on that bound, whatever it marks.
+// Property: an error on a whole call that points at no bound of its declaration gives nothing.
+#[test]
+fn an_error_on_the_value_of_a_call_is_not_one_on_its_bounds() {
+    with_program(CALLS, |program| {
+        for (text, own_bound) in [
+            ("each::<App, App>(app)", "self::CanGreet"),
+            ("Each(app)", "crate::CanGreet"),
+        ] {
+            let read = |place, notes: &[Span]| starts(&program.read::<BoundCall>(place, notes));
+            let of_another = program.place("impl CanWave for App");
+            assert_eq!(read(program.place(text), &[]), [""; 0], "`{text}`");
+            assert_eq!(
+                read(program.place(text), &[of_another]),
+                [""; 0],
+                "`{text}`"
+            );
+            let named = program.place(own_bound);
+            assert_eq!(read(program.place(text), &[named]), ["App: CanGreet"]);
+            assert_eq!(read(program.callee(text), &[of_another]), ["App: CanGreet"]);
         }
     });
 }
@@ -297,7 +325,7 @@ fn a_constructor_stands_for_the_bounds_of_its_struct() {
             ("Choice::One(app)", &[]),
             ("Fields { one: app }", &[]),
         ] {
-            let found = program.read::<BoundCall>(program.place(text), &[]);
+            let found = program.read::<BoundCall>(program.callee(text), &[]);
             assert_eq!(starts(&found), expected, "`{text}`");
         }
     });

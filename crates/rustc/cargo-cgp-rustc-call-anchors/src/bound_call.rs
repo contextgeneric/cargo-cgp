@@ -8,7 +8,7 @@ use cargo_cgp_rustc_blanket_traits::is_blanket_trait;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_exprs::{ExprTyper, WrittenArg, unify_call_inputs, written_args};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, byte_range};
 use cargo_cgp_rustc_method_calls::is_about_call;
 use cargo_cgp_rustc_solver::{holds, unknowns_to_placeholders};
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
@@ -35,7 +35,9 @@ use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 ///
 /// A call can fail several bounds, each with an error of its own, and rustc's note on an error
 /// points at its bound. Where one of the diagnostic's places is a bound of the declaration, that
-/// one alone is tried, so an error on another bound of the call keeps its own cause.
+/// one alone is tried, so an error on another bound of the call keeps its own cause. An error on
+/// the whole call that points at none of its bounds is about the value that the call gives, as for
+/// `Holder(app)` in `keep(Holder(app))`, and is left alone.
 ///
 /// `None` when no such call sits at the diagnostic's primary spans, or no bound on a context fails
 /// resolvably.
@@ -75,6 +77,8 @@ struct GenericCall<'tcx> {
     fn_did: DefId,
     callee: &'tcx rustc_hir::Path<'tcx>,
     args: &'tcx [Expr<'tcx>],
+    /// Whether the diagnostic marks the whole call, and not its function or an argument.
+    is_marked_whole: bool,
 }
 
 /// Every call in a local body to a free generic function, or to the constructor of a generic tuple
@@ -88,14 +92,18 @@ fn generic_calls_at<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<GenericCall<
                 && let Res::Def(DefKind::Fn | DefKind::Ctor(CtorOf::Struct, CtorKind::Fn), fn_did) =
                     path.res
                 && !path_params(tcx, fn_did).is_empty()
-                && spans
+                && let mut carets = spans
                     .iter()
-                    .any(|&span| is_about_call(span, expr.span, args))
+                    .filter(|&&span| is_about_call(span, expr.span, args))
+                    .peekable()
+                && carets.peek().is_some()
             {
                 Some(GenericCall {
                     fn_did,
                     callee: path,
                     args,
+                    is_marked_whole: carets
+                        .all(|&span| byte_range(span).contains(byte_range(expr.span))),
                 })
             } else {
                 None
@@ -119,7 +127,8 @@ fn path_params(tcx: TyCtxt<'_>, fn_did: DefId) -> &[ty::GenericParamDef] {
 /// its turbofish's written types and its arguments' types, as [`ExprTyper`] reads them, are unified
 /// in, and whatever stays unknown becomes a rigid placeholder the walk never reports on.
 ///
-/// Only the bounds at one of `places` count, where any bound of the declaration is there.
+/// Only the bounds at one of `places` count, where any bound of the declaration is there. Where
+/// none is, a call that is marked whole has no such bound, since the error is about its value.
 fn failing_context_bounds<'tcx>(
     tcx: TyCtxt<'tcx>,
     call: &GenericCall<'tcx>,
@@ -161,6 +170,9 @@ fn failing_context_bounds<'tcx>(
         .collect();
     let is_named = |span: Span| places.contains(&span);
     let any_named = bounds.iter().any(|&(_, span)| is_named(span));
+    if !any_named && call.is_marked_whole {
+        return Vec::new();
+    }
     bounds
         .into_iter()
         .filter(|&(_, span)| !any_named || is_named(span))
