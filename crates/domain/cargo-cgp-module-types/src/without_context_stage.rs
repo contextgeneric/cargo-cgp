@@ -2,10 +2,10 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
-    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
-    Stage, StageComponent,
+    CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx, HasReshapeType,
+    ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -13,7 +13,12 @@ use crate::{ClassifyModuleTypeWithoutContext, ModuleTypeWithoutContext, is_conte
 
 /// Reports a type of a module that a body names without its context (`[CGP-E074]`).
 #[cgp_impl(new ModuleTypeWithoutContextStage)]
-#[uses(CanReadDiagnostic, CanSearchMessages, CanPlanClass<ModuleTypeWithoutContext>)]
+#[uses(
+    CanReadDiagnostic,
+    CanSearchMessages,
+    CanHelpClass<ModuleTypeWithoutContext>,
+    CanPlanClass<ModuleTypeWithoutContext>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -31,6 +36,6 @@ where
         let mistake = self
             .fact_cx(handle?)
             .classify_module_type_without_context(caret)?;
-        Some(Claim::Take(self.reshape_of(&mistake)))
+        Some(Claim::Take(self.reshape_class(&mistake)))
     }
 }

@@ -6,10 +6,11 @@ use std::cell::Cell;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_module_types::{
-    AliasUse, ModuleAlias, ModuleTypeNotOpen, ModuleTypeNotOpenStage, ModuleTypeWithoutContext,
-    ModuleTypeWithoutContextStage, PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
+    AliasUse, HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleAlias, ModuleTypeNotOpen,
+    ModuleTypeNotOpenStage, ModuleTypeWithoutContext, ModuleTypeWithoutContextStage,
+    PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
 };
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
@@ -87,7 +88,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open ClassPlannerComponent;
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
@@ -95,7 +96,9 @@ delegate_components! {
         FactCxBuilderComponent: CountProgramCx,
         StageComponent: FirstTake<Product![ModuleTypeNotOpenStage, ModuleTypeWithoutContextStage]>,
         @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
+        @ClassHelperComponent.ModuleTypeNotOpen: HelpModuleTypeNotOpen,
         @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
+        @ClassHelperComponent.ModuleTypeWithoutContext: HelpModuleTypeWithoutContext,
     }
 }
 

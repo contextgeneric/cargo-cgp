@@ -68,8 +68,8 @@ use cargo_cgp_leaf::{
     ResolvedClass, WrapperFailure,
 };
 use cargo_cgp_module_types::{
-    ModuleTypeNotOpen, ModuleTypeWithoutContext, PlanModuleTypeNotOpen,
-    PlanModuleTypeWithoutContext,
+    HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleTypeNotOpen,
+    ModuleTypeWithoutContext, PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
 };
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_providers::{
@@ -480,6 +480,8 @@ delegate_components! {
         @ClassHelperComponent.EntryParametersNotInKey: HelpEntryParametersNotInKey,
         @ClassHelperComponent.EntryMistake: UseDispatch,
         @ClassHelperComponent.GetterReturnsNonCopy: HelpGetterReturnsNonCopy,
+        @ClassHelperComponent.ModuleTypeNotOpen: HelpModuleTypeNotOpen,
+        @ClassHelperComponent.ModuleTypeWithoutContext: HelpModuleTypeWithoutContext,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,
