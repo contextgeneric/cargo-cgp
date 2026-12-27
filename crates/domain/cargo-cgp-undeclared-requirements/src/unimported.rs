@@ -5,6 +5,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::ABSTRACT_TYPE_NOT_IMPORTED;
@@ -21,6 +22,7 @@ pub struct UnimportedAbstractType {
 
 /// Plans an abstract type used without `#[use_type]` (`[CGP-E035]`).
 #[cgp_impl(new PlanUnimportedAbstractType)]
+#[default_impl(UnimportedAbstractType in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<UnimportedAbstractType> {
     fn plan_class(&self, unimported: &UnimportedAbstractType) -> ClassPlan {
         ClassPlan {

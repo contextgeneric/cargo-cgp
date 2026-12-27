@@ -6,6 +6,7 @@ use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
 use cargo_cgp_wiring_key::WiringKey;
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -139,6 +140,7 @@ pub struct DuplicateRedirect {
 
 /// Plans two entries that wire one key (`[CGP-E010]`), whose carets are the fix.
 #[cgp_impl(new PlanDuplicateWiring)]
+#[default_impl(DuplicateWiring in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateWiring> {
     fn plan_class(&self, conflict: &DuplicateWiring) -> ClassPlan {
         let DuplicateWiring { context, key } = conflict;
@@ -159,6 +161,7 @@ impl ClassPlanner<DuplicateWiring> {
 
 /// Plans two entries whose keys overlap (`[CGP-E011]`), whose carets are the fix.
 #[cgp_impl(new PlanOverlappingWiring)]
+#[default_impl(OverlappingWiring in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<OverlappingWiring> {
     fn plan_class(&self, conflict: &OverlappingWiring) -> ClassPlan {
         let OverlappingWiring {
@@ -184,6 +187,7 @@ impl ClassPlanner<OverlappingWiring> {
 
 /// Plans a context that joins two namespaces (`[CGP-E012]`), whose carets are the fix.
 #[cgp_impl(new PlanMultipleNamespaces)]
+#[default_impl(MultipleNamespaces in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<MultipleNamespaces> {
     fn plan_class(&self, conflict: &MultipleNamespaces) -> ClassPlan {
         let MultipleNamespaces {
@@ -209,6 +213,7 @@ impl ClassPlanner<MultipleNamespaces> {
 
 /// Plans a key that one entry redirects and another wires (`[CGP-E013]`).
 #[cgp_impl(new PlanRedirectCollision)]
+#[default_impl(RedirectCollision in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<RedirectCollision> {
     fn plan_class(&self, conflict: &RedirectCollision) -> ClassPlan {
         let RedirectCollision {
@@ -260,6 +265,7 @@ impl ClassHelper<RedirectCollision> {
 
 /// Plans a key that is redirected twice (`[CGP-E014]`), whose carets are the fix.
 #[cgp_impl(new PlanDuplicateRedirect)]
+#[default_impl(DuplicateRedirect in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateRedirect> {
     fn plan_class(&self, conflict: &DuplicateRedirect) -> ClassPlan {
         let DuplicateRedirect {

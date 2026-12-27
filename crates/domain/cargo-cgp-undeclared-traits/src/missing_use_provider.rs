@@ -4,6 +4,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 /// An inner provider a higher-order provider's body calls (`inner::method(self)`) without importing
@@ -25,6 +26,7 @@ pub struct MissingUseProvider {
 /// Plans an inner provider used without `#[use_provider]` (`[CGP-E031]`). The header names the
 /// inner provider rather than the generated `__Context__` that rustc's suggestion shows.
 #[cgp_impl(new PlanMissingUseProvider)]
+#[default_impl(MissingUseProvider in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<MissingUseProvider> {
     fn plan_class(&self, missing: &MissingUseProvider) -> ClassPlan {
         ClassPlan {

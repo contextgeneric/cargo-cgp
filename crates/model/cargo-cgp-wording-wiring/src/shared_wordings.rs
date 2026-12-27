@@ -3,17 +3,14 @@
 
 use cargo_cgp_body_mistakes::{
     HelpLogFieldNotLogValue, HelpQuestionMarkOnForeignError, HelpUntypedRaise,
-    HelpWrapForeignError, LogFieldNotLogValue, PlanLogFieldNotLogValue,
-    PlanQuestionMarkOnForeignError, PlanUntypedRaise, PlanWrapForeignError,
-    QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
+    HelpWrapForeignError, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise,
+    WrapForeignError,
 };
 use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
-use cargo_cgp_builder_mistakes::{
-    CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder,
-};
+use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder};
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
     CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
@@ -23,8 +20,7 @@ use cargo_cgp_cause::{
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
     HelpCheckAtUnitParameters, HelpCheckOfNonComponent, HelpDuplicateCheck,
-    HelpDuplicateCheckTrait, PlanCheckAtUnitParameters, PlanCheckOfNonComponent,
-    PlanDuplicateCheck, PlanDuplicateCheckTrait,
+    HelpDuplicateCheckTrait,
 };
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
@@ -45,13 +41,10 @@ use cargo_cgp_dispatch::{
     GroupPayloadWithoutTrait, HelpFieldlessVariant, HelpPayloadWithoutTrait, PayloadWithoutTrait,
     ReconcilePayloadWithoutTrait,
 };
-use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchOverlap, HelpAutoDispatchOverlap, PlanAutoDispatchOverlap,
-};
+use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, HelpAutoDispatchOverlap};
 use cargo_cgp_entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, HelpEntryParametersNotInKey,
     HelpGenericDefaultImpl, HelpLoopKeyWithoutVariable, LoopKeyWithoutVariable,
-    PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
 };
 use cargo_cgp_errors::{
     DescribeSourceWithoutErrorKind, HelpSourceWithoutErrorKind, ReconcileSourceWithoutErrorKind,
@@ -62,7 +55,7 @@ use cargo_cgp_fields::{
     DescribeUnderivedFields, Field, FieldTypeMismatch, GroupField, HelpCopiedFieldNotCopy,
     HelpField, HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
-use cargo_cgp_getters::{GetterReturnsNonCopy, HelpGetterReturnsNonCopy, PlanGetterReturnsNonCopy};
+use cargo_cgp_getters::{GetterReturnsNonCopy, HelpGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, NameFieldlessVariantOfLeaf,
     OmitStepOfLeaf, ProviderFailure, RecognizeUnimplementedProviderOfLeaf, ResolvedClass,
@@ -70,7 +63,7 @@ use cargo_cgp_leaf::{
 };
 use cargo_cgp_module_types::{
     HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleTypeNotOpen,
-    ModuleTypeWithoutContext, PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
+    ModuleTypeWithoutContext,
 };
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp};
 use cargo_cgp_providers::{
@@ -82,17 +75,14 @@ use cargo_cgp_trait_misuse::{
     CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
     HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
     HelpProviderImplWithoutMacro, HelpProviderTraitInUses, NonCgpTraitInCgpImpl,
-    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-    PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
-    ProviderTraitInUses,
+    ProviderImplWithoutMacro, ProviderTraitInUses,
 };
 use cargo_cgp_undeclared_requirements::{
-    HelpUndeclaredRequirement, HelpUnimportedAbstractType, PlanUndeclaredRequirement,
-    PlanUnimportedAbstractType, UndeclaredRequirement, UnimportedAbstractType,
+    HelpUndeclaredRequirement, HelpUnimportedAbstractType, UndeclaredRequirement,
+    UnimportedAbstractType,
 };
 use cargo_cgp_undeclared_traits::{
-    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, PlanMissingUseProvider,
-    PlanUndeclaredTrait, UndeclaredTrait,
+    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, UndeclaredTrait,
 };
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
@@ -103,9 +93,7 @@ use cargo_cgp_wiring::{
 };
 use cargo_cgp_wiring_conflicts::{
     DuplicateRedirect, DuplicateWiring, HelpOrphanConflict, HelpRedirectCollision,
-    MultipleNamespaces, OrphanConflict, OverlappingWiring, PlanDuplicateRedirect,
-    PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict, PlanOverlappingWiring,
-    PlanRedirectCollision, RedirectCollision, WiringConflict,
+    MultipleNamespaces, OrphanConflict, OverlappingWiring, RedirectCollision, WiringConflict,
 };
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
@@ -113,12 +101,9 @@ use cargo_cgp_wiring_names::{
     HelpComponentNotImported, HelpComponentNotInModule, HelpComponentPrivate,
     HelpConsumerTraitAsKey, HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey,
     HelpPathTypeNotDeclared, HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey,
-    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
-    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+    PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
 };
-use cgp::core::component::UseDispatch;
+use cgp::core::component::{DefaultImpls1, UseDispatch};
 use cgp::prelude::*;
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
@@ -145,6 +130,10 @@ delegate_components! {
             ClassHelperComponent,
             FailureClassWorderComponent,
         };
+
+        for <Class, Planner> in DefaultImpls1<ClassPlannerComponent> {
+            @ClassPlannerComponent.Class: Planner,
+        }
 
         @CauseDescriberComponent.Field: DescribeField,
         @CauseDescriberComponent.FieldTypeMismatch: DescribeFieldTypeMismatch,
@@ -344,47 +333,6 @@ delegate_components! {
         ]: AnswerNo,
         @DataStateRecognizerComponent.Leaf: UseDispatch,
 
-        @ClassPlannerComponent.DuplicateWiring: PlanDuplicateWiring,
-        @ClassPlannerComponent.OverlappingWiring: PlanOverlappingWiring,
-        @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
-        @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
-        @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
-        @ClassPlannerComponent.OrphanConflict: PlanOrphanConflict,
-        @ClassPlannerComponent.AutoDispatchOverlap: PlanAutoDispatchOverlap,
-        @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
-        @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
-        @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
-        @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
-        @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
-        @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
-        @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,
-        @ClassPlannerComponent.UndeclaredTrait: PlanUndeclaredTrait,
-        @ClassPlannerComponent.CompositeStepOutOfOrder: PlanCompositeStepOutOfOrder,
-        @ClassPlannerComponent.QuestionMarkOnForeignError: PlanQuestionMarkOnForeignError,
-        @ClassPlannerComponent.UntypedRaise: PlanUntypedRaise,
-        @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
-        @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
-        @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
-        @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
-        @ClassPlannerComponent.GetterReturnsNonCopy: PlanGetterReturnsNonCopy,
-        @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
-        @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
-        @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
-        @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
-        @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
-        @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
-        @ClassPlannerComponent.UnimportedAbstractType: PlanUnimportedAbstractType,
-        @ClassPlannerComponent.UndeclaredRequirement: PlanUndeclaredRequirement,
-        @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
-        @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
-        @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
-        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
-        @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
-        @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
-        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
-        @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
-        @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
-        @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
         @ClassPlannerComponent.[
             WiringConflict,
             CheckMistake,

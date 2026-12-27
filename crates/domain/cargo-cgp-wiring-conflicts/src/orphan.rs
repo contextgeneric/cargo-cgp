@@ -7,6 +7,7 @@ use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
 use cargo_cgp_wiring_key::WiringKey;
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::ORPHAN_FOREIGN_NAMESPACE;
@@ -55,6 +56,7 @@ fn orphan_phrase(key: &WiringKey) -> String {
 /// Plans an orphan-rule namespace registration (`[CGP-E022]`). The header names the foreign
 /// namespace and key, where an `E0210` names the machinery parameter and an `E0117` neither.
 #[cgp_impl(new PlanOrphanConflict)]
+#[default_impl(OrphanConflict in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<OrphanConflict> {
     fn plan_class(&self, conflict: &OrphanConflict) -> ClassPlan {
         ClassPlan {

@@ -6,6 +6,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::AUTO_DISPATCH_OVERLAP;
@@ -46,6 +47,7 @@ pub struct AutoDispatchOverlap {
 /// The note says why the impl overlaps. A foreign type may become extensible in its own crate, and
 /// a built-in one in any other, which rustc's dropped notes said, and a local one already is.
 #[cgp_impl(new PlanAutoDispatchOverlap)]
+#[default_impl(AutoDispatchOverlap in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<AutoDispatchOverlap> {
     fn plan_class(&self, overlap: &AutoDispatchOverlap) -> ClassPlan {
         let AutoDispatchOverlap {

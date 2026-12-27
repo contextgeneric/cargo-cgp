@@ -7,6 +7,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::UNDECLARED_REQUIREMENT;
@@ -45,6 +46,7 @@ pub enum Declaration {
 
 /// Plans the requirements that a provider does not declare (`[CGP-E036]`).
 #[cgp_impl(new PlanUndeclaredRequirement)]
+#[default_impl(UndeclaredRequirement in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<UndeclaredRequirement> {
     fn plan_class(&self, undeclared: &UndeclaredRequirement) -> ClassPlan {
         let bounds: Vec<String> = undeclared

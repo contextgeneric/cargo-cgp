@@ -4,6 +4,7 @@ use cargo_cgp_phrase::with_arguments;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 /// A provider trait named in `#[uses(…)]`, where a dependency on a component names its consumer
@@ -25,6 +26,7 @@ pub struct ProviderTraitInUses {
 
 /// Plans a provider trait named in `#[uses]` (`[CGP-E037]`).
 #[cgp_impl(new PlanProviderTraitInUses)]
+#[default_impl(ProviderTraitInUses in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ProviderTraitInUses> {
     fn plan_class(&self, misuse: &ProviderTraitInUses) -> ClassPlan {
         ClassPlan {

@@ -6,6 +6,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::UNDECLARED_TRAIT;
@@ -38,6 +39,7 @@ pub struct UndeclaredTrait {
 /// argument, so calls that need one trait with other arguments have other headers. Otherwise it
 /// names the trait alone, and a parameter for the reader to replace stands only in the help.
 #[cgp_impl(new PlanUndeclaredTrait)]
+#[default_impl(UndeclaredTrait in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<UndeclaredTrait> {
     fn plan_class(&self, undeclared: &UndeclaredTrait) -> ClassPlan {
         let missing = match &undeclared.bound {

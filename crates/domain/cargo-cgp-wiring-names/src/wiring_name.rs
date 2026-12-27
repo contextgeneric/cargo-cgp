@@ -6,6 +6,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -184,6 +185,7 @@ fn unknown_key_header(key: &str) -> String {
 
 /// Plans a consumer trait written as a key (`[CGP-E040]`).
 #[cgp_impl(new PlanConsumerTraitAsKey)]
+#[default_impl(ConsumerTraitAsKey in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ConsumerTraitAsKey> {
     fn plan_class(&self, name: &ConsumerTraitAsKey) -> ClassPlan {
         ClassPlan {
@@ -211,6 +213,7 @@ impl ClassHelper<ConsumerTraitAsKey> {
 
 /// Plans a component that is not in scope (`[CGP-E041]`).
 #[cgp_impl(new PlanComponentNotImported)]
+#[default_impl(ComponentNotImported in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ComponentNotImported> {
     fn plan_class(&self, name: &ComponentNotImported) -> ClassPlan {
         ClassPlan {
@@ -238,6 +241,7 @@ impl ClassHelper<ComponentNotImported> {
 /// Plans a component that the module of a header's trait lacks (`[CGP-E041]`), with a note on why
 /// the macro looks there, which the header alone does not show.
 #[cgp_impl(new PlanComponentNotInModule)]
+#[default_impl(ComponentNotInModule in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ComponentNotInModule> {
     fn plan_class(&self, name: &ComponentNotInModule) -> ClassPlan {
         let ComponentNotInModule {
@@ -278,6 +282,7 @@ impl ClassHelper<ComponentNotInModule> {
 
 /// Plans a component that its crate does not export (`[CGP-E041]`).
 #[cgp_impl(new PlanComponentPrivate)]
+#[default_impl(ComponentPrivate in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ComponentPrivate> {
     fn plan_class(&self, name: &ComponentPrivate) -> ClassPlan {
         let ComponentPrivate {
@@ -318,6 +323,7 @@ impl ClassHelper<ComponentPrivate> {
 /// import reads as unused, when the module imports the component by name and the header names its
 /// trait under another name.
 #[cgp_impl(new PlanDerivedComponentName)]
+#[default_impl(DerivedComponentName in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DerivedComponentName> {
     fn plan_class(&self, name: &DerivedComponentName) -> ClassPlan {
         let DerivedComponentName {
@@ -364,6 +370,7 @@ impl ClassHelper<DerivedComponentName> {
 
 /// Plans a key that names no component (`[CGP-E042]`).
 #[cgp_impl(new PlanKeyNamesNoComponent)]
+#[default_impl(KeyNamesNoComponent in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<KeyNamesNoComponent> {
     fn plan_class(&self, name: &KeyNamesNoComponent) -> ClassPlan {
         ClassPlan {
@@ -391,6 +398,7 @@ impl ClassHelper<KeyNamesNoComponent> {
 
 /// Plans a key that is close to a component's name (`[CGP-E042]`).
 #[cgp_impl(new PlanMisspelledKey)]
+#[default_impl(MisspelledKey in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<MisspelledKey> {
     fn plan_class(&self, name: &MisspelledKey) -> ClassPlan {
         ClassPlan {
@@ -414,6 +422,7 @@ impl ClassHelper<MisspelledKey> {
 
 /// Plans a wired provider that is not declared (`[CGP-E043]`).
 #[cgp_impl(new PlanProviderNotDeclared)]
+#[default_impl(ProviderNotDeclared in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ProviderNotDeclared> {
     fn plan_class(&self, name: &ProviderNotDeclared) -> ClassPlan {
         let ProviderNotDeclared { provider, key, .. } = name;
@@ -445,6 +454,7 @@ impl ClassHelper<ProviderNotDeclared> {
 
 /// Plans a `#[cgp_impl]` provider that is not declared (`[CGP-E038]`).
 #[cgp_impl(new PlanCgpImplProviderNotDeclared)]
+#[default_impl(CgpImplProviderNotDeclared in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CgpImplProviderNotDeclared> {
     fn plan_class(&self, name: &CgpImplProviderNotDeclared) -> ClassPlan {
         ClassPlan {
@@ -474,6 +484,7 @@ impl ClassHelper<CgpImplProviderNotDeclared> {
 
 /// Plans a type in an `@`-path that is not declared (`[CGP-E044]`).
 #[cgp_impl(new PlanPathTypeNotDeclared)]
+#[default_impl(PathTypeNotDeclared in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<PathTypeNotDeclared> {
     fn plan_class(&self, name: &PathTypeNotDeclared) -> ClassPlan {
         ClassPlan {

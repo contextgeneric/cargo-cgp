@@ -6,6 +6,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::COMPOSITE_STEP_OUT_OF_ORDER;
@@ -39,6 +40,7 @@ pub enum StepPlace {
 /// rustc's message names only a type parameter. The header names the step, and either its input
 /// with the step that produces it, or that the step has run.
 #[cgp_impl(new PlanCompositeStepOutOfOrder)]
+#[default_impl(CompositeStepOutOfOrder in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CompositeStepOutOfOrder> {
     fn plan_class(&self, out_of_order: &CompositeStepOutOfOrder) -> ClassPlan {
         let step = &out_of_order.step;

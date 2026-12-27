@@ -8,6 +8,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -137,6 +138,7 @@ fn log_field_keys(mistake: &LogFieldNotLogValue) -> Vec<String> {
 
 /// Plans a `?` on a foreign error (`[CGP-E080]`).
 #[cgp_impl(new PlanQuestionMarkOnForeignError)]
+#[default_impl(QuestionMarkOnForeignError in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<QuestionMarkOnForeignError> {
     fn plan_class(&self, mistake: &QuestionMarkOnForeignError) -> ClassPlan {
         ClassPlan {
@@ -177,6 +179,7 @@ impl ClassHelper<QuestionMarkOnForeignError> {
 
 /// Plans an untyped `.raise_error()` whose source nothing declares (`[CGP-E081]`).
 #[cgp_impl(new PlanUntypedRaise)]
+#[default_impl(UntypedRaise in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<UntypedRaise> {
     fn plan_class(&self, mistake: &UntypedRaise) -> ClassPlan {
         let method = if mistake.wraps {
@@ -227,6 +230,7 @@ impl ClassHelper<UntypedRaise> {
 
 /// Plans a `.wrap_error()` on a foreign error (`[CGP-E082]`).
 #[cgp_impl(new PlanWrapForeignError)]
+#[default_impl(WrapForeignError in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<WrapForeignError> {
     fn plan_class(&self, mistake: &WrapForeignError) -> ClassPlan {
         ClassPlan {
@@ -264,6 +268,7 @@ impl ClassHelper<WrapForeignError> {
 
 /// Plans the log fields of a type that is not a `LogValue` (`[CGP-E083]`).
 #[cgp_impl(new PlanLogFieldNotLogValue)]
+#[default_impl(LogFieldNotLogValue in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<LogFieldNotLogValue> {
     fn plan_class(&self, mistake: &LogFieldNotLogValue) -> ClassPlan {
         let LogFieldNotLogValue { ty, form, .. } = mistake;

@@ -7,6 +7,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::MODULE_TYPE_NOT_OPEN;
@@ -58,6 +59,7 @@ fn open_import(ty: &UnopenedType, earlier: &[UnopenedType]) -> String {
 ///
 /// Precondition: `types` of the class is not empty.
 #[cgp_impl(new PlanModuleTypeNotOpen)]
+#[default_impl(ModuleTypeNotOpen in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ModuleTypeNotOpen> {
     fn plan_class(&self, mistake: &ModuleTypeNotOpen) -> ClassPlan {
         let types = mistake.types.iter();

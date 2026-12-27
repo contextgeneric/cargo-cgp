@@ -5,6 +5,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::MODULE_TYPE_WITHOUT_CONTEXT;
@@ -27,6 +28,7 @@ pub struct ModuleTypeWithoutContext {
 /// Plans a module type without its context (`[CGP-E074]`), with a note on why the context is
 /// missing where a CGP macro would have written it.
 #[cgp_impl(new PlanModuleTypeWithoutContext)]
+#[default_impl(ModuleTypeWithoutContext in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ModuleTypeWithoutContext> {
     fn plan_class(&self, mistake: &ModuleTypeWithoutContext) -> ClassPlan {
         let why = mistake.macro_call.iter().map(|macro_call| {

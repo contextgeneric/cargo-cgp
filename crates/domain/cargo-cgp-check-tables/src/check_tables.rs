@@ -5,6 +5,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -154,6 +155,7 @@ fn check_tables(first: &CheckForm, second: &CheckForm) -> String {
 
 /// Plans the check of an entry that conflicts with another one (`[CGP-E015]`).
 #[cgp_impl(new PlanDuplicateCheck)]
+#[default_impl(DuplicateCheck in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateCheck> {
     fn plan_class(&self, mistake: &DuplicateCheck) -> ClassPlan {
         let DuplicateCheck {
@@ -232,6 +234,7 @@ impl ClassHelper<DuplicateCheck> {
 
 /// Plans two check tables whose check traits share a name (`[CGP-E016]`).
 #[cgp_impl(new PlanDuplicateCheckTrait)]
+#[default_impl(DuplicateCheckTrait in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<DuplicateCheckTrait> {
     fn plan_class(&self, mistake: &DuplicateCheckTrait) -> ClassPlan {
         let DuplicateCheckTrait {
@@ -287,6 +290,7 @@ impl ClassHelper<DuplicateCheckTrait> {
 
 /// Plans a check entry that names no parameters for a component that takes some (`[CGP-E060]`).
 #[cgp_impl(new PlanCheckAtUnitParameters)]
+#[default_impl(CheckAtUnitParameters in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CheckAtUnitParameters> {
     fn plan_class(&self, mistake: &CheckAtUnitParameters) -> ClassPlan {
         let CheckAtUnitParameters { context, entry, .. } = mistake;
@@ -333,6 +337,7 @@ impl ClassHelper<CheckAtUnitParameters> {
 
 /// Plans a check entry that names a type which is no component's key (`[CGP-E062]`).
 #[cgp_impl(new PlanCheckOfNonComponent)]
+#[default_impl(CheckOfNonComponent in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<CheckOfNonComponent> {
     fn plan_class(&self, mistake: &CheckOfNonComponent) -> ClassPlan {
         let CheckOfNonComponent { context, key } = mistake;

@@ -8,6 +8,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::GETTER_RETURNS_NON_COPY;
@@ -112,6 +113,7 @@ pub fn declare_bounds_text(bounds: &[CopyBound]) -> Option<String> {
 ///
 /// Precondition: `getters` of the class is not empty.
 #[cgp_impl(new PlanGetterReturnsNonCopy)]
+#[default_impl(GetterReturnsNonCopy in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<GetterReturnsNonCopy> {
     fn plan_class(&self, mistake: &GetterReturnsNonCopy) -> ClassPlan {
         let header = match mistake.getters.as_slice() {

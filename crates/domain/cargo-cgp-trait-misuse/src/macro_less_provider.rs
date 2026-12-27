@@ -13,6 +13,7 @@
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::PROVIDER_IMPL_WITHOUT_MACRO;
@@ -29,6 +30,7 @@ pub struct ProviderImplWithoutMacro {
 
 /// Plans a provider-trait impl written without `#[cgp_provider]` (`[CGP-E039]`).
 #[cgp_impl(new PlanProviderImplWithoutMacro)]
+#[default_impl(ProviderImplWithoutMacro in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ProviderImplWithoutMacro> {
     fn plan_class(&self, mistake: &ProviderImplWithoutMacro) -> ClassPlan {
         ClassPlan {

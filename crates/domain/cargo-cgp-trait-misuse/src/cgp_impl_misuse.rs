@@ -8,6 +8,7 @@ use cargo_cgp_phrase::with_arguments;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::code::{
@@ -68,6 +69,7 @@ pub struct ConsumerTraitInProviderBound {
 
 /// Plans a `#[cgp_impl]` header that names a consumer trait (`[CGP-E032]`).
 #[cgp_impl(new PlanConsumerTraitInProviderImpl)]
+#[default_impl(ConsumerTraitInProviderImpl in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ConsumerTraitInProviderImpl> {
     fn plan_class(&self, misuse: &ConsumerTraitInProviderImpl) -> ClassPlan {
         let ConsumerTraitInProviderImpl {
@@ -108,6 +110,7 @@ impl ClassHelper<ConsumerTraitInProviderImpl> {
 
 /// Plans a `#[cgp_impl]` header that names a trait of no component (`[CGP-E033]`).
 #[cgp_impl(new PlanNonCgpTraitInCgpImpl)]
+#[default_impl(NonCgpTraitInCgpImpl in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<NonCgpTraitInCgpImpl> {
     fn plan_class(&self, misuse: &NonCgpTraitInCgpImpl) -> ClassPlan {
         ClassPlan {
@@ -143,6 +146,7 @@ impl ClassHelper<NonCgpTraitInCgpImpl> {
 
 /// Plans an inner-provider bound that names a consumer trait (`[CGP-E034]`).
 #[cgp_impl(new PlanConsumerTraitInProviderBound)]
+#[default_impl(ConsumerTraitInProviderBound in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<ConsumerTraitInProviderBound> {
     fn plan_class(&self, misuse: &ConsumerTraitInProviderBound) -> ClassPlan {
         let ConsumerTraitInProviderBound {

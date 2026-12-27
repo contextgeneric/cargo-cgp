@@ -6,6 +6,7 @@ use cargo_cgp_phrase::quoted_list;
 use cargo_cgp_plan::{
     ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
 };
+use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
 
 use crate::ParamKind;
@@ -158,6 +159,7 @@ fn written_in_place(parameters: &[EntryParameter]) -> String {
 
 /// Plans a `for` loop whose key skips its variable (`[CGP-E017]`).
 #[cgp_impl(new PlanLoopKeyWithoutVariable)]
+#[default_impl(LoopKeyWithoutVariable in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<LoopKeyWithoutVariable> {
     fn plan_class(&self, mistake: &LoopKeyWithoutVariable) -> ClassPlan {
         let LoopKeyWithoutVariable {
@@ -192,6 +194,7 @@ impl ClassHelper<LoopKeyWithoutVariable> {
 
 /// Plans a `#[default_impl]` on a generic provider impl (`[CGP-E018]`).
 #[cgp_impl(new PlanGenericDefaultImpl)]
+#[default_impl(GenericDefaultImpl in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<GenericDefaultImpl> {
     fn plan_class(&self, mistake: &GenericDefaultImpl) -> ClassPlan {
         let GenericDefaultImpl {
@@ -245,6 +248,7 @@ impl ClassHelper<GenericDefaultImpl> {
 
 /// Plans an entry whose key skips its generic parameters (`[CGP-E019]`).
 #[cgp_impl(new PlanEntryParametersNotInKey)]
+#[default_impl(EntryParametersNotInKey in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<EntryParametersNotInKey> {
     fn plan_class(&self, mistake: &EntryParametersNotInKey) -> ClassPlan {
         let EntryParametersNotInKey {
