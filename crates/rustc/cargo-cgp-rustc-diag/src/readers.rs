@@ -2,7 +2,7 @@
 
 use cargo_cgp_missing_field::context_has_hasfield_impls;
 use cargo_cgp_plan::DiagKind;
-use cargo_cgp_signals::{is_question_mark_cascade_text, mentions_wiring_text};
+use cargo_cgp_signals::{is_no_method_text, is_question_mark_cascade_text, mentions_wiring_text};
 use rustc_errors::codes::{E0271, E0599};
 use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style};
 
@@ -59,15 +59,15 @@ pub fn is_question_mark_cascade(diag: &DiagInner) -> bool {
 }
 
 /// Whether `diag` is the method probe's "no method named `…` found" `E0599` (or "no associated
-/// function or constant named `…`" for a type-relative path call), the probe having found no impl
-/// of a trait that declares the item. Its main message is a translatable one, so it is recognized
-/// by the arguments that message names (`item_kind`, `item_ident`), which the resolution-class
-/// `E0599`s ("no variant named …") do not carry. The probe builds the method-bounds `E0599` from
-/// the same diagnostic and replaces its message with a plain string, so a plain-string message
-/// rules this shape out.
+/// function or constant named `…`" for a type-relative path call). It is recognized by the
+/// arguments that its translatable message names (`item_kind`, `item_ident`), which the
+/// resolution-class `E0599`s ("no variant named …") do not carry. The probe replaces the message
+/// with a plain string in two cases. That of the method-bounds `E0599` rules this shape out. Where
+/// several traits declare the item, the string says again that no method is named so
+/// ([`is_no_method_text`]), also when the diagnostic goes on to list unmet bounds.
 pub fn is_no_matching_item(diag: &DiagInner) -> bool {
     diag.code == Some(E0599)
-        && main_message_text(diag).is_none()
+        && main_message_text(diag).is_none_or(is_no_method_text)
         && diag.args.contains_key("item_kind")
         && diag.args.contains_key("item_ident")
 }

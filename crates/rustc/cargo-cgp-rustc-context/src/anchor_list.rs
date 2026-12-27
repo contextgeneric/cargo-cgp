@@ -40,8 +40,9 @@ pub type Anchors = Product![
     // impls, so the re-check above finds nothing; the consumer trait the diagnostic names leads
     // through the namespace.
     UseSiteConsumer,
-    // A "no method named" call through a `#[cgp_auto_dispatch]` trait, whose blanket impl fails
-    // on the enum's own bounds, such as a missing data derive, before rustc lists any.
+    // A "no method named" call: through a `#[cgp_auto_dispatch]` trait, whose blanket impl fails
+    // on the enum's own bounds, such as a missing data derive, before rustc lists any, or through
+    // a consumer or blanket trait that is in scope at the call.
     DispatchCall,
     // A call to one of CGP's extensible-data operations, whose value is often another data
     // operation's result (a builder chain, a remainder bound by a pattern) or named by a

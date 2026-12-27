@@ -48,6 +48,28 @@ const CALLS: &str = "
     }
     pub fn on_others<T>(app: &App, held: &Held<T>) { needs(held); Greets::hide(app) }
     pub fn hiding<C>(context: &C) { context.hide () }
+    pub struct Wired;
+    delegate_components! { Wired { HiderComponent: Greets } }
+    use self::apart::HiderComponent;
+    pub struct Handle(pub Wired);
+    impl core::ops::Deref for Handle {
+        type Target = Wired;
+        fn deref(&self) -> &Wired { &self.0 }
+    }
+    pub struct OwnHandle(pub App);
+    impl core::ops::Deref for OwnHandle {
+        type Target = App;
+        fn deref(&self) -> &App { &self.0 }
+    }
+    pub fn on_handles(wired: &Wired, handle: &Handle, own: &OwnHandle) {
+        wired.greet();
+        handle.greet();
+        own.greet();
+    }
+    pub fn not_imported(app: &App) { app.hide() }
+    pub fn imported(app: &App) { use self::apart::CanHide; app . hide() }
+    pub fn unnamed(app: &App) { use self::apart::CanHide as _; app. hide() }
+    pub fn renamed(app: &App) { use self::apart::CanHide as Hides; app .hide() }
     pub fn unbounded<C>(context: &C) { context.greet () }
     pub fn unbounded_two<C>(context: &C) { context.show (&1u8) }
     pub fn bounded<C: CanGreet>(context: &C) { context.greet  () }
@@ -106,14 +128,31 @@ fn a_method_of_a_type_parameter_stands_for_the_bound() {
 }
 
 // Property: the anchor for a method that the compiler did not find takes a trait of
-//   `#[cgp_auto_dispatch]` alone.
+//   `#[cgp_auto_dispatch]`, and a consumer or blanket trait exactly when the trait is in scope at
+//   the call, under any name or under none.
+// Concern: a receiver without wiring can lead to a context by `Deref`, and the call then means the
+//   context's trait. Blaming the receiver would ask to wire a type that is no context.
+// Handled: such a receiver gives nothing. One that leads to a type without wiring stands for
+//   itself.
 #[test]
-fn a_dispatched_method_stands_for_its_trait() {
+fn a_method_that_is_not_found_stands_for_a_trait_in_scope() {
     with_program(CALLS, |program| {
-        let found = program.read::<DispatchCall>(program.place("shape.area()"), &[]);
-        assert_eq!(starts(&found), ["Shape: HasArea"]);
-        let found = program.read::<DispatchCall>(program.place("app.greet()"), &[]);
-        assert_eq!(found, None);
+        for (text, expected) in [
+            ("shape.area()", &["Shape: HasArea"][..]),
+            ("app.greet()", &["App: CanGreet"]),
+            ("app.print_name()", &["App: PrintName"]),
+            ("app.wave()", &[]),
+            ("app.hide()", &[]),
+            ("app . hide()", &["App: CanHide"]),
+            ("app. hide()", &["App: CanHide"]),
+            ("app .hide()", &["App: CanHide"]),
+            ("wired.greet()", &["Wired: CanGreet"]),
+            ("handle.greet()", &[]),
+            ("own.greet()", &["OwnHandle: CanGreet"]),
+        ] {
+            let found = program.read::<DispatchCall>(program.place(text), &[]);
+            assert_eq!(starts(&found), expected, "`{text}`");
+        }
     });
 }
 

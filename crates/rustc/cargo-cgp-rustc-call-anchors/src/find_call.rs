@@ -7,15 +7,17 @@ use cargo_cgp_rustc_anchors::{
 };
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
+use cargo_cgp_rustc_fields::deref_target;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_calls::method_calls_at;
-use cargo_cgp_rustc_method_traits::traits_with_method;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, traits_with_method};
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
-use cargo_cgp_rustc_wired_types::is_context_adt;
+use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
 use rustc_errors::codes::E0599;
-use rustc_middle::ty::TypeVisitableExt as _;
+use rustc_hir::HirId;
+use rustc_middle::ty::{Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -34,7 +36,7 @@ use crate::UnboundedReceiver;
 #[uses(ResolveCallSiteThrough<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
-        self.resolve_call_site_through(input.primary_spans, |_| true)
+        self.resolve_call_site_through(input.primary_spans, |_, _, _| true)
     }
 }
 
@@ -46,18 +48,28 @@ impl HasAnchorRule for CallSite {
     };
 }
 
-/// The dispatch-call anchor: [`CallSite`] for a call through a `#[cgp_auto_dispatch]` trait alone,
-/// for the "no method named" `E0599` rustc gives when the trait's blanket impl fails on the enum's
-/// own bounds, such as a missing data derive. On a context, only such a trait is tried, so a
-/// method that the probe did not find never reaches another trait of that name. A receiver typed by
-/// a type parameter is read as [`CallSite`] reads it, through a consumer trait in scope.
+/// The dispatch-call anchor: [`CallSite`] for the "no method named" `E0599`, which rustc gives
+/// where no impl of a trait in scope gives the receiver the method. On a context, it takes two
+/// kinds of trait:
+///
+/// - a `#[cgp_auto_dispatch]` trait, whose blanket impl fails on the enum's own bounds, such as a
+///   missing data derive; and
+/// - a consumer trait or a blanket trait that is in scope at the call. rustc finds no method where
+///   the provider trait is not imported beside the consumer trait, and where the impl of a
+///   `#[cgp_fn]` fails for a field that the context lacks.
+///
+/// A trait of the second kind that is not in scope is left out, since the call cannot mean it, and
+/// rustc's own error is right. So is one on a receiver that wires nothing and dereferences to a
+/// context, whose own trait the call means. A receiver typed by a type parameter is read as
+/// [`CallSite`] reads it, through a consumer trait in scope.
 #[cgp_impl(new DispatchCall)]
 #[uses(HasTcx<'tcx>, ResolveCallSiteThrough<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
         let tcx = self.tcx();
-        self.resolve_call_site_through(input.primary_spans, |trait_did| {
+        self.resolve_call_site_through(input.primary_spans, |call, receiver, trait_did| {
             is_auto_dispatch_trait(tcx, trait_did)
+                || is_trait_in_scope(tcx, call, trait_did) && !leads_to_context(tcx, receiver)
         })
     }
 }
@@ -70,14 +82,15 @@ impl HasAnchorRule for DispatchCall {
     };
 }
 
-/// What [`CallSite`] resolves, through the traits that `admits` accepts. A receiver typed by a type
-/// parameter does not ask `admits`.
+/// What [`CallSite`] resolves, through the traits that `admits` accepts for the method call and the
+/// type of its receiver that it is given. A receiver typed by a type parameter does not ask
+/// `admits`.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, UnboundedReceiver<'tcx>)]
 fn resolve_call_site_through<'tcx>(
     &self,
     spans: &[Span],
-    admits: impl Fn(DefId) -> bool,
+    admits: impl Fn(HirId, Ty<'tcx>, DefId) -> bool,
 ) -> Option<Resolved> {
     let tcx = self.tcx();
     for call in method_calls_at(tcx, spans) {
@@ -95,7 +108,7 @@ fn resolve_call_site_through<'tcx>(
             continue;
         }
         for (trait_did, method_did, _) in traits_with_method(tcx, call.method) {
-            if !admits(trait_did) {
+            if !admits(call.hir_id, context, trait_did) {
                 continue;
             }
             let Some(top) = seed_from_call(
@@ -122,4 +135,19 @@ fn resolve_call_site_through<'tcx>(
         }
     }
     None
+}
+
+/// How many `Deref` targets [`leads_to_context`] follows, so that types that dereference to each
+/// other end the search.
+const MAX_DEREFS: usize = 8;
+
+/// Whether `ty` carries no wiring and dereferences to a type that does, as a guard or a handle of a
+/// context does. A method of a component that is called on `ty` then means the context's.
+///
+/// A generic impl of `Deref` is not read, as [`deref_target`] says.
+fn leads_to_context<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>) -> bool {
+    !carries_wiring(tcx, ty)
+        && std::iter::successors(deref_target(tcx, ty), |&ty| deref_target(tcx, ty))
+            .take(MAX_DEREFS)
+            .any(|target| carries_wiring(tcx, target))
 }

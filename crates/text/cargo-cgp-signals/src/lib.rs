@@ -11,6 +11,6 @@ pub use names::{
     unresolved_type_in_text,
 };
 pub use phrasings::{
-    is_method_bounds_text, is_method_probe_advice_text, is_question_mark_cascade_text,
-    is_unbounded_type_param_item_text, mentions_wiring_text,
+    is_method_bounds_text, is_method_probe_advice_text, is_no_method_text,
+    is_question_mark_cascade_text, is_unbounded_type_param_item_text, mentions_wiring_text,
 };

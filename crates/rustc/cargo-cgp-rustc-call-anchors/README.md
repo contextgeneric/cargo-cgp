@@ -39,9 +39,10 @@ assert!(!(ProviderCall::RULE.gate)(&not_found));
 assert!(!(BoundCall::RULE.gate)(&not_found));
 ```
 
-`CallSite` reads a method of a component's trait or of a `#[cgp_fn]`, `DispatchCall` one of a
-`#[cgp_auto_dispatch]` trait, and `DataCall` an operation on extensible data. `ProviderCall` reads a
-function that is called on a provider itself, and `BoundCall` the bounds of a generic function. A
+`CallSite` reads a method of a component's trait or of a `#[cgp_fn]`, and `DataCall` an operation on
+extensible data. `DispatchCall` reads a method that the compiler did not find, of a
+`#[cgp_auto_dispatch]` trait or of another trait that is imported at the call. `ProviderCall` reads
+a function that is called on a provider itself, and `BoundCall` the bounds of a generic function. A
 method name can fit several traits, so each part asks whether the requirement that it found holds,
 and leaves the call alone when it does.
 

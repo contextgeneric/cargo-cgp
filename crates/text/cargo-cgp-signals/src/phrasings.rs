@@ -21,12 +21,22 @@ pub fn mentions_wiring_text(text: &str) -> bool {
 }
 
 /// Whether a main message is the method-bounds `E0599` shape, "the method `…` exists … but its
-/// trait bounds were not satisfied". It is the one `E0599` form the typed resolver may run on. A
-/// *resolution*-class `E0599` (`no variant named …`) is emitted mid-`clauses_of`, where running the
-/// solver re-enters the diagnostic context and aborts the compiler, so the distinction is
-/// load-bearing (see `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
+/// trait bounds were not satisfied". It and the method probe's "no method named" are the `E0599`
+/// forms the typed resolver may run on. A *resolution*-class `E0599` (`no variant named …`) is
+/// emitted mid-`clauses_of`, where running the solver re-enters the diagnostic context and aborts
+/// the compiler, so the distinction is load-bearing (see
+/// `cgp-knowledge-base/cargo-cgp/implementation/panic-hazards.md`).
 pub fn is_method_bounds_text(text: &str) -> bool {
     text.contains("trait bounds were not satisfied")
+}
+
+/// Whether a main message is the plain form of the method probe's "no method named `…` found for …
+/// in the current scope". rustc writes this form over its usual, translatable message, and also
+/// over that of the method-bounds shape, when more than one trait declares an item of the name. A
+/// component always has two, its consumer trait and its provider trait. A *resolution*-class
+/// `E0599` ("no variant named …", "no associated item named …") is not one of them.
+pub fn is_no_method_text(text: &str) -> bool {
+    text.starts_with("no method named `") && text.ends_with(" in the current scope")
 }
 
 /// Whether a message is rustc's "item on an unbounded type parameter" `E0599` help: "items from

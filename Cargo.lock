@@ -691,6 +691,7 @@ dependencies = [
  "cargo-cgp-rustc-data-traits",
  "cargo-cgp-rustc-dispatch-walks",
  "cargo-cgp-rustc-exprs",
+ "cargo-cgp-rustc-fields",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-method-calls",

@@ -2,12 +2,11 @@
 //! A consumer method called on a context that wires nothing, where the provider trait is not
 //! imported.
 //!
-//! The component `Greeter` is not wired on `App`. The tool keeps rustc's error, which asks to
-//! implement `Greeter`. With `Greeter` in scope, the same call gets a `[CGP-E001]` that names the
-//! missing wiring.
+//! The component `Greeter` is not wired on `App`. rustc says that no method is found, and asks to
+//! implement `Greeter`. The output must name the missing wiring, as it does where `Greeter` is
+//! imported too.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

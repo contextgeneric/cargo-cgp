@@ -20,7 +20,7 @@ mod required_type;
 pub use copied_field::{AskSolverForClone, ReadCopyClause, ReadOwnedGetter};
 pub use field::{
     ReadBuilderTarget, ReadFieldDeclaration, ReadHasFieldBound, ReadStructKind, SearchDerefImpls,
-    SearchNamedFields, field_type, has_named_fields,
+    SearchNamedFields, deref_target, field_type, has_named_fields,
 };
 pub use near_miss::{CompareDeclaredNames, ReadTuplePosition, similar_field, tuple_index_tag};
 pub use required_type::{ReadConstraintOfImpl, required_field_type};

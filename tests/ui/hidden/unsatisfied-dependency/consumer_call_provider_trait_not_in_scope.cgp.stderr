@@ -1,36 +1,14 @@
-error[E0599]: no method named `greet` found for struct `App` in the current scope
-  --> src/main.rs:53:17
+error[E0599]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:51:17
    |
-22 |     #[cgp_impl(new GreetHello)]
-   |                    ---------- doesn't satisfy `GreetHello: IsProviderFor<GreeterComponent, App>`
-...
-36 |     pub struct App {
-   |     -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet`
-...
-53 |     let _ = app.greet();
-   |                 ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+51 |     let _ = app.greet();
+   |                 ^^^^^
    |
-note: trait bound `GreetHello: IsProviderFor<GreeterComponent, App>` was not satisfied
-  --> src/main.rs:40:5
-   |
-40 | /     delegate_components! {
-41 | |         App {
-   | |         ---
-42 | |             GreeterComponent: GreetHello,
-43 | |         }
-44 | |     }
-   | |     ^ unsatisfied trait bound introduced here
-   | |_____|
-   |
-note: the trait `IsProviderFor` must be implemented
-  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
-   |
- 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: items from traits can only be used if the trait is implemented and in scope
-   = note: the following traits define an item `greet`, perhaps you need to implement one of them:
-           candidate #1: `CanGreet`
-           candidate #2: `Greeter`
-   = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
 
 For more information about this error, try `rustc --explain E0599`.

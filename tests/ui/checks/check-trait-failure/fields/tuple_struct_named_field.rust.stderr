@@ -1,17 +1,17 @@
 error[E0599]: no method named `greet` found for struct `Person` in the current scope
-  --> src/main.rs:25:35
+  --> src/main.rs:23:35
    |
-22 | pub struct Person(pub String);
+20 | pub struct Person(pub String);
    | ----------------- method `greet` not found for this struct
 ...
-25 |     let _ = Person(String::new()).greet();
+23 |     let _ = Person(String::new()).greet();
    |                                   ^^^^^ method not found in `Person`
    |
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `Greet` defines an item `greet`, perhaps you need to implement it
-  --> src/main.rs:16:1
+  --> src/main.rs:14:1
    |
-16 | #[cgp_fn]
+14 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

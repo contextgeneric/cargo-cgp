@@ -155,7 +155,8 @@ pub fn try_resolve(
     // the call's tag argument (a variant extracted twice is an `E0308`). Both are reported while
     // the calling body is type-checked, as the method-bounds `E0599` is, so the solver may run. The
     // first is also what a call through a `#[cgp_auto_dispatch]` trait gives when the enum lacks a
-    // data derive. The gates of the anchors let these two shapes reach only the anchors that read
+    // data derive, and what a call of a consumer trait gives where the provider trait is not
+    // imported. The gates of the anchors let these two shapes reach only the anchors that read
     // them.
     let data_call_only = is_no_matching_item(diag) || diag.code == Some(E0308);
     // Only a diagnostic reporting an unmet obligation has a chain to walk: a projection or

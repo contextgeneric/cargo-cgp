@@ -1,14 +1,12 @@
 //! A method that two traits have, called where one of the traits is imported.
 //!
-//! The call can only mean `Greet`, which reads the field `nick` that `App` lacks. The tool keeps
-//! rustc's error, which finds no method and lists both traits. The output should name the field
-//! `nick`, and not the field `name` that `CanGreet` leads to.
+//! The call can only mean `Greet`, which reads the field `nick` that `App` lacks. The output must
+//! name the field `nick`, and not the field `name` that `CanGreet` leads to.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: hidden
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E110
 
 pub mod greeting {
     use cgp::prelude::*;

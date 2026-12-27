@@ -30,9 +30,9 @@ pub struct AnchorInput<'d> {
     /// The diagnostic's main message. The `#[check_providers]` anchor reads it to tell apart the
     /// entries that share one caret, which rustc's message names one component at a time.
     pub message: Option<&'d str>,
-    /// Whether the diagnostic reports no unmet obligation: a "no method named" `E0599`, which the
-    /// data-call and the dispatch-call anchors alone read, or an `E0308` on a call's argument,
-    /// which the data-call anchor alone reads.
+    /// Whether the diagnostic's main message states no unmet obligation: a "no method named"
+    /// `E0599`, which the data-call and the dispatch-call anchors alone read, or an `E0308` on a
+    /// call's argument, which the data-call anchor alone reads.
     pub data_call_only: bool,
 }
 
@@ -53,7 +53,7 @@ pub enum AnchorKind {
     UseSite,
     /// The use-site anchor by consumer trait.
     UseSiteConsumer,
-    /// A call through a `#[cgp_auto_dispatch]` trait.
+    /// A call of a method that the compiler did not find, through a trait of CGP.
     DispatchCall,
     /// A call to an extensible-data operation.
     DataCall,

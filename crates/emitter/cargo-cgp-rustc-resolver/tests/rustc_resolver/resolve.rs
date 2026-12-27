@@ -106,6 +106,7 @@ const SOURCE: &str = "app.greet();";
 const BOUND: &str = "the trait bound `App: Clone` is not satisfied";
 const METHOD_BOUNDS: &str =
     "the method `greet` exists for struct `App`, but its trait bounds were not satisfied";
+const NO_METHOD: &str = "no method named `greet` found for struct `App` in the current scope";
 const OVERFLOW: &str =
     "overflow evaluating the requirement `App: CanUseComponent<GreeterComponent>`";
 const ADVICE: &str = "found the following associated functions; to be used as methods, functions must have a `self` parameter";
@@ -158,20 +159,22 @@ fn step(answers: &Answers, build: impl FnOnce(Span) -> DiagInner) -> (Resolution
 //   of a data operation gives as well, which they are told. They are asked about nothing else.
 #[test]
 fn only_an_unmet_requirement_is_searched() {
-    let unknown_method = |caret| {
-        let mut diag = error(E0599, DiagMessage::Inline("no method named".into()), caret);
+    let probe_error = |message: DiagMessage, caret| {
+        let mut diag = error(E0599, message, caret);
         for (name, value) in [("item_kind", "method"), ("item_ident", "finalize_build")] {
             let value = DiagArgValue::Str(value.into());
             diag.args.insert(name.into(), value);
         }
         diag
     };
+    let unknown_method = |at| probe_error(DiagMessage::Inline("no method named".into()), at);
+    let unknown_method_of_two_traits = |at| probe_error(NO_METHOD.into(), at);
     let without_place = |caret| {
         let mut diag = error(E0277, BOUND, caret);
         diag.span = MultiSpan::new();
         diag
     };
-    let cases: [(&str, Build<'_>, Option<bool>); 9] = [
+    let cases: [(&str, Build<'_>, Option<bool>); 11] = [
         ("a bound", &|at| error(E0277, BOUND, at), Some(false)),
         (
             "a projection",
@@ -189,6 +192,16 @@ fn only_an_unmet_requirement_is_searched() {
             Some(true),
         ),
         ("an unknown method", &unknown_method, Some(true)),
+        (
+            "an unknown method that several traits declare",
+            &unknown_method_of_two_traits,
+            Some(true),
+        ),
+        (
+            "the text of an unknown method alone",
+            &|at| error(E0599, NO_METHOD, at),
+            None,
+        ),
         (
             "an unknown variant",
             &|at| error(E0599, "no variant named `Square`", at),
