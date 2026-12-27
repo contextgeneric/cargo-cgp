@@ -12,6 +12,7 @@ fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> Und
         trait_name: trait_name.to_owned(),
         bound: bound.map(str::to_owned),
         unresolved: unresolved.iter().map(|name| (*name).to_owned()).collect(),
+        is_in_scope: true,
     }
 }
 
@@ -32,6 +33,29 @@ fn the_header_names_the_bound_that_the_call_fixes() {
             plan_undeclared_trait(&undeclared("CanPair", bound, unresolved)),
             format!("[CGP-E030] the trait `{named}` is used but not declared as a dependency"),
             "bound {bound:?}, unresolved {unresolved:?}",
+        );
+    }
+}
+
+// Property: the help is there exactly when the bound can be written and names a trait in scope,
+//   and the header does not depend on the scope.
+#[test]
+fn a_trait_out_of_scope_has_no_help() {
+    for (bound, unresolved) in [
+        (Some("CanPair<u8>"), &[][..]),
+        (Some("CanPair<A>"), &["A"]),
+        (None, &[]),
+    ] {
+        let inside = undeclared("CanPair", bound, unresolved);
+        let outside = UndeclaredTrait {
+            is_in_scope: false,
+            ..inside.clone()
+        };
+        assert_eq!(undeclared_trait_help(&inside).is_some(), bound.is_some());
+        assert_eq!(undeclared_trait_help(&outside), None, "{bound:?}");
+        assert_eq!(
+            plan_undeclared_trait(&outside),
+            plan_undeclared_trait(&inside)
         );
     }
 }

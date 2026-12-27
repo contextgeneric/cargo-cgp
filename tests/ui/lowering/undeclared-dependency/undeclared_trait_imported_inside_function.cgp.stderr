@@ -1,9 +1,7 @@
 error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:31:14
+  --> src/main.rs:28:14
    |
-31 |         self.greet() * 2
+28 |         self.greet() * 2
    |              ^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(CanGreet)]`
 
 For more information about this error, try `rustc --explain E0599`.

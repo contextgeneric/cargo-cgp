@@ -22,16 +22,16 @@ use cargo_cgp_facts::{
     ImplObligationReaderComponent, ImportPathFinderComponent, ItemNamerComponent,
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
     LifetimeTyPrinterComponent, LocalImplListerComponent, LocalTypeRecognizerComponent,
-    MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
-    ObligationBuilderComponent, ObligationTypeProviderComponent, OmittedLifetimeCheckerComponent,
-    OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent, OwnerImplFinderComponent,
-    ParamRecognizerComponent, PathSplitterComponent, ProjectionResolverComponent,
-    ProviderContextReaderComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
-    RedirectRecognizerComponent, ScopeNamerComponent, SourceTextReaderComponent,
-    SpanTypeProviderComponent, SymbolDecoderComponent, TraitNamerComponent,
-    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
-    WiringEntryListerComponent,
+    MacroImplRecognizerComponent, NameScopeCheckerComponent, NamespaceRecognizerComponent,
+    NilRecognizerComponent, ObligationBuilderComponent, ObligationTypeProviderComponent,
+    OmittedLifetimeCheckerComponent, OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent,
+    OwnerImplFinderComponent, ParamRecognizerComponent, PathSplitterComponent,
+    ProjectionResolverComponent, ProviderContextReaderComponent, ProviderTraitFinderComponent,
+    RedirectReaderComponent, RedirectRecognizerComponent, ScopeNamerComponent,
+    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
+    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    TypeParamNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
@@ -49,7 +49,7 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
-use cargo_cgp_rustc_import_paths::{ReadModuleNames, SearchModules};
+use cargo_cgp_rustc_import_paths::{ReadModuleNames, ReadScopesAround, SearchModules};
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -156,6 +156,7 @@ delegate_components! {
         CallTraitFinderComponent: SearchTraitsWithMethod,
         ImportPathFinderComponent: SearchModules,
         ScopeNamerComponent: ReadModuleNames,
+        NameScopeCheckerComponent: ReadScopesAround,
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseReconcilerComponent,
@@ -228,6 +229,7 @@ check_components! {
         CallTraitFinderComponent,
         ImportPathFinderComponent,
         ScopeNamerComponent,
+        NameScopeCheckerComponent,
         WiringEntryListerComponent,
         [
             CauseReconcilerComponent,

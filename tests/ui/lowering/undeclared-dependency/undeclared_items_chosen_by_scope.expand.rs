@@ -3,8 +3,9 @@
 //!
 //! The tool names the trait in scope, which is the one that the program means. An import without a
 //! name, `as _`, and one inside the function bring a trait into scope as well, although the
-//! attribute then needs an import of its own. In `out_of_scope`, the module has neither trait. The
-//! tool then names the first consumer trait, and nothing says that the other one fits too.
+//! attribute then needs an import of its own, so no help writes it. In `out_of_scope`, the module
+//! has neither trait. The tool then names the first consumer trait, and nothing says that the other
+//! one fits too.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

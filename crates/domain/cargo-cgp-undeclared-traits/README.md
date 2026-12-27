@@ -30,6 +30,7 @@ let mistake = UndeclaredTrait {
     trait_name: "GetCount".to_owned(),
     bound: Some("GetCount".to_owned()),
     unresolved: Vec::new(),
+    is_in_scope: true,
 };
 let plan = App.plan_class(&mistake);
 
@@ -43,8 +44,9 @@ assert_eq!(
 );
 ```
 
-A message has no help when the tool cannot write the bound to declare. Each class of mistake is a
-plain struct, and a context chooses the provider that words it.
+A message has no help when the tool cannot write the bound to declare, or when the trait's name is
+not in scope where the attribute would stand. Each class of mistake is a plain struct, and a context
+chooses the provider that words it.
 
 The crate also decides which of these mistakes a compiler error is about. `UndeclaredTraitStage`
 takes the errors on a call of an undeclared trait, and `MissingUseProviderStage` those on an inner

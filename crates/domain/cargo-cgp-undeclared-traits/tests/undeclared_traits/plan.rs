@@ -70,6 +70,7 @@ fn undeclared(bound: Option<&str>) -> UndeclaredTrait {
         trait_name: "CanPrice".to_owned(),
         bound: bound.map(str::to_owned),
         unresolved: Vec::new(),
+        is_in_scope: true,
     }
 }
 

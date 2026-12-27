@@ -3,8 +3,9 @@
 //!
 //! `cgp-test-component-library` declares `CanTally` in a private module and re-exports it as
 //! `Tally`. The tool writes `Tally` where the module imports the trait by that name. In
-//! `without_the_import`, the module has no name for the trait, so the message and the help have the
-//! public one, which the program can import.
+//! `without_the_import`, the module has no name for the trait, so the message has the public one,
+//! which the program can import. An attribute with that name needs the import, so no help writes
+//! it.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 

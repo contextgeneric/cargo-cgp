@@ -4,11 +4,11 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
-    BodyCall, CanFindCallTraits, CanFindProviderTrait, CanListBodyCalls, CanListBoundedTypes,
-    CanListTraitParams, CanLocateDefinition, CanNameInScope, CanNameItem, CanNameTypeParam,
-    CanReadByteRange, CanReadComponentKey, CanRecognizeMacroImpl, CanRecognizeMisusedDependency,
-    CanRecognizeParam, GeneratedContext, HasBodyCallTypes, HasDefIdType, HasSpanType, HasTyType,
-    TraitParam, WrittenType,
+    BodyCall, CanCheckNameInScope, CanFindCallTraits, CanFindProviderTrait, CanListBodyCalls,
+    CanListBoundedTypes, CanListTraitParams, CanLocateDefinition, CanNameInScope, CanNameItem,
+    CanNameTypeParam, CanReadByteRange, CanReadComponentKey, CanRecognizeMacroImpl,
+    CanRecognizeMisusedDependency, CanRecognizeParam, GeneratedContext, HasBodyCallTypes,
+    HasDefIdType, HasSpanType, HasTyType, TraitParam, WrittenType,
 };
 use cgp::prelude::*;
 
@@ -38,6 +38,7 @@ use crate::{
     CanRecognizeMisusedDependency,
     CanListBoundedTypes,
     CanNameInScope,
+    CanCheckNameInScope,
     CanNameItem,
     WriteUsesBound
 )]
@@ -72,13 +73,25 @@ pub fn classify_undeclared_trait(
         }
         let name = self.name_in_scope(trait_did, impl_did);
         let (bound, unresolved) = self.write_uses_bound(&call, candidate, context, name.as_deref());
+        // Without a name of the module's, the bound has the trait's public one, which the blocks
+        // around the definition can bring into scope.
+        let is_in_scope = name.is_some()
+            || bound.as_deref().is_some_and(|bound| {
+                self.is_in_scope_as(trait_did, trait_of_bound(bound), impl_did)
+            });
         return Some(Claim::Take(UndeclaredTrait {
             trait_name: name.unwrap_or_else(|| self.item_name(trait_did)),
             bound,
             unresolved,
+            is_in_scope,
         }));
     }
     None
+}
+
+/// The name of the trait in `bound`, `CanFormat` in `CanFormat<u8>`.
+fn trait_of_bound(bound: &str) -> &str {
+    bound.split_once('<').map_or(bound, |(name, _)| name)
 }
 
 /// The call at `caret` on the context of its impl, with that impl and the context, or `None` when

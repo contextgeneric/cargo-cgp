@@ -24,6 +24,9 @@ pub struct UndeclaredTrait {
     /// The trait's parameters the call does not give away, named in `bound` for the reader to
     /// replace.
     pub unresolved: Vec<String>,
+    /// Whether the name that `bound` has for the trait stands for it where the definition is. An
+    /// attribute with another name would not compile.
+    pub is_in_scope: bool,
 }
 
 /// Word an [`UndeclaredTrait`] into the `[CGP-E030]` header that replaces the raw `E0599`,
@@ -41,12 +44,15 @@ pub fn plan_undeclared_trait(undeclared: &UndeclaredTrait) -> String {
     format!("[{UNDECLARED_TRAIT}] the trait `{missing}` is used but not declared as a dependency")
 }
 
-/// The `help` accompanying the header, the fix the raw error never states: declare the trait
-/// with `#[uses(…)]` so it becomes a bound on the generated context and the call can resolve.
-/// `None` when the bound cannot be written. A parameter the call does not give away stays named,
-/// and the help says to replace it.
+/// The `help` accompanying the header, the fix the raw error never states: declare the trait with
+/// `#[uses(…)]` so it becomes a bound on the generated context and the call can resolve. `None`
+/// when the bound cannot be written, or names a trait that is not in scope. A parameter the call
+/// does not give away stays named, and the help says to replace it.
 pub fn undeclared_trait_help(undeclared: &UndeclaredTrait) -> Option<String> {
-    let bound = undeclared.bound.as_ref()?;
+    let bound = undeclared
+        .bound
+        .as_ref()
+        .filter(|_| undeclared.is_in_scope)?;
     let declare = format!("declare it as a dependency with `#[uses({bound})]`");
     Some(match undeclared.unresolved.len() {
         0 => declare,
