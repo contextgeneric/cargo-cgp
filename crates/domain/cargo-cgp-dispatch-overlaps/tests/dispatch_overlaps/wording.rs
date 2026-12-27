@@ -1,9 +1,9 @@
 //! Tests for the wording of an impl that overlaps a `#[cgp_auto_dispatch]` trait's blanket impl
 //! (`[CGP-E023]`).
 //!
-//! The header, the note, and the help are pure functions over the rustc-free
-//! [`AutoDispatchOverlap`] model, driven here over hand-built values. The decision fills the model
-//! in from the two impls that the compiler reports.
+//! `PlanAutoDispatchOverlap` and `HelpAutoDispatchOverlap` word the rustc-free
+//! [`AutoDispatchOverlap`] model, here over hand-built values. The decision fills the model in from
+//! the two impls that the compiler reports.
 
 use cargo_cgp_dispatch_overlaps::{
     AutoDispatchOverlap, HelpAutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap,

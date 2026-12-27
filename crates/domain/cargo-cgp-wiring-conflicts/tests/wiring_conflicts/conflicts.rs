@@ -1,8 +1,8 @@
 //! Tests for the duplicate-key wiring-conflict wording.
 //!
-//! Each shape's header is a pure function over its rustc-free model, so it is driven directly over
-//! hand-built conflicts, with no compiler, no diagnostic wrapper. The decision fills the same
-//! models in from the facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an
+//! The provider of each shape's header words its rustc-free model, here over hand-built conflicts,
+//! as does the one of the redirect collision's help. The decision fills the same models in from the
+//! facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an
 //! `@`-path renders in bare notation (no `Path!(…)` wrapper).
 
 use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};

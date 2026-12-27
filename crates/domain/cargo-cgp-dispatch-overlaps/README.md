@@ -16,7 +16,7 @@ impl names:
 
 ```rust
 use cargo_cgp_dispatch_overlaps::{
-    AutoDispatchOverlap, OverlapTarget, HelpAutoDispatchOverlap, PlanAutoDispatchOverlap,
+    AutoDispatchOverlap, HelpAutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap,
 };
 use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;

@@ -1,9 +1,8 @@
 //! Tests for the undeclared-trait wording (`[CGP-E030]`).
 //!
-//! `PlanUndeclaredTrait` and `HelpUndeclaredTrait` word the rustc-free
-//! [`UndeclaredTrait`] model, so they are driven directly over hand-built values. The decision
-//! fills the model in when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its `#[uses(…)]` list
-//! omits.
+//! `PlanUndeclaredTrait` and `HelpUndeclaredTrait` word the rustc-free [`UndeclaredTrait`] model,
+//! here over hand-built values. The decision fills the model in when a `#[cgp_fn]` or `#[cgp_impl]`
+//! body calls a trait its `#[uses(…)]` list omits.
 
 use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_undeclared_traits::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};

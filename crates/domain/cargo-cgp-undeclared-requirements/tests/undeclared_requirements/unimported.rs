@@ -1,8 +1,8 @@
 //! Tests for the unimported abstract-type wording (`[CGP-E035]`).
 //!
-//! `PlanUnimportedAbstractType` and `HelpUnimportedAbstractType` word the
-//! rustc-free [`UnimportedAbstractType`] model, here over hand-built values. The decision
-//! fills the model in when a CGP definition names an abstract type it never imports.
+//! `PlanUnimportedAbstractType` and `HelpUnimportedAbstractType` word the rustc-free
+//! [`UnimportedAbstractType`] model, here over hand-built values. The decision fills the model in
+//! when a CGP definition names an abstract type it never imports.
 
 use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_undeclared_requirements::{

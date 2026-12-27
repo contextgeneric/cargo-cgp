@@ -16,7 +16,7 @@ implementation:
 
 ```rust
 use cargo_cgp_entry_generics::{
-    EntryTable, LoopKeyWithoutVariable, HelpLoopKeyWithoutVariable, PlanLoopKeyWithoutVariable,
+    EntryTable, HelpLoopKeyWithoutVariable, LoopKeyWithoutVariable, PlanLoopKeyWithoutVariable,
 };
 use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;

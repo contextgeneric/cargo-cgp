@@ -1,8 +1,8 @@
 //! Tests for the undeclared-requirement wording (`[CGP-E036]`).
 //!
-//! `PlanUndeclaredRequirement` and `HelpUndeclaredRequirement` word the
-//! rustc-free [`UndeclaredRequirement`] model, here over hand-built values. The stage fills
-//! the model in when a `#[cgp_impl]` provider omits a bound its component requires of the context.
+//! `PlanUndeclaredRequirement` and `HelpUndeclaredRequirement` word the rustc-free
+//! [`UndeclaredRequirement`] model, here over hand-built values. The stage fills the model in when
+//! a `#[cgp_impl]` provider omits a bound its component requires of the context.
 
 use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_undeclared_requirements::{
