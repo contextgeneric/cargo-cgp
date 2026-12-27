@@ -18,8 +18,8 @@ cargo-cgp-stage = { workspace = true }
 cgp = { workspace = true }
 
 [dev-dependencies]
-cargo-cgp-stage-testing = { workspace = true }
 cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-stage-testing = { workspace = true }
 
 [lints]
 workspace = true
