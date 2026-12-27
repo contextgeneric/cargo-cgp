@@ -5,7 +5,7 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
     EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, StageComponent,
@@ -16,12 +16,14 @@ use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
     AttributeSource, CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule,
     ComponentPrivate, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
-    DerivedComponentNameStage, EntryKey, KeyNamesNoComponent, MisspelledKey, NameSlot,
-    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
-    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderHeader, ProviderNotDeclared, UnresolvedWiringName,
-    UnresolvedWiringOverflowStage,
+    DerivedComponentNameStage, EntryKey, HelpCgpImplProviderNotDeclared, HelpComponentNotImported,
+    HelpComponentNotInModule, HelpComponentPrivate, HelpConsumerTraitAsKey,
+    HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey, HelpPathTypeNotDeclared,
+    HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey, NameSlot, PathTypeNotDeclared,
+    PlanCgpImplProviderNotDeclared, PlanComponentNotImported, PlanComponentNotInModule,
+    PlanComponentPrivate, PlanConsumerTraitAsKey, PlanDerivedComponentName,
+    PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared, PlanProviderNotDeclared,
+    ProviderHeader, ProviderNotDeclared, UnresolvedWiringName, UnresolvedWiringOverflowStage,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -72,7 +74,7 @@ impl EarlyHeaderReader for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         DefIdTypeProviderComponent: UseType<&'static str>,
@@ -88,16 +90,27 @@ delegate_components! {
         ]>,
 
         @ClassPlannerComponent.UnresolvedWiringName: UseDispatch,
+        @ClassHelperComponent.UnresolvedWiringName: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
+        @ClassHelperComponent.ConsumerTraitAsKey: HelpConsumerTraitAsKey,
         @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
+        @ClassHelperComponent.ComponentNotImported: HelpComponentNotImported,
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassHelperComponent.ComponentNotInModule: HelpComponentNotInModule,
         @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
+        @ClassHelperComponent.ComponentPrivate: HelpComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
+        @ClassHelperComponent.DerivedComponentName: HelpDerivedComponentName,
         @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassHelperComponent.KeyNamesNoComponent: HelpKeyNamesNoComponent,
         @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
+        @ClassHelperComponent.MisspelledKey: HelpMisspelledKey,
         @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
+        @ClassHelperComponent.ProviderNotDeclared: HelpProviderNotDeclared,
         @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
+        @ClassHelperComponent.CgpImplProviderNotDeclared: HelpCgpImplProviderNotDeclared,
         @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
+        @ClassHelperComponent.PathTypeNotDeclared: HelpPathTypeNotDeclared,
     }
 }
 
@@ -167,7 +180,7 @@ fn each_mistake_is_reported_by_its_stage() {
 
     let derived = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
     assert!(derived.plan.header.starts_with("[CGP-E070]"));
-    assert_eq!(derived.plan.helps.len(), 1);
+    assert_eq!(derived.helps.len(), 1);
 
     let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
     cx.marked = vec![("GreetHello", "here::GreeterComponent")];
@@ -178,7 +191,7 @@ fn each_mistake_is_reported_by_its_stage() {
         panic!("the stage reshapes the error on a private key");
     };
     assert!(private.plan.header.starts_with("[CGP-E041]"));
-    assert_eq!(private.plan.helps.len(), 1);
+    assert_eq!(private.helps.len(), 1);
 }
 
 // Property: of the two errors on one header, the first is reworded and the second dropped, in

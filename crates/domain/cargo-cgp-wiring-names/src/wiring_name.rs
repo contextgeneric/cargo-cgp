@@ -3,7 +3,9 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 use crate::code::{
@@ -158,35 +160,8 @@ pub struct PathTypeNotDeclared {
     pub whole_segment: bool,
 }
 
-/// The coded header for a consumer trait written as a key.
-pub fn plan_consumer_trait_as_key(name: &ConsumerTraitAsKey) -> String {
-    format!(
-        "[{CONSUMER_TRAIT_AS_KEY}] the wiring key `{}` is a consumer trait, but a key names a \
-         component",
-        name.consumer,
-    )
-}
-
-/// The `help` that names the component the key should name.
-pub fn consumer_trait_as_key_help(name: &ConsumerTraitAsKey) -> String {
-    format!("name its component instead: `{}`", name.component)
-}
-
-/// The coded header for a component that is not in scope.
-pub fn plan_component_not_imported(name: &ComponentNotImported) -> String {
-    format!(
-        "[{COMPONENT_NOT_IMPORTED}] the component `{}` is not in scope",
-        name.component
-    )
-}
-
-/// The `help` that names the component's import.
-pub fn component_not_imported_help(name: &ComponentNotImported) -> String {
-    format!("import it with `use {};`", name.path)
-}
-
-/// The message of the fix that imports a component not in scope, the structured form of
-/// [`component_not_imported_help`]: the inserted line, [`component_import_line`], shows the path.
+/// The message of the fix that imports a component not in scope, the structured form of what
+/// [`HelpComponentNotImported`] says: the inserted line, [`component_import_line`], shows the path.
 pub const COMPONENT_IMPORT_FIX_MESSAGE: &str = "import the component";
 
 /// The `use` line that imports a component by `path`, as the fix inserts it at the start of a
@@ -198,99 +173,6 @@ pub fn component_import_line(path: &str, module_has_use: bool, indent: &str) -> 
     format!("{indent}use {path};\n{blank_line}")
 }
 
-/// The coded header for a component that the module a header names its trait through lacks.
-pub fn plan_component_not_in_module(name: &ComponentNotInModule) -> String {
-    let ComponentNotInModule {
-        component, module, ..
-    } = name;
-    format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is not in module `{module}`")
-}
-
-/// The `note` that says why the macro looks for the component in that module, which the header
-/// alone does not show.
-pub fn component_not_in_module_note(name: &ComponentNotInModule) -> String {
-    format!(
-        "the header names its provider trait through `{}`, so the macro names the trait's component \
-         through that module too",
-        name.module
-    )
-}
-
-/// The `help` that names the trait through its component's module, or re-exports the component.
-pub fn component_not_in_module_help(name: &ComponentNotInModule) -> String {
-    let ComponentNotInModule {
-        component,
-        module,
-        trait_path,
-    } = name;
-    format!(
-        "name the trait as `{trait_path}`, through the module that defines its component, or \
-         re-export `{component}` from `{module}` beside the trait"
-    )
-}
-
-/// The coded header for a component that its crate does not export.
-pub fn plan_component_private(name: &ComponentPrivate) -> String {
-    let ComponentPrivate {
-        component,
-        crate_name,
-        ..
-    } = name;
-    format!("[{COMPONENT_NOT_IMPORTED}] the component `{component}` is private in `{crate_name}`")
-}
-
-/// The `help` that asks the crate to export the component, since no edit of the program can name
-/// it.
-pub fn component_private_help(name: &ComponentPrivate) -> String {
-    let ComponentPrivate {
-        component,
-        crate_name,
-        exported_trait,
-    } = name;
-    format!("export `{component}` from `{crate_name}` beside the trait `{exported_trait}`")
-}
-
-/// The coded header for a derived name that is not the component's.
-pub fn plan_derived_component_name(name: &DerivedComponentName) -> String {
-    let DerivedComponentName {
-        derived,
-        written,
-        provider_trait,
-        component,
-        ..
-    } = name;
-    format!(
-        "[{DERIVED_COMPONENT_NAME}] the header derives the component `{derived}` from the trait \
-         name `{written}`, but the component of `{provider_trait}` is `{component}`"
-    )
-}
-
-/// The `note` that says why the component's import reads as unused, when the module imports the
-/// component by name and the header names its trait under another name.
-pub fn derived_component_name_note(name: &DerivedComponentName) -> Option<String> {
-    let DerivedComponentName {
-        written,
-        provider_trait,
-        component,
-        imports_component,
-        ..
-    } = name;
-    (*imports_component && written != provider_trait).then(|| {
-        format!(
-            "`{written}` imports `{provider_trait}` under another name, so the import of \
-             `{component}` reads as unused while the header names `{written}`"
-        )
-    })
-}
-
-/// The `help` that names the component in the header's attribute, when the program can name it.
-pub fn derived_component_name_help(name: &DerivedComponentName) -> Option<String> {
-    let attribute = name.attribute.as_ref()?;
-    Some(format!(
-        "name the component in the attribute: `{attribute}`"
-    ))
-}
-
 /// The message that a similar component exists, which its name follows: in a help as text, or in a
 /// fix as the edit.
 pub const SIMILAR_COMPONENT_MESSAGE: &str = "a component with a similar name exists";
@@ -300,77 +182,18 @@ fn unknown_key_header(key: &str) -> String {
     format!("[{KEY_NAMES_NO_COMPONENT}] the wiring key `{key}` names no component")
 }
 
-/// The coded header for a key that names no component.
-pub fn plan_key_names_no_component(name: &KeyNamesNoComponent) -> String {
-    unknown_key_header(&name.key)
-}
-
-/// The `help` that names the component of the consumer trait the key was guessed from.
-pub fn key_names_no_component_help(name: &KeyNamesNoComponent) -> String {
-    format!(
-        "name the component of `{}` instead: `{}`",
-        name.consumer, name.component
-    )
-}
-
-/// The coded header for a wired provider that is not declared.
-pub fn plan_provider_not_declared(name: &ProviderNotDeclared) -> String {
-    let ProviderNotDeclared { provider, key, .. } = name;
-    format!("[{PROVIDER_NOT_DECLARED}] the provider `{provider}` wired for `{key}` is not declared")
-}
-
-/// The `help` that names a provider with a similar name, or `None` without one.
-pub fn provider_not_declared_help(name: &ProviderNotDeclared) -> Option<String> {
-    let ProviderNotDeclared { key, near_miss, .. } = name;
-    near_miss
-        .as_ref()
-        .map(|near_miss| format!("a provider of `{key}` with a similar name exists: `{near_miss}`"))
-}
-
-/// The coded header for a `#[cgp_impl]` provider that is not declared.
-pub fn plan_cgp_impl_provider_not_declared(name: &CgpImplProviderNotDeclared) -> String {
-    format!(
-        "[{CGP_IMPL_PROVIDER_NOT_DECLARED}] the provider `{}` is not declared",
-        name.provider
-    )
-}
-
-/// The `help` that declares the provider with the `new` keyword.
-pub fn cgp_impl_provider_not_declared_help(name: &CgpImplProviderNotDeclared) -> String {
-    format!("declare it with `#[cgp_impl(new {})]`", name.provider)
-}
-
-/// The coded header for a type in an `@`-path that is not declared.
-pub fn plan_path_type_not_declared(name: &PathTypeNotDeclared) -> String {
-    format!(
-        "[{PATH_TYPE_NOT_DECLARED}] the type `{}` in a wiring path is not declared",
-        name.name
-    )
-}
-
-/// The `help` that names the fix for a type that is a segment of the path by itself, or `None` for
-/// a type nested in a segment.
-pub fn path_type_not_declared_help(name: &PathTypeNotDeclared) -> Option<String> {
-    let PathTypeNotDeclared {
-        name,
-        whole_segment,
-    } = name;
-    whole_segment.then(|| {
-        format!(
-            "declare or import the type `{name}`, or write the segment in lowercase to make it a \
-             symbol"
-        )
-    })
-}
-
 /// Plans a consumer trait written as a key (`[CGP-E040]`).
 #[cgp_impl(new PlanConsumerTraitAsKey)]
 impl ClassPlanner<ConsumerTraitAsKey> {
-    fn plan_class(&self, class: &ConsumerTraitAsKey) -> ClassPlan {
+    fn plan_class(&self, name: &ConsumerTraitAsKey) -> ClassPlan {
         ClassPlan {
-            header: plan_consumer_trait_as_key(class),
+            header: format!(
+                "[{CONSUMER_TRAIT_AS_KEY}] the wiring key `{}` is a consumer trait, but a key \
+                 names a component",
+                name.consumer,
+            ),
             notes: Vec::new(),
-            helps: vec![consumer_trait_as_key_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -379,14 +202,25 @@ impl ClassPlanner<ConsumerTraitAsKey> {
     }
 }
 
+/// Helps with a consumer trait written as a key: the component that the key should name.
+#[cgp_impl(new HelpConsumerTraitAsKey)]
+impl ClassHelper<ConsumerTraitAsKey> {
+    fn class_helps(&self, name: &ConsumerTraitAsKey) -> Vec<String> {
+        vec![format!("name its component instead: `{}`", name.component)]
+    }
+}
+
 /// Plans a component that is not in scope (`[CGP-E041]`).
 #[cgp_impl(new PlanComponentNotImported)]
 impl ClassPlanner<ComponentNotImported> {
-    fn plan_class(&self, class: &ComponentNotImported) -> ClassPlan {
+    fn plan_class(&self, name: &ComponentNotImported) -> ClassPlan {
         ClassPlan {
-            header: plan_component_not_imported(class),
+            header: format!(
+                "[{COMPONENT_NOT_IMPORTED}] the component `{}` is not in scope",
+                name.component
+            ),
             notes: Vec::new(),
-            helps: vec![component_not_imported_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -395,15 +229,31 @@ impl ClassPlanner<ComponentNotImported> {
     }
 }
 
-/// Plans a component that the module of a header's trait lacks (`[CGP-E041]`), with the reason the
-/// macro looks there.
+/// Helps with a component that is not in scope: the component's import.
+#[cgp_impl(new HelpComponentNotImported)]
+impl ClassHelper<ComponentNotImported> {
+    fn class_helps(&self, name: &ComponentNotImported) -> Vec<String> {
+        vec![format!("import it with `use {};`", name.path)]
+    }
+}
+
+/// Plans a component that the module of a header's trait lacks (`[CGP-E041]`), with a note on why
+/// the macro looks there, which the header alone does not show.
 #[cgp_impl(new PlanComponentNotInModule)]
 impl ClassPlanner<ComponentNotInModule> {
-    fn plan_class(&self, class: &ComponentNotInModule) -> ClassPlan {
+    fn plan_class(&self, name: &ComponentNotInModule) -> ClassPlan {
+        let ComponentNotInModule {
+            component, module, ..
+        } = name;
         ClassPlan {
-            header: plan_component_not_in_module(class),
-            notes: vec![component_not_in_module_note(class)],
-            helps: vec![component_not_in_module_help(class)],
+            header: format!(
+                "[{COMPONENT_NOT_IMPORTED}] the component `{component}` is not in module `{module}`"
+            ),
+            notes: vec![format!(
+                "the header names its provider trait through `{module}`, so the macro names the \
+                 trait's component through that module too"
+            )],
+            helps: Vec::new(),
         }
     }
 
@@ -412,14 +262,38 @@ impl ClassPlanner<ComponentNotInModule> {
     }
 }
 
+/// Helps with a component that the module of a header's trait lacks: name the trait through its
+/// component's module, or re-export the component.
+#[cgp_impl(new HelpComponentNotInModule)]
+impl ClassHelper<ComponentNotInModule> {
+    fn class_helps(&self, name: &ComponentNotInModule) -> Vec<String> {
+        let ComponentNotInModule {
+            component,
+            module,
+            trait_path,
+        } = name;
+        vec![format!(
+            "name the trait as `{trait_path}`, through the module that defines its component, or \
+             re-export `{component}` from `{module}` beside the trait"
+        )]
+    }
+}
+
 /// Plans a component that its crate does not export (`[CGP-E041]`).
 #[cgp_impl(new PlanComponentPrivate)]
 impl ClassPlanner<ComponentPrivate> {
-    fn plan_class(&self, class: &ComponentPrivate) -> ClassPlan {
+    fn plan_class(&self, name: &ComponentPrivate) -> ClassPlan {
+        let ComponentPrivate {
+            component,
+            crate_name,
+            ..
+        } = name;
         ClassPlan {
-            header: plan_component_private(class),
+            header: format!(
+                "[{COMPONENT_NOT_IMPORTED}] the component `{component}` is private in `{crate_name}`"
+            ),
             notes: Vec::new(),
-            helps: vec![component_private_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -428,15 +302,49 @@ impl ClassPlanner<ComponentPrivate> {
     }
 }
 
-/// Plans a derived name that is not the component's (`[CGP-E070]`), with a note when the
-/// component's import reads as unused, and a help when the program can name the component.
+/// Helps with a component that its crate does not export: ask the crate to export it, since no edit
+/// of the program can name it.
+#[cgp_impl(new HelpComponentPrivate)]
+impl ClassHelper<ComponentPrivate> {
+    fn class_helps(&self, name: &ComponentPrivate) -> Vec<String> {
+        let ComponentPrivate {
+            component,
+            crate_name,
+            exported_trait,
+        } = name;
+        vec![format!(
+            "export `{component}` from `{crate_name}` beside the trait `{exported_trait}`"
+        )]
+    }
+}
+
+/// Plans a derived name that is not the component's (`[CGP-E070]`). A note says why the component's
+/// import reads as unused, when the module imports the component by name and the header names its
+/// trait under another name.
 #[cgp_impl(new PlanDerivedComponentName)]
 impl ClassPlanner<DerivedComponentName> {
-    fn plan_class(&self, class: &DerivedComponentName) -> ClassPlan {
+    fn plan_class(&self, name: &DerivedComponentName) -> ClassPlan {
+        let DerivedComponentName {
+            derived,
+            written,
+            provider_trait,
+            component,
+            imports_component,
+            ..
+        } = name;
+        let why = (*imports_component && written != provider_trait).then(|| {
+            format!(
+                "`{written}` imports `{provider_trait}` under another name, so the import of \
+                 `{component}` reads as unused while the header names `{written}`"
+            )
+        });
         ClassPlan {
-            header: plan_derived_component_name(class),
-            notes: derived_component_name_note(class).into_iter().collect(),
-            helps: derived_component_name_help(class).into_iter().collect(),
+            header: format!(
+                "[{DERIVED_COMPONENT_NAME}] the header derives the component `{derived}` from the \
+                 trait name `{written}`, but the component of `{provider_trait}` is `{component}`"
+            ),
+            notes: why.into_iter().collect(),
+            helps: Vec::new(),
         }
     }
 
@@ -445,19 +353,45 @@ impl ClassPlanner<DerivedComponentName> {
     }
 }
 
+/// Helps with a derived name that is not the component's: the component named in the header's
+/// attribute. There is no help when the program cannot name the component.
+#[cgp_impl(new HelpDerivedComponentName)]
+impl ClassHelper<DerivedComponentName> {
+    fn class_helps(&self, name: &DerivedComponentName) -> Vec<String> {
+        let Some(attribute) = name.attribute.as_ref() else {
+            return Vec::new();
+        };
+        vec![format!(
+            "name the component in the attribute: `{attribute}`"
+        )]
+    }
+}
+
 /// Plans a key that names no component (`[CGP-E042]`).
 #[cgp_impl(new PlanKeyNamesNoComponent)]
 impl ClassPlanner<KeyNamesNoComponent> {
-    fn plan_class(&self, class: &KeyNamesNoComponent) -> ClassPlan {
+    fn plan_class(&self, name: &KeyNamesNoComponent) -> ClassPlan {
         ClassPlan {
-            header: plan_key_names_no_component(class),
+            header: unknown_key_header(&name.key),
             notes: Vec::new(),
-            helps: vec![key_names_no_component_help(class)],
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &KeyNamesNoComponent) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a key that names no component: the component of the consumer trait that the key was
+/// guessed from.
+#[cgp_impl(new HelpKeyNamesNoComponent)]
+impl ClassHelper<KeyNamesNoComponent> {
+    fn class_helps(&self, name: &KeyNamesNoComponent) -> Vec<String> {
+        vec![format!(
+            "name the component of `{}` instead: `{}`",
+            name.consumer, name.component
+        )]
     }
 }
 
@@ -468,10 +402,7 @@ impl ClassPlanner<MisspelledKey> {
         ClassPlan {
             header: unknown_key_header(&class.key),
             notes: Vec::new(),
-            helps: vec![format!(
-                "{SIMILAR_COMPONENT_MESSAGE}: `{}`",
-                class.component
-            )],
+            helps: Vec::new(),
         }
     }
 
@@ -480,14 +411,28 @@ impl ClassPlanner<MisspelledKey> {
     }
 }
 
-/// Plans a wired provider that is not declared (`[CGP-E043]`), with a help for a near miss.
+/// Helps with a key that is close to a component's name: the component.
+#[cgp_impl(new HelpMisspelledKey)]
+impl ClassHelper<MisspelledKey> {
+    fn class_helps(&self, class: &MisspelledKey) -> Vec<String> {
+        vec![format!(
+            "{SIMILAR_COMPONENT_MESSAGE}: `{}`",
+            class.component
+        )]
+    }
+}
+
+/// Plans a wired provider that is not declared (`[CGP-E043]`).
 #[cgp_impl(new PlanProviderNotDeclared)]
 impl ClassPlanner<ProviderNotDeclared> {
-    fn plan_class(&self, class: &ProviderNotDeclared) -> ClassPlan {
+    fn plan_class(&self, name: &ProviderNotDeclared) -> ClassPlan {
+        let ProviderNotDeclared { provider, key, .. } = name;
         ClassPlan {
-            header: plan_provider_not_declared(class),
+            header: format!(
+                "[{PROVIDER_NOT_DECLARED}] the provider `{provider}` wired for `{key}` is not declared"
+            ),
             notes: Vec::new(),
-            helps: provider_not_declared_help(class).into_iter().collect(),
+            helps: Vec::new(),
         }
     }
 
@@ -496,14 +441,30 @@ impl ClassPlanner<ProviderNotDeclared> {
     }
 }
 
+/// Helps with a wired provider that is not declared: a provider with a similar name. There is no
+/// help without one.
+#[cgp_impl(new HelpProviderNotDeclared)]
+impl ClassHelper<ProviderNotDeclared> {
+    fn class_helps(&self, name: &ProviderNotDeclared) -> Vec<String> {
+        let ProviderNotDeclared { key, near_miss, .. } = name;
+        let help = near_miss.as_ref().map(|near_miss| {
+            format!("a provider of `{key}` with a similar name exists: `{near_miss}`")
+        });
+        help.into_iter().collect()
+    }
+}
+
 /// Plans a `#[cgp_impl]` provider that is not declared (`[CGP-E038]`).
 #[cgp_impl(new PlanCgpImplProviderNotDeclared)]
 impl ClassPlanner<CgpImplProviderNotDeclared> {
-    fn plan_class(&self, class: &CgpImplProviderNotDeclared) -> ClassPlan {
+    fn plan_class(&self, name: &CgpImplProviderNotDeclared) -> ClassPlan {
         ClassPlan {
-            header: plan_cgp_impl_provider_not_declared(class),
+            header: format!(
+                "[{CGP_IMPL_PROVIDER_NOT_DECLARED}] the provider `{}` is not declared",
+                name.provider
+            ),
             notes: Vec::new(),
-            helps: vec![cgp_impl_provider_not_declared_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -512,19 +473,51 @@ impl ClassPlanner<CgpImplProviderNotDeclared> {
     }
 }
 
-/// Plans a type in an `@`-path that is not declared (`[CGP-E044]`), with a help for a whole
-/// segment.
+/// Helps with a `#[cgp_impl]` provider that is not declared: the `new` keyword, which declares it.
+#[cgp_impl(new HelpCgpImplProviderNotDeclared)]
+impl ClassHelper<CgpImplProviderNotDeclared> {
+    fn class_helps(&self, name: &CgpImplProviderNotDeclared) -> Vec<String> {
+        vec![format!(
+            "declare it with `#[cgp_impl(new {})]`",
+            name.provider
+        )]
+    }
+}
+
+/// Plans a type in an `@`-path that is not declared (`[CGP-E044]`).
 #[cgp_impl(new PlanPathTypeNotDeclared)]
 impl ClassPlanner<PathTypeNotDeclared> {
-    fn plan_class(&self, class: &PathTypeNotDeclared) -> ClassPlan {
+    fn plan_class(&self, name: &PathTypeNotDeclared) -> ClassPlan {
         ClassPlan {
-            header: plan_path_type_not_declared(class),
+            header: format!(
+                "[{PATH_TYPE_NOT_DECLARED}] the type `{}` in a wiring path is not declared",
+                name.name
+            ),
             notes: Vec::new(),
-            helps: path_type_not_declared_help(class).into_iter().collect(),
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &PathTypeNotDeclared) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a type in an `@`-path that is not declared, when the type is a segment of the path by
+/// itself. There is no help for a type nested in a segment.
+#[cgp_impl(new HelpPathTypeNotDeclared)]
+impl ClassHelper<PathTypeNotDeclared> {
+    fn class_helps(&self, name: &PathTypeNotDeclared) -> Vec<String> {
+        let PathTypeNotDeclared {
+            name,
+            whole_segment,
+        } = name;
+        let help = whole_segment.then(|| {
+            format!(
+                "declare or import the type `{name}`, or write the segment in lowercase to make \
+                 it a symbol"
+            )
+        });
+        help.into_iter().collect()
     }
 }

@@ -15,8 +15,8 @@ in scope, or none at all. A provider, or a type in a path, may never be declared
 provider may also derive a component that its module lacks, or one whose name differs:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_wiring_names::{ConsumerTraitAsKey, PlanConsumerTraitAsKey};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_wiring_names::{ConsumerTraitAsKey, HelpConsumerTraitAsKey, PlanConsumerTraitAsKey};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +25,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanConsumerTraitAsKey,
+        ClassHelperComponent: HelpConsumerTraitAsKey,
     }
 }
 
@@ -39,7 +40,7 @@ assert_eq!(
     "[CGP-E040] the wiring key `CanGreet` is a consumer trait, but a key names a component",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["name its component instead: `GreeterComponent`"],
 );
 ```

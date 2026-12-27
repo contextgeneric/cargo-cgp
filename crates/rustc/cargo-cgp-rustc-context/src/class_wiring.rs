@@ -1,5 +1,5 @@
 //! The wiring, on the compiler's context, of the facts that the decisions on each class of mistake
-//! ask, and of the planners that word a class. The passes over name resolution's errors reach no
+//! ask, and of the providers that word a class. The passes over name resolution's errors reach no
 //! context of the emitter, so they word what they find through this one.
 
 use cargo_cgp_body_mistakes::{
@@ -29,7 +29,7 @@ use cargo_cgp_module_types::{
     AliasUseFinderComponent, DefinitionContextReaderComponent, ModuleAliasReaderComponent,
     ModuleTypeListerComponent,
 };
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
 use cargo_cgp_rustc_body_mistakes::{
     AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
@@ -196,7 +196,7 @@ delegate_components! {
         TraitSearcherComponent: SearchTraits,
         PathTraitReaderComponent: ReadResolvedPaths,
         PrecedingTextReaderComponent: ReadSourceBefore,
-        ClassPlannerComponent: SharedWordings,
+        [ClassHelperComponent, ClassPlannerComponent]: SharedWordings,
     }
 }
 
@@ -288,6 +288,6 @@ check_components! {
         PathTraitReaderComponent,
         TraitSearcherComponent,
         PrecedingTextReaderComponent,
-        ClassPlannerComponent: UnresolvedWiringName,
+        [ClassHelperComponent, ClassPlannerComponent]: UnresolvedWiringName,
     }
 }

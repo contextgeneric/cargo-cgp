@@ -3,11 +3,11 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadEarlyHeaders, CanReadUnprovableRequirements, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasFactCx, HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
@@ -21,7 +21,7 @@ use crate::{
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
 /// type belongs and suggests `dyn`; the reshape names the component the key should be.
 #[cgp_impl(new ConsumerTraitAsKeyStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<ConsumerTraitAsKey>)]
+#[uses(CanReadDiagnostic, CanHelpClass<ConsumerTraitAsKey>, CanPlanClass<ConsumerTraitAsKey>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -35,7 +35,7 @@ where
         let name = self
             .fact_cx(handle?)
             .classify_consumer_trait_as_key(caret)?;
-        Some(Claim::Take(self.reshape_of(&name)))
+        Some(Claim::Take(self.reshape_class(&name)))
     }
 }
 
@@ -70,6 +70,7 @@ pub trait HasReportedHeaders {
     HasReportedHeaders,
     CanReadEarlyHeaders,
     HasMissingMarkerImpls,
+    CanHelpClass<UnresolvedWiringName>,
     CanPlanClass<UnresolvedWiringName>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
@@ -100,7 +101,7 @@ impl<Handle> Stage<Handle> {
             return Some(Claim::Drop);
         }
         reported.push(header);
-        Some(Claim::Take(self.reshape_of(&mistake)))
+        Some(Claim::Take(self.reshape_class(&mistake)))
     }
 }
 
