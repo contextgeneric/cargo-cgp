@@ -1036,6 +1036,7 @@ dependencies = [
  "cargo-cgp-byte-range",
  "cargo-cgp-caret",
  "cargo-cgp-cause",
+ "cargo-cgp-item-names",
  "cargo-cgp-leaf",
  "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-blanket-traits",
