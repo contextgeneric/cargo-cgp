@@ -44,6 +44,7 @@ pub mod log_call_types {
 
 /// Listing the log calls at a place.
 #[cgp_component(LogCallLister)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasLogCallTypes.LogCall)]
 pub trait CanListLogCalls {
     /// The log calls at `caret`, in the order of the crate's bodies. `#[handle_log]` puts what it
@@ -57,6 +58,7 @@ pub trait CanListLogCalls {
 
 /// Checking whether a type can be logged.
 #[cgp_component(LogValueChecker)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanCheckLogValue {
     /// Whether `ty` implements CGP's `LogValue`, by the impls and by the bounds that `function` and
@@ -71,6 +73,7 @@ pub trait CanCheckLogValue {
 
 /// Checking how a type can be formatted.
 #[cgp_component(FormattingChecker)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckFormatting {
     /// Whether `ty` implements the standard `Debug`, without any bound to rely on.

@@ -28,6 +28,7 @@ pub mod written_alias_types {
 
 /// Reading how a type is written.
 #[cgp_component(WrittenAliasReader)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasTyType.Ty, HasWrittenAliasType.WrittenAlias)]
 pub trait CanReadWrittenAlias {
     /// What `ty` is written over when it is an associated type or a hidden one, or `None` for a

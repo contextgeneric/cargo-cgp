@@ -31,11 +31,7 @@ use cargo_cgp_module_types::{
 };
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_rejected_derives::LocalEnumListerComponent;
-use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
-    ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
-    ReadTryDesugarings, RecognizeErrorTraitByCrate,
-};
+use cargo_cgp_rustc_body_mistakes::BodyMistakeReaders;
 use cargo_cgp_rustc_builder_mistakes::BuilderMistakeReaders;
 use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_dispatch_overlaps::DispatchOverlapReaders;
@@ -100,19 +96,9 @@ delegate_components! {
         @cargo_cgp.builder_mistakes: BuilderMistakeReaders,
         @cargo_cgp.module_types: ModuleTypeReaders,
         @cargo_cgp.dispatch_overlaps: DispatchOverlapReaders,
+        @cargo_cgp.body_mistakes: BodyMistakeReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         LocalEnumListerComponent: ScanLocalEnums,
-        QuestionMarkListerComponent: ReadTryDesugarings,
-        ErrorCallListerComponent: ReadQualifiedCalls,
-        MatchedErrorReaderComponent: ReadMatchOfError,
-        ReturnedErrorReaderComponent: ReadSignatureOutput,
-        ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
-        RaisedSourceListerComponent: ReadRaiseClauses,
-        LifetimeNamerComponent: NameErasedLifetimes,
-        LogCallListerComponent: ReadLogCalls,
-        LogValueCheckerComponent: AskSolverForLogValue,
-        FormattingCheckerComponent: AskSolverForFormatting,
-        WrittenAliasReaderComponent: ReadAliasKind,
         ReceiverTypeReaderComponent: ReadReceiverBinding,
         ImplParamFinderComponent: FindAmongImplGenerics,
         HeldTypeRecognizerComponent: SearchTypeArguments,

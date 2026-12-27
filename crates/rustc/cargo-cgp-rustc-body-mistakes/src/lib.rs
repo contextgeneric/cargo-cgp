@@ -15,6 +15,7 @@ extern crate rustc_span;
 mod body_mistake;
 mod bound_name;
 mod named_lifetimes;
+mod readers;
 
 pub use body_mistake::{
     AskSolverForFormatting, AskSolverForLogValue, ReadAliasKind, ReadLogCalls, ReadMatchOfError,
@@ -22,3 +23,4 @@ pub use body_mistake::{
     RecognizeErrorTraitByCrate,
 };
 pub use named_lifetimes::NameErasedLifetimes;
+pub use readers::BodyMistakeReaders;

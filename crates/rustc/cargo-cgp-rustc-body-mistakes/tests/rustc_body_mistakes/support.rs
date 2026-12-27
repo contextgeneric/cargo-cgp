@@ -1,17 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_body_mistakes::{
-    ErrorCallListerComponent, ErrorTraitRecognizerComponent, FormattingCheckerComponent,
-    LifetimeNamerComponent, LogCallListerComponent, LogValueCheckerComponent,
-    MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
-    ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
-};
 use cargo_cgp_facts::{CallTypeProviderComponent, ItemNamerComponent};
-use cargo_cgp_rustc_body_mistakes::{
-    AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
-    ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
-    ReadTryDesugarings, RecognizeErrorTraitByCrate,
-};
+use cargo_cgp_rustc_body_mistakes::BodyMistakeReaders;
 use cargo_cgp_rustc_handle::{NameItemByDefId, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
@@ -32,19 +22,9 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.body_mistakes: BodyMistakeReaders,
         CallTypeProviderComponent: UseType<HirId>,
-        ErrorCallListerComponent: ReadQualifiedCalls,
-        ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
-        FormattingCheckerComponent: AskSolverForFormatting,
         ItemNamerComponent: NameItemByDefId,
-        LogCallListerComponent: ReadLogCalls,
-        LogValueCheckerComponent: AskSolverForLogValue,
-        MatchedErrorReaderComponent: ReadMatchOfError,
-        QuestionMarkListerComponent: ReadTryDesugarings,
-        RaisedSourceListerComponent: ReadRaiseClauses,
-        LifetimeNamerComponent: NameErasedLifetimes,
-        ReturnedErrorReaderComponent: ReadSignatureOutput,
-        WrittenAliasReaderComponent: ReadAliasKind,
     }
 }
 

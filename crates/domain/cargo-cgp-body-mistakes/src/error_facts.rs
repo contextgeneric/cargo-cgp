@@ -50,6 +50,7 @@ pub mod error_body_types {
 
 /// Listing the `?`s at a place.
 #[cgp_component(QuestionMarkLister)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasErrorBodyTypes.QuestionMark)]
 pub trait CanListQuestionMarks {
     /// Every `?` of this crate that ends where `caret` does, with `caret` inside the expression
@@ -61,6 +62,7 @@ pub trait CanListQuestionMarks {
 
 /// Listing the calls that raise or wrap an error at a place.
 #[cgp_component(ErrorCallLister)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasErrorBodyTypes.ErrorCall)]
 pub trait CanListErrorCalls {
     /// The calls of this crate that overlap `caret` and are of one of the [kinds](ErrorCallKind),
@@ -76,6 +78,7 @@ pub trait CanListErrorCalls {
 
 /// Reading the error that a raise or wrap call is about.
 #[cgp_component(MatchedErrorReader)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasCallType.Call, HasTyType.Ty)]
 pub trait CanReadMatchedError {
     /// The error type of the `Result` whose error `call` raises or wraps, or `None` when it cannot
@@ -90,6 +93,7 @@ pub trait CanReadMatchedError {
 
 /// Reading the error that a function returns.
 #[cgp_component(ReturnedErrorReader)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReadReturnedError {
     /// The error type of the `Result` that `function` declares to return, or `None` when it returns
@@ -105,6 +109,7 @@ pub trait CanReadReturnedError {
 
 /// Recognizing the trait of the abstract error.
 #[cgp_component(ErrorTraitRecognizer)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeErrorTrait {
     /// Whether `trait_did` is CGP's own `HasErrorType`. A trait of the program with the same name
@@ -114,6 +119,7 @@ pub trait CanRecognizeErrorTrait {
 
 /// Listing the errors that an impl can raise.
 #[cgp_component(RaisedSourceLister)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanListRaisedSources {
     /// The source types of the bounds that the impl `impl_did` states by CGP's trait that raises an
@@ -130,6 +136,7 @@ pub trait CanListRaisedSources {
 
 /// Writing a type that borrows as a bound can.
 #[cgp_component(LifetimeNamer)]
+#[prefix(@cargo_cgp.body_mistakes in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanNameLifetimes {
     /// `source` with a name in place of each lifetime that was erased from it, and those names, as
