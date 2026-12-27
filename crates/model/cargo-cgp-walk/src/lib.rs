@@ -6,6 +6,7 @@ mod children;
 mod context;
 mod depth_cap;
 mod dispatch_step;
+mod first_round;
 mod growth;
 mod identity;
 mod known_loops;
@@ -32,6 +33,7 @@ pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use depth_cap::{DepthCapGetter, DepthCapGetterComponent, HasDepthCap, MAX_DEPTH, UseMaxDepth};
 pub use dispatch_step::CanNameDispatchStep;
+pub use first_round::first_round_causes;
 pub use growth::{CanFollowGrowth, GROWING_ROUNDS, GROWTH_WINDOW, MAX_GROWTH, MAX_SIZE};
 pub use identity::{
     CanBuildNodeKey, CanEraseLifetimes, CanFingerprint, FingerprintTypeProvider,

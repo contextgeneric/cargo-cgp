@@ -2,6 +2,7 @@ pub mod children;
 pub mod contexts;
 pub mod dispatch;
 pub mod fact_cx;
+pub mod first_round;
 pub mod growth;
 pub mod guards;
 pub mod known_loops;

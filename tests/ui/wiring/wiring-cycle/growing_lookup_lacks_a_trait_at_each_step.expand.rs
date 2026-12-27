@@ -1,12 +1,11 @@
 #![feature(prelude_import)]
 //! A lookup that grows without an end, where each larger type also lacks a trait of its own.
 //!
-//! `ShowNested` shows a `T` by showing a `Vec<T>`, and asks for `T: IsNamed`. The tool lists that
-//! bound for `u8` and for each larger type up to the depth of its search, and adds a note that the
-//! lookup grows. The first bound alone says what is missing.
+//! `ShowNested` shows a `T` by showing a `Vec<T>`, and asks for `T: IsNamed`. Every larger type
+//! lacks that trait too. The tool reports the bound for `u8` alone, and a note says that the lookup
+//! grows as well.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

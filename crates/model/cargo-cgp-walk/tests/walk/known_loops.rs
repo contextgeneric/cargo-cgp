@@ -153,3 +153,39 @@ fn a_round_counts_once_the_route_goes_on_from_it() {
         assert_eq!(rounds_before_end(&route, stages), expected, "{route:?}");
     }
 }
+
+// Property: a route is in the last round of the loop, among those that grow, that it goes through
+//   most often, and in the first round when it goes through none. A loop that was given up does not
+//   count.
+#[test]
+fn the_round_of_a_route_is_counted_by_the_loops_that_grow() {
+    let nested = [on("Nested")].repeat(3);
+    let both = [on("Bundle"), on("Pair")].repeat(3);
+    let route = [on("Nested")].repeat(3);
+    let mixed = [&route[..], &both[..]].concat();
+    for (learned, route, expected) in [
+        (vec![], &route, 0),
+        (vec![(&nested, LoopEnd::GivenUp)], &route, 0),
+        (vec![(&nested, LoopEnd::Grows)], &route, 2),
+        (vec![(&nested, LoopEnd::Grows)], &both, 0),
+        (
+            vec![(&both, LoopEnd::Grows), (&nested, LoopEnd::GivenUp)],
+            &mixed,
+            2,
+        ),
+        (
+            vec![
+                (&nested[..2].to_vec(), LoopEnd::Grows),
+                (&both, LoopEnd::Grows),
+            ],
+            &mixed,
+            2,
+        ),
+    ] {
+        let mut loops = KnownLoops::default();
+        for (path, end) in &learned {
+            loops.learn(path, *end);
+        }
+        assert_eq!(loops.round_of(route), expected, "{learned:?}, {route:?}");
+    }
+}

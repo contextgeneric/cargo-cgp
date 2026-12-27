@@ -43,6 +43,9 @@ pub mod sub_result_types {
         /// path leaves out some of these nodes, and says nothing of the definitions behind the
         /// others.
         pub route: Vec<Stage<DefId>>,
+        /// Whether another round of a lookup that grows has the same cause, unchanged. Such a cause
+        /// does not grow with the lookup, so it is a mistake of its own.
+        pub recurs: bool,
     }
 
     /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
@@ -121,6 +124,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, D
                 path,
                 required,
                 route: Vec::new(),
+                recurs: false,
             }],
             reachable: reachable.iter().copied().collect(),
             end: WalkEnd::Complete,

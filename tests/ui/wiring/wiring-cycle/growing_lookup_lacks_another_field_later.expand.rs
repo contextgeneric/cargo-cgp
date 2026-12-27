@@ -4,7 +4,8 @@
 //!
 //! `ShowNested` shows a `T` by showing a `Vec<T>`, and asks for the label of `T`. The label of `u8`
 //! reads `volume`, and that of every `Vec` reads `pitch`. `App` declares neither field, and the
-//! headline names both.
+//! headline names both. The second one comes back unchanged for every larger type, so it is no
+//! repeat of the first, though both are missing fields.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 extern crate std;

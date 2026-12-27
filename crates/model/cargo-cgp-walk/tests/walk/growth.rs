@@ -395,7 +395,9 @@ fn a_cause_knows_its_trait_and_its_round() {
             .map(|cause| (cause.required, rounds_before_end(&cause.route, &stages)))
             .collect()
     };
-    let result = walk(&cx, shown(Nested(0)));
+    // The walk from a seed leaves the later rounds out, so this one starts at a node.
+    let seed = shown(Nested(0));
+    let result = cx.resolve_node(seed, None, APP, &[], 0, &mut KnownLoops::default());
     let found = rounds(&result);
     assert!(found.len() > 3, "{found:?}");
     for (round, cause) in found.iter().enumerate() {
@@ -421,5 +423,95 @@ fn a_cause_knows_its_trait_and_its_round() {
         let route: Vec<_> = route.map(|node| cx.stage_of(node)).collect();
         assert_eq!(result.causes[0].route, route);
         assert!(cx.kept_node(&(bad[0], APP)).is_some());
+    }
+}
+
+/// `naming`, where the third type also has to be sized, and each type needs a named field of `App`
+/// beside it.
+fn naming_and_more(node: TestBound) -> Option<Vec<TestBound>> {
+    let mut needs = naming(node)?;
+    if let ("Shower", Named("ShowGrow"), [_, Some(ty)]) = (node.trait_name, node.ty, node.args) {
+        if ty == Nested(2) {
+            needs.push(bound("IsSized", ty, &[]));
+        }
+        needs.push(bound("HasField", APP, &[Named("size")]));
+    }
+    Some(needs)
+}
+
+// Concern: the filter on later rounds could take a mistake with it that no earlier round shows, or
+//   a cause that has nothing to do with the lookup.
+// Handled: only a cause on the same trait in an earlier round leaves one out, and a way beside the
+//   loop is in no round of it.
+// Property: a lookup that grows shows the causes of its first round, in their order, a cause of a
+//   later round on a trait that no earlier one lacks, and each cause beside the lookup.
+#[test]
+fn a_growing_lookup_shows_its_first_round() {
+    let first = [
+        "IsNamed of Grow",
+        "IsSized of Grow<Grow<Grow>>",
+        "HasField<size> of App",
+    ];
+    let result = walk(&program(naming_and_more), shown(Nested(0)));
+    let mut found = causes(&result);
+    found.sort_unstable();
+    let mut expected = first.to_vec();
+    expected.sort_unstable();
+    assert_eq!(found, expected);
+
+    let beside = walk(&program(naming_and_more), shown(Pair("Step", "Grow")));
+    let found = causes(&beside);
+    assert!(found.contains(&"HasField<name> of App"), "{found:?}");
+    assert_eq!(found.len(), 1 + first.len(), "{found:?}");
+}
+
+// Concern: each step of a long lookup that uses up a list can lack a trait of its own item.
+// Handled: the filter is for a lookup that grows alone.
+// Property: a lookup that is given up keeps the cause of every step.
+#[test]
+fn a_lookup_that_is_given_up_keeps_every_cause() {
+    let cx = TestFactCx {
+        held: |_, _| false,
+        ..program(naming)
+    };
+    let result = walk(&cx, shown(Nested(0)));
+    assert_eq!(result.end, WalkEnd::GivenUp);
+    let named = result
+        .causes
+        .iter()
+        .filter(|cause| cause.required == "IsNamed");
+    assert!(named.count() > 3);
+}
+
+/// `branching` in one branch, where the first type needs a field of `App`, and each larger one
+/// another field.
+fn labelling(node: TestBound) -> Option<Vec<TestBound>> {
+    match (node.trait_name, node.ty, node.args) {
+        ("CanShow", APP, [Some(Named("Loop")), _]) => Some(vec![shown(Named("Loop"))]),
+        ("Shower", Named("ShowGrow"), [_, Some(Nested(depth))]) => {
+            let read = if depth == 0 { "volume" } else { "pitch" };
+            Some(vec![
+                bound("HasField", APP, &[Named(read)]),
+                shown(Nested(depth + 1)),
+            ])
+        }
+        _ => branching(node),
+    }
+}
+
+// Concern: two missing fields are causes on one trait, so the filter would take the one that only
+//   the larger types read for a repeat of the first.
+// Handled: a cause that comes back unchanged in a further round does not grow, and stays.
+// Property: a lookup that grows shows both fields, each once and by its nearest route, also beside
+//   a cycle, which wins as the end of the walk.
+#[test]
+fn a_cause_that_comes_back_unchanged_stays() {
+    for (ty, above) in [(Nested(0), 0), (Pair("Loop", "Grow"), 2)] {
+        let result = walk(&program(labelling), shown(ty));
+        let fields = ["HasField<volume> of App", "HasField<pitch> of App"];
+        assert_eq!(causes(&result), fields, "{ty:?}");
+        let lengths: Vec<_> = paths(&result).iter().map(Vec::len).collect();
+        assert_eq!(lengths, [above + 3, above + 5], "{ty:?}");
+        assert!(result.growing.is_some(), "{ty:?}");
     }
 }

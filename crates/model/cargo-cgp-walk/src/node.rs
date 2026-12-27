@@ -58,14 +58,25 @@ pub mod walk_nodes {
         CanJudgeObligation, CanKeepNode, CanLabelObligation, CanMeasureObligation, CanNameCut,
         CanNameDispatchStep, CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren,
         HasDepthCap, HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType,
-        KnownLoops, MAX_SIZE, NodeStep, SubCause, SubResult, WalkEnd,
+        KnownLoops, MAX_SIZE, NodeStep, SubCause, SubResult, WalkEnd, first_round_causes,
     };
 
     /// Resolve the whole graph below `seed`, the requirement of `context` that a walk starts at.
     ///
+    /// Where the result names a lookup that grows, it leaves out what the further rounds of that
+    /// lookup only repeat ([`first_round_causes`]). The loops are all known here, and each route is
+    /// whole.
+    ///
     /// Precondition: that of `resolve_node`.
     pub fn resolve_seed(&self, seed: Obligation, context: Ty) -> SubResult {
-        self.resolve_node(seed, None, context, &[], 0, &mut KnownLoops::default())
+        let mut loops = KnownLoops::default();
+        let mut result = self.resolve_node(seed, None, context, &[], 0, &mut loops);
+        if result.growing.is_some() {
+            result.causes = first_round_causes(result.causes, |cause| {
+                (!cause.recurs).then(|| (cause.required, loops.round_of(&cause.route)))
+            });
+        }
+        result
     }
 
     /// Resolve one node of the dependency graph to its owned, node-rooted sub-causes, memoized in
@@ -143,12 +154,12 @@ pub mod walk_nodes {
                 result.causes.extend(own.causes);
                 result.reachable.extend(own.reachable);
                 let result = self.below_own_stage(erased, result);
-                self.cache_if_complete(key, self.with_nearest_routes(result))
+                self.cache_if_complete(key, self.with_nearest_routes(result, loops))
             }
             NodeStep::Descend(children) => {
                 let result = self.merge_children(erased, context, prefix, depth, children, loops);
                 let result = self.below_own_stage(erased, result);
-                self.cache_if_complete(key, self.with_nearest_routes(result))
+                self.cache_if_complete(key, self.with_nearest_routes(result, loops))
             }
         }
     }
@@ -344,11 +355,28 @@ pub mod walk_nodes {
     /// walk stops, and the causes in the order that they had. A provider of such a lookup is asked
     /// again at every step, so what it lacks would come back at each of them. Any other
     /// result is left as it is, since two routes to a cause are then two places that need it.
-    pub fn with_nearest_routes(&self, mut result: SubResult) -> SubResult {
-        if result.end.loop_end().is_none() {
+    ///
+    /// A cause whose routes end in several rounds of the `loops` that grow recurs from then on.
+    pub fn with_nearest_routes(
+        &self,
+        mut result: SubResult,
+        loops: &KnownLoops<DefId>,
+    ) -> SubResult {
+        if result.end.loop_end().is_none() && result.growing.is_none() {
             return result;
         }
-        let causes = std::mem::take(&mut result.causes);
+        let mut causes = std::mem::take(&mut result.causes);
+        let recurring: Vec<bool> = causes
+            .iter()
+            .map(|cause| {
+                let round = loops.round_of(&cause.route);
+                let mut same = causes.iter().filter(|other| other.leaf == cause.leaf);
+                same.any(|other| other.recurs || loops.round_of(&other.route) != round)
+            })
+            .collect();
+        for (cause, recurs) in std::iter::zip(&mut causes, recurring) {
+            cause.recurs = recurs;
+        }
         let is_nearest = |at: usize, cause: &SubCause| {
             causes.iter().enumerate().all(|(other_at, other)| {
                 other.leaf != cause.leaf || (cause.path.len(), at) <= (other.path.len(), other_at)

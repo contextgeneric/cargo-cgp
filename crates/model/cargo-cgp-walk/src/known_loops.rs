@@ -87,6 +87,20 @@ impl<DefId: Copy + PartialEq> KnownLoops<DefId> {
         let grows = first == LoopEnd::Grows || ends.any(|end| end == LoopEnd::Grows);
         Some(if grows { LoopEnd::Grows } else { first })
     }
+
+    /// The round of a growing lookup that the end of `route` is in, from zero: the most whole
+    /// rounds that the route goes through of one of the loops that grow. A loop that was given up
+    /// counts for nothing, since its steps can be the items of a long list.
+    pub fn round_of(&self, route: &[Stage<DefId>]) -> usize {
+        let growing = self
+            .loops
+            .iter()
+            .filter(|known| known.end == LoopEnd::Grows);
+        growing
+            .map(|known| rounds_before_end(route, &known.stages))
+            .max()
+            .unwrap_or(0)
+    }
 }
 
 /// How often `path` holds `stage`.

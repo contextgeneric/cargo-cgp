@@ -187,13 +187,18 @@ fn a_cut_leaves_the_causes_beside_it() {
 }
 
 // Property: what the provider of a growing lookup lacks is reported once, by the route from the
-//   first step, whether it is a trait or an associated type. A cause of a larger type is another
-//   one. Without growth, each route to a cause stays.
+//   first step, whether it is a trait or an associated type. A cause of a larger type only repeats
+//   the one of the first type, and is left out. Without growth, each route to a cause stays.
 #[test]
 fn a_growing_lookup_reports_what_it_lacks_once() {
     let impls: Impls = |node| match (node.trait_name, node.ty, node.args) {
         ("Shower", Named("ShowAll"), [_, Some(Nested(depth))]) => {
-            Some(vec![shown(Nested(depth + 1)), bound("HasName", APP, &[])])
+            let named = bound("IsNamed", Nested(depth), &[]);
+            Some(vec![
+                shown(Nested(depth + 1)),
+                bound("HasName", APP, &[]),
+                named,
+            ])
         }
         _ => shop(node),
     };
@@ -212,8 +217,12 @@ fn a_growing_lookup_reports_what_it_lacks_once() {
         "HasName of App",
         "HasField<name> of App",
     ];
+    let named = [above[0], above[1], "IsNamed of Grow"];
     let unit = [above[0], above[1], "HasUnit of App is no u8"];
-    assert_eq!(paths(&result), [name.to_vec(), unit.to_vec()]);
+    assert_eq!(
+        paths(&result),
+        [name.to_vec(), named.to_vec(), unit.to_vec()]
+    );
     assert_eq!(result.end, WalkEnd::Cut(growing("Grow", "Grow<Grow>")));
     let twice = walk(&program(shop), shown(Pair("Named", "Other")));
     assert_eq!(causes(&twice), ["HasField<name> of App"; 2]);
