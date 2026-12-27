@@ -46,11 +46,7 @@ use cargo_cgp_rustc_dispatch::{
     RecognizeByWalkImpl, RecognizeUseContextByDefId,
 };
 use cargo_cgp_rustc_errors::{AskSolverForFormat, ReadRaiserDelegate, ReadRaiserObligation};
-use cargo_cgp_rustc_fields::{
-    AskSolverForClone, CompareDeclaredNames, ReadBuilderTarget, ReadConstraintOfImpl,
-    ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
-    ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
-};
+use cargo_cgp_rustc_fields::{CompareDeclaredNames, FieldReaders, ReadHasFieldBound};
 use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_providers::{
@@ -73,6 +69,7 @@ use crate::RustcCx;
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         @cargo_cgp.data: DataReaders,
+        @cargo_cgp.fields: FieldReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -80,16 +77,6 @@ delegate_components! {
         BorrowShapeReaderComponent: ReadShapeOfTy,
         FieldBoundReaderComponent: ReadHasFieldBound,
         SimilarFieldFinderComponent: CompareDeclaredNames,
-        NamedFieldsRecognizerComponent: ReadStructKind,
-        DeclaredFieldFinderComponent: SearchNamedFields,
-        FieldTypeReaderComponent: ReadFieldDeclaration,
-        DerefTargetReaderComponent: SearchDerefImpls,
-        FieldOwnerFinderComponent: ReadBuilderTarget,
-        TupleIndexNamerComponent: ReadTuplePosition,
-        RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
-        OwnedReadReaderComponent: ReadOwnedGetter,
-        CopiedTypeReaderComponent: ReadCopyClause,
-        CloneCheckerComponent: AskSolverForClone,
         TyRendererComponent: RenderTyWithMacros,
         PartialReaderComponent: ReadPresenceMarkers,
         OtherArgumentsFinderComponent: JudgeEachArgument,

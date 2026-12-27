@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Telling a struct that a named field can be added to.
 #[cgp_component(NamedFieldsRecognizer)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeNamedFields {
     /// Whether `ty` is a struct whose declaration has braces, one without a field included. A tuple
@@ -14,6 +15,7 @@ pub trait CanRecognizeNamedFields {
 
 /// Finding a field in the declaration of a struct.
 #[cgp_component(DeclaredFieldFinder)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindDeclaredField {
     /// Whether `ty` is a struct that declares a field named `name`. The position of a tuple
@@ -23,6 +25,7 @@ pub trait CanFindDeclaredField {
 
 /// Reading the type of a struct's field.
 #[cgp_component(FieldTypeReader)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanReadFieldType {
     /// The type that the struct `ty` declares for its field `name`, or `None` when `ty` is no
@@ -36,6 +39,7 @@ pub trait CanReadFieldType {
 
 /// Reading what a type dereferences to.
 #[cgp_component(DerefTargetReader)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanReadDerefTarget {
     /// The `Target` of the impl of `Deref` that is written for the type `ty` itself, with its
@@ -49,6 +53,7 @@ pub trait CanReadDerefTarget {
 
 /// Finding the struct that declares the fields of a value.
 #[cgp_component(FieldOwnerFinder)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindFieldOwner {
     /// The struct that a value of the type `ty` builds, when `ty` is the builder that a derive of
@@ -62,6 +67,7 @@ pub trait CanFindFieldOwner {
 
 /// Naming the tag of a tuple struct's field.
 #[cgp_component(TupleIndexNamer)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanNameTupleIndex {
     /// The tag that keys the field of the tuple struct `ty` at the position that `name` spells,

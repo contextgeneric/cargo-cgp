@@ -15,6 +15,7 @@ extern crate rustc_trait_selection;
 mod copied_field;
 mod field;
 mod near_miss;
+mod readers;
 mod required_type;
 
 pub use copied_field::{AskSolverForClone, ReadCopyClause, ReadOwnedGetter};
@@ -23,4 +24,5 @@ pub use field::{
     SearchNamedFields, deref_target, field_type, has_named_fields,
 };
 pub use near_miss::{CompareDeclaredNames, ReadTuplePosition, similar_field, tuple_index_tag};
+pub use readers::FieldReaders;
 pub use required_type::{ReadConstraintOfImpl, required_field_type};

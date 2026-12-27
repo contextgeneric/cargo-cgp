@@ -4,17 +4,7 @@ use cargo_cgp_facts::{
     CanResolveProjection as _, FieldBoundReaderComponent, ProjectionResolverComponent,
     SimilarFieldFinderComponent, SymbolDecoderComponent,
 };
-use cargo_cgp_fields::{
-    CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
-    DerefTargetReaderComponent, FieldOwnerFinderComponent, FieldTypeReaderComponent,
-    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredFieldTypeReaderComponent,
-    TupleIndexNamerComponent,
-};
-use cargo_cgp_rustc_fields::{
-    AskSolverForClone, CompareDeclaredNames, ReadBuilderTarget, ReadConstraintOfImpl,
-    ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
-    ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
-};
+use cargo_cgp_rustc_fields::{CompareDeclaredNames, FieldReaders, ReadHasFieldBound};
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_spine::DecodeSymbolFromTy;
@@ -36,20 +26,11 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        CloneCheckerComponent: AskSolverForClone,
-        CopiedTypeReaderComponent: ReadCopyClause,
-        DeclaredFieldFinderComponent: SearchNamedFields,
-        DerefTargetReaderComponent: SearchDerefImpls,
+        @cargo_cgp.fields: FieldReaders,
         FieldBoundReaderComponent: ReadHasFieldBound,
-        FieldOwnerFinderComponent: ReadBuilderTarget,
-        FieldTypeReaderComponent: ReadFieldDeclaration,
-        NamedFieldsRecognizerComponent: ReadStructKind,
-        OwnedReadReaderComponent: ReadOwnedGetter,
         ProjectionResolverComponent: NormalizeProjection,
-        RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
         SimilarFieldFinderComponent: CompareDeclaredNames,
         SymbolDecoderComponent: DecodeSymbolFromTy,
-        TupleIndexNamerComponent: ReadTuplePosition,
     }
 }
 

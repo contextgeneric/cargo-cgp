@@ -374,10 +374,13 @@ impl ProviderContextReader {
 
 delegate_components! {
     TestFactCx {
-        ObligationTypeProviderComponent: UseType<TestBound>,
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.ObligationTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.fields: AnswerFromLists,
         [
             BoundPartsReaderComponent,
             ComponentKeyReaderComponent,
@@ -386,20 +389,10 @@ delegate_components! {
             SymbolDecoderComponent,
             MemberNamerComponent,
             TyPrinterComponent,
-            FieldTypeReaderComponent,
-            DeclaredFieldFinderComponent,
-            NamedFieldsRecognizerComponent,
-            DerefTargetReaderComponent,
-            FieldOwnerFinderComponent,
-            TupleIndexNamerComponent,
             OwnerImplFinderComponent,
-            RequiredFieldTypeReaderComponent,
             OmittedLifetimeCheckerComponent,
             SimilarFieldFinderComponent,
             ProjectionResolverComponent,
-            OwnedReadReaderComponent,
-            CopiedTypeReaderComponent,
-            CloneCheckerComponent,
             BorrowShapeReaderComponent,
             TyRendererComponent,
         ]: AnswerFromLists,

@@ -34,6 +34,7 @@ pub mod owned_read_types {
 
 /// Reading the obligation of a getter that an owned `#[implicit]` argument uses.
 #[cgp_component(OwnedReadReader)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasOwnedReadType.OwnedRead)]
 pub trait CanReadOwnedRead {
     /// The parts of `obligation` when it is CGP's `ValueGetter` on CGP's `CopyField` or
@@ -46,6 +47,7 @@ pub trait CanReadOwnedRead {
 
 /// Reading the type that a requirement asks to be `Copy`.
 #[cgp_component(CopiedTypeReader)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasObligationType.Obligation, HasTyType.Ty)]
 pub trait CanReadCopiedType {
     /// The type that `clause` requires to be `Copy`, or `None` when it is a requirement of another
@@ -62,6 +64,7 @@ pub trait CanReadCopiedType {
 
 /// Checking whether a type can be cloned.
 #[cgp_component(CloneChecker)]
+#[prefix(@cargo_cgp.fields in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckClone {
     /// Whether the impls of the program, of its dependencies, and of the compiler itself make `ty`
