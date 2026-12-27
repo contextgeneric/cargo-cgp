@@ -1,9 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, OwnNameKeyDescriberComponent, SpanTypeProviderComponent,
-    TyTypeProviderComponent, WiringEntryListerComponent,
-};
+use cargo_cgp_facts::{OwnNameKeyDescriberComponent, WiringEntryListerComponent};
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_keys::DescribeKeyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_wiring_conflicts::{
@@ -18,7 +16,6 @@ use cargo_cgp_wiring_conflicts::{
 };
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -30,8 +27,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         KeyComparerComponent: CompareKeysByUnifying,
         ImplOverlapRecognizerComponent: CompareImplsByUnifying,
         MacroCallComparerComponent: CompareExpansions,
@@ -39,7 +37,6 @@ delegate_components! {
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
         ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         WiringEntryListerComponent: ListEntriesFromImpls,
-        SpanTypeProviderComponent: UseType<Span>,
         OrphanCandidateListerComponent: ListOrphanImpls,
         OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
         CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,

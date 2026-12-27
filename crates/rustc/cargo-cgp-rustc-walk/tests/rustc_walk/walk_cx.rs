@@ -8,13 +8,12 @@ use cargo_cgp_cause::{
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, ComponentKeyReaderComponent, DataDeriveNamerComponent,
-    DataTraitRecognizerComponent, DefIdTypeProviderComponent, DeriveCheckerComponent,
-    DispatchStepReaderComponent, DispatchWalkReaderComponent, HasObligationType,
-    HasProjectionMismatchType, HasTraitRefType, HasTyType, HoldsCheckerComponent,
-    ImplObligationReaderComponent, NilRecognizerComponent, ObligationBuilderComponent,
-    ObligationTypeProviderComponent, ProjectionMismatch, ProviderContextReaderComponent,
+    DataTraitRecognizerComponent, DeriveCheckerComponent, DispatchStepReaderComponent,
+    DispatchWalkReaderComponent, HasObligationType, HasProjectionMismatchType, HasTraitRefType,
+    HasTyType, HoldsCheckerComponent, ImplObligationReaderComponent, NilRecognizerComponent,
+    ObligationBuilderComponent, ProjectionMismatch, ProviderContextReaderComponent,
     ProviderTraitFinderComponent, RedirectRecognizerComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent,
+    TyPrinterComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::{
@@ -26,7 +25,7 @@ use cargo_cgp_rustc_components::{ReadConsumerBlanket, ReadProviderBlanket};
 use cargo_cgp_rustc_data::ReadDeclaredKind;
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
-use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument};
+use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument, RustcFactTypes};
 use cargo_cgp_rustc_keys::{PrintErasedTy, RecognizeRedirectLookup};
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
@@ -55,7 +54,6 @@ use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{self, Ty, TyCtxt};
-use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context of a walk.
 #[derive(Clone, Copy, HasField)]
@@ -66,10 +64,9 @@ pub struct WalkCx<'tcx> {
 
 delegate_components! {
     <'tcx> WalkCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         NodeKeyTypeProviderComponent: UseType<NodeKey>,
         LeafTypeProviderComponent: UseType<Leaf>,

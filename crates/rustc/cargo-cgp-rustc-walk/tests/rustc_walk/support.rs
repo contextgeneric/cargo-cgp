@@ -2,15 +2,14 @@
 
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanResolveProjection as _, ComponentKeyReaderComponent,
-    DataTraitRecognizerComponent, DefIdTypeProviderComponent, DispatchWalkReaderComponent,
-    HoldsCheckerComponent, ImplObligationReaderComponent, ObligationTypeProviderComponent,
-    ProjectionResolverComponent, ProviderContextReaderComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    DataTraitRecognizerComponent, DispatchWalkReaderComponent, HoldsCheckerComponent,
+    ImplObligationReaderComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
+    TraitRefReaderComponent,
 };
 use cargo_cgp_rustc_components::ReadProviderBlanket;
 use cargo_cgp_rustc_data_traits::RecognizeByFieldCrates;
 use cargo_cgp_rustc_dispatch_walks::ReadWalkName;
-use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument};
+use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument, RustcFactTypes};
 use cargo_cgp_rustc_solver::{
     AskSolver, MatchImplHeader, NormalizeProjection, SkipObligationBinder,
 };
@@ -42,10 +41,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         NodeKeyTypeProviderComponent: UseType<NodeKey>,
         BoundPartsReaderComponent: ReadBoundParts,

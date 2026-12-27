@@ -1,9 +1,8 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    CanResolveProjection as _, DefIdTypeProviderComponent, FieldBoundReaderComponent,
-    ObligationTypeProviderComponent, ProjectionResolverComponent, SimilarFieldFinderComponent,
-    SymbolDecoderComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    CanResolveProjection as _, FieldBoundReaderComponent, ProjectionResolverComponent,
+    SimilarFieldFinderComponent, SymbolDecoderComponent,
 };
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
@@ -16,6 +15,7 @@ use cargo_cgp_rustc_fields::{
     ReadCopyClause, ReadFieldDeclaration, ReadHasFieldBound, ReadOwnedGetter, ReadStructKind,
     ReadTuplePosition, SearchDerefImpls, SearchNamedFields,
 };
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_spine::DecodeSymbolFromTy;
 use cargo_cgp_rustc_testing::bound_on;
@@ -33,10 +33,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         CloneCheckerComponent: AskSolverForClone,
         CopiedTypeReaderComponent: ReadCopyClause,
         DeclaredFieldFinderComponent: SearchNamedFields,

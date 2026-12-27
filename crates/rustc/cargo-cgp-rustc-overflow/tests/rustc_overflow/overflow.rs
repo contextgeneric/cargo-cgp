@@ -2,12 +2,10 @@
 
 use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, ObligationTypeProviderComponent, TyTypeProviderComponent,
-};
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_overflow::{
     CanExplainOverflow as _, OverflowExplainerComponent, WalkFromCaret,
 };
@@ -19,9 +17,8 @@ use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_hir::ExprKind;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
+use rustc_middle::ty::{PolyTraitClause, TyCtxt};
 use rustc_span::Span;
-use rustc_span::def_id::DefId;
 
 /// A context whose walk names the requirement from which it starts as one that grows. A walk from
 /// `CanWave` ends without a cut.
@@ -32,9 +29,9 @@ struct StartCx<'tcx> {
 
 delegate_components! {
     <'tcx> StartCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        ObligationTypeProviderComponent: UseType<PolyTraitClause<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         LeafTypeProviderComponent: UseType<Leaf>,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         OverflowExplainerComponent: WalkFromCaret,

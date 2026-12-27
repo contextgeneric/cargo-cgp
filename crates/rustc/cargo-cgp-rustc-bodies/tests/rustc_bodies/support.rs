@@ -1,19 +1,16 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    BodyCallListerComponent, CallTypeProviderComponent, DefIdTypeProviderComponent,
-    ImplHeaderReaderComponent, ItemNamerComponent, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
+    BodyCallListerComponent, CallTypeProviderComponent, ImplHeaderReaderComponent,
+    ItemNamerComponent, SourceTextReaderComponent,
 };
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
-use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap};
+use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap, RustcFactTypes};
 use cargo_cgp_rustc_impls::ReadImplTraitRef;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
 use rustc_hir::HirId;
-use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 /// The compiler handle, as the context that the readers take it from.
 #[derive(Clone, Copy, HasField)]
@@ -24,9 +21,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         CallTypeProviderComponent: UseType<HirId>,
         BodyCallListerComponent: ReadCallsFromHir,
         ImplHeaderReaderComponent: ReadImplTraitRef,

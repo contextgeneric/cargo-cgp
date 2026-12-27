@@ -1,10 +1,8 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{
-    BuilderStepMethodNamerComponent, BuilderStepReaderComponent, DefIdTypeProviderComponent,
-    TyTypeProviderComponent,
-};
+use cargo_cgp_facts::{BuilderStepMethodNamerComponent, BuilderStepReaderComponent};
 use cargo_cgp_rustc_builder_steps::{NameMethodOfStep, ReadMarkerSupertrait};
+use cargo_cgp_rustc_handle::RustcFactTypes;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -19,8 +17,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         BuilderStepReaderComponent: ReadMarkerSupertrait,
         BuilderStepMethodNamerComponent: NameMethodOfStep,
     }

@@ -1,12 +1,11 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    ComponentKeyReaderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
-    MisusedDependencyRecognizerComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
-    TyTypeProviderComponent,
+    ComponentKeyReaderComponent, ItemNamerComponent, MisusedDependencyRecognizerComponent,
+    SourceTextReaderComponent,
 };
 use cargo_cgp_rustc_components::ReadProviderBlanket;
-use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap};
+use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_expanded_tcx;
 use cargo_cgp_rustc_trait_misuse::{
@@ -18,9 +17,7 @@ use cargo_cgp_trait_misuse::{
     TypeParamCounterComponent,
 };
 use cgp::prelude::*;
-use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 /// The compiler handle, as the context that the readers take it from.
 #[derive(Clone, Copy, HasField)]
@@ -31,9 +28,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ContextImplListerComponent: ReadContextImpls,
         ItemNamerComponent: NameItemByDefId,

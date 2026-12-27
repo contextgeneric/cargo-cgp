@@ -5,9 +5,8 @@ use cargo_cgp_data::{
     PartialCounterpartFinderComponent, RequiredStateReaderComponent, SimilarVariantFinderComponent,
 };
 use cargo_cgp_facts::{
-    CanResolveProjection as _, DefIdTypeProviderComponent, DeriveCheckerComponent,
-    MemberNamerComponent, ObligationTypeProviderComponent, ProjectionMismatch,
-    ProjectionResolverComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
+    CanResolveProjection as _, DeriveCheckerComponent, MemberNamerComponent, ProjectionMismatch,
+    ProjectionResolverComponent,
 };
 use cargo_cgp_rustc_data::{
     CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
@@ -30,10 +29,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         DataBoundReaderComponent: ReadDataTraitBound,
         DeriveCheckerComponent: ReadDeclaredKind,
         MemberNamerComponent: DecodeTag,

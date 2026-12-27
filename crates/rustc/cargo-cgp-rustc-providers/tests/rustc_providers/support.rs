@@ -2,9 +2,7 @@
 
 use cargo_cgp_facts::{
     ComponentKeyReaderComponent, ComponentParamsReaderComponent, ConsumerTraitFinderComponent,
-    DefIdTypeProviderComponent, ObligationTypeProviderComponent, TraitNamerComponent,
-    TraitRefTypeProviderComponent, TyRendererComponent, TyTypeProviderComponent,
-    WiringEntryListerComponent,
+    TraitNamerComponent, TyRendererComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
     AdapterReaderComponent, CoreProviderReaderComponent, ImplMatcherComponent, JudgeEachArgument,
@@ -16,7 +14,7 @@ use cargo_cgp_providers::{
 use cargo_cgp_rustc_components::{
     ReadProviderBlanket, ReadProviderGenerics, SearchConsumerBlankets,
 };
-use cargo_cgp_rustc_handle::NameTraitByPath;
+use cargo_cgp_rustc_handle::{NameTraitByPath, RustcFactTypes};
 use cargo_cgp_rustc_providers::{
     AskWithProvider, CompareKeyDefinitions, MatchOneArgument, ReadAdaptingImpls, ReadDelegateBound,
     ReadIsProviderFor, ReadKnownObligation, ReadUnexpandedImpl, RecognizeByDefinition,
@@ -26,7 +24,7 @@ use cargo_cgp_rustc_render::RenderTyWithMacros;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_wiring_entries::ListEntriesFromImpls;
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -38,10 +36,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         AdapterReaderComponent: ReadAdaptingImpls,
         ComponentKeyReaderComponent: ReadProviderBlanket,
         ComponentParamsReaderComponent: ReadProviderGenerics,

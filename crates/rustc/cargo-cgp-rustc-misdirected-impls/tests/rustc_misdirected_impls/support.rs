@@ -1,10 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, ObligationTypeProviderComponent, TraitRefTypeProviderComponent,
-    TyTypeProviderComponent,
-};
 use cargo_cgp_providers::MisdirectedImplFinderComponent;
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_misdirected_impls::{FindMisdirectedImpl, ReadMisdirectedClauses};
 use cargo_cgp_rustc_testing::bound_on;
 use cargo_cgp_walk::MisdirectedImplReaderComponent;
@@ -21,10 +18,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         MisdirectedImplReaderComponent: ReadMisdirectedClauses,
         MisdirectedImplFinderComponent: FindMisdirectedImpl,
     }

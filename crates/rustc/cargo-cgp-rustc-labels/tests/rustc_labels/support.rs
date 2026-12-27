@@ -1,9 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{
-    CanResolveProjection as _, ObligationTypeProviderComponent, ProjectionResolverComponent,
-    TraitRefTypeProviderComponent, TyTypeProviderComponent,
-};
+use cargo_cgp_facts::{CanResolveProjection as _, ProjectionResolverComponent};
+use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_testing::bound_on;
@@ -22,9 +20,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         ObligationLabelerComponent: LabelByTrait,
         ProjectionResolverComponent: NormalizeProjection,
         TraitRendererComponent: RenderTraitGenerics,

@@ -6,22 +6,18 @@ use cargo_cgp_body_mistakes::{
     MatchedErrorReaderComponent, QuestionMarkListerComponent, RaisedSourceListerComponent,
     ReturnedErrorReaderComponent, WrittenAliasReaderComponent,
 };
-use cargo_cgp_facts::{
-    CallTypeProviderComponent, DefIdTypeProviderComponent, ItemNamerComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
-};
+use cargo_cgp_facts::{CallTypeProviderComponent, ItemNamerComponent};
 use cargo_cgp_rustc_body_mistakes::{
     AskSolverForFormatting, AskSolverForLogValue, NameErasedLifetimes, ReadAliasKind, ReadLogCalls,
     ReadMatchOfError, ReadQualifiedCalls, ReadRaiseClauses, ReadSignatureOutput,
     ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
-use cargo_cgp_rustc_handle::NameItemByDefId;
+use cargo_cgp_rustc_handle::{NameItemByDefId, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_tcx;
 use cgp::prelude::*;
 use rustc_hir::HirId;
 use rustc_middle::ty::{Ty, TyCtxt};
-use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
 /// The compiler handle, as the context that the readers take it from.
@@ -33,9 +29,9 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
-        TyTypeProviderComponent: UseType<Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         CallTypeProviderComponent: UseType<HirId>,
         ErrorCallListerComponent: ReadQualifiedCalls,
         ErrorTraitRecognizerComponent: RecognizeErrorTraitByCrate,
