@@ -23,6 +23,7 @@ pub mod namespace_lookup_types {
 
 /// Reading a bound as a lookup in a namespace.
 #[cgp_component(NamespaceLookupReader)]
+#[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasNamespaceLookupType.NamespaceLookup)]
 pub trait CanReadNamespaceLookup {
     /// The lookup that `bound` makes, or `None` when its trait is no namespace, as

@@ -55,9 +55,7 @@ use cargo_cgp_rustc_providers::{
     SearchEveryTrait, SearchProviderForImpls,
 };
 use cargo_cgp_rustc_render::RenderTyWithMacros;
-use cargo_cgp_rustc_wiring::{
-    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
-};
+use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_wiring::{
     NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
     RegisteredPathFinderComponent, SegmentComparerComponent,
@@ -70,6 +68,7 @@ delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         @cargo_cgp.data: DataReaders,
         @cargo_cgp.fields: FieldReaders,
+        @cargo_cgp.wiring: WiringReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -92,11 +91,6 @@ delegate_components! {
         CoreProviderReaderComponent: RecognizeByDefinition,
         MisdirectedImplFinderComponent: FindMisdirectedImpl,
         UnmetLookupReaderComponent: ReadDelegateBound,
-        PathRendererComponent: SpellPathCons,
-        SegmentComparerComponent: CompareWithoutLifetimes,
-        NamespaceJoinReaderComponent: ReadBoundOfJoin,
-        RegisteredPathFinderComponent: SearchRegistrations,
-        NamespaceLookupReaderComponent: ReadLookupOfBound,
         BoundPrinterComponent: PrintFoldedBound,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,

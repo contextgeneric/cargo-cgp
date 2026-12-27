@@ -8,14 +8,8 @@ use cargo_cgp_rustc_components::ReadProviderGenerics;
 use cargo_cgp_rustc_handle::{NameTypeByDefinition, RustcFactTypes};
 use cargo_cgp_rustc_keys::DescribeKeyByShortestPath;
 use cargo_cgp_rustc_spine::SplitPathCons;
-use cargo_cgp_rustc_wiring::{
-    CompareWithoutLifetimes, ReadBoundOfJoin, ReadLookupOfBound, SearchRegistrations, SpellPathCons,
-};
+use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ResolveForwarding};
-use cargo_cgp_wiring::{
-    NamespaceJoinReaderComponent, NamespaceLookupReaderComponent, PathRendererComponent,
-    RegisteredPathFinderComponent, SegmentComparerComponent,
-};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -32,17 +26,13 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.wiring: WiringReaders,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         JoinedDelegateReaderComponent: ResolveForwarding,
         KeyDescriberComponent: DescribeKeyByShortestPath,
-        NamespaceJoinReaderComponent: ReadBoundOfJoin,
-        PathRendererComponent: SpellPathCons,
         PathSplitterComponent: SplitPathCons,
-        RegisteredPathFinderComponent: SearchRegistrations,
-        SegmentComparerComponent: CompareWithoutLifetimes,
         TypeNamerComponent: NameTypeByDefinition,
         WiringEntryListerComponent: ListEntriesFromImpls,
-        NamespaceLookupReaderComponent: ReadLookupOfBound,
     }
 }
 

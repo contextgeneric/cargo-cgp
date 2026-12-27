@@ -11,8 +11,10 @@ extern crate rustc_span;
 
 mod key_segment;
 mod namespace_lookup;
+mod readers;
 mod routing;
 
 pub use key_segment::{CompareWithoutLifetimes, SpellPathCons};
 pub use namespace_lookup::ReadLookupOfBound;
+pub use readers::WiringReaders;
 pub use routing::{ReadBoundOfJoin, SearchRegistrations};

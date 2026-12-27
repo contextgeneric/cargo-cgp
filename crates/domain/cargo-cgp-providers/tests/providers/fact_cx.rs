@@ -26,10 +26,7 @@ use cargo_cgp_providers::{
     UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent, WiringWithoutProviderFor,
     WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
-use cargo_cgp_wiring::{
-    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, NamespaceJoinReaderComponent,
-    PathRendererComponent, RegisteredPathFinderComponent, SegmentComparerComponent,
-};
+use cargo_cgp_wiring::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 use cgp::prelude::*;
 
 /// A type of a test's program.
@@ -516,10 +513,13 @@ impl UnmetLookupReader {
 
 delegate_components! {
     TestFactCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<TestTy>,
-        ObligationTypeProviderComponent: UseType<TestRequirement>,
-        TraitRefTypeProviderComponent: UseType<TestBound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<TestTy>,
+        @cargo_cgp.facts.types.ObligationTypeProviderComponent: UseType<TestRequirement>,
+        @cargo_cgp.facts.types.TraitRefTypeProviderComponent: UseType<TestBound>,
+        @cargo_cgp.wiring: AnswerFromLists,
         OtherArgumentsFinderComponent: JudgeEachArgument,
         LeafTypeProviderComponent: UseType<TestLeaf>,
         [
@@ -545,14 +545,10 @@ delegate_components! {
             TraitNamerComponent,
             KeyDescriberComponent,
             PathSplitterComponent,
-            PathRendererComponent,
-            SegmentComparerComponent,
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
-            NamespaceJoinReaderComponent,
             JoinedDelegateReaderComponent,
-            RegisteredPathFinderComponent,
         ]: AnswerFromLists,
     }
 }

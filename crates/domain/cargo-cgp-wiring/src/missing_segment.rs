@@ -12,6 +12,7 @@ use crate::{
 
 /// Comparing a segment of a wired key with one of a missing path.
 #[cgp_component(SegmentComparer)]
+#[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCompareSegments {
     /// How the segment `wired` of an entry's key compares with the segment `missing` of a path. A
