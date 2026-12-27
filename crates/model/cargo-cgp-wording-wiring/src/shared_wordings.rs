@@ -86,8 +86,8 @@ use cargo_cgp_trait_misuse::{
     ProviderTraitInUses,
 };
 use cargo_cgp_undeclared_requirements::{
-    PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
-    UnimportedAbstractType,
+    HelpUndeclaredRequirement, HelpUnimportedAbstractType, PlanUndeclaredRequirement,
+    PlanUnimportedAbstractType, UndeclaredRequirement, UnimportedAbstractType,
 };
 use cargo_cgp_undeclared_traits::{
     MissingUseProvider, PlanMissingUseProvider, PlanUndeclaredTrait, UndeclaredTrait,
@@ -490,6 +490,8 @@ delegate_components! {
         @ClassHelperComponent.ProviderImplWithoutMacro: HelpProviderImplWithoutMacro,
         @ClassHelperComponent.ProviderTraitInUses: HelpProviderTraitInUses,
         @ClassHelperComponent.CgpImplMisuse: UseDispatch,
+        @ClassHelperComponent.UndeclaredRequirement: HelpUndeclaredRequirement,
+        @ClassHelperComponent.UnimportedAbstractType: HelpUnimportedAbstractType,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

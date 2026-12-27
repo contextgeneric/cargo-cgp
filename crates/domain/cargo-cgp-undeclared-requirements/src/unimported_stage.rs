@@ -3,10 +3,10 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{CanReadByteRange, HasDefIdType, HasSpanType};
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadArgument, CanReadDiagnostic, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent, report_once,
+    HasReshapeType, ReshapeClass, Stage, StageComponent, report_once,
 };
 use cgp::prelude::*;
 
@@ -28,6 +28,7 @@ use crate::{
     HasUnimportedMemory,
     DetectUnimported<Handle>,
     DropUnresolvedTypes,
+    CanHelpClass<UnimportedAbstractType>,
     CanPlanClass<UnimportedAbstractType>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasDefIdType.DefId, HasReshapeType.Reshape)]
@@ -48,7 +49,7 @@ impl<Handle> Stage<Handle> {
             item: detected.item,
         };
         self.drop_unresolved_types(&detected.bare_uses);
-        let reshape = self.reshape_of(&detected.unimported);
+        let reshape = self.reshape_class(&detected.unimported);
         let reported = &mut self.unimported_memory().reported;
         Some(report_once(reported, used, reshape))
     }

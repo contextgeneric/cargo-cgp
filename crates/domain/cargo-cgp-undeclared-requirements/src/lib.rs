@@ -36,8 +36,8 @@ pub use enclosing_definition::{EnclosingDefinition, ImportableType};
 pub use ill_formed_type_stage::IllFormedTypeStage;
 pub use misspelling_decision::{ClassifyUseTypeMisspelling, MeantAssociatedType, imports_type};
 pub use requirement::{
-    Declaration, PlanUndeclaredRequirement, Requirement, UndeclaredRequirement,
-    plan_undeclared_requirement, undeclared_requirement_helps,
+    Declaration, HelpUndeclaredRequirement, PlanUndeclaredRequirement, Requirement,
+    UndeclaredRequirement,
 };
 pub use requirement_decision::{
     ClassifyUndeclaredRequirement, ContextImplsAt, DetectedUndeclaredRequirement, UnmetRequirement,
@@ -51,8 +51,7 @@ pub use signals::{
     required_impl_in_text, unresolved_assoc_type_in_text,
 };
 pub use unimported::{
-    PlanUnimportedAbstractType, UnimportedAbstractType, plan_unimported_abstract_type,
-    unimported_abstract_type_help,
+    HelpUnimportedAbstractType, PlanUnimportedAbstractType, UnimportedAbstractType,
 };
 pub use unimported_decision::{
     BareUses, ClassifyUnimportedAbstractType, DetectedUnimportedAbstractType, ImportedTypeTrait,

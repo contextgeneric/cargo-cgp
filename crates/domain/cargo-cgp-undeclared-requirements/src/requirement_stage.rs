@@ -3,10 +3,10 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -33,6 +33,7 @@ use crate::{
     HasUnimportedMemory,
     DetectUndeclared<Handle>,
     IsExplainedByUse,
+    CanHelpClass<UndeclaredRequirement>,
     CanPlanClass<UndeclaredRequirement>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
@@ -63,7 +64,7 @@ impl<Handle> Stage<Handle> {
             provider: detected.provider,
             requirements,
         };
-        Some(Claim::Take(self.reshape_of(&undeclared)))
+        Some(Claim::Take(self.reshape_class(&undeclared)))
     }
 }
 
@@ -155,7 +156,12 @@ pub fn is_explained_by_use(&mut self, required: &UnmetRequirement<DefId>, impl_d
 /// the requirement that names the trait is where the use is recognized. Returns whether one was
 /// found.
 #[cgp_fn]
-#[uses(IsUnresolvedTypeAt, CanEditBuffer, CanPlanClass<UnimportedAbstractType>)]
+#[uses(
+    IsUnresolvedTypeAt,
+    CanEditBuffer,
+    CanHelpClass<UnimportedAbstractType>,
+    CanPlanClass<UnimportedAbstractType>,
+)]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 pub fn convert_unresolved_type(
     &mut self,
@@ -163,6 +169,6 @@ pub fn convert_unresolved_type(
     bare_uses: &[ByteRange],
 ) -> bool {
     let is_use = |diag: &Diagnostic| Self::is_unresolved_type_at(diag, bare_uses);
-    let reshape: Reshape = self.reshape_of(unimported);
+    let reshape: Reshape = self.reshape_class(unimported);
     self.reshape_first(&is_use, reshape).is_some()
 }

@@ -1,12 +1,13 @@
 //! Tests for the undeclared-requirement wording (`[CGP-E036]`).
 //!
-//! `plan_undeclared_requirement` and `undeclared_requirement_helps` are pure functions over the
-//! rustc-free [`UndeclaredRequirement`] model, driven here over hand-built values. The stage fills
+//! `PlanUndeclaredRequirement` and `HelpUndeclaredRequirement` word the
+//! rustc-free [`UndeclaredRequirement`] model, here over hand-built values. The stage fills
 //! the model in when a `#[cgp_impl]` provider omits a bound its component requires of the context.
 
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_undeclared_requirements::{
-    Declaration, Requirement, UndeclaredRequirement, plan_undeclared_requirement,
-    undeclared_requirement_helps,
+    Declaration, HelpUndeclaredRequirement, PlanUndeclaredRequirement, Requirement,
+    UndeclaredRequirement,
 };
 
 fn trait_bound(bound: &str) -> Requirement {
@@ -35,12 +36,12 @@ fn undeclared(requirements: Vec<Requirement>) -> UndeclaredRequirement {
 fn one_requirement_is_named_with_its_declaration() {
     let model = undeclared(vec![trait_bound("HasName")]);
     assert_eq!(
-        plan_undeclared_requirement(&model),
+        PlanUndeclaredRequirement::plan_class(&(), &model).header,
         "[CGP-E036] the provider trait `Greeter` requires `HasName` of the context, but the \
          provider `GreetHello` does not declare it",
     );
     assert_eq!(
-        undeclared_requirement_helps(&model),
+        HelpUndeclaredRequirement::class_helps(&(), &model),
         vec!["declare it as a dependency with `#[uses(HasName)]`".to_owned()],
     );
 }
@@ -49,12 +50,12 @@ fn one_requirement_is_named_with_its_declaration() {
 fn several_requirements_are_declared_together() {
     let model = undeclared(vec![trait_bound("HasName"), trait_bound("TagFor<u32>")]);
     assert_eq!(
-        plan_undeclared_requirement(&model),
+        PlanUndeclaredRequirement::plan_class(&(), &model).header,
         "[CGP-E036] the provider trait `Greeter` requires `HasName` and `TagFor<u32>` of the \
          context, but the provider `GreetHello` does not declare them",
     );
     assert_eq!(
-        undeclared_requirement_helps(&model),
+        HelpUndeclaredRequirement::class_helps(&(), &model),
         vec!["declare them as dependencies with `#[uses(HasName, TagFor<u32>)]`".to_owned()],
     );
 }
@@ -66,7 +67,7 @@ fn an_abstract_type_is_imported_rather_than_declared() {
         abstract_type("HasErrorType", "HasErrorType.Error"),
     ]);
     assert_eq!(
-        undeclared_requirement_helps(&model),
+        HelpUndeclaredRequirement::class_helps(&(), &model),
         vec![
             "declare it as a dependency with `#[uses(HasName)]`".to_owned(),
             "import it with `#[use_type(HasErrorType.Error)]`".to_owned(),
@@ -77,7 +78,7 @@ fn an_abstract_type_is_imported_rather_than_declared() {
         abstract_type("HasScalarType", "HasScalarType.Scalar"),
     ]);
     assert_eq!(
-        undeclared_requirement_helps(&two),
+        HelpUndeclaredRequirement::class_helps(&(), &two),
         vec!["import them with `#[use_type(HasErrorType.Error, HasScalarType.Scalar)]`".to_owned()],
     );
 }
@@ -92,15 +93,21 @@ fn one_requirement_without_a_declaration_takes_the_helps_away() {
         trait_bound("TagFor<&K>"),
     ];
     let written = undeclared(all.clone());
-    assert_eq!(undeclared_requirement_helps(&written).len(), 2);
+    assert_eq!(
+        HelpUndeclaredRequirement::class_helps(&(), &written).len(),
+        2
+    );
     for without in 0..all.len() {
         let mut requirements = all.clone();
         requirements[without].declaration = Declaration::Unwritable;
         let model = undeclared(requirements);
-        assert!(undeclared_requirement_helps(&model).is_empty(), "{without}");
+        assert!(
+            HelpUndeclaredRequirement::class_helps(&(), &model).is_empty(),
+            "{without}"
+        );
         assert_eq!(
-            plan_undeclared_requirement(&model),
-            plan_undeclared_requirement(&written)
+            PlanUndeclaredRequirement::plan_class(&(), &model).header,
+            PlanUndeclaredRequirement::plan_class(&(), &written).header
         );
     }
 }
