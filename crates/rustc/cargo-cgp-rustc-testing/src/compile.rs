@@ -90,6 +90,9 @@ fn compile(callbacks: &mut (dyn Callbacks + Send)) -> bool {
             "--edition=2024",
             "--emit=metadata",
             "--cap-lints=allow",
+            // The solver that the tool sets for a check, since the two give some answers
+            // differently.
+            "-Znext-solver=globally",
             // The compiler fixes once for the process whether it runs on threads. With two, a test
             // that sets the thread-safe mode can share the process.
             "-Zthreads=2",
