@@ -1,14 +1,12 @@
 //! A provider that requires an inner provider for a context over every lifetime, where the context
 //! lacks a field that borrows for that lifetime.
 //!
-//! The tool names the missing field `note`. Its help writes the type as `&str`, without the
-//! lifetime, which a struct cannot do. The field to add is `note: &'a str`.
+//! The tool names the missing field `note`. It has no help that adds the field, since the tool
+//! knows the type without its lifetime, as `&str`, and a struct has to name it: `note: &'a str`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::core::field::traits::HasField;

@@ -70,7 +70,7 @@ fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
             .into_iter()
             .filter_map(|help| match help {
                 Help::Grouped(help) => Some(help),
-                Help::Whole(_) => None,
+                Help::Whole(_) | Help::Unwritable(_) => None,
             });
         for Grouped { group, word, .. } in helps.chain(shared_lead(&leaf)) {
             let samples = [None, Some("Detail".to_owned())]

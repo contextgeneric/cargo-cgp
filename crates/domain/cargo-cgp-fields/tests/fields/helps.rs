@@ -3,7 +3,7 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_cause::CanMergeCauses as _;
 use cargo_cgp_fields::{
-    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadSource,
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, FieldTyText, ReadSource,
 };
 
 use super::support::{
@@ -14,13 +14,19 @@ use super::support::{
 /// A missing field `name` on `owner`, confirmed to be fixed by adding it, whose requirement states
 /// `ty` as its type.
 fn typed_missing_field(name: &str, owner: &str, ty: Option<&str>) -> Leaf {
+    let ty = ty.map(|ty| FieldTyText::Writable(ty.to_owned()));
+    missing_field(name, owner, ty)
+}
+
+/// A missing field `name` on `owner`, confirmed to be fixed by adding it, with the text `ty`.
+fn missing_field(name: &str, owner: &str, ty: Option<FieldTyText>) -> Leaf {
     Leaf::Field(Field {
         name: name.to_owned(),
         owner: owner.to_owned(),
         issue: FieldIssue::Missing,
         fix: FieldFix {
             confirmed: true,
-            ty: ty.map(str::to_owned),
+            ty,
             similar: None,
             index_tag: None,
         },
@@ -95,6 +101,76 @@ fn a_field_reached_with_two_required_types_is_one_cause_named_without_a_type() {
         fix_help_messages(&causes),
         vec!["add the field `height: f64` to `App`".to_owned()]
     );
+}
+
+// Property: the `help` to add fields is there only when a struct can declare each of them as the
+//   `help` writes it. One type without its lifetime takes it away for the whole struct, and leaves
+//   another struct's alone.
+#[test]
+fn a_type_without_its_lifetime_takes_the_help_of_its_struct_away() {
+    let note = || {
+        let ty = FieldTyText::OmitsLifetime("&str".to_owned());
+        app_cause(missing_field("note", "App", Some(ty)))
+    };
+    let name = || app_cause(typed_missing_field("name", "App", Some("String")));
+    let other = || app_cause(typed_missing_field("delta", "Other", Some("u8")));
+    assert!(fix_help_messages(&[note()]).is_empty());
+    for causes in [
+        [note(), name(), other()],
+        [name(), other(), note()],
+        [other(), note(), name()],
+    ] {
+        assert_eq!(
+            fix_help_messages(&causes),
+            ["add the field `delta: u8` to `Other`"]
+        );
+    }
+}
+
+// Property: a near miss is named also beside a type without its lifetime.
+#[test]
+fn a_near_miss_stays_beside_a_type_without_its_lifetime() {
+    let field = Leaf::Field(Field {
+        name: "txet".to_owned(),
+        owner: "View<'_>".to_owned(),
+        issue: FieldIssue::Missing,
+        fix: FieldFix {
+            confirmed: true,
+            ty: Some(FieldTyText::OmitsLifetime("&str".to_owned())),
+            similar: Some("text".to_owned()),
+            index_tag: None,
+        },
+    });
+    assert_eq!(
+        fix_help_messages(&[app_cause(field)]),
+        ["a similar field exists on `View<'_>`: `text`"]
+    );
+}
+
+// Property: two routes that disagree on the type name the field alone, also when one of the types
+//   lacks its lifetime, and two that agree on such a type have no `help`.
+#[test]
+fn routes_that_disagree_on_a_borrowed_type_name_the_field_alone() {
+    let omitted = |text: &str| Some(FieldTyText::OmitsLifetime(text.to_owned()));
+    let help_of = |mine, theirs| {
+        let causes = DomainCx.from_sub_chains([
+            (
+                missing_field("note", "App", mine),
+                vec![consumer("CanRun", "App")],
+            ),
+            (
+                missing_field("note", "App", theirs),
+                vec![consumer("CanWalk", "App")],
+            ),
+        ]);
+        fix_help_messages(&causes)
+    };
+    let alone = ["add the field `note` to `App`"];
+    let string = || Some(FieldTyText::Writable("String".to_owned()));
+    assert_eq!(help_of(omitted("&str"), string()), alone);
+    assert_eq!(help_of(string(), omitted("&str")), alone);
+    assert_eq!(help_of(omitted("&str"), omitted("&u8")), alone);
+    assert!(help_of(omitted("&str"), omitted("&str")).is_empty());
 }
 
 // Property: a missing field whose fix is not confirmed on every route gets no add-field `help`

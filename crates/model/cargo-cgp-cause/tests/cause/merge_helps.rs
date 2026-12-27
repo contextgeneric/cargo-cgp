@@ -115,3 +115,24 @@ fn only_helps_of_equal_groups_merge() {
         ["App: a e", "Other: b", "App: c", "App: d"]
     );
 }
+
+// Property: a group has a help exactly when each cause of it can write its part, wherever the one
+//   that cannot stands. A whole help and another group stay.
+#[test]
+fn a_part_that_cannot_be_written_takes_the_help_of_its_group_away() {
+    let unwritable = || Help::Unwritable(Group::new("test", "App"));
+    let app = || grouped("App", None, "a");
+    let rest = || vec![whole("near"), grouped("Other", None, "b")];
+    for causes in [
+        [vec![unwritable()], vec![app()], rest()],
+        [vec![app()], rest(), vec![unwritable()]],
+        [rest(), vec![unwritable()], vec![app()]],
+        [rest(), vec![], vec![unwritable()]],
+    ] {
+        assert_eq!(merge_helps(causes), ["near", "Other: b"]);
+    }
+    assert_eq!(
+        merge_helps([vec![app()], rest()]),
+        ["App: a", "near", "Other: b"]
+    );
+}

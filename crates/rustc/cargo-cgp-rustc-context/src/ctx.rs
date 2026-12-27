@@ -23,14 +23,14 @@ use cargo_cgp_facts::{
     JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
     LifetimeTyPrinterComponent, LocalImplListerComponent, LocalTypeRecognizerComponent,
     MacroImplRecognizerComponent, NamespaceRecognizerComponent, NilRecognizerComponent,
-    ObligationBuilderComponent, ObligationTypeProviderComponent, OwnNameKeyDescriberComponent,
-    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
-    PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
-    ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
-    ScopeNamerComponent, SourceTextReaderComponent, SpanTypeProviderComponent,
-    SymbolDecoderComponent, TraitNamerComponent, TraitParamListerComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    ObligationBuilderComponent, ObligationTypeProviderComponent, OmittedLifetimeCheckerComponent,
+    OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent, OwnerImplFinderComponent,
+    ParamRecognizerComponent, PathSplitterComponent, ProjectionResolverComponent,
+    ProviderContextReaderComponent, ProviderTraitFinderComponent, RedirectReaderComponent,
+    RedirectRecognizerComponent, ScopeNamerComponent, SourceTextReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TraitNamerComponent,
+    TraitParamListerComponent, TraitRefReaderComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
     WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
@@ -42,9 +42,9 @@ use cargo_cgp_rustc_components::{
 };
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
-    BindBound, NameItemByDefId, NameParamByKind, NameTraitByPath, NameTypeByDefinition,
-    ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan, ReadSourceMap,
-    ReadTraitGenerics, RecognizeParamByKind,
+    BindBound, FindLifetimeInParts, NameItemByDefId, NameParamByKind, NameTraitByPath,
+    NameTypeByDefinition, ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan,
+    ReadSourceMap, ReadTraitGenerics, RecognizeParamByKind,
 };
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
@@ -107,6 +107,7 @@ delegate_components! {
         NilRecognizerComponent: RecognizeNilByDefId,
         ParamRecognizerComponent: RecognizeParamByKind,
         TypeParamNamerComponent: NameParamByKind,
+        OmittedLifetimeCheckerComponent: FindLifetimeInParts,
         ByteRangeReaderComponent: ReadRangeOfSpan,
         SourceTextReaderComponent: ReadSourceMap,
         ItemNamerComponent: NameItemByDefId,
@@ -179,6 +180,7 @@ check_components! {
         NilRecognizerComponent,
         ParamRecognizerComponent,
         TypeParamNamerComponent,
+        OmittedLifetimeCheckerComponent,
         ByteRangeReaderComponent,
         SourceTextReaderComponent,
         ItemNamerComponent,

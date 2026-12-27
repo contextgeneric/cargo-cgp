@@ -15,7 +15,8 @@ enum Merged {
 }
 
 /// Merge the helps of each cause in `causes`: the helps of one group become one, which sits where
-/// the first of its causes opened it and names each item once, and a whole help is listed once.
+/// the first of its causes opened it and names each item once, and a whole help is listed once. A
+/// group of which one cause cannot write its part has none.
 ///
 /// Property: a whole help that a cause lists before a grouped one comes before that group, also
 ///   when an earlier cause opened the group, unless an earlier cause already listed the whole help.
@@ -24,6 +25,7 @@ enum Merged {
 /// fix gets no `help`.
 pub fn merge_helps(causes: impl IntoIterator<Item = Vec<Help>>) -> Vec<String> {
     let mut merged: Vec<Merged> = Vec::new();
+    let mut unwritable: Vec<Group> = Vec::new();
     for helps in causes {
         // The whole helps a cause lists before a grouped one (its near misses, and a missing
         // field's tuple tag) go just before that group, wherever the group sits.
@@ -35,6 +37,10 @@ pub fn merge_helps(causes: impl IntoIterator<Item = Vec<Help>>) -> Vec<String> {
                     continue;
                 }
                 Help::Grouped(grouped) => grouped,
+                Help::Unwritable(group) => {
+                    unwritable.push(group);
+                    continue;
+                }
             };
             let found = merged.iter().position(
                 |seen| matches!(seen, Merged::Group { group: seen, .. } if *seen == group),
@@ -60,9 +66,11 @@ pub fn merge_helps(causes: impl IntoIterator<Item = Vec<Help>>) -> Vec<String> {
     }
     merged
         .into_iter()
-        .map(|help| match help {
-            Merged::Whole(text) => text,
-            Merged::Group { group, items, word } => word(&group, &items),
+        .filter_map(|help| match help {
+            Merged::Whole(text) => Some(text),
+            Merged::Group { group, items, word } => {
+                (!unwritable.contains(&group)).then(|| word(&group, &items))
+            }
         })
         .collect()
 }

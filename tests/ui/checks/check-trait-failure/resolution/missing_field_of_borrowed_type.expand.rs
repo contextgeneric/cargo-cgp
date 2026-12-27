@@ -1,12 +1,10 @@
 #![feature(prelude_import)]
 //! A provider for a context with a lifetime, which requires a field that borrows for it.
 //!
-//! The tool names the missing field `note`. Its help writes the type as `&str`, without the
-//! lifetime, which a struct cannot do. The field to add is `note: &'a str`.
+//! The tool names the missing field `note`. It has no help that adds the field, since the tool
+//! knows the type without its lifetime, as `&str`, and a struct has to name it: `note: &'a str`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

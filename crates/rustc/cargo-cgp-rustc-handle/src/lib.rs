@@ -16,6 +16,7 @@ mod definition_span;
 mod fact_types;
 mod item_name;
 mod name_anchor;
+mod omitted_lifetime;
 mod orphan_rule;
 mod outside_binder;
 mod param;
@@ -33,6 +34,7 @@ pub use item_name::{
     NameItemByDefId, NameTraitByPath, NameTypeByDefinition, trait_name, type_name,
 };
 pub use name_anchor::{find_cgp_trait, is_cgp_item};
+pub use omitted_lifetime::FindLifetimeInParts;
 pub use orphan_rule::is_local_to_orphan_rule;
 pub use outside_binder::trait_ref_outside_binder;
 pub use param::{NameParamByKind, RecognizeParamByKind};

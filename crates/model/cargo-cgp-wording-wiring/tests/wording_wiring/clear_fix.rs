@@ -72,7 +72,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
             },
             FieldFix {
                 confirmed: true,
-                ty: some("f64"),
+                ty: Some(cargo_cgp_fields::FieldTyText::Writable("f64".to_owned())),
                 similar: some("hieght"),
                 index_tag: some("Index<0>"),
             },

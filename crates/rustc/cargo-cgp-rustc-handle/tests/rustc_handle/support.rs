@@ -2,13 +2,13 @@
 
 use cargo_cgp_facts::{
     BoundPartsReaderComponent, DefIdTypeProviderComponent, ObligationBuilderComponent,
-    ObligationTypeProviderComponent, ParamRecognizerComponent, ProviderContextReaderComponent,
-    TraitParamListerComponent, TraitRefTypeProviderComponent, TyTypeProviderComponent,
-    TypeNamerComponent, TypeParamNamerComponent,
+    ObligationTypeProviderComponent, OmittedLifetimeCheckerComponent, ParamRecognizerComponent,
+    ProviderContextReaderComponent, TraitParamListerComponent, TraitRefTypeProviderComponent,
+    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
 };
 use cargo_cgp_rustc_handle::{
-    BindBound, NameParamByKind, NameTypeByDefinition, ReadBoundParts, ReadContextArgument,
-    ReadTraitGenerics, RecognizeParamByKind,
+    BindBound, FindLifetimeInParts, NameParamByKind, NameTypeByDefinition, ReadBoundParts,
+    ReadContextArgument, ReadTraitGenerics, RecognizeParamByKind,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
@@ -30,6 +30,7 @@ delegate_components! {
         TypeNamerComponent: NameTypeByDefinition,
         ParamRecognizerComponent: RecognizeParamByKind,
         TypeParamNamerComponent: NameParamByKind,
+        OmittedLifetimeCheckerComponent: FindLifetimeInParts,
         TraitParamListerComponent: ReadTraitGenerics,
         ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
         BoundPartsReaderComponent: ReadBoundParts,

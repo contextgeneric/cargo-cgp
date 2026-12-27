@@ -188,7 +188,7 @@ enum Facts {
 fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
     let field = FieldFix {
         confirmed: true,
-        ty: some("f64"),
+        ty: Some(cargo_cgp_fields::FieldTyText::Writable("f64".to_owned())),
         similar: some("hieght"),
         index_tag: some("Index<0>"),
     };

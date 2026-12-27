@@ -38,7 +38,7 @@ pub use describe::{
 pub use field_cause::CanNameFieldCause;
 pub use field_issue::FieldIssue;
 pub use find_issue::CanFindFieldIssue;
-pub use fix::{CopiedFieldFix, FieldFix, ReadSource};
+pub use fix::{CopiedFieldFix, FieldFix, FieldTyText, ReadSource};
 pub use help::{HelpCopiedFieldNotCopy, HelpField, HelpUnderivedFields};
 pub use leaf_cases::{ClassifyCopiedField, ClassifyField, FindCopiedFieldNotCopy};
 pub use leaves::{CopiedFieldNotCopy, Field, FieldLeaf, FieldTypeMismatch, UnderivedFields};

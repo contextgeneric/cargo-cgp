@@ -6,7 +6,8 @@ use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanPrintTy, ComponentKeyReader, ComponentKeyReaderComponent,
     DefIdTypeProviderComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent,
     HasBoundPartsType, HasDefIdType, HasFieldBoundType, HasObligationType, HasTraitRefType,
-    HasTyType, MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    HasTyType, MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent,
+    OmittedLifetimeChecker, OmittedLifetimeCheckerComponent, OwnerImplFinder,
     OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent,
     ProviderContextReader, ProviderContextReaderComponent, SimilarFieldFinder,
     SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
@@ -61,6 +62,8 @@ pub struct TestFactCx {
     pub derived: Vec<&'static str>,
     /// The types that an impl requires: the trait of the impl, the field, and its type.
     pub required: Vec<(&'static str, TestTy, TestTy)>,
+    /// The types whose text leaves out a lifetime.
+    pub borrowing: Vec<TestTy>,
     /// The fields that are close to another name: that name, and the field.
     pub similar: Vec<(&'static str, &'static str)>,
     /// The tuple structs, each with the number of its fields.
@@ -236,6 +239,14 @@ impl RequiredFieldTypeReader {
 
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
+impl OmittedLifetimeChecker {
+    fn omits_lifetime(&self, #[implicit] borrowing: &Vec<TestTy>, ty: Ty) -> bool {
+        borrowing.contains(&ty)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
 impl SimilarFieldFinder {
     fn similar_field(
         &self,
@@ -383,6 +394,7 @@ delegate_components! {
             TupleIndexNamerComponent,
             OwnerImplFinderComponent,
             RequiredFieldTypeReaderComponent,
+            OmittedLifetimeCheckerComponent,
             SimilarFieldFinderComponent,
             ProjectionResolverComponent,
             OwnedReadReaderComponent,

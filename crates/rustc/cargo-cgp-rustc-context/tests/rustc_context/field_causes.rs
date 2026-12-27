@@ -1,7 +1,7 @@
 //! The cause of a field that is absent, underived, or of another type, over structs that the
 //! compiler built.
 
-use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTypeMismatch};
+use cargo_cgp_fields::{Field, FieldFix, FieldIssue, FieldTyText, FieldTypeMismatch};
 use cargo_cgp_leaf::Leaf;
 use rustc_middle::ty::{self, Ty};
 
@@ -109,6 +109,12 @@ fn a_primitive_has_no_field() {
 
 /// The fix of the missing field `age` of `App`, which the obligation `parent` requires.
 fn check_age(parent: Option<(&str, &str)>, ty: Option<&str>) {
+    let ty = ty.map(|ty| FieldTyText::Writable(ty.to_owned()));
+    check_age_text(parent, ty);
+}
+
+/// The same, for the text of the type.
+fn check_age_text(parent: Option<(&str, &str)>, ty: Option<FieldTyText>) {
     let types = field_of("App", "age");
     let unmet = Unmet {
         parent,
@@ -116,7 +122,7 @@ fn check_age(parent: Option<(&str, &str)>, ty: Option<&str>) {
     };
     let fix = FieldFix {
         confirmed: true,
-        ty: ty.map(str::to_owned),
+        ty,
         ..FieldFix::default()
     };
     let expected = field("App", "age", FieldIssue::Missing, fix);
@@ -129,6 +135,16 @@ fn check_age(parent: Option<(&str, &str)>, ty: Option<&str>) {
 fn a_missing_field_gets_the_type_that_is_required() {
     check_age(Some(("HasAge", "App")), Some("u32"));
     check_age(Some(("HasAny", "App, Vec<u8>")), Some("Vec<u8>"));
+}
+
+// Property: a required type that borrows is told from one that does not, by the lifetime that its
+//   text leaves out.
+#[test]
+fn a_required_type_that_borrows_omits_its_lifetime() {
+    let omitted = |text: &str| Some(FieldTyText::OmitsLifetime(text.to_owned()));
+    check_age_text(Some(("HasAny", "App, &'static str")), omitted("&str"));
+    check_age(Some(("HasAny", "App, String")), Some("String"));
+    check_age(Some(("HasAny", "App, fn(&u8)")), Some("fn(&u8)"));
 }
 
 // Property: the fix names no type without an obligation above, where no impl matches it, where its

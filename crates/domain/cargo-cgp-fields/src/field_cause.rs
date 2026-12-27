@@ -1,16 +1,16 @@
 //! Naming the cause that a requirement on a field is.
 
 use cargo_cgp_facts::{
-    CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanNameMember, CanPrintTy,
-    CanReadFieldBound, FieldBound, HasFieldBoundType, HasProjectionMismatchType, HasTraitRefType,
-    ProjectionMismatch,
+    CanCheckOmittedLifetime, CanDecodeSymbol, CanFindOwnerImpl, CanFindSimilarField, CanNameMember,
+    CanPrintTy, CanReadFieldBound, FieldBound, HasFieldBoundType, HasProjectionMismatchType,
+    HasTraitRefType, ProjectionMismatch,
 };
 use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
     CanFindFieldIssue, CanNameTupleIndex, CanReadRequiredFieldType, CanRecognizeNamedFields, Field,
-    FieldFix, FieldIssue, FieldLeaf,
+    FieldFix, FieldIssue, FieldLeaf, FieldTyText,
 };
 
 /// The cause that the requirement `bound` on a field is, under the obligation `parent`. With a
@@ -45,6 +45,7 @@ use crate::{
     CanReadRequiredFieldType,
     CanFindSimilarField,
     CanNameTupleIndex,
+    CanCheckOmittedLifetime,
     CanPrintTy
 )]
 #[use_type(
@@ -73,10 +74,18 @@ pub fn field_cause(
     let fix = match issue {
         FieldIssue::Missing => {
             let ty = parent.and_then(|parent| self.required_field_type(parent, bound));
+            let written = ty.map(|ty| {
+                let text = self.print_ty(ty);
+                if self.omits_lifetime(ty) {
+                    FieldTyText::OmitsLifetime(text)
+                } else {
+                    FieldTyText::Writable(text)
+                }
+            });
             FieldFix {
                 // A struct without an impl for any field may lack the derive as well.
                 confirmed: self.has_named_fields(owner) && self.owner_has_impl_of(trait_did, owner),
-                ty: ty.map(|ty| self.print_ty(ty)),
+                ty: written,
                 similar: self.similar_field(owner, &name),
                 index_tag: self.tuple_index_tag(owner, &name),
             }

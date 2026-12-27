@@ -47,4 +47,7 @@ pub enum Help {
     Whole(String),
     /// A help that causes of one group share.
     Grouped(Grouped),
+    /// A cause's part in the help of a group that a program could not write as it stands. The group
+    /// then has no help at all, since one with the other parts alone would pass for the whole fix.
+    Unwritable(Group),
 }

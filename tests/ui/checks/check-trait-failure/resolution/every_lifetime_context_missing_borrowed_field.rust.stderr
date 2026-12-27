@@ -1,36 +1,36 @@
 error[E0277]: the trait bound `View<'a>: HasField<Symbol<4, Chars<..>>>` is not satisfied
-  --> src/main.rs:54:27
+  --> src/main.rs:52:27
    |
-54 | check_components! { App { ViewerComponent } }
+52 | check_components! { App { ViewerComponent } }
    |                           ^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasField<Symbol<_, Chars<..>>>` is not implemented for `View<'a>`
       but trait `HasField<Symbol<_, Chars<..>>>` is implemented for `View<'_>`
-  --> src/main.rs:47:9
+  --> src/main.rs:45:9
    |
-47 |     pub text: &'a str,
+45 |     pub text: &'a str,
    |         ^^^^
 note: required for `GreetWithNote` to implement `for<'a> Greeter<View<'a>>`
-  --> src/main.rs:25:10
+  --> src/main.rs:23:10
    |
-25 | impl<'a> Greeter<View<'a>> for GreetWithNote
+23 | impl<'a> Greeter<View<'a>> for GreetWithNote
    |          ^^^^^^^^^^^^^^^^^     ^^^^^^^^^^^^^
-26 | where
-27 |     View<'a>: HasField<Symbol!("note"), Value = &'a str>,
+24 | where
+25 |     View<'a>: HasField<Symbol!("note"), Value = &'a str>,
    |                                         --------------- unsatisfied trait bound introduced here
 note: required for `ViewWith<GreetWithNote>` to implement `IsProviderFor<ViewerComponent, App>`
-  --> src/main.rs:37:1
+  --> src/main.rs:35:1
    |
-37 | #[cgp_impl(new ViewWith<Inner>)]
+35 | #[cgp_impl(new ViewWith<Inner>)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ...
-40 |     Inner: for<'a> Greeter<View<'a>>,
+38 |     Inner: for<'a> Greeter<View<'a>>,
    |            ------------------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ViewerComponent>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:54:1
+  --> src/main.rs:52:1
    |
-54 | check_components! { App { ViewerComponent } }
+52 | check_components! { App { ViewerComponent } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
