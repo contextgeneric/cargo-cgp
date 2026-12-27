@@ -3,7 +3,9 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
 use cargo_cgp_phrase::quoted_list;
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 use crate::ParamKind;
@@ -117,81 +119,6 @@ pub enum ParameterUse {
     Unused,
 }
 
-/// The header that replaces the compiler's message for a loop whose key skips its variable.
-pub fn plan_loop_key_without_variable(mistake: &LoopKeyWithoutVariable) -> String {
-    let LoopKeyWithoutVariable {
-        table,
-        variable,
-        key,
-    } = mistake;
-    format!(
-        "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in {} binds `{variable}`, but its key `{key}` does not use it",
-        table.phrase(),
-    )
-}
-
-/// The `help` naming the fix for a loop whose key skips its variable.
-pub fn loop_key_without_variable_help(mistake: &LoopKeyWithoutVariable) -> String {
-    format!(
-        "write `{}` in the key where the type the loop covers goes",
-        mistake.variable
-    )
-}
-
-/// The header that replaces the compiler's message for a `#[default_impl]` on a generic impl.
-pub fn plan_generic_default_impl(mistake: &GenericDefaultImpl) -> String {
-    let GenericDefaultImpl {
-        provider,
-        key,
-        parameter,
-        ..
-    } = mistake;
-    format!(
-        "[{GENERIC_DEFAULT_IMPL}] `#[default_impl]` cannot register `{provider}` for `{key}`, because the provider's impl is generic over `{parameter}`"
-    )
-}
-
-/// The `help` naming the fix for a `#[default_impl]` on a generic impl.
-pub fn generic_default_impl_help(mistake: &GenericDefaultImpl) -> String {
-    let GenericDefaultImpl {
-        provider,
-        key,
-        parameter,
-        provider_use,
-    } = mistake;
-    let one = |what: &str| {
-        format!(
-            "write one {what} in place of `{parameter}` in `#[cgp_impl({provider})]`, and remove `{parameter}` from the impl's generic parameters"
-        )
-    };
-    match provider_use {
-        ProviderUse::Unnamed => format!(
-            "write `{provider}`'s impl for `{key}` alone, in the concise `#[cgp_impl]` form without `{parameter}`"
-        ),
-        ProviderUse::AtKey(provider_at_key) => format!(
-            "write the impl for `{key}` alone, as `#[cgp_impl({provider_at_key})]` with `{key}` in place of `{parameter}`"
-        ),
-        ProviderUse::Value => one("value"),
-        ProviderUse::Lifetime => one("lifetime such as `'static`"),
-    }
-}
-
-/// The header that replaces the compiler's message for an entry whose key skips its parameters.
-pub fn plan_entry_parameters_not_in_key(mistake: &EntryParametersNotInKey) -> String {
-    let EntryParametersNotInKey {
-        table,
-        key,
-        parameters,
-        ..
-    } = mistake;
-    let pronoun = if parameters.len() == 1 { "it" } else { "them" };
-    format!(
-        "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {} binds {}, but its key does not use {pronoun}",
-        table.phrase(),
-        quoted_list(&names_of(parameters)),
-    )
-}
-
 /// The names of `parameters`, in the same order.
 fn names_of(parameters: &[EntryParameter]) -> Vec<String> {
     let names = parameters.iter().map(|parameter| parameter.name.clone());
@@ -229,34 +156,22 @@ fn written_in_place(parameters: &[EntryParameter]) -> String {
     }
 }
 
-/// The `help` naming the fix for an entry whose key skips its parameters.
-pub fn entry_parameters_not_in_key_help(mistake: &EntryParametersNotInKey) -> String {
-    let EntryParametersNotInKey {
-        parameters, used, ..
-    } = mistake;
-    let names = quoted_list(&names_of(parameters));
-    let remove = format!("remove {names} from the entry's generic parameters");
-    let pronoun = if parameters.len() == 1 { "it" } else { "them" };
-    let written = written_in_place(parameters);
-    match used {
-        ParameterUse::Provider(provider) => {
-            format!("write {written} in `{provider}`, and {remove}")
-        }
-        ParameterUse::Value => {
-            format!("write {written} where the entry uses {pronoun}, and {remove}")
-        }
-        ParameterUse::Unused => remove,
-    }
-}
-
 /// Plans a `for` loop whose key skips its variable (`[CGP-E017]`).
 #[cgp_impl(new PlanLoopKeyWithoutVariable)]
 impl ClassPlanner<LoopKeyWithoutVariable> {
-    fn plan_class(&self, class: &LoopKeyWithoutVariable) -> ClassPlan {
+    fn plan_class(&self, mistake: &LoopKeyWithoutVariable) -> ClassPlan {
+        let LoopKeyWithoutVariable {
+            table,
+            variable,
+            key,
+        } = mistake;
         ClassPlan {
-            header: plan_loop_key_without_variable(class),
+            header: format!(
+                "[{LOOP_KEY_WITHOUT_VARIABLE}] the `for` loop in {} binds `{variable}`, but its key `{key}` does not use it",
+                table.phrase(),
+            ),
             notes: Vec::new(),
-            helps: vec![loop_key_without_variable_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -265,14 +180,33 @@ impl ClassPlanner<LoopKeyWithoutVariable> {
     }
 }
 
+/// Helps with a `for` loop whose key skips its variable: where to write the variable.
+#[cgp_impl(new HelpLoopKeyWithoutVariable)]
+impl ClassHelper<LoopKeyWithoutVariable> {
+    fn class_helps(&self, mistake: &LoopKeyWithoutVariable) -> Vec<String> {
+        vec![format!(
+            "write `{}` in the key where the type the loop covers goes",
+            mistake.variable
+        )]
+    }
+}
+
 /// Plans a `#[default_impl]` on a generic provider impl (`[CGP-E018]`).
 #[cgp_impl(new PlanGenericDefaultImpl)]
 impl ClassPlanner<GenericDefaultImpl> {
-    fn plan_class(&self, class: &GenericDefaultImpl) -> ClassPlan {
+    fn plan_class(&self, mistake: &GenericDefaultImpl) -> ClassPlan {
+        let GenericDefaultImpl {
+            provider,
+            key,
+            parameter,
+            ..
+        } = mistake;
         ClassPlan {
-            header: plan_generic_default_impl(class),
+            header: format!(
+                "[{GENERIC_DEFAULT_IMPL}] `#[default_impl]` cannot register `{provider}` for `{key}`, because the provider's impl is generic over `{parameter}`"
+            ),
             notes: Vec::new(),
-            helps: vec![generic_default_impl_help(class)],
+            helps: Vec::new(),
         }
     }
 
@@ -281,18 +215,84 @@ impl ClassPlanner<GenericDefaultImpl> {
     }
 }
 
+/// Helps with a `#[default_impl]` on a generic impl: the impl for the key alone, by how the
+/// provider uses the parameter.
+#[cgp_impl(new HelpGenericDefaultImpl)]
+impl ClassHelper<GenericDefaultImpl> {
+    fn class_helps(&self, mistake: &GenericDefaultImpl) -> Vec<String> {
+        let GenericDefaultImpl {
+            provider,
+            key,
+            parameter,
+            provider_use,
+        } = mistake;
+        let one = |what: &str| {
+            format!(
+                "write one {what} in place of `{parameter}` in `#[cgp_impl({provider})]`, and remove `{parameter}` from the impl's generic parameters"
+            )
+        };
+        let help = match provider_use {
+            ProviderUse::Unnamed => format!(
+                "write `{provider}`'s impl for `{key}` alone, in the concise `#[cgp_impl]` form without `{parameter}`"
+            ),
+            ProviderUse::AtKey(provider_at_key) => format!(
+                "write the impl for `{key}` alone, as `#[cgp_impl({provider_at_key})]` with `{key}` in place of `{parameter}`"
+            ),
+            ProviderUse::Value => one("value"),
+            ProviderUse::Lifetime => one("lifetime such as `'static`"),
+        };
+        vec![help]
+    }
+}
+
 /// Plans an entry whose key skips its generic parameters (`[CGP-E019]`).
 #[cgp_impl(new PlanEntryParametersNotInKey)]
 impl ClassPlanner<EntryParametersNotInKey> {
-    fn plan_class(&self, class: &EntryParametersNotInKey) -> ClassPlan {
+    fn plan_class(&self, mistake: &EntryParametersNotInKey) -> ClassPlan {
+        let EntryParametersNotInKey {
+            table,
+            key,
+            parameters,
+            ..
+        } = mistake;
+        let pronoun = if parameters.len() == 1 { "it" } else { "them" };
         ClassPlan {
-            header: plan_entry_parameters_not_in_key(class),
+            header: format!(
+                "[{ENTRY_PARAMETERS_NOT_IN_KEY}] the entry for `{key}` in {} binds {}, but its key does not use {pronoun}",
+                table.phrase(),
+                quoted_list(&names_of(parameters)),
+            ),
             notes: Vec::new(),
-            helps: vec![entry_parameters_not_in_key_help(class)],
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &EntryParametersNotInKey) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with an entry whose key skips its generic parameters: what to write in their place, and to
+/// remove them.
+#[cgp_impl(new HelpEntryParametersNotInKey)]
+impl ClassHelper<EntryParametersNotInKey> {
+    fn class_helps(&self, mistake: &EntryParametersNotInKey) -> Vec<String> {
+        let EntryParametersNotInKey {
+            parameters, used, ..
+        } = mistake;
+        let names = quoted_list(&names_of(parameters));
+        let remove = format!("remove {names} from the entry's generic parameters");
+        let pronoun = if parameters.len() == 1 { "it" } else { "them" };
+        let written = written_in_place(parameters);
+        let help = match used {
+            ParameterUse::Provider(provider) => {
+                format!("write {written} in `{provider}`, and {remove}")
+            }
+            ParameterUse::Value => {
+                format!("write {written} where the entry uses {pronoun}, and {remove}")
+            }
+            ParameterUse::Unused => remove,
+        };
+        vec![help]
     }
 }

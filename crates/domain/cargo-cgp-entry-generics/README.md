@@ -15,8 +15,10 @@ parameter, a `for` loop whose key skips its variable, and a default registered f
 implementation:
 
 ```rust
-use cargo_cgp_entry_generics::{EntryTable, LoopKeyWithoutVariable, PlanLoopKeyWithoutVariable};
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_entry_generics::{
+    EntryTable, LoopKeyWithoutVariable, HelpLoopKeyWithoutVariable, PlanLoopKeyWithoutVariable,
+};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +27,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanLoopKeyWithoutVariable,
+        ClassHelperComponent: HelpLoopKeyWithoutVariable,
     }
 }
 
@@ -41,7 +44,7 @@ assert_eq!(
      `@app.ShowerComponent.String` does not use it",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["write `T` in the key where the type the loop covers goes"],
 );
 ```

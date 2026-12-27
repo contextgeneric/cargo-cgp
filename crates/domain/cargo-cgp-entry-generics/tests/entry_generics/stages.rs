@@ -7,11 +7,12 @@ use std::cell::Cell;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_entry_generics::{
     EntryMistake, EntryParametersNotInKey, EntryParametersStage, GenericDefaultImpl,
-    GenericDefaultImplStage, LoopKeyStage, LoopKeyWithoutVariable, PlanEntryParametersNotInKey,
+    GenericDefaultImplStage, HelpEntryParametersNotInKey, HelpGenericDefaultImpl,
+    HelpLoopKeyWithoutVariable, LoopKeyStage, LoopKeyWithoutVariable, PlanEntryParametersNotInKey,
     PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
 };
 use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, StageComponent,
@@ -45,7 +46,7 @@ impl<'a> FactCxBuilder<'a, &'static EntryCx> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
@@ -55,9 +56,13 @@ delegate_components! {
             FirstTake<Product![LoopKeyStage, GenericDefaultImplStage, EntryParametersStage]>,
 
         @ClassPlannerComponent.LoopKeyWithoutVariable: PlanLoopKeyWithoutVariable,
+        @ClassHelperComponent.LoopKeyWithoutVariable: HelpLoopKeyWithoutVariable,
         @ClassPlannerComponent.GenericDefaultImpl: PlanGenericDefaultImpl,
+        @ClassHelperComponent.GenericDefaultImpl: HelpGenericDefaultImpl,
         @ClassPlannerComponent.EntryParametersNotInKey: PlanEntryParametersNotInKey,
+        @ClassHelperComponent.EntryParametersNotInKey: HelpEntryParametersNotInKey,
         @ClassPlannerComponent.EntryMistake: UseDispatch,
+        @ClassHelperComponent.EntryMistake: UseDispatch,
     }
 }
 
