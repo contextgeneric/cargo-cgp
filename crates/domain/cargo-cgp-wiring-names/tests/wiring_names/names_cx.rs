@@ -29,10 +29,6 @@ use cgp::prelude::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct At(pub u32, pub &'static str);
 
-/// Where the provider of an attribute ends, and where the impl under one starts.
-pub const PROVIDER_END: u32 = 500;
-pub const IMPL_START: u32 = 900;
-
 /// One component of a program, by the paths of its three definitions.
 #[derive(Debug, Clone, Copy)]
 pub struct Trio {

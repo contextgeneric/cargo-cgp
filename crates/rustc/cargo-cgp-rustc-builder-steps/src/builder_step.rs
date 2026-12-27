@@ -89,7 +89,7 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
 /// record marker. The type that it gives the field is the field's own, with the lifetimes left out
 /// and an associated type taken for the type that it stands for. A step whose type holds a type or
 /// constant parameter is listed exactly when some choice of its parameters gives that type, or when
-/// the compiler cannot settle whether one does.
+/// the compiler cannot settle whether one does. The bounds on the parameters are not considered.
 pub fn builder_steps_setting<'tcx>(
     tcx: TyCtxt<'tcx>,
     target: Ty<'tcx>,
