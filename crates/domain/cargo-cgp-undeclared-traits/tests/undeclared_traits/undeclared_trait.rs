@@ -47,7 +47,7 @@ fn the_help_names_the_uses_attribute_to_write() {
 #[test]
 fn a_generic_trait_is_declared_with_the_arguments_the_call_fixes() {
     let model = undeclared("CanFormatPair", Some("CanFormatPair<(u32, u64)>"), &[]);
-    // `#[uses(CanFormatPair)]` would not compile.
+    // The help writes the arguments too, since `#[uses(CanFormatPair)]` would not compile.
     assert_eq!(
         undeclared_trait_help(&model).as_deref(),
         Some("declare it as a dependency with `#[uses(CanFormatPair<(u32, u64)>)]`"),

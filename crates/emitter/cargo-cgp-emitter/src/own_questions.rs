@@ -5,6 +5,7 @@
 //! the program had asked it.
 
 use std::cell::Cell;
+use std::marker::PhantomData;
 
 use rustc_errors::DiagInner;
 use rustc_lint_defs::builtin::RECURSION_DEPTH_EXCEEDING_LIMIT;
@@ -20,6 +21,8 @@ thread_local! {
 pub struct TransformingHere {
     /// Whether the thread was marked before.
     outer: bool,
+    /// Keeps the value on the thread that it marks, since dropping it takes that mark back.
+    of_this_thread: PhantomData<*const ()>,
 }
 
 impl TransformingHere {
@@ -27,6 +30,7 @@ impl TransformingHere {
     pub fn mark() -> Self {
         Self {
             outer: TRANSFORMING.replace(true),
+            of_this_thread: PhantomData,
         }
     }
 }
