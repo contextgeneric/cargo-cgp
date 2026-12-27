@@ -3,8 +3,8 @@
 //!
 //! Each rewords the error of a mistake that a magic method or macro fixes, keeping the caret. A
 //! stage is gated by the error's code and message, and its decision confirms the mistake
-//! structurally, so a hand-written impl keeps rustc's error. The stages run before the `?`
-//! cascade's, so a `?` in such a body is reworded rather than dropped.
+//! structurally, so a hand-written impl keeps rustc's error. The stage of the `?` cascade takes
+//! other messages than these, so it never drops a `?` on a foreign error.
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;

@@ -99,10 +99,20 @@ cgp_namespace! {
             FixClearerComponent,
             UnimplementedProviderRecognizerComponent,
         ]: SharedWordings,
-        // The first stage that claims a diagnostic decides it, so the order is behavior.
+        // The first stage that claims a diagnostic decides it, so the order is behavior. A stage
+        // that has to come before another one says why. No other two are known to claim one
+        // diagnostic: their codes, their messages, or what stands at the caret tell them apart. So
+        // a new stage can go anywhere, unless it takes an error that a present one takes too. It
+        // then needs a comment here, and a test in `tests/emitter_context/stage_order.rs`.
         StageComponent: FirstTake<Product![
+            // Never claims, and has to see every diagnostic, so nothing may claim one before it.
             RecordRejectedVariant,
+            // Drops the errors that follow from a wrong `#[cgp_impl]` header in the same impl. The
+            // stages of a generic `#[default_impl]`, of a wrapped foreign error, and of a module
+            // type that is not open would report such an error as a mistake of its own.
             CgpImplMisuseStage,
+            // Before `ReportMacrolessProvider`. A `#[cgp_provider]` header that derives another
+            // struct's name leaves the provider unmarked, as a missing macro does.
             DerivedComponentNameStage,
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
@@ -117,6 +127,8 @@ cgp_namespace! {
             LoopKeyStage,
             GenericDefaultImplStage,
             EntryParametersStage,
+            // Before `MissingUseProviderStage`, which does not read the type that a call is on. One
+            // macro can write a call on the context and one on an inner provider at one place.
             UndeclaredTraitStage,
             CompositeStepOutOfOrderStage,
             MissingUseProviderStage,
