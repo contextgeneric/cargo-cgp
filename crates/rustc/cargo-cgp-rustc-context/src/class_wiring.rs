@@ -40,11 +40,7 @@ use cargo_cgp_rustc_getters::GetterReaders;
 use cargo_cgp_rustc_module_types::ModuleTypeReaders;
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
 use cargo_cgp_rustc_trait_misuse::{ReadMisusedDependency, TraitMisuseReaders};
-use cargo_cgp_rustc_undeclared_requirements::{
-    CheckTraitAndLifetimes, PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes,
-    ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
-    ReadSourceBefore, ReadTraitClauses, ReadUnresolvedTypes, SearchTraits, WalkBoundArguments,
-};
+use cargo_cgp_rustc_undeclared_requirements::UndeclaredRequirementReaders;
 use cargo_cgp_rustc_undeclared_traits::UndeclaredTraitReaders;
 use cargo_cgp_rustc_wiring_conflicts::WiringConflictReaders;
 use cargo_cgp_rustc_wiring_names::WiringNameReaders;
@@ -95,21 +91,9 @@ delegate_components! {
         @cargo_cgp.dispatch_overlaps: DispatchOverlapReaders,
         @cargo_cgp.body_mistakes: BodyMistakeReaders,
         @cargo_cgp.undeclared_traits: UndeclaredTraitReaders,
+        @cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         LocalEnumListerComponent: ScanLocalEnums,
-        ContextParamImplListerComponent: ReadImplsWithContextParam,
-        TraitRequirementListerComponent: ReadTraitClauses,
-        ContextBoundPrinterComponent: PrintBoundOnSelf,
-        BoundDeclarationCheckerComponent: CheckTraitAndLifetimes,
-        NamedItemListerComponent: WalkBoundArguments,
-        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
-        ItemsAroundListerComponent: ReadItemsAround,
-        BlanketImplListerComponent: ReadBlanketImpls,
-        AssociatedTypeListerComponent: ReadAssociatedTypes,
-        BareTypeListerComponent: ReadUnresolvedTypes,
-        TraitSearcherComponent: SearchTraits,
-        PathTraitReaderComponent: ReadResolvedPaths,
-        PrecedingTextReaderComponent: ReadSourceBefore,
         [ClassHelperComponent, ClassPlannerComponent]: SharedWordings,
     }
 }

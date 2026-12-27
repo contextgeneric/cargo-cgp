@@ -566,28 +566,18 @@ impl ByteRangeReader {
 
 delegate_components! {
     ProgramCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<ByteRange>,
-        ObligationTypeProviderComponent: UseType<Bound>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<ByteRange>,
+        @cargo_cgp.facts.types.ObligationTypeProviderComponent: UseType<Bound>,
+        @cargo_cgp.undeclared_requirements: AnswerFromProgram,
         ByteRangeReaderComponent: ReadRange,
         [
-            ContextParamImplListerComponent,
             ImplHeaderReaderComponent,
-            TraitRequirementListerComponent,
             HoldsUnderCheckerComponent,
-            ContextBoundPrinterComponent,
-            BoundDeclarationCheckerComponent,
-            NamedItemListerComponent,
-            ErrorBoundPrinterComponent,
-            ItemsAroundListerComponent,
-            BlanketImplListerComponent,
             ContextParamFinderComponent,
-            AssociatedTypeListerComponent,
-            BareTypeListerComponent,
-            TraitSearcherComponent,
-            PathTraitReaderComponent,
-            PrecedingTextReaderComponent,
             SourceTextReaderComponent,
             ComponentKeyReaderComponent,
             ProviderTraitFinderComponent,

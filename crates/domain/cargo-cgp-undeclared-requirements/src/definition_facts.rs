@@ -49,6 +49,7 @@ pub mod definition_types {
 
 /// Listing the impls with the parameter that CGP's macros give a context.
 #[cgp_component(ContextParamImplLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefinitionTypes.ContextParamImpl)]
 pub trait CanListContextParamImpls {
     /// Every trait impl of this crate that declares a type parameter named `__Context__`, whoever
@@ -58,6 +59,7 @@ pub trait CanListContextParamImpls {
 
 /// Listing what a trait requires of an impl.
 #[cgp_component(TraitRequirementLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasDefinitionTypes.TraitRequirement)]
 pub trait CanListTraitRequirements {
     /// The trait bounds that come with the trait of the impl `impl_did`, written over the
@@ -77,6 +79,7 @@ pub trait CanListTraitRequirements {
 
 /// Writing a bound on the context.
 #[cgp_component(ContextBoundPrinter)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasObligationType.Obligation, HasTyType.Ty)]
 pub trait CanPrintContextBound {
     /// The trait of `obligation` with its arguments, as a bound writes it: `TagFor<u32>`. Each
@@ -100,6 +103,7 @@ pub trait CanPrintContextBound {
 
 /// Telling whether an attribute can hold a bound as it is written.
 #[cgp_component(BoundDeclarationChecker)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
 pub trait CanCheckBoundDeclaration {
     /// Whether the text that [`CanPrintContextBound`] gives `obligation` compiles as an argument of
@@ -118,6 +122,7 @@ pub trait CanCheckBoundDeclaration {
 
 /// Listing what a bound names.
 #[cgp_component(NamedItemLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
 pub trait CanListNamedItems {
     /// The trait of `obligation`, and then the structs, enums, unions, and traits that its
@@ -142,6 +147,7 @@ pub struct ErrorBound {
 
 /// Writing a bound as the compiler's errors do.
 #[cgp_component(ErrorBoundPrinter)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasObligationType.Obligation, HasDefIdType.DefId)]
 pub trait CanPrintErrorBounds {
     /// The bounds that hold in `definition` once it declares `obligation`, on the type that it is
@@ -156,6 +162,7 @@ pub trait CanPrintErrorBounds {
 
 /// Finding the traits and impls around a place.
 #[cgp_component(ItemsAroundLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasDefinitionTypes.ItemAround)]
 pub trait CanListItemsAround {
     /// The traits and impls of this crate that hold `caret`, the traits first. Several can hold one
@@ -178,6 +185,7 @@ pub trait CanListItemsAround {
 
 /// Listing the impls of a trait that stand under no type.
 #[cgp_component(BlanketImplLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListBlanketImpls {
     /// The impls of the trait `trait_did`, in this crate and others, for a type parameter, or for
@@ -187,6 +195,7 @@ pub trait CanListBlanketImpls {
 
 /// Listing the types of a trait.
 #[cgp_component(AssociatedTypeLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListAssociatedTypes {
     /// The names of the associated types that the trait `trait_did` declares itself, in the order
@@ -197,6 +206,7 @@ pub trait CanListAssociatedTypes {
 
 /// Finding traits by a type that they declare.
 #[cgp_component(TraitSearcher)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanSearchTraits {
     /// The traits, in this crate and others, that declare an associated type named `name`.
@@ -205,6 +215,7 @@ pub trait CanSearchTraits {
 
 /// Reading the trait that a path goes through.
 #[cgp_component(PathTraitReader)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasDefIdType.DefId)]
 pub trait CanReadPathTrait {
     /// The trait of the path whose last name is at `caret`: `Trait` in `<Self as Trait>::Name`,
@@ -219,6 +230,7 @@ pub trait CanReadPathTrait {
 
 /// Finding the names of an item that nothing declares.
 #[cgp_component(BareTypeLister)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListBareTypes {
     /// The places where the trait or impl `item` writes `name` as a type, by itself and without
@@ -233,6 +245,7 @@ pub trait CanListBareTypes {
 
 /// Reading what the program has before a place.
 #[cgp_component(PrecedingTextReader)]
+#[prefix(@cargo_cgp.undeclared_requirements in DefaultNamespace)]
 #[use_type(HasSpanType.Span)]
 pub trait CanReadPrecedingText {
     /// The text of the file from its start up to `span`, or `None` when the source is not at hand.

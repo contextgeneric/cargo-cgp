@@ -61,6 +61,10 @@ program's source and other definitions alone.
 The crate also has a pass over the errors that wait in the buffer once every name has been looked
 up. It corrects the compiler's advice on an import that misspells a type.
 
+`UndeclaredRequirementReaders` holds the answers to the questions that
+`cargo-cgp-undeclared-requirements` defines. A context that joins `DefaultNamespace` wires them all
+with one entry, `@cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

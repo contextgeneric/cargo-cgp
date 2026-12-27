@@ -5,18 +5,7 @@ use cargo_cgp_rustc_handle::{NameItemByDefId, ReadRangeOfSpan, RustcFactTypes};
 use cargo_cgp_rustc_impls::ReadImplTraitRef;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::{with_expanded_tcx, with_tcx};
-use cargo_cgp_rustc_undeclared_requirements::{
-    CheckTraitAndLifetimes, PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes,
-    ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
-    ReadSourceBefore, ReadTraitClauses, ReadUnresolvedTypes, SearchTraits, WalkBoundArguments,
-};
-use cargo_cgp_undeclared_requirements::{
-    AssociatedTypeListerComponent, BareTypeListerComponent, BlanketImplListerComponent,
-    BoundDeclarationCheckerComponent, ContextBoundPrinterComponent,
-    ContextParamImplListerComponent, ErrorBoundPrinterComponent, ItemsAroundListerComponent,
-    NamedItemListerComponent, PathTraitReaderComponent, PrecedingTextReaderComponent,
-    TraitRequirementListerComponent, TraitSearcherComponent,
-};
+use cargo_cgp_rustc_undeclared_requirements::UndeclaredRequirementReaders;
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
@@ -32,22 +21,10 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        AssociatedTypeListerComponent: ReadAssociatedTypes,
-        BareTypeListerComponent: ReadUnresolvedTypes,
-        BlanketImplListerComponent: ReadBlanketImpls,
+        @cargo_cgp.undeclared_requirements: UndeclaredRequirementReaders,
         ByteRangeReaderComponent: ReadRangeOfSpan,
-        ContextBoundPrinterComponent: PrintBoundOnSelf,
-        BoundDeclarationCheckerComponent: CheckTraitAndLifetimes,
-        NamedItemListerComponent: WalkBoundArguments,
-        ErrorBoundPrinterComponent: PrintBoundsAsErrors,
-        ContextParamImplListerComponent: ReadImplsWithContextParam,
         ImplHeaderReaderComponent: ReadImplTraitRef,
         ItemNamerComponent: NameItemByDefId,
-        ItemsAroundListerComponent: ReadItemsAround,
-        PathTraitReaderComponent: ReadResolvedPaths,
-        PrecedingTextReaderComponent: ReadSourceBefore,
-        TraitRequirementListerComponent: ReadTraitClauses,
-        TraitSearcherComponent: SearchTraits,
     }
 }
 
