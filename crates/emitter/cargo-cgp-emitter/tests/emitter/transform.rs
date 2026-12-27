@@ -138,7 +138,7 @@ impl<Handle> Stage<Handle> {
                 notes: Vec::new(),
                 helps: Vec::new(),
             };
-            Claim::Take(Self::new_reshape(plan, SpanPolicy::Keep))
+            Claim::Take(Self::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
         })
     }
 }

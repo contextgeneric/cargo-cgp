@@ -55,7 +55,7 @@ fn claim(n: usize) -> Claim<Reshape> {
         notes: Vec::new(),
         helps: Vec::new(),
     };
-    Claim::Take(Recorder::new_reshape(plan, SpanPolicy::Keep))
+    Claim::Take(Recorder::new_reshape(plan, Vec::new(), SpanPolicy::Keep))
 }
 
 /// The claim of `Stages` on `diag`, with the stages that ran.

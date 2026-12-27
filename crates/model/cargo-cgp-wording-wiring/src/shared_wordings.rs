@@ -63,7 +63,7 @@ use cargo_cgp_module_types::{
     ModuleTypeNotOpen, ModuleTypeWithoutContext, PlanModuleTypeNotOpen,
     PlanModuleTypeWithoutContext,
 };
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
     HelpNotAProvider, HelpWiringWithoutProviderFor, NotAProvider, ProviderForOtherArguments,
@@ -124,6 +124,7 @@ delegate_components! {
             FieldlessVariantNamerComponent,
             DataStateRecognizerComponent,
             ClassPlannerComponent,
+            ClassHelperComponent,
             FailureClassWorderComponent,
         };
 

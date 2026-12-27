@@ -45,8 +45,8 @@ pub mod diagnostic_transform {
     /// The wording and the span go first, then the post-processing of a rewritten diagnostic. The
     /// core then records its spans and buffers it.
     fn reshape(&mut self, mut diag: Diagnostic, reshape: Reshape) {
-        let Reshape { plan, span } = reshape;
-        apply_reshape(&mut diag, plan, span);
+        let Reshape { plan, helps, span } = reshape;
+        apply_reshape(&mut diag, plan, helps, span);
         self.postprocess(&mut diag, Origin::Rewritten);
         self.emitter_core().finish_reshaped(diag);
     }

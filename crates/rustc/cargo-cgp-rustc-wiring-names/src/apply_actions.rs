@@ -39,14 +39,19 @@ pub fn apply_name_actions(
                 let Some(BufEntry::Plain(diag)) = buffer.get_mut(index) else {
                     continue;
                 };
-                apply_reshape(diag, self.plan_class(&name), self.span_policy(&name));
+                apply_reshape(
+                    diag,
+                    self.plan_class(&name),
+                    Vec::new(),
+                    self.span_policy(&name),
+                );
             }
             Some(Claim::Take(NameAction::Fix(name, fix))) => {
                 let Some(BufEntry::Plain(diag)) = buffer.get_mut(index) else {
                     continue;
                 };
                 let plan = <PlanBesideFix as ClassPlanner<Self, _>>::plan_class(self, &name);
-                apply_reshape(diag, plan, self.span_policy(&name));
+                apply_reshape(diag, plan, Vec::new(), self.span_policy(&name));
                 push_suggestion(diag, fix.message, fix.parts, fix.machine_applicable);
             }
             Some(Claim::Take(NameAction::RewordHeader(name))) => {

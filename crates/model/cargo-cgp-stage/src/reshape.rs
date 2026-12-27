@@ -24,18 +24,21 @@ pub mod reshape_types {
         pub machine_applicable: bool,
     }
 
-    /// Every edit a reshaping stage makes to its diagnostic, as data: the class's wording and which
-    /// of rustc's spans stay. Replacing the header always drops rustc's own notes and suggestions.
+    /// Every edit a reshaping stage makes to its diagnostic, as data: the class's wording, its
+    /// helps, and which of rustc's spans stay. Replacing the header always drops rustc's own notes
+    /// and suggestions.
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub struct Reshape {
-        /// The class's wording: the header, notes, and helps that replace rustc's.
+        /// The class's wording: the header and the notes that replace rustc's.
         pub plan: ClassPlan,
+        /// The `help`s that name the fix, in order, which follow the notes.
+        pub helps: Vec<String>,
         /// Which of rustc's spans stay.
         pub span: SpanPolicy,
     }
 
-    /// The reshape that writes `plan` over `span`.
-    pub fn new_reshape(plan: ClassPlan, span: SpanPolicy) -> Reshape {
-        Reshape { plan, span }
+    /// The reshape that writes `plan` and then `helps` over `span`.
+    pub fn new_reshape(plan: ClassPlan, helps: Vec<String>, span: SpanPolicy) -> Reshape {
+        Reshape { plan, helps, span }
     }
 }

@@ -17,7 +17,7 @@ use cargo_cgp_facts::{
     ByteRangeReaderComponent, DefIdTypeProviderComponent, SpanTypeProviderComponent,
 };
 use cargo_cgp_leaf::{Leaf, ResolvedClass};
-use cargo_cgp_plan::ClassPlannerComponent;
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_postprocess::MessageCxBuilderComponent;
 use cargo_cgp_stage::{
     ArgumentReaderComponent, BufferEditorComponent, DiagnosticReaderComponent,
@@ -110,6 +110,7 @@ delegate_components! {
             CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
+            ClassHelperComponent,
             ClassPlannerComponent,
             FailureClassWorderComponent,
             FixClearerComponent,

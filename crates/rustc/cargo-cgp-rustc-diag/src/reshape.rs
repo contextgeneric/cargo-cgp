@@ -7,10 +7,10 @@ use crate::children::replace_header;
 use crate::spans::two_definitions_span;
 use crate::subdiag;
 
-/// Write `plan` into `diag` over the spans `span` keeps: the header replaces rustc's message, and
-/// the plan's notes and then its helps replace rustc's notes and suggestions, so each fix follows
-/// the explanation it repairs.
-pub fn apply_reshape(diag: &mut DiagInner, plan: ClassPlan, span: SpanPolicy) {
+/// Write `plan` and `helps` into `diag` over the spans `span` keeps: the header replaces rustc's
+/// message, and the plan's notes and then the helps replace rustc's notes and suggestions, so each
+/// fix follows the explanation it repairs.
+pub fn apply_reshape(diag: &mut DiagInner, plan: ClassPlan, helps: Vec<String>, span: SpanPolicy) {
     let primary = diag.span.primary_span();
     replace_header(diag, plan.header);
     match span {
@@ -36,6 +36,7 @@ pub fn apply_reshape(diag: &mut DiagInner, plan: ClassPlan, span: SpanPolicy) {
     let helps = plan
         .helps
         .into_iter()
+        .chain(helps)
         .map(|help| subdiag(Sublevel::Help, help));
     diag.children.extend(notes.chain(helps));
 }

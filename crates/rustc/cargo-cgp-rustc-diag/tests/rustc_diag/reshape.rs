@@ -45,13 +45,18 @@ fn rustc_diagnostic(primary: Span, secondary: Span) -> DiagInner {
     diag
 }
 
-/// A plan with one note and two helps.
+/// A plan with one note.
 fn plan() -> ClassPlan {
     ClassPlan {
         header: HEADER.to_owned(),
         notes: vec!["why it fails".to_owned()],
-        helps: vec!["the first fix".to_owned(), "the second fix".to_owned()],
+        helps: Vec::new(),
     }
+}
+
+/// Two helps.
+fn helps() -> Vec<String> {
+    vec!["the first fix".to_owned(), "the second fix".to_owned()]
 }
 
 /// The text of each child, with its level.
@@ -84,14 +89,14 @@ fn labels(diag: &DiagInner) -> Vec<(Span, String)> {
         .collect()
 }
 
-// Property: for all diag and plan, after `apply_reshape(diag, plan, policy)` the main message is
-//   `plan.header` alone, the children are `plan.notes` as notes followed by `plan.helps` as helps,
-//   and rustc's own children and suggestions are gone, whatever the policy.
+// Property: for all diag, plan, and helps, after `apply_reshape(diag, plan, helps, policy)` the
+//   main message is `plan.header` alone, the children are `plan.notes` as notes followed by
+//   `helps`, and rustc's own children and suggestions are gone, whatever the policy.
 #[test]
 fn the_plan_replaces_the_header_notes_and_suggestions() {
     with_source(SOURCE, |_, span| {
         let mut diag = rustc_diagnostic(span(SECOND), span(FIRST));
-        apply_reshape(&mut diag, plan(), SpanPolicy::Keep);
+        apply_reshape(&mut diag, plan(), helps(), SpanPolicy::Keep);
         assert_eq!(diag.messages.len(), 1, "the header is one message");
         assert!(
             matches!(&diag.messages[0].0, DiagMessage::Str(text) if text == HEADER),
@@ -119,7 +124,7 @@ fn keep_leaves_the_spans_and_labels() {
     with_source(SOURCE, |_, span| {
         let mut diag = rustc_diagnostic(span(SECOND), span(FIRST));
         let before = diag.span.clone();
-        apply_reshape(&mut diag, plan(), SpanPolicy::Keep);
+        apply_reshape(&mut diag, plan(), helps(), SpanPolicy::Keep);
         assert_eq!(diag.span, before, "the span is unchanged");
     });
 }
@@ -129,7 +134,7 @@ fn keep_leaves_the_spans_and_labels() {
 fn primary_keeps_the_primary_span_alone() {
     with_source(SOURCE, |_, span| {
         let mut diag = rustc_diagnostic(span(SECOND), span(FIRST));
-        apply_reshape(&mut diag, plan(), SpanPolicy::Primary);
+        apply_reshape(&mut diag, plan(), helps(), SpanPolicy::Primary);
         assert_eq!(
             diag.span.primary_spans(),
             &[span(SECOND)],
@@ -150,7 +155,7 @@ fn primary_leaves_a_diagnostic_without_a_primary_span_alone() {
     with_source(SOURCE, |_, _| {
         for policy in [SpanPolicy::Primary, SpanPolicy::PrimaryCallSite] {
             let mut diag = DiagInner::new(Level::Error, "a message");
-            apply_reshape(&mut diag, plan(), policy);
+            apply_reshape(&mut diag, plan(), helps(), policy);
             assert!(
                 diag.span.primary_spans().is_empty(),
                 "{policy:?} adds no span to a diagnostic without one",
@@ -165,7 +170,7 @@ fn primary_leaves_a_diagnostic_without_a_primary_span_alone() {
 fn primary_call_site_of_a_written_span_is_the_span() {
     with_source(SOURCE, |_, span| {
         let mut diag = rustc_diagnostic(span(SECOND), span(FIRST));
-        apply_reshape(&mut diag, plan(), SpanPolicy::PrimaryCallSite);
+        apply_reshape(&mut diag, plan(), helps(), SpanPolicy::PrimaryCallSite);
         assert_eq!(
             diag.span.primary_spans(),
             &[span(SECOND)],
@@ -188,6 +193,7 @@ fn two_definitions_labels_both_definitions() {
         apply_reshape(
             &mut diag,
             plan(),
+            helps(),
             SpanPolicy::TwoDefinitions {
                 first: "declared first here",
                 second: "declared again here",
