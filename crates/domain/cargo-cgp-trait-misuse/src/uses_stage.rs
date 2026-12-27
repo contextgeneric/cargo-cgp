@@ -2,9 +2,9 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass, Stage,
     StageComponent,
 };
 use cgp::prelude::*;
@@ -16,7 +16,7 @@ use crate::{ClassifyProviderTraitInUses, ProviderTraitInUses};
 /// short and suggests the generated `__Context__`, or a generic component's parameter; the reshape
 /// names the consumer trait to declare and keeps the caret on the trait name.
 #[cgp_impl(new ProviderTraitInUsesStage)]
-#[uses(CanReadDiagnostic, CanPlanClass<ProviderTraitInUses>)]
+#[uses(CanReadDiagnostic, CanHelpClass<ProviderTraitInUses>, CanPlanClass<ProviderTraitInUses>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -34,6 +34,6 @@ where
         let misuse = self
             .fact_cx(handle?)
             .classify_provider_trait_in_uses(caret)?;
-        Some(Claim::Take(self.reshape_of(&misuse)))
+        Some(Claim::Take(self.reshape_class(&misuse)))
     }
 }

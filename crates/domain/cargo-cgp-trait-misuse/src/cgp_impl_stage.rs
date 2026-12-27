@@ -11,10 +11,10 @@ use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::CanReadByteRange;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_stage::{
     CanEditBuffer, CanReadDiagnostic, CanSearchMessages, HasDiagnosticType, HasFactCx,
-    HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -47,6 +47,7 @@ pub trait HasCgpImplMisuses {
     CanReadByteRange,
     CanEditBuffer,
     IsCgpImplSibling,
+    CanHelpClass<CgpImplMisuse>,
     CanPlanClass<CgpImplMisuse>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
@@ -71,7 +72,7 @@ impl<Handle> Stage<Handle> {
             let (impl_block, macro_call) = (misuse.impl_block, misuse.macro_call);
             // A copy, since the context that plans the reshape holds the mistakes.
             let misuse = misuse.misuse.clone();
-            let reshape = self.reshape_of(&misuse);
+            let reshape = self.reshape_class(&misuse);
             // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
             self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_block, macro_call));
             return Some(Claim::Take(reshape));

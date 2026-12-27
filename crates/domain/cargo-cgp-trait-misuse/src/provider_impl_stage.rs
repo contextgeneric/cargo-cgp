@@ -5,10 +5,10 @@ use cargo_cgp_bound_text::is_instance_of_bound;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf, Stage,
+    CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass, Stage,
     StageComponent,
 };
 use cgp::prelude::*;
@@ -45,6 +45,7 @@ pub trait HasMissingMarkerImpls {
 #[uses(
     HasMissingMarkerImpls,
     DetectMacrolessProvider<Handle>,
+    CanHelpClass<ProviderImplWithoutMacro>,
     CanPlanClass<ProviderImplWithoutMacro>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
@@ -57,7 +58,7 @@ impl<Handle> Stage<Handle> {
 
     fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
         let (mistake, missing) = self.detect_macroless_provider(handle, diag)?;
-        let reshape = self.reshape_of(&mistake);
+        let reshape = self.reshape_class(&mistake);
         remember_missing_marker(self.missing_marker_impls(), missing);
         Some(Claim::Take(reshape))
     }

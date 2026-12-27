@@ -6,7 +6,7 @@ use std::cell::Cell;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{ByteRangeReaderComponent, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanEditBuffer, CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, MessageSearcherComponent, Reshape, StageComponent,
@@ -14,10 +14,12 @@ use cargo_cgp_stage::{
 use cargo_cgp_trait_misuse::{
     ArgumentKind, BoundedType, CgpImplMisuse, CgpImplMisuseStage, CgpImplMisuses,
     ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, FollowsFromMissingMacro as _,
-    ImplForType, IsMisdirectedImpl as _, MissingMarkerImpl, NonCgpTraitInCgpImpl,
-    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-    PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
-    ProviderTraitInUses, ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
+    HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
+    HelpProviderImplWithoutMacro, HelpProviderTraitInUses, ImplForType, IsMisdirectedImpl as _,
+    MissingMarkerImpl, NonCgpTraitInCgpImpl, PlanConsumerTraitInProviderBound,
+    PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl, PlanProviderImplWithoutMacro,
+    PlanProviderTraitInUses, ProviderImplWithoutMacro, ProviderTraitInUses,
+    ProviderTraitInUsesStage, ReportMacrolessProvider, SelfType,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -94,7 +96,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<At>,
@@ -108,11 +110,17 @@ delegate_components! {
         ]>,
 
         @ClassPlannerComponent.CgpImplMisuse: UseDispatch,
+        @ClassHelperComponent.CgpImplMisuse: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitInProviderImpl: PlanConsumerTraitInProviderImpl,
+        @ClassHelperComponent.ConsumerTraitInProviderImpl: HelpConsumerTraitInProviderImpl,
         @ClassPlannerComponent.NonCgpTraitInCgpImpl: PlanNonCgpTraitInCgpImpl,
+        @ClassHelperComponent.NonCgpTraitInCgpImpl: HelpNonCgpTraitInCgpImpl,
         @ClassPlannerComponent.ConsumerTraitInProviderBound: PlanConsumerTraitInProviderBound,
+        @ClassHelperComponent.ConsumerTraitInProviderBound: HelpConsumerTraitInProviderBound,
         @ClassPlannerComponent.ProviderTraitInUses: PlanProviderTraitInUses,
+        @ClassHelperComponent.ProviderTraitInUses: HelpProviderTraitInUses,
         @ClassPlannerComponent.ProviderImplWithoutMacro: PlanProviderImplWithoutMacro,
+        @ClassHelperComponent.ProviderImplWithoutMacro: HelpProviderImplWithoutMacro,
     }
 }
 
@@ -224,8 +232,8 @@ fn the_errors_that_follow_from_a_misused_header_are_dropped() {
     assert_eq!(
         reshaped(claim).as_deref(),
         Some(
-            "[CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement \
-             its provider trait `Greeter`"
+            "[CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must \
+             implement its provider trait `Greeter`"
         )
     );
     let kept = siblings().into_iter().filter(|(_, follows, _)| !follows);

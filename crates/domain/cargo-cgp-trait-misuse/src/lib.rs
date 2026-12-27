@@ -19,11 +19,10 @@ pub use cgp_impl_decision::{
     DetectedCgpImplMisuse, TraitNameAround, WrittenArguments,
 };
 pub use cgp_impl_misuse::{
-    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
-    PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
-    consumer_trait_in_provider_bound_help, consumer_trait_in_provider_impl_help,
-    non_cgp_trait_in_cgp_impl_help, plan_consumer_trait_in_provider_bound,
-    plan_consumer_trait_in_provider_impl, plan_non_cgp_trait_in_cgp_impl,
+    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
+    HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
+    NonCgpTraitInCgpImpl, PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl,
+    PlanNonCgpTraitInCgpImpl,
 };
 pub use cgp_impl_stage::{
     CgpImplMisuseStage, CgpImplMisuses, DetectMisusesOnce, HasCgpImplMisuses, IsCgpImplSibling,
@@ -34,8 +33,7 @@ pub use code::{
     PROVIDER_IMPL_WITHOUT_MACRO, PROVIDER_TRAIT_IN_USES,
 };
 pub use macro_less_provider::{
-    PlanProviderImplWithoutMacro, ProviderImplWithoutMacro, plan_provider_impl_without_macro,
-    provider_impl_without_macro_help,
+    HelpProviderImplWithoutMacro, PlanProviderImplWithoutMacro, ProviderImplWithoutMacro,
 };
 pub use misuse_facts::{
     ArgumentKind, BoundedType, CanCountTypeParams, CanListContextImpls, CanListTypeImpls,
@@ -50,8 +48,7 @@ pub use provider_impl_stage::{
     ReportMacrolessProvider, remember_missing_marker,
 };
 pub use provider_trait_in_uses::{
-    PlanProviderTraitInUses, ProviderTraitInUses, plan_provider_trait_in_uses,
-    provider_trait_in_uses_help,
+    HelpProviderTraitInUses, PlanProviderTraitInUses, ProviderTraitInUses,
 };
 pub use uses_decision::{ClassifyProviderTraitInUses, lacks_only_the_context};
 pub use uses_stage::ProviderTraitInUsesStage;

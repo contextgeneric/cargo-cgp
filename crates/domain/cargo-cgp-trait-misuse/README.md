@@ -15,8 +15,10 @@ an inner provider needs the provider trait, and a provider trait listed as a dep
 holds a header that names a trait outside CGP, and a provider written without its macro:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_trait_misuse::{ConsumerTraitInProviderImpl, PlanConsumerTraitInProviderImpl};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_trait_misuse::{
+    ConsumerTraitInProviderImpl, HelpConsumerTraitInProviderImpl, PlanConsumerTraitInProviderImpl,
+};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +27,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanConsumerTraitInProviderImpl,
+        ClassHelperComponent: HelpConsumerTraitInProviderImpl,
     }
 }
 
@@ -41,7 +44,7 @@ assert_eq!(
      its provider trait `AreaCalculator`",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["change the impl header to target the provider trait: `impl AreaCalculator` (not `impl \
       CanCalculateArea`)"],
 );

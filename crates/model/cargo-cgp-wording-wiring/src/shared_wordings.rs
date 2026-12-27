@@ -78,7 +78,9 @@ use cargo_cgp_providers::{
     RecognizeNotAProvider, ReconcileNotAProvider, WiringWithoutProviderFor,
 };
 use cargo_cgp_trait_misuse::{
-    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl, NonCgpTraitInCgpImpl,
+    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
+    HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
+    HelpProviderImplWithoutMacro, HelpProviderTraitInUses, NonCgpTraitInCgpImpl,
     PlanConsumerTraitInProviderBound, PlanConsumerTraitInProviderImpl, PlanNonCgpTraitInCgpImpl,
     PlanProviderImplWithoutMacro, PlanProviderTraitInUses, ProviderImplWithoutMacro,
     ProviderTraitInUses,
@@ -482,6 +484,12 @@ delegate_components! {
         @ClassHelperComponent.GetterReturnsNonCopy: HelpGetterReturnsNonCopy,
         @ClassHelperComponent.ModuleTypeNotOpen: HelpModuleTypeNotOpen,
         @ClassHelperComponent.ModuleTypeWithoutContext: HelpModuleTypeWithoutContext,
+        @ClassHelperComponent.ConsumerTraitInProviderImpl: HelpConsumerTraitInProviderImpl,
+        @ClassHelperComponent.NonCgpTraitInCgpImpl: HelpNonCgpTraitInCgpImpl,
+        @ClassHelperComponent.ConsumerTraitInProviderBound: HelpConsumerTraitInProviderBound,
+        @ClassHelperComponent.ProviderImplWithoutMacro: HelpProviderImplWithoutMacro,
+        @ClassHelperComponent.ProviderTraitInUses: HelpProviderTraitInUses,
+        @ClassHelperComponent.CgpImplMisuse: UseDispatch,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,
