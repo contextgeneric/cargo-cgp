@@ -169,6 +169,37 @@ fn an_associated_type_beside_a_loop_is_a_cause() {
     assert!(result.incomplete && result.cut.is_some());
 }
 
+// Property: a look-up on the context without an entry is the missing entry exactly when the
+//   compiler says that it does not hold. One without an answer has no cause, and nothing is cut.
+//   The causes beside it stay.
+// Concern: a key of the table that does not resolve can stand for any key, so the compiler finds
+//   two entries for a key that is wired. The tool said that such a component is not wired.
+// Handled: the walk asks whether the answer is open before it reports the entry.
+// Relies on: the tests of `overflows` on the compiler, for a table with such a key.
+#[test]
+fn a_look_up_without_an_answer_is_no_missing_entry() {
+    let entry = look_up(APP, "Greeter");
+    let impls: Impls = |node| {
+        (node == provider()).then(|| vec![look_up(APP, "Greeter"), bound("HasName", APP, &[])])
+    };
+    let missing = "DelegateComponent<Greeter> of App";
+    let closed: fn(TestBound) -> bool = |_| false;
+    let open: fn(TestBound) -> bool = |node| node == look_up(APP, "Greeter");
+    for (overflowing, of_entry, beside) in [
+        (closed, vec![missing], vec![missing, "HasName of App"]),
+        (open, vec![], vec!["HasName of App"]),
+    ] {
+        let cx = TestFactCx {
+            overflowing,
+            ..program(impls)
+        };
+        let result = walk(&cx, entry);
+        assert_eq!(causes(&result), of_entry);
+        assert!(!result.incomplete);
+        assert_eq!(causes(&walk(&cx, provider())), beside);
+    }
+}
+
 // Property: an entry that forwards its key to another table requires no associated type, so the
 //   look-ups that fail there are the only causes.
 #[test]

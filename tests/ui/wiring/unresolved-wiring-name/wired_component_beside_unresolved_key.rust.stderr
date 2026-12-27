@@ -1,42 +1,42 @@
 error[E0425]: cannot find type `LostComponent` in this scope
-  --> src/main.rs:34:9
+  --> src/main.rs:36:9
    |
-34 |         LostComponent: GreetName,
+36 |         LostComponent: GreetName,
    |         ^^^^^^^^^^^^^ not found in this scope
    |
 help: you might be missing a type parameter
    |
-34 |         LostComponent<LostComponent>: GreetName,
+36 |         LostComponent<LostComponent>: GreetName,
    |                      +++++++++++++++
 
 error[E0425]: cannot find type `LostComponent` in this scope
-  --> src/main.rs:34:9
+  --> src/main.rs:36:9
    |
-34 |         LostComponent: GreetName,
+36 |         LostComponent: GreetName,
    |         ^^^^^^^^^^^^^ not found in this scope
 
 error[E0599]: the method `greet` exists for struct `App`, but its trait bounds were not satisfied
-  --> src/main.rs:40:20
+  --> src/main.rs:42:20
    |
-28 | pub struct App {
+30 | pub struct App {
    | -------------- method `greet` not found for this struct because it doesn't satisfy `App: CanGreet` or `App: IsProviderFor<GreeterComponent, App>`
 ...
-40 |     App { age: 1 }.greet();
+42 |     App { age: 1 }.greet();
    |                    ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:17:5
+  --> src/main.rs:19:5
    |
-16 | pub trait CanGreet {
-17 |     fn greet(&self);
+18 | pub trait CanGreet {
+19 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
-18 | }
+20 | }
    |
 note: trait bound `App: IsProviderFor<GreeterComponent, App>` was not satisfied
-  --> src/main.rs:15:1
+  --> src/main.rs:17:1
    |
-15 | #[cgp_component(Greeter)]
+17 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
 note: the trait `IsProviderFor` must be implemented
   --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
@@ -45,16 +45,16 @@ note: the trait `IsProviderFor` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-  --> src/main.rs:16:1
+  --> src/main.rs:18:1
    |
-16 | pub trait CanGreet {
+18 | pub trait CanGreet {
    | ^^^^^^^^^^^^^^^^^^
-17 |     fn greet(&self);
+19 |     fn greet(&self);
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-40 -     App { age: 1 }.greet();
-40 +     App::greet();
+42 -     App { age: 1 }.greet();
+42 +     App::greet();
    |
 
 Some errors have detailed explanations: E0425, E0599.

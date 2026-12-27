@@ -2,14 +2,14 @@
 //! resolve.
 //!
 //! `App<T>` wires `GreeterComponent` to `GreetName`, and lacks the field `name` that this provider
-//! reads. The tool says that `GreeterComponent` is not wired on `App<u8>`, and does not name the
-//! field.
+//! reads. The output has the error on the key and rustc's own error on the call, and does not say
+//! that `GreeterComponent` is not wired on `App<u8>`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: usability
+//@codes: none
 
 use cgp::prelude::*;
 

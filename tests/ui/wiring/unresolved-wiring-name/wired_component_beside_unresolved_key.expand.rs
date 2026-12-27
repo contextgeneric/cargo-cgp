@@ -2,11 +2,13 @@
 //! A call of a wired component whose table also has a key that does not resolve.
 //!
 //! `App` wires `GreeterComponent` to `GreetName`, and lacks the field `name` that this provider
-//! reads. The tool says that `GreeterComponent` is not wired, and its `help` asks to wire it. The
-//! missing field is not named. Without the entry for `LostComponent`, the output names the field.
+//! reads. The key `LostComponent` can stand for any key, so the compiler finds two entries for
+//! `GreeterComponent` and answers for neither. The output has the error on the key and rustc's own
+//! error on the call, and does not say that `GreeterComponent` is not wired. The missing field
+//! shows once the key is right.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

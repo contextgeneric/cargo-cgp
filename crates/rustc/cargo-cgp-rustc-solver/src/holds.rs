@@ -42,8 +42,9 @@ pub fn holds_in<'tcx>(
     infcx.predicate_must_hold_modulo_regions(&obligation)
 }
 
-/// Whether the solver reaches its limit before it knows whether `pred` holds. It gives an answer
-/// that is neither yes nor no then, which it otherwise gives only for a type that is left open.
+/// Whether the solver leaves `pred` without an answer, neither yes nor no. It does so where it
+/// reaches its limit, for a type that is left open, and where a second impl may apply because a
+/// name in it does not resolve.
 ///
 /// Precondition: `pred` holds no inference variable.
 pub fn overflows<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> bool {
