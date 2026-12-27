@@ -2,7 +2,7 @@
 //! words, in the order in which the compiler's context asks them, and the causes that a requirement
 //! states by what its impl lacks.
 
-use cargo_cgp_bounds::{ClassifyAssocType, ClassifyOrdinaryBound};
+use cargo_cgp_bounds::{ClassifyAssocType, ClassifyOrdinaryBound, ClassifyRemainingMismatch};
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_data::{ClassifyDataBound, ClassifyUnknownField, ClassifyUnsetField};
 use cargo_cgp_dispatch::ClassifyPayload;
@@ -35,6 +35,8 @@ delegate_components! {
             ClassifyNamespaceLookup,
             ClassifyUnsetField,
             ClassifyField,
+            // The type of a field whose tag names none.
+            ClassifyRemainingMismatch,
             ClassifyPayload,
             ClassifySource,
             // Any requirement that is left.

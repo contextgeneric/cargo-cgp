@@ -56,8 +56,8 @@ struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn, by a list of cases that
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes. `ClassifyAssocType`
-is the case for an associated type, and `ClassifyOrdinaryBound` the last one, which takes any bound
-that is left.
+is the case for an associated type, `ClassifyRemainingMismatch` that for the type of a field whose
+tag names none, and `ClassifyOrdinaryBound` the last one, which takes any bound that is left.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

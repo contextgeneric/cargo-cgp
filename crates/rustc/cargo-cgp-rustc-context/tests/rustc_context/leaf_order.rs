@@ -150,3 +150,42 @@ fn a_source_of_another_kind_is_a_mismatch() {
     let is_source = |leaf: &Leaf| matches!(leaf, Leaf::SourceWithoutErrorKind(_));
     check_mismatch(kind, "Kind", "IsUnimplemented", is_source);
 }
+
+// Property: a field of another type than required is a mismatch of a field where its tag names one,
+//   and else one of the `Value` of `HasField`, whose tag the cause names. A field that is not there
+//   at all is a missing field under the first tag, and an ordinary bound under the second.
+#[test]
+fn a_field_of_another_type_is_a_mismatch_under_any_tag() {
+    let shop = "use cgp::core::field::traits::HasField;\n\
+                pub struct Volume;\n\
+                pub struct Weight;\n\
+                #[derive(HasField)]\n\
+                pub struct App { pub size: u8 }\n\
+                impl HasField<Volume> for App {\n\
+                    type Value = u32;\n\
+                    fn get_field(&self, _tag: PhantomData<Volume>) -> &u32 { &1 }\n\
+                }";
+    let cause = |tag: &str, required: Option<&str>| {
+        let types = format!("App, {tag}");
+        let read = Unmet::bound("HasField", &types);
+        let read = required.map_or(read, |required| read.giving("Value", required));
+        cause_of(shop, read)
+    };
+    let own = cause("Volume", Some("u64"));
+    let is_value = matches!(
+        &own,
+        Some(Leaf::AssocTypeMismatch(cause))
+            if (&cause.trait_name[..], &cause.actual[..], &cause.expected[..])
+                == ("HasField<Volume>", "u32", "u64")
+    );
+    assert!(is_value, "{own:?}");
+    let named = cause("Symbol!(\"size\")", Some("u64"));
+    assert!(
+        matches!(named, Some(Leaf::FieldTypeMismatch(_))),
+        "{named:?}"
+    );
+    let own = cause("Weight", None);
+    assert!(matches!(own, Some(Leaf::Bound(_))), "{own:?}");
+    let named = cause("Symbol!(\"name\")", None);
+    assert!(matches!(named, Some(Leaf::Field(_))), "{named:?}");
+}

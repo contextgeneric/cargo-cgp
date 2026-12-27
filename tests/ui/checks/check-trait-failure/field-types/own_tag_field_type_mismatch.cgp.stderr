@@ -1,13 +1,12 @@
-error[E0271]: [CGP-E001] the trait bound `App: HasField<Volume>` is not satisfied
-  --> src/main.rs:55:9
+error[E0271]: [CGP-E005] associated type `Value` of `HasField<Volume>` on `App` is `u32`, but `u64` is required
+  --> src/main.rs:53:9
    |
-55 |         GreeterComponent,
+53 |         GreeterComponent,
    |         ^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `App: HasField<Volume>` is not satisfied
-           this is required through the dependency chain:
+   = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByVolume`
-               └─ [CGP-E117] the trait bound `App: HasField<Volume>` is not satisfied
+               └─ [CGP-E116] associated type `Value` of `HasField<Volume>` on `App` is `u32`, but `u64` is required
 
 For more information about this error, try `rustc --explain E0271`.

@@ -61,7 +61,7 @@ pub trait CanFindDispatchedOwner {
 /// - the component is the key by which a context chooses the type, as the compiler prints it, where
 ///   the trait of the mismatch declares an abstract type.
 ///
-/// Precondition: the trait of the mismatch is not `HasField`, whose `Value` is the type of a field.
+/// Precondition: the mismatch is on no field that its tag names, whose type has a cause of its own.
 /// Beside it, that of [`CanPrintTy`].
 #[cgp_fn(CanNameAssocTypeMismatch)]
 #[uses(
