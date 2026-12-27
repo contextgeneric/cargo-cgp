@@ -1,4 +1,4 @@
-//! The compiler's types, for a reader that has the handle and no context.
+//! The compiler's types, for a context to wire, and for a reader that has the handle alone.
 
 use std::marker::PhantomData;
 
