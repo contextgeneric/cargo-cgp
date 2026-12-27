@@ -72,7 +72,7 @@ fn a_lookup_that_grows_in_two_branches_ends() {
 }
 
 // Property: a cause beside the lookup that grows stays, before it and after it, and however many
-//   steps of another provider lead there.
+//   steps of another provider lead there. The result names what grows beside it.
 #[test]
 fn a_cause_beside_a_lookup_that_grows_stays() {
     for other in ["Bad", "Step"] {
@@ -81,6 +81,7 @@ fn a_cause_beside_a_lookup_that_grows_stays() {
             let result = walk(&cx, shown(ty));
             assert_eq!(causes(&result), ["HasField<name> of App"], "{ty:?}");
             assert_eq!(result.end.loop_end(), Some(LoopEnd::Grows), "{ty:?}");
+            assert_eq!(result.growing.as_deref(), Some("CanShow<Grow<Grow>>"));
         }
     }
 }
@@ -358,6 +359,7 @@ fn a_lookup_that_is_given_up_in_two_branches_ends() {
     };
     let result = walk(&cx, shown(Nested(0)));
     assert_eq!(result.end, WalkEnd::GivenUp);
+    assert_eq!(result.growing, None, "nothing shows that it grows");
     let route = [
         "CanShow<Grow> of App",
         "Shower<App, Grow> of ShowGrow",

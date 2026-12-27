@@ -220,20 +220,33 @@ fn a_growing_lookup_reports_what_it_lacks_once() {
 }
 
 // Property: of two branches that are cut, a lookup that leads back to itself is the reason before
-//   one that grows, and the first is the reason among two of one kind.
+//   one that grows, and the first is the reason among two of one kind. Whichever is the reason, the
+//   first lookup that grows is named beside it, and none where none does.
 #[test]
 fn a_cycle_is_the_reason_before_a_growing_lookup() {
+    // One provider shows the pair too, so its loop starts there, and the first type is a larger
+    // one.
+    let (grow, swell) = (Some("CanShow<Grow>"), Some("CanShow<Swell>"));
     let cases = [
-        (Pair("Loop", "Grow"), cycle("Loop")),
-        (Pair("Grow", "Loop"), cycle("Loop")),
-        (Pair("Loop", "Turn"), cycle("Loop")),
-        (Pair("Turn", "Loop"), cycle("Turn")),
-        (Pair("Grow", "Swell"), growing("Pair<Grow, Swell>", "Grow")),
-        (Pair("Swell", "Grow"), growing("Pair<Swell, Grow>", "Swell")),
+        (Pair("Loop", "Grow"), cycle("Loop"), grow),
+        (Pair("Grow", "Loop"), cycle("Loop"), grow),
+        (Pair("Loop", "Turn"), cycle("Loop"), None),
+        (Pair("Turn", "Loop"), cycle("Turn"), None),
+        (
+            Pair("Grow", "Swell"),
+            growing("Pair<Grow, Swell>", "Grow"),
+            grow,
+        ),
+        (
+            Pair("Swell", "Grow"),
+            growing("Pair<Swell, Grow>", "Swell"),
+            swell,
+        ),
     ];
-    for (ty, cut) in cases {
+    for (ty, cut, larger) in cases {
         let result = walk(&program(shop), shown(ty));
         assert_eq!(result.end, WalkEnd::Cut(cut), "{ty:?}");
+        assert_eq!(result.growing.as_deref(), larger, "{ty:?}");
     }
 }
 

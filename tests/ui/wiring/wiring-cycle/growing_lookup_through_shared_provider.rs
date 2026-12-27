@@ -3,7 +3,7 @@
 //! `App` wires `CanShow` to the bundle `ShowParts`, which chooses the provider for each type. The
 //! bundle is therefore a part of the lookup that grows from `Grow`, and it is asked again at every
 //! step from the pair to `Loud`, whose provider reads a field that `App` lacks. The tool still
-//! follows that way to its end, and reports the field.
+//! follows that way to its end, and reports the field. A note says that the lookup grows as well.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 

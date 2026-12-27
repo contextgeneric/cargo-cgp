@@ -83,4 +83,8 @@ pub struct Resolved {
     pub subject_is_context: bool,
     /// The root causes, one entry per distinct leaf, in first-seen order.
     pub causes: Causes<RealLeaf>,
+    /// The first larger requirement of a lookup that grows at every step below the failing trait
+    /// (`CanShow<Vec<u8>>`), when the walk to the causes stopped in one. The causes stand beside
+    /// that lookup, so a block that lists them has to say that it grows too.
+    pub growing: Option<String>,
 }

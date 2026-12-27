@@ -3,7 +3,7 @@
 //! `ShowNested` provides `CanShow<T>` by requiring `CanShow<Vec<T>>`, and reads `volume` as a `u8`,
 //! which `App` does not declare. rustc's error is about the field, and so is the tool's. The
 //! provider reads the field again for every larger type, and the tool shows the way from the first
-//! one alone. That the lookup grows shows once the field is right.
+//! one alone. A note says that the lookup grows as well.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 

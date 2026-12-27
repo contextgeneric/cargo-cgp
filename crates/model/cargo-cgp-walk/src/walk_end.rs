@@ -53,6 +53,15 @@ impl WalkEnd {
         }
     }
 
+    /// The first larger requirement of a lookup that grows, when the walk stopped in one and found
+    /// what grows.
+    pub fn first_larger(&self) -> Option<&str> {
+        match self {
+            Self::Cut(WiringOverflow::Growing { larger, .. }) => larger.as_deref(),
+            Self::Complete | Self::GivenUp | Self::Cut(WiringOverflow::Cycle { .. }) => None,
+        }
+    }
+
     /// Why a guard cut the walk, when one did.
     pub fn into_cut(self) -> Option<WiringOverflow> {
         match self {

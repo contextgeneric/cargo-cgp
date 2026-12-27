@@ -74,6 +74,7 @@ let resolved = Resolved {
     class: ResolvedClass::Consumer(ConsumerFailure),
     subject_is_context: true,
     causes: app.from_sub_chains([(missing, path)]),
+    growing: None,
 };
 
 let message = "the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied";

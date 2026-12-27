@@ -46,15 +46,18 @@ const WIRED: &str = "
 
 // Property: a place on the context's definition stands for each component that the context wires
 //   and that fails, with the type that an entry of its own names. A component whose entry leaves a
-//   type open is left out, and so is one that holds.
+//   type open is left out, and so is one that holds. Of several lookups that grow, the first is
+//   kept.
 #[test]
 fn a_context_stands_for_each_wired_component_that_fails() {
     with_program(WIRED, |program| {
         let call = program.place("needs_name(&app)");
         let found = program.read::<UseSite>(call, &[program.place("pub struct App")]);
-        let mut found = starts(&found);
-        found.sort();
-        assert_eq!(found, ["App: CanGreet", "App: CanShow<u8>"]);
+        let mut requirements = starts(&found);
+        let growing = found.and_then(|resolved| resolved.growing);
+        assert_eq!(growing.as_ref(), requirements.first());
+        requirements.sort();
+        assert_eq!(requirements, ["App: CanGreet", "App: CanShow<u8>"]);
     });
 }
 

@@ -90,5 +90,6 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         // A type parameter carries no wiring, so it is named plainly.
         subject_is_context: false,
         causes: self.from_sub_chains([(leaf, chain)]),
+        growing: None,
     })
 }

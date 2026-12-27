@@ -178,6 +178,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
+ "cargo-cgp-wiring-overflow",
  "cgp",
 ]
 

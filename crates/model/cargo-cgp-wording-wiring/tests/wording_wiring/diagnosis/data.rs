@@ -14,6 +14,7 @@ fn unimplemented(owner: &str, trait_name: &str, derive: Option<&str>) -> Leaf {
 /// A `Resolved` for a call to one of CGP's data traits on `owner`, a type with no wiring.
 fn data_resolved(owner: &str, trait_ref: &str, causes: Vec<Cause>) -> Resolved {
     Resolved {
+        growing: None,
         context: owner.to_owned(),
         consumers: vec![trait_ref.to_owned()],
         class: ResolvedClass::DataOperation(DataOperationFailure),

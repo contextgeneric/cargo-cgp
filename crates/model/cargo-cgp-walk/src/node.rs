@@ -282,6 +282,7 @@ pub mod walk_nodes {
         let mut causes: Vec<SubCause> = Vec::new();
         let mut reachable: HashSet<Fingerprint> = HashSet::from([self.fingerprint(erased)]);
         let mut end = WalkEnd::Complete;
+        let mut growing = None;
         for child in children {
             // A dispatch walk's step has no hop of its own: it names the variant only for the child
             // that is the variant's own bound.
@@ -303,6 +304,7 @@ pub mod walk_nodes {
                 loops,
             );
             end = end.joined_with(sub.end);
+            growing = growing.or(sub.growing);
             reachable.extend(sub.reachable);
             for mut sc in sub.causes {
                 if let Some(variant) = &fieldless {
@@ -319,6 +321,7 @@ pub mod walk_nodes {
             causes,
             reachable,
             end,
+            growing,
         }
     }
 

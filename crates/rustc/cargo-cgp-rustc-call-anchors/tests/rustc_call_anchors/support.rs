@@ -41,6 +41,7 @@ impl<'tcx> StartCx<'tcx> {
         let leaf = Leaf::Bound(Bound { summary, fix: None });
         let path = vec![ChainNode::<RealLeaf>::Leaf(leaf.clone())];
         Resolved {
+            growing: None,
             context: context.to_string(),
             consumers: vec![self.tcx.item_name(top.def_id()).to_string()],
             class: ResolvedClass::Consumer(ConsumerFailure),

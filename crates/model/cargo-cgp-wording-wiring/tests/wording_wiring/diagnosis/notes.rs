@@ -175,6 +175,7 @@ fn a_wholly_contained_block_still_renders_its_chain() {
     let mut seen = HashSet::new();
     let first = LeafCx.render_note(
         &PendingNote {
+            growing: None,
             causes: [wrapper].into_iter().collect(),
             header_leaf: None,
         },
@@ -182,6 +183,7 @@ fn a_wholly_contained_block_still_renders_its_chain() {
     );
     let second = LeafCx.render_note(
         &PendingNote {
+            growing: None,
             causes: [inner].into_iter().collect(),
             header_leaf: None,
         },
@@ -226,6 +228,7 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
     let mut seen = HashSet::new();
     let _first = LeafCx.render_note(
         &PendingNote {
+            growing: None,
             causes: [inner].into_iter().collect(),
             header_leaf: None,
         },
@@ -233,6 +236,7 @@ fn a_partly_contained_block_still_elides_its_shared_tail() {
     );
     let second = LeafCx.render_note(
         &PendingNote {
+            growing: None,
             causes: [outer].into_iter().collect(),
             header_leaf: None,
         },
@@ -296,6 +300,7 @@ fn a_block_rendered_in_full_still_elides_the_blocks_after_it() {
     let mut seen = HashSet::new();
     let mut note = |hops: Vec<ChainNode>| {
         let note = PendingNote {
+            growing: None,
             causes: vec![one_path(missing_field_leaf(), hops)],
             header_leaf: None,
         };

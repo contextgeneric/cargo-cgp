@@ -72,6 +72,12 @@ pub fn wiring_overflow_reason(overflow: &WiringOverflow) -> String {
     }
 }
 
+/// The note that a lookup grows, for a block that lists other causes beside it. `larger` is the
+/// first larger requirement, as [`WiringOverflow::Growing`] has it.
+pub fn growing_lookup_note(larger: &str) -> String {
+    format!("the lookup also grows at every step (`{larger}`, …)")
+}
+
 /// The `help` for a lookup that never resolves: replace the provider whose requirement leads back
 /// or grows, naming it and what it requires when the walk found that step, and otherwise say what
 /// the replacement must not do without blaming an entry.

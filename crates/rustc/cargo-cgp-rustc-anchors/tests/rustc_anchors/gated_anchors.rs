@@ -53,6 +53,7 @@ impl<const N: usize> AnchorResolver {
     ) -> Option<Resolved> {
         asked.borrow_mut().push(N);
         (answer::<N>(input) == RESOLVES).then(|| Resolved {
+            growing: None,
             context: N.to_string(),
             consumers: Vec::new(),
             class: ResolvedClass::Consumer(ConsumerFailure),

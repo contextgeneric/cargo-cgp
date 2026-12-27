@@ -224,5 +224,6 @@ pub fn compute_leaves<'tcx>(
         // The subject is the checked context itself.
         subject_is_context: true,
         causes,
+        growing: sub.growing,
     })
 }

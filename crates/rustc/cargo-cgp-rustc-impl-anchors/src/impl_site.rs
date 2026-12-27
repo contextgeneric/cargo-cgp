@@ -89,16 +89,17 @@ impl<'tcx> AnchorResolver {
             // reported on its own rather than de-duplicated into the `check_components!` entry for
             // the supertrait.
             let obligation: ty::PolyTraitClause<'_> = ty::Binder::dummy(trait_ref).upcast(tcx);
-            if let Some((class, causes)) = self.wrapper_consumer_causes(obligation, context) {
+            if let Some(found) = self.wrapper_consumer_causes(obligation, context) {
                 return Some(Resolved {
                     context: context.to_string(),
                     consumers: vec![trait_ref.print_only_trait_path().to_string()],
                     // A type is a context where it carries wiring. That of a consumer trait is
                     // always named as one, as the walk from its check names it.
-                    subject_is_context: matches!(class, ResolvedClass::Consumer(_))
+                    subject_is_context: matches!(found.class, ResolvedClass::Consumer(_))
                         || carries_wiring(tcx, context),
-                    class,
-                    causes,
+                    class: found.class,
+                    causes: found.causes,
+                    growing: found.growing,
                 });
             }
         }
@@ -177,12 +178,21 @@ fn is_lookup_of_other_key<'tcx>(
     ) && (bound.def_id != impl_ref.def_id || bound.args.type_at(1) != impl_ref.args.type_at(1))
 }
 
+/// What the walks from the supertraits of a wrapper trait found.
+struct WrapperCauses {
+    /// Whether the wrapper is itself a CGP consumer trait, as a class for the wording of the
+    /// header.
+    class: ResolvedClass,
+    /// The causes behind every supertrait, headed by the wrapper.
+    causes: Causes<RealLeaf>,
+    /// The first larger requirement of the first of these lookups that grows.
+    growing: Option<String>,
+}
+
 /// Recover the causes of each unmet supertrait of a wrapper obligation `Self: Wrapper` that is a
 /// CGP consumer trait or a blanket trait, whose `Self` is the `context` [`ImplSite`] read, each
-/// tree headed by the wrapper's own `trait impl` node. Returns whether the wrapper is itself a CGP
-/// consumer, as a class (for the header wording), and the causes, or `None` when no such supertrait
-/// is unmet for a cause that the walk finds, so a plain bound like `Send` is skipped rather than
-/// mis-recovered.
+/// tree headed by the wrapper's own `trait impl` node. `None` when no such supertrait is unmet for
+/// a cause that the walk finds, so a plain bound like `Send` is skipped rather than mis-recovered.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -194,7 +204,7 @@ fn wrapper_consumer_causes<'tcx>(
     &self,
     obligation: ty::PolyTraitClause<'tcx>,
     context: ty::Ty<'tcx>,
-) -> Option<(ResolvedClass, Causes<RealLeaf>)> {
+) -> Option<WrapperCauses> {
     let tcx = self.tcx();
     let trait_ref = obligation.skip_binder().trait_ref;
     let wrapper = trait_ref.print_only_trait_path().to_string();
@@ -204,6 +214,7 @@ fn wrapper_consumer_causes<'tcx>(
     };
 
     let mut causes: Vec<Causes<RealLeaf>> = Vec::new();
+    let mut growing: Option<String> = None;
     // Each supertrait the wrapper trait carries, instantiated for this `Self`. A CGP consumer trait
     // among them that does not hold is the wiring failure the wrapper surfaces.
     for &(clause, _) in tcx
@@ -233,6 +244,7 @@ fn wrapper_consumer_causes<'tcx>(
             continue;
         };
         causes.push(resolved.causes);
+        growing = growing.or(resolved.growing);
     }
 
     if causes.is_empty() {
@@ -251,5 +263,9 @@ fn wrapper_consumer_causes<'tcx>(
     } else {
         ResolvedClass::Wrapper(WrapperFailure)
     };
-    Some((class, causes))
+    Some(WrapperCauses {
+        class,
+        causes,
+        growing,
+    })
 }

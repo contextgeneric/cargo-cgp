@@ -4,7 +4,7 @@
 //! A pair is shown by showing both of its types. `Grow` leads to a lookup that grows. After it,
 //! `u8` has no entry in the wiring of `App`, and the provider of `Loud` reads a field that `App`
 //! lacks. The tool reports both, though the lookup that grows comes first and doubles at every
-//! step.
+//! step. A note says that the lookup grows as well.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 extern crate std;

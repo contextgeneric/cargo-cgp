@@ -53,7 +53,8 @@ const IMPLS: &str = "
 
 // Property: an impl on a context stands for each trait of CGP above its own that does not hold, and
 //   for no ordinary one. The chain starts at the impl's trait. A call that forwards to such a trait
-//   counts as the impl, and other code in a body does not.
+//   counts as the impl, and other code in a body does not. Of several lookups that grow, the first
+//   is kept.
 #[test]
 fn an_impl_stands_for_the_traits_above_its_own() {
     with_program(IMPLS, |program| {
@@ -66,6 +67,7 @@ fn an_impl_stands_for_the_traits_above_its_own() {
             );
             assert_eq!(hops(&found), ["CanRun"], "`{text}`");
             let resolved = found.expect("a failure");
+            assert_eq!(resolved.growing.as_deref(), Some("App: CanGreet"));
             assert_eq!(resolved.class, ResolvedClass::Wrapper(WrapperFailure));
             assert_eq!(
                 (&resolved.context[..], &resolved.consumers[..]),

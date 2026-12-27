@@ -84,6 +84,7 @@ impl CanResolveFailure for &Answers {
         self.asked.borrow_mut().push(input.data_call_only);
         self.resolves.then(|| {
             let resolved = Resolved {
+                growing: None,
                 context: "App".to_owned(),
                 consumers: vec!["CanGreet".to_owned()],
                 class: ResolvedClass::Consumer(ConsumerFailure),

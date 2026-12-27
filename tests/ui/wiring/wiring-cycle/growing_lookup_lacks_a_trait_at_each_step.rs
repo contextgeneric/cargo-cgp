@@ -1,7 +1,7 @@
 //! A lookup that grows without an end, where each larger type also lacks a trait of its own.
 //!
 //! `ShowNested` shows a `T` by showing a `Vec<T>`, and asks for `T: IsNamed`. The tool lists that
-//! bound for `u8` and for each larger type up to the depth of its search, and does not say that the
+//! bound for `u8` and for each larger type up to the depth of its search, and adds a note that the
 //! lookup grows. The first bound alone says what is missing.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).

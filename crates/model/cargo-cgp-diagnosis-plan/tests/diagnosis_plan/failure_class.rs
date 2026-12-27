@@ -26,6 +26,7 @@ fn missing_field_cause() -> Cause {
 /// CGP consumer traits failing on the context itself.
 fn cgp_resolved(context: &str, consumers: &[&str], causes: Vec<Cause>) -> Resolved {
     Resolved {
+        growing: None,
         context: context.to_owned(),
         consumers: consumers.iter().map(|c| (*c).to_owned()).collect(),
         class: ResolvedClass::Consumer(ConsumerFailure),
@@ -52,6 +53,7 @@ fn wrapper_header_reads_the_trait_not_the_consumer_trait() {
     // A hand-written wrapper trait (not a CGP consumer) fails through a traced CGP dependency: the
     // header reads "the trait" with the `CGP-E003` code, not "the consumer trait".
     let resolved = Resolved {
+        growing: None,
         context: "MockApp".to_owned(),
         consumers: vec!["CanHandleApiSend<QueryBalanceApi>".to_owned()],
         class: ResolvedClass::Wrapper(WrapperFailure),
@@ -72,6 +74,7 @@ fn wrapper_header_names_a_foreign_subject_plainly() {
     // (`Router<Arc<MockApp>>`) is named plainly, never mislabelled a "context", while the traced
     // cause on the real context follows in the dependency tree.
     let resolved = Resolved {
+        growing: None,
         context: "Router<Arc<MockApp>>".to_owned(),
         consumers: vec!["CanAddApiRoutes".to_owned()],
         class: ResolvedClass::Wrapper(WrapperFailure),
@@ -88,6 +91,7 @@ fn wrapper_header_names_a_foreign_subject_plainly() {
 /// the context type `App` that an initializer runs on.
 fn builder_step_resolved(steps: &[&str], value: Option<PartialValue>) -> Resolved {
     Resolved {
+        growing: None,
         context: "App".to_owned(),
         consumers: steps.iter().map(|step| (*step).to_owned()).collect(),
         class: ResolvedClass::BuilderStep(BuilderStepFailure { value }),

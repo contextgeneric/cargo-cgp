@@ -57,6 +57,10 @@ pub mod sub_result_types {
         /// How the walk below the node ended. Any end but a complete one keeps the subtree and its
         /// ancestors out of the cache.
         pub end: WalkEnd,
+        /// The first larger requirement of a lookup below the node that grows, when a guard cut
+        /// one and found what grows. It stays where another end wins, such as that of a cycle,
+        /// since the lookup grows all the same.
+        pub growing: Option<String>,
     }
 }
 
@@ -92,6 +96,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, D
         Self {
             causes: Vec::new(),
             reachable: HashSet::new(),
+            growing: end.first_larger().map(str::to_owned),
             end,
         }
     }
@@ -102,6 +107,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, D
             causes: Vec::new(),
             reachable: HashSet::from([self_fp]),
             end: WalkEnd::Complete,
+            growing: None,
         }
     }
 
@@ -118,6 +124,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, D
             }],
             reachable: reachable.iter().copied().collect(),
             end: WalkEnd::Complete,
+            growing: None,
         }
     }
 }

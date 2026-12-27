@@ -68,6 +68,7 @@ fn no_runner() -> Leaf {
 /// A failure of `CanGreet` on `App` with `leaves` as its causes.
 fn failure(leaves: Vec<Leaf>) -> Resolved {
     Resolved {
+        growing: None,
         context: "App".to_owned(),
         consumers: vec!["CanGreet".to_owned()],
         class: ResolvedClass::Consumer(ConsumerFailure),

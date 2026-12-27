@@ -141,6 +141,7 @@ fn one_path(leaf: Leaf, hops: Vec<ChainNode>) -> Cause {
 /// tests that vary those build `Resolved` explicitly instead.
 fn cgp_resolved(context: &str, consumers: &[&str], causes: Vec<Cause>) -> Resolved {
     Resolved {
+        growing: None,
         context: context.to_owned(),
         consumers: consumers.iter().map(|c| (*c).to_owned()).collect(),
         class: ResolvedClass::Consumer(ConsumerFailure),

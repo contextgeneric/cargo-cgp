@@ -43,6 +43,7 @@ fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
 
 fn resolved_with(leaf: Leaf) -> Resolved {
     Resolved {
+        growing: None,
         context: "Person".to_owned(),
         consumers: vec!["BuildField".to_owned()],
         class: ResolvedClass::DataOperation(DataOperationFailure),
