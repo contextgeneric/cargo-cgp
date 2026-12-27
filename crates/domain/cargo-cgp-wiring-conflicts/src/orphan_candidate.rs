@@ -29,6 +29,7 @@ pub mod orphan_candidate_types {
 
 /// Listing the registrations that the orphan rule rejects.
 #[cgp_component(OrphanCandidateLister)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasOrphanCandidateType.OrphanCandidate)]
 pub trait CanListOrphanCandidates {
     /// Every local impl of a foreign namespace-lookup trait for a foreign key, with no local type
@@ -47,6 +48,7 @@ pub trait CanListOrphanCandidates {
 
 /// Telling which construct registered an entry.
 #[cgp_component(OrphanTriggerReader)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadOrphanTrigger {
     /// The construct that generated the impl `impl_did`. An impl that no construct generated reads
@@ -56,6 +58,7 @@ pub trait CanReadOrphanTrigger {
 
 /// Recognizing the source that a CGP macro generated.
 #[cgp_component(CgpMacroSpanRecognizer)]
+#[prefix(@cargo_cgp.wiring_conflicts in DefaultNamespace)]
 #[use_type(HasSpanType.Span)]
 pub trait CanRecognizeCgpMacroSpan {
     /// Whether `span` comes from the expansion of a macro of CGP's whose name starts with `cgp_`,

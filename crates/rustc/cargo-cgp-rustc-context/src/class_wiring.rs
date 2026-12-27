@@ -64,10 +64,7 @@ use cargo_cgp_rustc_undeclared_traits::{
     FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
     RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
 };
-use cargo_cgp_rustc_wiring_conflicts::{
-    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
-    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
-};
+use cargo_cgp_rustc_wiring_conflicts::WiringConflictReaders;
 use cargo_cgp_rustc_wiring_names::WiringNameReaders;
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
@@ -107,14 +104,7 @@ delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         @cargo_cgp.getters: GetterReaders,
         @cargo_cgp.wiring_names: WiringNameReaders,
-        OrphanCandidateListerComponent: ListOrphanImpls,
-        OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
-        CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
-        ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
-        NamespaceDescriberComponent: DescribeLookupTrait,
-        KeyComparerComponent: CompareKeysByUnifying,
-        ImplOverlapRecognizerComponent: CompareImplsByUnifying,
-        MacroCallComparerComponent: CompareExpansions,
+        @cargo_cgp.wiring_conflicts: WiringConflictReaders,
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
         PassingParamsListerComponent: MatchProviderImpls,

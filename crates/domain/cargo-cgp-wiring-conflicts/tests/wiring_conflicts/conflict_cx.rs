@@ -318,16 +318,17 @@ impl KeyComparer {
 
 delegate_components! {
     ConflictCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<TestSpan>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<TestSpan>,
+        @cargo_cgp.wiring_conflicts: AnswerFromProgram,
         [
             ByteRangeReaderComponent,
             LocalImplListerComponent,
             WiringEntryListerComponent,
-            ProviderMarkerRecognizerComponent,
             NamespaceRecognizerComponent,
-            NamespaceDescriberComponent,
             KeyDescriberComponent,
             ParamRecognizerComponent,
             TyPrinterComponent,
@@ -335,9 +336,6 @@ delegate_components! {
             ComponentParamsReaderComponent,
             DelegateReaderComponent,
             JoinedDelegateReaderComponent,
-            KeyComparerComponent,
-            ImplOverlapRecognizerComponent,
-            MacroCallComparerComponent,
         ]: AnswerFromProgram,
     }
 }

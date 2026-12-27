@@ -4,16 +4,8 @@ use cargo_cgp_facts::{OwnNameKeyDescriberComponent, WiringEntryListerComponent};
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_keys::DescribeKeyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
-use cargo_cgp_rustc_wiring_conflicts::{
-    CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
-    ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
-};
+use cargo_cgp_rustc_wiring_conflicts::WiringConflictReaders;
 use cargo_cgp_rustc_wiring_entries::ListEntriesFromImpls;
-use cargo_cgp_wiring_conflicts::{
-    CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
-    MacroCallComparerComponent, NamespaceDescriberComponent, OrphanCandidateListerComponent,
-    OrphanTriggerReaderComponent, ProviderMarkerRecognizerComponent,
-};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -30,16 +22,9 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        KeyComparerComponent: CompareKeysByUnifying,
-        ImplOverlapRecognizerComponent: CompareImplsByUnifying,
-        MacroCallComparerComponent: CompareExpansions,
-        NamespaceDescriberComponent: DescribeLookupTrait,
+        @cargo_cgp.wiring_conflicts: WiringConflictReaders,
         OwnNameKeyDescriberComponent: DescribeKeyTrimmed,
-        ProviderMarkerRecognizerComponent: RecognizeIsProviderFor,
         WiringEntryListerComponent: ListEntriesFromImpls,
-        OrphanCandidateListerComponent: ListOrphanImpls,
-        OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
-        CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
     }
 }
 
