@@ -14,8 +14,10 @@ fixes: an entry whose check conflicts with another one, two tables whose check t
 an entry that leaves out the parameters of its component, and an entry that names no component:
 
 ```rust
-use cargo_cgp_check_tables::{CheckConflict, CheckForm, DuplicateCheck, PlanDuplicateCheck};
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_check_tables::{
+    CheckConflict, CheckForm, DuplicateCheck, HelpDuplicateCheck, PlanDuplicateCheck,
+};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -24,6 +26,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanDuplicateCheck,
+        ClassHelperComponent: HelpDuplicateCheck,
     }
 }
 
@@ -40,7 +43,7 @@ assert_eq!(
     "[CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["remove one of the two `GreeterComponent` entries"],
 );
 ```

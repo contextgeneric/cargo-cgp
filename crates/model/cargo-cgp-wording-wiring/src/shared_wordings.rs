@@ -22,8 +22,9 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
-    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
-    PlanDuplicateCheckTrait,
+    HelpCheckAtUnitParameters, HelpCheckOfNonComponent, HelpDuplicateCheck,
+    HelpDuplicateCheckTrait, PlanCheckAtUnitParameters, PlanCheckOfNonComponent,
+    PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
@@ -465,6 +466,11 @@ delegate_components! {
         @ClassHelperComponent.WrapForeignError: HelpWrapForeignError,
         @ClassHelperComponent.LogFieldNotLogValue: HelpLogFieldNotLogValue,
         @ClassHelperComponent.CompositeStepOutOfOrder: HelpCompositeStepOutOfOrder,
+        @ClassHelperComponent.DuplicateCheck: HelpDuplicateCheck,
+        @ClassHelperComponent.DuplicateCheckTrait: HelpDuplicateCheckTrait,
+        @ClassHelperComponent.CheckAtUnitParameters: HelpCheckAtUnitParameters,
+        @ClassHelperComponent.CheckOfNonComponent: HelpCheckOfNonComponent,
+        @ClassHelperComponent.CheckMistake: UseDispatch,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

@@ -7,12 +7,13 @@ use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckAtUnitParametersStage, CheckForm, CheckMacroReader,
     CheckMacroReaderComponent, CheckMistake, CheckOfNonComponent, CheckOfNonComponentStage,
     DuplicateCheck, DuplicateCheckStage, DuplicateCheckTrait, DuplicateCheckTraitStage,
-    PlanCheckAtUnitParameters, PlanCheckOfNonComponent, PlanDuplicateCheck,
-    PlanDuplicateCheckTrait,
+    HelpCheckAtUnitParameters, HelpCheckOfNonComponent, HelpDuplicateCheck,
+    HelpDuplicateCheckTrait, PlanCheckAtUnitParameters, PlanCheckOfNonComponent,
+    PlanDuplicateCheck, PlanDuplicateCheckTrait,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanRunStage, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent, Reshape,
@@ -79,7 +80,7 @@ impl CheckMacroReader {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
@@ -98,10 +99,15 @@ delegate_components! {
         ]>,
 
         @ClassPlannerComponent.DuplicateCheck: PlanDuplicateCheck,
+        @ClassHelperComponent.DuplicateCheck: HelpDuplicateCheck,
         @ClassPlannerComponent.DuplicateCheckTrait: PlanDuplicateCheckTrait,
+        @ClassHelperComponent.DuplicateCheckTrait: HelpDuplicateCheckTrait,
         @ClassPlannerComponent.CheckAtUnitParameters: PlanCheckAtUnitParameters,
+        @ClassHelperComponent.CheckAtUnitParameters: HelpCheckAtUnitParameters,
         @ClassPlannerComponent.CheckOfNonComponent: PlanCheckOfNonComponent,
+        @ClassHelperComponent.CheckOfNonComponent: HelpCheckOfNonComponent,
         @ClassPlannerComponent.CheckMistake: UseDispatch,
+        @ClassHelperComponent.CheckMistake: UseDispatch,
     }
 }
 
@@ -241,8 +247,8 @@ fn a_name_that_two_tables_share_is_reported_without_a_fact() {
     let (header, _) = reshaped(emitter().run_stage(None, &mixed)).expect("a reshape");
     assert_eq!(
         header,
-        "[CGP-E016] a `delegate_and_check_components!` table and a `check_components!` table in one \
-         module name their check trait `__CheckApp`"
+        "[CGP-E016] a `delegate_and_check_components!` table and a `check_components!` table in \
+         one module name their check trait `__CheckApp`"
     );
 }
 
