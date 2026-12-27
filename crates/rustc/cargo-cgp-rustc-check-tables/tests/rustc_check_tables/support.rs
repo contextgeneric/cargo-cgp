@@ -1,14 +1,7 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_check_tables::{
-    CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
-};
 use cargo_cgp_facts::{OwnNameTyPrinterComponent, SourceTextReaderComponent};
-use cargo_cgp_rustc_check_tables::{
-    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait,
-};
+use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_handle::{ReadSourceMap, RustcFactTypes};
 use cargo_cgp_rustc_keys::PrintTyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -28,13 +21,9 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        CheckImplFinderComponent: FindCheckImplBySelfTy,
-        CheckImplReaderComponent: ReadCheckSupertrait,
+        @cargo_cgp.check_tables: CheckTableReaders,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
-        ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
-        PassingParamsListerComponent: MatchProviderImpls,
         SourceTextReaderComponent: ReadSourceMap,
-        RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
     }
 }
 

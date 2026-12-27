@@ -8,12 +8,11 @@ use cargo_cgp_check_tables::{
     RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent,
 };
 use cargo_cgp_facts::{
-    ByteRangeReader, ByteRangeReaderComponent, DefIdTypeProviderComponent, HasDefIdType,
-    HasLocalImplType, HasSpanType, HasTyType, ItemNamer, ItemNamerComponent, KeyedTraitFinder,
-    KeyedTraitFinderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl,
-    LocalImplLister, LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent,
-    ProjectionResolver, ProjectionResolverComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent,
+    ByteRangeReader, ByteRangeReaderComponent, HasDefIdType, HasLocalImplType, HasSpanType,
+    HasTyType, ItemNamer, ItemNamerComponent, KeyedTraitFinder, KeyedTraitFinderComponent,
+    LifetimeTyPrinter, LifetimeTyPrinterComponent, LocalImpl, LocalImplLister,
+    LocalImplListerComponent, OwnNameTyPrinter, OwnNameTyPrinterComponent, ProjectionResolver,
+    ProjectionResolverComponent, SourceTextReader, SourceTextReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -321,21 +320,17 @@ impl LifetimeTyPrinter {
 
 delegate_components! {
     CheckCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<&'static str>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: UseType<&'static str>,
+        @cargo_cgp.check_tables: AnswerFromProgram,
         [
-            CheckImplFinderComponent,
             KeyedTraitFinderComponent,
             ProjectionResolverComponent,
-            ParameterizedComponentRecognizerComponent,
-            PassingParamsListerComponent,
             OwnNameTyPrinterComponent,
             SourceTextReaderComponent,
             ByteRangeReaderComponent,
             LocalImplListerComponent,
-            CheckImplReaderComponent,
-            RepeatedWiringRecognizerComponent,
             ItemNamerComponent,
             LifetimeTyPrinterComponent,
         ]: AnswerFromProgram,

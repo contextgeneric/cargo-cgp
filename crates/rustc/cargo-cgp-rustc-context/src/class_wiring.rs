@@ -37,10 +37,7 @@ use cargo_cgp_rustc_body_mistakes::{
     ReadTryDesugarings, RecognizeErrorTraitByCrate,
 };
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
-use cargo_cgp_rustc_check_tables::{
-    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait,
-};
+use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
 use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
@@ -105,11 +102,7 @@ delegate_components! {
         @cargo_cgp.getters: GetterReaders,
         @cargo_cgp.wiring_names: WiringNameReaders,
         @cargo_cgp.wiring_conflicts: WiringConflictReaders,
-        CheckImplFinderComponent: FindCheckImplBySelfTy,
-        ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
-        PassingParamsListerComponent: MatchProviderImpls,
-        CheckImplReaderComponent: ReadCheckSupertrait,
-        RepeatedWiringRecognizerComponent: CountEntriesOfCheck,
+        @cargo_cgp.check_tables: CheckTableReaders,
         ParamImplListerComponent: ListImplsDeclaringParam,
         ParamBoundListerComponent: ReadParamBounds,
         ImplParamListerComponent: ReadImplGenerics,
