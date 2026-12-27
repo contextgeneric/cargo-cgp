@@ -1,11 +1,6 @@
 //! A context over the shipped leaf, which merges causes and renders notes as the emitter's do.
 
-use cargo_cgp_cause::{
-    CanMergeCauses as _, Cause, CauseDescriberComponent, CauseGrouperComponent,
-    CauseHelperComponent, CauseReconcilerComponent, Causes, DataStateRecognizerComponent,
-    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
-use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
+use cargo_cgp_cause::{CanMergeCauses as _, Cause, Causes, LeafTypeProviderComponent};
 use cargo_cgp_leaf::{Leaf, RealLeaf};
 use cargo_cgp_postprocess::{HasAmbiguousNames, MessageCxBuilder, MessageCxBuilderComponent};
 use cargo_cgp_strip_paths::AmbiguousNames;
@@ -52,18 +47,11 @@ delegate_components! {
 
 delegate_components! {
     LeafCx {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         MessageCxBuilderComponent: BuildMessageCx,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseGrouperComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            DataStateRecognizerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 

@@ -94,7 +94,6 @@ cargo-cgp-wording-wiring = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-borrow-shape = { workspace = true }
-cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 # The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }

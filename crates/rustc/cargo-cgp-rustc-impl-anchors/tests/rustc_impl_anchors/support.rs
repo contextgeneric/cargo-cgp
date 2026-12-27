@@ -1,10 +1,7 @@
 //! A program that may not type-check, and a context whose walk tells only from where it starts.
 
 use cargo_cgp_bounds::Bound;
-use cargo_cgp_cause::{
-    CanMergeCauses as _, CauseReconcilerComponent, ChainNode, DepNode, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::{CanMergeCauses as _, ChainNode, DepNode, LeafTypeProviderComponent};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rustc_anchors::{AnchorInput, AnchorResolver};
 use cargo_cgp_rustc_testing::{place_of, with_resolved_tcx};
@@ -24,12 +21,10 @@ pub struct StartCx<'tcx> {
 
 delegate_components! {
     <'tcx> StartCx<'tcx> {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseReconcilerComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 

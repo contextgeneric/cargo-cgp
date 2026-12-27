@@ -796,7 +796,6 @@ dependencies = [
  "cargo-cgp-check-tables",
  "cargo-cgp-claim",
  "cargo-cgp-data",
- "cargo-cgp-diagnosis-plan",
  "cargo-cgp-dispatch",
  "cargo-cgp-dispatch-overlaps",
  "cargo-cgp-entry-generics",

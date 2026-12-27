@@ -7,16 +7,12 @@ use std::collections::HashSet;
 
 use cargo_cgp_cause::{
     CanDescribeCause as _, CanGroupCause as _, CanHelpCause as _, CanMergeCauses as _,
-    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseDescriberComponent,
-    CauseGrouperComponent, CauseHelperComponent, CauseIdentity as _, CauseReconcilerComponent,
-    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, FieldlessVariantNamerComponent,
-    FixClearerComponent, Grouped, Help, LeafTypeProviderComponent, StepOmitterComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseIdentity as _, DepNode,
+    DependencyTreeLeaf as _, Grouped, Help, LeafTypeProviderComponent, Subject,
 };
-use cargo_cgp_diagnosis_plan::{CauseNotes as _, FailureClassWorderComponent};
+use cargo_cgp_diagnosis_plan::CauseNotes as _;
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::{Leaf, RealLeaf};
-use cargo_cgp_plan::ClassPlannerComponent;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::core::field::traits::HasField;
@@ -27,20 +23,10 @@ pub struct LeafCx;
 
 delegate_components! {
     LeafCx {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseGrouperComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            ClassPlannerComponent,
-            DataStateRecognizerComponent,
-            FailureClassWorderComponent,
-            FieldlessVariantNamerComponent,
-            FixClearerComponent,
-            StepOmitterComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
@@ -62,13 +48,10 @@ impl HasField<Symbol!("names")> for NamesCx<'_> {
 
 delegate_components! {
     <'a> NamesCx<'a> {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseGrouperComponent,
-            CauseHelperComponent,
-            FailureClassWorderComponent,
-        ]: SharedWordings,
     }
 }
 

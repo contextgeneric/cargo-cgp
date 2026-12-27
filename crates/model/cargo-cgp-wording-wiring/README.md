@@ -15,12 +15,8 @@ so a context that delegates to it words them all:
 ```rust
 use std::collections::HashSet;
 
-use cargo_cgp_cause::{
-    CanMergeCauses, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
-    CauseReconcilerComponent, ChainNode, DepNode, FixClearerComponent, LeafTypeProviderComponent,
-    Subject, UnimplementedProviderRecognizerComponent,
-};
-use cargo_cgp_diagnosis_plan::{FailureClassWorderComponent, PlanResolved, RenderNote};
+use cargo_cgp_cause::{CanMergeCauses, ChainNode, DepNode, LeafTypeProviderComponent, Subject};
+use cargo_cgp_diagnosis_plan::{PlanResolved, RenderNote};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::DiagKind;
@@ -36,16 +32,10 @@ struct App {
 
 delegate_components! {
     App {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseGrouperComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 

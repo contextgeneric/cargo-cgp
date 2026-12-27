@@ -4,12 +4,8 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
-    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
-};
+use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_claim::Claim;
-use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_emitter::Resolution;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
@@ -40,16 +36,10 @@ struct TestEmitter {
 
 delegate_components! {
     TestEmitter {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
-        [
-            CauseDescriberComponent,
-            CauseGrouperComponent,
-            CauseHelperComponent,
-            CauseReconcilerComponent,
-            FailureClassWorderComponent,
-            FixClearerComponent,
-            UnimplementedProviderRecognizerComponent,
-        ]: SharedWordings,
     }
 }
 
