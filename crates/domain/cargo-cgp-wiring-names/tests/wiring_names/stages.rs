@@ -14,10 +14,16 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
-    AttributeSource, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
-    DerivedComponentNameStage, EntryKey, NameSlot, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, ProviderHeader, UnresolvedWiringOverflowStage,
+    AttributeSource, CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule,
+    ComponentPrivate, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
+    DerivedComponentNameStage, EntryKey, KeyNamesNoComponent, MisspelledKey, NameSlot,
+    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
+    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
+    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, ProviderHeader, ProviderNotDeclared, UnresolvedWiringName,
+    UnresolvedWiringOverflowStage,
 };
+use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::wiring_names::diag::{ReadTestDiag, TestDiag};
@@ -81,8 +87,17 @@ delegate_components! {
             ConsumerTraitAsKeyStage,
         ]>,
 
+        @ClassPlannerComponent.UnresolvedWiringName: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
+        @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
+        @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
+        @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
         @ClassPlannerComponent.DerivedComponentName: PlanDerivedComponentName,
+        @ClassPlannerComponent.KeyNamesNoComponent: PlanKeyNamesNoComponent,
+        @ClassPlannerComponent.MisspelledKey: PlanMisspelledKey,
+        @ClassPlannerComponent.ProviderNotDeclared: PlanProviderNotDeclared,
+        @ClassPlannerComponent.CgpImplProviderNotDeclared: PlanCgpImplProviderNotDeclared,
+        @ClassPlannerComponent.PathTypeNotDeclared: PlanPathTypeNotDeclared,
     }
 }
 
@@ -157,6 +172,17 @@ fn each_mistake_is_reported_by_its_stage() {
     let conditional = "#[cfg_attr(all(), cgp_provider)]\n";
     let worded = header_of(&diag(107, MISSING_GENERICS), conditional);
     assert!(worded.fix.is_none() && worded.plan.helps.len() == 1);
+
+    let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
+    cx.marked = vec![("GreetHello", "here::GreeterComponent")];
+    cx.private = vec![(GREETER.marker, "shop")];
+    let of_private = Some(&*Box::leak(Box::new(cx)));
+    let claim = TestEmitter::default().run_stage(of_private, &diag(277, UNMARKED));
+    let Some(Claim::Take(private)) = claim else {
+        panic!("the stage reshapes the error on a private key");
+    };
+    assert!(private.plan.header.starts_with("[CGP-E041]"));
+    assert!(private.fix.is_none() && private.plan.helps.len() == 1);
 }
 
 // Property: of the two errors on one header, the first is reworded and the second dropped, in

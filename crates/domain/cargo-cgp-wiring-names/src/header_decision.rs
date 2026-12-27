@@ -272,7 +272,7 @@ pub fn classify_derived_component_name(
     &self,
     caret: Span,
     message: &str,
-) -> Option<(DefId, DerivedComponentName, Option<Suggestion>)> {
+) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
     let is_unmarked = is_unmarked_provider_text(message);
     let header: ProviderHeader = if is_unmarked {
         self.header_of_provider_at(caret)?
@@ -319,7 +319,7 @@ pub fn classify_derived_component_name(
 pub fn classify_key_without_lifetimes(
     &self,
     path: Span,
-) -> Option<(DefId, DerivedComponentName, Option<Suggestion>)> {
+) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
     let header: ProviderHeader = self.header_of_path_at(path)?;
     let derived = derived_component(&header.written);
     let key = self.marked_key(header.impl_did)?;
@@ -333,9 +333,13 @@ pub fn classify_key_without_lifetimes(
 
 /// The report on `header`, which derives a name that is not what its component's key needs, for an
 /// error at `caret`: the impl of the header, the mistake, and its fix. `is_name_taken` says that
-/// another struct has the key's name where the header is. `None` when the mistake has no wording.
+/// another struct has the key's name where the header is.
+///
+/// Postcondition: a component that its crate does not export is private, without a fix, whatever
+/// the header derives and whatever else has that name. Any other one means that the header derives
+/// the wrong name, and gives `None` when that mistake has no wording.
 #[cgp_fn]
-#[uses(WordDerivedComponentName, DerivedComponentFix)]
+#[uses(PrivateComponent, WordDerivedComponentName, DerivedComponentFix)]
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
@@ -347,8 +351,13 @@ pub fn report_derived_name(
     header: &ProviderHeader,
     caret: Span,
     is_name_taken: bool,
-) -> Option<(DefId, DerivedComponentName, Option<Suggestion>)> {
-    let mistake = self.word_derived_component_name(header, is_name_taken)?;
+) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
+    if let Some(private) = self.private_component(header.marker, header.provider_trait) {
+        let mistake = UnresolvedWiringName::ComponentPrivate(private);
+        return Some((header.impl_did, mistake, None));
+    }
+    let name = self.word_derived_component_name(header, is_name_taken)?;
+    let mistake = UnresolvedWiringName::DerivedComponentName(name);
     let fix = self.derived_component_fix(header, caret, is_name_taken);
     Some((header.impl_did, mistake, fix))
 }

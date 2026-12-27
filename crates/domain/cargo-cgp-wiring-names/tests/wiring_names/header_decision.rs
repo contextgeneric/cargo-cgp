@@ -39,7 +39,17 @@ fn with_params(key_params: &[&'static str], trait_params: &[&'static str]) -> Na
     }
 }
 
-/// The mistake of a header that writes the trait's name as `written`, for a component whose key is
+/// The mistake of a header for the component of [`GREETER`], which its crate `shop` does not
+/// export.
+fn private() -> UnresolvedWiringName {
+    UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
+        component: "GreeterComponent".to_owned(),
+        crate_name: "shop".to_owned(),
+        exported_trait: "Greeter".to_owned(),
+    })
+}
+
+/// The names of a header that writes the trait's name as `written`, for a component whose key is
 /// declared as `component`, with `attribute` as the header's attribute naming it.
 fn derived(written: &str, component: &str, attribute: &str) -> DerivedComponentName {
     DerivedComponentName {
@@ -118,11 +128,6 @@ fn a_header_without_a_known_mistake_is_left() {
 //   derive, through each path, since an attribute that names the key would not resolve either.
 #[test]
 fn a_component_that_is_not_exported_is_private() {
-    let expected = UnresolvedWiringName::ComponentPrivate(ComponentPrivate {
-        component: "GreeterComponent".to_owned(),
-        crate_name: "shop".to_owned(),
-        exported_trait: "Greeter".to_owned(),
-    });
     for (written, name, params, module) in [
         ("Greeter", "GreeterComponent", vec![], None),
         ("Greeter", "GreeterComponent", vec![], Some("shop")),
@@ -135,7 +140,7 @@ fn a_component_that_is_not_exported_is_private() {
         };
         let header = header(written, &[Some("__Context__")]);
         let mistake = cx.header_component_mistake(&header, name, module);
-        assert_eq!(mistake.as_ref(), Some(&expected), "`{written}`, {params:?}");
+        assert_eq!(mistake, Some(private()), "`{written}`, {params:?}");
     }
 }
 
@@ -364,6 +369,7 @@ fn a_key_without_its_parameters_is_read_only_with_each_sign() {
         if let Some((impl_did, mistake, fix)) = found {
             let attribute = "#[cgp_impl(new GreetHello: crate::shop::GreeterComponent<u32>)]";
             let expected = derived("Greeter", "GreeterComponent<T>", attribute);
+            let expected = UnresolvedWiringName::DerivedComponentName(expected);
             assert_eq!((impl_did, mistake), ("GreetHello", expected));
             assert!(fix.is_some(), "the attribute can be edited");
         }
@@ -427,13 +433,51 @@ fn a_key_whose_name_is_taken_goes_by_its_path() {
     let (_, mistake, fix) = found.expect("the provider's error");
     let path = "crate::shop::GreeterComponent";
     let attribute = format!("#[cgp_impl(new GreetHello: {path})]");
-    assert_eq!(mistake, derived("Greeter", path, &attribute));
+    let expected = derived("Greeter", path, &attribute);
+    assert_eq!(
+        mistake,
+        UnresolvedWiringName::DerivedComponentName(expected)
+    );
     let parts = fix.expect("the attribute can be edited").parts;
     let expected = [
         (provider, "GreetHello".to_owned()),
         (At(PROVIDER_END, ""), format!(": {path}")),
     ];
     assert_eq!(parts, expected);
+}
+
+// Property: the postcondition of `report_derived_name` on a private component, through each error
+//   that a header with a resolved derived name gives.
+// Concern: a struct of the program has the derived name, so the header reads as one that derives
+//   the wrong name, and naming the key in the attribute would change nothing.
+// Handled: the key's crate is asked before the names are compared.
+#[test]
+fn a_private_key_is_reported_whatever_has_the_derived_name() {
+    let provider = At(400, "GreetHello");
+    let path = At(690, "shop::Greeter");
+    for written in ["Greeter", "Hello"] {
+        let other = if written == "Greeter" {
+            OTHER
+        } else {
+            "here::HelloComponent"
+        };
+        let missing = format!("missing generics for struct `{written}Component`");
+        let mut cx = with_params(&[], &["Context"]);
+        let of_impl = header(written, &[Some("C")]);
+        cx.headers = vec![(NAME, of_impl.clone())];
+        cx.provider_headers = vec![(provider, of_impl.clone())];
+        cx.path_headers = vec![(path, of_impl)];
+        cx.marked = vec![("GreetHello", other)];
+        cx.params.push((other, vec!["'b"]));
+        cx.private = vec![(GREETER.marker, "shop")];
+        for found in [
+            cx.classify_derived_component_name(provider, UNMARKED),
+            cx.classify_derived_component_name(NAME, &missing),
+            cx.classify_key_without_lifetimes(path),
+        ] {
+            assert_eq!(found, Some(("GreetHello", private(), None)), "`{written}`");
+        }
+    }
 }
 
 // Property: the postcondition of `classify_key_without_lifetimes`, with the report on the key that
@@ -463,9 +507,10 @@ fn a_key_without_its_lifetimes_is_read_by_what_its_macro_marked() {
         let (impl_did, mistake, fix) = found.expect("the derived name takes a lifetime");
         let attribute = format!("#[cgp_impl(new GreetHello: {key}<'x>)]");
         assert_eq!(impl_did, "GreetHello");
+        let expected = derived("Greeter", &format!("{key}<'a>"), &attribute);
         assert_eq!(
             mistake,
-            derived("Greeter", &format!("{key}<'a>"), &attribute)
+            UnresolvedWiringName::DerivedComponentName(expected)
         );
         assert!(fix.is_some_and(|fix| fix.machine_applicable));
         assert!(cx.classify_key_without_lifetimes(NAME).is_none(), "{key}");

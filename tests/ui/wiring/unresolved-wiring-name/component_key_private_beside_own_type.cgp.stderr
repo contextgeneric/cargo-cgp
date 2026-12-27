@@ -1,9 +1,9 @@
-error[E0277]: [CGP-E070] the header derives the component `SealerComponent` from the trait name `Sealer`, but the component of `Sealer` is `SealerComponent`
-  --> src/main.rs:21:16
+error[E0277]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:20:16
    |
-21 | #[cgp_impl(new SealByWax)]
+20 | #[cgp_impl(new SealByWax)]
    |                ^^^^^^^^^
    |
-   = help: name the component in the attribute: `#[cgp_impl(new SealByWax: SealerComponent)]`
+   = help: export `SealerComponent` from `cgp_test_component_library` beside the trait `Sealer`
 
 For more information about this error, try `rustc --explain E0277`.

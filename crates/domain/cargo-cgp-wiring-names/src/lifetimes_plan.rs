@@ -8,10 +8,7 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
-use crate::{
-    ClassifyKeyWithoutLifetimes, DerivedComponentName, HasNamesPlanType, NameAction,
-    UnresolvedWiringName,
-};
+use crate::{ClassifyKeyWithoutLifetimes, HasNamesPlanType, NameAction, UnresolvedWiringName};
 
 /// What to do with the errors on elided lifetimes, over the context's types.
 #[cgp_module(HasLifetimesPlanType)]
@@ -47,14 +44,13 @@ pub fn plan_elided_lifetimes(&self, places: &[Span]) -> ElidedLifetimesPlan {
     let mut reported_headers: Vec<DefId> = Vec::new();
     let mut actions: Vec<Option<Claim<NameAction>>> = Vec::new();
     for place in places {
-        let found: Option<(DefId, DerivedComponentName, Option<Suggestion>)> =
+        let found: Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> =
             self.classify_key_without_lifetimes(*place);
         actions.push(found.map(|(header, mistake, fix)| {
             if reported_headers.contains(&header) {
                 return Claim::Drop;
             }
             reported_headers.push(header);
-            let mistake = UnresolvedWiringName::DerivedComponentName(mistake);
             Claim::Take(Self::new_name_action(mistake, fix))
         }));
     }

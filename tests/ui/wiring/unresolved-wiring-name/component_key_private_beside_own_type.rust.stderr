@@ -1,16 +1,16 @@
 error[E0277]: the trait bound `SealByWax: IsProviderFor<cgp_test_component_library::sealed::SealerComponent, __Context__>` is not satisfied
-  --> src/main.rs:21:16
+  --> src/main.rs:20:16
    |
-21 | #[cgp_impl(new SealByWax)]
+20 | #[cgp_impl(new SealByWax)]
    |                ^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<cgp_test_component_library::sealed::SealerComponent, _, ()>` is not implemented for `SealByWax`
       but trait `IsProviderFor<SealerComponent, _, ()>` is implemented for it
-  --> src/main.rs:22:1
+  --> src/main.rs:21:1
    |
-22 | / impl Sealer {
-23 | |     fn seal(&self) {}
-24 | | }
+21 | / impl Sealer {
+22 | |     fn seal(&self) {}
+23 | | }
    | |_^
    = help: for that trait implementation, expected `SealerComponent`, found `cgp_test_component_library::sealed::SealerComponent`
 note: required by a bound in `Sealer`
