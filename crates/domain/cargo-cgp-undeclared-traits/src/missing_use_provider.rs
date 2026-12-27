@@ -1,7 +1,9 @@
 //! The rustc-free model and wording for an inner provider a higher-order provider never imported.
 
 use cargo_cgp_phrase::quoted_list;
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 /// An inner provider a higher-order provider's body calls (`inner::method(self)`) without importing
@@ -20,51 +22,51 @@ pub struct MissingUseProvider {
     pub unresolved: Vec<String>,
 }
 
-/// Word a [`MissingUseProvider`] into the `[CGP-E031]` header that replaces the raw `E0599`, naming
-/// the inner provider rather than the generated `__Context__` scaffolding rustc's suggestion leaks.
-pub fn plan_missing_use_provider(missing: &MissingUseProvider) -> String {
-    format!(
-        "[{}] the inner provider `{}` is used but not imported",
-        crate::code::INNER_PROVIDER_NOT_IMPORTED,
-        missing.inner,
-    )
-}
-
-/// The `help` accompanying the header, the fix the raw error never states: import the inner
-/// provider with `#[use_provider]`, which supplies the leading context argument the provider trait
-/// needs. `None` when the bound cannot be written.
-pub fn missing_use_provider_help(missing: &MissingUseProvider) -> Option<String> {
-    let provider_trait = missing.provider_trait.as_ref()?;
-    let import = format!(
-        "import it with `#[use_provider({}: {provider_trait})]`",
-        missing.inner,
-    );
-    Some(match missing.unresolved.len() {
-        0 => import,
-        1 => format!(
-            "{import}, with the type the call uses in place of {}",
-            quoted_list(&missing.unresolved),
-        ),
-        _ => format!(
-            "{import}, with the types the call uses in place of {}",
-            quoted_list(&missing.unresolved),
-        ),
-    })
-}
-
-/// Plans an inner provider used without `#[use_provider]` (`[CGP-E031]`), with a help when the
-/// provider trait can be written.
+/// Plans an inner provider used without `#[use_provider]` (`[CGP-E031]`). The header names the
+/// inner provider rather than the generated `__Context__` that rustc's suggestion shows.
 #[cgp_impl(new PlanMissingUseProvider)]
 impl ClassPlanner<MissingUseProvider> {
-    fn plan_class(&self, class: &MissingUseProvider) -> ClassPlan {
+    fn plan_class(&self, missing: &MissingUseProvider) -> ClassPlan {
         ClassPlan {
-            header: plan_missing_use_provider(class),
+            header: format!(
+                "[{}] the inner provider `{}` is used but not imported",
+                crate::code::INNER_PROVIDER_NOT_IMPORTED,
+                missing.inner,
+            ),
             notes: Vec::new(),
-            helps: missing_use_provider_help(class).into_iter().collect(),
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &MissingUseProvider) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with an inner provider used without its import: the `#[use_provider]` that imports it,
+/// which supplies the leading context argument the provider trait needs. There is no help when the
+/// bound cannot be written.
+#[cgp_impl(new HelpMissingUseProvider)]
+impl ClassHelper<MissingUseProvider> {
+    fn class_helps(&self, missing: &MissingUseProvider) -> Vec<String> {
+        let Some(provider_trait) = missing.provider_trait.as_ref() else {
+            return Vec::new();
+        };
+        let import = format!(
+            "import it with `#[use_provider({}: {provider_trait})]`",
+            missing.inner,
+        );
+        let help = match missing.unresolved.len() {
+            0 => import,
+            1 => format!(
+                "{import}, with the type the call uses in place of {}",
+                quoted_list(&missing.unresolved),
+            ),
+            _ => format!(
+                "{import}, with the types the call uses in place of {}",
+                quoted_list(&missing.unresolved),
+            ),
+        };
+        vec![help]
     }
 }

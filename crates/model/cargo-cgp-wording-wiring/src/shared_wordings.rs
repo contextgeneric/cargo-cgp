@@ -90,7 +90,8 @@ use cargo_cgp_undeclared_requirements::{
     PlanUnimportedAbstractType, UndeclaredRequirement, UnimportedAbstractType,
 };
 use cargo_cgp_undeclared_traits::{
-    MissingUseProvider, PlanMissingUseProvider, PlanUndeclaredTrait, UndeclaredTrait,
+    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, PlanMissingUseProvider,
+    PlanUndeclaredTrait, UndeclaredTrait,
 };
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
@@ -492,6 +493,8 @@ delegate_components! {
         @ClassHelperComponent.CgpImplMisuse: UseDispatch,
         @ClassHelperComponent.UndeclaredRequirement: HelpUndeclaredRequirement,
         @ClassHelperComponent.UnimportedAbstractType: HelpUnimportedAbstractType,
+        @ClassHelperComponent.MissingUseProvider: HelpMissingUseProvider,
+        @ClassHelperComponent.UndeclaredTrait: HelpUndeclaredTrait,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

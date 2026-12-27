@@ -13,8 +13,8 @@ attribute that declares it. This crate holds that mistake with its code, message
 It also holds the same mistake for an inner provider, which a provider calls without importing it:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_undeclared_traits::{PlanUndeclaredTrait, UndeclaredTrait};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_undeclared_traits::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -23,6 +23,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanUndeclaredTrait,
+        ClassHelperComponent: HelpUndeclaredTrait,
     }
 }
 
@@ -39,7 +40,7 @@ assert_eq!(
     "[CGP-E030] the trait `GetCount` is used but not declared as a dependency",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["declare it as a dependency with `#[uses(GetCount)]`"],
 );
 ```

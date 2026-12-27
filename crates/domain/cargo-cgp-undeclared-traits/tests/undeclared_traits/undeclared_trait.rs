@@ -1,11 +1,12 @@
 //! Tests for the undeclared-trait wording (`[CGP-E030]`).
 //!
-//! `plan_undeclared_trait` and `undeclared_trait_help` are pure functions over the rustc-free
+//! `PlanUndeclaredTrait` and `HelpUndeclaredTrait` word the rustc-free
 //! [`UndeclaredTrait`] model, so they are driven directly over hand-built values. The decision
 //! fills the model in when a `#[cgp_fn]` or `#[cgp_impl]` body calls a trait its `#[uses(…)]` list
 //! omits.
 
-use cargo_cgp_undeclared_traits::{UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help};
+use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
+use cargo_cgp_undeclared_traits::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};
 
 fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> UndeclaredTrait {
     UndeclaredTrait {
@@ -16,7 +17,7 @@ fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> Und
     }
 }
 
-// Property: the postcondition of `plan_undeclared_trait`. Two known bounds of one trait have two
+// Property: the postcondition of `PlanUndeclaredTrait`. Two known bounds of one trait have two
 //   headers.
 #[test]
 fn the_header_names_the_bound_that_the_call_fixes() {
@@ -30,7 +31,7 @@ fn the_header_names_the_bound_that_the_call_fixes() {
         (None, &[], "CanPair"),
     ] {
         assert_eq!(
-            plan_undeclared_trait(&undeclared("CanPair", bound, unresolved)),
+            PlanUndeclaredTrait::plan_class(&(), &undeclared("CanPair", bound, unresolved)).header,
             format!("[CGP-E030] the trait `{named}` is used but not declared as a dependency"),
             "bound {bound:?}, unresolved {unresolved:?}",
         );
@@ -51,11 +52,15 @@ fn a_trait_out_of_scope_has_no_help() {
             is_in_scope: false,
             ..inside.clone()
         };
-        assert_eq!(undeclared_trait_help(&inside).is_some(), bound.is_some());
-        assert_eq!(undeclared_trait_help(&outside), None, "{bound:?}");
         assert_eq!(
-            plan_undeclared_trait(&outside),
-            plan_undeclared_trait(&inside)
+            HelpUndeclaredTrait::class_helps(&(), &inside).len(),
+            usize::from(bound.is_some())
+        );
+        let helps = HelpUndeclaredTrait::class_helps(&(), &outside);
+        assert!(helps.is_empty(), "{bound:?}");
+        assert_eq!(
+            PlanUndeclaredTrait::plan_class(&(), &outside).header,
+            PlanUndeclaredTrait::plan_class(&(), &inside).header
         );
     }
 }
@@ -63,8 +68,8 @@ fn a_trait_out_of_scope_has_no_help() {
 #[test]
 fn the_help_names_the_uses_attribute_to_write() {
     assert_eq!(
-        undeclared_trait_help(&undeclared("GetCount", Some("GetCount"), &[])).as_deref(),
-        Some("declare it as a dependency with `#[uses(GetCount)]`"),
+        HelpUndeclaredTrait::class_helps(&(), &undeclared("GetCount", Some("GetCount"), &[])),
+        ["declare it as a dependency with `#[uses(GetCount)]`"],
     );
 }
 
@@ -73,8 +78,8 @@ fn a_generic_trait_is_declared_with_the_arguments_the_call_fixes() {
     let model = undeclared("CanFormatPair", Some("CanFormatPair<(u32, u64)>"), &[]);
     // The help writes the arguments too, since `#[uses(CanFormatPair)]` would not compile.
     assert_eq!(
-        undeclared_trait_help(&model).as_deref(),
-        Some("declare it as a dependency with `#[uses(CanFormatPair<(u32, u64)>)]`"),
+        HelpUndeclaredTrait::class_helps(&(), &model),
+        ["declare it as a dependency with `#[uses(CanFormatPair<(u32, u64)>)]`"],
     );
 }
 
@@ -86,26 +91,25 @@ fn a_parameter_the_call_does_not_give_away_is_left_for_the_reader() {
         &["SourceError"],
     );
     assert_eq!(
-        undeclared_trait_help(&one).as_deref(),
-        Some(
+        HelpUndeclaredTrait::class_helps(&(), &one),
+        [
             "declare it as a dependency with `#[uses(CanRaiseError<SourceError>)]`, with the type \
              the call uses in place of `SourceError`"
-        ),
+        ],
     );
     let two = undeclared("CanPair", Some("CanPair<A, B>"), &["A", "B"]);
     assert_eq!(
-        undeclared_trait_help(&two).as_deref(),
-        Some(
+        HelpUndeclaredTrait::class_helps(&(), &two),
+        [
             "declare it as a dependency with `#[uses(CanPair<A, B>)]`, with the types the call \
              uses in place of `A` and `B`"
-        ),
+        ],
     );
 }
 
 #[test]
 fn no_help_is_given_when_the_bound_cannot_be_written() {
-    assert_eq!(
-        undeclared_trait_help(&undeclared("HasReference", None, &[])),
-        None
+    assert!(
+        HelpUndeclaredTrait::class_helps(&(), &undeclared("HasReference", None, &[])).is_empty()
     );
 }

@@ -6,15 +6,16 @@ use std::cell::Cell;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{SpanTypeProviderComponent, WrittenType};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanRunStage, DiagnosticReaderComponent,
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
     MessageSearcherComponent, Reshape, SpanReaderComponent, StageComponent,
 };
 use cargo_cgp_undeclared_traits::{
-    MissingUseProvider, MissingUseProviderStage, PlanMissingUseProvider, PlanUndeclaredTrait,
-    ReceiverType, UndeclaredTrait, UndeclaredTraitStage, bounded_receiver_in_text,
+    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, MissingUseProviderStage,
+    PlanMissingUseProvider, PlanUndeclaredTrait, ReceiverType, UndeclaredTrait,
+    UndeclaredTraitStage, bounded_receiver_in_text,
 };
 use cgp::prelude::*;
 
@@ -50,7 +51,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<ByteRange>,
@@ -64,7 +65,9 @@ delegate_components! {
         StageComponent: FirstTake<Product![UndeclaredTraitStage, MissingUseProviderStage]>,
 
         @ClassPlannerComponent.UndeclaredTrait: PlanUndeclaredTrait,
+        @ClassHelperComponent.UndeclaredTrait: HelpUndeclaredTrait,
         @ClassPlannerComponent.MissingUseProvider: PlanMissingUseProvider,
+        @ClassHelperComponent.MissingUseProvider: HelpMissingUseProvider,
     }
 }
 
@@ -184,8 +187,8 @@ fn a_method_bounds_message_names_its_type() {
     for (message, expected) in [
         (METHOD_BOUNDS, Some("&Self")),
         (
-            "the associated function or constant `new` exists for struct `Pair<u8, [bool; 2]>`, but \
-             its trait bounds were not satisfied",
+            "the associated function or constant `new` exists for struct `Pair<u8, [bool; 2]>`, \
+             but its trait bounds were not satisfied",
             Some("Pair<u8, [bool; 2]>"),
         ),
         ("no method named `greet` found for struct `App`", None),

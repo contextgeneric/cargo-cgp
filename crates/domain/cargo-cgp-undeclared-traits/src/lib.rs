@@ -23,16 +23,13 @@ pub use call_facts::{
 };
 pub use code::{INNER_PROVIDER_NOT_IMPORTED, UNDECLARED_TRAIT};
 pub use missing_use_provider::{
-    MissingUseProvider, PlanMissingUseProvider, missing_use_provider_help,
-    plan_missing_use_provider,
+    HelpMissingUseProvider, MissingUseProvider, PlanMissingUseProvider,
 };
 pub use missing_use_provider_decision::{
     CalledProviderTrait, ClassifyMissingUseProvider, WriteUseProviderBound,
 };
 pub use missing_use_provider_stage::MissingUseProviderStage;
-pub use undeclared_trait::{
-    PlanUndeclaredTrait, UndeclaredTrait, plan_undeclared_trait, undeclared_trait_help,
-};
+pub use undeclared_trait::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};
 pub use undeclared_trait_decision::{
     CallOnContext, CandidateTraits, ClassifyUndeclaredTrait, DeclaredAs, DeclaredReceiver,
     IsNamedContext, QualifiedCallTraits, WriteUsesBound,

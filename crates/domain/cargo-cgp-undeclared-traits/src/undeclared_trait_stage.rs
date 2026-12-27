@@ -2,13 +2,13 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::{
     behind_pointers, is_method_bounds_text, is_unbounded_type_param_item_text,
 };
 use cargo_cgp_stage::{
     CanReadArgument, CanReadDiagnostic, CanReadSpans, CanSearchMessages, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeOf, Stage, StageComponent,
+    HasFactCx, HasReshapeType, ReshapeClass, Stage, StageComponent,
 };
 use cgp::prelude::*;
 
@@ -28,7 +28,8 @@ use crate::{ClassifyUndeclaredTrait, UndeclaredTrait};
     CanReadDiagnostic,
     FailingReceiver,
     CanReadSpans,
-    CanPlanClass<UndeclaredTrait>
+    CanHelpClass<UndeclaredTrait>,
+    CanPlanClass<UndeclaredTrait>,
 )]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
@@ -45,7 +46,7 @@ where
         let claim = self
             .fact_cx(handle?)
             .classify_undeclared_trait(caret, receiver, &spans)?;
-        Some(claim.map(|undeclared| self.reshape_of(&undeclared)))
+        Some(claim.map(|undeclared| self.reshape_class(&undeclared)))
     }
 }
 

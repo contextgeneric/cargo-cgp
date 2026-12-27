@@ -3,7 +3,9 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-traits.md`.
 
 use cargo_cgp_phrase::quoted_list;
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 use crate::code::UNDECLARED_TRAIT;
@@ -29,57 +31,55 @@ pub struct UndeclaredTrait {
     pub is_in_scope: bool,
 }
 
-/// Word an [`UndeclaredTrait`] into the `[CGP-E030]` header that replaces the raw `E0599`,
-/// naming what is missing rather than the generated `__Context__` and its transitive `HasField`
-/// bound. The kept caret (left on the method call) says *where*; this says *what*.
+/// Plans a trait that a CGP body uses without declaring it (`[CGP-E030]`). The header names what is
+/// missing rather than the generated `__Context__` and its transitive `HasField` bound.
 ///
 /// Postcondition: the header names the bound when it can be written and the call fixes every
 /// argument, so calls that need one trait with other arguments have other headers. Otherwise it
 /// names the trait alone, and a parameter for the reader to replace stands only in the help.
-pub fn plan_undeclared_trait(undeclared: &UndeclaredTrait) -> String {
-    let missing = match &undeclared.bound {
-        Some(bound) if undeclared.unresolved.is_empty() => bound,
-        _ => &undeclared.trait_name,
-    };
-    format!("[{UNDECLARED_TRAIT}] the trait `{missing}` is used but not declared as a dependency")
-}
-
-/// The `help` accompanying the header, the fix the raw error never states: declare the trait with
-/// `#[uses(…)]` so it becomes a bound on the generated context and the call can resolve. `None`
-/// when the bound cannot be written, or names a trait that is not in scope. A parameter the call
-/// does not give away stays named, and the help says to replace it.
-pub fn undeclared_trait_help(undeclared: &UndeclaredTrait) -> Option<String> {
-    let bound = undeclared
-        .bound
-        .as_ref()
-        .filter(|_| undeclared.is_in_scope)?;
-    let declare = format!("declare it as a dependency with `#[uses({bound})]`");
-    Some(match undeclared.unresolved.len() {
-        0 => declare,
-        1 => format!(
-            "{declare}, with the type the call uses in place of {}",
-            quoted_list(&undeclared.unresolved),
-        ),
-        _ => format!(
-            "{declare}, with the types the call uses in place of {}",
-            quoted_list(&undeclared.unresolved),
-        ),
-    })
-}
-
-/// Plans a trait that a CGP body uses without declaring it (`[CGP-E030]`), with a help when the
-/// bound can be written.
 #[cgp_impl(new PlanUndeclaredTrait)]
 impl ClassPlanner<UndeclaredTrait> {
-    fn plan_class(&self, class: &UndeclaredTrait) -> ClassPlan {
+    fn plan_class(&self, undeclared: &UndeclaredTrait) -> ClassPlan {
+        let missing = match &undeclared.bound {
+            Some(bound) if undeclared.unresolved.is_empty() => bound,
+            _ => &undeclared.trait_name,
+        };
         ClassPlan {
-            header: plan_undeclared_trait(class),
+            header: format!(
+                "[{UNDECLARED_TRAIT}] the trait `{missing}` is used but not declared as a dependency"
+            ),
             notes: Vec::new(),
-            helps: undeclared_trait_help(class).into_iter().collect(),
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &UndeclaredTrait) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a trait that a body uses without declaring it: the `#[uses(…)]` that makes it a bound
+/// on the generated context, so the call can resolve. A parameter that the call does not give away
+/// stays named, and the help says to replace it. There is no help when the bound cannot be written,
+/// or names a trait that is not in scope.
+#[cgp_impl(new HelpUndeclaredTrait)]
+impl ClassHelper<UndeclaredTrait> {
+    fn class_helps(&self, undeclared: &UndeclaredTrait) -> Vec<String> {
+        let Some(bound) = undeclared.bound.as_ref().filter(|_| undeclared.is_in_scope) else {
+            return Vec::new();
+        };
+        let declare = format!("declare it as a dependency with `#[uses({bound})]`");
+        let help = match undeclared.unresolved.len() {
+            0 => declare,
+            1 => format!(
+                "{declare}, with the type the call uses in place of {}",
+                quoted_list(&undeclared.unresolved),
+            ),
+            _ => format!(
+                "{declare}, with the types the call uses in place of {}",
+                quoted_list(&undeclared.unresolved),
+            ),
+        };
+        vec![help]
     }
 }
