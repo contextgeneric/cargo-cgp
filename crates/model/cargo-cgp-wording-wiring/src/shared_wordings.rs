@@ -71,7 +71,7 @@ use cargo_cgp_module_types::{
     HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleTypeNotOpen,
     ModuleTypeWithoutContext, PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
 };
-use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp};
 use cargo_cgp_providers::{
     DescribeNotAProvider, DescribeProviderForOtherArguments, DescribeWiringWithoutProviderFor,
     HelpNotAProvider, HelpWiringWithoutProviderFor, NotAProvider, ProviderForOtherArguments,
@@ -101,9 +101,10 @@ use cargo_cgp_wiring::{
     ReconcileMissingWiring,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OrphanConflict, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict,
-    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, HelpOrphanConflict, HelpRedirectCollision,
+    MultipleNamespaces, OrphanConflict, OverlappingWiring, PlanDuplicateRedirect,
+    PlanDuplicateWiring, PlanMultipleNamespaces, PlanOrphanConflict, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision, WiringConflict,
 };
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
@@ -495,6 +496,15 @@ delegate_components! {
         @ClassHelperComponent.UnimportedAbstractType: HelpUnimportedAbstractType,
         @ClassHelperComponent.MissingUseProvider: HelpMissingUseProvider,
         @ClassHelperComponent.UndeclaredTrait: HelpUndeclaredTrait,
+        @ClassHelperComponent.OrphanConflict: HelpOrphanConflict,
+        @ClassHelperComponent.RedirectCollision: HelpRedirectCollision,
+        @ClassHelperComponent.[
+            DuplicateWiring,
+            OverlappingWiring,
+            MultipleNamespaces,
+            DuplicateRedirect,
+        ]: NoClassHelp,
+        @ClassHelperComponent.WiringConflict: UseDispatch,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

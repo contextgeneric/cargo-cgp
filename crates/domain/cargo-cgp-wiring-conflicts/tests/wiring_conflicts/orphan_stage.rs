@@ -5,12 +5,12 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, StageComponent,
 };
-use cargo_cgp_wiring_conflicts::{OrphanConflictStage, PlanOrphanConflict};
+use cargo_cgp_wiring_conflicts::{HelpOrphanConflict, OrphanConflictStage, PlanOrphanConflict};
 use cgp::prelude::*;
 
 use crate::wiring_conflicts::diag::{ReadTestDiag, TestDiag};
@@ -44,6 +44,7 @@ delegate_components! {
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountFactCx,
         ClassPlannerComponent: PlanOrphanConflict,
+        ClassHelperComponent: HelpOrphanConflict,
         StageComponent: OrphanConflictStage,
     }
 }

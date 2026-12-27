@@ -2,10 +2,10 @@
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_plan::CanPlanClass;
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::conflicting_type_in_text;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeOf,
+    CanReadDiagnostic, CanReadSpans, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass,
     Stage, StageComponent,
 };
 use cgp::prelude::*;
@@ -18,7 +18,7 @@ use crate::{ClassifyWiringConflict, WiringConflict, conflict_trait_of};
 /// message tells which of the two an error is, and the decision verifies that genuine CGP impls sit
 /// at the caret before either is claimed.
 #[cgp_impl(new WiringConflictStage)]
-#[uses(CanReadDiagnostic, CanReadSpans, CanPlanClass<WiringConflict>)]
+#[uses(CanReadDiagnostic, CanReadSpans, CanHelpClass<WiringConflict>, CanPlanClass<WiringConflict>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle>
 where
@@ -36,6 +36,6 @@ where
             &Self::labelled_spans(diag),
             conflicting_type_in_text(message),
         )?;
-        Some(claim.map(|conflict| self.reshape_of(&conflict)))
+        Some(claim.map(|conflict| self.reshape_class(&conflict)))
     }
 }

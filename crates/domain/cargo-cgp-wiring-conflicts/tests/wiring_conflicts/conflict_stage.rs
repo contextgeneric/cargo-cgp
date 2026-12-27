@@ -5,15 +5,16 @@ use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::SpanTypeProviderComponent;
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, SpanReaderComponent, StageComponent,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
-    PlanRedirectCollision, RedirectCollision, WiringConflict, WiringConflictStage,
+    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
+    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
+    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+    WiringConflictStage,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -57,7 +58,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<TestSpan>,
@@ -66,11 +67,17 @@ delegate_components! {
         StageComponent: WiringConflictStage,
 
         @ClassPlannerComponent.DuplicateWiring: PlanDuplicateWiring,
+        @ClassHelperComponent.DuplicateWiring: NoClassHelp,
         @ClassPlannerComponent.OverlappingWiring: PlanOverlappingWiring,
+        @ClassHelperComponent.OverlappingWiring: NoClassHelp,
         @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
+        @ClassHelperComponent.MultipleNamespaces: NoClassHelp,
         @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
+        @ClassHelperComponent.RedirectCollision: HelpRedirectCollision,
         @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
+        @ClassHelperComponent.DuplicateRedirect: NoClassHelp,
         @ClassPlannerComponent.WiringConflict: UseDispatch,
+        @ClassHelperComponent.WiringConflict: UseDispatch,
     }
 }
 

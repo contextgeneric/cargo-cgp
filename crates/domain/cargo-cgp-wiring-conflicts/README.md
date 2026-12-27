@@ -14,8 +14,8 @@ overlap, two namespaces on one type, and a key wired directly that the wiring al
 also holds the registration of a foreign key in a foreign namespace, which the orphan rule rejects:
 
 ```rust
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
-use cargo_cgp_wiring_conflicts::{PlanRedirectCollision, RedirectCollision};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
+use cargo_cgp_wiring_conflicts::{HelpRedirectCollision, PlanRedirectCollision, RedirectCollision};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
@@ -25,6 +25,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanRedirectCollision,
+        ClassHelperComponent: HelpRedirectCollision,
     }
 }
 
@@ -43,7 +44,7 @@ assert_eq!(
      redirected to `@GreeterComponent`",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["wire the provider `GreetHello` with the key `@GreeterComponent`"],
 );
 ```

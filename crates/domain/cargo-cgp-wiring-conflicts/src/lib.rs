@@ -36,9 +36,7 @@ pub use conflict_relation::{
 };
 pub use conflict_stage::WiringConflictStage;
 pub use macro_call::{CanCompareMacroCalls, MacroCallComparer, MacroCallComparerComponent};
-pub use orphan::{
-    OrphanConflict, OrphanTrigger, PlanOrphanConflict, orphan_conflict_help, plan_orphan_conflict,
-};
+pub use orphan::{HelpOrphanConflict, OrphanConflict, OrphanTrigger, PlanOrphanConflict};
 pub use orphan_candidate::{
     CanListOrphanCandidates, CanReadOrphanTrigger, CanRecognizeCgpMacroSpan,
     CgpMacroSpanRecognizer, CgpMacroSpanRecognizerComponent, HasOrphanCandidateType,
@@ -49,9 +47,7 @@ pub use orphan_decision::ClassifyOrphanConflict;
 pub use orphan_stage::OrphanConflictStage;
 pub use signals::mentions_orphan_param_text;
 pub use wiring_conflict::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
-    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
-    PlanRedirectCollision, RedirectCollision, WiringConflict, plan_duplicate_redirect,
-    plan_duplicate_wiring, plan_multiple_namespaces, plan_overlapping_wiring,
-    plan_redirect_collision, redirect_collision_help,
+    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
+    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
+    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
 };
