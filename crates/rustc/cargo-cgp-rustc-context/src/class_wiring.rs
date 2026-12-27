@@ -46,7 +46,7 @@ use cargo_cgp_rustc_entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
-use cargo_cgp_rustc_getters::{AskSolverForReturn, ReadCopyCallsFromHir, ReadParamsOfSignature};
+use cargo_cgp_rustc_getters::GetterReaders;
 use cargo_cgp_rustc_module_types::{
     ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
 };
@@ -110,6 +110,7 @@ use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
+        @cargo_cgp.getters: GetterReaders,
         OrphanCandidateListerComponent: ListOrphanImpls,
         OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
         CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
@@ -152,9 +153,6 @@ delegate_components! {
         TypeParamCounterComponent: CountOwnTypeParams,
         MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
-        CopiedReturnListerComponent: ReadCopyCallsFromHir,
-        ReturnCopyCheckerComponent: AskSolverForReturn,
-        MethodParamListerComponent: ReadParamsOfSignature,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         OutputBoundListerComponent: ReadProjectionClauses,
         LocalEnumListerComponent: ScanLocalEnums,

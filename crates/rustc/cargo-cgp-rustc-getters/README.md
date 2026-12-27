@@ -53,7 +53,8 @@ with_tcx("pub trait HasName { fn name(&mut self) -> String; }", |tcx| {
 CGP's `copy_value` for each getter that returns a value, so the provider looks for those calls and
 gives the methods around them. `ReadParamsOfSignature` gives a method's parameters as its trait
 declares them. `AskSolverForReturn` says whether a returned type is `Copy`, or with which bounds on
-the trait it would be.
+the trait it would be. `GetterReaders` holds all three, so a context that joins `DefaultNamespace`
+wires them with one entry, `@cargo_cgp.getters: GetterReaders`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

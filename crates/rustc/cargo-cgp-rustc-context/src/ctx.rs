@@ -44,7 +44,7 @@ use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
     BindBound, FindLifetimeInParts, NameItemByDefId, NameParamByKind, NameTraitByPath,
     NameTypeByDefinition, ReadBoundParts, ReadContextArgument, ReadDefSpan, ReadRangeOfSpan,
-    ReadSourceMap, ReadTraitGenerics, RecognizeParamByKind,
+    ReadSourceMap, ReadTraitGenerics, RecognizeParamByKind, RustcFactTypes,
 };
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
@@ -67,18 +67,18 @@ use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_hir::HirId;
-use rustc_middle::ty::{self, TyCtxt};
-use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_middle::ty::TyCtxt;
 
 use crate::{RustcCache, RustcWalkTypes};
 
 /// The compiler handle and the per-compilation [`RustcCache`], threaded as one value through the
 /// anchors and the walk. As a context, it merges the causes they find, and answers from the
-/// compiler the facts that a decision asks for. This module wires those that the crates of
-/// readers below the classifiers answer. The others are wired beside the leaf classifier, beside
-/// the walk, beside the list of the anchors, and, for the readers of the classes of mistakes, in
-/// `class_wiring`. A reader that never needs the cache takes the `TyCtxt` alone.
+/// compiler the facts that a decision asks for. This module wires those that the crates of readers
+/// below the classifiers answer. The others are wired beside the leaf classifier, beside the walk,
+/// beside the list of the anchors, and, for the readers of the classes of mistakes, in
+/// `class_wiring`. The context joins `DefaultNamespace`, so where the components of a domain have a
+/// prefix, one entry at that path wires the readers of the whole domain. A reader that never needs
+/// the cache takes the `TyCtxt` alone.
 #[derive(Clone, Copy, HasField)]
 pub struct RustcCx<'a, 'tcx> {
     /// The compiler handle, valid only inside the closure or the callback that gave it.
@@ -97,11 +97,9 @@ impl HasResolveCache for RustcCx<'_, '_> {
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        TyTypeProviderComponent: UseType<ty::Ty<'tcx>>,
-        DefIdTypeProviderComponent: UseType<DefId>,
-        SpanTypeProviderComponent: UseType<Span>,
-        TraitRefTypeProviderComponent: UseType<ty::TraitRef<'tcx>>,
-        ObligationTypeProviderComponent: UseType<ty::PolyTraitClause<'tcx>>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         SymbolDecoderComponent: DecodeSymbolFromTy,
         PathSplitterComponent: SplitPathCons,
         NilRecognizerComponent: RecognizeNilByDefId,
