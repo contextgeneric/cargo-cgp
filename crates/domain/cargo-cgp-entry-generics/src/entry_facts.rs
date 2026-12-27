@@ -93,6 +93,7 @@ pub mod param_bound_types {
 
 /// Finding the impls that declare a parameter.
 #[cgp_component(ParamImplLister)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasSpanType.Span, HasParamImplType.ParamImpl)]
 pub trait CanListParamImpls {
     /// Every trait impl of this crate that declares a parameter of its own on exactly the bytes of
@@ -107,6 +108,7 @@ pub trait CanListParamImpls {
 
 /// Listing the trait bounds on the parameters of an impl.
 #[cgp_component(ParamBoundLister)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasParamBoundType.ParamBound)]
 pub trait CanListParamBounds {
     /// The trait bounds of the impl `impl_did` that are on a type parameter itself, those that the
@@ -117,6 +119,7 @@ pub trait CanListParamBounds {
 
 /// Listing the parameters of an impl with the bounds that can settle them.
 #[cgp_component(ImplParamLister)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanListImplParams {
     /// The parameters that the impl `impl_did` declares, in the order that it declares them.
@@ -130,6 +133,7 @@ pub trait CanListImplParams {
 
 /// Listing the parameters that a type names.
 #[cgp_component(NamedParamLister)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListNamedParams {
     /// The indices of the parameters that `ty` names, at any depth, each once, in the order in
@@ -139,6 +143,7 @@ pub trait CanListNamedParams {
 
 /// Writing a type in the place of a parameter.
 #[cgp_component(ParamReplacer)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanReplaceParam {
     /// The type `ty` of the impl `impl_did` with `value` in the place of the parameter whose index
@@ -150,6 +155,7 @@ pub trait CanReplaceParam {
 
 /// Recognizing the traits that a wiring entry implements on its table.
 #[cgp_component(EntryTraitReader)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanReadEntryTrait {
     /// Which of CGP's two traits of a wiring entry `trait_did` is, or `None` for any other trait. A
@@ -159,6 +165,7 @@ pub trait CanReadEntryTrait {
 
 /// Describing the namespace that an entry is in, with each type in it by its own name.
 #[cgp_component(OwnNameNamespaceDescriber)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanDescribeNamespaceByOwnName {
     /// The namespace that the impl `impl_did` has an entry in, as a program names it: by its trait

@@ -10,8 +10,10 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 mod entry_generics;
+mod readers;
 
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
     ReadParamBounds, RecognizeEntryTraits, WalkForParams,
 };
+pub use readers::EntryGenericReaders;

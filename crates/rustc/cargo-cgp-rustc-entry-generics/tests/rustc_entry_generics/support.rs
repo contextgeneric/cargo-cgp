@@ -1,17 +1,9 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_entry_generics::{
-    EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
-    OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent,
-};
 use cargo_cgp_facts::{
     DelegateReaderComponent, OwnNameTyPrinterComponent, WiringEntryListerComponent,
 };
-use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
-};
+use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_keys::PrintTyTrimmed;
 pub use cargo_cgp_rustc_testing::trait_named;
@@ -32,15 +24,9 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.entry_generics: EntryGenericReaders,
         DelegateReaderComponent: ReadDelegateItem,
-        EntryTraitReaderComponent: RecognizeEntryTraits,
-        ImplParamListerComponent: ReadImplGenerics,
-        NamedParamListerComponent: WalkForParams,
-        OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
-        ParamBoundListerComponent: ReadParamBounds,
-        ParamImplListerComponent: ListImplsDeclaringParam,
-        ParamReplacerComponent: InstantiateParam,
         WiringEntryListerComponent: ListEntriesFromImpls,
     }
 }

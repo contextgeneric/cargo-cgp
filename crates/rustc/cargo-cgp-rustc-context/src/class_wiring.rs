@@ -39,10 +39,7 @@ use cargo_cgp_rustc_body_mistakes::{
 use cargo_cgp_rustc_builder_mistakes::{ReadProjectionClauses, RecognizeBuilderExpansion};
 use cargo_cgp_rustc_check_tables::CheckTableReaders;
 use cargo_cgp_rustc_dispatch_overlaps::{ReadBuiltInKind, RecognizeAutoDispatchExpansion};
-use cargo_cgp_rustc_entry_generics::{
-    DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
-};
+use cargo_cgp_rustc_entry_generics::EntryGenericReaders;
 use cargo_cgp_rustc_getters::GetterReaders;
 use cargo_cgp_rustc_module_types::{
     ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
@@ -103,13 +100,7 @@ delegate_components! {
         @cargo_cgp.wiring_names: WiringNameReaders,
         @cargo_cgp.wiring_conflicts: WiringConflictReaders,
         @cargo_cgp.check_tables: CheckTableReaders,
-        ParamImplListerComponent: ListImplsDeclaringParam,
-        ParamBoundListerComponent: ReadParamBounds,
-        ImplParamListerComponent: ReadImplGenerics,
-        NamedParamListerComponent: WalkForParams,
-        ParamReplacerComponent: InstantiateParam,
-        EntryTraitReaderComponent: RecognizeEntryTraits,
-        OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
+        @cargo_cgp.entry_generics: EntryGenericReaders,
         ContextImplListerComponent: ReadContextImpls,
         TypeImplListerComponent: ReadImplsForType,
         TypeParamCounterComponent: CountOwnTypeParams,

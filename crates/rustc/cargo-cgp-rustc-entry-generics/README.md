@@ -63,6 +63,10 @@ parameter and the bindings that settle one, and list the parameters that a type 
 a type in the place of a parameter, recognize the two traits that every entry implements, and write a
 namespace with each type by its own name.
 
+`EntryGenericReaders` holds the answers to the questions that `cargo-cgp-entry-generics` defines. A
+context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.entry_generics: EntryGenericReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
