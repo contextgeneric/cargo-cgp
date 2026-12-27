@@ -51,8 +51,10 @@ pub trait CanCheckReturnCopy {
 3. **Write the provider** in the matching crate under [`crates/rustc/`](../crates/rustc). It takes
    the compiler's handle through `HasTcx`, as those in
    [`return_copy.rs`](../crates/rustc/cargo-cgp-rustc-getters/src/return_copy.rs) do.
-4. **Wire the provider.** With a prefix, it needs an entry in the `readers.rs` of its own crate.
-   Without one, it needs an entry on `RustcCx`, the context that answers for the compiler, in
+4. **Wire the provider.** With a prefix, it needs an entry in the provider that gathers the readers
+   of its own crate, such as `GetterReaders` in
+   [`readers.rs`](../crates/rustc/cargo-cgp-rustc-getters/src/readers.rs). Without one, it needs an
+   entry on `RustcCx`, the context that answers for the compiler, in
    [`cargo-cgp-rustc-context`](../crates/rustc/cargo-cgp-rustc-context).
 5. **Check the wiring.** Add the component to a `check_components!` of `RustcCx`: in
    `class_wiring.rs` for a class, in `fact_wiring.rs` for a cause, and in `ctx.rs` for a question of
