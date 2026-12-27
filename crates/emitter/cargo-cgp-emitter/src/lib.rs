@@ -27,6 +27,7 @@ mod fallback;
 mod flush_diagnostics;
 mod generated_names;
 mod order;
+mod order_detail;
 mod output;
 mod own_questions;
 mod placement;

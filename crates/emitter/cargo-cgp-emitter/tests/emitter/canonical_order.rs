@@ -442,3 +442,37 @@ fn errors_that_differ_in_the_macro_call_of_another_span_sort_the_same_in_either_
         }
     });
 }
+
+// Concern: the detail lists the parts of a diagnostic by hand, and a nightly can add a field to
+//   `DiagInner`. Its private `level` keeps a pattern from naming every field, so the build would
+//   not show the new one, and two diagnostics that differ in it alone would keep arrival order.
+// Handled: this test fails when the fields change. Read a new one in `order_detail.rs` when it can
+//   reach the output, and then add it here.
+// Property: `DiagInner` has only the fields that `order_key` was written against.
+#[test]
+fn the_key_was_written_against_every_field_of_a_diagnostic() {
+    let printed = format!("{:#?}", DiagInner::new(Level::Error, "m"));
+    // The pretty form indents the fields of the struct itself by four spaces, and all else deeper.
+    let fields: Vec<&str> = printed
+        .lines()
+        .filter_map(|line| line.strip_prefix("    "))
+        .filter(|line| line.starts_with(|first: char| first.is_ascii_lowercase()))
+        .filter_map(|line| line.split_once(':'))
+        .map(|(field, _)| field)
+        .collect();
+    assert_eq!(
+        fields,
+        [
+            "level",
+            "messages",
+            "code",
+            "span",
+            "children",
+            "suggestions",
+            "args",
+            "is_lint",
+            "long_ty_path",
+            "emitted_at",
+        ]
+    );
+}
