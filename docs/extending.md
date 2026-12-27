@@ -161,8 +161,10 @@ Two kinds of class do need an entry in `shared_wordings.rs`. A class that never 
 
 ### The place of a stage
 
-A new stage can stand anywhere in the list, unless it takes an error that a present stage takes too.
-The first one then decides, so put the right one first and say why in a comment. Add a test to
+The first entry of the list claims nothing. It only records where a derive rejected a variant, and
+it has to see every error, so a new stage goes after it. Any place there will do, unless the stage
+takes an error that a present one takes too. The first of the two then decides, so put the right one
+first and say why in a comment. Add a test to
 [`stage_order.rs`](../crates/emitter/cargo-cgp-emitter-context/tests/emitter_context/stage_order.rs)
 that runs both stages alone, and then the whole list.
 

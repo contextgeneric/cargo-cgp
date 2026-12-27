@@ -102,8 +102,9 @@ cgp_namespace! {
         // The first stage that claims a diagnostic decides it, so the order is behavior. A stage
         // that has to come before another one says why. No other two are known to claim one
         // diagnostic: their codes, their messages, or what stands at the caret tell them apart. So
-        // a new stage can go anywhere, unless it takes an error that a present one takes too. It
-        // then needs a comment here, and a test in `tests/emitter_context/stage_order.rs`.
+        // a new stage can go anywhere after the first entry, unless it takes an error that a
+        // present one takes too. It then needs a comment here, and a test in
+        // `tests/emitter_context/stage_order.rs`.
         StageComponent: FirstTake<Product![
             // Never claims, and has to see every diagnostic, so nothing may claim one before it.
             RecordRejectedVariant,
