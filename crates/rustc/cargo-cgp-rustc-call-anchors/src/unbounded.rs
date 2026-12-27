@@ -8,7 +8,7 @@ use cargo_cgp_rustc_exprs::{declared_binding_ty, local_binding, peel_hir_refs};
 use cargo_cgp_rustc_handle::{HasTcx, trait_name};
 use cargo_cgp_rustc_labels::label_for;
 use cargo_cgp_rustc_method_calls::MethodCall;
-use cargo_cgp_rustc_method_traits::traits_with_method;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, traits_with_method};
 use cargo_cgp_rustc_render::render_ty;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -52,15 +52,11 @@ pub fn unbounded_receiver<'tcx>(&self, call: &MethodCall<'tcx>) -> Option<Resolv
         .param_def_id_to_index(tcx, param_did)?;
     let param_ty = ty::Ty::new_param(tcx, index, tcx.item_name(param_did));
 
-    let in_scope = tcx.in_scope_traits(call.hir_id).unwrap_or_default();
     let mut consumers =
         traits_with_method(tcx, call.method)
             .into_iter()
             .filter(|&(trait_did, _, kind)| {
-                kind == CallTrait::Consumer
-                    && in_scope
-                        .iter()
-                        .any(|candidate| candidate.def_id == trait_did)
+                kind == CallTrait::Consumer && is_trait_in_scope(tcx, call.hir_id, trait_did)
             });
     let (trait_did, _, _) = consumers.next()?;
     if consumers.next().is_some() || tcx.generics_of(trait_did).count() != 1 {

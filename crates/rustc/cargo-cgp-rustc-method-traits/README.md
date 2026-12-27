@@ -45,7 +45,8 @@ with_tcx(program, |tcx| {
 An ordinary trait is left out, and so are the traits of CGP's extensible data and a function without
 a receiver. The search goes by the name alone, so more than one trait can be found, and the caller
 asks which of them the context fails to implement. `trait_items_named` is the search below it, over
-every trait and any kind of item.
+every trait and any kind of item. `is_trait_in_scope` tells whether a trait found this way is
+imported at the call.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

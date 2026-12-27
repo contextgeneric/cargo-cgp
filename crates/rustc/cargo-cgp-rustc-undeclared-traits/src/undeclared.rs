@@ -10,7 +10,7 @@ use cargo_cgp_rustc_exprs::{
     peel_hir_refs,
 };
 use cargo_cgp_rustc_handle::{HasTcx, trait_path_named};
-use cargo_cgp_rustc_method_traits::trait_items_named;
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, trait_items_named};
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
     CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
@@ -120,8 +120,7 @@ impl<'tcx> CallScopeReader {
             ExprKind::Call(callee, _) => callee.hir_id,
             _ => call,
         };
-        let in_scope = tcx.in_scope_traits(scope).unwrap_or_default();
-        in_scope.iter().any(|found| found.def_id == trait_did)
+        is_trait_in_scope(tcx, scope, trait_did)
     }
 }
 
