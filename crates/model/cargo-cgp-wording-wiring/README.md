@@ -89,9 +89,11 @@ this is required through the dependency chain:
 For a class of mistake, the crate that defines it also registers its providers, and the table picks
 them up from there.
 
-A context may still choose another provider for any of these components. An endless lookup is not in
-the table, since `cargo-cgp-wiring-overflow` words that mistake alone. The compiler side of
-`cargo-cgp` finds the mistakes, and this crate never sees a compiler type.
+A context may still choose another provider for any of these components. It then has an entry for
+each component in place of the one for the path, which covers them all.
+
+An endless lookup is not in the table, since `cargo-cgp-wiring-overflow` words that mistake alone.
+The compiler side of `cargo-cgp` finds the mistakes, and this crate never sees a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
