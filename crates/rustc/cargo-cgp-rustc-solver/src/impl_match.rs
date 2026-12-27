@@ -199,6 +199,33 @@ pub fn impl_accepts<'tcx>(
     ocx.eq(&cause, env, written, required).is_ok() && ocx.try_evaluate_obligations().no_errors()
 }
 
+/// Whether some choice of the parameters of `definition` makes `ty`, a type over them, the type
+/// `required`, lifetimes apart. A parameter stands for one type in all of its places. The bounds on
+/// the parameters are not considered.
+///
+/// Postcondition: `true` also where the solver cannot settle that, because a parameter decides an
+/// associated type in `ty`, or because `required` has one that the program leaves open.
+pub fn has_instance<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    definition: DefId,
+    ty: Ty<'tcx>,
+    required: Ty<'tcx>,
+) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let (cause, env) = (ObligationCause::dummy(), ty::ParamEnv::empty());
+    let required = ocx.normalize(&cause, env, Unnormalized::new_wip(required));
+    let required = tcx.erase_and_anonymize_regions(infcx.deeply_resolve_ignoring_regions(required));
+    if required.has_aliases() || required.has_non_region_infer() {
+        return true;
+    }
+    let args = infcx.fresh_args_for_item(DUMMY_SP, definition);
+    let instance = ty::EarlyBinder::bind(tcx, ty).instantiate(tcx, args);
+    let instance = ocx.normalize(&cause, env, instance);
+    let instance = tcx.erase_and_anonymize_regions(instance);
+    ocx.eq(&cause, env, instance, required).is_ok() && ocx.try_evaluate_obligations().no_errors()
+}
+
 /// The clauses of `impl_did` instantiated with `args`, in the order the program wrote them
 /// ([`written_order`](fn@written_order)), or in the compiler's order when the instantiation does
 /// not keep one clause per written clause.

@@ -153,9 +153,9 @@ fn a_step_sets_a_field_of_its_type() {
 }
 
 // Concern: a step can give a type that holds a constant or a lifetime of its own.
-// Handled: each call chooses the constant, so such a step counts as one that sets the field. A
-//   lifetime changes nothing else about a type, so a step over one counts only where the two types
-//   are the same without it. A step of another plain type does not count.
+// Handled: each call chooses the constant, so such a step counts where one gives the field's type.
+//   A lifetime changes nothing else about a type, so a step over one counts only where the two
+//   types are the same without it. A step of another plain type does not count.
 #[test]
 fn a_step_over_a_constant_sets_the_field_and_one_over_a_lifetime_by_its_type() {
     let items = "#[derive(CgpData)]\n\
@@ -222,4 +222,53 @@ fn an_associated_type_is_compared_by_what_it_stands_for() {
     check_setting(items, "App", "body", &["build_body"]);
     check_setting(items, "App", "notes", &["build_notes"]);
     check_setting(items, "App", "size", &[]);
+}
+
+// Property: a step whose value holds parameters sets a field when some choice of them gives the
+//   field's type, for a step of one field and for one of a record. One parameter is one type in all
+//   of its places. A parameter of the context's own type is not chosen by the step.
+// Relies on: the test of `has_instance`.
+#[test]
+fn a_step_over_a_parameter_sets_the_fields_that_it_can_give() {
+    let items = "#[derive(CgpData)]\n\
+                 pub struct App<A> {\n\
+                 pub name: String, pub body: Vec<u8>, pub row: [u8; 3], pub own: Vec<A>,\n\
+                 pub equal: (u8, u8), pub mixed: (u8, u16),\n\
+                 }\n\
+                 #[derive(CgpData)]\n\
+                 pub struct Lists<T> { pub name: Vec<T>, pub body: Vec<T>, pub own: Vec<T> }\n\
+                 #[cgp_fn]\n\
+                 #[builder(.. => build_lists)]\n\
+                 pub fn empty_lists<T>(&self) -> Lists<T> { todo!() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(name => build_name)]\n\
+                 pub fn name<T>(&self) -> Vec<T> { Vec::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(body => build_body)]\n\
+                 pub fn body<T>(&self) -> Vec<T> { Vec::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(row => build_row)]\n\
+                 pub fn row<T, const N: usize>(&self) -> [T; N] { todo!() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(own => build_words)]\n\
+                 pub fn words(&self) -> Vec<String> { Vec::new() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(equal => build_equal)]\n\
+                 pub fn equal<T>(&self) -> (T, T) { todo!() }\n\
+                 #[cgp_fn]\n\
+                 #[builder(mixed => build_mixed)]\n\
+                 pub fn mixed<T>(&self) -> (T, T) { todo!() }";
+    for (field, expected) in [
+        ("name", &[][..]),
+        ("body", &["build_lists", "build_body"]),
+        ("row", &["build_row"]),
+        ("own", &["build_lists"]),
+        ("equal", &["build_equal"]),
+        ("mixed", &[]),
+    ] {
+        with_subject(items, "Subject<A> = App<A>", |cx, ty, _| {
+            let found = builder_steps_setting(cx.tcx, ty, field);
+            assert_eq!(found, expected, "`{field}`");
+        });
+    }
 }

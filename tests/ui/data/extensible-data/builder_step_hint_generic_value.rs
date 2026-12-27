@@ -1,15 +1,13 @@
 //! Builder steps whose value holds a type that each call chooses, for a field of another shape.
 //!
-//! `build_title` gives a `Vec<T>` and `build_square` a `(T, T)`, and no `T` makes the first a
-//! `String` or the second a `(u8, u16)`. The `help` offers both all the same, and following it
-//! gives another error. `build_body` gives a `Vec<T>` for a `Vec<u8>`, and `build_notes` any `T`,
-//! so these two can set their fields.
+//! `build_body` gives a `Vec<T>` for a `Vec<u8>`, and `build_notes` any `T`, so these two can set
+//! their fields, and the `help` names them. `build_title` gives a `Vec<T>` and `build_square` a
+//! `(T, T)`. No `T` makes the first a `String` or the second a `(u8, u16)`, so no `help` offers
+//! either.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E050 CGP-E104 CGP-E119
 
 use cgp::core::field::traits::{FinalizeBuild, HasBuilder};

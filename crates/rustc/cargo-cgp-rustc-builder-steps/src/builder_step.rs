@@ -10,7 +10,7 @@ use cargo_cgp_item_names::{
     IS_FIELD_BUILDER_STEP_TRAIT, IS_RECORD_BUILDER_STEP_TRAIT, VALUE_ASSOC,
 };
 use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
-use cargo_cgp_rustc_solver::projected_type;
+use cargo_cgp_rustc_solver::{has_instance, projected_type};
 use cargo_cgp_rustc_spine::{decode_index, decode_symbol};
 use cgp::prelude::*;
 use rustc_hir::def::DefKind;
@@ -88,7 +88,8 @@ pub fn builder_step_method(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
 /// Postcondition: every listed method takes `self` and belongs to a local trait with a field or
 /// record marker. The type that it gives the field is the field's own, with the lifetimes left out
 /// and an associated type taken for the type that it stands for. A step whose type holds a type or
-/// constant parameter is listed too, since each call chooses that type.
+/// constant parameter is listed exactly when some choice of its parameters gives that type, or when
+/// the compiler cannot settle whether one does.
 pub fn builder_steps_setting<'tcx>(
     tcx: TyCtxt<'tcx>,
     target: Ty<'tcx>,
@@ -104,11 +105,12 @@ pub fn builder_steps_setting<'tcx>(
         .filter(|&did| match builder_step_marker(tcx, did) {
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Field(tag)) => {
                 tag_names(tcx, tag, field)
-                    && field_step_value(tcx, did).is_none_or(|value| may_set(tcx, value, field_ty))
+                    && field_step_value(tcx, did)
+                        .is_none_or(|(impl_did, value)| may_set(tcx, impl_did, value, field_ty))
             }
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Record(record)) => {
                 struct_field_ty(tcx, record, field)
-                    .is_some_and(|record_ty| may_set(tcx, record_ty, field_ty))
+                    .is_some_and(|record_ty| may_set(tcx, did, record_ty, field_ty))
             }
             Some(BuilderStepMarker::<RustcFactTypes<'_>>::Composite) | None => false,
         })
@@ -150,31 +152,42 @@ fn struct_field_ty<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field: &str) -> Option
     Some(tcx.erase_and_anonymize_regions(field_def.ty(tcx, args).skip_norm_wip()))
 }
 
-/// The `Value` that a field step's blanket impl binds for its `BuildField` bound, or `None` when
-/// the impl binds none.
-fn field_step_value(tcx: TyCtxt<'_>, step: DefId) -> Option<Ty<'_>> {
+/// The blanket impl of a field step, and the `Value` that it binds for its `BuildField` bound, over
+/// the impl's parameters. `None` when no impl of the step binds one.
+fn field_step_value(tcx: TyCtxt<'_>, step: DefId) -> Option<(DefId, Ty<'_>)> {
     tcx.trait_impls_of(step)
         .blanket_impls()
         .iter()
-        .flat_map(|&impl_did| tcx.clauses_of(impl_did).clauses.iter())
-        .filter_map(|(clause, _)| clause.as_projection_clause())
-        .map(|clause| clause.skip_binder())
-        .find(|projection| {
-            let term = projection.projection_term;
-            matches!(term.kind, ty::AliasTermKind::ProjectionTy { .. }) && {
-                let assoc = term.expect_projection_def_id();
-                tcx.item_name(assoc).as_str() == VALUE_ASSOC
-                    && is_cgp_item(tcx, tcx.parent(assoc), BUILD_FIELD_TRAIT, CGP_FIELD_CRATE)
-            }
+        .find_map(|&impl_did| {
+            let mut projections = tcx
+                .clauses_of(impl_did)
+                .clauses
+                .iter()
+                .filter_map(|(clause, _)| clause.as_projection_clause())
+                .map(|clause| clause.skip_binder());
+            let value = projections.find(|projection| {
+                let term = projection.projection_term;
+                matches!(term.kind, ty::AliasTermKind::ProjectionTy { .. }) && {
+                    let assoc = term.expect_projection_def_id();
+                    tcx.item_name(assoc).as_str() == VALUE_ASSOC
+                        && is_cgp_item(tcx, tcx.parent(assoc), BUILD_FIELD_TRAIT, CGP_FIELD_CRATE)
+                }
+            })?;
+            Some((impl_did, value.term.as_type()?))
         })
-        .and_then(|projection| projection.term.as_type())
 }
 
-/// Whether a value of the type `ty` may set a field of the type `field_ty`. It may when the two are
-/// one type but for their lifetimes, which no comparison here settles, or when `ty` holds a type or
-/// constant parameter, which each call chooses.
-fn may_set<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
-    ty.has_non_region_param() || settled_type(tcx, ty) == settled_type(tcx, field_ty)
+/// Whether a value of the type `ty`, over the parameters of `definition`, may set a field of the
+/// type `field_ty`.
+///
+/// Postcondition: `true` when some choice of the parameters makes `ty` the field's type, lifetimes
+/// apart, or when the compiler cannot settle that.
+fn may_set<'tcx>(tcx: TyCtxt<'tcx>, definition: DefId, ty: Ty<'tcx>, field_ty: Ty<'tcx>) -> bool {
+    if ty.has_non_region_param() {
+        has_instance(tcx, definition, ty, field_ty)
+    } else {
+        settled_type(tcx, ty) == settled_type(tcx, field_ty)
+    }
 }
 
 /// The type that `ty` stands for, without its lifetimes, or `ty` itself where the program does not

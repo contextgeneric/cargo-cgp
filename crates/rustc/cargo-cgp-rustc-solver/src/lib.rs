@@ -23,8 +23,9 @@ pub use holds::{
     may_hold_for_some_unknown, overflows,
 };
 pub use impl_match::{
-    MatchImplHeader, SkipObligationBinder, fresh_impl_ref, impl_accepts, impl_where_obligations,
-    impls_concrete_first, match_impl, read_where_clause, written_order_clauses,
+    MatchImplHeader, SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts,
+    impl_where_obligations, impls_concrete_first, match_impl, read_where_clause,
+    written_order_clauses,
 };
 pub use projected_type::{NormalizeProjection, normalized_under, projected_type};
 pub use projection_mismatch::{CheckProjectionsOfImpl, projection_mismatch, unmet_projection};

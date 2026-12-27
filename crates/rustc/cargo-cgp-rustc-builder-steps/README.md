@@ -33,8 +33,9 @@ with_subject(program, "Subject = App", |tcx, app, _| {
 
 Only the steps of the crate under check are listed, and only those that go on with a build. One that
 starts a build or that chains others is left out, and so is a step whose type is not the field's. A
-step whose type still has a type or constant parameter in it stays in the list, since each call
-chooses that type. Lifetimes are left out of the comparison.
+step can also have a type or constant parameter in its type, which each call chooses. It is listed
+when some choice gives the field's type, so a step for a `Vec<T>` sets a `Vec<u8>` and no `String`.
+Lifetimes are left out of the comparison.
 
 `builder_step_marker` tells what any one step builds, and `builder_step_method` names its method. A
 trait that a program writes by hand is no step, even if it builds a field.
