@@ -1,6 +1,6 @@
 //! Tests for naming a component in an attribute, over the source text alone.
 
-use cargo_cgp_wiring_names::{AttributePlace, AttributeSource, attribute_naming};
+use cargo_cgp_wiring_names::{AttributeSource, attribute_naming};
 
 /// The source of an impl of `Greeter` under what `before` holds.
 fn above_impl(before: &str) -> AttributeSource {
@@ -9,19 +9,10 @@ fn above_impl(before: &str) -> AttributeSource {
     }
 }
 
-/// Check that naming `GreeterComponent` in the source `before` gives the attribute `text`, and, by
-/// its edit, the source `edited`.
-fn check_above_impl(before: &str, text: &str, edited: Option<&str>) {
-    let naming = attribute_naming(&above_impl(before), "GreeterComponent").expect("a naming");
-    assert_eq!(naming.text, text, "{before}");
-    let result = naming.insertion.map(|(place, insert)| {
-        let AttributePlace::BeforeImpl(back) = place else {
-            panic!("an attribute above the impl is edited before it: {before}");
-        };
-        let at = before.len() - usize::try_from(back).expect("a small distance");
-        format!("{}{insert}{}", &before[..at], &before[at..])
-    });
-    assert_eq!(result.as_deref(), edited, "{before}");
+/// Check that naming `GreeterComponent` in the source `before` gives the attribute `text`.
+fn check_above_impl(before: &str, text: &str) {
+    let naming = attribute_naming(&above_impl(before), "GreeterComponent");
+    assert_eq!(naming.as_deref(), Some(text), "{before}");
 }
 
 // Property: an attribute that holds its provider keeps its text up to there, and the component
@@ -43,13 +34,8 @@ fn a_component_follows_the_provider_of_its_attribute() {
             before: before.to_owned(),
             provider: "GreetHello".to_owned(),
         };
-        let naming = attribute_naming(&source, "GreeterComponent").expect("an attribute opens");
-        assert_eq!(naming.text, text);
-        let insertion = (
-            AttributePlace::AfterProvider,
-            ": GreeterComponent".to_owned(),
-        );
-        assert_eq!(naming.insertion, Some(insertion));
+        let naming = attribute_naming(&source, "GreeterComponent");
+        assert_eq!(naming.as_deref(), Some(text));
     }
 }
 
@@ -64,32 +50,29 @@ fn a_provider_without_an_attribute_has_no_naming() {
 }
 
 // Property: a provider attribute above the impl takes the component as its argument, in the
-//   spelling of the program, also behind another attribute.
+//   spelling of the program, also behind another attribute, and in place of one that it has.
 #[test]
 fn a_provider_attribute_takes_the_component_as_its_argument() {
-    for (before, text, edited) in [
-        (
-            "#[cgp_provider]\n",
-            "#[cgp_provider(GreeterComponent)]",
-            "#[cgp_provider(GreeterComponent)]\n",
-        ),
+    for (before, text) in [
+        ("#[cgp_provider]\n", "#[cgp_provider(GreeterComponent)]"),
         (
             "#[cgp_new_provider]\n#[allow(unused)]\n",
             "#[cgp_new_provider(GreeterComponent)]",
-            "#[cgp_new_provider(GreeterComponent)]\n#[allow(unused)]\n",
         ),
         (
             "#[cgp::prelude::cgp_provider]\n",
             "#[cgp::prelude::cgp_provider(GreeterComponent)]",
-            "#[cgp::prelude::cgp_provider(GreeterComponent)]\n",
         ),
         (
-            "#[cgp_provider( )]\n",
-            "#[cgp_provider(GreeterComponent)]",
-            "#[cgp_provider(GreeterComponent )]\n",
+            "#[cgp_new_provider( )]\n",
+            "#[cgp_new_provider(GreeterComponent)]",
+        ),
+        (
+            "#[cgp_new_provider(OtherComponent)]\n",
+            "#[cgp_new_provider(GreeterComponent)]",
         ),
     ] {
-        check_above_impl(before, text, Some(edited));
+        check_above_impl(before, text);
     }
 }
 
@@ -119,55 +102,50 @@ fn an_impl_attribute_above_takes_the_component_after_its_provider() {
             check_above_impl(
                 &format!("#[cgp_provider]\nimpl A {{}}\n#[{attribute}]{own}"),
                 &format!("#[{named}]"),
-                Some(&format!("#[cgp_provider]\nimpl A {{}}\n#[{named}]{own}")),
             );
         }
     }
     let earlier = "#[cgp_impl(new First)]\nimpl A {}\n";
-    check_above_impl(earlier, "#[cgp_provider(GreeterComponent)]", None);
+    check_above_impl(earlier, "#[cgp_provider(GreeterComponent)]");
 }
 
-// Property: an attribute with an argument is not edited, and a source without a provider attribute
-//   gives `#[cgp_provider]` as the text alone.
+// Property: a source without a provider attribute that the search reads gives `#[cgp_provider]`.
 #[test]
-fn an_attribute_that_cannot_take_the_component_is_not_edited() {
+fn a_source_without_a_provider_attribute_gives_the_plain_one() {
     let text = "#[cgp_provider(GreeterComponent)]";
-    check_above_impl("#[cgp_provider(OtherComponent)]\n", text, None);
-    check_above_impl("#[cfg_attr(all(), cgp_provider)]\n", text, None);
-    check_above_impl("", text, None);
+    check_above_impl("#[cfg_attr(all(), cgp_new_provider)]\n", text);
+    check_above_impl("", text);
 }
 
-// Property: only a provider attribute of the impl itself is edited, with other attributes and
-//   comments between the two at most.
+// Property: only a provider attribute of the impl itself is read, with other attributes and
+//   comments between the two at most. Without one, the plain `#[cgp_provider]` stands.
 #[test]
-fn only_an_attribute_of_the_impl_itself_is_edited() {
-    let text = "#[cgp_provider(GreeterComponent)]";
+fn only_an_attribute_of_the_impl_itself_is_read() {
+    let own_text = "#[cgp_new_provider(GreeterComponent)]";
+    let plain = "#[cgp_provider(GreeterComponent)]";
     let conditional = "#[cfg_attr(all(), cgp_provider)]\n";
     for own in [
         "\n",
         "\n#[doc = \"[a] list\"]\n#[allow(unused)]\n",
-        "\n/// Greets.\n// #[cgp_new_provider]\n",
-        " /* greets */\n/* #[cgp_new_provider] */\n",
+        "\n/// Greets.\n// #[cgp_provider]\n",
+        " /* greets */\n/* #[cgp_provider] */\n",
     ] {
         check_above_impl(
-            &format!("#[cgp_new_provider]\nimpl A {{}}\n#[cgp_provider]{own}"),
-            text,
-            Some(&format!(
-                "#[cgp_new_provider]\nimpl A {{}}\n#[cgp_provider(GreeterComponent)]{own}"
-            )),
+            &format!("#[cgp_provider]\nimpl A {{}}\n#[cgp_new_provider]{own}"),
+            own_text,
         );
     }
     for other in [
-        "#[cgp_provider]\nimpl A {}\n",
-        "#[cgp_provider]\npub struct A;\n",
-        "// Like `#[cgp_provider]`.\n",
-        "// #[cgp_provider]\n",
-        "/// #[cgp_provider]\n",
-        "/* #[cgp_provider] */\n",
-        "/*\n#[cgp_provider]\n*/\n",
+        "#[cgp_new_provider]\nimpl A {}\n",
+        "#[cgp_new_provider]\npub struct A;\n",
+        "// Like `#[cgp_new_provider]`.\n",
+        "// #[cgp_new_provider]\n",
+        "/// #[cgp_new_provider]\n",
+        "/* #[cgp_new_provider] */\n",
+        "/*\n#[cgp_new_provider]\n*/\n",
     ] {
-        check_above_impl(other, text, None);
-        check_above_impl(&format!("{other}{conditional}"), text, None);
+        check_above_impl(other, plain);
+        check_above_impl(&format!("{other}{conditional}"), plain);
     }
 }
 
@@ -176,18 +154,15 @@ fn only_an_attribute_of_the_impl_itself_is_edited() {
 // Handled: the brackets inside a string do not count, also behind an escaped quote.
 #[test]
 fn a_bracket_in_a_string_closes_no_attribute() {
-    let text = "#[cgp_provider(GreeterComponent)]";
     for string in ["a [ b", "a ] b", r#"a \" ] b"#, r"a [ \\"] {
         let doc = format!("#[doc = \"{string}\"]\n");
         check_above_impl(
-            &format!("#[cgp_provider]\n{doc}"),
-            text,
-            Some(&format!("#[cgp_provider(GreeterComponent)]\n{doc}")),
+            &format!("#[cgp_new_provider]\n{doc}"),
+            "#[cgp_new_provider(GreeterComponent)]",
         );
         check_above_impl(
-            &format!("#[cgp_provider]\n{doc}impl A {{}}\n#[doc = \"]\"]\n"),
-            text,
-            None,
+            &format!("#[cgp_new_provider]\n{doc}impl A {{}}\n#[doc = \"]\"]\n"),
+            "#[cgp_provider(GreeterComponent)]",
         );
     }
 }

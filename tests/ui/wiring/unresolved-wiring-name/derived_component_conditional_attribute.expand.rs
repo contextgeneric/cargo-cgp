@@ -4,9 +4,9 @@
 //!
 //! `AreaCalculatorComponent` takes the parameter `Shape`, and the provider macro derives the
 //! component without it, so rustc reports missing generics on the trait's name. The macro stands
-//! inside `cfg_attr`, where the tool does not find it to edit, so `[CGP-E070]` carries the
-//! attribute to write as a plain help, without a fix. The caret keeps no label, since rustc's own
-//! counts the arguments of a key that the program never wrote.
+//! inside `cfg_attr`, where the tool does not find it, so the `help` of `[CGP-E070]` writes a plain
+//! `#[cgp_provider]`. The caret keeps no label, since rustc's own counts the arguments of a key
+//! that the program never wrote.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

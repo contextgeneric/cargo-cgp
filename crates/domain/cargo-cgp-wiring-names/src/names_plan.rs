@@ -14,11 +14,10 @@ use crate::{
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
     CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
     CanNameComponentOfConsumer, CanPrintRequirement, CanReadScope, CanReadWrittenKey,
-    CgpImplProviderNotDeclared, Component, ComponentNotImported, DerivedComponentFix, EntryKey,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix,
-    KeyNamesNoComponent, MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared,
-    PrivateComponent, ProviderHeader, ProviderNotDeclared, SimilarComponentFix,
-    UnresolvedWiringName,
+    CgpImplProviderNotDeclared, Component, ComponentNotImported, EntryKey, HasComponentType,
+    HasNameSlotType, HasProviderHeaderType, HeaderComponentMistake, ImportFix, KeyNamesNoComponent,
+    MisspelledKey, NameSlot, NameSlotAt, OtherEntry, PathTypeNotDeclared, PrivateComponent,
+    ProviderHeader, ProviderNotDeclared, SimilarComponentFix, UnresolvedWiringName,
 };
 
 /// A name that does not resolve, and what to do with the error on it, over the context's types.
@@ -46,7 +45,7 @@ pub mod names_plan_types {
         /// Reword it into the coded form of this mistake.
         Reword(UnresolvedWiringName),
         /// Reword it into the coded form of this mistake, with its help given as a fix: the import
-        /// of a component not in scope, or the component named in a provider header's attribute.
+        /// of a component not in scope, or the similar name of one that is.
         Fix(UnresolvedWiringName, Suggestion),
         /// Reword only its header into the coded form of this mistake, keeping the compiler's own
         /// notes and suggestions, which are right for the mistake except for a type parameter to
@@ -354,12 +353,7 @@ pub fn is_name_declared(&self, planner: &mut NamesPlanner, name: &str) -> bool {
 /// The action for a name in no wiring entry: the component that a provider header derives, or
 /// `None` when no such header is there.
 #[cgp_fn]
-#[uses(
-    CanFindProviderHeader,
-    HeaderComponentMistake,
-    DerivedComponentFix,
-    ImportFix
-)]
+#[uses(CanFindProviderHeader, HeaderComponentMistake, ImportFix)]
 #[use_type(
     HasSpanType.Span,
     HasReshapeType.{open Suggestion},
@@ -378,9 +372,6 @@ pub fn plan_header_name(
     }
     let mistake = self.header_component_mistake(&header, name, module.as_deref())?;
     let fix: Option<Suggestion> = match &mistake {
-        UnresolvedWiringName::DerivedComponentName(_) => {
-            self.derived_component_fix(&header, *span, false)
-        }
         UnresolvedWiringName::ComponentNotImported(name) => {
             self.import_fix(header.impl_did, header.marker, name, *span)
         }

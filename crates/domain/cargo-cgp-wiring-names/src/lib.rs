@@ -15,16 +15,16 @@ mod names_plan;
 mod signals;
 mod wiring_name;
 
-pub use attribute_naming::{AttributeNaming, AttributePlace, AttributeSource, attribute_naming};
+pub use attribute_naming::{AttributeSource, attribute_naming};
 pub use code::{
     CGP_IMPL_PROVIDER_NOT_DECLARED, COMPONENT_NOT_IMPORTED, CONSUMER_TRAIT_AS_KEY,
     DERIVED_COMPONENT_NAME, KEY_NAMES_NO_COMPONENT, PATH_TYPE_NOT_DECLARED, PROVIDER_NOT_DECLARED,
 };
 pub use consequence::is_unresolved_wiring_overflow;
 pub use header_decision::{
-    ClassifyDerivedComponentName, ClassifyKeyWithoutLifetimes, DerivedComponentFix,
-    DerivesAnotherStruct, HeaderArgs, HeaderComponentMistake, PrivateComponent, ReportDerivedName,
-    WordDerivedComponentName, derived_component,
+    ClassifyDerivedComponentName, ClassifyKeyWithoutLifetimes, DerivesAnotherStruct, HeaderArgs,
+    HeaderComponentMistake, PrivateComponent, ReportDerivedName, WordDerivedComponentName,
+    derived_component,
 };
 pub use lifetimes_plan::{ElidedLifetimesPlan, HasLifetimesPlanType, PlanElidedLifetimes};
 pub use name_facts::{
@@ -70,9 +70,9 @@ pub use wiring_name::{
     SIMILAR_COMPONENT_MESSAGE, UnresolvedWiringName, cgp_impl_provider_not_declared_help,
     component_import_line, component_not_imported_help, component_not_in_module_help,
     component_not_in_module_note, component_private_help, consumer_trait_as_key_help,
-    derived_component_name_fix_message, derived_component_name_help, derived_component_name_note,
-    key_names_no_component_help, path_type_not_declared_help, plan_cgp_impl_provider_not_declared,
-    plan_component_not_imported, plan_component_not_in_module, plan_component_private,
-    plan_consumer_trait_as_key, plan_derived_component_name, plan_key_names_no_component,
-    plan_path_type_not_declared, plan_provider_not_declared, provider_not_declared_help,
+    derived_component_name_help, derived_component_name_note, key_names_no_component_help,
+    path_type_not_declared_help, plan_cgp_impl_provider_not_declared, plan_component_not_imported,
+    plan_component_not_in_module, plan_component_private, plan_consumer_trait_as_key,
+    plan_derived_component_name, plan_key_names_no_component, plan_path_type_not_declared,
+    plan_provider_not_declared, provider_not_declared_help,
 };

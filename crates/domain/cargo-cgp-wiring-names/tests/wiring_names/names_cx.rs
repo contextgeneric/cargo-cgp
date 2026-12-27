@@ -11,11 +11,10 @@ use cargo_cgp_facts::{
     SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring_names::{
-    AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
-    ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
-    EditablePlaceRecognizerComponent, EntryKey, HasComponentType, HasNameSlotType,
-    HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
-    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
+    ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder,
+    HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
     KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
     NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
     OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
@@ -345,17 +344,10 @@ impl EditablePlaceRecognizer for NamesCx {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = At})]
+#[use_type(HasDefIdType.{DefId = &'static str})]
 impl AttributeReader for NamesCx {
     fn attribute_source(&self, _impl_did: DefId) -> Option<AttributeSource> {
         self.attribute.clone()
-    }
-
-    fn attribute_place(&self, _impl_did: DefId, place: AttributePlace) -> Option<Span> {
-        Some(match place {
-            AttributePlace::AfterProvider => At(PROVIDER_END, ""),
-            AttributePlace::BeforeImpl(back) => At(IMPL_START - back, ""),
-        })
     }
 }
 

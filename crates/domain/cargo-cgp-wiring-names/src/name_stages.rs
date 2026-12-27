@@ -7,7 +7,7 @@ use cargo_cgp_plan::CanPlanClass;
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
     CanReadDiagnostic, CanReadEarlyHeaders, CanReadUnprovableRequirements, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeBesideFix, ReshapeOf, Stage, StageComponent, Suggestion,
+    HasFactCx, HasReshapeType, ReshapeOf, Stage, StageComponent,
 };
 use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
@@ -72,7 +72,7 @@ pub trait HasReportedHeaders {
     HasMissingMarkerImpls,
     CanPlanClass<UnresolvedWiringName>,
 )]
-#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.{Reshape, open Suggestion})]
+#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
 impl<Handle> Stage<Handle> {
     fn collect_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) {
         if let Some(missing) = self
@@ -87,7 +87,6 @@ impl<Handle> Stage<Handle> {
         let DetectedDerivedName {
             header,
             mistake,
-            fix,
             missing,
         } = self.detect_derived_name(handle, diag)?;
         if let Some(missing) = missing {
@@ -101,22 +100,17 @@ impl<Handle> Stage<Handle> {
             return Some(Claim::Drop);
         }
         reported.push(header);
-        Some(Claim::Take(match fix {
-            Some(fix) => self.reshape_beside_fix(&mistake, fix),
-            None => self.reshape_of(&mistake),
-        }))
+        Some(Claim::Take(self.reshape_of(&mistake)))
     }
 }
 
 /// A header whose derived name is wrong, as an error shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DetectedDerivedName<DefId, Suggestion> {
+pub struct DetectedDerivedName<DefId> {
     /// The impl of the header.
     pub header: DefId,
     /// The mistake, worded into the report.
     pub mistake: UnresolvedWiringName,
-    /// The edit that names the key in the attribute, when there is one.
-    pub fix: Option<Suggestion>,
     /// The `IsProviderFor` impl that the provider lacks, when the error is about it.
     pub missing: Option<MissingMarkerImpl>,
 }
@@ -129,13 +123,12 @@ pub struct DetectedDerivedName<DefId, Suggestion> {
     HasDiagnosticType.Diagnostic,
     HasSpanType.Span,
     HasDefIdType.DefId,
-    HasReshapeType.{open Suggestion},
 )]
 pub fn detect_derived_name<Handle>(
     &self,
     handle: Option<Handle>,
     diag: &Diagnostic,
-) -> Option<DetectedDerivedName<DefId, Suggestion>>
+) -> Option<DetectedDerivedName<DefId>>
 where
     Self: for<'a> HasFactCx<
             'a,
@@ -143,8 +136,7 @@ where
             FactCx: ClassifyDerivedComponentName
                         + CanListParamNames
                         + HasSpanType<Span = Span>
-                        + HasDefIdType<DefId = DefId>
-                        + HasReshapeType<Suggestion = Suggestion>,
+                        + HasDefIdType<DefId = DefId>,
         >,
 {
     if !matches!(Self::code(diag), Some(107 | 277)) {
@@ -153,7 +145,7 @@ where
     let caret = Self::primary_span(diag)?;
     let message = Self::main_message(diag)?;
     let cx = self.fact_cx(handle?);
-    let (header, mistake, fix) = cx.classify_derived_component_name(caret, message)?;
+    let (header, mistake) = cx.classify_derived_component_name(caret, message)?;
     let missing = unmet_bound_in_text(message)
         .filter(|_| is_unmarked_provider_text(message))
         .map(|bound| MissingMarkerImpl {
@@ -163,7 +155,6 @@ where
     Some(DetectedDerivedName {
         header,
         mistake,
-        fix,
         missing,
     })
 }

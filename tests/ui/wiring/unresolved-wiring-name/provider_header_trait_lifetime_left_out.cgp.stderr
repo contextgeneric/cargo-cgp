@@ -28,9 +28,6 @@ error[E0726]: [CGP-E070] the header derives the component `ScannerComponent` fro
 40 | impl Scanner {
    |      ^^^^^^^
    |
-help: name the component in the attribute
-   |
-39 | #[cgp_impl(new ScanLength: ScannerComponent<'a>)]
-   |                          ++++++++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new ScanLength: ScannerComponent<'a>)]`
 
 For more information about this error, try `rustc --explain E0726`.

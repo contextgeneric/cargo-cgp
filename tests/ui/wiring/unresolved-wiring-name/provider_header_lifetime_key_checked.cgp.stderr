@@ -4,10 +4,7 @@ error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from
 24 | impl<'a> Reader<'a> {
    |          ^^^^^^
    |
-help: name the component in the attribute
-   |
-23 | #[cgp_impl(new ReadText: ReaderComponent<'a>)]
-   |                        +++++++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new ReadText: ReaderComponent<'a>)]`
 
 error[E0277]: [CGP-E001] missing field `default` on `Robot`
   --> src/main.rs:61:9

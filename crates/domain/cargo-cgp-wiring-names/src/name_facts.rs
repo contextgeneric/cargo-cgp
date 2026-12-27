@@ -3,7 +3,7 @@
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cgp::prelude::*;
 
-use crate::{AttributePlace, AttributeSource};
+use crate::AttributeSource;
 
 /// Where a name sits in the wiring, over the context's types.
 #[cgp_module(HasNameSlotType)]
@@ -349,13 +349,9 @@ pub trait CanRecognizeEditablePlace {
 
 /// Reading the attribute of a provider's impl.
 #[cgp_component(AttributeReader)]
-#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
+#[use_type(HasDefIdType.DefId)]
 pub trait CanReadAttribute {
     /// The source that the attribute of the impl `impl_did` is found in, or `None` when it is not
     /// at hand. The macro takes the attribute away, so only the source still has it.
     fn attribute_source(&self, impl_did: DefId) -> Option<AttributeSource>;
-
-    /// The empty place `place` of the source of the impl `impl_did`, or `None` when the impl is of
-    /// another crate.
-    fn attribute_place(&self, impl_did: DefId, place: AttributePlace) -> Option<Span>;
 }

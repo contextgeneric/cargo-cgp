@@ -3,20 +3,19 @@
 //! (`[CGP-E041]`, `[CGP-E070]`).
 //!
 //! Each mistake's header, note, and help are pure functions over its rustc-free model, driven here
-//! over hand-built values; `derived_component_name_fix_message` words the fix that replaces a help,
-//! and `component_import_line` the line the import's fix inserts.
+//! over hand-built values; `component_import_line` words the line the import's fix inserts.
 
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
     ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, PathTypeNotDeclared,
     ProviderNotDeclared, cgp_impl_provider_not_declared_help, component_import_line,
     component_not_imported_help, component_not_in_module_help, component_not_in_module_note,
-    component_private_help, consumer_trait_as_key_help, derived_component_name_fix_message,
-    derived_component_name_help, derived_component_name_note, key_names_no_component_help,
-    path_type_not_declared_help, plan_cgp_impl_provider_not_declared, plan_component_not_imported,
-    plan_component_not_in_module, plan_component_private, plan_consumer_trait_as_key,
-    plan_derived_component_name, plan_key_names_no_component, plan_path_type_not_declared,
-    plan_provider_not_declared, provider_not_declared_help,
+    component_private_help, consumer_trait_as_key_help, derived_component_name_help,
+    derived_component_name_note, key_names_no_component_help, path_type_not_declared_help,
+    plan_cgp_impl_provider_not_declared, plan_component_not_imported, plan_component_not_in_module,
+    plan_component_private, plan_consumer_trait_as_key, plan_derived_component_name,
+    plan_key_names_no_component, plan_path_type_not_declared, plan_provider_not_declared,
+    provider_not_declared_help,
 };
 
 #[test]
@@ -256,17 +255,4 @@ fn a_renamed_import_without_the_component_s_import_has_no_note() {
         imports_component: false,
     };
     assert_eq!(derived_component_name_note(&name), None);
-}
-
-// Property: the fix of a derived name says that it imports the component exactly when it does.
-#[test]
-fn a_derived_name_s_fix_says_whether_it_imports_the_component() {
-    assert_eq!(
-        derived_component_name_fix_message(false),
-        "name the component in the attribute",
-    );
-    assert_eq!(
-        derived_component_name_fix_message(true),
-        "import the component and name it in the attribute",
-    );
 }

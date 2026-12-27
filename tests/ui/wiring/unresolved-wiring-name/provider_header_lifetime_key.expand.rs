@@ -4,7 +4,7 @@
 //! The macro derives each key without its parameters. rustc reports a missing lifetime as an
 //! `E0726`, whose suggestion of `Reader<'_><'a>` is no Rust, and the missing type of
 //! `ScannerComponent<'a, Source>` as an `E0107` at the same name. Each header gives one
-//! `[CGP-E070]`, whose fix names the key in the attribute with the header's arguments.
+//! `[CGP-E070]`, whose `help` names the key in the attribute with the header's arguments.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

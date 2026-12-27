@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
-//! The fix `[CGP-E070]` offers when it also imports the component and two public paths reach it.
+//! The attribute that `[CGP-E070]` gives when two public paths reach the component.
 //!
 //! The header names `cgp_test_crate_a`'s `Greeter` under another name, and the module does not
-//! import the component. `cgp_test_component_library` re-exports the component, so the fix's `use`
-//! line is one choice of two and the fix is only maybe correct, although the component takes no
-//! parameters.
+//! import the component. `cgp_test_component_library` re-exports the component, so the path in the
+//! `help` is one choice of two.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

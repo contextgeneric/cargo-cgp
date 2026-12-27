@@ -7,7 +7,7 @@ use cargo_cgp_facts::{CanNameItem as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_wiring_names::{
-    AttributePlace, AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
+    AttributeSource, CanFindKeyedConsumer as _, CanFindNamedDefinitions as _,
     CanFindOtherEntry as _, CanFindProviderHeader as _, CanFindUsePlace as _,
     CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
     CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
@@ -703,7 +703,7 @@ fn what_a_macro_wrote_is_not_edited() {
 }
 
 // Property: the source of an attribute is the file up to the provider that it holds, or up to the
-//   impl, and each place is where the text of the attribute's naming goes.
+//   impl. An impl of another crate has none.
 #[test]
 fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
     let items = "use cgp::prelude::*;
@@ -714,7 +714,7 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
         pub struct Named;
         #[cgp_provider]
         impl<Context> Greeter<Context> for Named { fn greet(_context: &Context) {} }";
-    with_names(items, |cx, source| {
+    with_names(items, |cx, _| {
         let held = impl_of(cx, "Greeter", "Held");
         let Some(AttributeSource::HoldsProvider { before, provider }) = cx.attribute_source(held)
         else {
@@ -722,35 +722,17 @@ fn the_source_of_an_attribute_ends_at_its_provider_or_its_impl() {
         };
         assert_eq!(provider, "Held");
         assert!(before.ends_with("#[cgp_impl("), "{before}");
-        let after = cx.attribute_place(held, AttributePlace::AfterProvider);
-        let expected = last_place_of(cx.tcx, source, "Held)]").lo() + BytePos(4);
-        assert_eq!(
-            after.map(|span| (span.lo(), span.hi())),
-            Some((expected, expected))
-        );
 
         let named = impl_of(cx, "Greeter", "Named");
         let Some(AttributeSource::AboveImpl { before }) = cx.attribute_source(named) else {
             panic!("the impl names its provider");
         };
         assert!(before.trim_end().ends_with("#[cgp_provider]"), "{before}");
-        let end = before.len() - before.rfind("]").expect("the attribute closes");
-        let back = u32::try_from(end).expect("a short distance");
-        let found = cx.attribute_place(named, AttributePlace::BeforeImpl(back));
-        let expected = last_place_of(cx.tcx, source, "]\n        impl<Context>").lo();
-        assert_eq!(
-            found.map(|span| (span.lo(), span.hi())),
-            Some((expected, expected))
-        );
 
-        // An impl of another crate has neither.
         let mut impls = cx.tcx.all_impls(trait_named(cx.tcx, "HasErrorType"));
         let foreign = impls.find(|impl_did| !impl_did.is_local());
         let foreign = foreign.expect("`cgp` implements the trait");
         assert_eq!(cx.attribute_source(foreign), None);
-        for place in [AttributePlace::AfterProvider, AttributePlace::BeforeImpl(1)] {
-            assert!(cx.attribute_place(foreign, place).is_none(), "{place:?}");
-        }
     });
 }
 

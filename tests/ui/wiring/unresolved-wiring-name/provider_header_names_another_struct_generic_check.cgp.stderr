@@ -4,9 +4,6 @@ error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` fro
 27 | #[cgp_impl(new GreetByName)]
    |                ^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-27 | #[cgp_impl(new GreetByName: GreetKey)]
-   |                           ++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new GreetByName: GreetKey)]`
 
 For more information about this error, try `rustc --explain E0277`.

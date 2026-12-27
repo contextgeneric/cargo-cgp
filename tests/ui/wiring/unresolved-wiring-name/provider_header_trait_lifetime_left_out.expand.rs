@@ -5,7 +5,7 @@
 //! then about the trait, so it is no `[CGP-E070]`. rustc puts it on the attribute, and its
 //! suggestion edits the attribute into `#'_, [cgp_impl(…)]`, which is no Rust. `impl Scanner` lacks
 //! the lifetime of the key `ScannerComponent<'a>` too, and that second `E0726`, on the trait's
-//! name, is a `[CGP-E070]`. Its fix keeps the key's own name for the lifetime, since the header
+//! name, is a `[CGP-E070]`. Its `help` keeps the key's own name for the lifetime, since the header
 //! writes none.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).

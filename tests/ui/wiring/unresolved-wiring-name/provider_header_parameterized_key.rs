@@ -2,10 +2,10 @@
 //! trait that a module re-exports under another name.
 //!
 //! The keys of `AreaCalculator` and `Reader` take parameters, a lifetime among them, and no module
-//! here imports either key. The fix imports the key and names it with the arguments that the header
-//! writes. `facade` re-exports `Greeter` as `Welcomer`, so rustc looks for `WelcomerComponent` in
-//! that module. The name is wrong wherever it is looked up, so this too is `[CGP-E070]`, and not a
-//! key that the module lacks.
+//! here imports either key. The `help` names the key by its path, with the arguments that the
+//! header writes. `facade` re-exports `Greeter` as `Welcomer`, so rustc looks for
+//! `WelcomerComponent` in that module. The name is wrong wherever it is looked up, so this too is
+//! `[CGP-E070]`, and not a key that the module lacks.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 

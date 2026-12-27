@@ -291,16 +291,6 @@ pub fn derived_component_name_help(name: &DerivedComponentName) -> Option<String
     ))
 }
 
-/// The message of the fix that names the component in the header's attribute, the structured form
-/// of [`derived_component_name_help`]; `imports_component` says whether the fix also imports it.
-pub fn derived_component_name_fix_message(imports_component: bool) -> &'static str {
-    if imports_component {
-        "import the component and name it in the attribute"
-    } else {
-        "name the component in the attribute"
-    }
-}
-
 /// The message that a similar component exists, which its name follows: in a help as text, or in a
 /// fix as the edit.
 pub const SIMILAR_COMPONENT_MESSAGE: &str = "a component with a similar name exists";

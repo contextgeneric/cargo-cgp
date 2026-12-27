@@ -1,10 +1,10 @@
 //! A provider header under a conditional attribute, below a comment that spells a provider
 //! attribute.
 //!
-//! The tool looks for the attribute to edit in the text above the impl. `SquareArea`'s own stands
-//! inside `cfg_attr`, where the search does not find it. The one in the doc comment has no effect,
-//! so the search passes it over. The `help` of `[CGP-E070]` therefore writes the attribute out, and
-//! edits nothing.
+//! The tool looks for the provider's attribute in the text above the impl. `SquareArea`'s own
+//! stands inside `cfg_attr`, where the search does not find it. The one in the doc comment has no
+//! effect, so the search passes it over. The `help` of `[CGP-E070]` therefore writes a plain
+//! `#[cgp_provider]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 

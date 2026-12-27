@@ -4,10 +4,7 @@ error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` fro
 35 | #[cgp_impl(new GreetWith<T>)]
    |                ^^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-35 | #[cgp_impl(new GreetWith<T>: GreetKey)]
-   |                            ++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new GreetWith<T>: GreetKey)]`
 
 error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from the trait name `Shower`, but the component of `Shower` is `ShowKey`
   --> src/main.rs:51:16
@@ -15,10 +12,7 @@ error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from
 51 | #[cgp_impl(new ShowAny)]
    |                ^^^^^^^
    |
-help: name the component in the attribute
-   |
-51 | #[cgp_impl(new ShowAny: ShowKey)]
-   |                       +++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new ShowAny: ShowKey)]`
 
 error[E0277]: [CGP-E001] missing field `name` on `App`
   --> src/main.rs:75:9

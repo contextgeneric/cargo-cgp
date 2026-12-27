@@ -4,10 +4,7 @@ error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 27 | #[cgp_impl(new UnitArea)]
    |                ^^^^^^^^
    |
-help: name the component in the attribute
-   |
-27 | #[cgp_impl(new UnitArea: AreaKey)]
-   |                        +++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new UnitArea: AreaKey)]`
 
 error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` from the trait name `Greeter`, but the component of `Greeter` is `crate::greeting::GreeterComponent`
   --> src/main.rs:54:40
@@ -15,9 +12,6 @@ error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` fro
 54 |     impl<Context> Greeter<Context> for GreetHello {
    |                                        ^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-53 |     #[cgp_provider(crate::greeting::GreeterComponent)]
-   |                   +++++++++++++++++++++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_provider(crate::greeting::GreeterComponent)]`
 
 For more information about this error, try `rustc --explain E0277`.

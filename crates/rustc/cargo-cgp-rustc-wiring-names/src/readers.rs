@@ -3,30 +3,28 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType};
-use cargo_cgp_rustc_check_impls::impl_self_ty_span;
 use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
 use cargo_cgp_wiring_names::{
-    AttributePlace, AttributeReader, AttributeReaderComponent, AttributeSource, Component,
-    ComponentLister, ComponentListerComponent, EditablePlaceRecognizer,
-    EditablePlaceRecognizerComponent, HasComponentType, HasNameSlotType, HasProviderHeaderType,
-    HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter,
-    ImportPathCounterComponent, KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader,
-    MarkedKeyReaderComponent, NameSlot, NameSlotLister, NameSlotListerComponent,
-    NamedDefinitionFinder, NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder,
-    OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent, ProviderHeader,
-    ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
-    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
-    ScopeReaderComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader,
-    WrittenKeyReaderComponent,
+    AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
+    ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder,
+    HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
 use rustc_hir::def::DefKind;
 use rustc_middle::ty::{self, GenericParamDefKind};
+use rustc_span::Span;
 use rustc_span::def_id::DefId;
-use rustc_span::{BytePos, Span};
 
 use crate::provider_header::{
     header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
@@ -289,7 +287,7 @@ impl<'tcx> EditablePlaceRecognizer {
 /// that the attribute holds is the impl's `Self` type, before the trait's name in the source.
 #[cgp_impl(new ReadTextBeforeImpl)]
 #[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId}, HasSpanType.{Span = Span})]
+#[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> AttributeReader {
     fn attribute_source(&self, impl_did: DefId) -> Option<AttributeSource> {
         let tcx = self.tcx();
@@ -309,21 +307,6 @@ impl<'tcx> AttributeReader {
         }
         let before = source_map.span_to_prev_source(impl_span).ok()?;
         Some(AttributeSource::AboveImpl { before })
-    }
-
-    fn attribute_place(&self, impl_did: DefId, place: AttributePlace) -> Option<Span> {
-        let tcx = self.tcx();
-        match place {
-            AttributePlace::AfterProvider => {
-                impl_self_ty_span(tcx, impl_did).map(Span::shrink_to_hi)
-            }
-            AttributePlace::BeforeImpl(_) if !impl_did.is_local() => None,
-            AttributePlace::BeforeImpl(back) => {
-                let impl_span = tcx.def_span(impl_did);
-                let at = impl_span.lo() - BytePos(back);
-                Some(impl_span.with_lo(at).shrink_to_lo())
-            }
-        }
     }
 }
 

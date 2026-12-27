@@ -166,12 +166,9 @@ fn each_mistake_is_reported_by_its_stage() {
     assert!(key.plan.header.starts_with("[CGP-E040]"));
     assert_eq!(key.fix, None);
 
-    let edited = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
-    assert!(edited.plan.header.starts_with("[CGP-E070]"));
-    assert!(edited.fix.is_some() && edited.plan.helps.is_empty());
-    let conditional = "#[cfg_attr(all(), cgp_provider)]\n";
-    let worded = header_of(&diag(107, MISSING_GENERICS), conditional);
-    assert!(worded.fix.is_none() && worded.plan.helps.len() == 1);
+    let derived = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
+    assert!(derived.plan.header.starts_with("[CGP-E070]"));
+    assert!(derived.fix.is_none() && derived.plan.helps.len() == 1);
 
     let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
     cx.marked = vec![("GreetHello", "here::GreeterComponent")];

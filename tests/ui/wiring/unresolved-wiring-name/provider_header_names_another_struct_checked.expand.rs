@@ -2,7 +2,7 @@
 //! Provider headers whose derived component name is another struct of the program, with the
 //! providers wired and checked.
 //!
-//! Each header is `[CGP-E070]`, whose fix names the key in the attribute. The macro wrote the
+//! Each header is `[CGP-E070]`, whose `help` names the key in the attribute. The macro wrote the
 //! provider's `IsProviderFor` impl for the other struct, so the checks of `GreetKey` and `ShowKey`
 //! fail for that alone and get no report of their own. `GreetWith` is no provider of `Runner` in
 //! any case, which the last error says.

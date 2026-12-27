@@ -11,15 +11,13 @@
 
 use cargo_cgp_facts::{CanFindImportPath, CanNameItem, HasDefIdType, HasSpanType};
 use cargo_cgp_item_names::COMPONENT_MARKER_SUFFIX;
-use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    CanCountImportPaths, CanFindHidingCrate, CanFindProviderHeader, CanListParamNames,
-    CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope, ComponentNotImported,
-    ComponentNotInModule, ComponentPrivate, DerivedComponentName, HasProviderHeaderType,
-    ImportEdit, NameFix, ProviderHeader, UnresolvedWiringName, attribute_naming,
-    derived_component_name_fix_message, is_missing_generics_text, is_unmarked_provider_text,
+    CanFindHidingCrate, CanFindProviderHeader, CanListParamNames, CanPrintRequirement,
+    CanReadAttribute, CanReadMarkedKey, CanReadScope, ComponentNotImported, ComponentNotInModule,
+    ComponentPrivate, DerivedComponentName, HasProviderHeaderType, ProviderHeader,
+    UnresolvedWiringName, attribute_naming, is_missing_generics_text, is_unmarked_provider_text,
 };
 
 /// The component that a header derives from the trait's name `written`.
@@ -135,10 +133,10 @@ pub fn word_derived_component_name(
     } else {
         path.or_else(|| (!is_name_taken).then_some(marker))
     };
-    let (args, _) = self.header_args(header);
+    let args = self.header_args(header);
     let source = self.attribute_source(header.impl_did)?;
     let attribute = match key {
-        Some(key) => Some(attribute_naming(&source, &with_args(&key, &args))?.text),
+        Some(key) => Some(attribute_naming(&source, &with_args(&key, &args))?),
         None => None,
     };
     Some(DerivedComponentName {
@@ -151,66 +149,7 @@ pub fn word_derived_component_name(
     })
 }
 
-/// The fix of `header`, which derives a name that is not its component's, at `name_span`: the
-/// component added to the header's attribute. A key that is not in scope at the header is imported
-/// by the same fix, or written by its path when the module has no place for a `use` line, or when
-/// `is_name_taken` says that it has another struct of the key's name.
-///
-/// Postcondition: the fix is machine-applicable when the header writes an argument for each of the
-/// key's parameters, and one path alone imports a key that the fix imports. `None` when the
-/// attribute is not found, when the program cannot edit it or the name, and when a key that is not
-/// in scope has no import path.
-#[cgp_fn]
-#[uses(
-    CanNameItem,
-    CanFindImportPath,
-    CanCountImportPaths,
-    CanReadScope,
-    CanReadAttribute,
-    HeaderArgs,
-    ImportEdit,
-    NameFix
-)]
-#[use_type(HasSpanType.Span, HasReshapeType.{open Suggestion}, HasProviderHeaderType.{open ProviderHeader})]
-pub fn derived_component_fix(
-    &self,
-    header: &ProviderHeader,
-    name_span: Span,
-    is_name_taken: bool,
-) -> Option<Suggestion> {
-    let (args, all_written) = self.header_args(header);
-    let naming_edit = |key: &str| {
-        let source = self.attribute_source(header.impl_did)?;
-        let (place, text) = attribute_naming(&source, &with_args(key, &args))?.insertion?;
-        Some((self.attribute_place(header.impl_did, place)?, text))
-    };
-    let marker = self.item_name(header.marker);
-    if self.is_in_scope(header.marker, header.impl_did) {
-        let message = derived_component_name_fix_message(false);
-        return self.name_fix(message, vec![naming_edit(&marker)?], name_span, all_written);
-    }
-    let path = self.import_path(header.marker)?;
-    let import = if is_name_taken {
-        None
-    } else {
-        self.import_edit(header.impl_did, &path)
-    };
-    match import {
-        Some(import) => {
-            let one_path = self.has_one_import_path(header.marker, header.impl_did);
-            let edits = vec![import, naming_edit(&marker)?];
-            let message = derived_component_name_fix_message(true);
-            self.name_fix(message, edits, name_span, all_written && one_path)
-        }
-        None => {
-            let message = derived_component_name_fix_message(false);
-            self.name_fix(message, vec![naming_edit(&path)?], name_span, all_written)
-        }
-    }
-}
-
-/// The arguments that the attribute of `header` gives its component's key, and whether the header
-/// writes each of them.
+/// The arguments that the attribute of `header` gives its component's key.
 ///
 /// A key takes its parameters from the provider trait by name, so each argument is the one that the
 /// header writes at that parameter's place. A parameter without one keeps its name, as when the
@@ -218,7 +157,7 @@ pub fn derived_component_fix(
 #[cgp_fn]
 #[uses(CanListParamNames)]
 #[use_type(HasProviderHeaderType.{open ProviderHeader})]
-pub fn header_args(&self, header: &ProviderHeader) -> (Vec<String>, bool) {
+pub fn header_args(&self, header: &ProviderHeader) -> Vec<String> {
     let trait_params = self.param_names(header.provider_trait);
     let arg_for = |param: &String| {
         if header.args.len() != trait_params.len() {
@@ -227,15 +166,10 @@ pub fn header_args(&self, header: &ProviderHeader) -> (Vec<String>, bool) {
         let place = trait_params.iter().position(|known| known == param)?;
         header.args[place].clone()
     };
-    let mut all_written = true;
-    let args = self.param_names(header.marker).into_iter().map(|param| {
-        arg_for(&param).unwrap_or_else(|| {
-            all_written = false;
-            param
-        })
-    });
-    let args = args.collect();
-    (args, all_written)
+    self.param_names(header.marker)
+        .into_iter()
+        .map(|param| arg_for(&param).unwrap_or(param))
+        .collect()
 }
 
 /// Whether the name that `header` derives is another struct than its component's key. The macro
@@ -252,10 +186,9 @@ pub fn derives_another_struct(&self, header: &ProviderHeader) -> bool {
     })
 }
 
-/// The mistake that an error with the text `message` at `caret` is about, with its fix, when a
-/// provider header derives a name that resolves and is not what its component's key needs. The
-/// definition is the impl of the header, by which two errors on one header are told to be one
-/// mistake.
+/// The mistake that an error with the text `message` at `caret` is about, when a provider header
+/// derives a name that resolves and is not what its component's key needs. The definition is the
+/// impl of the header, by which two errors on one header are told to be one mistake.
 ///
 /// Postcondition: the error is one of these, and `None` stands for any other:
 ///
@@ -276,14 +209,13 @@ pub fn derives_another_struct(&self, header: &ProviderHeader) -> bool {
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
-    HasReshapeType.{open Suggestion},
     HasProviderHeaderType.{open ProviderHeader},
 )]
 pub fn classify_derived_component_name(
     &self,
     caret: Span,
     message: &str,
-) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
+) -> Option<(DefId, UnresolvedWiringName)> {
     let is_unmarked = is_unmarked_provider_text(message);
     let header: ProviderHeader = if is_unmarked {
         self.header_of_provider_at(caret)?
@@ -300,11 +232,11 @@ pub fn classify_derived_component_name(
     if !is_another && (is_unmarked || !lacks_params) {
         return None;
     }
-    self.report_derived_name(&header, caret, is_another && has_derived_name)
+    self.report_derived_name(&header, is_another && has_derived_name)
 }
 
-/// The mistake that an `E0726` at `path` is about, with its fix, when a provider header derives a
-/// name that resolves to a struct with lifetimes. The definition is the impl of the header, as for
+/// The mistake that an `E0726` at `path` is about, when a provider header derives a name that
+/// resolves to a struct with lifetimes. The definition is the impl of the header, as for
 /// [`ClassifyDerivedComponentName`].
 ///
 /// The compiler reports a path that leaves out its lifetimes at the whole path. The macro gives the
@@ -324,13 +256,9 @@ pub fn classify_derived_component_name(
 #[use_type(
     HasDefIdType.DefId,
     HasSpanType.Span,
-    HasReshapeType.{open Suggestion},
     HasProviderHeaderType.{open ProviderHeader},
 )]
-pub fn classify_key_without_lifetimes(
-    &self,
-    path: Span,
-) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
+pub fn classify_key_without_lifetimes(&self, path: Span) -> Option<(DefId, UnresolvedWiringName)> {
     let header: ProviderHeader = self.header_of_path_at(path)?;
     let derived = derived_component(&header.written);
     let key = self.marked_key(header.impl_did)?;
@@ -339,38 +267,31 @@ pub fn classify_key_without_lifetimes(
         return None;
     }
     let is_name_taken = key != header.marker && self.item_name(header.marker) == derived;
-    self.report_derived_name(&header, path, is_name_taken)
+    self.report_derived_name(&header, is_name_taken)
 }
 
-/// The report on `header`, which derives a name that is not what its component's key needs, for an
-/// error at `caret`: the impl of the header, the mistake, and its fix. `is_name_taken` says that
-/// another struct has the key's name where the header is.
+/// The report on `header`, which derives a name that is not what its component's key needs: the
+/// impl of the header, and the mistake. `is_name_taken` says that another struct has the key's name
+/// where the header is.
 ///
-/// Postcondition: a component that its crate does not export is private, without a fix, whatever
-/// the header derives and whatever else has that name. Any other one means that the header derives
-/// the wrong name, and gives `None` when that mistake has no wording.
+/// Postcondition: a component that its crate does not export is private, whatever the header
+/// derives and whatever else has that name. Any other one means that the header derives the wrong
+/// name, and gives `None` when that mistake has no wording.
 #[cgp_fn]
-#[uses(PrivateComponent, WordDerivedComponentName, DerivedComponentFix)]
-#[use_type(
-    HasDefIdType.DefId,
-    HasSpanType.Span,
-    HasReshapeType.{open Suggestion},
-    HasProviderHeaderType.{open ProviderHeader},
-)]
+#[uses(PrivateComponent, WordDerivedComponentName)]
+#[use_type(HasDefIdType.DefId, HasProviderHeaderType.{open ProviderHeader})]
 pub fn report_derived_name(
     &self,
     header: &ProviderHeader,
-    caret: Span,
     is_name_taken: bool,
-) -> Option<(DefId, UnresolvedWiringName, Option<Suggestion>)> {
+) -> Option<(DefId, UnresolvedWiringName)> {
     if let Some(private) = self.private_component(header.marker, header.provider_trait) {
         let mistake = UnresolvedWiringName::ComponentPrivate(private);
-        return Some((header.impl_did, mistake, None));
+        return Some((header.impl_did, mistake));
     }
     let name = self.word_derived_component_name(header, is_name_taken)?;
     let mistake = UnresolvedWiringName::DerivedComponentName(name);
-    let fix = self.derived_component_fix(header, caret, is_name_taken);
-    Some((header.impl_did, mistake, fix))
+    Some((header.impl_did, mistake))
 }
 
 /// `name` with its arguments, `name<A, B>`, or `name` alone without any.
