@@ -1,0 +1,61 @@
+error[E0277]: the trait bound `ShowNested: IsProviderFor<ShowerComponent, App, Vec<Vec<u8>>>` is not satisfied
+  --> src/main.rs:62:9
+   |
+62 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, Vec<Vec<u8>>>` is not implemented for `ShowNested`
+  --> src/main.rs:39:16
+   |
+39 | #[cgp_impl(new ShowNested)]
+   |                ^^^^^^^^^^
+help: the trait `IsProviderFor<ShowerComponent, __Context__, T>` is conditionally implemented for `ShowNested`
+  --> src/main.rs:41:1
+   |
+40 |   #[uses(CanShow<Vec<T>>, CanLabel<T>)]
+   |          ---------------  ----------- unsatisfied requirement introduced here: `_: CanLabel<_>`
+   |          |
+   |          unsatisfied requirement introduced here: `_: CanShow<Vec<_>>`
+41 | / impl<T> Shower<T> {
+42 | |     fn show(&self, _value: T) {}
+43 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<ShowerComponent, App, Vec<Vec<u8>>>`
+  --> src/main.rs:50:1
+   |
+50 | / delegate_components! {
+51 | |     App {
+   | |     ^^^
+52 | |         open LabelerComponent;
+...  |
+58 | | }
+   | |_^
+note: required for `App` to implement `Shower<App, Vec<Vec<u8>>>`
+  --> src/main.rs:15:1
+   |
+15 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+16 | | pub trait CanShow<T> {
+   | |____________________^
+note: required for `App` to implement `CanShow<Vec<Vec<u8>>>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanShow<T> {
+   |           ^^^^^^^^^^
+   = note: 5 redundant requirements hidden
+   = note: required for `ShowNested` to implement `IsProviderFor<ShowerComponent, App, u8>`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent, u8>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:60:1
+   |
+60 | / check_components! {
+61 | |     App {
+62 | |         ShowerComponent: u8,
+63 | |     }
+64 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
