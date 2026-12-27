@@ -1,6 +1,7 @@
 //! The guards of the walk over a program that the compiler collected. The tests of `cargo-cgp-walk`
 //! hold the rules of the walk one by one.
 
+use cargo_cgp_walk::WalkEnd;
 use cargo_cgp_wiring_overflow::{OverflowStep, WiringOverflow};
 
 use crate::rustc_context::walked::walk;
@@ -82,9 +83,9 @@ fn a_cut_walk_is_marked_and_not_kept() {
     ];
     for (types, cut) in cases {
         let walked = walk(LOOPS, "CanShow", types);
-        assert_eq!(walked.cut, Some(cut), "{types}");
+        assert_eq!(walked.end, WalkEnd::Cut(cut), "{types}");
         assert_eq!(walked.paths, Vec::<Vec<String>>::new(), "{types}");
-        assert!(walked.incomplete && !walked.cached, "{types}: {walked:?}");
+        assert!(!walked.cached, "{types}: {walked:?}");
     }
 }
 
@@ -100,6 +101,6 @@ fn a_walk_to_its_causes_is_kept() {
         "missing field `name` on `App`",
     ];
     assert_eq!(walked.paths, [path]);
-    assert_eq!(walked.cut, None);
-    assert!(!walked.incomplete && walked.cached, "{walked:?}");
+    assert_eq!(walked.end, WalkEnd::Complete);
+    assert!(walked.cached, "{walked:?}");
 }

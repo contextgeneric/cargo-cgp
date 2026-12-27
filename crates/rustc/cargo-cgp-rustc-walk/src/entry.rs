@@ -155,7 +155,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = trait_ref_outside_binder(tcx, top).self_ty();
-    self.resolve_seed(top, context).cut
+    self.resolve_seed(top, context).end.into_cut()
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one

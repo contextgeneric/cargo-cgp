@@ -4,8 +4,7 @@ use cargo_cgp_cause::{CanDescribeCause as _, ChainNode, DepNode};
 use cargo_cgp_leaf::RealLeaf;
 use cargo_cgp_rustc_context::{RustcCx, RustcWalkTypes};
 use cargo_cgp_rustc_walk::NodeKey;
-use cargo_cgp_walk::{CanWalk as _, SubResult};
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_walk::{CanWalk as _, SubResult, WalkEnd};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 
@@ -18,10 +17,8 @@ use crate::rustc_context::support::LeafCx;
 pub struct Walked {
     /// Each path to a cause: its hops, then the sentence that states the cause.
     pub paths: Vec<Vec<String>>,
-    /// Why a guard cut the walk.
-    pub cut: Option<WiringOverflow>,
-    /// Whether the result is marked as cut short.
-    pub incomplete: bool,
+    /// How the walk ended.
+    pub end: WalkEnd,
     /// Whether the cache holds the result.
     pub cached: bool,
 }
@@ -87,8 +84,7 @@ pub fn walk(items: &str, name: &str, types: &str) -> Walked {
         let found = with_forced_trimmed_paths!(cx.resolve_seed(seed, context));
         walked = Some(Walked {
             paths: paths(&found),
-            cut: found.cut,
-            incomplete: found.incomplete,
+            end: found.end,
             cached: is_cached(cx, seed, context),
         });
     });

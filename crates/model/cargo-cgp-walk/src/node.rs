@@ -57,7 +57,7 @@ pub mod walk_nodes {
         CanJudgeObligation, CanKeepNode, CanLabelObligation, CanNameCut, CanNameDispatchStep,
         CanRecognizeContext, CanRecognizeTypeError, CanSelectChildren, HasDepthCap,
         HasFingerprintType, HasNodeKeyType, HasNodeStepType, HasSubResultType, KnownLoops,
-        NodeStep, SubCause, SubResult,
+        NodeStep, SubCause, SubResult, WalkEnd,
     };
 
     /// Resolve the whole graph below `seed`, the requirement of `context` that a walk starts at.
@@ -92,7 +92,7 @@ pub mod walk_nodes {
     ) -> SubResult {
         let erased = self.erase_lifetimes(pred);
         if let Some(cut) = self.guard_cut(erased, parent, prefix, depth) {
-            if matches!(cut.cut, Some(WiringOverflow::Growing { .. })) {
+            if cut.end.grows() {
                 self.learn_loop(prefix, loops);
             }
             return cut;
@@ -274,8 +274,7 @@ pub mod walk_nodes {
             .collect();
         let mut causes: Vec<SubCause> = Vec::new();
         let mut reachable: HashSet<Fingerprint> = HashSet::from([self.fingerprint(erased)]);
-        let mut incomplete = false;
-        let mut cut: Option<WiringOverflow> = None;
+        let mut end = WalkEnd::Complete;
         for child in children {
             // A dispatch walk's step has no hop of its own: it names the variant only for the child
             // that is the variant's own bound.
@@ -296,16 +295,7 @@ pub mod walk_nodes {
                 depth + 1,
                 loops,
             );
-            incomplete |= sub.incomplete;
-            // A cycle explains a lookup that never resolves better than growth does, so it wins.
-            match (&cut, sub.cut) {
-                (None, found @ Some(_))
-                | (
-                    Some(WiringOverflow::Growing { .. }),
-                    found @ Some(WiringOverflow::Cycle { .. }),
-                ) => cut = found,
-                _ => {}
-            }
+            end = end.joined_with(sub.end);
             reachable.extend(sub.reachable);
             for mut sc in sub.causes {
                 if let Some(variant) = &fieldless {
@@ -321,8 +311,7 @@ pub mod walk_nodes {
         SubResult {
             causes,
             reachable,
-            incomplete,
-            cut,
+            end,
         }
     }
 
@@ -331,7 +320,7 @@ pub mod walk_nodes {
     /// asked again for every larger type, so what it lacks would come back at each step. Any other
     /// result is left as it is, since two routes to a cause are then two places that need it.
     pub fn with_nearest_routes(&self, mut result: SubResult) -> SubResult {
-        if !matches!(result.cut, Some(WiringOverflow::Growing { .. })) {
+        if !result.end.grows() {
             return result;
         }
         let causes = std::mem::take(&mut result.causes);
@@ -353,7 +342,7 @@ pub mod walk_nodes {
     /// return it. An incomplete subtree is never cached, so a later reuse can never under-report a
     /// branch a guard curtailed.
     pub fn cache_if_complete(&self, key: NodeKey, result: SubResult) -> SubResult {
-        if !result.incomplete {
+        if result.end == WalkEnd::Complete {
             self.keep_node(key, result.clone());
         }
         result

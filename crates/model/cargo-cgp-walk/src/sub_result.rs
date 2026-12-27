@@ -7,7 +7,7 @@ use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
 
-use crate::HasFingerprintType;
+use crate::{HasFingerprintType, WalkEnd};
 
 /// The result of a node, over the context's leaf and its fingerprints, in a module without
 /// functions, so that what keeps a result needs these types and nothing else.
@@ -18,9 +18,7 @@ use crate::HasFingerprintType;
     HasFingerprintType.Fingerprint,
 )]
 pub mod sub_result_types {
-    use super::{
-        ChainNode, HasChainTypes, HasFingerprintType, HasLeafType, HashSet, WiringOverflow,
-    };
+    use super::{ChainNode, HasChainTypes, HasFingerprintType, HasLeafType, HashSet, WalkEnd};
 
     /// One root-cause sub-chain of a node's subtree: the classified leaf and the node chain from
     /// this node down to it (node-rooted: this node's own hop first, the terminal leaf node last),
@@ -35,34 +33,30 @@ pub mod sub_result_types {
     }
 
     /// The owned result of resolving one node's subtree: its sub-causes, the fingerprints of every
-    /// obligation reachable within the subtree (for the reuse disjointness check), and whether any
-    /// guard curtailed it: an incomplete subtree is never cached.
+    /// obligation reachable within the subtree (for the reuse disjointness check), and how the walk
+    /// below it ended: only a complete subtree is cached.
     #[derive(Debug, Clone)]
     pub struct SubResult {
         /// The subtree's root-cause sub-chains.
         pub causes: Vec<SubCause>,
         /// The fingerprints of every obligation reachable within the subtree.
         pub reachable: HashSet<Fingerprint>,
-        /// Whether a guard curtailed the subtree, which keeps it and its ancestors out of the
-        /// cache.
-        pub incomplete: bool,
-        /// Why a guard cut the subtree, when one did: the obligation met again (a cycle), or one
-        /// that only grows (a growing lookup). A wiring overflow is worded from it.
-        pub cut: Option<WiringOverflow>,
+        /// How the walk below the node ended. Any end but a complete one keeps the subtree and its
+        /// ancestors out of the cache.
+        pub end: WalkEnd,
     }
 }
 
 // The ways to build a `SubResult`, on the item the module generates for it, since a module takes no
 // impl block.
 impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerprint> {
-    /// A branch that a guard cut, for `reason`: no causes, and flagged incomplete
-    /// so it is never cached and taints every ancestor up the stack.
+    /// A branch that a guard cut, for `reason`: no causes, and an end that keeps it and every
+    /// ancestor up the stack out of the cache.
     pub fn cut(reason: WiringOverflow) -> Self {
         Self {
             causes: Vec::new(),
             reachable: HashSet::new(),
-            incomplete: true,
-            cut: Some(reason),
+            end: WalkEnd::Cut(reason),
         }
     }
 
@@ -71,8 +65,7 @@ impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerpr
         Self {
             causes: Vec::new(),
             reachable: HashSet::from([self_fp]),
-            incomplete: false,
-            cut: None,
+            end: WalkEnd::Complete,
         }
     }
 
@@ -82,8 +75,7 @@ impl<Leaf, Node, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, Fingerpr
         Self {
             causes: vec![__SubCause { path, leaf }],
             reachable: reachable.iter().copied().collect(),
-            incomplete: false,
-            cut: None,
+            end: WalkEnd::Complete,
         }
     }
 }

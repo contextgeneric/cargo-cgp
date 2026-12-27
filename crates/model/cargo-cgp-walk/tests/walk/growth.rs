@@ -2,7 +2,7 @@
 
 use cargo_cgp_walk::{
     CanFollowGrowth as _, CanKeepNode as _, CanWalk as _, KnownLoops, MAX_GROWTH, MAX_SIZE,
-    SubResult,
+    SubResult, WalkEnd,
 };
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
@@ -46,8 +46,8 @@ fn branching(node: TestBound) -> Option<Vec<TestBound>> {
 /// Whether the reason of `result` is the lookup that grows from a `Grow`, with its names.
 fn is_named(result: &SubResult<TestFactCx>) -> bool {
     matches!(
-        &result.cut,
-        Some(WiringOverflow::Growing { larger: Some(larger), growing: Some(_) })
+        &result.end,
+        WalkEnd::Cut(WiringOverflow::Growing { larger: Some(larger), growing: Some(_) })
             if larger == "CanShow<Grow<Grow>>"
     )
 }
@@ -65,8 +65,7 @@ fn a_lookup_that_grows_in_two_branches_ends() {
         ..program(branching)
     };
     let result = walk(&cx, shown(Nested(0)));
-    assert!(is_named(&result), "{:?}", result.cut);
-    assert!(result.incomplete);
+    assert!(is_named(&result), "{:?}", result.end);
 }
 
 // Property: a cause beside the lookup that grows stays, before it and after it, and however many
@@ -78,7 +77,7 @@ fn a_cause_beside_a_lookup_that_grows_stays() {
             let cx = program(branching);
             let result = walk(&cx, shown(ty));
             assert_eq!(causes(&result), ["HasField<name> of App"], "{ty:?}");
-            assert!(result.incomplete, "{ty:?}");
+            assert!(result.end.grows(), "{ty:?}");
         }
     }
 }
@@ -119,10 +118,10 @@ fn a_kept_result_is_used_below_a_known_loop() {
         larger: None,
         growing: None,
     };
-    assert_eq!(cut.cut, Some(unnamed));
+    assert_eq!(cut.end, WalkEnd::Cut(unnamed));
     cx.keep_node((next, APP), SubResult::<TestFactCx>::empty(next));
     let kept = cx.resolve_node(next, None, APP, &path, 3, &mut loops);
-    assert_eq!(kept.cut, None);
+    assert_eq!(kept.end, WalkEnd::Complete);
 }
 
 // Concern: each round costs the trait solver a search to its limit, so 85 rounds to the depth cap
@@ -253,7 +252,7 @@ fn a_lookup_that_doubles_ends_by_its_size() {
         ..program(lacking)
     };
     let result = walk(&cx, shown(Nested(0)));
-    assert!(is_named(&result), "{:?}", result.cut);
+    assert!(is_named(&result), "{:?}", result.end);
     assert_eq!(causes(&result), ["HasField<size> of App"]);
     let deepest = result.reachable.iter().flat_map(|node| node.args).flatten();
     let deepest = deepest.filter_map(|arg| match arg {
@@ -279,7 +278,7 @@ fn an_early_end_changes_neither_the_names_nor_the_causes() {
         };
         let (deep, early) = (walk(&deep, shown(ty)), walk(&early, shown(ty)));
         assert_eq!(paths(&early), paths(&deep), "{ty:?}");
-        assert_eq!(early.cut, deep.cut, "{ty:?}");
+        assert_eq!(early.end, deep.end, "{ty:?}");
         assert!(early.reachable.len() < deep.reachable.len(), "{ty:?}");
     }
 }
@@ -321,8 +320,7 @@ fn a_chain_that_grows_and_ends_keeps_its_cause() {
         };
         let result = walk(&cx, shown(Nested(0)));
         assert_eq!(causes(&result), ["HasField<name> of App"]);
-        assert_eq!(result.cut, None);
-        assert!(!result.incomplete);
+        assert_eq!(result.end, WalkEnd::Complete);
     }
 }
 

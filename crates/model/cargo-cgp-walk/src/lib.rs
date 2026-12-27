@@ -26,6 +26,7 @@ mod sub_result;
 mod type_head;
 mod unsettled;
 mod vocabulary;
+mod walk_end;
 
 pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
@@ -73,3 +74,4 @@ pub use unsettled::{
     TypeErrorRecognizer, TypeErrorRecognizerComponent,
 };
 pub use vocabulary::CanJudgeObligation;
+pub use walk_end::WalkEnd;

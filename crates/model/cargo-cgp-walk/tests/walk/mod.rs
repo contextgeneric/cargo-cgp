@@ -8,3 +8,4 @@ pub mod known_loops;
 pub mod overflow;
 pub mod repeating_tail;
 pub mod shop;
+pub mod walk_end;

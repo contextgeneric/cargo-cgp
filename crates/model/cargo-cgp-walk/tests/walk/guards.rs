@@ -1,7 +1,7 @@
 //! The guards of the walk, and what it keeps in the cache.
 
 use cargo_cgp_cause::ChainNode;
-use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, KnownLoops, SubResult};
+use cargo_cgp_walk::{CanKeepNode as _, CanWalk as _, KnownLoops, SubResult, WalkEnd};
 use cargo_cgp_wiring_overflow::WiringOverflow;
 
 use crate::walk::fact_cx::TestTy::{Error, Named, Nested, Pair};
@@ -32,8 +32,8 @@ fn a_cut_walk_is_marked_and_not_kept() {
     for (ty, cut) in cases {
         let cx = program(shop);
         let result = walk(&cx, shown(ty));
-        assert_eq!(result.cut, Some(cut), "{ty:?}");
-        assert!(result.causes.is_empty() && result.incomplete, "{ty:?}");
+        assert_eq!(result.end, WalkEnd::Cut(cut), "{ty:?}");
+        assert!(result.causes.is_empty(), "{ty:?}");
         let routing = bound("Shower", APP, &[APP, ty]);
         let provider = bound("Shower", Named("ShowAll"), &[APP, ty]);
         for node in [shown(ty), routing, provider] {
@@ -84,7 +84,7 @@ fn only_a_node_past_the_cap_is_cut() {
         larger: None,
         growing: None,
     };
-    assert_eq!(cut.expect("a cut").cut, Some(reason));
+    assert_eq!(cut.expect("a cut").end, WalkEnd::Cut(reason));
     // The field that `Named` needs is four steps below it.
     for (depth_cap, found) in [(4, vec!["HasField<name> of App"]), (3, vec![])] {
         let cx = TestFactCx {
@@ -93,7 +93,7 @@ fn only_a_node_past_the_cap_is_cut() {
         };
         let result = walk(&cx, shown(Named("Named")));
         assert_eq!(causes(&result), found, "a cap of {depth_cap}");
-        assert_eq!(result.incomplete, depth_cap == 3);
+        assert_eq!(result.end != WalkEnd::Complete, depth_cap == 3);
     }
 }
 
@@ -107,17 +107,18 @@ fn a_cycle_is_found_whatever_its_lifetimes() {
         lifetime: 1,
         ..node
     };
-    assert!(walk(&cx, lent).cut.is_some());
+    assert!(matches!(walk(&cx, lent).end, WalkEnd::Cut(_)));
     for (below, above) in [(node, lent), (lent, node)] {
         let result = cx.resolve_node(below, None, APP, &[above], 1, &mut KnownLoops::default());
-        assert_eq!(result.cut, Some(WiringOverflow::Cycle { closing: None }));
+        let closed = WiringOverflow::Cycle { closing: None };
+        assert_eq!(result.end, WalkEnd::Cut(closed));
         assert!(result.reachable.is_empty(), "the walk entered the node");
     }
     let other = shown(Named("Held"));
     assert_eq!(
         cx.resolve_node(other, None, APP, &[lent], 1, &mut KnownLoops::default())
-            .cut,
-        None
+            .end,
+        WalkEnd::Complete
     );
 }
 
@@ -127,8 +128,7 @@ fn the_depth_is_the_reason_before_a_cycle() {
     let cx = program(shop);
     let node = shown(Named("Loop"));
     let cut = cx.guard_cut(node, None, &[node], cx.depth_cap + 1);
-    let reason = cut.expect("a cut").cut;
-    assert!(matches!(reason, Some(WiringOverflow::Growing { .. })));
+    assert!(cut.expect("a cut").end.grows());
 }
 
 // Property: a cut below one requirement leaves the causes of the others, in the order of the
@@ -146,7 +146,7 @@ fn a_cut_leaves_the_causes_beside_it() {
         let cx = program(shop);
         let result = walk(&cx, shown(ty));
         assert_eq!(causes(&result), expected, "{ty:?}");
-        assert_eq!(result.incomplete, cut, "{ty:?}");
+        assert_eq!(result.end != WalkEnd::Complete, cut, "{ty:?}");
         assert_eq!(is_kept(&cx, shown(ty), APP), !cut, "{ty:?}");
     }
 }
@@ -179,7 +179,7 @@ fn a_growing_lookup_reports_what_it_lacks_once() {
     ];
     let unit = [above[0], above[1], "HasUnit of App is no u8"];
     assert_eq!(paths(&result), [name.to_vec(), unit.to_vec()]);
-    assert_eq!(result.cut, Some(growing("Grow", "Grow<Grow>")));
+    assert_eq!(result.end, WalkEnd::Cut(growing("Grow", "Grow<Grow>")));
     let twice = walk(&program(shop), shown(Pair("Named", "Other")));
     assert_eq!(causes(&twice), ["HasField<name> of App"; 2]);
 }
@@ -197,7 +197,8 @@ fn a_cycle_is_the_reason_before_a_growing_lookup() {
         (Pair("Swell", "Grow"), growing("Pair<Swell, Grow>", "Swell")),
     ];
     for (ty, cut) in cases {
-        assert_eq!(walk(&program(shop), shown(ty)).cut, Some(cut), "{ty:?}");
+        let result = walk(&program(shop), shown(ty));
+        assert_eq!(result.end, WalkEnd::Cut(cut), "{ty:?}");
     }
 }
 
@@ -207,7 +208,7 @@ fn a_cycle_is_the_reason_before_a_growing_lookup() {
 fn the_complete_nodes_that_are_no_leaf_are_kept() {
     let cx = program(shop);
     let result = walk(&cx, shown(Pair("Loop", "Named")));
-    assert!(result.incomplete);
+    assert!(matches!(result.end, WalkEnd::Cut(_)));
     let named = Named("Named");
     let has_name = bound("HasName", APP, &[]);
     let provider = bound("Shower", Named("ShowAll"), &[APP, named]);
@@ -285,7 +286,7 @@ fn a_type_error_ends_its_branch() {
     let seed = bound("HasBoth", APP, &[]);
     let result = walk(&cx, seed);
     assert_eq!(causes(&result), ["HasField<name> of App"]);
-    assert!(!result.incomplete);
+    assert_eq!(result.end, WalkEnd::Complete);
     assert!(is_kept(&cx, seed, APP));
     assert!(!is_kept(&cx, bound("HasName", Error, &[]), APP));
 }
