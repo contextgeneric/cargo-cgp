@@ -15,6 +15,7 @@ use cargo_cgp_stage::{
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent,
     MessageSearcherComponent, Reshape, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_undeclared_requirements::{
     HelpUndeclaredRequirement, HelpUnimportedAbstractType, IllFormedTypeStage,
     PlanUndeclaredRequirement, PlanUnimportedAbstractType, UndeclaredRequirement,
@@ -27,7 +28,6 @@ use crate::undeclared_requirements::definition_cx::{
     IN_METHOD, Kind, PROVIDER_IMPL, ProgramCx, ReadRange, at, context_impl, declares, header,
     requires, shop,
 };
-use crate::undeclared_requirements::diag::{ReadTestDiag, TestDiag};
 
 /// The header of the test provider.
 const HEADER: ByteRange = ByteRange { lo: 105, hi: 112 };
@@ -38,7 +38,7 @@ const HEADER: ByteRange = ByteRange { lo: 105, hi: 112 };
 struct TestEmitter {
     unimported_memory: UnimportedMemory<&'static str>,
     program: ProgramCx,
-    buffered: Vec<TestDiag>,
+    buffered: Vec<TestDiag<ByteRange>>,
     /// The reshapes written into the buffer.
     written: Vec<Reshape>,
     built: Cell<usize>,
@@ -59,7 +59,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<ByteRange>>,
         SpanTypeProviderComponent: UseType<ByteRange>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         ByteRangeReaderComponent: ReadRange,
@@ -80,14 +80,14 @@ delegate_components! {
 }
 
 impl CanEditBuffer for TestEmitter {
-    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag) -> bool) {
+    fn drop_where(&mut self, is_sibling: &dyn Fn(&TestDiag<ByteRange>) -> bool) {
         self.buffered.retain(|diag| !is_sibling(diag));
     }
 
     /// Takes the reshaped diagnostic out of the buffer, and the later ones with it.
     fn reshape_first(
         &mut self,
-        is_use: &dyn Fn(&TestDiag) -> bool,
+        is_use: &dyn Fn(&TestDiag<ByteRange>) -> bool,
         reshape: Reshape,
     ) -> Option<ByteRange> {
         let first = self.buffered.iter().position(is_use)?;
@@ -110,39 +110,36 @@ fn emitter(program: ProgramCx) -> TestEmitter {
 }
 
 /// The `E0220` on the type `type_name` of the context at `caret`.
-fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag {
+fn missing_type(type_name: &'static str, caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(220),
-        message: None,
-        notes: Vec::new(),
         arguments: vec![
             ("assoc_kind", "type"),
             ("assoc_ident", type_name),
             ("qself", "__Context__"),
         ],
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
 /// The `E0277` on a bound of the context at `caret`.
-fn unmet_bound(caret: ByteRange) -> TestDiag {
+fn unmet_bound(caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(277),
         message: Some("the trait bound `__Context__: HasName` is not satisfied"),
-        notes: Vec::new(),
-        arguments: Vec::new(),
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
 /// The `E0425` on the bare name `Error` at `caret`.
-fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag {
+fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(425),
         message: Some(message),
-        notes: Vec::new(),
-        arguments: Vec::new(),
         caret: Some(caret),
+        ..TestDiag::default()
     }
 }
 
@@ -311,7 +308,7 @@ fn a_use_of_the_type_explains_its_requirement() {
         message: Some("the trait bound `__Context__: HasErrorType` is not satisfied"),
         ..unmet_bound(HEADER)
     };
-    type Seen = fn(&mut TestEmitter, &TestDiag);
+    type Seen = fn(&mut TestEmitter, &TestDiag<ByteRange>);
     let seen: [(&str, Seen); 2] = [
         ("collected", |emitter, diag| {
             emitter.collect_stage(Some(()), diag)
@@ -447,7 +444,7 @@ fn a_report_drops_the_bare_uses_of_its_type() {
 }
 
 /// The error on a type of the test provider that needs the import of `Error`, without a code.
-fn ill_formed(caret: ByteRange) -> TestDiag {
+fn ill_formed(caret: ByteRange) -> TestDiag<ByteRange> {
     TestDiag {
         code: None,
         message: Some(
@@ -458,7 +455,7 @@ fn ill_formed(caret: ByteRange) -> TestDiag {
 }
 
 /// The `E0276` on the method with such a type, whose label names it.
-fn stricter_method() -> TestDiag {
+fn stricter_method() -> TestDiag<ByteRange> {
     TestDiag {
         code: Some(276),
         message: Some("impl has stricter requirements than trait"),
@@ -546,12 +543,12 @@ fn a_type_with_another_fault_is_left() {
 // Handled: each stage builds the fact context after its gate.
 #[test]
 fn a_failure_outside_the_gate_asks_no_fact() {
-    let of_type = |change: fn(&mut TestDiag)| {
+    let of_type = |change: fn(&mut TestDiag<ByteRange>)| {
         let mut diag = missing_type("Error", IN_METHOD);
         change(&mut diag);
         diag
     };
-    let of_bound = |change: fn(&mut TestDiag)| {
+    let of_bound = |change: fn(&mut TestDiag<ByteRange>)| {
         let mut diag = unmet_bound(HEADER);
         change(&mut diag);
         diag

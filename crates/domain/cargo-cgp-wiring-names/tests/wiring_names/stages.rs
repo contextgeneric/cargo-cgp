@@ -12,6 +12,7 @@ use cargo_cgp_stage::{
     UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
 use cargo_cgp_wiring_names::{
     AttributeSource, CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule,
@@ -28,7 +29,6 @@ use cargo_cgp_wiring_names::{
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::wiring_names::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 
 /// A context that runs the stages, and counts the fact contexts that it builds and the times that
@@ -76,7 +76,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<At>>,
         DefIdTypeProviderComponent: UseType<&'static str>,
         SpanTypeProviderComponent: UseType<At>,
         DiagnosticReaderComponent: ReadTestDiag,
@@ -151,11 +151,12 @@ fn handle(before: &str) -> Option<&'static NamesCx> {
 }
 
 /// The diagnostic with `code` and `message` at the caret.
-fn diag(code: u32, message: &'static str) -> TestDiag {
+fn diag(code: u32, message: &'static str) -> TestDiag<At> {
     TestDiag {
         code: Some(code),
         message: Some(message),
         caret: Some(CARET),
+        ..TestDiag::default()
     }
 }
 
@@ -168,7 +169,7 @@ const OVERFLOW: &str = "overflow evaluating the requirement `Person: CanGreet<u3
 // Relies on: the tests of the decisions, and the wording's in `wording.rs`.
 #[test]
 fn each_mistake_is_reported_by_its_stage() {
-    let header_of = |diag: &TestDiag, before: &str| {
+    let header_of = |diag: &TestDiag<At>, before: &str| {
         let claim = TestEmitter::default().run_stage(handle(before), diag);
         match claim {
             Some(Claim::Take(reshape)) => reshape,

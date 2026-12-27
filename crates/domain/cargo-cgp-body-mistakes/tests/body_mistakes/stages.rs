@@ -11,44 +11,18 @@ use cargo_cgp_body_mistakes::{
     WrapForeignError, WrapForeignErrorStage,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
-    CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, StageComponent,
+    CanRunStage as _, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
+    FactCxBuilderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cgp::prelude::*;
 
 use crate::body_mistakes::body_cx::{
     ABSTRACT, CARET, FOREIGN, FUNCTION, HOST, ProgramCx, call, log_call, mark, site,
 };
-
-/// What the stages read of a diagnostic.
-#[derive(Debug, Clone, Copy)]
-struct TestDiag {
-    code: Option<u32>,
-    message: Option<&'static str>,
-    caret: Option<&'static str>,
-}
-
-/// Reads a [`TestDiag`].
-struct ReadTestDiag;
-
-#[cgp_impl(ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag}, HasSpanType.{Span = &'static str})]
-impl DiagnosticReader {
-    fn code(diag: &Diagnostic) -> Option<u32> {
-        diag.code
-    }
-
-    fn main_message(diag: &Diagnostic) -> Option<&str> {
-        diag.message
-    }
-
-    fn primary_span(diag: &Diagnostic) -> Option<Span> {
-        diag.caret
-    }
-}
 
 /// A context that runs the stages over one program, and counts the fact contexts that it builds.
 #[derive(HasField)]
@@ -72,7 +46,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
         SpanTypeProviderComponent: UseType<&'static str>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
@@ -113,11 +87,12 @@ fn emitter() -> TestEmitter {
 }
 
 /// The error with `code` and `message` at the caret.
-fn error(code: u32, message: &'static str) -> TestDiag {
+fn error(code: u32, message: &'static str) -> TestDiag<&'static str> {
     TestDiag {
         code: Some(code),
         message: Some(message),
         caret: Some(CARET),
+        ..TestDiag::default()
     }
 }
 
@@ -174,11 +149,17 @@ fn each_mistake_is_reshaped_by_its_own_stage() {
 // Handled: each stage builds the fact context after its gate.
 #[test]
 fn an_error_outside_the_gates_asks_no_fact() {
-    let mut left: Vec<(Option<()>, TestDiag)> = Vec::new();
+    let mut left: Vec<(Option<()>, TestDiag<&'static str>)> = Vec::new();
     for (code, message, _) in ERRORS {
         let diag = error(code, message);
-        left.push((None, diag));
-        left.push((Some(()), TestDiag { code: None, ..diag }));
+        left.push((None, diag.clone()));
+        left.push((
+            Some(()),
+            TestDiag {
+                code: None,
+                ..diag.clone()
+            },
+        ));
         left.push((Some(()), error(599, message)));
         left.push((
             Some(()),
@@ -190,7 +171,7 @@ fn an_error_outside_the_gates_asks_no_fact() {
     }
     // The gate of an `E0308` reads no message.
     let unrelated = error(277, "the trait bound `User: Debug` is not satisfied");
-    left.push((Some(()), unrelated));
+    left.push((Some(()), unrelated.clone()));
     left.push((
         Some(()),
         TestDiag {

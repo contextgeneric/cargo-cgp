@@ -10,6 +10,7 @@ use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, SpanReaderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_wiring_conflicts::{
     DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
     OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
@@ -20,7 +21,6 @@ use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::wiring_conflicts::conflict_cx::ConflictCx;
-use crate::wiring_conflicts::diag::{ReadTestDiag, TestDiag};
 use crate::wiring_conflicts::fact_cx::{TestSpan, bytes};
 
 /// rustc's messages of the two errors on a key that `App` wires twice, and of one on a namespace.
@@ -60,7 +60,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<TestSpan>>,
         SpanTypeProviderComponent: UseType<TestSpan>,
         [DiagnosticReaderComponent, SpanReaderComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountConflictCx,
@@ -82,7 +82,7 @@ delegate_components! {
 }
 
 /// What the stage claims for `diag`, and how many fact contexts it built.
-fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape>>, usize) {
+fn run(handle: Option<()>, diag: &TestDiag<TestSpan>) -> (Option<Claim<Reshape>>, usize) {
     let mut emitter = TestEmitter {
         built: Cell::new(0),
     };
@@ -91,7 +91,7 @@ fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape>>, usize) {
 }
 
 /// The `E0119` with `message` whose caret is on the later entry and whose labels are on both.
-fn error(message: &'static str) -> TestDiag {
+fn error(message: &'static str) -> TestDiag<TestSpan> {
     let span = |lo, hi| TestSpan {
         range: bytes(lo, hi),
         from_cgp_macro: true,
@@ -101,7 +101,8 @@ fn error(message: &'static str) -> TestDiag {
         code: Some(119),
         message: Some(message),
         caret: Some(span(30, 40)),
-        labels: vec![span(30, 40), span(10, 20)],
+        label_places: vec![span(10, 20)],
+        ..TestDiag::default()
     }
 }
 

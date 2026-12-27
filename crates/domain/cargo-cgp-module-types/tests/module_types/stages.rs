@@ -4,7 +4,7 @@
 use std::cell::Cell;
 
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_module_types::{
     AliasUse, HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleAlias, ModuleTypeNotOpen,
     ModuleTypeNotOpenStage, ModuleTypeWithoutContext, ModuleTypeWithoutContextStage,
@@ -12,61 +12,13 @@ use cargo_cgp_module_types::{
 };
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
-    CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
-    MessageSearcherComponent, NoteReader, NoteReaderComponent, StageComponent,
+    CanRunStage as _, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
+    FactCxBuilderComponent, MessageSearcherComponent, NoteReaderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cgp::prelude::*;
 
 use crate::module_types::program_cx::{ProgramCx, contexts, shapes_and_tags};
-
-/// What the stages read of a diagnostic.
-#[derive(Debug, Clone, Copy)]
-struct TestDiag {
-    code: Option<u32>,
-    label: &'static str,
-    note: &'static str,
-    caret: Option<&'static str>,
-}
-
-/// Reads a [`TestDiag`].
-struct ReadTestDiag;
-
-#[cgp_impl(ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag}, HasSpanType.{Span = &'static str})]
-impl DiagnosticReader {
-    fn code(diag: &Diagnostic) -> Option<u32> {
-        diag.code
-    }
-
-    fn main_message(_diag: &Diagnostic) -> Option<&str> {
-        None
-    }
-
-    fn primary_span(diag: &Diagnostic) -> Option<Span> {
-        diag.caret
-    }
-}
-
-#[cgp_impl(ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
-impl MessageSearcher {
-    fn has_message(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
-        accepts(diag.note)
-    }
-
-    fn has_text(diag: &Diagnostic, accepts: &dyn Fn(&str) -> bool) -> bool {
-        accepts(diag.label) || accepts(diag.note)
-    }
-}
-
-#[cgp_impl(ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag})]
-impl NoteReader {
-    fn notes(diag: &Diagnostic) -> Vec<String> {
-        vec!["method defined here".to_owned(), diag.note.to_owned()]
-    }
-}
 
 /// A context that runs the stages over one program, and counts the fact contexts that it builds.
 #[derive(HasField)]
@@ -90,7 +42,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
         SpanTypeProviderComponent: UseType<&'static str>,
         [DiagnosticReaderComponent, MessageSearcherComponent, NoteReaderComponent]: ReadTestDiag,
         FactCxBuilderComponent: CountProgramCx,
@@ -129,22 +81,36 @@ fn emitter() -> TestEmitter {
     }
 }
 
+/// A note that comes before the one that a stage reads.
+const DEFINED_HERE: &str = "method defined here";
+
 /// The error on a `Label` that is not open.
-const NOT_OPEN: TestDiag = TestDiag {
-    code: Some(308),
-    label: "expected associated type, found `__Label<_>`",
-    note: "expected associated type `<__Context__ as shapes::HasShapeTypes>::Label`\n              \
+fn not_open() -> TestDiag<&'static str> {
+    TestDiag {
+        code: Some(308),
+        labels: vec!["expected associated type, found `__Label<_>`"],
+        notes: vec![
+            DEFINED_HERE,
+            "expected associated type `<__Context__ as shapes::HasShapeTypes>::Label`\n              \
            found enum `shapes::__Label<<__Context__ as HasName>::Name>`",
-    caret: Some("shape.label"),
-};
+        ],
+        caret: Some("shape.label"),
+        ..TestDiag::default()
+    }
+}
 
 /// The error on a `Slot` without its context.
-const WITHOUT_CONTEXT: TestDiag = TestDiag {
-    code: Some(284),
-    label: "cannot infer type for type parameter `Context` declared on the type alias `Slot`",
-    note: "cannot satisfy `<_ as HasUnit>::Unit == _`",
-    caret: Some(SLOT),
-};
+fn without_context() -> TestDiag<&'static str> {
+    TestDiag {
+        code: Some(284),
+        labels: vec![
+            "cannot infer type for type parameter `Context` declared on the type alias `Slot`",
+        ],
+        notes: vec![DEFINED_HERE, "cannot satisfy `<_ as HasUnit>::Unit == _`"],
+        caret: Some(SLOT),
+        ..TestDiag::default()
+    }
+}
 
 // Property: each error is reshaped at its caret, with its own code.
 // Relies on: the decisions' tests in `not_open_decision.rs` and `without_context_decision.rs`.
@@ -152,11 +118,11 @@ const WITHOUT_CONTEXT: TestDiag = TestDiag {
 fn each_mistake_is_reshaped() {
     for (diag, header) in [
         (
-            NOT_OPEN,
+            not_open(),
             "[CGP-E073] the module type `Label` of `HasShapeTypes` is not open here",
         ),
         (
-            WITHOUT_CONTEXT,
+            without_context(),
             "[CGP-E074] the context of the module type `Slot` cannot be inferred",
         ),
     ] {
@@ -175,23 +141,24 @@ fn each_mistake_is_reshaped() {
 // Handled: the stage builds the fact context only for a note with an associated type.
 #[test]
 fn a_failure_outside_the_gates_asks_no_fact() {
-    let mut ordinary = NOT_OPEN;
-    ordinary.note = "expected `u8`\n   found `u16`";
-    let mut no_types = NOT_OPEN;
-    no_types.note = "arguments to this method are incorrect";
-    let mut other_code = NOT_OPEN;
+    let mut ordinary = not_open();
+    ordinary.notes = vec![DEFINED_HERE, "expected `u8`\n   found `u16`"];
+    let mut no_types = not_open();
+    no_types.notes = vec![DEFINED_HERE, "arguments to this method are incorrect"];
+    let mut other_code = not_open();
     other_code.code = Some(271);
-    let mut no_code = NOT_OPEN;
+    let mut no_code = not_open();
     no_code.code = None;
-    let mut not_open_nowhere = NOT_OPEN;
+    let mut not_open_nowhere = not_open();
     not_open_nowhere.caret = None;
-    let mut other_param = WITHOUT_CONTEXT;
-    other_param.label = "cannot infer type for type parameter `T` declared on the type alias `Tag`";
-    let mut no_caret = WITHOUT_CONTEXT;
+    let mut other_param = without_context();
+    other_param.labels =
+        vec!["cannot infer type for type parameter `T` declared on the type alias `Tag`"];
+    let mut no_caret = without_context();
     no_caret.caret = None;
     for (handle, diag) in [
-        (None, NOT_OPEN),
-        (None, WITHOUT_CONTEXT),
+        (None, not_open()),
+        (None, without_context()),
         (Some(()), ordinary),
         (Some(()), no_types),
         (Some(()), other_code),

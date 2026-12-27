@@ -1,37 +1,12 @@
 //! Tests for the stage that records a derive's error, over a diagnostic of the test's own.
 
-use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
+use cargo_cgp_facts::SpanTypeProviderComponent;
 use cargo_cgp_rejected_derives::RecordRejectedVariant;
 use cargo_cgp_stage::{
-    CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
-    HasDiagnosticType, StageComponent,
+    CanRunStage as _, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cgp::prelude::*;
-
-/// What the stage reads of a diagnostic.
-#[derive(Clone, Copy)]
-struct TestDiag {
-    code: Option<u32>,
-    message: Option<&'static str>,
-    caret: Option<&'static str>,
-}
-
-/// Reads a [`TestDiag`].
-#[cgp_impl(new ReadTestDiag)]
-#[use_type(HasDiagnosticType.{Diagnostic = TestDiag}, HasSpanType.{Span = &'static str})]
-impl DiagnosticReader {
-    fn code(diag: &Diagnostic) -> Option<u32> {
-        diag.code
-    }
-
-    fn main_message(diag: &Diagnostic) -> Option<&str> {
-        diag.message
-    }
-
-    fn primary_span(diag: &Diagnostic) -> Option<Span> {
-        diag.caret
-    }
-}
 
 /// A context that holds the memory of the stage.
 #[derive(HasField)]
@@ -41,7 +16,7 @@ struct TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
         SpanTypeProviderComponent: UseType<&'static str>,
         DiagnosticReaderComponent: ReadTestDiag,
         StageComponent: RecordRejectedVariant,
@@ -49,7 +24,7 @@ delegate_components! {
 }
 
 /// The error of the derive at `caret`.
-fn rejection(caret: Option<&'static str>) -> TestDiag {
+fn rejection(caret: Option<&'static str>) -> TestDiag<&'static str> {
     TestDiag {
         code: None,
         message: Some(
@@ -57,6 +32,7 @@ fn rejection(caret: Option<&'static str>) -> TestDiag {
              move the fields into a payload struct, as `Rect(Rect)`",
         ),
         caret,
+        ..TestDiag::default()
     }
 }
 

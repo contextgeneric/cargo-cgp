@@ -17,10 +17,10 @@ use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
     FactCxBuilderComponent, Reshape, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
-use crate::entry_generics::diag::{ReadTestDiag, TestDiag};
 use crate::entry_generics::entry_cx::{
     EntryCx, ProgramImpl, context_entry, in_loop, namespace_entry, program, provider_impl,
 };
@@ -48,7 +48,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
         SpanTypeProviderComponent: UseType<&'static str>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountEntryCx,
@@ -85,14 +85,17 @@ fn handle_of(impls: Vec<ProgramImpl>) -> Option<&'static EntryCx> {
 }
 
 /// The `E0207` on the parameter `T`.
-const UNBOUND: TestDiag = TestDiag {
-    code: Some(207),
-    caret: Some("T"),
-};
+fn unbound() -> TestDiag<&'static str> {
+    TestDiag {
+        code: Some(207),
+        caret: Some("T"),
+        ..TestDiag::default()
+    }
+}
 
-/// The header of the reshape that `emitter` makes of [`UNBOUND`] in a program of `impls`.
+/// The header of the reshape that `emitter` makes of [`unbound`] in a program of `impls`.
 fn report(emitter: &mut TestEmitter, impls: Vec<ProgramImpl>) -> String {
-    let claim: Option<Claim<Reshape>> = emitter.run_stage(handle_of(impls), &UNBOUND);
+    let claim: Option<Claim<Reshape>> = emitter.run_stage(handle_of(impls), &unbound());
     let Some(Claim::Take(reshape)) = claim else {
         panic!("the stages reshape the error");
     };
@@ -139,12 +142,16 @@ fn each_mistake_is_reported_by_its_stage() {
 #[test]
 fn an_error_outside_the_gate_asks_no_fact() {
     let entry = || handle(context_entry(&["T"], "ShowComponent", "ShowWith<T>"));
-    let diag = |code, caret| TestDiag { code, caret };
+    let diag = |code, caret| TestDiag {
+        code,
+        caret,
+        ..TestDiag::default()
+    };
     for (handle, diag, built, why) in [
         (entry(), diag(Some(119), Some("T")), 0, "another code"),
         (entry(), diag(None, Some("T")), 0, "no code"),
         (entry(), diag(Some(207), None), 0, "no caret"),
-        (None, UNBOUND, 0, "no handle"),
+        (None, unbound(), 0, "no handle"),
         (entry(), diag(Some(207), Some("U")), 3, "no such parameter"),
     ] {
         let mut emitter = emitter();
@@ -162,7 +169,7 @@ fn a_repeated_mistake_is_dropped() {
     let mut emitter = emitter();
     let entry = |key| context_entry(&["T"], key, "ShowWith<T>");
     report(&mut emitter, vec![entry("ShowComponent")]);
-    let again = emitter.run_stage(handle(entry("ShowComponent")), &UNBOUND);
+    let again = emitter.run_stage(handle(entry("ShowComponent")), &unbound());
     assert_eq!(again, Some(Claim::Drop));
     report(&mut emitter, vec![entry("GreeterComponent")]);
 }

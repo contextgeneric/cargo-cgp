@@ -22,5 +22,8 @@ cargo-cgp-stage = { workspace = true }
 cargo-cgp-wiring-key = { workspace = true }
 cgp = { workspace = true }
 
+[dev-dependencies]
+cargo-cgp-stage-testing = { workspace = true }
+
 [lints]
 workspace = true

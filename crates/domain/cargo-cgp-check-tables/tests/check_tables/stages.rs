@@ -19,13 +19,13 @@ use cargo_cgp_stage::{
     DiagnosticTypeProviderComponent, FactCxBuilder, FactCxBuilderComponent, Reshape,
     SpanReaderComponent, StageComponent,
 };
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::check_tables::check_cx::{
     CONFLICT, CheckCx, EARLIER, ENTRY, hand_check, table_check, unit_check,
 };
-use crate::check_tables::diag::{ReadTestDiag, TestDiag};
 
 /// The place of a definition that `check_components!` wrote.
 const CHECKED: &str = "check_components!";
@@ -82,7 +82,7 @@ delegate_components! {
     TestEmitter {
         open { ClassHelperComponent, ClassPlannerComponent };
 
-        DiagnosticTypeProviderComponent: UseType<TestDiag>,
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
         SpanTypeProviderComponent: UseType<&'static str>,
         [
             DiagnosticReaderComponent,
@@ -131,35 +131,32 @@ fn reshaped(claim: Option<Claim<Reshape>>) -> Option<(String, SpanPolicy)> {
 }
 
 /// The `E0428` on the check traits of two tables on `App`.
-fn repeated_name() -> TestDiag {
+fn repeated_name() -> TestDiag<&'static str> {
     TestDiag {
         code: Some(428),
         caret: Some(CHECKED),
-        message: None,
-        label: Some(CHECKED),
-        name: Some("__CheckApp"),
+        label_places: vec![CHECKED],
+        arguments: vec![("name", "__CheckApp")],
+        ..TestDiag::default()
     }
 }
 
 /// The `E0277` of a check that names no parameters.
-fn failed_check() -> TestDiag {
+fn failed_check() -> TestDiag<&'static str> {
     TestDiag {
         code: Some(277),
         caret: Some(ENTRY),
-        message: None,
-        label: None,
-        name: None,
+        ..TestDiag::default()
     }
 }
 
 /// The `E0119` on the two impls of an entry that a table lists twice.
-fn repeated_entry() -> TestDiag {
+fn repeated_entry() -> TestDiag<&'static str> {
     TestDiag {
         code: Some(119),
         caret: Some(CONFLICT),
-        message: None,
-        label: Some(CHECKED),
-        name: None,
+        label_places: vec![CHECKED],
+        ..TestDiag::default()
     }
 }
 
@@ -188,7 +185,7 @@ fn a_repeated_entry_is_reported_or_dropped_by_its_macro() {
 #[test]
 fn an_impl_by_hand_is_read_off_the_label() {
     let diag = TestDiag {
-        label: Some(EARLIER),
+        label_places: vec![EARLIER],
         ..repeated_entry()
     };
     let (header, _) = reshaped(emitter().run_stage(Some(()), &diag)).expect("a reshape");
@@ -243,7 +240,7 @@ fn a_name_that_two_tables_share_is_reported_without_a_fact() {
         assert_eq!(emitter.built.get(), 0);
     }
     let mut mixed = repeated_name();
-    mixed.label = Some(WIRED);
+    mixed.label_places = vec![WIRED];
     let (header, _) = reshaped(emitter().run_stage(None, &mixed)).expect("a reshape");
     assert_eq!(
         header,
@@ -267,7 +264,7 @@ fn a_repeated_name_of_the_programs_own_is_left() {
         ),
         (
             TestDiag {
-                label: own,
+                label_places: own.into_iter().collect(),
                 ..repeated_name()
             },
             "the earlier one is the program's",
@@ -288,7 +285,7 @@ fn a_repeated_name_of_the_programs_own_is_left() {
         ),
         (
             TestDiag {
-                name: None,
+                arguments: Vec::new(),
                 ..repeated_name()
             },
             "no name",
@@ -302,7 +299,7 @@ fn a_repeated_name_of_the_programs_own_is_left() {
         ),
         (
             TestDiag {
-                label: None,
+                label_places: Vec::new(),
                 ..repeated_name()
             },
             "no label",
@@ -438,7 +435,7 @@ fn a_repeated_mistake_is_dropped() {
         assert_eq!(emitter.run_stage(Some(()), &diag), Some(Claim::Drop));
     }
     let another = TestDiag {
-        name: Some("__CheckMall"),
+        arguments: vec![("name", "__CheckMall")],
         ..repeated_name()
     };
     assert!(reshaped(emitter.run_stage(Some(()), &another)).is_some());
