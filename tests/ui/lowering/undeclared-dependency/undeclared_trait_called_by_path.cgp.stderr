@@ -6,7 +6,7 @@ error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a depe
    |
    = help: declare it as a dependency with `#[uses(GetCount)]`
 
-error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanFormatPair<u32>` is used but not declared as a dependency
   --> src/main.rs:34:11
    |
 34 |     Self::format_pair(self, 1_u32)
@@ -14,7 +14,7 @@ error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a
    |
    = help: declare it as a dependency with `#[uses(CanFormatPair<u32>)]`
 
-error[E0599]: [CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanFormatPair<Circle>` is used but not declared as a dependency
   --> src/main.rs:43:10
    |
 43 |     self.format_pair(shapes::Circle)

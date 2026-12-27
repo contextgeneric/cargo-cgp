@@ -1,4 +1,4 @@
-error[E0599]: [CGP-E030] the trait `CanRaiseError` is used but not declared as a dependency
+error[E0599]: [CGP-E030] the trait `CanRaiseError<String>` is used but not declared as a dependency
   --> src/main.rs:26:19
    |
 26 |         Err(Self::raise_error("failed".to_owned()))

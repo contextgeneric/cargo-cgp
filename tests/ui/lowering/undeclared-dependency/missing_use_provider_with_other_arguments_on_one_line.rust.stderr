@@ -1,0 +1,84 @@
+error[E0599]: no method named `pair` found for type parameter `Inner` in the current scope
+  --> src/main.rs:27:16
+   |
+25 | impl<Inner> BothPairer {
+   |      ----- associated function or constant `pair` not found for this type parameter
+26 |     fn pair_both(&self) -> u32 {
+27 |         Inner::pair(self, 1_u8) + Inner::pair(self, true)
+   |                ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `pair`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+25 | impl<Inner: CanPair</* A */>> BothPairer {
+   |           ++++++++++++++++++
+25 | impl<Inner: Pairer</* __Context__, A */>> BothPairer {
+   |           ++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `pair` found for type parameter `Inner` in the current scope
+  --> src/main.rs:27:42
+   |
+25 | impl<Inner> BothPairer {
+   |      ----- associated function or constant `pair` not found for this type parameter
+26 |     fn pair_both(&self) -> u32 {
+27 |         Inner::pair(self, 1_u8) + Inner::pair(self, true)
+   |                                          ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `pair`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+25 | impl<Inner: CanPair</* A */>> BothPairer {
+   |           ++++++++++++++++++
+25 | impl<Inner: Pairer</* __Context__, A */>> BothPairer {
+   |           ++++++++++++++++++++++++++++++
+
+error[E0599]: the method `pair` exists for struct `String`, but its trait bounds were not satisfied
+   --> src/main.rs:32:19
+    |
+ 32 |     String::new().pair(1_u8)
+    |                   ^^^^ this is an associated function, not a method
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
+    |
+357 | pub struct String {
+    | ----------------- doesn't satisfy `String: CanPair<_>` or `String: Pairer<String, _>`
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Pairer`
+   --> src/main.rs:16:5
+    |
+ 15 | pub trait CanPair<A> {
+ 16 |     fn pair(&self, first: A) -> u32;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 17 | }
+    |
+note: the following trait bounds were not satisfied:
+      `String: Pairer<String, _>`
+      `str: Sized`
+   --> src/main.rs:14:1
+    |
+ 14 |   #[cgp_component(Pairer)]
+    |  _^^^^^^^^^^^^^^^^^^^^^^^^
+ 15 | | pub trait CanPair<A> {
+    | |           ^^^^^^^^^^
+    | |____________________|
+    |                      unsatisfied trait bound introduced here
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanPair` defines an item `pair`, perhaps you need to implement it
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait CanPair<A> {
+    | ^^^^^^^^^^^^^^^^^^^^
+ 16 |     fn pair(&self, first: A) -> u32;
+    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+    |
+ 32 -     String::new().pair(1_u8)
+ 32 +     String::pair(1_u8)
+    |
+help: consider relaxing the type parameter's implicit `Sized` bound
+    |
+ 14 | #[cgp_component(Pairer)]: ?Sized
+    |                         ++++++++
+
+For more information about this error, try `rustc --explain E0599`.

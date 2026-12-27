@@ -240,8 +240,8 @@ fn a_fuller_late_repeat_keeps_the_carets_merged_before_it() {
     });
 }
 
-/// The headline of a class of the tool's own.
-const CLASS: &str = "[CGP-E030] the trait `CanPair` is used but not declared as a dependency";
+/// The headline of a class of the tool's own, which leaves out the arguments that its help names.
+const CLASS: &str = "[CGP-E031] the inner provider `Inner` is used but not imported";
 
 /// `diag` with one help.
 fn with_help(mut diag: DiagInner, help: &str) -> DiagInner {
@@ -264,7 +264,8 @@ fn with_help(mut diag: DiagInner, help: &str) -> DiagInner {
 //   error class and other notes or helps.
 #[test]
 fn two_errors_of_a_class_are_merged_only_when_they_say_the_same() {
-    let (u8_help, bool_help) = ("`#[uses(CanPair<u8>)]`", "`#[uses(CanPair<bool>)]`");
+    let u8_help = "`#[use_provider(Inner: Pairer<u8>)]`";
+    let bool_help = "`#[use_provider(Inner: Pairer<bool>)]`";
     let step = "[CGP-E110] `App` is missing a field";
     with_source(SOURCE, |map, span| {
         for (message, first, second, left) in [

@@ -15,12 +15,25 @@ fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> Und
     }
 }
 
+// Property: the postcondition of `plan_undeclared_trait`. Two known bounds of one trait have two
+//   headers.
 #[test]
-fn the_header_names_the_trait_not_the_generated_context() {
-    assert_eq!(
-        plan_undeclared_trait(&undeclared("GetCount", Some("GetCount"), &[])),
-        "[CGP-E030] the trait `GetCount` is used but not declared as a dependency",
-    );
+fn the_header_names_the_bound_that_the_call_fixes() {
+    for (bound, unresolved, named) in [
+        (Some("CanPair"), &[][..], "CanPair"),
+        (Some("CanPair<u8>"), &[], "CanPair<u8>"),
+        (Some("CanPair<bool>"), &[], "CanPair<bool>"),
+        // One argument that the call leaves open is enough for the trait's name alone.
+        (Some("CanPair<u8, B>"), &["B"], "CanPair"),
+        (Some("CanPair<A, B>"), &["A", "B"], "CanPair"),
+        (None, &[], "CanPair"),
+    ] {
+        assert_eq!(
+            plan_undeclared_trait(&undeclared("CanPair", bound, unresolved)),
+            format!("[CGP-E030] the trait `{named}` is used but not declared as a dependency"),
+            "bound {bound:?}, unresolved {unresolved:?}",
+        );
+    }
 }
 
 #[test]
@@ -34,12 +47,7 @@ fn the_help_names_the_uses_attribute_to_write() {
 #[test]
 fn a_generic_trait_is_declared_with_the_arguments_the_call_fixes() {
     let model = undeclared("CanFormatPair", Some("CanFormatPair<(u32, u64)>"), &[]);
-    // The header names the trait alone; the help writes the bound with its arguments, since
     // `#[uses(CanFormatPair)]` would not compile.
-    assert_eq!(
-        plan_undeclared_trait(&model),
-        "[CGP-E030] the trait `CanFormatPair` is used but not declared as a dependency",
-    );
     assert_eq!(
         undeclared_trait_help(&model).as_deref(),
         Some("declare it as a dependency with `#[uses(CanFormatPair<(u32, u64)>)]`"),

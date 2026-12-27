@@ -12,9 +12,8 @@ use crate::code::UNDECLARED_TRAIT;
 /// declaring it as a dependency.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UndeclaredTrait {
-    /// The trait's name (a CGP consumer trait, or a `#[cgp_fn]`/`#[blanket_trait]` blanket trait),
-    /// as the header states it: the one that the module around the call has for it, or else that
-    /// of its declaration.
+    /// The trait's name (a CGP consumer trait, or a `#[cgp_fn]`/`#[blanket_trait]` blanket trait):
+    /// the one that the module around the call has for it, or else that of its declaration.
     pub trait_name: String,
     /// The bound the body needs, as `#[uses(…)]` writes it: the trait with the arguments the call
     /// fixes (`CanFormatPair<(u32, u64)>`), each argument the call does not give away written as
@@ -28,13 +27,18 @@ pub struct UndeclaredTrait {
 }
 
 /// Word an [`UndeclaredTrait`] into the `[CGP-E030]` header that replaces the raw `E0599`,
-/// naming the trait rather than the generated `__Context__` and its transitive `HasField`
+/// naming what is missing rather than the generated `__Context__` and its transitive `HasField`
 /// bound. The kept caret (left on the method call) says *where*; this says *what*.
+///
+/// Postcondition: the header names the bound when it can be written and the call fixes every
+/// argument, so calls that need one trait with other arguments have other headers. Otherwise it
+/// names the trait alone, and a parameter for the reader to replace stands only in the help.
 pub fn plan_undeclared_trait(undeclared: &UndeclaredTrait) -> String {
-    format!(
-        "[{UNDECLARED_TRAIT}] the trait `{}` is used but not declared as a dependency",
-        undeclared.trait_name,
-    )
+    let missing = match &undeclared.bound {
+        Some(bound) if undeclared.unresolved.is_empty() => bound,
+        _ => &undeclared.trait_name,
+    };
+    format!("[{UNDECLARED_TRAIT}] the trait `{missing}` is used but not declared as a dependency")
 }
 
 /// The `help` accompanying the header, the fix the raw error never states: declare the trait
