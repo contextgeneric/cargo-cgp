@@ -32,8 +32,9 @@ pub struct UnboundedParameter {
 
 /// An associated type the wiring projects through that carries a different type from the one a
 /// provider requires. As for a field of the wrong type, the trait bound itself holds and only the
-/// `<owner as Trait>::Assoc == expected` projection fails; unlike it, the projection is *not*
-/// `HasField`'s `Value`. The archetype is a CGP [abstract
+/// `<owner as Trait>::Assoc == expected` projection fails; unlike it, the projection names no
+/// field, though it can be the `Value` of `HasField` for a tag of the program's own. The archetype
+/// is a CGP [abstract
 /// type](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/concepts/abstract-types.md):
 /// the context binds `HasErrorType::Error` to one concrete type by wiring
 /// `ErrorTypeProviderComponent` to `UseType<T>`, while a provider pins it to another with the
