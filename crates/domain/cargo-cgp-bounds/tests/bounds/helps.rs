@@ -8,22 +8,24 @@ use cargo_cgp_partial::{PartialKind, PartialValue};
 use super::support::{Leaf, app_cause, dependency_tree_leaf, fix_help_messages};
 
 // Property: an unbounded type parameter gets the `help` naming the bound to add (the error-code
-//   catalog's `CGP-E129`).
+//   catalog's `CGP-E129`) exactly when the item can write that bound, and its sentence does not
+//   depend on it.
 #[test]
-fn an_unbounded_parameter_names_the_bound_to_add() {
-    let leaf = Leaf::UnboundedParameter(UnboundedParameter {
-        param: "Context".to_owned(),
-        trait_name: "CanGreet".to_owned(),
-        item: "run".to_owned(),
-    });
-    assert_eq!(
-        dependency_tree_leaf(&leaf),
-        "[CGP-E129] the type parameter `Context` of `run` is not bounded by `CanGreet`"
-    );
-    assert_eq!(
-        fix_help_messages(&[app_cause(leaf)]),
-        vec!["add the bound `Context: CanGreet` to `run`".to_owned()]
-    );
+fn an_unbounded_parameter_names_a_bound_that_can_be_written() {
+    let help = "add the bound `Context: CanGreet` to `run`";
+    for (bound, helps) in [(Some("Context: CanGreet"), vec![help]), (None, vec![])] {
+        let leaf = Leaf::UnboundedParameter(UnboundedParameter {
+            param: "Context".to_owned(),
+            trait_name: "CanGreet".to_owned(),
+            item: "run".to_owned(),
+            bound: bound.map(str::to_owned),
+        });
+        assert_eq!(
+            dependency_tree_leaf(&leaf),
+            "[CGP-E129] the type parameter `Context` of `run` is not bounded by `CanGreet`"
+        );
+        assert_eq!(fix_help_messages(&[app_cause(leaf)]), helps);
+    }
 }
 
 fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> Leaf {

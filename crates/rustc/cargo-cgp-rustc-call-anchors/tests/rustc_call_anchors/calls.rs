@@ -1,6 +1,6 @@
 //! The requirement that each kind of failing call stands for.
 
-use cargo_cgp_leaf::{ConsumerFailure, DataOperationFailure, ResolvedClass, WrapperFailure};
+use cargo_cgp_leaf::{ConsumerFailure, DataOperationFailure, Leaf, ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_call_anchors::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use rustc_span::Span;
 
@@ -148,6 +148,52 @@ fn a_method_of_a_type_parameter_stands_for_the_bound() {
             assert_eq!(starts(&found), expected, "`{text}`");
             let found = program.read::<DispatchCall>(program.place(text), &[]);
             assert_eq!(starts(&found), expected, "`{text}`");
+        }
+    });
+}
+
+/// Functions that lack a bound, each in a module that imports the consumer trait in its own way.
+const UNBOUNDED: &str = "
+    use cgp::prelude::*;
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    pub trait HasPort {}
+    pub fn declared<C>(value: &C) { value.greet() }
+    pub fn with_bound<C: HasPort>(value: &C) { value .greet() }
+    pub fn of_impl_trait(value: &impl HasPort) { value. greet() }
+    pub mod imported { use super::CanGreet; pub fn run<C>(value: &C) { value.greet () } }
+    pub mod renamed { use super::CanGreet as Greets; pub fn run<C>(value: &C) { value .greet () } }
+    pub mod unnamed { use super::CanGreet as _; pub fn run<C>(value: &C) { value. greet () } }
+    pub mod inside { pub fn run<C>(value: &C) { use super::CanGreet; value . greet () } }
+    pub fn around() { use self::imported2::CanWave; fn run<C>(value: &C) { value.wave() } }
+    pub mod imported2 {
+        #[cgp::prelude::cgp_component(Waver)]
+        pub trait CanWave { fn wave(&self); }
+    }
+";
+
+// Property: the cause of a missing bound has the bound to add exactly when the signature can write
+//   it: the parameter has a name, and the trait's own name is in scope where the function stands.
+#[test]
+fn a_missing_bound_is_given_where_the_signature_can_write_it() {
+    with_program(UNBOUNDED, |program| {
+        for (text, expected) in [
+            ("value.greet()", Some("C: CanGreet")),
+            ("value .greet()", Some("C: CanGreet")),
+            ("value. greet()", None),
+            ("value.greet ()", Some("C: CanGreet")),
+            ("value .greet ()", None),
+            ("value. greet ()", None),
+            ("value . greet ()", None),
+            ("value.wave()", Some("C: CanWave")),
+        ] {
+            let found = program.read::<CallSite>(program.place(text), &[]);
+            let found = found.unwrap_or_else(|| panic!("`{text}` lacks a bound"));
+            let bounds = found.causes.iter().map(|cause| match &cause.leaf {
+                Leaf::UnboundedParameter(cause) => cause.bound.as_deref(),
+                leaf => panic!("{leaf:?} is no missing bound"),
+            });
+            assert_eq!(bounds.collect::<Vec<_>>(), [expected], "`{text}`");
         }
     });
 }

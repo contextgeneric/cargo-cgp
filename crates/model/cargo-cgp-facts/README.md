@@ -70,6 +70,7 @@ More questions have a trait each:
   place in the source covers. `CanReadSourceText` asks for the text there, and `CanListBodyCalls`
   which calls stand there, each as a `BodyCall`. `CanFindImportPath` asks by which path a program
   can import a definition, and `CanNameInScope` by which name a module has one already.
+  `CanCheckNameInScope` asks whether a given name stands for it at some place.
 - **Types:** `CanDecodeSymbol` asks which name a type spells, as above, and `CanNameMember` which
   field or variant a tag names, by a name or by a position. `CanRecognizeLocalType` asks whether the
   program defines a type itself. `CanResolveProjection` asks which type an associated type stands
@@ -78,7 +79,8 @@ More questions have a trait each:
   `CanPrintTyWithLifetimes` keeps the lifetimes that `CanPrintTy` erases, and `CanPrintTyByOwnName`
   prints each type by its name alone. `CanNameType` asks for the name of its declaration alone.
   `CanRecognizeNil` asks whether a type is the empty list, and `CanRecognizeParam` whether it is or
-  holds a generic parameter, and `CanNameTypeParam` what the parameter is called. A
+  holds a generic parameter, and `CanNameTypeParam` what the parameter is called.
+  `CanCheckOmittedLifetime` asks whether the text of a type leaves out a lifetime. A
   `ProjectionMismatch` is a requirement on an associated type that does not hold, with the
   associated type, its owner, and the type that is required.
 - **Fields:** `CanReadFieldBound` asks which type a requirement on a field is on, and which field it

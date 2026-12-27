@@ -33,6 +33,7 @@ let cause = UnboundedParameter {
     param: "Context".to_owned(),
     trait_name: "CanGreet".to_owned(),
     item: "run".to_owned(),
+    bound: Some("Context: CanGreet".to_owned()),
 };
 
 assert_eq!(App.cause_code(&cause), "CGP-E129");

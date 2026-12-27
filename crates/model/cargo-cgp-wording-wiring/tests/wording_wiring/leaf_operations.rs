@@ -68,6 +68,7 @@ fn leaves_without_facts() -> Vec<Leaf> {
             param: owned("Context"),
             trait_name: owned("CanGreet"),
             item: owned("run"),
+            bound: some("Context: CanGreet"),
         }),
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: owned("Circle"),

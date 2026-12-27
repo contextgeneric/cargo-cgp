@@ -28,6 +28,10 @@ pub struct UnboundedParameter {
     pub trait_name: String,
     /// The generic item that declares the parameter, e.g. `run`.
     pub item: String,
+    /// The bound that the item has to declare, e.g. `Context: CanGreet`, or `None` where the item
+    /// cannot write it as it stands, since the parameter is an `impl Trait` or the trait has
+    /// another name there.
+    pub bound: Option<String>,
 }
 
 /// An associated type the wiring projects through that carries a different type from the one a

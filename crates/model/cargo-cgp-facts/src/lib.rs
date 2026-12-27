@@ -82,7 +82,8 @@ pub use impl_header::{
     ImplHeaderReaderComponent,
 };
 pub use import_path::{
-    CanFindImportPath, CanNameInScope, ImportPathFinder, ImportPathFinderComponent, ScopeNamer,
+    CanCheckNameInScope, CanFindImportPath, CanNameInScope, ImportPathFinder,
+    ImportPathFinderComponent, NameScopeChecker, NameScopeCheckerComponent, ScopeNamer,
     ScopeNamerComponent,
 };
 pub use item_name::{

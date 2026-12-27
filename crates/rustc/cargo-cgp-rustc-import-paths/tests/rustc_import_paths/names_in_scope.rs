@@ -1,6 +1,6 @@
 //! The name by which a module has an item, over the `use` items of a program.
 
-use cargo_cgp_facts::CanNameInScope as _;
+use cargo_cgp_facts::{CanCheckNameInScope as _, CanNameInScope as _};
 
 use crate::rustc_import_paths::support::with_subject;
 
@@ -153,4 +153,69 @@ fn a_glob_of_another_crate_gives_the_public_name() {
             },
         );
     }
+}
+
+/// Check whether `Coin` stands for the struct `shop::Coin` where `Owner` is declared, in the module
+/// with the items `user`.
+fn check_own_name(user: &str, owner: &str, expected: bool) {
+    let items = format!("{MODULES}\n#[allow(unused)] pub mod user {{ {user} }}");
+    with_subject(&items, "Subject = shop::Coin", |cx, subject, _| {
+        let coin = subject.ty_adt_def().expect("a struct").did();
+        let owner = cargo_cgp_rustc_testing::definition_of(cx.tcx, owner);
+        let found = cx.is_in_scope_as(coin, "Coin", owner);
+        assert_eq!(found, expected, "`{user}`");
+    });
+}
+
+// Property: a module has an item by a given name exactly when one of its names for the item is that
+//   one, whatever other names it has. A name that stands for another item does not count.
+#[test]
+fn any_of_the_names_of_a_module_counts() {
+    for (user, expected) in [
+        ("", false),
+        ("use crate::shop::Coin;", true),
+        ("use crate::shop::Coin as Money;", false),
+        (
+            "use crate::shop::Coin as Money; use crate::shop::Coin;",
+            true,
+        ),
+        ("use crate::shop::Coin as _;", false),
+        ("use crate::shop::*;", true),
+        ("use crate::renaming::*;", false),
+        ("use crate::renaming::*; use crate::shop::*;", true),
+        ("use crate::shop::Coin as Money; use crate::shop::*;", true),
+        ("use crate::shop::Bag as Coin;", false),
+        ("use crate::shop::*; use crate::shop::Bag as Coin;", false),
+    ] {
+        check_own_name(
+            &format!("{user} pub struct Owner;"),
+            "user::Owner",
+            expected,
+        );
+    }
+}
+
+// Property: the innermost block or module that writes the name decides, and what the owner's own
+//   body imports does not count, nor does the module around an inner one.
+#[test]
+fn the_innermost_scope_that_writes_the_name_decides() {
+    let own = "use crate::shop::Coin;";
+    let other = "use crate::shop::Bag as Coin;";
+    let glob = "use crate::shop::*;";
+    for (module, block, inner, expected) in [
+        ("", own, "", true),
+        ("", glob, "", true),
+        ("", "", own, false),
+        (own, "", "", true),
+        (own, other, "", false),
+        (other, own, "", true),
+        (other, glob, "", true),
+        (own, "use crate::shop::Bag;", "", true),
+        ("", "use crate::shop::Coin as Money;", "", false),
+    ] {
+        let user = format!("{module} pub fn run() {{ {block} fn owner() {{ {inner} }} }}");
+        check_own_name(&user, "user::run::owner", expected);
+    }
+    let nested = format!("pub fn run() {{ {own} mod inner {{ pub fn owner() {{}} }} }}");
+    check_own_name(&nested, "user::run::inner::owner", false);
 }

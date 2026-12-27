@@ -1,7 +1,10 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_facts::{DefIdTypeProviderComponent, ImportPathFinderComponent, ScopeNamerComponent};
-use cargo_cgp_rustc_import_paths::{ReadModuleNames, SearchModules};
+use cargo_cgp_facts::{
+    DefIdTypeProviderComponent, ImportPathFinderComponent, NameScopeCheckerComponent,
+    ScopeNamerComponent,
+};
+use cargo_cgp_rustc_import_paths::{ReadModuleNames, ReadScopesAround, SearchModules};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -18,6 +21,7 @@ delegate_components! {
         DefIdTypeProviderComponent: UseType<DefId>,
         ImportPathFinderComponent: SearchModules,
         ScopeNamerComponent: ReadModuleNames,
+        NameScopeCheckerComponent: ReadScopesAround,
     }
 }
 

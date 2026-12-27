@@ -5,14 +5,13 @@ use cgp::prelude::*;
 
 use crate::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter};
 
-/// Helps with a type parameter that lacks the bound a call needs.
+/// Helps with a type parameter that lacks the bound a call needs, where the item can write it.
 #[cgp_impl(new HelpUnboundedParameter)]
 impl CauseHelper<UnboundedParameter> {
     fn cause_helps(&self, cause: &UnboundedParameter) -> Vec<Help> {
-        vec![Help::Whole(format!(
-            "add the bound `{}: {}` to `{}`",
-            cause.param, cause.trait_name, cause.item
-        ))]
+        let bound = cause.bound.iter();
+        let help = |bound| Help::Whole(format!("add the bound `{bound}` to `{}`", cause.item));
+        bound.map(help).collect()
     }
 
     fn shared_lead(&self, _cause: &UnboundedParameter) -> Option<Grouped> {
