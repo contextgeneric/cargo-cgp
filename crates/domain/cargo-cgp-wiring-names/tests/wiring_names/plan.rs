@@ -104,7 +104,7 @@ fn derived_name(written: &str) -> UnresolvedWiringName {
         written: written.to_owned(),
         provider_trait: "Pricer".to_owned(),
         component: "PriceComponent".to_owned(),
-        attribute: "#[cgp_impl(new FixedPrice: PriceComponent)]".to_owned(),
+        attribute: Some("#[cgp_impl(new FixedPrice: PriceComponent)]".to_owned()),
         imports_component: true,
     })
 }

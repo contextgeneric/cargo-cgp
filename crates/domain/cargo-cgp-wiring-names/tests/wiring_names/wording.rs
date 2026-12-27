@@ -203,7 +203,7 @@ fn a_renamed_import_names_the_real_component_in_the_attribute() {
         written: "G".to_owned(),
         provider_trait: "Greeter".to_owned(),
         component: "GreeterComponent".to_owned(),
-        attribute: "#[cgp_impl(new GreetHello: GreeterComponent)]".to_owned(),
+        attribute: Some("#[cgp_impl(new GreetHello: GreeterComponent)]".to_owned()),
         imports_component: true,
     };
     assert_eq!(
@@ -219,8 +219,10 @@ fn a_renamed_import_names_the_real_component_in_the_attribute() {
         ),
     );
     assert_eq!(
-        derived_component_name_help(&name),
-        "name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`",
+        derived_component_name_help(&name).as_deref(),
+        Some(
+            "name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`"
+        ),
     );
 }
 
@@ -231,13 +233,13 @@ fn a_renamed_key_names_the_attribute_form_without_a_note() {
         written: "AreaCalculator".to_owned(),
         provider_trait: "AreaCalculator".to_owned(),
         component: "AreaComponent".to_owned(),
-        attribute: "#[cgp_impl(new UnitArea: AreaComponent)]".to_owned(),
+        attribute: Some("#[cgp_impl(new UnitArea: AreaComponent)]".to_owned()),
         imports_component: true,
     };
     assert_eq!(derived_component_name_note(&name), None);
     assert_eq!(
-        derived_component_name_help(&name),
-        "name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]`",
+        derived_component_name_help(&name).as_deref(),
+        Some("name the component in the attribute: `#[cgp_impl(new UnitArea: AreaComponent)]`"),
     );
 }
 
@@ -248,7 +250,9 @@ fn a_renamed_import_without_the_component_s_import_has_no_note() {
         written: "G".to_owned(),
         provider_trait: "Greeter".to_owned(),
         component: "GreeterComponent".to_owned(),
-        attribute: "#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]".to_owned(),
+        attribute: Some(
+            "#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]".to_owned(),
+        ),
         imports_component: false,
     };
     assert_eq!(derived_component_name_note(&name), None);

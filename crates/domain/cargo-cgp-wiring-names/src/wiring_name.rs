@@ -86,7 +86,8 @@ pub struct ComponentPrivate {
 /// A provider header derives the component `derived` from the trait name `written`, but the
 /// component of the provider trait `provider_trait` is `component`, because the trait is
 /// imported under another name or the component's `name:` renames its key or gives it
-/// parameters; `attribute` is the header's attribute naming the component explicitly.
+/// parameters, or because another struct has the derived name; `attribute` is the header's
+/// attribute naming the component explicitly.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DerivedComponentName {
     /// The component the header derives.
@@ -95,11 +96,12 @@ pub struct DerivedComponentName {
     pub written: String,
     /// The provider trait the name resolves to.
     pub provider_trait: String,
-    /// The trait's component as declared, with its parameters.
+    /// The trait's component as declared, with its parameters, and by its path when another struct
+    /// has its name.
     pub component: String,
     /// The header's attribute with the component named, such as
-    /// `#[cgp_impl(new GreetHello: GreeterComponent)]`.
-    pub attribute: String,
+    /// `#[cgp_impl(new GreetHello: GreeterComponent)]`, or `None` when the program cannot name it.
+    pub attribute: Option<String>,
     /// Whether the module imports the component by name, an import rustc calls unused while
     /// the header derives another name.
     pub imports_component: bool,
@@ -281,9 +283,12 @@ pub fn derived_component_name_note(name: &DerivedComponentName) -> Option<String
     })
 }
 
-/// The `help` that names the component in the header's attribute.
-pub fn derived_component_name_help(name: &DerivedComponentName) -> String {
-    format!("name the component in the attribute: `{}`", name.attribute)
+/// The `help` that names the component in the header's attribute, when the program can name it.
+pub fn derived_component_name_help(name: &DerivedComponentName) -> Option<String> {
+    let attribute = name.attribute.as_ref()?;
+    Some(format!(
+        "name the component in the attribute: `{attribute}`"
+    ))
 }
 
 /// The message of the fix that names the component in the header's attribute, the structured form
@@ -434,14 +439,14 @@ impl ClassPlanner<ComponentPrivate> {
 }
 
 /// Plans a derived name that is not the component's (`[CGP-E070]`), with a note when the
-/// component's import reads as unused.
+/// component's import reads as unused, and a help when the program can name the component.
 #[cgp_impl(new PlanDerivedComponentName)]
 impl ClassPlanner<DerivedComponentName> {
     fn plan_class(&self, class: &DerivedComponentName) -> ClassPlan {
         ClassPlan {
             header: plan_derived_component_name(class),
             notes: derived_component_name_note(class).into_iter().collect(),
-            helps: vec![derived_component_name_help(class)],
+            helps: derived_component_name_help(class).into_iter().collect(),
         }
     }
 

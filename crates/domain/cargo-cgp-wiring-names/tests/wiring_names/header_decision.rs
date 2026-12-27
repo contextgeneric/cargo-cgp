@@ -57,7 +57,7 @@ fn derived(written: &str, component: &str, attribute: &str) -> DerivedComponentN
         written: written.to_owned(),
         provider_trait: "Greeter".to_owned(),
         component: component.to_owned(),
-        attribute: attribute.to_owned(),
+        attribute: Some(attribute.to_owned()),
         imports_component: false,
     }
 }
@@ -444,6 +444,47 @@ fn a_key_whose_name_is_taken_goes_by_its_path() {
         (At(PROVIDER_END, ""), format!(": {path}")),
     ];
     assert_eq!(parts, expected);
+}
+
+// Property: the postcondition of `word_derived_component_name`, for a key in scope and elsewhere,
+//   with and without a path to import it by. The attribute names the key as the header can, and
+//   none does where only the taken name is left.
+// Concern: the headline would name one component as the wrong one and as the right one.
+// Handled: it gives the key by a path in each case.
+#[test]
+fn a_key_whose_name_is_taken_reads_apart_from_the_other_struct() {
+    let provider = At(400, "GreetHello");
+    let (path, of_definition) = ("crate::shop::GreeterComponent", "shop::GreeterComponent");
+    for (in_scope, unreachable, component, key) in [
+        (false, false, path, Some(path)),
+        (true, false, path, Some("GreeterComponent")),
+        (false, true, of_definition, None),
+        (true, true, of_definition, Some("GreeterComponent")),
+    ] {
+        let mut cx = with_params(&[], &["Context"]);
+        cx.provider_headers = vec![(provider, header("Greeter", &[Some("C")]))];
+        cx.marked = vec![("GreetHello", OTHER)];
+        if in_scope {
+            cx.scope.push((GREETER.marker, false));
+        }
+        if unreachable {
+            cx.unreachable.push(GREETER.marker);
+        }
+        let found = cx.classify_derived_component_name(provider, UNMARKED);
+        let (_, mistake, fix) = found.expect("the provider's error");
+        let attribute = key.map(|key| format!("#[cgp_impl(new GreetHello: {key})]"));
+        let expected = DerivedComponentName {
+            attribute,
+            ..derived("Greeter", component, "")
+        };
+        let case = format!("in scope {in_scope}, unreachable {unreachable}");
+        assert_eq!(
+            mistake,
+            UnresolvedWiringName::DerivedComponentName(expected),
+            "{case}"
+        );
+        assert_eq!(fix.is_some(), key.is_some(), "{case}");
+    }
 }
 
 // Property: the postcondition of `report_derived_name` on a private component, through each error

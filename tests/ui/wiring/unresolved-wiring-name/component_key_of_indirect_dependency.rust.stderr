@@ -1,18 +1,18 @@
 error[E0277]: the trait bound `AnnounceByBell: IsProviderFor<cgp_test_crate_a::AnnouncerComponent, __Context__>` is not satisfied
-  --> src/main.rs:21:16
+  --> src/main.rs:20:16
    |
-21 | #[cgp_impl(new AnnounceByBell)]
+20 | #[cgp_impl(new AnnounceByBell)]
    |                ^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `IsProviderFor<cgp_test_crate_a::AnnouncerComponent, _, ()>` is not implemented for `AnnounceByBell`
       but trait `IsProviderFor<AnnouncerComponent, _, ()>` is implemented for it
-  --> src/main.rs:22:1
+  --> src/main.rs:21:1
    |
-22 | / impl Announcer {
-23 | |     fn announce(&self) -> String {
-24 | |         "ding".to_owned()
-25 | |     }
-26 | | }
+21 | / impl Announcer {
+22 | |     fn announce(&self) -> String {
+23 | |         "ding".to_owned()
+24 | |     }
+25 | | }
    | |_^
    = help: for that trait implementation, expected `AnnouncerComponent`, found `cgp_test_crate_a::AnnouncerComponent`
 note: required by a bound in `Announcer`

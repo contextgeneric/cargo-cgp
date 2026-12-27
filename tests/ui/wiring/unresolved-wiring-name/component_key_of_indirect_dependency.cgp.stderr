@@ -1,9 +1,7 @@
-error[E0277]: [CGP-E070] the header derives the component `AnnouncerComponent` from the trait name `Announcer`, but the component of `Announcer` is `AnnouncerComponent`
-  --> src/main.rs:21:16
+error[E0277]: [CGP-E070] the header derives the component `AnnouncerComponent` from the trait name `Announcer`, but the component of `Announcer` is `cgp_test_crate_a::AnnouncerComponent`
+  --> src/main.rs:20:16
    |
-21 | #[cgp_impl(new AnnounceByBell)]
+20 | #[cgp_impl(new AnnounceByBell)]
    |                ^^^^^^^^^^^^^^
-   |
-   = help: name the component in the attribute: `#[cgp_impl(new AnnounceByBell: AnnouncerComponent)]`
 
 For more information about this error, try `rustc --explain E0277`.

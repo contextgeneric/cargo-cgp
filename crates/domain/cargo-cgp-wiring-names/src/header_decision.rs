@@ -16,10 +16,10 @@ use cgp::prelude::*;
 
 use crate::{
     CanCountImportPaths, CanFindHidingCrate, CanFindProviderHeader, CanListParamNames,
-    CanReadAttribute, CanReadMarkedKey, CanReadScope, ComponentNotImported, ComponentNotInModule,
-    ComponentPrivate, DerivedComponentName, HasProviderHeaderType, ImportEdit, NameFix,
-    ProviderHeader, UnresolvedWiringName, attribute_naming, derived_component_name_fix_message,
-    is_missing_generics_text, is_unmarked_provider_text,
+    CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope, ComponentNotImported,
+    ComponentNotInModule, ComponentPrivate, DerivedComponentName, HasProviderHeaderType,
+    ImportEdit, NameFix, ProviderHeader, UnresolvedWiringName, attribute_naming,
+    derived_component_name_fix_message, is_missing_generics_text, is_unmarked_provider_text,
 };
 
 /// The component that a header derives from the trait's name `written`.
@@ -98,14 +98,18 @@ pub fn private_component(&self, marker: DefId, trait_did: DefId) -> Option<Compo
 /// The mistake of `header`, which derives a name that is not its component's: the trait is imported
 /// under another name, the component's `name:` renames its key or gives it parameters, or another
 /// struct has the derived name where the header is. `is_name_taken` says that this struct has the
-/// name of the key too, which is then given by its path. `None`
-/// when the header's source is not at hand, or no attribute opens before the provider that one has
-/// to hold.
+/// name of the key too. `None` when the header's source is not at hand, or no attribute opens
+/// before the provider that one has to hold.
+///
+/// Postcondition: a key whose name is taken is given by a path, so that the two components read
+/// apart. Without a path to import it by, that is the one of its definition, which no attribute of
+/// the program can name.
 #[cgp_fn]
 #[uses(
     CanNameItem,
     CanListParamNames,
     CanFindImportPath,
+    CanPrintRequirement,
     CanReadScope,
     CanReadAttribute,
     HeaderArgs
@@ -117,25 +121,32 @@ pub fn word_derived_component_name(
     is_name_taken: bool,
 ) -> Option<DerivedComponentName> {
     let marker = self.item_name(header.marker);
-    let (args, _) = self.header_args(header);
-    // The attribute has to resolve where the header is, so a key that is not in scope there goes
-    // by its path.
-    let key = if self.is_in_scope(header.marker, header.impl_did) {
-        marker.clone()
+    let path = self.import_path(header.marker);
+    let component = if is_name_taken {
+        path.clone()
+            .unwrap_or_else(|| self.print_item(header.marker))
     } else {
-        self.import_path(header.marker)
-            .unwrap_or_else(|| marker.clone())
+        marker.clone()
     };
+    // The attribute has to resolve where the header is, so a key that is not in scope there goes
+    // by its path. A name that is taken there would stand for the other struct.
+    let key = if self.is_in_scope(header.marker, header.impl_did) {
+        Some(marker)
+    } else {
+        path.or_else(|| (!is_name_taken).then_some(marker))
+    };
+    let (args, _) = self.header_args(header);
     let source = self.attribute_source(header.impl_did)?;
+    let attribute = match key {
+        Some(key) => Some(attribute_naming(&source, &with_args(&key, &args))?.text),
+        None => None,
+    };
     Some(DerivedComponentName {
         derived: derived_component(&header.written),
         written: header.written.clone(),
         provider_trait: self.item_name(header.provider_trait),
-        component: with_args(
-            if is_name_taken { &key } else { &marker },
-            &self.param_names(header.marker),
-        ),
-        attribute: attribute_naming(&source, &with_args(&key, &args))?.text,
+        component: with_args(&component, &self.param_names(header.marker)),
+        attribute,
         imports_component: self.is_imported_by_name(header.marker, header.impl_did),
     })
 }

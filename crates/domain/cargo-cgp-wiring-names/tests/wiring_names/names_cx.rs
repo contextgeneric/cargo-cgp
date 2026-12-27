@@ -249,8 +249,18 @@ impl RequirementPrinter {
         impl_did.to_owned()
     }
 
-    fn print_item(&self, item: DefId) -> String {
-        last(item).to_owned()
+    /// An item whose name another one has goes by its whole path, as in the compiler's messages.
+    fn print_item(
+        &self,
+        #[implicit] marked: &Vec<(&'static str, &'static str)>,
+        item: DefId,
+    ) -> String {
+        let is_taken = |(_, key): &(&str, DefId)| *key != item && last(key) == last(item);
+        if marked.iter().any(is_taken) {
+            item.to_owned()
+        } else {
+            last(item).to_owned()
+        }
     }
 }
 
