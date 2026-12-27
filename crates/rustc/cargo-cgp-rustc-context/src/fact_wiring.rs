@@ -41,10 +41,7 @@ use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
 use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
-use cargo_cgp_rustc_dispatch::{
-    LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
-    RecognizeByWalkImpl, RecognizeUseContextByDefId,
-};
+use cargo_cgp_rustc_dispatch::DispatchReaders;
 use cargo_cgp_rustc_errors::ErrorReaders;
 use cargo_cgp_rustc_fields::{CompareDeclaredNames, FieldReaders, ReadHasFieldBound};
 use cargo_cgp_rustc_misdirected_impls::FindMisdirectedImpl;
@@ -70,6 +67,7 @@ delegate_components! {
         @cargo_cgp.fields: FieldReaders,
         @cargo_cgp.wiring: WiringReaders,
         @cargo_cgp.errors: ErrorReaders,
+        @cargo_cgp.dispatch: DispatchReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
@@ -96,12 +94,6 @@ delegate_components! {
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
-        AutoDispatchRecognizerComponent: RecognizeByWalkImpl,
-        UseContextRecognizerComponent: RecognizeUseContextByDefId,
-        PayloadImplFinderComponent: LookUpImplsOfKind,
-        VariantCheckerComponent: ReadVariantNames,
-        LocalPayloadRecognizerComponent: RecognizeByOrphanRule,
-        FirstPayloadReaderComponent: ReadFirstPayload,
     }
 }
 

@@ -51,6 +51,9 @@ each fact, and the providers of this crate answer. They tell whether a trait is 
 `#[cgp_auto_dispatch]`, whether a payload has an impl of the trait for any arguments, whether an
 enum declares a variant, what its first variant holds, and whether a provider is `UseContext`.
 
+`DispatchReaders` holds the answers to the questions that `cargo-cgp-dispatch` defines. A context
+that joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.dispatch: DispatchReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

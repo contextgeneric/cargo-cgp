@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Telling a trait that `#[cgp_auto_dispatch]` dispatches from any other.
 #[cgp_component(AutoDispatchRecognizer)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanRecognizeAutoDispatch {
     /// Whether the trait `trait_did` has an impl for a type parameter that asks for a dispatch

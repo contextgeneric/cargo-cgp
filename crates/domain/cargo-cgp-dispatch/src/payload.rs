@@ -5,6 +5,7 @@ use cgp::prelude::*;
 
 /// Finding an impl that is written for the kind of a payload.
 #[cgp_component(PayloadImplFinder)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId, HasTyType.Ty)]
 pub trait CanFindPayloadImpl {
     /// Whether an impl of the trait `trait_did`, in this crate or another, is written for the kind
@@ -21,6 +22,7 @@ pub trait CanFindPayloadImpl {
 
 /// Checking the variants of an enum.
 #[cgp_component(VariantChecker)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanCheckVariant {
     /// Whether `ty` is an enum that declares a variant of the name `variant`, whichever crate
@@ -30,6 +32,7 @@ pub trait CanCheckVariant {
 
 /// Reading what the first variant of an enum holds.
 #[cgp_component(FirstPayloadReader)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanReadFirstPayload {
     /// The type that the first variant of the enum `ty` holds, as the enum declares it, with the
@@ -43,6 +46,7 @@ pub trait CanReadFirstPayload {
 
 /// Telling a payload that the program can implement a trait for from any other.
 #[cgp_component(LocalPayloadRecognizer)]
+#[prefix(@cargo_cgp.dispatch in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeLocalPayload {
     /// Whether `payload` is a struct, an enum, or a union that the crate being compiled defines,
