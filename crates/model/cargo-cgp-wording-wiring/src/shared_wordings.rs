@@ -45,7 +45,9 @@ use cargo_cgp_dispatch::{
     GroupPayloadWithoutTrait, HelpFieldlessVariant, HelpPayloadWithoutTrait, PayloadWithoutTrait,
     ReconcilePayloadWithoutTrait,
 };
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchOverlap, HelpAutoDispatchOverlap, PlanAutoDispatchOverlap,
+};
 use cargo_cgp_entry_generics::{
     EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, LoopKeyWithoutVariable,
     PlanEntryParametersNotInKey, PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
@@ -471,6 +473,7 @@ delegate_components! {
         @ClassHelperComponent.CheckAtUnitParameters: HelpCheckAtUnitParameters,
         @ClassHelperComponent.CheckOfNonComponent: HelpCheckOfNonComponent,
         @ClassHelperComponent.CheckMistake: UseDispatch,
+        @ClassHelperComponent.AutoDispatchOverlap: HelpAutoDispatchOverlap,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

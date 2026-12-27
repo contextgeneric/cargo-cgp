@@ -4,9 +4,11 @@
 use std::cell::Cell;
 
 use cargo_cgp_claim::Claim;
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlapStage, PlanAutoDispatchOverlap};
+use cargo_cgp_dispatch_overlaps::{
+    AutoDispatchOverlapStage, HelpAutoDispatchOverlap, PlanAutoDispatchOverlap,
+};
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, MessageSearcher,
@@ -107,6 +109,7 @@ delegate_components! {
         FactCxBuilderComponent: CountOverlapCx,
         StageComponent: AutoDispatchOverlapStage,
         ClassPlannerComponent: PlanAutoDispatchOverlap,
+        ClassHelperComponent: HelpAutoDispatchOverlap,
     }
 }
 

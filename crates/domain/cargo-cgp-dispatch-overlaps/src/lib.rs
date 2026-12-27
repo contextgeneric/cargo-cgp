@@ -10,8 +10,7 @@ mod impl_facts;
 mod signals;
 
 pub use auto_dispatch_overlap::{
-    AutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap, auto_dispatch_overlap_help,
-    auto_dispatch_overlap_note, plan_auto_dispatch_overlap,
+    AutoDispatchOverlap, HelpAutoDispatchOverlap, OverlapTarget, PlanAutoDispatchOverlap,
 };
 pub use auto_dispatch_overlap_decision::{ClassifyAutoDispatchOverlap, ImplOverlap, OverlapOf};
 pub use auto_dispatch_overlap_stage::AutoDispatchOverlapStage;
