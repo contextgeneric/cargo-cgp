@@ -1,6 +1,7 @@
 //! The stages for a provider-trait impl written without `#[cgp_provider]`, and the failure it
 //! leaves behind.
 
+use cargo_cgp_bound_text::is_instance_of_bound;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
@@ -12,10 +13,7 @@ use cargo_cgp_stage::{
 };
 use cgp::prelude::*;
 
-use crate::{
-    ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl, ProviderImplWithoutMacro,
-    is_instance_of_bound,
-};
+use crate::{ClassifyProviderImplWithoutMacro, DetectedMacrolessImpl, ProviderImplWithoutMacro};
 
 /// The `IsProviderFor` impl that a provider-trait impl lacks, without `#[cgp_provider]` or with one
 /// that writes it for another key.

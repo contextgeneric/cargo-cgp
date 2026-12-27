@@ -1,6 +1,6 @@
 //! Tests for the comparison of a bound with one over every lifetime, over the compiler's texts.
 
-use cargo_cgp_undeclared_requirements::is_instance_over_lifetimes;
+use cargo_cgp_bound_text::is_instance_over_lifetimes;
 
 // Property: the postcondition of `is_instance_over_lifetimes`.
 // Concern: an error on a bound that the declaration leaves would be dropped, and nothing else would

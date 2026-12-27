@@ -1,8 +1,8 @@
 //! Recognizing, by rustc's text, an overflow that a wrong wiring name leads to.
 
+use cargo_cgp_bound_text::is_instance_of_type;
 use cargo_cgp_signals::overflow_requirement_in_text;
 use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
-use cargo_cgp_trait_misuse::is_instance_of_type;
 
 /// Whether `text` is the message of an overflow on one of the `unprovable` requirements that a
 /// wiring entry with an unresolved key or value left (`overflow evaluating the requirement `Person:

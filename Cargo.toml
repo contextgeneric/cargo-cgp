@@ -27,6 +27,7 @@ members  = [
     "crates/text/cargo-cgp-missing-field",
     "crates/text/cargo-cgp-postprocess",
     "crates/text/cargo-cgp-rewrite",
+    "crates/text/cargo-cgp-bound-text",
     "crates/text/cargo-cgp-text-pass",
     "crates/model/cargo-cgp-claim",
     "crates/model/cargo-cgp-plan",
@@ -230,6 +231,9 @@ cargo-cgp-postprocess = { version = "=0.2.0", path = "crates/text/cargo-cgp-post
 # Rewording a wiring message to name the traits behind a component marker, with the map of those
 # traits' names.
 cargo-cgp-rewrite = { version = "=0.2.0", path = "crates/text/cargo-cgp-rewrite" }
+# Whether a bound or a type in the compiler's text is an instance of another one, by its parameters
+# or by its lifetimes.
+cargo-cgp-bound-text = { version = "=0.2.0", path = "crates/text/cargo-cgp-bound-text" }
 # The component of one step over a message's text, the list that runs several in order, and who built
 # the message.
 cargo-cgp-text-pass = { version = "=0.2.0", path = "crates/text/cargo-cgp-text-pass" }

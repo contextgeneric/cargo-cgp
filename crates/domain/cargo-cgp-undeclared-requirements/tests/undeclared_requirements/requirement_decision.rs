@@ -393,7 +393,7 @@ fn a_requirement_says_whether_an_import_declares_it() {
 // Property: for all messages of an error, `names_requirement_text` holds exactly when the bound
 //   that fails, or one that fails for that reason, is a requirement or a supertrait of one, with
 //   the same arguments and on the context. A requirement over every lifetime counts for each.
-// Relies on: the tests of `is_instance_over_lifetimes` in `lifetime_instance.rs`.
+// Relies on: the tests of `is_instance_over_lifetimes` in `cargo-cgp-bound-text`.
 #[test]
 fn a_message_names_a_requirement_by_its_whole_bound() {
     let mut program = shop();

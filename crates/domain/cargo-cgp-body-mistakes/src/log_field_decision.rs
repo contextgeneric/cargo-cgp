@@ -2,11 +2,11 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/body-mistakes.md`.
 
+use cargo_cgp_bound_text::is_instance_of_type;
 use cargo_cgp_facts::{
     CanNameItem, CanNameTypeParam, CanPrintTy, CanRecognizeMacroImpl, CanRenderTy,
     GeneratedContext, HasDefIdType, HasSpanType, HasTyType,
 };
-use cargo_cgp_trait_misuse::is_instance_of_type;
 use cgp::prelude::*;
 
 use crate::{

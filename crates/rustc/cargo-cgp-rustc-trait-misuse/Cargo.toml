@@ -21,6 +21,7 @@ cargo-cgp-rustc-macro-impls = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
 
 [dev-dependencies]
+cargo-cgp-bound-text = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 # The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }

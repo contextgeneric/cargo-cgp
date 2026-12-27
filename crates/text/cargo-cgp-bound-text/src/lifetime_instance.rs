@@ -47,7 +47,7 @@ pub fn is_instance_over_lifetimes(bound: &str, declared: &str) -> bool {
 const ANONYMOUS: &str = "'_";
 
 /// The lifetimes of the `for<'a, 'b>` that `bound` starts with, if any, and the rest of `bound`.
-pub(crate) fn split_binder(bound: &str) -> (Vec<&str>, &str) {
+pub fn split_binder(bound: &str) -> (Vec<&str>, &str) {
     let binder = bound
         .strip_prefix("for<")
         .and_then(|rest| rest.split_once("> "));

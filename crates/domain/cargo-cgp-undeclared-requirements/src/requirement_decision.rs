@@ -2,6 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/undeclared-requirements.md`.
 
+use cargo_cgp_bound_text::is_instance_over_lifetimes;
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
     CanCheckHoldsUnder, CanNameInScope, CanNameItem, CanPrintTyByOwnName, CanReadByteRange,
@@ -16,7 +17,7 @@ use crate::signals::{ill_formed_type_in_text, required_impl_in_text};
 use crate::{
     BareUses, CanCheckBoundDeclaration, CanListContextParamImpls, CanListNamedItems,
     CanListTraitRequirements, CanPrintContextBound, CanPrintErrorBounds, ContextParamImpl,
-    ErrorBound, HasDefinitionTypes, ImportableType, TraitRequirement, is_instance_over_lifetimes,
+    ErrorBound, HasDefinitionTypes, ImportableType, TraitRequirement,
 };
 
 /// A provider with the requirements that it does not declare.

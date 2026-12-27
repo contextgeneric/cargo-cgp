@@ -1,6 +1,6 @@
 //! Tests for recognizing the text of a bound as an instance of one with parameters.
 
-use cargo_cgp_trait_misuse::{is_instance_of_bound, is_instance_of_type};
+use cargo_cgp_bound_text::{is_instance_of_bound, is_instance_of_type};
 
 /// The names of the parameters of every bound here.
 fn params() -> Vec<String> {

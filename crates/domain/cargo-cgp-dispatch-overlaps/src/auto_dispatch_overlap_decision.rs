@@ -3,13 +3,13 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/dispatch-overlaps.md`.
 
+use cargo_cgp_bound_text::is_instance_of_type;
 use cargo_cgp_dispatch::CanRecognizeAutoDispatch;
 use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanNameType, CanPrintTyByOwnName, CanReadByteRange,
     CanRecognizeLocalType, CanRecognizeNil, CanRecognizeParam, HasLocalImplType, HasSpanType,
     HasTyType, LocalImpl,
 };
-use cargo_cgp_trait_misuse::is_instance_of_type;
 use cgp::prelude::*;
 
 use crate::{

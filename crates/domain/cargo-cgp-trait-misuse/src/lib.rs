@@ -2,7 +2,6 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
-mod bound_instance;
 mod cgp_impl_decision;
 mod cgp_impl_misuse;
 mod cgp_impl_stage;
@@ -15,7 +14,6 @@ mod provider_trait_in_uses;
 mod uses_decision;
 mod uses_stage;
 
-pub use bound_instance::{is_instance_of_bound, is_instance_of_type};
 pub use cgp_impl_decision::{
     CgpImplMisusesOf, ClassifyHeaderTrait, ClassifyInnerBound, DetectCgpImplMisuses,
     DetectedCgpImplMisuse, TraitNameAround, WrittenArguments,

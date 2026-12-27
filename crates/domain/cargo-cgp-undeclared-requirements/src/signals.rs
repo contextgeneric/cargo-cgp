@@ -6,9 +6,8 @@
 //! [`ClassifyUseTypeMisspelling`](crate::ClassifyUseTypeMisspelling) still has to confirm the
 //! mistake before the tool replaces the compiler's help.
 
+use cargo_cgp_bound_text::split_binder;
 use cargo_cgp_item_names::CGP_IMPL_CONTEXT_PARAM;
-
-use crate::lifetime_instance::split_binder;
 
 /// The associated type and the trait an `E0576`
 /// ``cannot find associated type `Name` in trait `Trait` `` message names, or `None` for any other

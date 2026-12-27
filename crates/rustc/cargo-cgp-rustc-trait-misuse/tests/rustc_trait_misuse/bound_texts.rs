@@ -4,8 +4,8 @@
 //! tests are over text written by hand. Here the compiler writes both texts, and the impl that it
 //! selects for a bound is the one that the bound has to be an instance of.
 
+use cargo_cgp_bound_text::is_instance_of_bound;
 use cargo_cgp_rustc_testing::{definition_of, trait_named, with_tcx};
-use cargo_cgp_trait_misuse::is_instance_of_bound;
 use rustc_hir::def::DefKind;
 use rustc_middle::traits::ImplSource;
 use rustc_middle::ty::{Predicate, TyCtxt, TypingEnv, Upcast as _};

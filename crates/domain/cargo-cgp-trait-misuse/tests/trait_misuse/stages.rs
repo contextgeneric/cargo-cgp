@@ -405,7 +405,7 @@ fn a_failure_outside_the_gate_asks_no_fact() {
 // Property: once an impl without its macro is remembered, a message elsewhere on a marker that the
 //   macro would write for the impl follows from the mistake. One on another provider, for another
 //   component, or on another trait does not.
-// Relies on: the tests of `is_instance_of_bound` in `bound_instance.rs`.
+// Relies on: the tests of `is_instance_of_bound` in `cargo-cgp-bound-text`.
 #[test]
 fn a_failure_that_the_missing_macro_explains_is_known() {
     const ON_APP: &str = "the trait bound `ByHand: IsProviderFor<GreeterComponent, App>` is not \
