@@ -45,10 +45,7 @@ use cargo_cgp_rustc_module_types::{
     ReadAliasOfModule, ReadAliasPaths, ReadImplHeader, ScanModuleTraits,
 };
 use cargo_cgp_rustc_rejected_derives::ScanLocalEnums;
-use cargo_cgp_rustc_trait_misuse::{
-    CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
-    SearchMarkerImpls,
-};
+use cargo_cgp_rustc_trait_misuse::{ReadMisusedDependency, TraitMisuseReaders};
 use cargo_cgp_rustc_undeclared_requirements::{
     CheckTraitAndLifetimes, PrintBoundOnSelf, PrintBoundsAsErrors, ReadAssociatedTypes,
     ReadBlanketImpls, ReadImplsWithContextParam, ReadItemsAround, ReadResolvedPaths,
@@ -101,10 +98,7 @@ delegate_components! {
         @cargo_cgp.wiring_conflicts: WiringConflictReaders,
         @cargo_cgp.check_tables: CheckTableReaders,
         @cargo_cgp.entry_generics: EntryGenericReaders,
-        ContextImplListerComponent: ReadContextImpls,
-        TypeImplListerComponent: ReadImplsForType,
-        TypeParamCounterComponent: CountOwnTypeParams,
-        MissingMarkerRecognizerComponent: SearchMarkerImpls,
+        @cargo_cgp.trait_misuse: TraitMisuseReaders,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         CompositeImplRecognizerComponent: RecognizeBuilderExpansion,
         OutputBoundListerComponent: ReadProjectionClauses,

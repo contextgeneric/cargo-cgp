@@ -10,8 +10,10 @@ extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod readers;
 mod trait_misuse;
 
+pub use readers::TraitMisuseReaders;
 pub use trait_misuse::{
     CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
     SearchMarkerImpls, names_provider_trait_in_uses,

@@ -8,14 +8,7 @@ use cargo_cgp_rustc_components::ReadProviderBlanket;
 use cargo_cgp_rustc_handle::{NameItemByDefId, ReadSourceMap, RustcFactTypes};
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_testing::with_expanded_tcx;
-use cargo_cgp_rustc_trait_misuse::{
-    CountOwnTypeParams, ReadContextImpls, ReadImplsForType, ReadMisusedDependency,
-    SearchMarkerImpls,
-};
-use cargo_cgp_trait_misuse::{
-    ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
-    TypeParamCounterComponent,
-};
+use cargo_cgp_rustc_trait_misuse::{ReadMisusedDependency, TraitMisuseReaders};
 use cgp::prelude::*;
 use rustc_middle::ty::TyCtxt;
 
@@ -31,14 +24,11 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.trait_misuse: TraitMisuseReaders,
         ComponentKeyReaderComponent: ReadProviderBlanket,
-        ContextImplListerComponent: ReadContextImpls,
         ItemNamerComponent: NameItemByDefId,
-        MissingMarkerRecognizerComponent: SearchMarkerImpls,
         MisusedDependencyRecognizerComponent: ReadMisusedDependency,
         SourceTextReaderComponent: ReadSourceMap,
-        TypeImplListerComponent: ReadImplsForType,
-        TypeParamCounterComponent: CountOwnTypeParams,
     }
 }
 

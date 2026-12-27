@@ -284,15 +284,14 @@ impl ByteRangeReader {
 
 delegate_components! {
     ProgramCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<At>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<At>,
+        @cargo_cgp.trait_misuse: AnswerFromProgram,
         ByteRangeReaderComponent: ReadRangeOfAt,
         [
-            ContextImplListerComponent,
-            TypeImplListerComponent,
-            TypeParamCounterComponent,
-            MissingMarkerRecognizerComponent,
             ProviderTraitFinderComponent,
             ConsumerTraitFinderComponent,
             ComponentKeyReaderComponent,
