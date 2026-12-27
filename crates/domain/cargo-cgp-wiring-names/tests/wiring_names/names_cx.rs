@@ -403,28 +403,14 @@ impl ByteRangeReader {
 
 delegate_components! {
     NamesCx {
-        DefIdTypeProviderComponent: UseType<&'static str>,
-        TyTypeProviderComponent: UseType<&'static str>,
-        SpanTypeProviderComponent: UseType<At>,
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types.DefIdTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.TyTypeProviderComponent: UseType<&'static str>,
+        @cargo_cgp.facts.types.SpanTypeProviderComponent: UseType<At>,
+        @cargo_cgp.wiring_names: AnswerFromLists,
         [
-            NameSlotListerComponent,
-            OtherEntryFinderComponent,
-            WrittenKeyReaderComponent,
-            ProviderHeaderFinderComponent,
-            MarkedKeyReaderComponent,
-            ComponentListerComponent,
-            KeyedConsumerFinderComponent,
-            NamedDefinitionFinderComponent,
-            ProviderNameListerComponent,
-            RequirementPrinterComponent,
-            ParamNameListerComponent,
-            ScopeReaderComponent,
             ImportPathFinderComponent,
-            HidingCrateFinderComponent,
-            ImportPathCounterComponent,
-            UsePlaceFinderComponent,
-            EditablePlaceRecognizerComponent,
-            AttributeReaderComponent,
             ItemNamerComponent,
             TypeNamerComponent,
             ProviderTraitFinderComponent,

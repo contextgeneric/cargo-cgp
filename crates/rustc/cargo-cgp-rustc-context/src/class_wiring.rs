@@ -68,12 +68,7 @@ use cargo_cgp_rustc_wiring_conflicts::{
     CompareExpansions, CompareImplsByUnifying, CompareKeysByUnifying, DescribeLookupTrait,
     ListOrphanImpls, ReadTriggerOfTableParam, RecognizeByMacroDefinition, RecognizeIsProviderFor,
 };
-use cargo_cgp_rustc_wiring_names::{
-    CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
-    SearchDefinitions, SearchProviderTraits,
-};
+use cargo_cgp_rustc_wiring_names::WiringNameReaders;
 use cargo_cgp_trait_misuse::{
     ContextImplListerComponent, MissingMarkerRecognizerComponent, TypeImplListerComponent,
     TypeParamCounterComponent,
@@ -111,6 +106,7 @@ use crate::RustcCx;
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         @cargo_cgp.getters: GetterReaders,
+        @cargo_cgp.wiring_names: WiringNameReaders,
         OrphanCandidateListerComponent: ListOrphanImpls,
         OrphanTriggerReaderComponent: ReadTriggerOfTableParam,
         CgpMacroSpanRecognizerComponent: RecognizeByMacroDefinition,
@@ -131,23 +127,6 @@ delegate_components! {
         ParamReplacerComponent: InstantiateParam,
         EntryTraitReaderComponent: RecognizeEntryTraits,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
-        NameSlotListerComponent: ReadSlotsFromHir,
-        WrittenKeyReaderComponent: ReadKeyFromSource,
-        OtherEntryFinderComponent: CompareEntries,
-        ProviderHeaderFinderComponent: ReadHeaderFromHir,
-        MarkedKeyReaderComponent: ReadMarkerImplBeside,
-        ComponentListerComponent: SearchProviderTraits,
-        KeyedConsumerFinderComponent: FindConsumerOfMarker,
-        NamedDefinitionFinderComponent: SearchDefinitions,
-        ProviderNameListerComponent: ListImplementors,
-        RequirementPrinterComponent: PrintAsCompiler,
-        ParamNameListerComponent: ReadOwnGenerics,
-        ScopeReaderComponent: ReadUseItems,
-        HidingCrateFinderComponent: SearchDefiningCrate,
-        ImportPathCounterComponent: CountPathsInModules,
-        UsePlaceFinderComponent: FindFirstUse,
-        EditablePlaceRecognizerComponent: CompareSourceFiles,
-        AttributeReaderComponent: ReadTextBeforeImpl,
         ContextImplListerComponent: ReadContextImpls,
         TypeImplListerComponent: ReadImplsForType,
         TypeParamCounterComponent: CountOwnTypeParams,

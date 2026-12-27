@@ -66,6 +66,10 @@ The crate also has two passes, which go over the errors that wait in the buffer 
 been looked up. One uses the decision, and rewords the errors on names that wiring gave. The other
 rewords the error on a provider's header that names its component without the lifetimes it takes.
 
+`WiringNameReaders` holds the answers to the questions that `cargo-cgp-wiring-names` defines. A
+context that joins `DefaultNamespace` wires them all with one entry,
+`@cargo_cgp.wiring_names: WiringNameReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
