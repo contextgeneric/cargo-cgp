@@ -197,6 +197,7 @@ impl ClassPlanner<DuplicateCheck> {
 /// Helps with the check of an entry that conflicts with another one: the check or the impl to
 /// remove.
 #[cgp_impl(new HelpDuplicateCheck)]
+#[default_impl(DuplicateCheck in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<DuplicateCheck> {
     fn class_helps(&self, mistake: &DuplicateCheck) -> Vec<String> {
         let DuplicateCheck {
@@ -271,6 +272,7 @@ impl ClassPlanner<DuplicateCheckTrait> {
 /// Helps with two check tables that share a check trait's name: merge them, or name one of the
 /// traits.
 #[cgp_impl(new HelpDuplicateCheckTrait)]
+#[default_impl(DuplicateCheckTrait in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<DuplicateCheckTrait> {
     fn class_helps(&self, mistake: &DuplicateCheckTrait) -> Vec<String> {
         let help = match &mistake.name {
@@ -312,6 +314,7 @@ impl ClassPlanner<CheckAtUnitParameters> {
 /// Helps with an entry checked at the unit parameters: the entry with the parameters that its
 /// provider implements.
 #[cgp_impl(new HelpCheckAtUnitParameters)]
+#[default_impl(CheckAtUnitParameters in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<CheckAtUnitParameters> {
     fn class_helps(&self, mistake: &CheckAtUnitParameters) -> Vec<String> {
         let CheckAtUnitParameters {
@@ -357,6 +360,7 @@ impl ClassPlanner<CheckOfNonComponent> {
 
 /// Helps with a check entry that names no component: what kind of name belongs there.
 #[cgp_impl(new HelpCheckOfNonComponent)]
+#[default_impl(CheckOfNonComponent in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<CheckOfNonComponent> {
     fn class_helps(&self, _class: &CheckOfNonComponent) -> Vec<String> {
         vec!["name the key that `#[cgp_component]` defines, such as `GreeterComponent`".to_owned()]

@@ -157,6 +157,7 @@ impl ClassPlanner<GetterReturnsNonCopy> {
 /// Helps with each getter whose owned return is not `Copy`: return a reference, in the form the
 /// return type takes, or declare the bounds that let the macro copy the field.
 #[cgp_impl(new HelpGetterReturnsNonCopy)]
+#[default_impl(GetterReturnsNonCopy in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<GetterReturnsNonCopy> {
     fn class_helps(&self, mistake: &GetterReturnsNonCopy) -> Vec<String> {
         mistake

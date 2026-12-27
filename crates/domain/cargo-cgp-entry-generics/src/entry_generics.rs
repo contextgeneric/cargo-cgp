@@ -183,6 +183,7 @@ impl ClassPlanner<LoopKeyWithoutVariable> {
 
 /// Helps with a `for` loop whose key skips its variable: where to write the variable.
 #[cgp_impl(new HelpLoopKeyWithoutVariable)]
+#[default_impl(LoopKeyWithoutVariable in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<LoopKeyWithoutVariable> {
     fn class_helps(&self, mistake: &LoopKeyWithoutVariable) -> Vec<String> {
         vec![format!(
@@ -219,6 +220,7 @@ impl ClassPlanner<GenericDefaultImpl> {
 /// Helps with a `#[default_impl]` on a generic impl: the impl for the key alone, by how the
 /// provider uses the parameter.
 #[cgp_impl(new HelpGenericDefaultImpl)]
+#[default_impl(GenericDefaultImpl in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<GenericDefaultImpl> {
     fn class_helps(&self, mistake: &GenericDefaultImpl) -> Vec<String> {
         let GenericDefaultImpl {
@@ -276,6 +278,7 @@ impl ClassPlanner<EntryParametersNotInKey> {
 /// Helps with an entry whose key skips its generic parameters: what to write in their place, and to
 /// remove them.
 #[cgp_impl(new HelpEntryParametersNotInKey)]
+#[default_impl(EntryParametersNotInKey in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<EntryParametersNotInKey> {
     fn class_helps(&self, mistake: &EntryParametersNotInKey) -> Vec<String> {
         let EntryParametersNotInKey {

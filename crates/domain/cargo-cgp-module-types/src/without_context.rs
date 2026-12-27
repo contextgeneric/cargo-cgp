@@ -53,6 +53,7 @@ impl ClassPlanner<ModuleTypeWithoutContext> {
 
 /// Helps with a module type without its context: the type with the context written.
 #[cgp_impl(new HelpModuleTypeWithoutContext)]
+#[default_impl(ModuleTypeWithoutContext in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ModuleTypeWithoutContext> {
     fn class_helps(&self, mistake: &ModuleTypeWithoutContext) -> Vec<String> {
         let context = mistake.context.as_deref().unwrap_or("…");

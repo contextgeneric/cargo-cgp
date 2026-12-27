@@ -48,6 +48,7 @@ impl ClassPlanner<MissingUseProvider> {
 /// which supplies the leading context argument the provider trait needs. There is no help when the
 /// bound cannot be written.
 #[cgp_impl(new HelpMissingUseProvider)]
+#[default_impl(MissingUseProvider in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<MissingUseProvider> {
     fn class_helps(&self, missing: &MissingUseProvider) -> Vec<String> {
         let Some(provider_trait) = missing.provider_trait.as_ref() else {

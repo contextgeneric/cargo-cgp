@@ -1,27 +1,17 @@
 //! How every shipped context answers the questions about a cause, and words each class of mistake
 //! and of resolved failure.
 
-use cargo_cgp_body_mistakes::{
-    HelpLogFieldNotLogValue, HelpQuestionMarkOnForeignError, HelpUntypedRaise,
-    HelpWrapForeignError, LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise,
-    WrapForeignError,
-};
 use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder};
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
     CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
     FixClearerComponent, IsDataState, KeepAgreedField, LeaveUnchanged, NeverGrouped, NoHelp,
     ResetField, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
-use cargo_cgp_check_tables::{
-    CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
-    HelpCheckAtUnitParameters, HelpCheckOfNonComponent, HelpDuplicateCheck,
-    HelpDuplicateCheckTrait,
-};
+use cargo_cgp_check_tables::CheckMistake;
 use cargo_cgp_data::{
     DataTraitUnimplemented, DescribeDataTraitUnimplemented, DescribeFieldAlreadySet,
     DescribeFieldNotOptional, DescribeFieldsAreOptional, DescribeFieldsNotSet,
@@ -41,11 +31,7 @@ use cargo_cgp_dispatch::{
     GroupPayloadWithoutTrait, HelpFieldlessVariant, HelpPayloadWithoutTrait, PayloadWithoutTrait,
     ReconcilePayloadWithoutTrait,
 };
-use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, HelpAutoDispatchOverlap};
-use cargo_cgp_entry_generics::{
-    EntryMistake, EntryParametersNotInKey, GenericDefaultImpl, HelpEntryParametersNotInKey,
-    HelpGenericDefaultImpl, HelpLoopKeyWithoutVariable, LoopKeyWithoutVariable,
-};
+use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_errors::{
     DescribeSourceWithoutErrorKind, HelpSourceWithoutErrorKind, ReconcileSourceWithoutErrorKind,
     SourceWithoutErrorKind,
@@ -55,15 +41,10 @@ use cargo_cgp_fields::{
     DescribeUnderivedFields, Field, FieldTypeMismatch, GroupField, HelpCopiedFieldNotCopy,
     HelpField, HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
-use cargo_cgp_getters::{GetterReturnsNonCopy, HelpGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
     BuilderStepFailure, ConsumerFailure, DataOperationFailure, Leaf, NameFieldlessVariantOfLeaf,
     OmitStepOfLeaf, ProviderFailure, RecognizeUnimplementedProviderOfLeaf, ResolvedClass,
     WrapperFailure,
-};
-use cargo_cgp_module_types::{
-    HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleTypeNotOpen,
-    ModuleTypeWithoutContext,
 };
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, NoClassHelp};
 use cargo_cgp_providers::{
@@ -71,19 +52,7 @@ use cargo_cgp_providers::{
     HelpNotAProvider, HelpWiringWithoutProviderFor, NotAProvider, ProviderForOtherArguments,
     RecognizeNotAProvider, ReconcileNotAProvider, WiringWithoutProviderFor,
 };
-use cargo_cgp_trait_misuse::{
-    CgpImplMisuse, ConsumerTraitInProviderBound, ConsumerTraitInProviderImpl,
-    HelpConsumerTraitInProviderBound, HelpConsumerTraitInProviderImpl, HelpNonCgpTraitInCgpImpl,
-    HelpProviderImplWithoutMacro, HelpProviderTraitInUses, NonCgpTraitInCgpImpl,
-    ProviderImplWithoutMacro, ProviderTraitInUses,
-};
-use cargo_cgp_undeclared_requirements::{
-    HelpUndeclaredRequirement, HelpUnimportedAbstractType, UndeclaredRequirement,
-    UnimportedAbstractType,
-};
-use cargo_cgp_undeclared_traits::{
-    HelpMissingUseProvider, HelpUndeclaredTrait, MissingUseProvider, UndeclaredTrait,
-};
+use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
     GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring,
@@ -92,25 +61,25 @@ use cargo_cgp_wiring::{
     ReconcileMissingWiring,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, HelpOrphanConflict, HelpRedirectCollision,
-    MultipleNamespaces, OrphanConflict, OverlappingWiring, RedirectCollision, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, WiringConflict,
 };
-use cargo_cgp_wiring_names::{
-    CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
-    ConsumerTraitAsKey, DerivedComponentName, HelpCgpImplProviderNotDeclared,
-    HelpComponentNotImported, HelpComponentNotInModule, HelpComponentPrivate,
-    HelpConsumerTraitAsKey, HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey,
-    HelpPathTypeNotDeclared, HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey,
-    PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
-};
+use cargo_cgp_wiring_names::UnresolvedWiringName;
 use cgp::core::component::{DefaultImpls1, UseDispatch};
 use cgp::prelude::*;
 
 /// Answers each question about a cause through a provider for the cause's struct, and for a
 /// [`Leaf`] through the one for the struct it holds. Three questions concern one kind of cause
 /// alone, so a provider for the whole [`Leaf`] answers them, without an entry for each other kind.
-/// The table words each class of mistake, and each class of a resolved failure, through a provider
-/// for the class's struct. A context that joins `DefaultNamespace` wires all of it at the path
+/// A class of a resolved failure has a provider for its struct as well.
+///
+/// The providers of a class of mistake register themselves, with
+/// `#[default_impl(Class in DefaultImpls1<ClassPlannerComponent>)]` on the one that plans it and
+/// the same for [`ClassHelperComponent`] on the one that helps with it. So a new class needs an
+/// entry here only when it never has a fix, or when it is an enum over other classes. A class that
+/// is not registered fails the check of a context that reports it, as a type without that
+/// `DefaultImpls1`.
+///
+/// A context that joins `DefaultNamespace` wires all of it at the path
 /// `@cargo_cgp.wording`, and any other context delegates the components that it needs here.
 pub struct SharedWordings;
 
@@ -133,6 +102,10 @@ delegate_components! {
 
         for <Class, Planner> in DefaultImpls1<ClassPlannerComponent> {
             @ClassPlannerComponent.Class: Planner,
+        }
+
+        for <Class, Helper> in DefaultImpls1<ClassHelperComponent> {
+            @ClassHelperComponent.Class: Helper,
         }
 
         @CauseDescriberComponent.Field: DescribeField,
@@ -333,62 +306,20 @@ delegate_components! {
         ]: AnswerNo,
         @DataStateRecognizerComponent.Leaf: UseDispatch,
 
-        @ClassPlannerComponent.[
-            WiringConflict,
-            CheckMistake,
-            EntryMistake,
-            CgpImplMisuse,
-            UnresolvedWiringName,
-        ]: UseDispatch,
-
-        @ClassHelperComponent.QuestionMarkOnForeignError: HelpQuestionMarkOnForeignError,
-        @ClassHelperComponent.UntypedRaise: HelpUntypedRaise,
-        @ClassHelperComponent.WrapForeignError: HelpWrapForeignError,
-        @ClassHelperComponent.LogFieldNotLogValue: HelpLogFieldNotLogValue,
-        @ClassHelperComponent.CompositeStepOutOfOrder: HelpCompositeStepOutOfOrder,
-        @ClassHelperComponent.DuplicateCheck: HelpDuplicateCheck,
-        @ClassHelperComponent.DuplicateCheckTrait: HelpDuplicateCheckTrait,
-        @ClassHelperComponent.CheckAtUnitParameters: HelpCheckAtUnitParameters,
-        @ClassHelperComponent.CheckOfNonComponent: HelpCheckOfNonComponent,
-        @ClassHelperComponent.CheckMistake: UseDispatch,
-        @ClassHelperComponent.AutoDispatchOverlap: HelpAutoDispatchOverlap,
-        @ClassHelperComponent.LoopKeyWithoutVariable: HelpLoopKeyWithoutVariable,
-        @ClassHelperComponent.GenericDefaultImpl: HelpGenericDefaultImpl,
-        @ClassHelperComponent.EntryParametersNotInKey: HelpEntryParametersNotInKey,
-        @ClassHelperComponent.EntryMistake: UseDispatch,
-        @ClassHelperComponent.GetterReturnsNonCopy: HelpGetterReturnsNonCopy,
-        @ClassHelperComponent.ModuleTypeNotOpen: HelpModuleTypeNotOpen,
-        @ClassHelperComponent.ModuleTypeWithoutContext: HelpModuleTypeWithoutContext,
-        @ClassHelperComponent.ConsumerTraitInProviderImpl: HelpConsumerTraitInProviderImpl,
-        @ClassHelperComponent.NonCgpTraitInCgpImpl: HelpNonCgpTraitInCgpImpl,
-        @ClassHelperComponent.ConsumerTraitInProviderBound: HelpConsumerTraitInProviderBound,
-        @ClassHelperComponent.ProviderImplWithoutMacro: HelpProviderImplWithoutMacro,
-        @ClassHelperComponent.ProviderTraitInUses: HelpProviderTraitInUses,
-        @ClassHelperComponent.CgpImplMisuse: UseDispatch,
-        @ClassHelperComponent.UndeclaredRequirement: HelpUndeclaredRequirement,
-        @ClassHelperComponent.UnimportedAbstractType: HelpUnimportedAbstractType,
-        @ClassHelperComponent.MissingUseProvider: HelpMissingUseProvider,
-        @ClassHelperComponent.UndeclaredTrait: HelpUndeclaredTrait,
-        @ClassHelperComponent.OrphanConflict: HelpOrphanConflict,
-        @ClassHelperComponent.RedirectCollision: HelpRedirectCollision,
+        // The classes that never have a fix, and the enums, which pass on to a variant's struct.
         @ClassHelperComponent.[
             DuplicateWiring,
             OverlappingWiring,
             MultipleNamespaces,
             DuplicateRedirect,
         ]: NoClassHelp,
-        @ClassHelperComponent.WiringConflict: UseDispatch,
-        @ClassHelperComponent.ConsumerTraitAsKey: HelpConsumerTraitAsKey,
-        @ClassHelperComponent.ComponentNotImported: HelpComponentNotImported,
-        @ClassHelperComponent.ComponentNotInModule: HelpComponentNotInModule,
-        @ClassHelperComponent.ComponentPrivate: HelpComponentPrivate,
-        @ClassHelperComponent.DerivedComponentName: HelpDerivedComponentName,
-        @ClassHelperComponent.KeyNamesNoComponent: HelpKeyNamesNoComponent,
-        @ClassHelperComponent.MisspelledKey: HelpMisspelledKey,
-        @ClassHelperComponent.ProviderNotDeclared: HelpProviderNotDeclared,
-        @ClassHelperComponent.CgpImplProviderNotDeclared: HelpCgpImplProviderNotDeclared,
-        @ClassHelperComponent.PathTypeNotDeclared: HelpPathTypeNotDeclared,
-        @ClassHelperComponent.UnresolvedWiringName: UseDispatch,
+        @[ClassPlannerComponent, ClassHelperComponent].[
+            WiringConflict,
+            CheckMistake,
+            EntryMistake,
+            CgpImplMisuse,
+            UnresolvedWiringName,
+        ]: UseDispatch,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

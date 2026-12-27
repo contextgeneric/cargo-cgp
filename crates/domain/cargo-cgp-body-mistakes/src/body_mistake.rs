@@ -160,6 +160,7 @@ impl ClassPlanner<QuestionMarkOnForeignError> {
 /// attribute of that method, so it holds whether or not the body already has the attribute, as each
 /// help of a body mistake does.
 #[cgp_impl(new HelpQuestionMarkOnForeignError)]
+#[default_impl(QuestionMarkOnForeignError in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<QuestionMarkOnForeignError> {
     fn class_helps(&self, mistake: &QuestionMarkOnForeignError) -> Vec<String> {
         let source = &mistake.source;
@@ -204,6 +205,7 @@ impl ClassPlanner<UntypedRaise> {
 /// Helps with an untyped `.raise_error()`: the type in the attribute or at the call, or the bound
 /// that a source which borrows needs.
 #[cgp_impl(new HelpUntypedRaise)]
+#[default_impl(UntypedRaise in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<UntypedRaise> {
     fn class_helps(&self, mistake: &UntypedRaise) -> Vec<String> {
         if let Some(SourceError {
@@ -250,6 +252,7 @@ impl ClassPlanner<WrapForeignError> {
 
 /// Helps with a `.wrap_error()` on a foreign error: the one call that raises and wraps it.
 #[cgp_impl(new HelpWrapForeignError)]
+#[default_impl(WrapForeignError in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<WrapForeignError> {
     fn class_helps(&self, mistake: &WrapForeignError) -> Vec<String> {
         let source = &mistake.source;
@@ -306,6 +309,7 @@ impl ClassPlanner<LogFieldNotLogValue> {
 /// written: the shorthand of a key that is not the value's name, or the bound of a type that has no
 /// name, or whose trait is not one of the context's.
 #[cgp_impl(new HelpLogFieldNotLogValue)]
+#[default_impl(LogFieldNotLogValue in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<LogFieldNotLogValue> {
     fn class_helps(&self, mistake: &LogFieldNotLogValue) -> Vec<String> {
         let LogFieldNotLogValue { ty, form, .. } = mistake;

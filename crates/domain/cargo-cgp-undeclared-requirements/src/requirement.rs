@@ -77,6 +77,7 @@ impl ClassPlanner<UndeclaredRequirement> {
 /// of the requirements has no declaration to write, since the others alone would pass for the whole
 /// fix.
 #[cgp_impl(new HelpUndeclaredRequirement)]
+#[default_impl(UndeclaredRequirement in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<UndeclaredRequirement> {
     fn class_helps(&self, undeclared: &UndeclaredRequirement) -> Vec<String> {
         let mut uses: Vec<&str> = Vec::new();

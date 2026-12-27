@@ -205,6 +205,7 @@ impl ClassPlanner<ConsumerTraitAsKey> {
 
 /// Helps with a consumer trait written as a key: the component that the key should name.
 #[cgp_impl(new HelpConsumerTraitAsKey)]
+#[default_impl(ConsumerTraitAsKey in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ConsumerTraitAsKey> {
     fn class_helps(&self, name: &ConsumerTraitAsKey) -> Vec<String> {
         vec![format!("name its component instead: `{}`", name.component)]
@@ -232,6 +233,7 @@ impl ClassPlanner<ComponentNotImported> {
 
 /// Helps with a component that is not in scope: the component's import.
 #[cgp_impl(new HelpComponentNotImported)]
+#[default_impl(ComponentNotImported in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ComponentNotImported> {
     fn class_helps(&self, name: &ComponentNotImported) -> Vec<String> {
         vec![format!("import it with `use {};`", name.path)]
@@ -266,6 +268,7 @@ impl ClassPlanner<ComponentNotInModule> {
 /// Helps with a component that the module of a header's trait lacks: name the trait through its
 /// component's module, or re-export the component.
 #[cgp_impl(new HelpComponentNotInModule)]
+#[default_impl(ComponentNotInModule in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ComponentNotInModule> {
     fn class_helps(&self, name: &ComponentNotInModule) -> Vec<String> {
         let ComponentNotInModule {
@@ -306,6 +309,7 @@ impl ClassPlanner<ComponentPrivate> {
 /// Helps with a component that its crate does not export: ask the crate to export it, since no edit
 /// of the program can name it.
 #[cgp_impl(new HelpComponentPrivate)]
+#[default_impl(ComponentPrivate in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ComponentPrivate> {
     fn class_helps(&self, name: &ComponentPrivate) -> Vec<String> {
         let ComponentPrivate {
@@ -357,6 +361,7 @@ impl ClassPlanner<DerivedComponentName> {
 /// Helps with a derived name that is not the component's: the component named in the header's
 /// attribute. There is no help when the program cannot name the component.
 #[cgp_impl(new HelpDerivedComponentName)]
+#[default_impl(DerivedComponentName in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<DerivedComponentName> {
     fn class_helps(&self, name: &DerivedComponentName) -> Vec<String> {
         let Some(attribute) = name.attribute.as_ref() else {
@@ -387,6 +392,7 @@ impl ClassPlanner<KeyNamesNoComponent> {
 /// Helps with a key that names no component: the component of the consumer trait that the key was
 /// guessed from.
 #[cgp_impl(new HelpKeyNamesNoComponent)]
+#[default_impl(KeyNamesNoComponent in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<KeyNamesNoComponent> {
     fn class_helps(&self, name: &KeyNamesNoComponent) -> Vec<String> {
         vec![format!(
@@ -414,6 +420,7 @@ impl ClassPlanner<MisspelledKey> {
 
 /// Helps with a key that is close to a component's name: the component.
 #[cgp_impl(new HelpMisspelledKey)]
+#[default_impl(MisspelledKey in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<MisspelledKey> {
     fn class_helps(&self, name: &MisspelledKey) -> Vec<String> {
         vec![format!("{SIMILAR_COMPONENT_MESSAGE}: `{}`", name.component)]
@@ -442,6 +449,7 @@ impl ClassPlanner<ProviderNotDeclared> {
 /// Helps with a wired provider that is not declared: a provider with a similar name. There is no
 /// help without one.
 #[cgp_impl(new HelpProviderNotDeclared)]
+#[default_impl(ProviderNotDeclared in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ProviderNotDeclared> {
     fn class_helps(&self, name: &ProviderNotDeclared) -> Vec<String> {
         let ProviderNotDeclared { key, near_miss, .. } = name;
@@ -473,6 +481,7 @@ impl ClassPlanner<CgpImplProviderNotDeclared> {
 
 /// Helps with a `#[cgp_impl]` provider that is not declared: the `new` keyword, which declares it.
 #[cgp_impl(new HelpCgpImplProviderNotDeclared)]
+#[default_impl(CgpImplProviderNotDeclared in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<CgpImplProviderNotDeclared> {
     fn class_helps(&self, name: &CgpImplProviderNotDeclared) -> Vec<String> {
         vec![format!(
@@ -504,6 +513,7 @@ impl ClassPlanner<PathTypeNotDeclared> {
 /// Helps with a type in an `@`-path that is not declared, when the type is a segment of the path by
 /// itself. There is no help for a type nested in a segment.
 #[cgp_impl(new HelpPathTypeNotDeclared)]
+#[default_impl(PathTypeNotDeclared in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<PathTypeNotDeclared> {
     fn class_helps(&self, name: &PathTypeNotDeclared) -> Vec<String> {
         let PathTypeNotDeclared {

@@ -49,6 +49,7 @@ impl ClassPlanner<ProviderTraitInUses> {
 /// Helps with a provider trait named in `#[uses]`: the consumer trait to declare instead, with the
 /// arguments that the attribute wrote, so the reader can type it as it stands.
 #[cgp_impl(new HelpProviderTraitInUses)]
+#[default_impl(ProviderTraitInUses in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ProviderTraitInUses> {
     fn class_helps(&self, misuse: &ProviderTraitInUses) -> Vec<String> {
         vec![format!(

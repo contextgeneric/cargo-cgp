@@ -1,7 +1,7 @@
 //! The wording of every class of mistake, whether or not a context has its helps.
 //!
-//! The checks here run when the target compiles. A new class joins both lists by hand, as it joins
-//! the table.
+//! The checks here run when the target compiles. A new class joins both lists by hand. Its
+//! providers register themselves, so the lists show one that is not registered.
 
 use cargo_cgp_body_mistakes::{
     LogFieldNotLogValue, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,

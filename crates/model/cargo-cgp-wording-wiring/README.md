@@ -86,6 +86,9 @@ this is required through the dependency chain:
 );
 ```
 
+For a class of mistake, the crate that defines it also registers its providers, and the table picks
+them up from there.
+
 A context may still choose another provider for any of these components. An endless lookup is not in
 the table, since `cargo-cgp-wiring-overflow` words that mistake alone. The compiler side of
 `cargo-cgp` finds the mistakes, and this crate never sees a compiler type.

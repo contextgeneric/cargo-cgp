@@ -68,6 +68,7 @@ impl ClassPlanner<CompositeStepOutOfOrder> {
 /// Helps with a step called out of order: call the producing step first, in the chain's order, or
 /// drop the call of a step that has run.
 #[cgp_impl(new HelpCompositeStepOutOfOrder)]
+#[default_impl(CompositeStepOutOfOrder in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<CompositeStepOutOfOrder> {
     fn class_helps(&self, out_of_order: &CompositeStepOutOfOrder) -> Vec<String> {
         let help = match &out_of_order.place {

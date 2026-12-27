@@ -50,6 +50,7 @@ impl ClassPlanner<ProviderImplWithoutMacro> {
 /// Helps with a provider-trait impl written without its macro: the macro that writes the marker
 /// impl with the provider impl.
 #[cgp_impl(new HelpProviderImplWithoutMacro)]
+#[default_impl(ProviderImplWithoutMacro in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ProviderImplWithoutMacro> {
     fn class_helps(&self, mistake: &ProviderImplWithoutMacro) -> Vec<String> {
         vec![format!(

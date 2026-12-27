@@ -241,6 +241,7 @@ impl ClassPlanner<RedirectCollision> {
 /// `@AreaCalculatorComponent.<Shape> Shape`, which serves every parameter value the direct entry
 /// served. There is no help when the direct entry names no provider a reader wrote.
 #[cgp_impl(new HelpRedirectCollision)]
+#[default_impl(RedirectCollision in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<RedirectCollision> {
     fn class_helps(&self, conflict: &RedirectCollision) -> Vec<String> {
         let RedirectCollision {

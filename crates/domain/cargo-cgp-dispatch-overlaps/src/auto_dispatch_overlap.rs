@@ -88,6 +88,7 @@ impl ClassPlanner<AutoDispatchOverlap> {
 
 /// Helps with an impl beside the blanket impl, by its [`OverlapTarget`].
 #[cgp_impl(new HelpAutoDispatchOverlap)]
+#[default_impl(AutoDispatchOverlap in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<AutoDispatchOverlap> {
     fn class_helps(&self, overlap: &AutoDispatchOverlap) -> Vec<String> {
         let AutoDispatchOverlap {

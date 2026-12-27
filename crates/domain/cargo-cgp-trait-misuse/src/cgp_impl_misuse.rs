@@ -93,6 +93,7 @@ impl ClassPlanner<ConsumerTraitInProviderImpl> {
 
 /// Helps with a `#[cgp_impl]` header that names a consumer trait: the provider trait to target.
 #[cgp_impl(new HelpConsumerTraitInProviderImpl)]
+#[default_impl(ConsumerTraitInProviderImpl in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ConsumerTraitInProviderImpl> {
     fn class_helps(&self, misuse: &ConsumerTraitInProviderImpl) -> Vec<String> {
         let ConsumerTraitInProviderImpl {
@@ -133,6 +134,7 @@ impl ClassPlanner<NonCgpTraitInCgpImpl> {
 /// Helps with a `#[cgp_impl]` header that names a trait of no component: make the trait a
 /// component, or drop `#[cgp_impl]`.
 #[cgp_impl(new HelpNonCgpTraitInCgpImpl)]
+#[default_impl(NonCgpTraitInCgpImpl in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<NonCgpTraitInCgpImpl> {
     fn class_helps(&self, misuse: &NonCgpTraitInCgpImpl) -> Vec<String> {
         let NonCgpTraitInCgpImpl { trait_name } = misuse;
@@ -171,6 +173,7 @@ impl ClassPlanner<ConsumerTraitInProviderBound> {
 
 /// Helps with an inner-provider bound that names a consumer trait: the provider trait to name.
 #[cgp_impl(new HelpConsumerTraitInProviderBound)]
+#[default_impl(ConsumerTraitInProviderBound in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ConsumerTraitInProviderBound> {
     fn class_helps(&self, misuse: &ConsumerTraitInProviderBound) -> Vec<String> {
         let ConsumerTraitInProviderBound {

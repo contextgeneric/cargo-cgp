@@ -80,6 +80,7 @@ impl ClassPlanner<OrphanConflict> {
 /// re-open is fixed by inheriting the namespace into a new local one instead of extending it in
 /// place.
 #[cgp_impl(new HelpOrphanConflict)]
+#[default_impl(OrphanConflict in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<OrphanConflict> {
     fn class_helps(&self, conflict: &OrphanConflict) -> Vec<String> {
         let help = match conflict.trigger {

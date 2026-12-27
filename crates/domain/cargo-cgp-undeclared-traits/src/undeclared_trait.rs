@@ -64,6 +64,7 @@ impl ClassPlanner<UndeclaredTrait> {
 /// stays named, and the help says to replace it. There is no help when the bound cannot be written,
 /// or names a trait that is not in scope.
 #[cgp_impl(new HelpUndeclaredTrait)]
+#[default_impl(UndeclaredTrait in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<UndeclaredTrait> {
     fn class_helps(&self, undeclared: &UndeclaredTrait) -> Vec<String> {
         let Some(bound) = undeclared.bound.as_ref().filter(|_| undeclared.is_in_scope) else {

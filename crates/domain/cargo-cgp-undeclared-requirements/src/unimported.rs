@@ -41,6 +41,7 @@ impl ClassPlanner<UnimportedAbstractType> {
 
 /// Helps with an abstract type used without an import: the `#[use_type(…)]` that imports it.
 #[cgp_impl(new HelpUnimportedAbstractType)]
+#[default_impl(UnimportedAbstractType in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<UnimportedAbstractType> {
     fn class_helps(&self, unimported: &UnimportedAbstractType) -> Vec<String> {
         vec![format!(

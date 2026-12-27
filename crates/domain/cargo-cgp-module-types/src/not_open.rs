@@ -87,6 +87,7 @@ impl ClassPlanner<ModuleTypeNotOpen> {
 /// Helps with module types that a definition does not open: the import that opens them, with one
 /// part for each trait and context.
 #[cgp_impl(new HelpModuleTypeNotOpen)]
+#[default_impl(ModuleTypeNotOpen in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<ModuleTypeNotOpen> {
     fn class_helps(&self, mistake: &ModuleTypeNotOpen) -> Vec<String> {
         let source = |ty: &UnopenedType| (ty.trait_name.clone(), ty.in_context.clone());
