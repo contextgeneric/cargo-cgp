@@ -36,7 +36,8 @@ pub mod log_call_types {
         /// parameter, as in `Option<&str>`. So the type meets the precondition of
         /// [`is_log_value`](super::CanCheckLogValue::is_log_value).
         pub ty: Option<Ty>,
-        /// Whether the value is the variable that has the key for a name, behind references or not.
+        /// Whether the value is the variable or the constant that has the key for a name, a
+        /// reference to it, or what it refers to.
         pub is_variable_of_key: bool,
     }
 }

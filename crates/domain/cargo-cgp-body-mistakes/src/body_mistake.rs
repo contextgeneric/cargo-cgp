@@ -73,8 +73,8 @@ pub struct LogFieldNotLogValue {
     pub ty: String,
     /// The form of the type, which decides the fix.
     pub form: LogFieldForm,
-    /// Whether each field records the variable that has its key for a name. A shorthand, as
-    /// `?user`, records that variable alone.
+    /// Whether each field records the variable or the constant that has its key for a name. A
+    /// shorthand, as `?user`, records nothing else.
     pub keys_are_variables: bool,
 }
 
@@ -242,7 +242,7 @@ fn log_field_keys(mistake: &LogFieldNotLogValue) -> Vec<String> {
 
 /// The `help` that names the fix for log fields whose type is not a `LogValue`, by the form of the
 /// type. `None` for a concrete type that no formatting shorthand logs, and where a part of the help
-/// cannot be written: the shorthand of a key that is no variable's name, or the bound of a type
+/// cannot be written: the shorthand of a key that is not the value's name, or the bound of a type
 /// that has no name, or whose trait is not one of the context's.
 pub fn log_field_not_log_value_help(mistake: &LogFieldNotLogValue) -> Option<String> {
     let LogFieldNotLogValue { ty, form, .. } = mistake;

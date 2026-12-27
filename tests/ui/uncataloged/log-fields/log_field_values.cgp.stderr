@@ -39,11 +39,15 @@ error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not 
    |
 61 |     log_info!(user = *user; "deref");
    |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
 
 error[E0277]: [CGP-E083] the log field `LIMIT` has the type `Id`, which is not a `LogValue`
   --> src/main.rs:69:13
    |
 69 |     log_info!(LIMIT = LIMIT; "constant");
    |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?LIMIT`
 
 For more information about this error, try `rustc --explain E0277`.

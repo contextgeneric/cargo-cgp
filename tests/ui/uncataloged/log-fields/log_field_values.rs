@@ -4,7 +4,7 @@
 //! The tool names each field by its key and its type without references. Its help writes the
 //! shorthand over the key, as `?user`, which records a variable `user`. The value of `log_call` is
 //! no variable, and that of `log_other_key` is a variable of another name, so neither has a help.
-//! `log_deref` and `log_constant` have none either, although the shorthand records their values.
+//! The shorthand also records a variable that the value dereferences, and a constant.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 
