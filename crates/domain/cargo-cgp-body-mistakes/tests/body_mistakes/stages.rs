@@ -4,14 +4,15 @@
 use std::cell::Cell;
 
 use cargo_cgp_body_mistakes::{
-    ErrorCallKind, LogFieldNotLogValue, LogFieldNotLogValueStage, PlanLogFieldNotLogValue,
+    ErrorCallKind, HelpLogFieldNotLogValue, HelpQuestionMarkOnForeignError, HelpUntypedRaise,
+    HelpWrapForeignError, LogFieldNotLogValue, LogFieldNotLogValueStage, PlanLogFieldNotLogValue,
     PlanQuestionMarkOnForeignError, PlanUntypedRaise, PlanWrapForeignError,
     QuestionMarkOnForeignError, QuestionMarkOnForeignErrorStage, UntypedRaise, UntypedRaiseStage,
     WrapForeignError, WrapForeignErrorStage,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage as _, DiagnosticReader, DiagnosticReaderComponent, DiagnosticTypeProviderComponent,
     FactCxBuilder, FactCxBuilderComponent, HasDiagnosticType, StageComponent,
@@ -69,7 +70,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 
 delegate_components! {
     TestEmitter {
-        open { ClassPlannerComponent };
+        open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag>,
         SpanTypeProviderComponent: UseType<&'static str>,
@@ -83,9 +84,13 @@ delegate_components! {
         ]>,
 
         @ClassPlannerComponent.WrapForeignError: PlanWrapForeignError,
+        @ClassHelperComponent.WrapForeignError: HelpWrapForeignError,
         @ClassPlannerComponent.QuestionMarkOnForeignError: PlanQuestionMarkOnForeignError,
+        @ClassHelperComponent.QuestionMarkOnForeignError: HelpQuestionMarkOnForeignError,
         @ClassPlannerComponent.UntypedRaise: PlanUntypedRaise,
+        @ClassHelperComponent.UntypedRaise: HelpUntypedRaise,
         @ClassPlannerComponent.LogFieldNotLogValue: PlanLogFieldNotLogValue,
+        @ClassHelperComponent.LogFieldNotLogValue: HelpLogFieldNotLogValue,
     }
 }
 

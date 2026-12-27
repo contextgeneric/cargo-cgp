@@ -2,8 +2,10 @@
 //! and of resolved failure.
 
 use cargo_cgp_body_mistakes::{
-    LogFieldNotLogValue, PlanLogFieldNotLogValue, PlanQuestionMarkOnForeignError, PlanUntypedRaise,
-    PlanWrapForeignError, QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
+    HelpLogFieldNotLogValue, HelpQuestionMarkOnForeignError, HelpUntypedRaise,
+    HelpWrapForeignError, LogFieldNotLogValue, PlanLogFieldNotLogValue,
+    PlanQuestionMarkOnForeignError, PlanUntypedRaise, PlanWrapForeignError,
+    QuestionMarkOnForeignError, UntypedRaise, WrapForeignError,
 };
 use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
@@ -455,6 +457,11 @@ delegate_components! {
             CgpImplMisuse,
             UnresolvedWiringName,
         ]: UseDispatch,
+
+        @ClassHelperComponent.QuestionMarkOnForeignError: HelpQuestionMarkOnForeignError,
+        @ClassHelperComponent.UntypedRaise: HelpUntypedRaise,
+        @ClassHelperComponent.WrapForeignError: HelpWrapForeignError,
+        @ClassHelperComponent.LogFieldNotLogValue: HelpLogFieldNotLogValue,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,
