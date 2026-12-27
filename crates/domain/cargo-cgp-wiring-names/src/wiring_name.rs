@@ -392,9 +392,9 @@ impl ClassHelper<KeyNamesNoComponent> {
 /// Plans a key that is close to a component's name (`[CGP-E042]`).
 #[cgp_impl(new PlanMisspelledKey)]
 impl ClassPlanner<MisspelledKey> {
-    fn plan_class(&self, class: &MisspelledKey) -> ClassPlan {
+    fn plan_class(&self, name: &MisspelledKey) -> ClassPlan {
         ClassPlan {
-            header: unknown_key_header(&class.key),
+            header: unknown_key_header(&name.key),
             notes: Vec::new(),
         }
     }
@@ -407,11 +407,8 @@ impl ClassPlanner<MisspelledKey> {
 /// Helps with a key that is close to a component's name: the component.
 #[cgp_impl(new HelpMisspelledKey)]
 impl ClassHelper<MisspelledKey> {
-    fn class_helps(&self, class: &MisspelledKey) -> Vec<String> {
-        vec![format!(
-            "{SIMILAR_COMPONENT_MESSAGE}: `{}`",
-            class.component
-        )]
+    fn class_helps(&self, name: &MisspelledKey) -> Vec<String> {
+        vec![format!("{SIMILAR_COMPONENT_MESSAGE}: `{}`", name.component)]
     }
 }
 

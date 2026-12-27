@@ -2,8 +2,8 @@
 //!
 //! The provider of each shape's header words its rustc-free model, here over hand-built conflicts,
 //! as does the one of the redirect collision's help. The decision fills the same models in from the
-//! facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an
-//! `@`-path renders in bare notation (no `Path!(…)` wrapper).
+//! facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an `@`-path renders in
+//! bare notation (no `Path!(…)` wrapper).
 
 use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
 use cargo_cgp_wiring_conflicts::{
@@ -144,8 +144,9 @@ fn redirect_of_generic_component_names_a_generic_key() {
     };
     assert_eq!(
         HelpRedirectCollision::class_helps(&(), &conflict),
-        ["wire the provider `UseDelegate<AreaTable>` with the key \
-             `@AreaCalculatorComponent.<Shape> Shape`"],
+        [
+            "wire the provider `UseDelegate<AreaTable>` with the key `@AreaCalculatorComponent.<Shape> Shape`"
+        ],
     );
 
     let conflict = RedirectCollision {

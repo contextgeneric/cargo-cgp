@@ -239,8 +239,8 @@ cargo-cgp-bound-text = { version = "=0.2.0", path = "crates/text/cargo-cgp-bound
 cargo-cgp-text-pass = { version = "=0.2.0", path = "crates/text/cargo-cgp-text-pass" }
 # What a handler makes of an input that is its own, and the list that tries handlers in order.
 cargo-cgp-claim = { version = "=0.2.0", path = "crates/model/cargo-cgp-claim" }
-# The plan of a reshaped diagnostic: its header, notes, and helps, which of rustc's spans stay, and
-# the component that asks for it.
+# The plan of a reshaped diagnostic: its header, its notes, and which of rustc's spans stay. Also
+# the components that ask for the plan and for the helps.
 cargo-cgp-plan = { version = "=0.2.0", path = "crates/model/cargo-cgp-plan" }
 # The key of a wiring entry, and whether a rendered key can be pasted as one.
 cargo-cgp-wiring-key = { version = "=0.2.0", path = "crates/model/cargo-cgp-wiring-key" }

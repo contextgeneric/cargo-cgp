@@ -63,7 +63,12 @@ impl HasField<Symbol!("names")> for NamesCx<'_> {
 delegate_components! {
     <'a> NamesCx<'a> {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, FailureClassWorderComponent]: SharedWordings,
+        [
+            CauseDescriberComponent,
+            CauseGrouperComponent,
+            CauseHelperComponent,
+            FailureClassWorderComponent,
+        ]: SharedWordings,
     }
 }
 
