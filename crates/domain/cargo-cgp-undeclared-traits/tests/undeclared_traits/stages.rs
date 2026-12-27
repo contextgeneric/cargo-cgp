@@ -116,11 +116,10 @@ fn error(message: Option<&'static str>, help: Option<&'static str>) -> TestDiag 
 }
 
 /// The header of the reshape that `claim` holds, or `None` for another claim.
-fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<String> {
+fn reshaped(claim: Option<Claim<Reshape>>) -> Option<String> {
     let Some(Claim::Take(reshape)) = claim else {
         return None;
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, SpanPolicy::Primary);
     Some(reshape.plan.header)
 }

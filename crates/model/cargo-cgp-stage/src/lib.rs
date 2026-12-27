@@ -17,7 +17,7 @@ pub use buffered::{
     UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
-pub use class_reshape::{ReshapeBesideFix, ReshapeOf};
+pub use class_reshape::ReshapeOf;
 pub use fact_cx::{FactCxBuilder, FactCxBuilderComponent, HasFactCx};
 pub use read::{
     ArgumentReader, ArgumentReaderComponent, CanReadArgument, CanReadDiagnostic, CanReadNotes,

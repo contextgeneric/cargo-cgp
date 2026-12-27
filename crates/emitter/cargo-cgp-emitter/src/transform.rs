@@ -2,7 +2,7 @@
 
 use cargo_cgp_buffer::BufEntry;
 use cargo_cgp_facts::HasSpanType;
-use cargo_cgp_rustc_diag::{apply_reshape, bound_candidate_lists, push_suggestion};
+use cargo_cgp_rustc_diag::{apply_reshape, bound_candidate_lists};
 use cargo_cgp_stage::{CanRunStage, HasDiagnosticType, HasReshapeType, Reshape};
 use cgp::prelude::*;
 
@@ -25,7 +25,7 @@ use crate::{
     HasEmitterCoreType.{open EmitterCore},
     HasDiagnosticType.{Diagnostic = DiagInner},
     HasSpanType.{Span = Span},
-    HasReshapeType.{open Reshape},
+    HasReshapeType.{Reshape = Reshape},
 )]
 pub mod diagnostic_transform {
     use cargo_cgp_claim::Claim;
@@ -37,7 +37,7 @@ pub mod diagnostic_transform {
     use super::{
         BufEntry, CanDropMacroSuggestions, CanPostprocess, CanResolveDiagnostic, CanRunStage,
         EmitterCore, HasDiagnosticType, HasEmitterCore, HasEmitterCoreType, HasReshapeType,
-        HasSpanType, Reshape, Resolution, apply_reshape, bound_candidate_lists, push_suggestion,
+        HasSpanType, Reshape, Resolution, apply_reshape, bound_candidate_lists,
         transform_or_original,
     };
 
@@ -45,11 +45,8 @@ pub mod diagnostic_transform {
     /// The wording and the span go first, then the post-processing of a rewritten diagnostic. The
     /// core then records its spans and buffers it.
     fn reshape(&mut self, mut diag: Diagnostic, reshape: Reshape) {
-        let Reshape { plan, span, fix } = reshape;
+        let Reshape { plan, span } = reshape;
         apply_reshape(&mut diag, plan, span);
-        if let Some(fix) = fix {
-            push_suggestion(&mut diag, fix.message, fix.parts, fix.machine_applicable);
-        }
         self.postprocess(&mut diag, Origin::Rewritten);
         self.emitter_core().finish_reshaped(diag);
     }

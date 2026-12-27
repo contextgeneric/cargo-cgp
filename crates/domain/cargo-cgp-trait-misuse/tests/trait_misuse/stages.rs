@@ -124,7 +124,7 @@ impl CanEditBuffer for TestEmitter {
     fn reshape_first(
         &mut self,
         _is_use: &dyn Fn(&TestDiag) -> bool,
-        _reshape: Reshape<Self>,
+        _reshape: Reshape,
     ) -> Option<At> {
         unreachable!("no stage here reshapes a buffered diagnostic");
     }
@@ -141,11 +141,10 @@ fn emitter() -> TestEmitter {
 }
 
 /// The header of the reshape that `claim` holds, or `None` for another claim.
-fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<String> {
+fn reshaped(claim: Option<Claim<Reshape>>) -> Option<String> {
     let Some(Claim::Take(reshape)) = claim else {
         return None;
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, SpanPolicy::Primary);
     Some(reshape.plan.header)
 }

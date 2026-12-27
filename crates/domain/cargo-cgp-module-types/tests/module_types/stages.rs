@@ -162,7 +162,6 @@ fn each_mistake_is_reshaped() {
         };
         assert_eq!(reshape.plan.header, header);
         assert_eq!(reshape.span, SpanPolicy::Primary);
-        assert_eq!(reshape.fix, None);
     }
 }
 

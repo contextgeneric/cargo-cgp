@@ -143,7 +143,6 @@ fn an_overlap_is_reshaped_at_both_impls() {
          impl for `printed String` overlaps it"
     );
     assert_eq!(reshape.span, SpanPolicy::Keep);
-    assert_eq!(reshape.fix, None);
     assert!(emitter("T").run_stage(Some(()), &CONFLICT).is_none());
 }
 

@@ -119,7 +119,6 @@ fn an_owned_return_is_reshaped() {
          not `Copy`"
     );
     assert_eq!(reshape.span, SpanPolicy::Primary);
-    assert_eq!(reshape.fix, None);
     assert!(emitter("u8").run_stage(Some(()), &NOT_COPY).is_none());
 }
 

@@ -130,7 +130,6 @@ fn a_step_called_too_early_is_reshaped() {
          `build_config` in the chain that `#[use_builder]` declares"
     );
     assert_eq!(reshape.span, SpanPolicy::Primary);
-    assert_eq!(reshape.fix, None);
     let mut by_hand = shop();
     by_hand.composites.clear();
     assert!(emitter(by_hand).run_stage(Some(()), &UNBOUNDED).is_none());

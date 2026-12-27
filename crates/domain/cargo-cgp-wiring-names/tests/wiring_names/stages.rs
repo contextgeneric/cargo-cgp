@@ -164,11 +164,10 @@ fn each_mistake_is_reported_by_its_stage() {
     };
     let key = header_of(&diag(782, "expected a type, found a trait"), "");
     assert!(key.plan.header.starts_with("[CGP-E040]"));
-    assert_eq!(key.fix, None);
 
     let derived = header_of(&diag(107, MISSING_GENERICS), "#[cgp_provider]\n");
     assert!(derived.plan.header.starts_with("[CGP-E070]"));
-    assert!(derived.fix.is_none() && derived.plan.helps.len() == 1);
+    assert_eq!(derived.plan.helps.len(), 1);
 
     let mut cx = handle("#[cgp_provider]\n").expect("a handle").clone();
     cx.marked = vec![("GreetHello", "here::GreeterComponent")];
@@ -179,7 +178,7 @@ fn each_mistake_is_reported_by_its_stage() {
         panic!("the stage reshapes the error on a private key");
     };
     assert!(private.plan.header.starts_with("[CGP-E041]"));
-    assert!(private.fix.is_none() && private.plan.helps.len() == 1);
+    assert_eq!(private.plan.helps.len(), 1);
 }
 
 // Property: of the two errors on one header, the first is reworded and the second dropped, in

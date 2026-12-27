@@ -117,12 +117,9 @@ fn emitter() -> TestEmitter {
 
 /// The header of the reshape that `claim` holds, and the spans that stay, or `None` for another
 /// claim.
-fn reshaped(claim: Option<Claim<Reshape<TestEmitter>>>) -> Option<(String, SpanPolicy)> {
+fn reshaped(claim: Option<Claim<Reshape>>) -> Option<(String, SpanPolicy)> {
     match claim {
-        Some(Claim::Take(reshape)) => {
-            assert_eq!(reshape.fix, None);
-            Some((reshape.plan.header, reshape.span))
-        }
+        Some(Claim::Take(reshape)) => Some((reshape.plan.header, reshape.span)),
         _ => None,
     }
 }

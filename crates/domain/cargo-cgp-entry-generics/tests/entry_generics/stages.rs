@@ -87,12 +87,11 @@ const UNBOUND: TestDiag = TestDiag {
 
 /// The header of the reshape that `emitter` makes of [`UNBOUND`] in a program of `impls`.
 fn report(emitter: &mut TestEmitter, impls: Vec<ProgramImpl>) -> String {
-    let claim: Option<Claim<Reshape<TestEmitter>>> = emitter.run_stage(handle_of(impls), &UNBOUND);
+    let claim: Option<Claim<Reshape>> = emitter.run_stage(handle_of(impls), &UNBOUND);
     let Some(Claim::Take(reshape)) = claim else {
         panic!("the stages reshape the error");
     };
     assert_eq!(reshape.span, SpanPolicy::Primary);
-    assert_eq!(reshape.fix, None);
     reshape.plan.header
 }
 

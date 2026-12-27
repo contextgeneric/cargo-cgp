@@ -155,7 +155,6 @@ fn each_mistake_is_reshaped_by_its_own_stage() {
         };
         assert_eq!(reshape.plan.header, header);
         assert_eq!(reshape.span, SpanPolicy::Primary);
-        assert_eq!(reshape.fix, None);
         let mut nothing = emitter();
         nothing.program = ProgramCx::default();
         let claim = nothing.run_stage(Some(()), &error(code, message));

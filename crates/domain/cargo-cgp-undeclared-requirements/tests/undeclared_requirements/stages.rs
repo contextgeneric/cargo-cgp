@@ -85,7 +85,7 @@ impl CanEditBuffer for TestEmitter {
     fn reshape_first(
         &mut self,
         is_use: &dyn Fn(&TestDiag) -> bool,
-        reshape: Reshape<Self>,
+        reshape: Reshape,
     ) -> Option<ByteRange> {
         let first = self.buffered.iter().position(is_use)?;
         let caret = self.buffered[first].caret;
@@ -144,11 +144,10 @@ fn unresolved(message: &'static str, caret: ByteRange) -> TestDiag {
 }
 
 /// What `claim` does: the plan of its reshape, whose spans are `span`.
-fn plan_of(claim: Option<Claim<Reshape<TestEmitter>>>, span: SpanPolicy) -> ClassPlan {
+fn plan_of(claim: Option<Claim<Reshape>>, span: SpanPolicy) -> ClassPlan {
     let Some(Claim::Take(reshape)) = claim else {
         panic!("the claim is no reshape: {claim:?}");
     };
-    assert_eq!(reshape.fix, None);
     assert_eq!(reshape.span, span);
     reshape.plan
 }

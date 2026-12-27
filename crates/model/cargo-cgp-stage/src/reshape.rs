@@ -1,9 +1,10 @@
-//! The edits a reshaping stage makes to a diagnostic, as values over the context's span type.
+//! The edits that replace a diagnostic's wording, as values: the reshape of a stage, and the
+//! structured suggestion that the pass over unresolved names adds.
 
 use cargo_cgp_facts::HasSpanType;
 use cgp::prelude::*;
 
-/// The edits of a reshaping stage.
+/// The edits of a diagnostic, over the context's span type.
 #[cgp_module(HasReshapeType)]
 #[use_type(HasSpanType.Span)]
 pub mod reshape_types {
@@ -31,26 +32,10 @@ pub mod reshape_types {
         pub plan: ClassPlan,
         /// Which of rustc's spans stay.
         pub span: SpanPolicy,
-        /// A fix added as a structured suggestion after the plan's helps, boxed since few stages
-        /// give one.
-        pub fix: Option<Box<Suggestion>>,
     }
 
-    /// The reshape most stages make: `plan` over `span`, without a fix.
+    /// The reshape that writes `plan` over `span`.
     pub fn new_reshape(plan: ClassPlan, span: SpanPolicy) -> Reshape {
-        Reshape {
-            plan,
-            span,
-            fix: None,
-        }
-    }
-
-    /// The reshape that writes `plan` over `span` and then adds `fix`.
-    pub fn new_reshape_with_fix(plan: ClassPlan, span: SpanPolicy, fix: Suggestion) -> Reshape {
-        Reshape {
-            plan,
-            span,
-            fix: Some(Box::new(fix)),
-        }
+        Reshape { plan, span }
     }
 }

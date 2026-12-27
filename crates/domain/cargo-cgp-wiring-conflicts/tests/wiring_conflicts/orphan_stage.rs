@@ -50,7 +50,7 @@ delegate_components! {
 
 /// What the stage claims, and how many fact contexts it built, for `diag` in a program with one
 /// registration at bytes 10 to 20.
-fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter>>>, usize) {
+fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape>>, usize) {
     let mut emitter = TestEmitter {
         facts: TestFactCx {
             candidates: vec![registration("GreeterComponent", bytes(10, 20))],
@@ -92,7 +92,6 @@ fn an_orphan_error_on_a_registration_is_reshaped() {
              namespace `AppNamespace`"
         );
         assert_eq!(reshape.span, SpanPolicy::Primary);
-        assert_eq!(reshape.fix, None);
     }
 }
 

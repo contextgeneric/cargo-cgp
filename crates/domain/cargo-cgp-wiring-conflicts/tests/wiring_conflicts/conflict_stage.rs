@@ -75,7 +75,7 @@ delegate_components! {
 }
 
 /// What the stage claims for `diag`, and how many fact contexts it built.
-fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape<TestEmitter>>>, usize) {
+fn run(handle: Option<()>, diag: &TestDiag) -> (Option<Claim<Reshape>>, usize) {
     let mut emitter = TestEmitter {
         built: Cell::new(0),
     };
@@ -116,7 +116,6 @@ fn an_error_on_a_key_wired_twice_is_reported_once() {
             )
         );
         assert_eq!(reshape.span, SpanPolicy::Keep);
-        assert_eq!(reshape.fix, None);
     }
     assert_eq!(run(Some(()), &error(PROVIDER_FOR)).0, Some(Claim::Drop));
 }
