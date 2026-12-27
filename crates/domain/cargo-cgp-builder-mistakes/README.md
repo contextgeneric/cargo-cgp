@@ -14,9 +14,9 @@ crate holds that mistake with its code, message, and suggested fix:
 
 ```rust
 use cargo_cgp_builder_mistakes::{
-    CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
+    CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder, StepPlace,
 };
-use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
 use cgp::prelude::*;
 
 /// A context that words this one class of mistake.
@@ -25,6 +25,7 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanCompositeStepOutOfOrder,
+        ClassHelperComponent: HelpCompositeStepOutOfOrder,
     }
 }
 
@@ -43,7 +44,7 @@ assert_eq!(
      in the chain that `#[use_builder]` declares",
 );
 assert_eq!(
-    plan.helps,
+    App.class_helps(&mistake),
     ["call `build_config` first, as the chain declares"],
 );
 ```

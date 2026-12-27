@@ -11,7 +11,9 @@ use cargo_cgp_bounds::{
     AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
     HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    CompositeStepOutOfOrder, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder,
+};
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
     CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
@@ -462,6 +464,7 @@ delegate_components! {
         @ClassHelperComponent.UntypedRaise: HelpUntypedRaise,
         @ClassHelperComponent.WrapForeignError: HelpWrapForeignError,
         @ClassHelperComponent.LogFieldNotLogValue: HelpLogFieldNotLogValue,
+        @ClassHelperComponent.CompositeStepOutOfOrder: HelpCompositeStepOutOfOrder,
 
         @FailureClassWorderComponent.ProviderFailure: WordProviderFailure,
         @FailureClassWorderComponent.DataOperationFailure: WordDataOperationFailure,

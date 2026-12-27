@@ -3,10 +3,12 @@
 
 use std::cell::Cell;
 
-use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrderStage, PlanCompositeStepOutOfOrder};
+use cargo_cgp_builder_mistakes::{
+    CompositeStepOutOfOrderStage, HelpCompositeStepOutOfOrder, PlanCompositeStepOutOfOrder,
+};
 use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
-use cargo_cgp_plan::{ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReader, ArgumentReaderComponent, CanRunStage as _, DiagnosticReader,
     DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
@@ -93,6 +95,7 @@ delegate_components! {
         FactCxBuilderComponent: CountProgramCx,
         StageComponent: CompositeStepOutOfOrderStage,
         ClassPlannerComponent: PlanCompositeStepOutOfOrder,
+        ClassHelperComponent: HelpCompositeStepOutOfOrder,
     }
 }
 

@@ -3,7 +3,9 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/builder-mistakes.md`.
 
-use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_plan::{
+    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
+};
 use cgp::prelude::*;
 
 use crate::code::COMPOSITE_STEP_OUT_OF_ORDER;
@@ -31,47 +33,48 @@ pub enum StepPlace {
     Earlier,
 }
 
-/// Word a [`CompositeStepOutOfOrder`] into the `[CGP-E072]` header that replaces the raw `E0599`.
-/// The raw message names only a type parameter. The header names the step, and either its input
-/// with the step that produces it, or that the step has run.
-pub fn plan_composite_step_out_of_order(out_of_order: &CompositeStepOutOfOrder) -> String {
-    let step = &out_of_order.step;
-    match &out_of_order.place {
-        StepPlace::Later { input, producer } => format!(
-            "[{COMPOSITE_STEP_OUT_OF_ORDER}] the builder step `{step}` runs on `{input}`, the \
-             output of `{producer}` in the chain that `#[use_builder]` declares",
-        ),
-        StepPlace::Earlier => format!(
-            "[{COMPOSITE_STEP_OUT_OF_ORDER}] the builder step `{step}` is called again, after the \
-             chain that `#[use_builder]` declares has run it",
-        ),
-    }
-}
-
-/// The `help` accompanying the header: call the producing step first, in the chain's order, or drop
-/// the call of a step that has run.
-pub fn composite_step_out_of_order_help(out_of_order: &CompositeStepOutOfOrder) -> String {
-    match &out_of_order.place {
-        StepPlace::Later { producer, .. } => {
-            format!("call `{producer}` first, as the chain declares")
-        }
-        StepPlace::Earlier => format!("remove this call of `{}`", out_of_order.step),
-    }
-}
-
 /// Plans a `#[cgp_builder]` body that calls a step before the step whose output it runs on, or a
 /// second time (`[CGP-E072]`).
+///
+/// rustc's message names only a type parameter. The header names the step, and either its input
+/// with the step that produces it, or that the step has run.
 #[cgp_impl(new PlanCompositeStepOutOfOrder)]
 impl ClassPlanner<CompositeStepOutOfOrder> {
-    fn plan_class(&self, class: &CompositeStepOutOfOrder) -> ClassPlan {
+    fn plan_class(&self, out_of_order: &CompositeStepOutOfOrder) -> ClassPlan {
+        let step = &out_of_order.step;
+        let header = match &out_of_order.place {
+            StepPlace::Later { input, producer } => format!(
+                "[{COMPOSITE_STEP_OUT_OF_ORDER}] the builder step `{step}` runs on `{input}`, the \
+                 output of `{producer}` in the chain that `#[use_builder]` declares",
+            ),
+            StepPlace::Earlier => format!(
+                "[{COMPOSITE_STEP_OUT_OF_ORDER}] the builder step `{step}` is called again, after \
+                 the chain that `#[use_builder]` declares has run it",
+            ),
+        };
         ClassPlan {
-            header: plan_composite_step_out_of_order(class),
+            header,
             notes: Vec::new(),
-            helps: vec![composite_step_out_of_order_help(class)],
+            helps: Vec::new(),
         }
     }
 
     fn span_policy(&self, _class: &CompositeStepOutOfOrder) -> SpanPolicy {
         SpanPolicy::Primary
+    }
+}
+
+/// Helps with a step called out of order: call the producing step first, in the chain's order, or
+/// drop the call of a step that has run.
+#[cgp_impl(new HelpCompositeStepOutOfOrder)]
+impl ClassHelper<CompositeStepOutOfOrder> {
+    fn class_helps(&self, out_of_order: &CompositeStepOutOfOrder) -> Vec<String> {
+        let help = match &out_of_order.place {
+            StepPlace::Later { producer, .. } => {
+                format!("call `{producer}` first, as the chain declares")
+            }
+            StepPlace::Earlier => format!("remove this call of `{}`", out_of_order.step),
+        };
+        vec![help]
     }
 }
