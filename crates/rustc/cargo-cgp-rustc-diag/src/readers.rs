@@ -63,8 +63,8 @@ pub fn is_question_mark_cascade(diag: &DiagInner) -> bool {
 /// arguments that its translatable message names (`item_kind`, `item_ident`), which the
 /// resolution-class `E0599`s ("no variant named …") do not carry. The probe replaces the message
 /// with a plain string in two cases. That of the method-bounds `E0599` rules this shape out. Where
-/// several traits declare the item, the string says again that no method is named so
-/// ([`is_no_method_text`]), also when the diagnostic goes on to list unmet bounds.
+/// rustc lists several traits that declare the item, the string says again that no method is named
+/// so ([`is_no_method_text`]), also when the diagnostic goes on to list unmet bounds.
 pub fn is_no_matching_item(diag: &DiagInner) -> bool {
     diag.code == Some(E0599)
         && main_message_text(diag).is_none_or(is_no_method_text)

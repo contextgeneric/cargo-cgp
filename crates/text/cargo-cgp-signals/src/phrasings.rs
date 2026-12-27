@@ -32,9 +32,10 @@ pub fn is_method_bounds_text(text: &str) -> bool {
 
 /// Whether a main message is the plain form of the method probe's "no method named `…` found for …
 /// in the current scope". rustc writes this form over its usual, translatable message, and also
-/// over that of the method-bounds shape, when more than one trait declares an item of the name. A
-/// component always has two, its consumer trait and its provider trait. A *resolution*-class
-/// `E0599` ("no variant named …", "no associated item named …") is not one of them.
+/// over that of the method-bounds shape, when it lists more than one trait that declares an item of
+/// the name. A component gives two, its consumer trait and its provider trait, where the provider
+/// trait is not in scope. A *resolution*-class `E0599` ("no variant named …", "no associated item
+/// named …") is not one of them.
 pub fn is_no_method_text(text: &str) -> bool {
     text.starts_with("no method named `") && text.ends_with(" in the current scope")
 }
