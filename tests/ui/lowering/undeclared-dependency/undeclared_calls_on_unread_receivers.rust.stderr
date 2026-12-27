@@ -1,7 +1,7 @@
 error[E0599]: the method `greet` exists for enum `Option<&Friend>`, but its trait bounds were not satisfied
-   --> src/main.rs:33:21
+   --> src/main.rs:34:21
     |
- 33 |     friends.first().greet()
+ 34 |     friends.first().greet()
     |                     ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:1
@@ -11,47 +11,47 @@ error[E0599]: the method `greet` exists for enum `Option<&Friend>`, but its trai
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-   --> src/main.rs:20:5
+   --> src/main.rs:21:5
     |
- 19 | pub trait CanGreet {
- 20 |     fn greet(&self) -> u32;
+ 20 | pub trait CanGreet {
+ 21 |     fn greet(&self) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^
- 21 | }
+ 22 | }
     |
 note: trait bound `Option<&Friend>: Greeter<Option<&Friend>>` was not satisfied
-   --> src/main.rs:18:1
+   --> src/main.rs:19:1
     |
- 18 | #[cgp_component(Greeter)]
+ 19 | #[cgp_component(Greeter)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     |           ^^^^^^^^
 note: the method `greet` exists on the type `&Friend`
-   --> src/main.rs:20:5
+   --> src/main.rs:21:5
     |
- 20 |     fn greet(&self) -> u32;
+ 21 |     fn greet(&self) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-   --> src/main.rs:19:1
+   --> src/main.rs:20:1
     |
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     | ^^^^^^^^^^^^^^^^^^
- 20 |     fn greet(&self) -> u32;
+ 21 |     fn greet(&self) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 33 -     friends.first().greet()
- 33 +     Option::<&Friend>::greet()
+ 34 -     friends.first().greet()
+ 34 +     Option::<&Friend>::greet()
     |
 help: consider using `Option::expect` to unwrap the `&Friend` value, panicking if the value is an `Option::None`
     |
- 33 |     friends.first().expect("REASON").greet()
+ 34 |     friends.first().expect("REASON").greet()
     |                    +++++++++++++++++
 
 error[E0599]: the method `greet` exists for struct `String`, but its trait bounds were not satisfied
-   --> src/main.rs:41:19
+   --> src/main.rs:42:19
     |
- 41 |     String::new().greet() + friend.greet()
+ 42 |     String::new().greet() + friend.greet()
     |                   ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
@@ -61,98 +61,98 @@ error[E0599]: the method `greet` exists for struct `String`, but its trait bound
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-   --> src/main.rs:20:5
+   --> src/main.rs:21:5
     |
- 19 | pub trait CanGreet {
- 20 |     fn greet(&self) -> u32;
+ 20 | pub trait CanGreet {
+ 21 |     fn greet(&self) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^
- 21 | }
+ 22 | }
     |
 note: the following trait bounds were not satisfied:
       `String: Greeter<String>`
       `str: Sized`
-   --> src/main.rs:18:1
+   --> src/main.rs:19:1
     |
- 18 | #[cgp_component(Greeter)]
+ 19 | #[cgp_component(Greeter)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     |           ^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-   --> src/main.rs:19:1
+   --> src/main.rs:20:1
     |
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     | ^^^^^^^^^^^^^^^^^^
- 20 |     fn greet(&self) -> u32;
+ 21 |     fn greet(&self) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 41 -     String::new().greet() + friend.greet()
- 41 +     String::greet() + friend.greet()
+ 42 -     String::new().greet() + friend.greet()
+ 42 +     String::greet() + friend.greet()
     |
 help: consider relaxing the type parameter's implicit `Sized` bound
     |
- 18 | #[cgp_component(Greeter)]: ?Sized
+ 19 | #[cgp_component(Greeter)]: ?Sized
     |                          ++++++++
 help: consider relaxing the type parameter's implicit `Sized` bound
     |
- 18 | #[cgp_component(Greeter)]: ?Sized
+ 19 | #[cgp_component(Greeter)]: ?Sized
     |                          ++++++++
 
 error[E0599]: the method `greet` exists for reference `&str`, but its trait bounds were not satisfied
-  --> src/main.rs:47:17
+  --> src/main.rs:48:17
    |
-47 |     self.name().greet()
+48 |     self.name().greet()
    |                 ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:20:5
+  --> src/main.rs:21:5
    |
-19 | pub trait CanGreet {
-20 |     fn greet(&self) -> u32;
+20 | pub trait CanGreet {
+21 |     fn greet(&self) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^
-21 | }
+22 | }
    |
 note: the following trait bounds were not satisfied:
       `&str: Greeter<&str>`
       `str: Sized`
-  --> src/main.rs:18:1
+  --> src/main.rs:19:1
    |
-18 | #[cgp_component(Greeter)]
+19 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | pub trait CanGreet {
+20 | pub trait CanGreet {
    |           ^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-  --> src/main.rs:19:1
+  --> src/main.rs:20:1
    |
-19 | pub trait CanGreet {
+20 | pub trait CanGreet {
    | ^^^^^^^^^^^^^^^^^^
-20 |     fn greet(&self) -> u32;
+21 |     fn greet(&self) -> u32;
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-47 -     self.name().greet()
-47 +     str::greet()
+48 -     self.name().greet()
+48 +     str::greet()
    |
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 
 error[E0599]: the method `greet` exists for enum `Option<&__Context__>`, but its trait bounds were not satisfied
-   --> src/main.rs:52:16
+   --> src/main.rs:53:16
     |
- 52 |     Some(self).greet()
+ 53 |     Some(self).greet()
     |                ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:1
@@ -162,88 +162,88 @@ error[E0599]: the method `greet` exists for enum `Option<&__Context__>`, but its
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-   --> src/main.rs:20:5
+   --> src/main.rs:21:5
     |
- 19 | pub trait CanGreet {
- 20 |     fn greet(&self) -> u32;
+ 20 | pub trait CanGreet {
+ 21 |     fn greet(&self) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^
- 21 | }
+ 22 | }
     |
 note: trait bound `Option<&__Context__>: Greeter<Option<&__Context__>>` was not satisfied
-   --> src/main.rs:18:1
+   --> src/main.rs:19:1
     |
- 18 | #[cgp_component(Greeter)]
+ 19 | #[cgp_component(Greeter)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     |           ^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-   --> src/main.rs:19:1
+   --> src/main.rs:20:1
     |
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     | ^^^^^^^^^^^^^^^^^^
- 20 |     fn greet(&self) -> u32;
+ 21 |     fn greet(&self) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 52 -     Some(self).greet()
- 52 +     Option::<&__Context__>::greet()
+ 53 -     Some(self).greet()
+ 53 +     Option::<&__Context__>::greet()
     |
 
 error[E0599]: the method `greet` exists for reference `&str`, but its trait bounds were not satisfied
-  --> src/main.rs:59:21
+  --> src/main.rs:60:21
    |
-59 |         self.name().greet() + Some(self).greet()
+60 |         self.name().greet() + Some(self).greet()
    |                     ^^^^^ this is an associated function, not a method
    |
    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-  --> src/main.rs:20:5
+  --> src/main.rs:21:5
    |
-19 | pub trait CanGreet {
-20 |     fn greet(&self) -> u32;
+20 | pub trait CanGreet {
+21 |     fn greet(&self) -> u32;
    |     ^^^^^^^^^^^^^^^^^^^^^^^
-21 | }
+22 | }
    |
 note: the following trait bounds were not satisfied:
       `&str: Greeter<&str>`
       `str: Sized`
-  --> src/main.rs:18:1
+  --> src/main.rs:19:1
    |
-18 | #[cgp_component(Greeter)]
+19 | #[cgp_component(Greeter)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^
-19 | pub trait CanGreet {
+20 | pub trait CanGreet {
    |           ^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-  --> src/main.rs:19:1
+  --> src/main.rs:20:1
    |
-19 | pub trait CanGreet {
+20 | pub trait CanGreet {
    | ^^^^^^^^^^^^^^^^^^
-20 |     fn greet(&self) -> u32;
+21 |     fn greet(&self) -> u32;
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
    |
-59 -         self.name().greet() + Some(self).greet()
-59 +         str::greet().name().greet() + Some(self).greet()
+60 -         self.name().greet() + Some(self).greet()
+60 +         str::greet().name().greet() + Some(self).greet()
    |
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 help: consider relaxing the type parameter's implicit `Sized` bound
    |
-18 | #[cgp_component(Greeter)]: ?Sized
+19 | #[cgp_component(Greeter)]: ?Sized
    |                          ++++++++
 
 error[E0599]: the method `greet` exists for enum `Option<&__Context__>`, but its trait bounds were not satisfied
-   --> src/main.rs:59:42
+   --> src/main.rs:60:42
     |
- 59 |         self.name().greet() + Some(self).greet()
+ 60 |         self.name().greet() + Some(self).greet()
     |                                          ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/core/src/option.rs:598:1
@@ -253,32 +253,32 @@ error[E0599]: the method `greet` exists for enum `Option<&__Context__>`, but its
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `Greeter`
-   --> src/main.rs:20:5
+   --> src/main.rs:21:5
     |
- 19 | pub trait CanGreet {
- 20 |     fn greet(&self) -> u32;
+ 20 | pub trait CanGreet {
+ 21 |     fn greet(&self) -> u32;
     |     ^^^^^^^^^^^^^^^^^^^^^^^
- 21 | }
+ 22 | }
     |
 note: trait bound `Option<&__Context__>: Greeter<Option<&__Context__>>` was not satisfied
-   --> src/main.rs:18:1
+   --> src/main.rs:19:1
     |
- 18 | #[cgp_component(Greeter)]
+ 19 | #[cgp_component(Greeter)]
     | ^^^^^^^^^^^^^^^^^^^^^^^^^
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     |           ^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
-   --> src/main.rs:19:1
+   --> src/main.rs:20:1
     |
- 19 | pub trait CanGreet {
+ 20 | pub trait CanGreet {
     | ^^^^^^^^^^^^^^^^^^
- 20 |     fn greet(&self) -> u32;
+ 21 |     fn greet(&self) -> u32;
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 59 -         self.name().greet() + Some(self).greet()
- 59 +         self.name().greet() + Option::<&__Context__>::greet()
+ 60 -         self.name().greet() + Some(self).greet()
+ 60 +         self.name().greet() + Option::<&__Context__>::greet()
     |
 
 For more information about this error, try `rustc --explain E0599`.

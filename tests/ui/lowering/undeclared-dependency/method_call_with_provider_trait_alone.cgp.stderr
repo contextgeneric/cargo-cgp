@@ -55,10 +55,5 @@ note: `CanAdd` defines an item `add_to`, perhaps you need to implement it
    |     ^^^^^^^^^^^^^^^^
 22 |         fn add_to(&self, more: u32) -> u32;
    |
-help: use associated function syntax instead
-   |
-43 -         app.add_to(1)
-43 +         App::add_to(1)
-   |
 
 For more information about this error, try `rustc --explain E0599`.

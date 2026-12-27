@@ -18,8 +18,8 @@ mod text;
 
 pub use attribute_splice::drop_attribute_splices;
 pub use children::{
-    bound_candidate_lists, push_suggestion, retain_substitutions, retain_suggestions,
-    strip_method_probe_advice, subdiag,
+    bound_candidate_lists, drop_associated_syntax_advice, push_suggestion, retain_substitutions,
+    retain_suggestions, strip_method_probe_advice, subdiag,
 };
 pub use readers::{
     diag_kind, diag_mentions, is_no_matching_item, is_question_mark_cascade, main_message_text,

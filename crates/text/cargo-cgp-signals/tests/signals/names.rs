@@ -1,8 +1,8 @@
 //! Tests for the subjects read out of rustc's messages.
 
 use cargo_cgp_signals::{
-    behind_pointers, conflicting_trait_in_text, conflicting_type_in_text, names_component,
-    overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
+    behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
+    names_component, overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
     unresolved_type_in_text,
 };
 
@@ -206,5 +206,28 @@ fn a_type_is_read_behind_its_pointers() {
                 assert_eq!(behind_pointers(&twice), ty, "{twice}");
             }
         }
+    }
+}
+
+// Property: `candidate_trait_in_text` gives the path of the trait as printed, and nothing for a
+//   candidate of an impl or one of several (its doc).
+#[test]
+fn reads_the_trait_of_the_one_candidate() {
+    for (text, expected) in [
+        (
+            "the candidate is defined in the trait `Greeter`",
+            Some("Greeter"),
+        ),
+        (
+            "the candidate is defined in the trait `shop::Greeter`",
+            Some("shop::Greeter"),
+        ),
+        ("candidate #1 is defined in the trait `Greeter`", None),
+        (
+            "the candidate is defined in an impl for the type `App`",
+            None,
+        ),
+    ] {
+        assert_eq!(candidate_trait_in_text(text), expected, "{text}");
     }
 }

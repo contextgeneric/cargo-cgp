@@ -831,6 +831,7 @@ dependencies = [
  "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-macro-impls",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-misdirected-impls",
  "cargo-cgp-rustc-module-types",
@@ -1130,8 +1131,10 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-caret",
  "cargo-cgp-rustc-bodies",
+ "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
+ "cgp",
 ]
 
 [[package]]
@@ -1300,6 +1303,7 @@ dependencies = [
  "cargo-cgp-rewrite",
  "cargo-cgp-rustc-anchors",
  "cargo-cgp-rustc-diag",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-overflow",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-signals",

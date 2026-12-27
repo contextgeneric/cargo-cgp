@@ -10,6 +10,10 @@ extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod left_out_context;
 mod method_calls;
 
+pub use left_out_context::{
+    CanFindLeftOutContext, CountArguments, LeftOutContextFinder, LeftOutContextFinderComponent,
+};
 pub use method_calls::{MethodCall, is_about_call, method_calls_at};

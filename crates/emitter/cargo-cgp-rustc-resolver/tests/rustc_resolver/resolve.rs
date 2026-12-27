@@ -14,6 +14,8 @@ use cargo_cgp_emitter::Resolution;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
+use cargo_cgp_rustc_diag::push_suggestion;
+use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
@@ -24,6 +26,7 @@ use cgp::prelude::*;
 use rustc_errors::codes::{E0119, E0271, E0275, E0277, E0308, E0599};
 use rustc_errors::{
     DiagArgValue, DiagInner, DiagMessage, ErrCode, Level, MultiSpan, Style, Subdiag, Sublevel,
+    Suggestions,
 };
 use rustc_span::Span;
 
@@ -77,6 +80,14 @@ struct Answers {
     asked: RefCell<Vec<bool>>,
     resolves: bool,
     overflow: Option<Explains>,
+    leaves_out_context: bool,
+}
+
+impl CanFindLeftOutContext for &Answers {
+    fn leaves_out_context(&self, _caret: Span, trait_path: &str, _function: Span) -> bool {
+        assert_eq!(trait_path, "Greeter");
+        self.leaves_out_context
+    }
 }
 
 impl CanResolveFailure for &Answers {
@@ -325,6 +336,43 @@ fn wrong_advice_on_a_wired_method_is_dropped() {
         });
         let found = texts(&diag).iter().any(|text| text == ADVICE);
         assert_eq!(found, kept, "{note}");
+    }
+}
+
+// Property: a method error that nothing resolved loses rustc's suggestion of a call without the
+//   value exactly when the call leaves the context out, whichever of the two messages it has, and
+//   it keeps the notes. An error of another code keeps the suggestion.
+#[test]
+fn a_suggested_call_without_the_context_is_dropped() {
+    const CANDIDATE: &str = "the candidate is defined in the trait `Greeter`";
+    for (code, message, leaves_out_context, kept) in [
+        (E0599, METHOD_BOUNDS, true, false),
+        (E0599, NO_METHOD, true, false),
+        (E0599, NO_METHOD, false, true),
+        (E0277, BOUND, true, true),
+    ] {
+        let answers = Answers {
+            leaves_out_context,
+            ..Answers::default()
+        };
+        let (_, diag) = step(&answers, |at| {
+            let mut diag = with_notes(error(code, message, at), &[CANDIDATE]);
+            diag.children[0].span = MultiSpan::from_span(at);
+            let advice = "use associated function syntax instead".to_owned();
+            push_suggestion(
+                &mut diag,
+                advice,
+                vec![(at, "App::greet()".to_owned())],
+                true,
+            );
+            diag
+        });
+        let Suggestions::Enabled(suggestions) = &diag.suggestions else {
+            panic!("the suggestions stay enabled");
+        };
+        let case = format!("{message}, {leaves_out_context}");
+        assert_eq!(!suggestions.is_empty(), kept, "{case}");
+        assert!(texts(&diag).iter().any(|text| text == CANDIDATE), "{case}");
     }
 }
 

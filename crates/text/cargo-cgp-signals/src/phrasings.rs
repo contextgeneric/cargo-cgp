@@ -67,7 +67,14 @@ pub fn is_method_probe_advice_text(text: &str) -> bool {
         || text.starts_with("found the following associated functions")
         || text.starts_with("the candidate is defined in")
         || text.starts_with("the candidates are defined in")
-        || text.starts_with("use associated function syntax instead")
+        || is_associated_syntax_advice_text(text)
+}
+
+/// Whether a message is rustc's suggestion to call a function of the method's name through the
+/// type of the value, `String::greet()`, in place of `text.greet()`. It is right for a function
+/// without a receiver, and wrong for a provider trait's where the call leaves out the context.
+pub fn is_associated_syntax_advice_text(text: &str) -> bool {
+    text.starts_with("use associated function syntax instead")
 }
 
 /// Whether a main message is a `?`-operator error: the `Try`/`FromResidual` shape rustc emits

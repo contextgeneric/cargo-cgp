@@ -1,5 +1,6 @@
 //! What the compiler's context makes of a failure: its anchors, as one type-level list in the order
-//! in which they are tried, and the walk that explains an overflow.
+//! in which they are tried, the walk that explains an overflow, and the check of rustc's advice on
+//! a method call.
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/anchors.md`.
 
@@ -7,6 +8,7 @@ use cargo_cgp_rustc_anchors::{FailureResolverComponent, GatedAnchors};
 use cargo_cgp_rustc_call_anchors::{BoundCall, CallSite, DataCall, DispatchCall, ProviderCall};
 use cargo_cgp_rustc_check_anchors::{CheckEntry, ForwardingEntry, ProviderCheck};
 use cargo_cgp_rustc_impl_anchors::{ImplSite, WrapperChain};
+use cargo_cgp_rustc_method_calls::{CountArguments, LeftOutContextFinderComponent};
 use cargo_cgp_rustc_overflow::{OverflowExplainerComponent, WalkFromCaret};
 use cargo_cgp_rustc_use_site_anchors::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
 use cgp::prelude::*;
@@ -69,6 +71,7 @@ delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         FailureResolverComponent: GatedAnchors<Anchors>,
         OverflowExplainerComponent: WalkFromCaret,
+        LeftOutContextFinderComponent: CountArguments,
     }
 }
 
@@ -76,5 +79,6 @@ check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
         FailureResolverComponent,
         OverflowExplainerComponent,
+        LeftOutContextFinderComponent,
     }
 }

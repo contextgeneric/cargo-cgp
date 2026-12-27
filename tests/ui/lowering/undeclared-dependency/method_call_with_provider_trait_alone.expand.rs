@@ -3,8 +3,8 @@
 //! context.
 //!
 //! rustc takes the provider's function for a candidate, and suggests to call it without the value.
-//! `AddOne::add_to(app, 1)` compiles, since `AddOne` is a provider and the call gives the context.
-//! `App::add_to(1)` does not, since the call leaves the context out.
+//! `AddOne::add_to(app, 1)` compiles, since `AddOne` is a provider and the call gives the context,
+//! so that suggestion stays. `App::add_to(1)` would leave the context out, so the tool drops it.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 //!

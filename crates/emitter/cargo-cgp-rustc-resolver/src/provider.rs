@@ -4,6 +4,7 @@ use cargo_cgp_emitter::{DiagnosticResolver, DiagnosticResolverComponent, Resolut
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_rejected_derives::RejectedEnums;
 use cargo_cgp_rustc_anchors::CanResolveFailure;
+use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_stage::{HasDiagnosticType, HasFactCx};
 use cgp::prelude::*;
@@ -27,6 +28,7 @@ where
             TyCtxt<'tcx>,
             FactCx: CanResolveFailure
                         + CanExplainOverflow
+                        + CanFindLeftOutContext
                         + RejectedEnums
                         + HasSpanType<Span = Span>,
         >,

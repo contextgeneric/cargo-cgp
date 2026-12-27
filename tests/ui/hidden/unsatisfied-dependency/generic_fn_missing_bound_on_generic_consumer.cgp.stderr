@@ -25,11 +25,6 @@ note: the following trait bounds were not satisfied:
    | |____________________|
    |                      unsatisfied trait bound introduced here
    = help: items from traits can only be used if the type parameter is bounded by the trait
-help: use associated function syntax instead
-   |
-22 -     context.show(1u32);
-22 +     Context::show(1u32);
-   |
 help: the following trait defines an item `show`, perhaps you need to restrict type parameter `Context` with it:
    |
 21 | fn run<Context: CanShow</* T */>>(context: &Context) {

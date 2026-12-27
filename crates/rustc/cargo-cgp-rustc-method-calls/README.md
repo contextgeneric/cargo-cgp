@@ -36,6 +36,10 @@ with_tcx("pub fn trimmed(text: &str) -> &str { text.trim() }", |tcx| {
 A caret inside an argument, or inside the value that the method is called on, is about that part's
 own code. It therefore does not count for the call around it.
 
+rustc can take the function of a provider trait for the method that a call means, and suggest to
+call it without the value. `CanFindLeftOutContext` tells whether the call then lacks the context,
+which such a function takes as an argument. A call on a provider's own value gives it.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
