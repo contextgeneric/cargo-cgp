@@ -10,6 +10,7 @@ mod code;
 mod data_state;
 mod describe;
 mod fieldless_variant;
+mod group_cause;
 mod grouped;
 mod help;
 mod holds_cause;
@@ -36,6 +37,7 @@ pub use describe::{CanDescribeCause, CauseDescriber, CauseDescriberComponent, De
 pub use fieldless_variant::{
     CanNameFieldlessVariant, FieldlessVariantNamer, FieldlessVariantNamerComponent,
 };
+pub use group_cause::{CanGroupCause, CauseGrouper, CauseGrouperComponent, NeverGrouped};
 pub use grouped::{Group, Grouped, Help, WordGroup};
 pub use help::{CanHelpCause, CauseHelper, CauseHelperComponent, NoHelp};
 pub use holds_cause::HoldsCause;

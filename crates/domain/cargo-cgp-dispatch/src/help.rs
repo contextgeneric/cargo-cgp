@@ -1,9 +1,9 @@
 //! Helping with the causes in the payload of a dispatched variant.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
-use crate::groups::{fieldless_variant_lead, implement_for_payload_help, payload_lead};
+use crate::groups::implement_for_payload_help;
 use crate::{FieldlessVariant, PayloadWithoutTrait};
 
 /// Whether the printed type `payload` leaves a lifetime out, as `&str` and `Cow<'_, str>` do. A
@@ -61,10 +61,6 @@ impl CauseHelper<PayloadWithoutTrait> {
             "{hold}; an impl for `{payload}` conflicts with the macro's blanket impl"
         ))]
     }
-
-    fn shared_lead(&self, cause: &PayloadWithoutTrait) -> Option<Grouped> {
-        Some(payload_lead(&cause.trait_name, &cause.payload))
-    }
 }
 
 /// Helps with a fieldless variant under a dispatch walk.
@@ -82,9 +78,5 @@ impl CauseHelper<FieldlessVariant> {
              enum with `#[derive_dispatch]`; an impl for `Nil` conflicts with the macro's blanket \
              impl"
         ))]
-    }
-
-    fn shared_lead(&self, cause: &FieldlessVariant) -> Option<Grouped> {
-        Some(fieldless_variant_lead(&cause.trait_name, &cause.variant))
     }
 }

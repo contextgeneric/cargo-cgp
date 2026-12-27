@@ -16,9 +16,9 @@ so a context that delegates to it words them all:
 use std::collections::HashSet;
 
 use cargo_cgp_cause::{
-    CanMergeCauses, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    ChainNode, DepNode, FixClearerComponent, LeafTypeProviderComponent, Subject,
-    UnimplementedProviderRecognizerComponent,
+    CanMergeCauses, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
+    CauseReconcilerComponent, ChainNode, DepNode, FixClearerComponent, LeafTypeProviderComponent,
+    Subject, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_diagnosis_plan::{FailureClassWorderComponent, PlanResolved, RenderNote};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
@@ -39,6 +39,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             FailureClassWorderComponent,

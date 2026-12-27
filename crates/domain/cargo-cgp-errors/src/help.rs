@@ -1,6 +1,6 @@
 //! Helping with the causes in a source error.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
@@ -12,10 +12,6 @@ impl CauseHelper<SourceWithoutErrorKind> {
     fn cause_helps(&self, cause: &SourceWithoutErrorKind) -> Vec<Help> {
         let helps = error_kind_helps(&cause.source, &cause.fix);
         helps.into_iter().map(Help::Whole).collect()
-    }
-
-    fn shared_lead(&self, _cause: &SourceWithoutErrorKind) -> Option<Grouped> {
-        None
     }
 }
 

@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_claim::Claim;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
@@ -43,6 +43,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             FailureClassWorderComponent,

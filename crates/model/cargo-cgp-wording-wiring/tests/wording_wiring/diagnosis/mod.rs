@@ -13,6 +13,7 @@ mod headline;
 mod helps;
 mod notes;
 mod plan;
+mod without_helps;
 
 use std::collections::{HashMap, HashSet};
 

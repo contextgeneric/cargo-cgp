@@ -4,8 +4,8 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::CheckMacroReaderComponent;
 use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
@@ -107,6 +107,7 @@ delegate_components! {
             StageComponent,
             LeafTypeProviderComponent,
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             ClassPlannerComponent,
@@ -132,6 +133,7 @@ check_components! {
         [CheckEntryPreferrerComponent, DiagnosticResolverComponent, StageComponent]: TyCtxt<'tcx>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             FixClearerComponent,

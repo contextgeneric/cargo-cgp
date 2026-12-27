@@ -1,10 +1,10 @@
 //! Helping with the causes in a struct's field.
 
 use cargo_cgp_borrow_shape::borrowed_type;
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
-use crate::groups::{add_field_help, add_fields_group, derive_has_field_help, missing_field_lead};
+use crate::groups::{add_field_help, add_fields_group, derive_has_field_help};
 use crate::{
     CopiedFieldFix, CopiedFieldNotCopy, Field, FieldIssue, FieldTyText, ReadSource, UnderivedFields,
 };
@@ -49,13 +49,6 @@ impl CauseHelper<Field> {
             }
         }
     }
-
-    fn shared_lead(&self, cause: &Field) -> Option<Grouped> {
-        match cause.issue {
-            FieldIssue::Missing => Some(missing_field_lead(&cause.owner, &cause.name)),
-            FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => None,
-        }
-    }
 }
 
 /// Helps with several fields that one struct does not derive.
@@ -63,10 +56,6 @@ impl CauseHelper<Field> {
 impl CauseHelper<UnderivedFields> {
     fn cause_helps(&self, cause: &UnderivedFields) -> Vec<Help> {
         vec![Help::Grouped(derive_has_field_help(&cause.owner))]
-    }
-
-    fn shared_lead(&self, _cause: &UnderivedFields) -> Option<Grouped> {
-        None
     }
 }
 
@@ -79,10 +68,6 @@ impl CauseHelper<CopiedFieldNotCopy> {
             &cause.field_ty,
             &cause.fix,
         ))]
-    }
-
-    fn shared_lead(&self, _cause: &CopiedFieldNotCopy) -> Option<Grouped> {
-        None
     }
 }
 

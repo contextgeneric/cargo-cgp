@@ -7,8 +7,8 @@ use cargo_cgp_body_mistakes::{
 };
 use cargo_cgp_builder_mistakes::CompositeStepOutOfOrderStage;
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent, FixClearerComponent,
-    LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
+    FixClearerComponent, LeafTypeProviderComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
     CheckAtUnitParametersStage, CheckMacroReaderComponent, CheckOfNonComponentStage,
@@ -92,6 +92,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             ClassPlannerComponent,

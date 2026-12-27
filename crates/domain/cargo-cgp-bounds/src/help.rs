@@ -1,6 +1,6 @@
 //! Helping with the causes in a bound.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
 use crate::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter};
@@ -13,10 +13,6 @@ impl CauseHelper<UnboundedParameter> {
         let help = |bound| Help::Whole(format!("add the bound `{bound}` to `{}`", cause.item));
         bound.map(help).collect()
     }
-
-    fn shared_lead(&self, _cause: &UnboundedParameter) -> Option<Grouped> {
-        None
-    }
 }
 
 /// Helps with an associated type of another type than the required one.
@@ -27,10 +23,6 @@ impl CauseHelper<AssocTypeMismatch> {
         let dispatch = dispatch_mismatch_help(cause).map(Help::Whole);
         wiring.into_iter().chain(dispatch).collect()
     }
-
-    fn shared_lead(&self, _cause: &AssocTypeMismatch) -> Option<Grouped> {
-        None
-    }
 }
 
 /// Helps with an ordinary bound that a `UseDyn` component puts on its field's value.
@@ -39,10 +31,6 @@ impl CauseHelper<Bound> {
     fn cause_helps(&self, cause: &Bound) -> Vec<Help> {
         let hint = cause.fix.iter();
         hint.map(|hint| Help::Whole(bound_help(hint))).collect()
-    }
-
-    fn shared_lead(&self, _cause: &Bound) -> Option<Grouped> {
-        None
     }
 }
 

@@ -1,7 +1,7 @@
 //! A context over the shipped leaf, which merges causes and words them as the emitter's do.
 
 use cargo_cgp_cause::{
-    CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
+    CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, CauseReconcilerComponent,
     DataStateRecognizerComponent, FixClearerComponent, LeafTypeProviderComponent,
     UnimplementedProviderRecognizerComponent,
 };
@@ -18,6 +18,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             DataStateRecognizerComponent,

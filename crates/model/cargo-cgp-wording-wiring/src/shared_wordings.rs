@@ -11,10 +11,10 @@ use cargo_cgp_bounds::{
 };
 use cargo_cgp_builder_mistakes::{CompositeStepOutOfOrder, PlanCompositeStepOutOfOrder};
 use cargo_cgp_cause::{
-    AnswerNo, CauseDescriberComponent, CauseHelperComponent, CauseReconcilerComponent,
-    DataStateRecognizerComponent, FieldlessVariantNamerComponent, FixClearerComponent, IsDataState,
-    KeepAgreedField, LeaveUnchanged, NoHelp, ResetField, StepOmitterComponent,
-    UnimplementedProviderRecognizerComponent,
+    AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
+    CauseReconcilerComponent, DataStateRecognizerComponent, FieldlessVariantNamerComponent,
+    FixClearerComponent, IsDataState, KeepAgreedField, LeaveUnchanged, NeverGrouped, NoHelp,
+    ResetField, StepOmitterComponent, UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_check_tables::{
     CheckAtUnitParameters, CheckMistake, CheckOfNonComponent, DuplicateCheck, DuplicateCheckTrait,
@@ -26,18 +26,19 @@ use cargo_cgp_data::{
     DescribeFieldNotOptional, DescribeFieldsAreOptional, DescribeFieldsNotSet,
     DescribeMissingVariant, DescribePartialLacksDataTrait, DescribeVariantAlreadyExtracted,
     DescribeVariantTypeMismatch, DescribeVariantsNotExtracted, FieldAlreadySet, FieldNotOptional,
-    FieldsAreOptional, FieldsNotSet, HelpDataTraitUnimplemented, HelpFieldAlreadySet,
-    HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant, HelpPartialLacksDataTrait,
-    MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait, VariantAlreadyExtracted,
-    VariantTypeMismatch, VariantsNotExtracted,
+    FieldsAreOptional, FieldsNotSet, GroupDataTraitUnimplemented, HelpDataTraitUnimplemented,
+    HelpFieldAlreadySet, HelpFieldNotOptional, HelpFieldsNotSet, HelpMissingVariant,
+    HelpPartialLacksDataTrait, MissingVariant, OmitUnsetFieldStep, PartialLacksDataTrait,
+    VariantAlreadyExtracted, VariantTypeMismatch, VariantsNotExtracted,
 };
 use cargo_cgp_diagnosis_plan::{
     FailureClassWorderComponent, WordBuilderStepFailure, WordConsumerFailure,
     WordDataOperationFailure, WordProviderFailure, WordWrapperFailure,
 };
 use cargo_cgp_dispatch::{
-    DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, HelpFieldlessVariant,
-    HelpPayloadWithoutTrait, PayloadWithoutTrait, ReconcilePayloadWithoutTrait,
+    DescribeFieldlessVariant, DescribePayloadWithoutTrait, FieldlessVariant, GroupFieldlessVariant,
+    GroupPayloadWithoutTrait, HelpFieldlessVariant, HelpPayloadWithoutTrait, PayloadWithoutTrait,
+    ReconcilePayloadWithoutTrait,
 };
 use cargo_cgp_dispatch_overlaps::{AutoDispatchOverlap, PlanAutoDispatchOverlap};
 use cargo_cgp_entry_generics::{
@@ -50,8 +51,8 @@ use cargo_cgp_errors::{
 };
 use cargo_cgp_fields::{
     CopiedFieldNotCopy, DescribeCopiedFieldNotCopy, DescribeField, DescribeFieldTypeMismatch,
-    DescribeUnderivedFields, Field, FieldTypeMismatch, HelpCopiedFieldNotCopy, HelpField,
-    HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
+    DescribeUnderivedFields, Field, FieldTypeMismatch, GroupField, HelpCopiedFieldNotCopy,
+    HelpField, HelpUnderivedFields, ReconcileCopiedFieldNotCopy, ReconcileField, UnderivedFields,
 };
 use cargo_cgp_getters::{GetterReturnsNonCopy, PlanGetterReturnsNonCopy};
 use cargo_cgp_leaf::{
@@ -83,6 +84,7 @@ use cargo_cgp_undeclared_traits::{
 };
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
+    GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring,
     HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry,
     MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring,
     ReconcileMissingWiring,
@@ -114,6 +116,7 @@ delegate_components! {
         open {
             CauseDescriberComponent,
             CauseHelperComponent,
+            CauseGrouperComponent,
             FixClearerComponent,
             CauseReconcilerComponent,
             StepOmitterComponent,
@@ -181,6 +184,36 @@ delegate_components! {
             VariantTypeMismatch,
         ]: NoHelp,
         @CauseHelperComponent.Leaf: UseDispatch,
+
+        @CauseGrouperComponent.Field: GroupField,
+        @CauseGrouperComponent.MissingWiring: GroupMissingWiring,
+        @CauseGrouperComponent.MissingRedirectWiring: GroupMissingRedirectWiring,
+        @CauseGrouperComponent.MissingDispatchEntry: GroupMissingDispatchEntry,
+        @CauseGrouperComponent.DataTraitUnimplemented: GroupDataTraitUnimplemented,
+        @CauseGrouperComponent.PayloadWithoutTrait: GroupPayloadWithoutTrait,
+        @CauseGrouperComponent.FieldlessVariant: GroupFieldlessVariant,
+        @CauseGrouperComponent.[
+            FieldTypeMismatch,
+            UnderivedFields,
+            CopiedFieldNotCopy,
+            NotAProvider,
+            ProviderForOtherArguments,
+            WiringWithoutProviderFor,
+            UnboundedParameter,
+            AssocTypeMismatch,
+            Bound,
+            FieldAlreadySet,
+            FieldsNotSet,
+            MissingVariant,
+            VariantAlreadyExtracted,
+            VariantsNotExtracted,
+            VariantTypeMismatch,
+            FieldNotOptional,
+            FieldsAreOptional,
+            PartialLacksDataTrait,
+            SourceWithoutErrorKind,
+        ]: NeverGrouped,
+        @CauseGrouperComponent.Leaf: UseDispatch,
 
         @FixClearerComponent.[
             Field,

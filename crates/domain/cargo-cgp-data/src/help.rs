@@ -1,9 +1,9 @@
 //! Helping with the causes in extensible data.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
-use crate::groups::{data_trait_lead, derive_data_help};
+use crate::groups::derive_data_help;
 use crate::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsNotSet, MissingVariant,
     PartialLacksDataTrait, StepsFix, SuggestedCall,
@@ -16,10 +16,6 @@ impl CauseHelper<FieldAlreadySet> {
         let help = remove_step_help(&cause.name, &cause.steps);
         help.map(Help::Whole).into_iter().collect()
     }
-
-    fn shared_lead(&self, _cause: &FieldAlreadySet) -> Option<Grouped> {
-        None
-    }
 }
 
 /// Helps with the fields that a builder does not hold yet.
@@ -27,10 +23,6 @@ impl CauseHelper<FieldAlreadySet> {
 impl CauseHelper<FieldsNotSet> {
     fn cause_helps(&self, cause: &FieldsNotSet) -> Vec<Help> {
         set_field_helps(&cause.steps).map(Help::Whole).collect()
-    }
-
-    fn shared_lead(&self, _cause: &FieldsNotSet) -> Option<Grouped> {
-        None
     }
 }
 
@@ -46,10 +38,6 @@ impl CauseHelper<MissingVariant> {
         });
         similar.collect()
     }
-
-    fn shared_lead(&self, _cause: &MissingVariant) -> Option<Grouped> {
-        None
-    }
 }
 
 /// Helps with a type that lacks a trait a data derive supplies.
@@ -60,10 +48,6 @@ impl CauseHelper<DataTraitUnimplemented> {
         derive
             .map(|derive| Help::Grouped(derive_data_help(&cause.owner, derive)))
             .collect()
-    }
-
-    fn shared_lead(&self, cause: &DataTraitUnimplemented) -> Option<Grouped> {
-        Some(data_trait_lead(&cause.owner, &cause.trait_name))
     }
 }
 
@@ -79,10 +63,6 @@ impl CauseHelper<FieldNotOptional> {
             ))
         });
         convert.collect()
-    }
-
-    fn shared_lead(&self, _cause: &FieldNotOptional) -> Option<Grouped> {
-        None
     }
 }
 
@@ -102,10 +82,6 @@ impl CauseHelper<PartialLacksDataTrait> {
             ))
         });
         replaced.collect()
-    }
-
-    fn shared_lead(&self, _cause: &PartialLacksDataTrait) -> Option<Grouped> {
-        None
     }
 }
 

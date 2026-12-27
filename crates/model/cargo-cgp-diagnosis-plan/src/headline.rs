@@ -1,6 +1,6 @@
 //! The displayed headline of a resolved failure: its cause, after the class code.
 
-use cargo_cgp_cause::{CanDescribeCause, CanHelpCause, Cause, Grouped};
+use cargo_cgp_cause::{CanDescribeCause, CanGroupCause, Cause, Grouped};
 use cargo_cgp_leaf::{Leaf, RealLeaf, Resolved, ResolvedClass};
 use cgp::prelude::*;
 
@@ -31,7 +31,7 @@ pub fn cause_headline(
 /// variants that lack one trait). A long list names its first items and counts the rest, which the
 /// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>, CanHelpCause<Leaf>)]
+#[uses(CanDescribeCause<Leaf>, CanGroupCause<Leaf>)]
 pub fn merged_cause(&self, causes: &[Cause<RealLeaf>]) -> Option<String> {
     match causes {
         [] => None,

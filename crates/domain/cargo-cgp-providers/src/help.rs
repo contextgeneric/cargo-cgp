@@ -1,6 +1,6 @@
 //! Helping with the causes in what a component is wired to.
 
-use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Grouped, Help};
+use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
 use crate::{Adapter, CoreProviderHint, NotAProvider, ProvidedComponent, WiringWithoutProviderFor};
@@ -25,10 +25,6 @@ impl CauseHelper<NotAProvider> {
         helps.extend(core.map(|hint| core_provider_help(provider, hint)));
         helps
     }
-
-    fn shared_lead(&self, _cause: &NotAProvider) -> Option<Grouped> {
-        None
-    }
 }
 
 /// Helps with a hand-written entry without an `IsProviderFor` impl.
@@ -46,10 +42,6 @@ impl CauseHelper<WiringWithoutProviderFor> {
             ))
         });
         entry.collect()
-    }
-
-    fn shared_lead(&self, _cause: &WiringWithoutProviderFor) -> Option<Grouped> {
-        None
     }
 }
 

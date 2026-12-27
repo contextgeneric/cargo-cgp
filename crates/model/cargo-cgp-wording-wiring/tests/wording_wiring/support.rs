@@ -6,11 +6,12 @@
 use std::collections::HashSet;
 
 use cargo_cgp_cause::{
-    CanDescribeCause as _, CanHelpCause as _, CanMergeCauses as _, CanNameFieldlessVariant as _,
-    CanRecognizeDataState as _, CauseDescriberComponent, CauseHelperComponent, CauseIdentity as _,
-    CauseReconcilerComponent, DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _,
-    FieldlessVariantNamerComponent, FixClearerComponent, Grouped, Help, LeafTypeProviderComponent,
-    StepOmitterComponent, Subject, UnimplementedProviderRecognizerComponent,
+    CanDescribeCause as _, CanGroupCause as _, CanHelpCause as _, CanMergeCauses as _,
+    CanNameFieldlessVariant as _, CanRecognizeDataState as _, CauseDescriberComponent,
+    CauseGrouperComponent, CauseHelperComponent, CauseIdentity as _, CauseReconcilerComponent,
+    DataStateRecognizerComponent, DepNode, DependencyTreeLeaf as _, FieldlessVariantNamerComponent,
+    FixClearerComponent, Grouped, Help, LeafTypeProviderComponent, StepOmitterComponent, Subject,
+    UnimplementedProviderRecognizerComponent,
 };
 use cargo_cgp_diagnosis_plan::{CauseNotes as _, FailureClassWorderComponent};
 use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
@@ -29,6 +30,7 @@ delegate_components! {
         LeafTypeProviderComponent: UseType<Leaf>,
         [
             CauseDescriberComponent,
+            CauseGrouperComponent,
             CauseHelperComponent,
             CauseReconcilerComponent,
             ClassPlannerComponent,
@@ -61,7 +63,7 @@ impl HasField<Symbol!("names")> for NamesCx<'_> {
 delegate_components! {
     <'a> NamesCx<'a> {
         LeafTypeProviderComponent: UseType<Leaf>,
-        [CauseDescriberComponent, CauseHelperComponent, FailureClassWorderComponent]: SharedWordings,
+        [CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent, FailureClassWorderComponent]: SharedWordings,
     }
 }
 
