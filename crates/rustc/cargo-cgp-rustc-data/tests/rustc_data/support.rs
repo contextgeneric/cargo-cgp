@@ -1,17 +1,10 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
-use cargo_cgp_data::{
-    DataBoundReaderComponent, OnlyMethodNamerComponent, OptionalConversionFinderComponent,
-    PartialCounterpartFinderComponent, RequiredStateReaderComponent, SimilarVariantFinderComponent,
-};
 use cargo_cgp_facts::{
     CanResolveProjection as _, DeriveCheckerComponent, MemberNamerComponent, ProjectionMismatch,
     ProjectionResolverComponent,
 };
-use cargo_cgp_rustc_data::{
-    CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
-    ReadDeclaredKind, ReadRequiredMapper, SearchTraitItems,
-};
+use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_solver::NormalizeProjection;
 use cargo_cgp_rustc_testing::bound_on;
@@ -32,15 +25,10 @@ delegate_components! {
         namespace DefaultNamespace;
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
-        DataBoundReaderComponent: ReadDataTraitBound,
+        @cargo_cgp.data: DataReaders,
         DeriveCheckerComponent: ReadDeclaredKind,
         MemberNamerComponent: DecodeTag,
-        OnlyMethodNamerComponent: SearchTraitItems,
-        OptionalConversionFinderComponent: FindToOptional,
-        PartialCounterpartFinderComponent: LookUpCounterpart,
         ProjectionResolverComponent: NormalizeProjection,
-        RequiredStateReaderComponent: ReadRequiredMapper,
-        SimilarVariantFinderComponent: CompareVariantNames,
     }
 }
 

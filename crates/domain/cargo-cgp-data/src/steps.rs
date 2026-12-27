@@ -7,6 +7,7 @@ use crate::{FieldSteps, StepsFix};
 
 /// Listing the builder steps that set a field.
 #[cgp_component(FieldStepLister)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanListFieldSteps {
     /// The methods of the builder steps of this crate that set the field `name` of the struct

@@ -41,6 +41,7 @@ pub mod data_bound_types {
 
 /// Reading a requirement on extensible data.
 #[cgp_component(DataBoundReader)]
+#[prefix(@cargo_cgp.data in DefaultNamespace)]
 #[use_type(HasTraitRefType.TraitRef, HasDataBoundType.DataBound)]
 pub trait CanReadDataBound {
     /// The parts of `bound` when its trait is one of CGP's extensible data, as

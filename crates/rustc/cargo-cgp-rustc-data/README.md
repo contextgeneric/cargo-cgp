@@ -34,6 +34,9 @@ A derive applies only to a type that the program itself defines. The decisions a
 this crate answer. They read which operation a requirement is about, which field or variant its tag
 names, which state a field has to be in, and which call a program could make instead.
 
+`DataReaders` holds the answers to the questions that `cargo-cgp-data` defines. A context that joins
+`DefaultNamespace` wires them all with one entry, `@cargo_cgp.data: DataReaders`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This

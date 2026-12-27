@@ -39,10 +39,7 @@ use cargo_cgp_providers::{
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
 use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
-use cargo_cgp_rustc_data::{
-    CompareVariantNames, DecodeTag, FindToOptional, LookUpCounterpart, ReadDataTraitBound,
-    ReadDeclaredKind, ReadRequiredMapper, SearchBuilderSteps, SearchTraitItems,
-};
+use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::{
     LookUpImplsOfKind, ReadFirstPayload, ReadVariantNames, RecognizeByOrphanRule,
@@ -75,17 +72,11 @@ use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
+        @cargo_cgp.data: DataReaders,
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DataDeriveNamerComponent: LookUpDerive,
         DeriveCheckerComponent: ReadDeclaredKind,
-        DataBoundReaderComponent: ReadDataTraitBound,
         MemberNamerComponent: DecodeTag,
-        RequiredStateReaderComponent: ReadRequiredMapper,
-        FieldStepListerComponent: SearchBuilderSteps,
-        SimilarVariantFinderComponent: CompareVariantNames,
-        OnlyMethodNamerComponent: SearchTraitItems,
-        OptionalConversionFinderComponent: FindToOptional,
-        PartialCounterpartFinderComponent: LookUpCounterpart,
         BorrowShapeReaderComponent: ReadShapeOfTy,
         FieldBoundReaderComponent: ReadHasFieldBound,
         SimilarFieldFinderComponent: CompareDeclaredNames,
