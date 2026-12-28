@@ -4,7 +4,7 @@
 ///
 /// ```text
 /// expected associated type `<__Context__ as HasShapeTypes>::Label`
-///               found enum `__Label<<__Context__ as HasNameType>::Name>`
+///               found enum `shapes_types::Label<<__Context__ as HasNameType>::Name>`
 /// ```
 ///
 /// `None` for any other text. A part that both types share can read `_` in both.

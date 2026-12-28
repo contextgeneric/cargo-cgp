@@ -56,7 +56,7 @@ pub fn classify_module_type_not_open(
     (!types.is_empty()).then_some(ModuleTypeNotOpen { types })
 }
 
-/// The type at `index` of `module_types`, whose associated type is `projection` and whose hidden
+/// The type at `index` of `module_types`, whose associated type is `projection` and whose inner
 /// item has the arguments `inner_args`, when both are of one of the `contexts`.
 fn unopened_type(
     contexts: &DefinitionContexts,

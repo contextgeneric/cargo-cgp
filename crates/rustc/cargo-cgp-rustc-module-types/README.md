@@ -10,9 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 explains the compiler errors that a mistake in using them gives. `#[cgp_module]` writes a struct
 `Amount` of the module `transfers` as an inner `transfers_types::Amount<Quantity>`, an alias
 `Amount<Context>`, and an associated type of the module's trait, and an error can name any of the
-three. The crate
-`cargo-cgp-module-types` has the questions that tell that they are one type. The providers here
-answer them for any context that holds the compiler's handle:
+three. The crate `cargo-cgp-module-types` has the questions that tell that they are one type. The
+providers here answer them for any context that holds the compiler's handle:
 
 ```rust
 #![feature(rustc_private)]
