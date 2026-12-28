@@ -19,7 +19,7 @@ where
     __Context__: Fooer<__Context__, T>,
 {
     fn foo(&self, value: T) -> u32 {
-        __Context__::foo(self, value)
+        <__Context__ as Fooer<__Context__, T>>::foo(self, value)
     }
 }
 ///Provider trait for [`CanFoo`]. A provider imports this trait's component key, [`FooerComponent`], beside it.
@@ -33,9 +33,9 @@ where
     <__Provider__ as DelegateComponent<FooerComponent>>::Delegate: Fooer<__Context__, T>,
 {
     fn foo(__context__: &__Context__, value: T) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FooerComponent,
-        >>::Delegate::foo(__context__, value)
+        >>::Delegate as Fooer<__Context__, T>>::foo(__context__, value)
     }
 }
 ///Component marker for [`CanFoo`].
@@ -45,7 +45,7 @@ where
     __Context__: CanFoo<T>,
 {
     fn foo(__context__: &__Context__, value: T) -> u32 {
-        __Context__::foo(__context__, value)
+        <__Context__ as CanFoo<T>>::foo(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<FooerComponent, __Context__, (T)> for UseContext
@@ -62,9 +62,9 @@ where
     >>::Delegate: Fooer<__Context__, T>,
 {
     fn foo(__context__: &__Context__, value: T) -> u32 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::foo(__context__, value)
+        >>::Delegate as Fooer<__Context__, T>>::foo(__context__, value)
     }
 }
 impl<
@@ -90,7 +90,7 @@ where
     __Context__: Barer<__Context__>,
 {
     fn bar(&self) -> u32 {
-        __Context__::bar(self)
+        <__Context__ as Barer<__Context__>>::bar(self)
     }
 }
 ///Provider trait for [`CanBar`]. A provider imports this trait's component key, [`BarerComponent`], beside it.
@@ -104,7 +104,9 @@ where
     <__Provider__ as DelegateComponent<BarerComponent>>::Delegate: Barer<__Context__>,
 {
     fn bar(__context__: &__Context__) -> u32 {
-        <__Provider__ as DelegateComponent<BarerComponent>>::Delegate::bar(__context__)
+        <<__Provider__ as DelegateComponent<
+            BarerComponent,
+        >>::Delegate as Barer<__Context__>>::bar(__context__)
     }
 }
 ///Component marker for [`CanBar`].
@@ -114,7 +116,7 @@ where
     __Context__: CanBar,
 {
     fn bar(__context__: &__Context__) -> u32 {
-        __Context__::bar(__context__)
+        <__Context__ as CanBar>::bar(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BarerComponent, __Context__, ()> for UseContext
@@ -128,7 +130,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Barer<__Context__>,
 {
     fn bar(__context__: &__Context__) -> u32 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::bar(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Barer<__Context__>>::bar(__context__)
     }
 }
 impl<

@@ -18,7 +18,7 @@ where
     __Context__: QuantityReader<__Context__, Request>,
 {
     fn quantity(&self, request: &Request) -> u64 {
-        __Context__::quantity(self, request)
+        <__Context__ as QuantityReader<__Context__, Request>>::quantity(self, request)
     }
 }
 ///Provider trait for [`CanReadQuantity`]. A provider imports this trait's component key, [`QuantityReaderComponent`], beside it.
@@ -38,9 +38,12 @@ where
     >>::Delegate: QuantityReader<__Context__, Request>,
 {
     fn quantity(__context__: &__Context__, request: &Request) -> u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             QuantityReaderComponent,
-        >>::Delegate::quantity(__context__, request)
+        >>::Delegate as QuantityReader<
+            __Context__,
+            Request,
+        >>::quantity(__context__, request)
     }
 }
 ///Component marker for [`CanReadQuantity`].
@@ -50,7 +53,7 @@ where
     __Context__: CanReadQuantity<Request>,
 {
     fn quantity(__context__: &__Context__, request: &Request) -> u64 {
-        __Context__::quantity(__context__, request)
+        <__Context__ as CanReadQuantity<Request>>::quantity(__context__, request)
     }
 }
 impl<__Context__, Request> IsProviderFor<QuantityReaderComponent, __Context__, (Request)>
@@ -68,9 +71,12 @@ where
     >>::Delegate: QuantityReader<__Context__, Request>,
 {
     fn quantity(__context__: &__Context__, request: &Request) -> u64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Request)>>::Output,
-        >>::Delegate::quantity(__context__, request)
+        >>::Delegate as QuantityReader<
+            __Context__,
+            Request,
+        >>::quantity(__context__, request)
     }
 }
 impl<

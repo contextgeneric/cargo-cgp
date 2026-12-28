@@ -21,7 +21,7 @@ where
     __Context__: Drawer<__Context__, Style, Shape>,
 {
     fn draw(&self, style: PhantomData<Style>, shape: Shape) {
-        __Context__::draw(self, style, shape)
+        <__Context__ as Drawer<__Context__, Style, Shape>>::draw(self, style, shape)
     }
 }
 ///Provider trait for [`CanDraw`]. A provider imports this trait's component key, [`DrawerComponent`], beside it.
@@ -42,9 +42,13 @@ where
     >>::Delegate: Drawer<__Context__, Style, Shape>,
 {
     fn draw(__context__: &__Context__, style: PhantomData<Style>, shape: Shape) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DrawerComponent,
-        >>::Delegate::draw(__context__, style, shape)
+        >>::Delegate as Drawer<
+            __Context__,
+            Style,
+            Shape,
+        >>::draw(__context__, style, shape)
     }
 }
 ///Component marker for [`CanDraw`].
@@ -54,7 +58,7 @@ where
     __Context__: CanDraw<Style, Shape>,
 {
     fn draw(__context__: &__Context__, style: PhantomData<Style>, shape: Shape) {
-        __Context__::draw(__context__, style, shape)
+        <__Context__ as CanDraw<Style, Shape>>::draw(__context__, style, shape)
     }
 }
 impl<
@@ -82,9 +86,13 @@ where
     >>::Delegate: Drawer<__Context__, Style, Shape>,
 {
     fn draw(__context__: &__Context__, style: PhantomData<Style>, shape: Shape) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Style.Shape)>>::Output,
-        >>::Delegate::draw(__context__, style, shape)
+        >>::Delegate as Drawer<
+            __Context__,
+            Style,
+            Shape,
+        >>::draw(__context__, style, shape)
     }
 }
 impl<

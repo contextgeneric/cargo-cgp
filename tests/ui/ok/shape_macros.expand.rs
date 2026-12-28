@@ -234,7 +234,7 @@ where
     __Context__: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(&self) -> &'static str {
-        __Context__::describe_shape(self)
+        <__Context__ as ShapeDescriber<__Context__, Shape>>::describe_shape(self)
     }
 }
 ///Provider trait for [`CanDescribeShape`]. A provider imports this trait's component key, [`ShapeDescriberComponent`], beside it.
@@ -254,9 +254,9 @@ where
     >>::Delegate: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShapeDescriberComponent,
-        >>::Delegate::describe_shape(__context__)
+        >>::Delegate as ShapeDescriber<__Context__, Shape>>::describe_shape(__context__)
     }
 }
 ///Component marker for [`CanDescribeShape`].
@@ -266,7 +266,7 @@ where
     __Context__: CanDescribeShape<Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        __Context__::describe_shape(__context__)
+        <__Context__ as CanDescribeShape<Shape>>::describe_shape(__context__)
     }
 }
 impl<__Context__, Shape> IsProviderFor<ShapeDescriberComponent, __Context__, (Shape)>
@@ -284,9 +284,9 @@ where
     >>::Delegate: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::describe_shape(__context__)
+        >>::Delegate as ShapeDescriber<__Context__, Shape>>::describe_shape(__context__)
     }
 }
 impl<

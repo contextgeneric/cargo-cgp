@@ -288,7 +288,7 @@ where
     __Context__: Recorder<__Context__>,
 {
     fn record<'a>(&self, nick: Option<&'a str>) -> Option<&'a str> {
-        __Context__::record(self, nick)
+        <__Context__ as Recorder<__Context__>>::record(self, nick)
     }
 }
 ///Provider trait for [`CanRecord`]. A provider imports this trait's component key, [`RecorderComponent`], beside it.
@@ -304,9 +304,9 @@ where
     >>::Delegate: Recorder<__Context__>,
 {
     fn record<'a>(__context__: &__Context__, nick: Option<&'a str>) -> Option<&'a str> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RecorderComponent,
-        >>::Delegate::record(__context__, nick)
+        >>::Delegate as Recorder<__Context__>>::record(__context__, nick)
     }
 }
 ///Component marker for [`CanRecord`].
@@ -316,7 +316,7 @@ where
     __Context__: CanRecord,
 {
     fn record<'a>(__context__: &__Context__, nick: Option<&'a str>) -> Option<&'a str> {
-        __Context__::record(__context__, nick)
+        <__Context__ as CanRecord>::record(__context__, nick)
     }
 }
 impl<__Context__> IsProviderFor<RecorderComponent, __Context__, ()> for UseContext
@@ -330,9 +330,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Recorder<__Context__>,
 {
     fn record<'a>(__context__: &__Context__, nick: Option<&'a str>) -> Option<&'a str> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::record(__context__, nick)
+        >>::Delegate as Recorder<__Context__>>::record(__context__, nick)
     }
 }
 impl<

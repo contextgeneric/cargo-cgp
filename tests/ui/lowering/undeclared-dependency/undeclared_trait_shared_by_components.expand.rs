@@ -18,7 +18,7 @@ pub mod zebra {
         __Context__: ZebraDescriber<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as ZebraDescriber<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribeZebra`]. A provider imports this trait's component key, [`ZebraDescriberComponent`], beside it.
@@ -36,9 +36,9 @@ pub mod zebra {
         >>::Delegate: ZebraDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 ZebraDescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as ZebraDescriber<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribeZebra`].
@@ -48,7 +48,7 @@ pub mod zebra {
         __Context__: CanDescribeZebra,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribeZebra>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<ZebraDescriberComponent, __Context__, ()>
@@ -65,9 +65,9 @@ pub mod zebra {
         >>::Delegate: ZebraDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as ZebraDescriber<__Context__>>::describe(__context__)
         }
     }
     impl<
@@ -94,7 +94,7 @@ pub mod apple {
         __Context__: AppleDescriber<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as AppleDescriber<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribeApple`]. A provider imports this trait's component key, [`AppleDescriberComponent`], beside it.
@@ -112,9 +112,9 @@ pub mod apple {
         >>::Delegate: AppleDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AppleDescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as AppleDescriber<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribeApple`].
@@ -124,7 +124,7 @@ pub mod apple {
         __Context__: CanDescribeApple,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribeApple>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<AppleDescriberComponent, __Context__, ()>
@@ -141,9 +141,9 @@ pub mod apple {
         >>::Delegate: AppleDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as AppleDescriber<__Context__>>::describe(__context__)
         }
     }
     impl<

@@ -165,12 +165,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.config,
             __PartialApp {
-                config: value,
+                config: __value__,
                 database: self.database,
                 cache: self.cache,
             },
@@ -189,13 +189,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.database,
             __PartialApp {
                 config: self.config,
-                database: value,
+                database: __value__,
                 cache: self.cache,
             },
         )
@@ -213,14 +213,14 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("cache")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.cache,
             __PartialApp {
                 config: self.config,
                 database: self.database,
-                cache: value,
+                cache: __value__,
             },
         )
     }

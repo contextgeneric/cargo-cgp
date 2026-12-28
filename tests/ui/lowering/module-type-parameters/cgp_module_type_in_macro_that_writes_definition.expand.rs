@@ -74,35 +74,39 @@ where
     >>::Delegate: IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
         + UnitTypeProvider<__Context__>,
 {}
-impl<Unit, __Context__> UnitTypeProvider<__Context__> for UseType<Unit> {
-    type Unit = Unit;
+impl<__Type__, __Context__> UnitTypeProvider<__Context__> for UseType<__Type__> {
+    type Unit = __Type__;
 }
-impl<Unit, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
-for UseType<Unit> {}
-impl<__Provider__, Unit, __Context__> UnitTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> UnitTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {
-    type Unit = Unit;
+    type Unit = __Type__;
 }
 impl<
     __Provider__,
-    Unit,
+    __Type__,
     __Context__,
 > IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {}
 mod slot_types {
     use super::HasUnitType;
     #[doc(hidden)]
-    pub enum __Slot<Unit> {
-        Inside { unit: Unit },
-        Outside,
+    pub mod slot_types_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub enum Slot<Unit> {
+            Inside { unit: Unit },
+            Outside,
+        }
     }
-    pub type Slot<Context> = __Slot<<Context as HasUnitType>::Unit>;
+    pub type Slot<Context> = slot_types_types::Slot<<Context as HasUnitType>::Unit>;
     ///The trait for the `slot_types` module.
     pub trait HasSlotTypes: HasUnitType {
         ///The `Slot` type.

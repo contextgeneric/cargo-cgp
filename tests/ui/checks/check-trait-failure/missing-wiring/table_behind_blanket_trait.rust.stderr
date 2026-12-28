@@ -12,13 +12,13 @@ help: the trait `DelegateComponent<u8>` is not implemented for `Numbers`
    = help: the following other types implement trait `DelegateComponent<Key>`:
              `App` implements `DelegateComponent<GreeterComponent>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerRefComponent>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerRefComponent>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerRefComponent>`
              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
-           and 62 others
+             `MatchFirstWithFieldHandlersInputsMut<Provider>` implements `DelegateComponent<(&'a mut Input, Args)>`
+             `MatchFirstWithFieldHandlersInputsRef<Provider>` implements `DelegateComponent<(&'a Input, Args)>`
+             `MatchWithFieldHandlersInputs<Provider>` implements `DelegateComponent<Input>`
+           and 51 others
 note: required for `Numbers` to implement `HoldsNumbers`
   --> src/main.rs:23:13
    |

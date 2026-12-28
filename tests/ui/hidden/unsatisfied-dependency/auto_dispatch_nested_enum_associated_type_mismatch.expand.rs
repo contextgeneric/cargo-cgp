@@ -160,9 +160,9 @@ impl FromVariant<Symbol!("Line")> for Inner {
     type Value = Line;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-        value: <Self as FromVariant<Symbol!("Line")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Line")>>::Value,
     ) -> Self {
-        Self::Line(value)
+        Self::Line(__value__)
     }
 }
 ///The partial extractor for [`Inner`].
@@ -184,12 +184,12 @@ impl HasExtractor for Inner {
     type Extractor = __PartialInner<IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Line(value) => __PartialInner::Line(value),
+            Self::Line(__value__) => __PartialInner::Line(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialInner::Line(value) => Self::Line(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialInner::Line(__value__) => Self::Line(__value__),
         }
     }
 }
@@ -201,7 +201,7 @@ impl HasExtractorRef for Inner {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefInner::Line(value),
+            Self::Line(__value__) => __PartialRefInner::Line(__value__),
         }
     }
 }
@@ -213,7 +213,7 @@ impl HasExtractorMut for Inner {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefInner::Line(value),
+            Self::Line(__value__) => __PartialRefInner::Line(__value__),
         }
     }
 }
@@ -234,12 +234,12 @@ impl ExtractField<Symbol!("Line")> for __PartialInner<IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialInner::Line(value) => Ok(value),
+            __PartialInner::Line(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -250,12 +250,12 @@ for __PartialRefInner<'__a__, __R__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialRefInner::Line(value) => Ok(value),
+            __PartialRefInner::Line(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -350,18 +350,18 @@ impl FromVariant<Symbol!("Dot")> for Shape {
     type Value = Dot;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-        value: <Self as FromVariant<Symbol!("Dot")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Dot")>>::Value,
     ) -> Self {
-        Self::Dot(value)
+        Self::Dot(__value__)
     }
 }
 impl FromVariant<Symbol!("Inner")> for Shape {
     type Value = Inner;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Inner")>,
-        value: <Self as FromVariant<Symbol!("Inner")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Inner")>>::Value,
     ) -> Self {
-        Self::Inner(value)
+        Self::Inner(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -385,14 +385,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Dot(value) => __PartialShape::Dot(value),
-            Self::Inner(value) => __PartialShape::Inner(value),
+            Self::Dot(__value__) => __PartialShape::Dot(__value__),
+            Self::Inner(__value__) => __PartialShape::Inner(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Dot(value) => Self::Dot(value),
-            __PartialShape::Inner(value) => Self::Inner(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Dot(__value__) => Self::Dot(__value__),
+            __PartialShape::Inner(__value__) => Self::Inner(__value__),
         }
     }
 }
@@ -404,8 +404,8 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Dot(value) => __PartialRefShape::Dot(value),
-            Self::Inner(value) => __PartialRefShape::Inner(value),
+            Self::Dot(__value__) => __PartialRefShape::Dot(__value__),
+            Self::Inner(__value__) => __PartialRefShape::Inner(__value__),
         }
     }
 }
@@ -417,8 +417,8 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Dot(value) => __PartialRefShape::Dot(value),
-            Self::Inner(value) => __PartialRefShape::Inner(value),
+            Self::Dot(__value__) => __PartialRefShape::Dot(__value__),
+            Self::Inner(__value__) => __PartialRefShape::Inner(__value__),
         }
     }
 }
@@ -440,13 +440,15 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialShape::Dot(value) => Ok(value),
-            __PartialShape::Inner(value) => Err(__PartialShape::Inner(value)),
+            __PartialShape::Dot(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Inner(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Inner(__value__))
+            }
         }
     }
 }
@@ -457,13 +459,15 @@ for __PartialShape<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Inner")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Inner")>>::Value,
         <Self as ExtractField<Symbol!("Inner")>>::Remainder,
     > {
         match self {
-            __PartialShape::Dot(value) => Err(__PartialShape::Dot(value)),
-            __PartialShape::Inner(value) => Ok(value),
+            __PartialShape::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Dot(__value__))
+            }
+            __PartialShape::Inner(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -474,13 +478,15 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Dot(value) => Ok(value),
-            __PartialRefShape::Inner(value) => Err(__PartialRefShape::Inner(value)),
+            __PartialRefShape::Dot(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Inner(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Inner(__value__))
+            }
         }
     }
 }
@@ -491,13 +497,15 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Inner")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Inner")>>::Value,
         <Self as ExtractField<Symbol!("Inner")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Dot(value) => Err(__PartialRefShape::Dot(value)),
-            __PartialRefShape::Inner(value) => Ok(value),
+            __PartialRefShape::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Dot(__value__))
+            }
+            __PartialRefShape::Inner(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

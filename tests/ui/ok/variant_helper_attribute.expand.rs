@@ -84,9 +84,9 @@ impl FromVariant<Symbol!("On")> for Mode {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("On")>,
-        value: <Self as FromVariant<Symbol!("On")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("On")>>::Value,
     ) -> Self {
-        Self::On(value)
+        Self::On(__value__)
     }
 }
 ///The partial extractor for [`Mode`].
@@ -111,13 +111,13 @@ impl HasExtractor for Mode {
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
             Self::Off { .. } => __PartialMode::Off(Nil),
-            Self::On(value) => __PartialMode::On(value),
+            Self::On(__value__) => __PartialMode::On(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
             __PartialMode::Off(_) => Self::Off {},
-            __PartialMode::On(value) => Self::On(value),
+            __PartialMode::On(__value__) => Self::On(__value__),
         }
     }
 }
@@ -130,7 +130,7 @@ impl HasExtractorRef for Mode {
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
             Self::Off { .. } => __PartialRefMode::Off(&Nil),
-            Self::On(value) => __PartialRefMode::On(value),
+            Self::On(__value__) => __PartialRefMode::On(__value__),
         }
     }
 }
@@ -143,7 +143,7 @@ impl HasExtractorMut for Mode {
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
             Self::Off { .. } => __PartialRefMode::Off(Box::leak(Box::new(Nil))),
-            Self::On(value) => __PartialRefMode::On(value),
+            Self::On(__value__) => __PartialRefMode::On(__value__),
         }
     }
 }
@@ -164,13 +164,15 @@ impl<__F1__: MapType> ExtractField<Symbol!("Off")> for __PartialMode<IsPresent, 
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Off")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Off")>>::Value,
         <Self as ExtractField<Symbol!("Off")>>::Remainder,
     > {
         match self {
-            __PartialMode::Off(value) => Ok(value),
-            __PartialMode::On(value) => Err(__PartialMode::On(value)),
+            __PartialMode::Off(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialMode::On(__value__) => {
+                ::core::result::Result::Err(__PartialMode::On(__value__))
+            }
         }
     }
 }
@@ -180,13 +182,15 @@ impl<__F0__: MapType> ExtractField<Symbol!("On")> for __PartialMode<__F0__, IsPr
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("On")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("On")>>::Value,
         <Self as ExtractField<Symbol!("On")>>::Remainder,
     > {
         match self {
-            __PartialMode::Off(value) => Err(__PartialMode::Off(value)),
-            __PartialMode::On(value) => Ok(value),
+            __PartialMode::Off(__value__) => {
+                ::core::result::Result::Err(__PartialMode::Off(__value__))
+            }
+            __PartialMode::On(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -197,13 +201,15 @@ for __PartialRefMode<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Off")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Off")>>::Value,
         <Self as ExtractField<Symbol!("Off")>>::Remainder,
     > {
         match self {
-            __PartialRefMode::Off(value) => Ok(value),
-            __PartialRefMode::On(value) => Err(__PartialRefMode::On(value)),
+            __PartialRefMode::Off(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefMode::On(__value__) => {
+                ::core::result::Result::Err(__PartialRefMode::On(__value__))
+            }
         }
     }
 }
@@ -214,13 +220,15 @@ for __PartialRefMode<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("On")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("On")>>::Value,
         <Self as ExtractField<Symbol!("On")>>::Remainder,
     > {
         match self {
-            __PartialRefMode::Off(value) => Err(__PartialRefMode::Off(value)),
-            __PartialRefMode::On(value) => Ok(value),
+            __PartialRefMode::Off(__value__) => {
+                ::core::result::Result::Err(__PartialRefMode::Off(__value__))
+            }
+            __PartialRefMode::On(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

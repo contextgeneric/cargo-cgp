@@ -31,7 +31,7 @@ where
     __Context__: VariantEncoder<__Context__, Value>,
 {
     fn encode_variant(&self, value: &Value) -> String {
-        __Context__::encode_variant(self, value)
+        <__Context__ as VariantEncoder<__Context__, Value>>::encode_variant(self, value)
     }
 }
 ///Provider trait for [`CanEncodeVariant`]. A provider imports this trait's component key, [`VariantEncoderComponent`], beside it.
@@ -51,9 +51,12 @@ where
     >>::Delegate: VariantEncoder<__Context__, Value>,
 {
     fn encode_variant(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             VariantEncoderComponent,
-        >>::Delegate::encode_variant(__context__, value)
+        >>::Delegate as VariantEncoder<
+            __Context__,
+            Value,
+        >>::encode_variant(__context__, value)
     }
 }
 ///Component marker for [`CanEncodeVariant`].
@@ -63,7 +66,7 @@ where
     __Context__: CanEncodeVariant<Value>,
 {
     fn encode_variant(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode_variant(__context__, value)
+        <__Context__ as CanEncodeVariant<Value>>::encode_variant(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<VariantEncoderComponent, __Context__, (Value)>
@@ -81,9 +84,12 @@ where
     >>::Delegate: VariantEncoder<__Context__, Value>,
 {
     fn encode_variant(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode_variant(__context__, value)
+        >>::Delegate as VariantEncoder<
+            __Context__,
+            Value,
+        >>::encode_variant(__context__, value)
     }
 }
 impl<

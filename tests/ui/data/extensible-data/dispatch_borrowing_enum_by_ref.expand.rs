@@ -22,7 +22,7 @@ where
     __Context__: LengthGetter<__Context__>,
 {
     fn length(&self) -> usize {
-        __Context__::length(self)
+        <__Context__ as LengthGetter<__Context__>>::length(self)
     }
 }
 ///Provider trait for [`HasLength`]. A provider imports this trait's component key, [`LengthGetterComponent`], beside it.
@@ -40,9 +40,9 @@ where
     >>::Delegate: LengthGetter<__Context__>,
 {
     fn length(__context__: &__Context__) -> usize {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LengthGetterComponent,
-        >>::Delegate::length(__context__)
+        >>::Delegate as LengthGetter<__Context__>>::length(__context__)
     }
 }
 ///Component marker for [`HasLength`].
@@ -106,7 +106,7 @@ where
     __Context__: HasLength,
 {
     fn length(__context__: &__Context__) -> usize {
-        __Context__::length(__context__)
+        <__Context__ as HasLength>::length(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LengthGetterComponent, __Context__, ()> for UseContext
@@ -120,7 +120,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: LengthGetter<__Context__>,
 {
     fn length(__context__: &__Context__) -> usize {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::length(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as LengthGetter<__Context__>>::length(__context__)
     }
 }
 impl<
@@ -221,18 +223,18 @@ impl<'a> FromVariant<Symbol!("Word")> for Borrowed<'a> {
     type Value = Word<'a>;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-        value: <Self as FromVariant<Symbol!("Word")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Word")>>::Value,
     ) -> Self {
-        Self::Word(value)
+        Self::Word(__value__)
     }
 }
 impl<'a> FromVariant<Symbol!("Count")> for Borrowed<'a> {
     type Value = Count;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Count")>,
-        value: <Self as FromVariant<Symbol!("Count")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Count")>>::Value,
     ) -> Self {
-        Self::Count(value)
+        Self::Count(__value__)
     }
 }
 ///The partial extractor for [`Borrowed`].
@@ -263,14 +265,14 @@ impl<'a> HasExtractor for Borrowed<'a> {
     type Extractor = __PartialBorrowed<'a, IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Word(value) => __PartialBorrowed::Word(value),
-            Self::Count(value) => __PartialBorrowed::Count(value),
+            Self::Word(__value__) => __PartialBorrowed::Word(__value__),
+            Self::Count(__value__) => __PartialBorrowed::Count(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialBorrowed::Word(value) => Self::Word(value),
-            __PartialBorrowed::Count(value) => Self::Count(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialBorrowed::Word(__value__) => Self::Word(__value__),
+            __PartialBorrowed::Count(__value__) => Self::Count(__value__),
         }
     }
 }
@@ -288,8 +290,8 @@ impl<'a> HasExtractorRef for Borrowed<'a> {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Word(value) => __PartialRefBorrowed::Word(value),
-            Self::Count(value) => __PartialRefBorrowed::Count(value),
+            Self::Word(__value__) => __PartialRefBorrowed::Word(__value__),
+            Self::Count(__value__) => __PartialRefBorrowed::Count(__value__),
         }
     }
 }
@@ -307,8 +309,8 @@ impl<'a> HasExtractorMut for Borrowed<'a> {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Word(value) => __PartialRefBorrowed::Word(value),
-            Self::Count(value) => __PartialRefBorrowed::Count(value),
+            Self::Word(__value__) => __PartialRefBorrowed::Word(__value__),
+            Self::Count(__value__) => __PartialRefBorrowed::Count(__value__),
         }
     }
 }
@@ -330,13 +332,15 @@ for __PartialBorrowed<'a, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Word")>>::Value,
         <Self as ExtractField<Symbol!("Word")>>::Remainder,
     > {
         match self {
-            __PartialBorrowed::Word(value) => Ok(value),
-            __PartialBorrowed::Count(value) => Err(__PartialBorrowed::Count(value)),
+            __PartialBorrowed::Word(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialBorrowed::Count(__value__) => {
+                ::core::result::Result::Err(__PartialBorrowed::Count(__value__))
+            }
         }
     }
 }
@@ -347,13 +351,15 @@ for __PartialBorrowed<'a, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Count")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Count")>>::Value,
         <Self as ExtractField<Symbol!("Count")>>::Remainder,
     > {
         match self {
-            __PartialBorrowed::Word(value) => Err(__PartialBorrowed::Word(value)),
-            __PartialBorrowed::Count(value) => Ok(value),
+            __PartialBorrowed::Word(__value__) => {
+                ::core::result::Result::Err(__PartialBorrowed::Word(__value__))
+            }
+            __PartialBorrowed::Count(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -364,13 +370,17 @@ for __PartialRefBorrowed<'__a__, 'a, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Word")>>::Value,
         <Self as ExtractField<Symbol!("Word")>>::Remainder,
     > {
         match self {
-            __PartialRefBorrowed::Word(value) => Ok(value),
-            __PartialRefBorrowed::Count(value) => Err(__PartialRefBorrowed::Count(value)),
+            __PartialRefBorrowed::Word(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefBorrowed::Count(__value__) => {
+                ::core::result::Result::Err(__PartialRefBorrowed::Count(__value__))
+            }
         }
     }
 }
@@ -381,13 +391,17 @@ for __PartialRefBorrowed<'__a__, 'a, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Count")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Count")>>::Value,
         <Self as ExtractField<Symbol!("Count")>>::Remainder,
     > {
         match self {
-            __PartialRefBorrowed::Word(value) => Err(__PartialRefBorrowed::Word(value)),
-            __PartialRefBorrowed::Count(value) => Ok(value),
+            __PartialRefBorrowed::Word(__value__) => {
+                ::core::result::Result::Err(__PartialRefBorrowed::Word(__value__))
+            }
+            __PartialRefBorrowed::Count(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

@@ -21,7 +21,7 @@ where
     __Context__: ValueShower<__Context__, Value>,
 {
     fn show_value(&self, value: &Value) -> String {
-        __Context__::show_value(self, value)
+        <__Context__ as ValueShower<__Context__, Value>>::show_value(self, value)
     }
 }
 ///Provider trait for [`CanShowValue`]. A provider imports this trait's component key, [`ValueShowerComponent`], beside it.
@@ -40,9 +40,9 @@ where
     >>::Delegate: ValueShower<__Context__, Value>,
 {
     fn show_value(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueShowerComponent,
-        >>::Delegate::show_value(__context__, value)
+        >>::Delegate as ValueShower<__Context__, Value>>::show_value(__context__, value)
     }
 }
 ///Component marker for [`CanShowValue`].
@@ -52,7 +52,7 @@ where
     __Context__: CanShowValue<Value>,
 {
     fn show_value(__context__: &__Context__, value: &Value) -> String {
-        __Context__::show_value(__context__, value)
+        <__Context__ as CanShowValue<Value>>::show_value(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<ValueShowerComponent, __Context__, (Value)>
@@ -70,9 +70,9 @@ where
     >>::Delegate: ValueShower<__Context__, Value>,
 {
     fn show_value(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::show_value(__context__, value)
+        >>::Delegate as ValueShower<__Context__, Value>>::show_value(__context__, value)
     }
 }
 impl<
@@ -186,18 +186,18 @@ impl<'a> FromVariant<Symbol!("Word")> for Token<'a> {
     type Value = &'a str;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-        value: <Self as FromVariant<Symbol!("Word")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Word")>>::Value,
     ) -> Self {
-        Self::Word(value)
+        Self::Word(__value__)
     }
 }
 impl<'a> FromVariant<Symbol!("Number")> for Token<'a> {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Number")>,
-        value: <Self as FromVariant<Symbol!("Number")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Number")>>::Value,
     ) -> Self {
-        Self::Number(value)
+        Self::Number(__value__)
     }
 }
 ///The partial extractor for [`Token`].
@@ -228,14 +228,14 @@ impl<'a> HasExtractor for Token<'a> {
     type Extractor = __PartialToken<'a, IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Word(value) => __PartialToken::Word(value),
-            Self::Number(value) => __PartialToken::Number(value),
+            Self::Word(__value__) => __PartialToken::Word(__value__),
+            Self::Number(__value__) => __PartialToken::Number(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialToken::Word(value) => Self::Word(value),
-            __PartialToken::Number(value) => Self::Number(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialToken::Word(__value__) => Self::Word(__value__),
+            __PartialToken::Number(__value__) => Self::Number(__value__),
         }
     }
 }
@@ -253,8 +253,8 @@ impl<'a> HasExtractorRef for Token<'a> {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Word(value) => __PartialRefToken::Word(value),
-            Self::Number(value) => __PartialRefToken::Number(value),
+            Self::Word(__value__) => __PartialRefToken::Word(__value__),
+            Self::Number(__value__) => __PartialRefToken::Number(__value__),
         }
     }
 }
@@ -272,8 +272,8 @@ impl<'a> HasExtractorMut for Token<'a> {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Word(value) => __PartialRefToken::Word(value),
-            Self::Number(value) => __PartialRefToken::Number(value),
+            Self::Word(__value__) => __PartialRefToken::Word(__value__),
+            Self::Number(__value__) => __PartialRefToken::Number(__value__),
         }
     }
 }
@@ -295,13 +295,15 @@ for __PartialToken<'a, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Word")>>::Value,
         <Self as ExtractField<Symbol!("Word")>>::Remainder,
     > {
         match self {
-            __PartialToken::Word(value) => Ok(value),
-            __PartialToken::Number(value) => Err(__PartialToken::Number(value)),
+            __PartialToken::Word(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialToken::Number(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Number(__value__))
+            }
         }
     }
 }
@@ -312,13 +314,15 @@ for __PartialToken<'a, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Number")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Number")>>::Value,
         <Self as ExtractField<Symbol!("Number")>>::Remainder,
     > {
         match self {
-            __PartialToken::Word(value) => Err(__PartialToken::Word(value)),
-            __PartialToken::Number(value) => Ok(value),
+            __PartialToken::Word(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Word(__value__))
+            }
+            __PartialToken::Number(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -329,13 +333,15 @@ for __PartialRefToken<'__a__, 'a, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Word")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Word")>>::Value,
         <Self as ExtractField<Symbol!("Word")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Word(value) => Ok(value),
-            __PartialRefToken::Number(value) => Err(__PartialRefToken::Number(value)),
+            __PartialRefToken::Word(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefToken::Number(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Number(__value__))
+            }
         }
     }
 }
@@ -346,13 +352,15 @@ for __PartialRefToken<'__a__, 'a, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Number")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Number")>>::Value,
         <Self as ExtractField<Symbol!("Number")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Word(value) => Err(__PartialRefToken::Word(value)),
-            __PartialRefToken::Number(value) => Ok(value),
+            __PartialRefToken::Word(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Word(__value__))
+            }
+            __PartialRefToken::Number(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

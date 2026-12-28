@@ -20,7 +20,7 @@ where
 {
     type Out = <__Context__ as Viewer<'a, __Context__>>::Out;
     fn view(&self) -> Self::Out {
-        __Context__::view(self)
+        <__Context__ as Viewer<'a, __Context__>>::view(self)
     }
 }
 ///Provider trait for [`CanView`]. A provider imports this trait's component key, [`ViewerComponent`], beside it.
@@ -43,7 +43,9 @@ where
         ViewerComponent,
     >>::Delegate as Viewer<'a, __Context__>>::Out;
     fn view(__context__: &__Context__) -> Self::Out {
-        <__Provider__ as DelegateComponent<ViewerComponent>>::Delegate::view(__context__)
+        <<__Provider__ as DelegateComponent<
+            ViewerComponent,
+        >>::Delegate as Viewer<'a, __Context__>>::view(__context__)
     }
 }
 ///Component marker for [`CanView`].
@@ -54,7 +56,7 @@ where
 {
     type Out = <__Context__ as CanView<'a>>::Out;
     fn view(__context__: &__Context__) -> Self::Out {
-        __Context__::view(__context__)
+        <__Context__ as CanView<'a>>::view(__context__)
     }
 }
 impl<'a, __Context__> IsProviderFor<ViewerComponent, __Context__, (Life<'a>)>
@@ -72,7 +74,9 @@ where
         __Path__,
     >>::Delegate as Viewer<'a, __Context__>>::Out;
     fn view(__context__: &__Context__) -> Self::Out {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::view(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Viewer<'a, __Context__>>::view(__context__)
     }
 }
 impl<
@@ -88,7 +92,7 @@ where
 {}
 impl<'a, __Context__> Viewer<'a, __Context__> for ViewName
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     type Out = u8;
     fn view(__context__: &__Context__) -> u8 {
@@ -104,7 +108,7 @@ where
 impl<'a, __Context__> IsProviderFor<ViewerComponent, __Context__, (Life<'a>)>
 for ViewName
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `ViewName` for [`Viewer`].
 pub struct ViewName;

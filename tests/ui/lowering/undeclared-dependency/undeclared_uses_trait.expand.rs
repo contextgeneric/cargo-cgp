@@ -35,7 +35,7 @@ pub trait GetName {
 /// A `#[cgp_fn]` trait that reads a `name` field.
 impl<__Context__> GetName for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn get_name(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

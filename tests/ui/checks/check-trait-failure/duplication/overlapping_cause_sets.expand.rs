@@ -34,7 +34,7 @@ where
     __Context__: Encoder<__Context__, Value>,
 {
     fn encode(&self, value: &Value) -> String {
-        __Context__::encode(self, value)
+        <__Context__ as Encoder<__Context__, Value>>::encode(self, value)
     }
 }
 ///Provider trait for [`CanEncode`]. A provider imports this trait's component key, [`EncoderComponent`], beside it.
@@ -53,9 +53,9 @@ where
     >>::Delegate: Encoder<__Context__, Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EncoderComponent,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, Value>>::encode(__context__, value)
     }
 }
 ///Component marker for [`CanEncode`].
@@ -65,7 +65,7 @@ where
     __Context__: CanEncode<Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode(__context__, value)
+        <__Context__ as CanEncode<Value>>::encode(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<EncoderComponent, __Context__, (Value)>
@@ -83,9 +83,9 @@ where
     >>::Delegate: Encoder<__Context__, Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, Value>>::encode(__context__, value)
     }
 }
 impl<
@@ -125,7 +125,7 @@ where
     __Context__: FirstReporter<__Context__>,
 {
     fn report_first(&self) -> String {
-        __Context__::report_first(self)
+        <__Context__ as FirstReporter<__Context__>>::report_first(self)
     }
 }
 ///Provider trait for [`CanReportFirst`]. A provider imports this trait's component key, [`FirstReporterComponent`], beside it.
@@ -143,9 +143,9 @@ where
     >>::Delegate: FirstReporter<__Context__>,
 {
     fn report_first(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FirstReporterComponent,
-        >>::Delegate::report_first(__context__)
+        >>::Delegate as FirstReporter<__Context__>>::report_first(__context__)
     }
 }
 ///Component marker for [`CanReportFirst`].
@@ -155,7 +155,7 @@ where
     __Context__: CanReportFirst,
 {
     fn report_first(__context__: &__Context__) -> String {
-        __Context__::report_first(__context__)
+        <__Context__ as CanReportFirst>::report_first(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FirstReporterComponent, __Context__, ()> for UseContext
@@ -171,9 +171,9 @@ where
     >>::Delegate: FirstReporter<__Context__>,
 {
     fn report_first(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::report_first(__context__)
+        >>::Delegate as FirstReporter<__Context__>>::report_first(__context__)
     }
 }
 impl<
@@ -211,7 +211,7 @@ where
     __Context__: SecondReporter<__Context__>,
 {
     fn report_second(&self) -> String {
-        __Context__::report_second(self)
+        <__Context__ as SecondReporter<__Context__>>::report_second(self)
     }
 }
 ///Provider trait for [`CanReportSecond`]. A provider imports this trait's component key, [`SecondReporterComponent`], beside it.
@@ -229,9 +229,9 @@ where
     >>::Delegate: SecondReporter<__Context__>,
 {
     fn report_second(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SecondReporterComponent,
-        >>::Delegate::report_second(__context__)
+        >>::Delegate as SecondReporter<__Context__>>::report_second(__context__)
     }
 }
 ///Component marker for [`CanReportSecond`].
@@ -241,7 +241,7 @@ where
     __Context__: CanReportSecond,
 {
     fn report_second(__context__: &__Context__) -> String {
-        __Context__::report_second(__context__)
+        <__Context__ as CanReportSecond>::report_second(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SecondReporterComponent, __Context__, ()> for UseContext
@@ -257,9 +257,9 @@ where
     >>::Delegate: SecondReporter<__Context__>,
 {
     fn report_second(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::report_second(__context__)
+        >>::Delegate as SecondReporter<__Context__>>::report_second(__context__)
     }
 }
 impl<

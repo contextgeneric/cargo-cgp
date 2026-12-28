@@ -74,25 +74,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -100,16 +100,23 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod views {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __View<'a, Currency> {
-        pub currency: &'a Currency,
+    pub mod views_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct View<'a, Currency> {
+            pub currency: &'a Currency,
+        }
     }
-    pub type View<'a, Context> = __View<'a, <Context as HasCurrencyType>::Currency>;
+    pub type View<'a, Context> = views_types::View<
+        'a,
+        <Context as HasCurrencyType>::Currency,
+    >;
     ///The trait for the `views` module.
     pub trait Views<'a>: HasCurrencyType {
         ///The `View` type.

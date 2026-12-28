@@ -19,7 +19,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -47,7 +47,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -61,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -85,7 +87,7 @@ where
     __Context__: Runner<__Context__>,
 {
     fn run(&self) {
-        __Context__::run(self)
+        <__Context__ as Runner<__Context__>>::run(self)
     }
 }
 ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -99,7 +101,9 @@ where
     <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate::run(__context__)
+        <<__Provider__ as DelegateComponent<
+            RunnerComponent,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 ///Component marker for [`CanRun`].
@@ -109,7 +113,7 @@ where
     __Context__: CanRun,
 {
     fn run(__context__: &__Context__) {
-        __Context__::run(__context__)
+        <__Context__ as CanRun>::run(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -123,7 +127,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 impl<
@@ -146,7 +152,7 @@ where
     __Context__: Stopper<__Context__>,
 {
     fn stop(&self) {
-        __Context__::stop(self)
+        <__Context__ as Stopper<__Context__>>::stop(self)
     }
 }
 ///Provider trait for [`CanStop`]. A provider imports this trait's component key, [`StopperComponent`], beside it.
@@ -162,9 +168,9 @@ where
     >>::Delegate: Stopper<__Context__>,
 {
     fn stop(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             StopperComponent,
-        >>::Delegate::stop(__context__)
+        >>::Delegate as Stopper<__Context__>>::stop(__context__)
     }
 }
 ///Component marker for [`CanStop`].
@@ -174,7 +180,7 @@ where
     __Context__: CanStop,
 {
     fn stop(__context__: &__Context__) {
-        __Context__::stop(__context__)
+        <__Context__ as CanStop>::stop(__context__)
     }
 }
 impl<__Context__> IsProviderFor<StopperComponent, __Context__, ()> for UseContext
@@ -188,7 +194,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Stopper<__Context__>,
 {
     fn stop(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::stop(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Stopper<__Context__>>::stop(__context__)
     }
 }
 impl<

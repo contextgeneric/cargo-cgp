@@ -22,7 +22,7 @@ where
     __Context__: Runner<__Context__>,
 {
     fn run(&self) {
-        __Context__::run(self)
+        <__Context__ as Runner<__Context__>>::run(self)
     }
 }
 ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -40,7 +40,9 @@ where
     <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate::run(__context__)
+        <<__Provider__ as DelegateComponent<
+            RunnerComponent,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 ///Component marker for [`CanRun`].
@@ -51,7 +53,7 @@ where
     __Context__: CanRun,
 {
     fn run(__context__: &__Context__) {
-        __Context__::run(__context__)
+        <__Context__ as CanRun>::run(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -67,7 +69,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 impl<
@@ -98,7 +102,7 @@ where
     __Context__: Counter<__Context__>,
 {
     fn count_all(&self) {
-        __Context__::count_all(self)
+        <__Context__ as Counter<__Context__>>::count_all(self)
     }
 }
 ///Provider trait for [`CanCount`]. A provider imports this trait's component key, [`CounterComponent`], beside it.
@@ -118,9 +122,9 @@ where
     >>::Delegate: Counter<__Context__>,
 {
     fn count_all(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CounterComponent,
-        >>::Delegate::count_all(__context__)
+        >>::Delegate as Counter<__Context__>>::count_all(__context__)
     }
 }
 ///Component marker for [`CanCount`].
@@ -131,7 +135,7 @@ where
     __Context__: CanCount,
 {
     fn count_all(__context__: &__Context__) {
-        __Context__::count_all(__context__)
+        <__Context__ as CanCount>::count_all(__context__)
     }
 }
 impl<__Context__> IsProviderFor<CounterComponent, __Context__, ()> for UseContext
@@ -147,7 +151,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Counter<__Context__>,
 {
     fn count_all(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::count_all(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Counter<__Context__>>::count_all(__context__)
     }
 }
 impl<
@@ -179,7 +185,7 @@ where
     __Context__: Printer<__Context__>,
 {
     fn print(&self) {
-        __Context__::print(self)
+        <__Context__ as Printer<__Context__>>::print(self)
     }
 }
 ///Provider trait for [`CanPrint`]. A provider imports this trait's component key, [`PrinterComponent`], beside it.
@@ -199,9 +205,9 @@ where
     >>::Delegate: Printer<__Context__>,
 {
     fn print(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PrinterComponent,
-        >>::Delegate::print(__context__)
+        >>::Delegate as Printer<__Context__>>::print(__context__)
     }
 }
 ///Component marker for [`CanPrint`].
@@ -212,7 +218,7 @@ where
     __Context__: CanPrint,
 {
     fn print(__context__: &__Context__) {
-        __Context__::print(__context__)
+        <__Context__ as CanPrint>::print(__context__)
     }
 }
 impl<__Context__> IsProviderFor<PrinterComponent, __Context__, ()> for UseContext
@@ -228,7 +234,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Printer<__Context__>,
 {
     fn print(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::print(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Printer<__Context__>>::print(__context__)
     }
 }
 impl<

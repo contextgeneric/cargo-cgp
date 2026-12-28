@@ -40,7 +40,7 @@ pub mod component {
         __Context__: Describer<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as Describer<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribe`]. A provider imports this trait's component key, [`DescriberComponent`], beside it.
@@ -58,9 +58,9 @@ pub mod component {
         >>::Delegate: Describer<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 DescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as Describer<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribe`].
@@ -70,7 +70,7 @@ pub mod component {
         __Context__: CanDescribe,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribe>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<DescriberComponent, __Context__, ()> for UseContext
@@ -86,9 +86,9 @@ pub mod component {
         >>::Delegate: Describer<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as Describer<__Context__>>::describe(__context__)
         }
     }
     impl<

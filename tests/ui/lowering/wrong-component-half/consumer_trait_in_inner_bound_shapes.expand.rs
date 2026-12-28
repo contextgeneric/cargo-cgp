@@ -22,7 +22,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -50,7 +50,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -64,7 +64,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -88,7 +90,7 @@ where
     __Context__: Farewell<__Context__>,
 {
     fn leave(&self) {
-        __Context__::leave(self)
+        <__Context__ as Farewell<__Context__>>::leave(self)
     }
 }
 ///Provider trait for [`CanLeave`]. A provider imports this trait's component key, [`FarewellComponent`], beside it.
@@ -104,9 +106,9 @@ where
     >>::Delegate: Farewell<__Context__>,
 {
     fn leave(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FarewellComponent,
-        >>::Delegate::leave(__context__)
+        >>::Delegate as Farewell<__Context__>>::leave(__context__)
     }
 }
 ///Component marker for [`CanLeave`].
@@ -116,7 +118,7 @@ where
     __Context__: CanLeave,
 {
     fn leave(__context__: &__Context__) {
-        __Context__::leave(__context__)
+        <__Context__ as CanLeave>::leave(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for UseContext
@@ -130,7 +132,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Farewell<__Context__>,
 {
     fn leave(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::leave(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Farewell<__Context__>>::leave(__context__)
     }
 }
 impl<
@@ -156,7 +160,7 @@ where
 {
     type Output = <__Context__ as Mapper<__Context__, Input>>::Output;
     fn map(&self, input: Input) -> Self::Output {
-        __Context__::map(self, input)
+        <__Context__ as Mapper<__Context__, Input>>::map(self, input)
     }
 }
 ///Provider trait for [`CanMap`]. A provider imports this trait's component key, [`MapperComponent`], beside it.
@@ -179,9 +183,9 @@ where
         MapperComponent,
     >>::Delegate as Mapper<__Context__, Input>>::Output;
     fn map(__context__: &__Context__, input: Input) -> Self::Output {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             MapperComponent,
-        >>::Delegate::map(__context__, input)
+        >>::Delegate as Mapper<__Context__, Input>>::map(__context__, input)
     }
 }
 ///Component marker for [`CanMap`].
@@ -192,7 +196,7 @@ where
 {
     type Output = <__Context__ as CanMap<Input>>::Output;
     fn map(__context__: &__Context__, input: Input) -> Self::Output {
-        __Context__::map(__context__, input)
+        <__Context__ as CanMap<Input>>::map(__context__, input)
     }
 }
 impl<__Context__, Input> IsProviderFor<MapperComponent, __Context__, (Input)>
@@ -213,9 +217,9 @@ where
         <__Path__ as ConcatPath<Path!(@Input)>>::Output,
     >>::Delegate as Mapper<__Context__, Input>>::Output;
     fn map(__context__: &__Context__, input: Input) -> Self::Output {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Input)>>::Output,
-        >>::Delegate::map(__context__, input)
+        >>::Delegate as Mapper<__Context__, Input>>::map(__context__, input)
     }
 }
 impl<

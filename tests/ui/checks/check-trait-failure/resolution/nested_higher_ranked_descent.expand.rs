@@ -34,7 +34,7 @@ where
     __Context__: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(&self, value: &Value) -> String {
-        __Context__::encode_value(self, value)
+        <__Context__ as ValueEncoder<__Context__, Value>>::encode_value(self, value)
     }
 }
 ///Provider trait for [`CanEncodeValue`]. A provider imports this trait's component key, [`ValueEncoderComponent`], beside it.
@@ -54,9 +54,12 @@ where
     >>::Delegate: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueEncoderComponent,
-        >>::Delegate::encode_value(__context__, value)
+        >>::Delegate as ValueEncoder<
+            __Context__,
+            Value,
+        >>::encode_value(__context__, value)
     }
 }
 ///Component marker for [`CanEncodeValue`].
@@ -66,7 +69,7 @@ where
     __Context__: CanEncodeValue<Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode_value(__context__, value)
+        <__Context__ as CanEncodeValue<Value>>::encode_value(__context__, value)
     }
 }
 impl<
@@ -90,9 +93,12 @@ where
     >>::Delegate: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode_value(__context__, value)
+        >>::Delegate as ValueEncoder<
+            __Context__,
+            Value,
+        >>::encode_value(__context__, value)
     }
 }
 impl<

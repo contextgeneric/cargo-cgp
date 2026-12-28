@@ -32,7 +32,7 @@ pub mod shape_a {
         __Context__: AreaCalculatorA<__Context__>,
     {
         fn area(&self) -> f64 {
-            __Context__::area(self)
+            <__Context__ as AreaCalculatorA<__Context__>>::area(self)
         }
     }
     ///Provider trait for [`CanCalculateAreaA`]. A provider imports this trait's component key, [`AreaCalculatorAComponent`], beside it.
@@ -50,9 +50,9 @@ pub mod shape_a {
         >>::Delegate: AreaCalculatorA<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorAComponent,
-            >>::Delegate::area(__context__)
+            >>::Delegate as AreaCalculatorA<__Context__>>::area(__context__)
         }
     }
     ///Component marker for [`CanCalculateAreaA`].
@@ -62,7 +62,7 @@ pub mod shape_a {
         __Context__: CanCalculateAreaA,
     {
         fn area(__context__: &__Context__) -> f64 {
-            __Context__::area(__context__)
+            <__Context__ as CanCalculateAreaA>::area(__context__)
         }
     }
     impl<__Context__> IsProviderFor<AreaCalculatorAComponent, __Context__, ()>
@@ -79,7 +79,9 @@ pub mod shape_a {
         >>::Delegate: AreaCalculatorA<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as AreaCalculatorA<__Context__>>::area(__context__)
         }
     }
     impl<
@@ -200,7 +202,7 @@ pub mod shape_b {
         __Context__: AreaCalculatorB<__Context__>,
     {
         fn area(&self) -> f64 {
-            __Context__::area(self)
+            <__Context__ as AreaCalculatorB<__Context__>>::area(self)
         }
     }
     ///Provider trait for [`CanCalculateAreaB`]. A provider imports this trait's component key, [`AreaCalculatorBComponent`], beside it.
@@ -218,9 +220,9 @@ pub mod shape_b {
         >>::Delegate: AreaCalculatorB<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorBComponent,
-            >>::Delegate::area(__context__)
+            >>::Delegate as AreaCalculatorB<__Context__>>::area(__context__)
         }
     }
     ///Component marker for [`CanCalculateAreaB`].
@@ -230,7 +232,7 @@ pub mod shape_b {
         __Context__: CanCalculateAreaB,
     {
         fn area(__context__: &__Context__) -> f64 {
-            __Context__::area(__context__)
+            <__Context__ as CanCalculateAreaB>::area(__context__)
         }
     }
     impl<__Context__> IsProviderFor<AreaCalculatorBComponent, __Context__, ()>
@@ -247,7 +249,9 @@ pub mod shape_b {
         >>::Delegate: AreaCalculatorB<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as AreaCalculatorB<__Context__>>::area(__context__)
         }
     }
     impl<

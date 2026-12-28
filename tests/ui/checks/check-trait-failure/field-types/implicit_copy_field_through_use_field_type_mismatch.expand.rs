@@ -22,7 +22,7 @@ where
     __Context__: HeightReader<__Context__>,
 {
     fn height(&self) -> f64 {
-        __Context__::height(self)
+        <__Context__ as HeightReader<__Context__>>::height(self)
     }
 }
 ///Provider trait for [`CanReadHeight`]. A provider imports this trait's component key, [`HeightReaderComponent`], beside it.
@@ -40,9 +40,9 @@ where
     >>::Delegate: HeightReader<__Context__>,
 {
     fn height(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HeightReaderComponent,
-        >>::Delegate::height(__context__)
+        >>::Delegate as HeightReader<__Context__>>::height(__context__)
     }
 }
 ///Component marker for [`CanReadHeight`].
@@ -52,7 +52,7 @@ where
     __Context__: CanReadHeight,
 {
     fn height(__context__: &__Context__) -> f64 {
-        __Context__::height(__context__)
+        <__Context__ as CanReadHeight>::height(__context__)
     }
 }
 impl<__Context__> IsProviderFor<HeightReaderComponent, __Context__, ()> for UseContext
@@ -66,7 +66,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: HeightReader<__Context__>,
 {
     fn height(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::height(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as HeightReader<__Context__>>::height(__context__)
     }
 }
 impl<

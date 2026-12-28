@@ -71,18 +71,18 @@ impl FromVariant<Symbol!("Labeled")> for Named {
     type Value = Labeled;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Labeled")>,
-        value: <Self as FromVariant<Symbol!("Labeled")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Labeled")>>::Value,
     ) -> Self {
-        Self::Labeled(value)
+        Self::Labeled(__value__)
     }
 }
 impl FromVariant<Symbol!("Anonymous")> for Named {
     type Value = Anonymous;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Anonymous")>,
-        value: <Self as FromVariant<Symbol!("Anonymous")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Anonymous")>>::Value,
     ) -> Self {
-        Self::Anonymous(value)
+        Self::Anonymous(__value__)
     }
 }
 ///The partial extractor for [`Named`].
@@ -106,14 +106,14 @@ impl HasExtractor for Named {
     type Extractor = __PartialNamed<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Labeled(value) => __PartialNamed::Labeled(value),
-            Self::Anonymous(value) => __PartialNamed::Anonymous(value),
+            Self::Labeled(__value__) => __PartialNamed::Labeled(__value__),
+            Self::Anonymous(__value__) => __PartialNamed::Anonymous(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialNamed::Labeled(value) => Self::Labeled(value),
-            __PartialNamed::Anonymous(value) => Self::Anonymous(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialNamed::Labeled(__value__) => Self::Labeled(__value__),
+            __PartialNamed::Anonymous(__value__) => Self::Anonymous(__value__),
         }
     }
 }
@@ -125,8 +125,8 @@ impl HasExtractorRef for Named {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Labeled(value) => __PartialRefNamed::Labeled(value),
-            Self::Anonymous(value) => __PartialRefNamed::Anonymous(value),
+            Self::Labeled(__value__) => __PartialRefNamed::Labeled(__value__),
+            Self::Anonymous(__value__) => __PartialRefNamed::Anonymous(__value__),
         }
     }
 }
@@ -138,8 +138,8 @@ impl HasExtractorMut for Named {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Labeled(value) => __PartialRefNamed::Labeled(value),
-            Self::Anonymous(value) => __PartialRefNamed::Anonymous(value),
+            Self::Labeled(__value__) => __PartialRefNamed::Labeled(__value__),
+            Self::Anonymous(__value__) => __PartialRefNamed::Anonymous(__value__),
         }
     }
 }
@@ -161,13 +161,15 @@ for __PartialNamed<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Labeled")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Labeled")>>::Value,
         <Self as ExtractField<Symbol!("Labeled")>>::Remainder,
     > {
         match self {
-            __PartialNamed::Labeled(value) => Ok(value),
-            __PartialNamed::Anonymous(value) => Err(__PartialNamed::Anonymous(value)),
+            __PartialNamed::Labeled(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialNamed::Anonymous(__value__) => {
+                ::core::result::Result::Err(__PartialNamed::Anonymous(__value__))
+            }
         }
     }
 }
@@ -178,13 +180,15 @@ for __PartialNamed<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Anonymous")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Anonymous")>>::Value,
         <Self as ExtractField<Symbol!("Anonymous")>>::Remainder,
     > {
         match self {
-            __PartialNamed::Labeled(value) => Err(__PartialNamed::Labeled(value)),
-            __PartialNamed::Anonymous(value) => Ok(value),
+            __PartialNamed::Labeled(__value__) => {
+                ::core::result::Result::Err(__PartialNamed::Labeled(__value__))
+            }
+            __PartialNamed::Anonymous(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -195,14 +199,16 @@ for __PartialRefNamed<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Labeled")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Labeled")>>::Value,
         <Self as ExtractField<Symbol!("Labeled")>>::Remainder,
     > {
         match self {
-            __PartialRefNamed::Labeled(value) => Ok(value),
-            __PartialRefNamed::Anonymous(value) => {
-                Err(__PartialRefNamed::Anonymous(value))
+            __PartialRefNamed::Labeled(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefNamed::Anonymous(__value__) => {
+                ::core::result::Result::Err(__PartialRefNamed::Anonymous(__value__))
             }
         }
     }
@@ -214,13 +220,17 @@ for __PartialRefNamed<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Anonymous")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Anonymous")>>::Value,
         <Self as ExtractField<Symbol!("Anonymous")>>::Remainder,
     > {
         match self {
-            __PartialRefNamed::Labeled(value) => Err(__PartialRefNamed::Labeled(value)),
-            __PartialRefNamed::Anonymous(value) => Ok(value),
+            __PartialRefNamed::Labeled(__value__) => {
+                ::core::result::Result::Err(__PartialRefNamed::Labeled(__value__))
+            }
+            __PartialRefNamed::Anonymous(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

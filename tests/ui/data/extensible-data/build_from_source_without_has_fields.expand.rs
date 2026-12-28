@@ -62,12 +62,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialFooBar {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
             },
         )
@@ -84,13 +84,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialFooBar {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
             },
         )
     }
@@ -169,12 +169,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialFooBarBaz {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
                 baz: self.baz,
             },
@@ -193,13 +193,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialFooBarBaz {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
                 baz: self.baz,
             },
         )
@@ -217,14 +217,14 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("baz")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.baz,
             __PartialFooBarBaz {
                 foo: self.foo,
                 bar: self.bar,
-                baz: value,
+                baz: __value__,
             },
         )
     }

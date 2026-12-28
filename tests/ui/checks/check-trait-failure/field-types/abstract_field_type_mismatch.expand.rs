@@ -107,33 +107,33 @@ where
     >>::Delegate: IsProviderFor<DbTypeProviderComponent, __Context__, ()>
         + DbTypeProvider<__Context__>,
 {}
-impl<Db, __Context__> DbTypeProvider<__Context__> for UseType<Db>
+impl<__Type__, __Context__> DbTypeProvider<__Context__> for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
-impl<Db, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
-for UseType<Db>
+impl<__Type__, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
+for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {}
-impl<__Provider__, Db, __Context__> DbTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> DbTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
 impl<
     __Provider__,
-    Db,
+    __Type__,
     __Context__,
 > IsProviderFor<DbTypeProviderComponent, __Context__, ()> for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {}
 pub trait CanCountRows: HasErrorType {
     fn count_rows(&self) -> Result<u64, <Self as HasErrorType>::Error>;
@@ -144,7 +144,7 @@ where
     __Context__: RowCounter<__Context__>,
 {
     fn count_rows(&self) -> Result<u64, <Self as HasErrorType>::Error> {
-        __Context__::count_rows(self)
+        <__Context__ as RowCounter<__Context__>>::count_rows(self)
     }
 }
 ///Provider trait for [`CanCountRows`]. A provider imports this trait's component key, [`RowCounterComponent`], beside it.
@@ -168,9 +168,9 @@ where
     fn count_rows(
         __context__: &__Context__,
     ) -> Result<u64, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RowCounterComponent,
-        >>::Delegate::count_rows(__context__)
+        >>::Delegate as RowCounter<__Context__>>::count_rows(__context__)
     }
 }
 ///Component marker for [`CanCountRows`].
@@ -183,7 +183,7 @@ where
     fn count_rows(
         __context__: &__Context__,
     ) -> Result<u64, <__Context__ as HasErrorType>::Error> {
-        __Context__::count_rows(__context__)
+        <__Context__ as CanCountRows>::count_rows(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RowCounterComponent, __Context__, ()> for UseContext
@@ -201,9 +201,9 @@ where
     fn count_rows(
         __context__: &__Context__,
     ) -> Result<u64, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::count_rows(__context__)
+        >>::Delegate as RowCounter<__Context__>>::count_rows(__context__)
     }
 }
 impl<

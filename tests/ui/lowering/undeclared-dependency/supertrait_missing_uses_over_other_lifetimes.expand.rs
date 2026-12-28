@@ -31,7 +31,7 @@ where
 {
     type Output = <__Context__ as Greeter<'a, __Context__, T>>::Output;
     fn greet(&self, value: &'a T) {
-        __Context__::greet(self, value)
+        <__Context__ as Greeter<'a, __Context__, T>>::greet(self, value)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -59,9 +59,9 @@ where
         GreeterComponent,
     >>::Delegate as Greeter<'a, __Context__, T>>::Output;
     fn greet(__context__: &__Context__, value: &'a T) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__, value)
+        >>::Delegate as Greeter<'a, __Context__, T>>::greet(__context__, value)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -73,7 +73,7 @@ where
 {
     type Output = <__Context__ as CanGreet<'a, T>>::Output;
     fn greet(__context__: &__Context__, value: &'a T) {
-        __Context__::greet(__context__, value)
+        <__Context__ as CanGreet<'a, T>>::greet(__context__, value)
     }
 }
 impl<'a, __Context__, T> IsProviderFor<GreeterComponent, __Context__, (Life<'a>, T)>
@@ -96,9 +96,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Greeter<'a, __Context__, T>>::Output;
     fn greet(__context__: &__Context__, value: &'a T) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::greet(__context__, value)
+        >>::Delegate as Greeter<'a, __Context__, T>>::greet(__context__, value)
     }
 }
 impl<
@@ -151,7 +151,7 @@ where
     __Context__: Pairer<'a, __Context__>,
 {
     fn join(&self, text: &'a str) {
-        __Context__::join(self, text)
+        <__Context__ as Pairer<'a, __Context__>>::join(self, text)
     }
 }
 ///Provider trait for [`CanJoin`]. A provider imports this trait's component key, [`PairerComponent`], beside it.
@@ -174,9 +174,9 @@ where
     >>::Delegate: Pairer<'a, __Context__>,
 {
     fn join(__context__: &__Context__, text: &'a str) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PairerComponent,
-        >>::Delegate::join(__context__, text)
+        >>::Delegate as Pairer<'a, __Context__>>::join(__context__, text)
     }
 }
 ///Component marker for [`CanJoin`].
@@ -187,7 +187,7 @@ where
     __Context__: CanJoin<'a>,
 {
     fn join(__context__: &__Context__, text: &'a str) {
-        __Context__::join(__context__, text)
+        <__Context__ as CanJoin<'a>>::join(__context__, text)
     }
 }
 impl<'a, __Context__> IsProviderFor<PairerComponent, __Context__, (Life<'a>)>
@@ -204,9 +204,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Pairer<'a, __Context__>,
 {
     fn join(__context__: &__Context__, text: &'a str) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::join(__context__, text)
+        >>::Delegate as Pairer<'a, __Context__>>::join(__context__, text)
     }
 }
 impl<
@@ -239,7 +239,7 @@ where
     __Context__: Failer<__Context__>,
 {
     fn stop(&self) {
-        __Context__::stop(self)
+        <__Context__ as Failer<__Context__>>::stop(self)
     }
 }
 ///Provider trait for [`CanStop`]. A provider imports this trait's component key, [`FailerComponent`], beside it.
@@ -257,7 +257,9 @@ where
     <__Provider__ as DelegateComponent<FailerComponent>>::Delegate: Failer<__Context__>,
 {
     fn stop(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<FailerComponent>>::Delegate::stop(__context__)
+        <<__Provider__ as DelegateComponent<
+            FailerComponent,
+        >>::Delegate as Failer<__Context__>>::stop(__context__)
     }
 }
 ///Component marker for [`CanStop`].
@@ -268,7 +270,7 @@ where
     __Context__: CanStop,
 {
     fn stop(__context__: &__Context__) {
-        __Context__::stop(__context__)
+        <__Context__ as CanStop>::stop(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FailerComponent, __Context__, ()> for UseContext
@@ -284,7 +286,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Failer<__Context__>,
 {
     fn stop(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::stop(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Failer<__Context__>>::stop(__context__)
     }
 }
 impl<
@@ -317,7 +321,7 @@ where
     __Context__: Lender<__Context__>,
 {
     fn offer(&self) {
-        __Context__::offer(self)
+        <__Context__ as Lender<__Context__>>::offer(self)
     }
 }
 ///Provider trait for [`CanOffer`]. A provider imports this trait's component key, [`LenderComponent`], beside it.
@@ -335,9 +339,9 @@ where
     <__Provider__ as DelegateComponent<LenderComponent>>::Delegate: Lender<__Context__>,
 {
     fn offer(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LenderComponent,
-        >>::Delegate::offer(__context__)
+        >>::Delegate as Lender<__Context__>>::offer(__context__)
     }
 }
 ///Component marker for [`CanOffer`].
@@ -348,7 +352,7 @@ where
     __Context__: CanOffer,
 {
     fn offer(__context__: &__Context__) {
-        __Context__::offer(__context__)
+        <__Context__ as CanOffer>::offer(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LenderComponent, __Context__, ()> for UseContext
@@ -364,7 +368,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Lender<__Context__>,
 {
     fn offer(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::offer(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Lender<__Context__>>::offer(__context__)
     }
 }
 impl<

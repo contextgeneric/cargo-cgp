@@ -21,7 +21,7 @@ where
     __Context__: Describer<__Context__>,
 {
     fn describe(&self) -> u32 {
-        __Context__::describe(self)
+        <__Context__ as Describer<__Context__>>::describe(self)
     }
 }
 ///Provider trait for [`CanDescribe`]. A provider imports this trait's component key, [`DescriberComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Describer<__Context__>,
 {
     fn describe(__context__: &__Context__) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DescriberComponent,
-        >>::Delegate::describe(__context__)
+        >>::Delegate as Describer<__Context__>>::describe(__context__)
     }
 }
 ///Component marker for [`CanDescribe`].
@@ -49,7 +49,7 @@ where
     __Context__: CanDescribe,
 {
     fn describe(__context__: &__Context__) -> u32 {
-        __Context__::describe(__context__)
+        <__Context__ as CanDescribe>::describe(__context__)
     }
 }
 impl<__Context__> IsProviderFor<DescriberComponent, __Context__, ()> for UseContext
@@ -63,7 +63,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Describer<__Context__>,
 {
     fn describe(__context__: &__Context__) -> u32 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::describe(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Describer<__Context__>>::describe(__context__)
     }
 }
 impl<

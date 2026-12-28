@@ -25,7 +25,7 @@ where
     __Context__: FooProvider<__Context__>,
 {
     fn foo(&self) {
-        __Context__::foo(self)
+        <__Context__ as FooProvider<__Context__>>::foo(self)
     }
 }
 ///Provider trait for [`CanUseFoo`]. A provider imports this trait's component key, [`FooProviderComponent`], beside it.
@@ -43,9 +43,9 @@ where
     >>::Delegate: FooProvider<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FooProviderComponent,
-        >>::Delegate::foo(__context__)
+        >>::Delegate as FooProvider<__Context__>>::foo(__context__)
     }
 }
 ///Component marker for [`CanUseFoo`].
@@ -55,7 +55,7 @@ where
     __Context__: CanUseFoo,
 {
     fn foo(__context__: &__Context__) {
-        __Context__::foo(__context__)
+        <__Context__ as CanUseFoo>::foo(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FooProviderComponent, __Context__, ()> for UseContext
@@ -69,7 +69,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: FooProvider<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::foo(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as FooProvider<__Context__>>::foo(__context__)
     }
 }
 impl<

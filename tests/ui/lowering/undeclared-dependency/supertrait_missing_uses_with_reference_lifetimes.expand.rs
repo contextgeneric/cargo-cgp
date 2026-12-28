@@ -28,7 +28,7 @@ where
     __Context__: Keeper<'a, 'b, __Context__, K>,
 {
     fn keep(&self, first: &'a K, second: &'b K) {
-        __Context__::keep(self, first, second)
+        <__Context__ as Keeper<'a, 'b, __Context__, K>>::keep(self, first, second)
     }
 }
 ///Provider trait for [`CanKeep`]. A provider imports this trait's component key, [`KeeperComponent`], beside it.
@@ -56,9 +56,9 @@ where
     >>::Delegate: Keeper<'a, 'b, __Context__, K>,
 {
     fn keep(__context__: &__Context__, first: &'a K, second: &'b K) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeeperComponent,
-        >>::Delegate::keep(__context__, first, second)
+        >>::Delegate as Keeper<'a, 'b, __Context__, K>>::keep(__context__, first, second)
     }
 }
 ///Component marker for [`CanKeep`].
@@ -70,7 +70,7 @@ where
     __Context__: CanKeep<'a, 'b, K>,
 {
     fn keep(__context__: &__Context__, first: &'a K, second: &'b K) {
-        __Context__::keep(__context__, first, second)
+        <__Context__ as CanKeep<'a, 'b, K>>::keep(__context__, first, second)
     }
 }
 impl<
@@ -102,9 +102,9 @@ where
     >>::Delegate: Keeper<'a, 'b, __Context__, K>,
 {
     fn keep(__context__: &__Context__, first: &'a K, second: &'b K) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@K)>>::Output,
-        >>::Delegate::keep(__context__, first, second)
+        >>::Delegate as Keeper<'a, 'b, __Context__, K>>::keep(__context__, first, second)
     }
 }
 impl<
@@ -148,7 +148,7 @@ where
     __Context__: Caller<__Context__>,
 {
     fn call(&self) {
-        __Context__::call(self)
+        <__Context__ as Caller<__Context__>>::call(self)
     }
 }
 ///Provider trait for [`CanCall`]. A provider imports this trait's component key, [`CallerComponent`], beside it.
@@ -168,7 +168,9 @@ where
     <__Provider__ as DelegateComponent<CallerComponent>>::Delegate: Caller<__Context__>,
 {
     fn call(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<CallerComponent>>::Delegate::call(__context__)
+        <<__Provider__ as DelegateComponent<
+            CallerComponent,
+        >>::Delegate as Caller<__Context__>>::call(__context__)
     }
 }
 ///Component marker for [`CanCall`].
@@ -180,7 +182,7 @@ where
     __Context__: CanCall,
 {
     fn call(__context__: &__Context__) {
-        __Context__::call(__context__)
+        <__Context__ as CanCall>::call(__context__)
     }
 }
 impl<__Context__> IsProviderFor<CallerComponent, __Context__, ()> for UseContext
@@ -198,7 +200,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Caller<__Context__>,
 {
     fn call(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::call(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Caller<__Context__>>::call(__context__)
     }
 }
 impl<

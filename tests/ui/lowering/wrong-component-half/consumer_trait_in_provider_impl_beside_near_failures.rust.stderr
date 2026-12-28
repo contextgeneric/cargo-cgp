@@ -156,8 +156,8 @@ help: the trait `IsProviderFor<GreeterComponent, Robot>` is not implemented for 
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
-           and 232 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
+           and 221 others
    = note: required for `Robot` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckRobot`
   --> src/main.rs:62:1

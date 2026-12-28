@@ -75,26 +75,26 @@ where
     >>::Delegate: IsProviderFor<FaultTypeProviderComponent, __Context__, ()>
         + FaultTypeProvider<__Context__>,
 {}
-impl<Fault, __Context__> FaultTypeProvider<__Context__> for UseType<Fault> {
-    type Fault = Fault;
+impl<__Type__, __Context__> FaultTypeProvider<__Context__> for UseType<__Type__> {
+    type Fault = __Type__;
 }
-impl<Fault, __Context__> IsProviderFor<FaultTypeProviderComponent, __Context__, ()>
-for UseType<Fault> {}
-impl<__Provider__, Fault, __Context__> FaultTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<FaultTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> FaultTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, FaultTypeProviderComponent, Type = Fault>,
+    __Provider__: TypeProvider<__Context__, FaultTypeProviderComponent, Type = __Type__>,
 {
-    type Fault = Fault;
+    type Fault = __Type__;
 }
 impl<
     __Provider__,
-    Fault,
+    __Type__,
     __Context__,
 > IsProviderFor<FaultTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, FaultTypeProviderComponent, Type = Fault>,
+    __Provider__: TypeProvider<__Context__, FaultTypeProviderComponent, Type = __Type__>,
 {}
 ///The trait for the `parse_with_fault` operation.
 pub trait ParseWithFault: HasFaultType {

@@ -75,26 +75,26 @@ where
     >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
         + NameTypeProvider<__Context__>,
 {}
-impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-    type Name = Name;
+impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+    type Name = __Type__;
 }
-impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-for UseType<Name> {}
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 impl<
     __Provider__,
-    Name,
+    __Type__,
     __Context__,
 > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasKeyType {
     type Key: Copy;
@@ -160,33 +160,33 @@ where
     >>::Delegate: IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
         + KeyTypeProvider<__Context__>,
 {}
-impl<Key, __Context__> KeyTypeProvider<__Context__> for UseType<Key>
+impl<__Type__, __Context__> KeyTypeProvider<__Context__> for UseType<__Type__>
 where
-    Key: Copy,
+    __Type__: Copy,
 {
-    type Key = Key;
+    type Key = __Type__;
 }
-impl<Key, __Context__> IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
-for UseType<Key>
+impl<__Type__, __Context__> IsProviderFor<KeyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__>
 where
-    Key: Copy,
+    __Type__: Copy,
 {}
-impl<__Provider__, Key, __Context__> KeyTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> KeyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    Key: Copy,
-    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = Key>,
+    __Type__: Copy,
+    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = __Type__>,
 {
-    type Key = Key;
+    type Key = __Type__;
 }
 impl<
     __Provider__,
-    Key,
+    __Type__,
     __Context__,
 > IsProviderFor<KeyTypeProviderComponent, __Context__, ()> for WithProvider<__Provider__>
 where
-    Key: Copy,
-    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = Key>,
+    __Type__: Copy,
+    __Provider__: TypeProvider<__Context__, KeyTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasItem<Item: Copy> {
     fn item(&self) -> Item;
@@ -268,10 +268,10 @@ where
     __Context__: KeyGetter<__Context__>,
 {
     fn key(&self) -> (<Self as HasKeyType>::Key, u8) {
-        __Context__::key(self)
+        <__Context__ as KeyGetter<__Context__>>::key(self)
     }
     fn key_label(&self) -> String {
-        __Context__::key_label(self)
+        <__Context__ as KeyGetter<__Context__>>::key_label(self)
     }
 }
 ///Provider trait for [`HasKey`]. A provider imports this trait's component key, [`KeyGetterComponent`], beside it.
@@ -292,14 +292,14 @@ where
     >>::Delegate: KeyGetter<__Context__>,
 {
     fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeyGetterComponent,
-        >>::Delegate::key(__context__)
+        >>::Delegate as KeyGetter<__Context__>>::key(__context__)
     }
     fn key_label(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeyGetterComponent,
-        >>::Delegate::key_label(__context__)
+        >>::Delegate as KeyGetter<__Context__>>::key_label(__context__)
     }
 }
 ///Component marker for [`HasKey`].
@@ -310,10 +310,10 @@ where
     __Context__: HasKey,
 {
     fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
-        __Context__::key(__context__)
+        <__Context__ as HasKey>::key(__context__)
     }
     fn key_label(__context__: &__Context__) -> String {
-        __Context__::key_label(__context__)
+        <__Context__ as HasKey>::key_label(__context__)
     }
 }
 impl<__Context__> IsProviderFor<KeyGetterComponent, __Context__, ()> for UseContext
@@ -329,10 +329,14 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: KeyGetter<__Context__>,
 {
     fn key(__context__: &__Context__) -> (<__Context__ as HasKeyType>::Key, u8) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::key(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as KeyGetter<__Context__>>::key(__context__)
     }
     fn key_label(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::key_label(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as KeyGetter<__Context__>>::key_label(__context__)
     }
 }
 impl<

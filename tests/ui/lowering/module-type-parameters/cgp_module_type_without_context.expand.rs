@@ -76,25 +76,25 @@ where
     >>::Delegate: IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
         + QuantityTypeProvider<__Context__>,
 {}
-impl<Quantity, __Context__> QuantityTypeProvider<__Context__> for UseType<Quantity> {
-    type Quantity = Quantity;
+impl<__Type__, __Context__> QuantityTypeProvider<__Context__> for UseType<__Type__> {
+    type Quantity = __Type__;
 }
-impl<Quantity, __Context__> IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
-for UseType<Quantity> {}
-impl<__Provider__, Quantity, __Context__> QuantityTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> QuantityTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         QuantityTypeProviderComponent,
-        Type = Quantity,
+        Type = __Type__,
     >,
 {
-    type Quantity = Quantity;
+    type Quantity = __Type__;
 }
 impl<
     __Provider__,
-    Quantity,
+    __Type__,
     __Context__,
 > IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -102,22 +102,29 @@ where
     __Provider__: TypeProvider<
         __Context__,
         QuantityTypeProviderComponent,
-        Type = Quantity,
+        Type = __Type__,
     >,
 {}
 mod amount_types {
     use super::HasQuantityType;
     #[doc(hidden)]
-    pub struct __Amount<Quantity> {
-        pub quantity: Quantity,
+    pub mod amount_types_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Amount<Quantity> {
+            pub quantity: Quantity,
+        }
+        pub enum Balance<Quantity> {
+            Held(Quantity),
+            Empty,
+        }
     }
-    pub type Amount<Context> = __Amount<<Context as HasQuantityType>::Quantity>;
-    #[doc(hidden)]
-    pub enum __Balance<Quantity> {
-        Held(Quantity),
-        Empty,
-    }
-    pub type Balance<Context> = __Balance<<Context as HasQuantityType>::Quantity>;
+    pub type Amount<Context> = amount_types_types::Amount<
+        <Context as HasQuantityType>::Quantity,
+    >;
+    pub type Balance<Context> = amount_types_types::Balance<
+        <Context as HasQuantityType>::Quantity,
+    >;
     ///The trait for the `amount_types` module.
     pub trait HasAmountTypes: HasQuantityType {
         ///The `Amount` type.

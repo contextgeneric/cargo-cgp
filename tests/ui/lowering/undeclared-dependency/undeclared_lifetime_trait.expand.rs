@@ -18,7 +18,7 @@ where
     __Context__: PrefixGetter<'a, __Context__>,
 {
     fn prefix(&self, text: &'a str) -> &'a str {
-        __Context__::prefix(self, text)
+        <__Context__ as PrefixGetter<'a, __Context__>>::prefix(self, text)
     }
 }
 ///Provider trait for [`CanGetPrefix`]. A provider imports this trait's component key, [`PrefixGetterComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: PrefixGetter<'a, __Context__>,
 {
     fn prefix(__context__: &__Context__, text: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PrefixGetterComponent,
-        >>::Delegate::prefix(__context__, text)
+        >>::Delegate as PrefixGetter<'a, __Context__>>::prefix(__context__, text)
     }
 }
 ///Component marker for [`CanGetPrefix`].
@@ -49,7 +49,7 @@ where
     __Context__: CanGetPrefix<'a>,
 {
     fn prefix(__context__: &__Context__, text: &'a str) -> &'a str {
-        __Context__::prefix(__context__, text)
+        <__Context__ as CanGetPrefix<'a>>::prefix(__context__, text)
     }
 }
 impl<'a, __Context__> IsProviderFor<PrefixGetterComponent, __Context__, (Life<'a>)>
@@ -66,9 +66,9 @@ where
     >>::Delegate: PrefixGetter<'a, __Context__>,
 {
     fn prefix(__context__: &__Context__, text: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::prefix(__context__, text)
+        >>::Delegate as PrefixGetter<'a, __Context__>>::prefix(__context__, text)
     }
 }
 impl<

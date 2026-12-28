@@ -17,7 +17,6 @@ help: the trait `Notifier<__Context__>` is conditionally implemented for `Notify
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol!("smtp_relay")>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("smtp_relay")>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("smtp_relay")>>::Value: 'static`
 29 | / impl Notifier {
 30 | |     fn notify(&self, #[implicit] smtp_relay: &str, message: &str) -> String {
 31 | |         format!("email via {smtp_relay}: {message}")

@@ -25,7 +25,7 @@ where
     __Context__: Notifier<__Context__>,
 {
     fn notify(&self, message: &str) -> String {
-        __Context__::notify(self, message)
+        <__Context__ as Notifier<__Context__>>::notify(self, message)
     }
 }
 ///Provider trait for [`CanNotify`]. A provider imports this trait's component key, [`NotifierComponent`], beside it.
@@ -41,9 +41,9 @@ where
     >>::Delegate: Notifier<__Context__>,
 {
     fn notify(__context__: &__Context__, message: &str) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NotifierComponent,
-        >>::Delegate::notify(__context__, message)
+        >>::Delegate as Notifier<__Context__>>::notify(__context__, message)
     }
 }
 ///Component marker for [`CanNotify`].
@@ -65,7 +65,7 @@ where
     __Context__: CanNotify,
 {
     fn notify(__context__: &__Context__, message: &str) -> String {
-        __Context__::notify(__context__, message)
+        <__Context__ as CanNotify>::notify(__context__, message)
     }
 }
 impl<__Context__> IsProviderFor<NotifierComponent, __Context__, ()> for UseContext
@@ -79,9 +79,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Notifier<__Context__>,
 {
     fn notify(__context__: &__Context__, message: &str) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::notify(__context__, message)
+        >>::Delegate as Notifier<__Context__>>::notify(__context__, message)
     }
 }
 impl<
@@ -128,10 +128,7 @@ where
 {}
 impl<__Context__> Notifier<__Context__> for NotifyByEmail
 where
-    __Context__: HasField<
-        Symbol!("smtp_relay"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("smtp_relay"), Value: ::core::convert::AsRef<str>>,
 {
     fn notify(__context__: &__Context__, message: &str) -> String {
         let smtp_relay: &str = ::core::convert::AsRef::as_ref(
@@ -147,10 +144,7 @@ where
 }
 impl<__Context__> IsProviderFor<NotifierComponent, __Context__, ()> for NotifyByEmail
 where
-    __Context__: HasField<
-        Symbol!("smtp_relay"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("smtp_relay"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `NotifyByEmail` for [`Notifier`].
 pub struct NotifyByEmail;

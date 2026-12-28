@@ -77,26 +77,34 @@ pub mod metric {
         >>::Delegate: IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
             + UnitTypeProvider<__Context__>,
     {}
-    impl<Unit, __Context__> UnitTypeProvider<__Context__> for UseType<Unit> {
-        type Unit = Unit;
+    impl<__Type__, __Context__> UnitTypeProvider<__Context__> for UseType<__Type__> {
+        type Unit = __Type__;
     }
-    impl<Unit, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
-    for UseType<Unit> {}
-    impl<__Provider__, Unit, __Context__> UnitTypeProvider<__Context__>
+    impl<__Type__, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
+    for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> UnitTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+        __Provider__: TypeProvider<
+            __Context__,
+            UnitTypeProviderComponent,
+            Type = __Type__,
+        >,
     {
-        type Unit = Unit;
+        type Unit = __Type__;
     }
     impl<
         __Provider__,
-        Unit,
+        __Type__,
         __Context__,
     > IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+        __Provider__: TypeProvider<
+            __Context__,
+            UnitTypeProviderComponent,
+            Type = __Type__,
+        >,
     {}
 }
 pub mod imperial {
@@ -166,26 +174,34 @@ pub mod imperial {
         >>::Delegate: IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
             + UnitTypeProvider<__Context__>,
     {}
-    impl<Unit, __Context__> UnitTypeProvider<__Context__> for UseType<Unit> {
-        type Unit = Unit;
+    impl<__Type__, __Context__> UnitTypeProvider<__Context__> for UseType<__Type__> {
+        type Unit = __Type__;
     }
-    impl<Unit, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
-    for UseType<Unit> {}
-    impl<__Provider__, Unit, __Context__> UnitTypeProvider<__Context__>
+    impl<__Type__, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
+    for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> UnitTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+        __Provider__: TypeProvider<
+            __Context__,
+            UnitTypeProviderComponent,
+            Type = __Type__,
+        >,
     {
-        type Unit = Unit;
+        type Unit = __Type__;
     }
     impl<
         __Provider__,
-        Unit,
+        __Type__,
         __Context__,
     > IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+        __Provider__: TypeProvider<
+            __Context__,
+            UnitTypeProviderComponent,
+            Type = __Type__,
+        >,
     {}
 }
 pub trait CanReport {
@@ -196,7 +212,7 @@ where
     __Context__: Reporter<__Context__>,
 {
     fn report(&self) {
-        __Context__::report(self)
+        <__Context__ as Reporter<__Context__>>::report(self)
     }
 }
 ///Provider trait for [`CanReport`]. A provider imports this trait's component key, [`ReporterComponent`], beside it.
@@ -212,9 +228,9 @@ where
     >>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReporterComponent,
-        >>::Delegate::report(__context__)
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 ///Component marker for [`CanReport`].
@@ -224,7 +240,7 @@ where
     __Context__: CanReport,
 {
     fn report(__context__: &__Context__) {
-        __Context__::report(__context__)
+        <__Context__ as CanReport>::report(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ReporterComponent, __Context__, ()> for UseContext
@@ -238,7 +254,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::report(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 impl<

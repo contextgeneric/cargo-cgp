@@ -20,7 +20,7 @@ where
     __Context__: Classifier<__Context__, E>,
 {
     fn classify(&self, error: &E) -> bool {
-        __Context__::classify(self, error)
+        <__Context__ as Classifier<__Context__, E>>::classify(self, error)
     }
 }
 ///Provider trait for [`CanClassify`]. A provider imports this trait's component key, [`ClassifierComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: Classifier<__Context__, E>,
 {
     fn classify(__context__: &__Context__, error: &E) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ClassifierComponent,
-        >>::Delegate::classify(__context__, error)
+        >>::Delegate as Classifier<__Context__, E>>::classify(__context__, error)
     }
 }
 ///Component marker for [`CanClassify`].
@@ -51,7 +51,7 @@ where
     __Context__: CanClassify<E>,
 {
     fn classify(__context__: &__Context__, error: &E) -> bool {
-        __Context__::classify(__context__, error)
+        <__Context__ as CanClassify<E>>::classify(__context__, error)
     }
 }
 impl<__Context__, E> IsProviderFor<ClassifierComponent, __Context__, (E)> for UseContext
@@ -68,9 +68,9 @@ where
     >>::Delegate: Classifier<__Context__, E>,
 {
     fn classify(__context__: &__Context__, error: &E) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@E)>>::Output,
-        >>::Delegate::classify(__context__, error)
+        >>::Delegate as Classifier<__Context__, E>>::classify(__context__, error)
     }
 }
 impl<

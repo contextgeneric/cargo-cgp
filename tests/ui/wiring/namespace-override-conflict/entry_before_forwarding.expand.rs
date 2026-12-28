@@ -19,7 +19,7 @@ where
     __Context__: Namer<__Context__>,
 {
     fn name(&self) -> String {
-        __Context__::name(self)
+        <__Context__ as Namer<__Context__>>::name(self)
     }
 }
 ///Provider trait for [`CanName`]. A provider imports this trait's component key, [`NamerComponent`], beside it.
@@ -33,7 +33,9 @@ where
     <__Provider__ as DelegateComponent<NamerComponent>>::Delegate: Namer<__Context__>,
 {
     fn name(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<NamerComponent>>::Delegate::name(__context__)
+        <<__Provider__ as DelegateComponent<
+            NamerComponent,
+        >>::Delegate as Namer<__Context__>>::name(__context__)
     }
 }
 ///Component marker for [`CanName`].
@@ -43,7 +45,7 @@ where
     __Context__: CanName,
 {
     fn name(__context__: &__Context__) -> String {
-        __Context__::name(__context__)
+        <__Context__ as CanName>::name(__context__)
     }
 }
 impl<__Context__> IsProviderFor<NamerComponent, __Context__, ()> for UseContext
@@ -57,7 +59,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Namer<__Context__>,
 {
     fn name(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::name(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Namer<__Context__>>::name(__context__)
     }
 }
 impl<

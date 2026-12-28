@@ -23,7 +23,7 @@ where
 {
     type Summary = <__Context__ as Summarizer<__Context__, T>>::Summary;
     fn summarize(&self, value: &T) -> Self::Summary {
-        __Context__::summarize(self, value)
+        <__Context__ as Summarizer<__Context__, T>>::summarize(self, value)
     }
 }
 ///Provider trait for [`CanSummarize`]. A provider imports this trait's component key, [`SummarizerComponent`], beside it.
@@ -46,9 +46,9 @@ where
         SummarizerComponent,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SummarizerComponent,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 ///Component marker for [`CanSummarize`].
@@ -159,7 +159,7 @@ where
 {
     type Summary = <__Context__ as CanSummarize<T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        __Context__::summarize(__context__, value)
+        <__Context__ as CanSummarize<T>>::summarize(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<SummarizerComponent, __Context__, (T)> for UseContext
@@ -179,9 +179,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 impl<
@@ -306,18 +306,18 @@ impl FromVariant<Symbol!("Book")> for Item {
     type Value = Book;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Book")>,
-        value: <Self as FromVariant<Symbol!("Book")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Book")>>::Value,
     ) -> Self {
-        Self::Book(value)
+        Self::Book(__value__)
     }
 }
 impl FromVariant<Symbol!("Pen")> for Item {
     type Value = Pen;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Pen")>,
-        value: <Self as FromVariant<Symbol!("Pen")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Pen")>>::Value,
     ) -> Self {
-        Self::Pen(value)
+        Self::Pen(__value__)
     }
 }
 ///The partial extractor for [`Item`].
@@ -341,14 +341,14 @@ impl HasExtractor for Item {
     type Extractor = __PartialItem<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Book(value) => __PartialItem::Book(value),
-            Self::Pen(value) => __PartialItem::Pen(value),
+            Self::Book(__value__) => __PartialItem::Book(__value__),
+            Self::Pen(__value__) => __PartialItem::Pen(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialItem::Book(value) => Self::Book(value),
-            __PartialItem::Pen(value) => Self::Pen(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialItem::Book(__value__) => Self::Book(__value__),
+            __PartialItem::Pen(__value__) => Self::Pen(__value__),
         }
     }
 }
@@ -360,8 +360,8 @@ impl HasExtractorRef for Item {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Book(value) => __PartialRefItem::Book(value),
-            Self::Pen(value) => __PartialRefItem::Pen(value),
+            Self::Book(__value__) => __PartialRefItem::Book(__value__),
+            Self::Pen(__value__) => __PartialRefItem::Pen(__value__),
         }
     }
 }
@@ -373,8 +373,8 @@ impl HasExtractorMut for Item {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Book(value) => __PartialRefItem::Book(value),
-            Self::Pen(value) => __PartialRefItem::Pen(value),
+            Self::Book(__value__) => __PartialRefItem::Book(__value__),
+            Self::Pen(__value__) => __PartialRefItem::Pen(__value__),
         }
     }
 }
@@ -396,13 +396,15 @@ for __PartialItem<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Book")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Book")>>::Value,
         <Self as ExtractField<Symbol!("Book")>>::Remainder,
     > {
         match self {
-            __PartialItem::Book(value) => Ok(value),
-            __PartialItem::Pen(value) => Err(__PartialItem::Pen(value)),
+            __PartialItem::Book(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialItem::Pen(__value__) => {
+                ::core::result::Result::Err(__PartialItem::Pen(__value__))
+            }
         }
     }
 }
@@ -412,13 +414,15 @@ impl<__F0__: MapType> ExtractField<Symbol!("Pen")> for __PartialItem<__F0__, IsP
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Pen")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Pen")>>::Value,
         <Self as ExtractField<Symbol!("Pen")>>::Remainder,
     > {
         match self {
-            __PartialItem::Book(value) => Err(__PartialItem::Book(value)),
-            __PartialItem::Pen(value) => Ok(value),
+            __PartialItem::Book(__value__) => {
+                ::core::result::Result::Err(__PartialItem::Book(__value__))
+            }
+            __PartialItem::Pen(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -429,13 +433,15 @@ for __PartialRefItem<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Book")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Book")>>::Value,
         <Self as ExtractField<Symbol!("Book")>>::Remainder,
     > {
         match self {
-            __PartialRefItem::Book(value) => Ok(value),
-            __PartialRefItem::Pen(value) => Err(__PartialRefItem::Pen(value)),
+            __PartialRefItem::Book(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefItem::Pen(__value__) => {
+                ::core::result::Result::Err(__PartialRefItem::Pen(__value__))
+            }
         }
     }
 }
@@ -446,13 +452,15 @@ for __PartialRefItem<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Pen")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Pen")>>::Value,
         <Self as ExtractField<Symbol!("Pen")>>::Remainder,
     > {
         match self {
-            __PartialRefItem::Book(value) => Err(__PartialRefItem::Book(value)),
-            __PartialRefItem::Pen(value) => Ok(value),
+            __PartialRefItem::Book(__value__) => {
+                ::core::result::Result::Err(__PartialRefItem::Book(__value__))
+            }
+            __PartialRefItem::Pen(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

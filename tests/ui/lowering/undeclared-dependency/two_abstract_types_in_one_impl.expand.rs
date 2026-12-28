@@ -75,26 +75,26 @@ where
     >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
         + NameTypeProvider<__Context__>,
 {}
-impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-    type Name = Name;
+impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+    type Name = __Type__;
 }
-impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-for UseType<Name> {}
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 impl<
     __Provider__,
-    Name,
+    __Type__,
     __Context__,
 > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasGreetingType {
     type Greeting;
@@ -161,25 +161,25 @@ where
     >>::Delegate: IsProviderFor<GreetingTypeProviderComponent, __Context__, ()>
         + GreetingTypeProvider<__Context__>,
 {}
-impl<Greeting, __Context__> GreetingTypeProvider<__Context__> for UseType<Greeting> {
-    type Greeting = Greeting;
+impl<__Type__, __Context__> GreetingTypeProvider<__Context__> for UseType<__Type__> {
+    type Greeting = __Type__;
 }
-impl<Greeting, __Context__> IsProviderFor<GreetingTypeProviderComponent, __Context__, ()>
-for UseType<Greeting> {}
-impl<__Provider__, Greeting, __Context__> GreetingTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<GreetingTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> GreetingTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         GreetingTypeProviderComponent,
-        Type = Greeting,
+        Type = __Type__,
     >,
 {
-    type Greeting = Greeting;
+    type Greeting = __Type__;
 }
 impl<
     __Provider__,
-    Greeting,
+    __Type__,
     __Context__,
 > IsProviderFor<GreetingTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -187,7 +187,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         GreetingTypeProviderComponent,
-        Type = Greeting,
+        Type = __Type__,
     >,
 {}
 pub trait CanGreet {
@@ -198,7 +198,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -214,9 +214,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -226,7 +226,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -240,7 +240,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<

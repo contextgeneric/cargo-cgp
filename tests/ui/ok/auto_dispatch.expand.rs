@@ -74,18 +74,18 @@ impl FromVariant<Symbol!("Circle")> for Shape {
     type Value = Circle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-        value: <Self as FromVariant<Symbol!("Circle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Circle")>>::Value,
     ) -> Self {
-        Self::Circle(value)
+        Self::Circle(__value__)
     }
 }
 impl FromVariant<Symbol!("Square")> for Shape {
     type Value = Square;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-        value: <Self as FromVariant<Symbol!("Square")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Square")>>::Value,
     ) -> Self {
-        Self::Square(value)
+        Self::Square(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -109,14 +109,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Circle(value) => __PartialShape::Circle(value),
-            Self::Square(value) => __PartialShape::Square(value),
+            Self::Circle(__value__) => __PartialShape::Circle(__value__),
+            Self::Square(__value__) => __PartialShape::Square(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Circle(value) => Self::Circle(value),
-            __PartialShape::Square(value) => Self::Square(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Circle(__value__) => Self::Circle(__value__),
+            __PartialShape::Square(__value__) => Self::Square(__value__),
         }
     }
 }
@@ -128,8 +128,8 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Circle(value) => __PartialRefShape::Circle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
+            Self::Circle(__value__) => __PartialRefShape::Circle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
         }
     }
 }
@@ -141,8 +141,8 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Circle(value) => __PartialRefShape::Circle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
+            Self::Circle(__value__) => __PartialRefShape::Circle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
         }
     }
 }
@@ -164,13 +164,15 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Ok(value),
-            __PartialShape::Square(value) => Err(__PartialShape::Square(value)),
+            __PartialShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Square(__value__))
+            }
         }
     }
 }
@@ -181,13 +183,15 @@ for __PartialShape<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Err(__PartialShape::Circle(value)),
-            __PartialShape::Square(value) => Ok(value),
+            __PartialShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Circle(__value__))
+            }
+            __PartialShape::Square(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -198,13 +202,15 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Circle(value) => Ok(value),
-            __PartialRefShape::Square(value) => Err(__PartialRefShape::Square(value)),
+            __PartialRefShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Square(__value__))
+            }
         }
     }
 }
@@ -215,13 +221,15 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Circle(value) => Err(__PartialRefShape::Circle(value)),
-            __PartialRefShape::Square(value) => Ok(value),
+            __PartialRefShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Circle(__value__))
+            }
+            __PartialRefShape::Square(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -498,8 +506,9 @@ where
         >>::dispatch(HasExtractorRef::extractor_ref(self), __arg_1__)
     }
 }
+#[allow(async_fn_in_trait)]
 pub trait CanDescribe {
-    fn describe(&self) -> impl ::core::future::Future<Output = String>;
+    async fn describe(&self) -> String;
 }
 #[doc(hidden)]
 #[allow(non_camel_case_types)]

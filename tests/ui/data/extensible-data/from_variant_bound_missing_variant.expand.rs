@@ -58,9 +58,9 @@ impl FromVariant<Symbol!("Foo")> for Big {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-        value: <Self as FromVariant<Symbol!("Foo")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Foo")>>::Value,
     ) -> Self {
-        Self::Foo(value)
+        Self::Foo(__value__)
     }
 }
 ///The partial extractor for [`Big`].
@@ -82,12 +82,12 @@ impl HasExtractor for Big {
     type Extractor = __PartialBig<IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Foo(value) => __PartialBig::Foo(value),
+            Self::Foo(__value__) => __PartialBig::Foo(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialBig::Foo(value) => Self::Foo(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialBig::Foo(__value__) => Self::Foo(__value__),
         }
     }
 }
@@ -99,7 +99,7 @@ impl HasExtractorRef for Big {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefBig::Foo(value),
+            Self::Foo(__value__) => __PartialRefBig::Foo(__value__),
         }
     }
 }
@@ -111,7 +111,7 @@ impl HasExtractorMut for Big {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefBig::Foo(value),
+            Self::Foo(__value__) => __PartialRefBig::Foo(__value__),
         }
     }
 }
@@ -132,12 +132,12 @@ impl ExtractField<Symbol!("Foo")> for __PartialBig<IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialBig::Foo(value) => Ok(value),
+            __PartialBig::Foo(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -148,12 +148,12 @@ for __PartialRefBig<'__a__, __R__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialRefBig::Foo(value) => Ok(value),
+            __PartialRefBig::Foo(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

@@ -79,18 +79,18 @@ impl FromVariant<Symbol!("Triangle")> for Polygon {
     type Value = Triangle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-        value: <Self as FromVariant<Symbol!("Triangle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Triangle")>>::Value,
     ) -> Self {
-        Self::Triangle(value)
+        Self::Triangle(__value__)
     }
 }
 impl FromVariant<Symbol!("Hexagon")> for Polygon {
     type Value = Hexagon;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-        value: <Self as FromVariant<Symbol!("Hexagon")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Hexagon")>>::Value,
     ) -> Self {
-        Self::Hexagon(value)
+        Self::Hexagon(__value__)
     }
 }
 ///The partial extractor for [`Polygon`].
@@ -119,14 +119,14 @@ impl HasExtractor for Polygon {
     type Extractor = __PartialPolygon<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Triangle(value) => __PartialPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialPolygon::Hexagon(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialPolygon::Triangle(value) => Self::Triangle(value),
-            __PartialPolygon::Hexagon(value) => Self::Hexagon(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialPolygon::Triangle(__value__) => Self::Triangle(__value__),
+            __PartialPolygon::Hexagon(__value__) => Self::Hexagon(__value__),
         }
     }
 }
@@ -138,8 +138,8 @@ impl HasExtractorRef for Polygon {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Triangle(value) => __PartialRefPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialRefPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialRefPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialRefPolygon::Hexagon(__value__),
         }
     }
 }
@@ -151,8 +151,8 @@ impl HasExtractorMut for Polygon {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Triangle(value) => __PartialRefPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialRefPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialRefPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialRefPolygon::Hexagon(__value__),
         }
     }
 }
@@ -174,13 +174,17 @@ for __PartialPolygon<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialPolygon::Triangle(value) => Ok(value),
-            __PartialPolygon::Hexagon(value) => Err(__PartialPolygon::Hexagon(value)),
+            __PartialPolygon::Triangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Err(__PartialPolygon::Hexagon(__value__))
+            }
         }
     }
 }
@@ -191,13 +195,15 @@ for __PartialPolygon<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Hexagon")>>::Value,
         <Self as ExtractField<Symbol!("Hexagon")>>::Remainder,
     > {
         match self {
-            __PartialPolygon::Triangle(value) => Err(__PartialPolygon::Triangle(value)),
-            __PartialPolygon::Hexagon(value) => Ok(value),
+            __PartialPolygon::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialPolygon::Triangle(__value__))
+            }
+            __PartialPolygon::Hexagon(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -208,14 +214,16 @@ for __PartialRefPolygon<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialRefPolygon::Triangle(value) => Ok(value),
-            __PartialRefPolygon::Hexagon(value) => {
-                Err(__PartialRefPolygon::Hexagon(value))
+            __PartialRefPolygon::Triangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Err(__PartialRefPolygon::Hexagon(__value__))
             }
         }
     }
@@ -227,15 +235,17 @@ for __PartialRefPolygon<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Hexagon")>>::Value,
         <Self as ExtractField<Symbol!("Hexagon")>>::Remainder,
     > {
         match self {
-            __PartialRefPolygon::Triangle(value) => {
-                Err(__PartialRefPolygon::Triangle(value))
+            __PartialRefPolygon::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialRefPolygon::Triangle(__value__))
             }
-            __PartialRefPolygon::Hexagon(value) => Ok(value),
+            __PartialRefPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

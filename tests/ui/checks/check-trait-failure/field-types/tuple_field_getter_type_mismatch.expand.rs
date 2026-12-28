@@ -19,7 +19,7 @@ where
     __Context__: AgeGetter<__Context__>,
 {
     fn age(&self) -> &u64 {
-        __Context__::age(self)
+        <__Context__ as AgeGetter<__Context__>>::age(self)
     }
 }
 ///Provider trait for [`HasAge`]. A provider imports this trait's component key, [`AgeGetterComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: AgeGetter<__Context__>,
 {
     fn age(__context__: &__Context__) -> &u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AgeGetterComponent,
-        >>::Delegate::age(__context__)
+        >>::Delegate as AgeGetter<__Context__>>::age(__context__)
     }
 }
 ///Component marker for [`HasAge`].
@@ -47,7 +47,7 @@ where
     __Context__: HasAge,
 {
     fn age(__context__: &__Context__) -> &u64 {
-        __Context__::age(__context__)
+        <__Context__ as HasAge>::age(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AgeGetterComponent, __Context__, ()> for UseContext
@@ -61,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: AgeGetter<__Context__>,
 {
     fn age(__context__: &__Context__) -> &u64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::age(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AgeGetter<__Context__>>::age(__context__)
     }
 }
 impl<

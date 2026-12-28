@@ -51,8 +51,8 @@ impl HasExtractor for Never {
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {}
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {}
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {}
     }
 }
 impl HasExtractorRef for Never {

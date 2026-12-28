@@ -185,12 +185,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.config,
             __PartialApp {
-                config: value,
+                config: __value__,
                 backup: self.backup,
                 database: self.database,
             },
@@ -209,13 +209,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("backup")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.backup,
             __PartialApp {
                 config: self.config,
-                backup: value,
+                backup: __value__,
                 database: self.database,
             },
         )
@@ -233,14 +233,14 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.database,
             __PartialApp {
                 config: self.config,
                 backup: self.backup,
-                database: value,
+                database: __value__,
             },
         )
     }
@@ -375,9 +375,14 @@ for __PartialReport<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.config, __PartialReport { config: value })
+        (
+            self.config,
+            __PartialReport {
+                config: __value__,
+            },
+        )
     }
 }
 impl HasField<Symbol!("config")> for __PartialReport<IsPresent> {

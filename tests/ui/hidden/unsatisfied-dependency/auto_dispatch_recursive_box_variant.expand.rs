@@ -141,18 +141,18 @@ impl FromVariant<Symbol!("Lit")> for Expr {
     type Value = Lit;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Lit")>,
-        value: <Self as FromVariant<Symbol!("Lit")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Lit")>>::Value,
     ) -> Self {
-        Self::Lit(value)
+        Self::Lit(__value__)
     }
 }
 impl FromVariant<Symbol!("Neg")> for Expr {
     type Value = Box<Expr>;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Neg")>,
-        value: <Self as FromVariant<Symbol!("Neg")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Neg")>>::Value,
     ) -> Self {
-        Self::Neg(value)
+        Self::Neg(__value__)
     }
 }
 ///The partial extractor for [`Expr`].
@@ -176,14 +176,14 @@ impl HasExtractor for Expr {
     type Extractor = __PartialExpr<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Lit(value) => __PartialExpr::Lit(value),
-            Self::Neg(value) => __PartialExpr::Neg(value),
+            Self::Lit(__value__) => __PartialExpr::Lit(__value__),
+            Self::Neg(__value__) => __PartialExpr::Neg(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialExpr::Lit(value) => Self::Lit(value),
-            __PartialExpr::Neg(value) => Self::Neg(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialExpr::Lit(__value__) => Self::Lit(__value__),
+            __PartialExpr::Neg(__value__) => Self::Neg(__value__),
         }
     }
 }
@@ -195,8 +195,8 @@ impl HasExtractorRef for Expr {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Lit(value) => __PartialRefExpr::Lit(value),
-            Self::Neg(value) => __PartialRefExpr::Neg(value),
+            Self::Lit(__value__) => __PartialRefExpr::Lit(__value__),
+            Self::Neg(__value__) => __PartialRefExpr::Neg(__value__),
         }
     }
 }
@@ -208,8 +208,8 @@ impl HasExtractorMut for Expr {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Lit(value) => __PartialRefExpr::Lit(value),
-            Self::Neg(value) => __PartialRefExpr::Neg(value),
+            Self::Lit(__value__) => __PartialRefExpr::Lit(__value__),
+            Self::Neg(__value__) => __PartialRefExpr::Neg(__value__),
         }
     }
 }
@@ -230,13 +230,15 @@ impl<__F1__: MapType> ExtractField<Symbol!("Lit")> for __PartialExpr<IsPresent, 
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Lit")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Lit")>>::Value,
         <Self as ExtractField<Symbol!("Lit")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Lit(value) => Ok(value),
-            __PartialExpr::Neg(value) => Err(__PartialExpr::Neg(value)),
+            __PartialExpr::Lit(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialExpr::Neg(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Neg(__value__))
+            }
         }
     }
 }
@@ -246,13 +248,15 @@ impl<__F0__: MapType> ExtractField<Symbol!("Neg")> for __PartialExpr<__F0__, IsP
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Neg")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Neg")>>::Value,
         <Self as ExtractField<Symbol!("Neg")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Lit(value) => Err(__PartialExpr::Lit(value)),
-            __PartialExpr::Neg(value) => Ok(value),
+            __PartialExpr::Lit(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Lit(__value__))
+            }
+            __PartialExpr::Neg(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -263,13 +267,15 @@ for __PartialRefExpr<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Lit")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Lit")>>::Value,
         <Self as ExtractField<Symbol!("Lit")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Lit(value) => Ok(value),
-            __PartialRefExpr::Neg(value) => Err(__PartialRefExpr::Neg(value)),
+            __PartialRefExpr::Lit(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefExpr::Neg(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Neg(__value__))
+            }
         }
     }
 }
@@ -280,13 +286,15 @@ for __PartialRefExpr<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Neg")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Neg")>>::Value,
         <Self as ExtractField<Symbol!("Neg")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Lit(value) => Err(__PartialRefExpr::Lit(value)),
-            __PartialRefExpr::Neg(value) => Ok(value),
+            __PartialRefExpr::Lit(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Lit(__value__))
+            }
+            __PartialRefExpr::Neg(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

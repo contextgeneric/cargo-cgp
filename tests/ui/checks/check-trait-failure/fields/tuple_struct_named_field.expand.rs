@@ -17,7 +17,7 @@ pub trait Greet {
 }
 impl<__Context__> Greet for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn greet(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

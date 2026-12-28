@@ -20,7 +20,7 @@ pub mod parts {
         __Context__: Reader<'a, __Context__>,
     {
         fn read(&self, source: &'a str) -> &'a str {
-            __Context__::read(self, source)
+            <__Context__ as Reader<'a, __Context__>>::read(self, source)
         }
     }
     ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderComponent`], beside it.
@@ -39,9 +39,9 @@ pub mod parts {
         >>::Delegate: Reader<'a, __Context__>,
     {
         fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 ReaderComponent<'a>,
-            >>::Delegate::read(__context__, source)
+            >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
         }
     }
     ///Component marker for [`CanRead`].
@@ -51,7 +51,7 @@ pub mod parts {
         __Context__: CanRead<'a>,
     {
         fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-            __Context__::read(__context__, source)
+            <__Context__ as CanRead<'a>>::read(__context__, source)
         }
     }
     impl<'a, __Context__> IsProviderFor<ReaderComponent<'a>, __Context__, (Life<'a>)>
@@ -68,9 +68,9 @@ pub mod parts {
         >>::Delegate: Reader<'a, __Context__>,
     {
         fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::read(__context__, source)
+            >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
         }
     }
     impl<
@@ -95,7 +95,7 @@ where
     __Context__: Picker<'a, 'b, __Context__>,
 {
     fn pick(&self, first: &'a str, second: &'b str) -> &'a str {
-        __Context__::pick(self, first, second)
+        <__Context__ as Picker<'a, 'b, __Context__>>::pick(self, first, second)
     }
 }
 ///Provider trait for [`CanPick`]. A provider imports this trait's component key, [`PickerComponent`], beside it.
@@ -115,9 +115,9 @@ where
     >>::Delegate: Picker<'a, 'b, __Context__>,
 {
     fn pick(__context__: &__Context__, first: &'a str, second: &'b str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PickerComponent<'a, 'b>,
-        >>::Delegate::pick(__context__, first, second)
+        >>::Delegate as Picker<'a, 'b, __Context__>>::pick(__context__, first, second)
     }
 }
 ///Component marker for [`CanPick`].
@@ -129,7 +129,7 @@ where
     __Context__: CanPick<'a, 'b>,
 {
     fn pick(__context__: &__Context__, first: &'a str, second: &'b str) -> &'a str {
-        __Context__::pick(__context__, first, second)
+        <__Context__ as CanPick<'a, 'b>>::pick(__context__, first, second)
     }
 }
 impl<
@@ -150,9 +150,9 @@ where
     >>::Delegate: Picker<'a, 'b, __Context__>,
 {
     fn pick(__context__: &__Context__, first: &'a str, second: &'b str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::pick(__context__, first, second)
+        >>::Delegate as Picker<'a, 'b, __Context__>>::pick(__context__, first, second)
     }
 }
 impl<

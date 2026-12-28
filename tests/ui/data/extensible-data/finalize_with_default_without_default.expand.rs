@@ -132,12 +132,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("host")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.host,
             __PartialServer {
-                host: value,
+                host: __value__,
                 port: self.port,
             },
         )
@@ -154,13 +154,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialServer {
                 host: self.host,
-                port: value,
+                port: __value__,
             },
         )
     }

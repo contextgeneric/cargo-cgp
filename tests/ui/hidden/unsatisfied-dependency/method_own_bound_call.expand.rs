@@ -21,7 +21,7 @@ where
 {
     type Output = <__Context__ as Loader<__Context__, T>>::Output;
     fn load(&self) -> Self::Output {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__, T>>::load(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -41,7 +41,9 @@ where
         LoaderComponent,
     >>::Delegate as Loader<__Context__, T>>::Output;
     fn load(__context__: &__Context__) -> Self::Output {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__, T>>::load(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -52,7 +54,7 @@ where
 {
     type Output = <__Context__ as CanLoad<T>>::Output;
     fn load(__context__: &__Context__) -> Self::Output {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad<T>>::load(__context__)
     }
 }
 impl<__Context__, T> IsProviderFor<LoaderComponent, __Context__, (T)> for UseContext
@@ -72,9 +74,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Loader<__Context__, T>>::Output;
     fn load(__context__: &__Context__) -> Self::Output {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::load(__context__)
+        >>::Delegate as Loader<__Context__, T>>::load(__context__)
     }
 }
 impl<
@@ -95,7 +97,7 @@ where
 impl<__Context__, T> Loader<__Context__, T> for LoadName
 where
     T: Default,
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     type Output = T;
     fn load(__context__: &__Context__) -> T {
@@ -112,7 +114,7 @@ where
 impl<__Context__, T> IsProviderFor<LoaderComponent, __Context__, (T)> for LoadName
 where
     T: Default,
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `LoadName` for [`Loader`].
 pub struct LoadName;

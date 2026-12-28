@@ -73,41 +73,47 @@ where
     >>::Delegate: IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
         + UnitTypeProvider<__Context__>,
 {}
-impl<Unit, __Context__> UnitTypeProvider<__Context__> for UseType<Unit> {
-    type Unit = Unit;
+impl<__Type__, __Context__> UnitTypeProvider<__Context__> for UseType<__Type__> {
+    type Unit = __Type__;
 }
-impl<Unit, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
-for UseType<Unit> {}
-impl<__Provider__, Unit, __Context__> UnitTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> UnitTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {
-    type Unit = Unit;
+    type Unit = __Type__;
 }
 impl<
     __Provider__,
-    Unit,
+    __Type__,
     __Context__,
 > IsProviderFor<UnitTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = Unit>,
+    __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {}
 mod tags {
     use super::HasUnitType;
     #[doc(hidden)]
-    pub struct __Tagged<Unit, Value> {
-        pub unit: Unit,
-        pub value: Value,
+    pub mod tags_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Tagged<Unit, Value> {
+            pub unit: Unit,
+            pub value: Value,
+        }
+        pub struct Row<Unit> {
+            pub small: tags_types::Tagged<Unit, u8>,
+            pub large: tags_types::Tagged<Unit, u32>,
+        }
     }
-    pub type Tagged<Context, Value> = __Tagged<<Context as HasUnitType>::Unit, Value>;
-    #[doc(hidden)]
-    pub struct __Row<Unit> {
-        pub small: __Tagged<Unit, u8>,
-        pub large: __Tagged<Unit, u32>,
-    }
-    pub type Row<Context> = __Row<<Context as HasUnitType>::Unit>;
+    pub type Tagged<Context, Value> = tags_types::Tagged<
+        <Context as HasUnitType>::Unit,
+        Value,
+    >;
+    pub type Row<Context> = tags_types::Row<<Context as HasUnitType>::Unit>;
     ///The trait for the `tags` module.
     pub trait Tags: HasUnitType {
         ///The `Tagged` type.

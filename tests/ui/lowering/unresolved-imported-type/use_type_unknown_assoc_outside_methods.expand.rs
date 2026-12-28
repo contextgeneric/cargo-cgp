@@ -75,26 +75,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 pub trait CanMake {
     type Output;
@@ -106,7 +114,7 @@ where
 {
     type Output = <__Context__ as Maker<__Context__>>::Output;
     fn make(&self) -> Option<Self::Output> {
-        __Context__::make(self)
+        <__Context__ as Maker<__Context__>>::make(self)
     }
 }
 ///Provider trait for [`CanMake`]. A provider imports this trait's component key, [`MakerComponent`], beside it.
@@ -124,7 +132,9 @@ where
         MakerComponent,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        <__Provider__ as DelegateComponent<MakerComponent>>::Delegate::make(__context__)
+        <<__Provider__ as DelegateComponent<
+            MakerComponent,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 ///Component marker for [`CanMake`].
@@ -135,7 +145,7 @@ where
 {
     type Output = <__Context__ as CanMake>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        __Context__::make(__context__)
+        <__Context__ as CanMake>::make(__context__)
     }
 }
 impl<__Context__> IsProviderFor<MakerComponent, __Context__, ()> for UseContext
@@ -152,7 +162,9 @@ where
         __Path__,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 impl<

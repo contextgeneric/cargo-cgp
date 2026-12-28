@@ -162,27 +162,27 @@ impl FromVariant<Symbol!("Circle")> for Shape {
     type Value = Circle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-        value: <Self as FromVariant<Symbol!("Circle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Circle")>>::Value,
     ) -> Self {
-        Self::Circle(value)
+        Self::Circle(__value__)
     }
 }
 impl FromVariant<Symbol!("Square")> for Shape {
     type Value = Square;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-        value: <Self as FromVariant<Symbol!("Square")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Square")>>::Value,
     ) -> Self {
-        Self::Square(value)
+        Self::Square(__value__)
     }
 }
 impl FromVariant<Symbol!("Triangle")> for Shape {
     type Value = Triangle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-        value: <Self as FromVariant<Symbol!("Triangle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Triangle")>>::Value,
     ) -> Self {
-        Self::Triangle(value)
+        Self::Triangle(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -220,16 +220,16 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Circle(value) => __PartialShape::Circle(value),
-            Self::Square(value) => __PartialShape::Square(value),
-            Self::Triangle(value) => __PartialShape::Triangle(value),
+            Self::Circle(__value__) => __PartialShape::Circle(__value__),
+            Self::Square(__value__) => __PartialShape::Square(__value__),
+            Self::Triangle(__value__) => __PartialShape::Triangle(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Circle(value) => Self::Circle(value),
-            __PartialShape::Square(value) => Self::Square(value),
-            __PartialShape::Triangle(value) => Self::Triangle(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Circle(__value__) => Self::Circle(__value__),
+            __PartialShape::Square(__value__) => Self::Square(__value__),
+            __PartialShape::Triangle(__value__) => Self::Triangle(__value__),
         }
     }
 }
@@ -247,9 +247,9 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Circle(value) => __PartialRefShape::Circle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
-            Self::Triangle(value) => __PartialRefShape::Triangle(value),
+            Self::Circle(__value__) => __PartialRefShape::Circle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
+            Self::Triangle(__value__) => __PartialRefShape::Triangle(__value__),
         }
     }
 }
@@ -267,9 +267,9 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Circle(value) => __PartialRefShape::Circle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
-            Self::Triangle(value) => __PartialRefShape::Triangle(value),
+            Self::Circle(__value__) => __PartialRefShape::Circle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
+            Self::Triangle(__value__) => __PartialRefShape::Triangle(__value__),
         }
     }
 }
@@ -291,14 +291,18 @@ for __PartialShape<IsPresent, __F1__, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Ok(value),
-            __PartialShape::Square(value) => Err(__PartialShape::Square(value)),
-            __PartialShape::Triangle(value) => Err(__PartialShape::Triangle(value)),
+            __PartialShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Square(__value__))
+            }
+            __PartialShape::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Triangle(__value__))
+            }
         }
     }
 }
@@ -309,14 +313,18 @@ for __PartialShape<__F0__, IsPresent, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Err(__PartialShape::Circle(value)),
-            __PartialShape::Square(value) => Ok(value),
-            __PartialShape::Triangle(value) => Err(__PartialShape::Triangle(value)),
+            __PartialShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Circle(__value__))
+            }
+            __PartialShape::Square(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Triangle(__value__))
+            }
         }
     }
 }
@@ -327,14 +335,18 @@ for __PartialShape<__F0__, __F1__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialShape::Circle(value) => Err(__PartialShape::Circle(value)),
-            __PartialShape::Square(value) => Err(__PartialShape::Square(value)),
-            __PartialShape::Triangle(value) => Ok(value),
+            __PartialShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Circle(__value__))
+            }
+            __PartialShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Square(__value__))
+            }
+            __PartialShape::Triangle(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -350,14 +362,18 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Circle(value) => Ok(value),
-            __PartialRefShape::Square(value) => Err(__PartialRefShape::Square(value)),
-            __PartialRefShape::Triangle(value) => Err(__PartialRefShape::Triangle(value)),
+            __PartialRefShape::Circle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Square(__value__))
+            }
+            __PartialRefShape::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Triangle(__value__))
+            }
         }
     }
 }
@@ -373,14 +389,18 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Circle(value) => Err(__PartialRefShape::Circle(value)),
-            __PartialRefShape::Square(value) => Ok(value),
-            __PartialRefShape::Triangle(value) => Err(__PartialRefShape::Triangle(value)),
+            __PartialRefShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Circle(__value__))
+            }
+            __PartialRefShape::Square(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Triangle(__value__))
+            }
         }
     }
 }
@@ -396,14 +416,20 @@ for __PartialRefShape<'__a__, __R__, __F0__, __F1__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Circle(value) => Err(__PartialRefShape::Circle(value)),
-            __PartialRefShape::Square(value) => Err(__PartialRefShape::Square(value)),
-            __PartialRefShape::Triangle(value) => Ok(value),
+            __PartialRefShape::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Circle(__value__))
+            }
+            __PartialRefShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Square(__value__))
+            }
+            __PartialRefShape::Triangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

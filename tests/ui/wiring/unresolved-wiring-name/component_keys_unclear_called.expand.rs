@@ -20,7 +20,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -36,9 +36,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -48,7 +48,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -62,7 +62,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -94,7 +96,7 @@ pub mod left {
         __Context__: Waver<__Context__>,
     {
         fn wave_left(&self) {
-            __Context__::wave_left(self)
+            <__Context__ as Waver<__Context__>>::wave_left(self)
         }
     }
     ///Provider trait for [`CanWaveLeft`]. A provider imports this trait's component key, [`WaverComponent`], beside it.
@@ -110,9 +112,9 @@ pub mod left {
         >>::Delegate: Waver<__Context__>,
     {
         fn wave_left(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 WaverComponent,
-            >>::Delegate::wave_left(__context__)
+            >>::Delegate as Waver<__Context__>>::wave_left(__context__)
         }
     }
     ///Component marker for [`CanWaveLeft`].
@@ -122,7 +124,7 @@ pub mod left {
         __Context__: CanWaveLeft,
     {
         fn wave_left(__context__: &__Context__) {
-            __Context__::wave_left(__context__)
+            <__Context__ as CanWaveLeft>::wave_left(__context__)
         }
     }
     impl<__Context__> IsProviderFor<WaverComponent, __Context__, ()> for UseContext
@@ -136,9 +138,9 @@ pub mod left {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Waver<__Context__>,
     {
         fn wave_left(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::wave_left(__context__)
+            >>::Delegate as Waver<__Context__>>::wave_left(__context__)
         }
     }
     impl<
@@ -171,7 +173,7 @@ pub mod right {
         __Context__: Waver<__Context__>,
     {
         fn wave_right(&self) {
-            __Context__::wave_right(self)
+            <__Context__ as Waver<__Context__>>::wave_right(self)
         }
     }
     ///Provider trait for [`CanWaveRight`]. A provider imports this trait's component key, [`WaverComponent`], beside it.
@@ -187,9 +189,9 @@ pub mod right {
         >>::Delegate: Waver<__Context__>,
     {
         fn wave_right(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 WaverComponent,
-            >>::Delegate::wave_right(__context__)
+            >>::Delegate as Waver<__Context__>>::wave_right(__context__)
         }
     }
     ///Component marker for [`CanWaveRight`].
@@ -199,7 +201,7 @@ pub mod right {
         __Context__: CanWaveRight,
     {
         fn wave_right(__context__: &__Context__) {
-            __Context__::wave_right(__context__)
+            <__Context__ as CanWaveRight>::wave_right(__context__)
         }
     }
     impl<__Context__> IsProviderFor<WaverComponent, __Context__, ()> for UseContext
@@ -213,9 +215,9 @@ pub mod right {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Waver<__Context__>,
     {
         fn wave_right(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::wave_right(__context__)
+            >>::Delegate as Waver<__Context__>>::wave_right(__context__)
         }
     }
     impl<

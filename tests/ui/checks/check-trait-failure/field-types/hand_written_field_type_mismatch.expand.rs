@@ -21,7 +21,7 @@ where
     __Context__: HeightReader<__Context__>,
 {
     fn read_height(&self) -> f64 {
-        __Context__::read_height(self)
+        <__Context__ as HeightReader<__Context__>>::read_height(self)
     }
 }
 ///Provider trait for [`CanReadHeight`]. A provider imports this trait's component key, [`HeightReaderComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: HeightReader<__Context__>,
 {
     fn read_height(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HeightReaderComponent,
-        >>::Delegate::read_height(__context__)
+        >>::Delegate as HeightReader<__Context__>>::read_height(__context__)
     }
 }
 ///Component marker for [`CanReadHeight`].
@@ -51,7 +51,7 @@ where
     __Context__: CanReadHeight,
 {
     fn read_height(__context__: &__Context__) -> f64 {
-        __Context__::read_height(__context__)
+        <__Context__ as CanReadHeight>::read_height(__context__)
     }
 }
 impl<__Context__> IsProviderFor<HeightReaderComponent, __Context__, ()> for UseContext
@@ -65,9 +65,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: HeightReader<__Context__>,
 {
     fn read_height(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read_height(__context__)
+        >>::Delegate as HeightReader<__Context__>>::read_height(__context__)
     }
 }
 impl<
@@ -91,7 +91,7 @@ where
     __Context__: WidthReader<__Context__>,
 {
     fn read_width(&self) -> f64 {
-        __Context__::read_width(self)
+        <__Context__ as WidthReader<__Context__>>::read_width(self)
     }
 }
 ///Provider trait for [`CanReadWidth`]. A provider imports this trait's component key, [`WidthReaderComponent`], beside it.
@@ -109,9 +109,9 @@ where
     >>::Delegate: WidthReader<__Context__>,
 {
     fn read_width(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             WidthReaderComponent,
-        >>::Delegate::read_width(__context__)
+        >>::Delegate as WidthReader<__Context__>>::read_width(__context__)
     }
 }
 ///Component marker for [`CanReadWidth`].
@@ -121,7 +121,7 @@ where
     __Context__: CanReadWidth,
 {
     fn read_width(__context__: &__Context__) -> f64 {
-        __Context__::read_width(__context__)
+        <__Context__ as CanReadWidth>::read_width(__context__)
     }
 }
 impl<__Context__> IsProviderFor<WidthReaderComponent, __Context__, ()> for UseContext
@@ -135,9 +135,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: WidthReader<__Context__>,
 {
     fn read_width(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read_width(__context__)
+        >>::Delegate as WidthReader<__Context__>>::read_width(__context__)
     }
 }
 impl<

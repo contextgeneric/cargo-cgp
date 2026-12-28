@@ -24,13 +24,11 @@ error[E0271]: expected `impl Future<Output = Result<u8, <__Context__ as HasError
    = note:         expected enum `Result<u8, _>`
            found associated type `<impl Future<Output = Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>> as Future>::Output`
 note: required by a bound in `Loader::load::{anon_assoc#0}`
-  --> src/main.rs:19:1
+  --> src/main.rs:22:29
    |
-19 | #[async_trait]
-   | ^^^^^^^^^^^^^^ required by this bound in `Loader::load::{anon_assoc#0}`
-20 | #[use_type(HasErrorType.Error)]
 21 | pub trait CanLoad {
-   = note: this error originates in the attribute macro `async_trait` (in Nightly builds, run with -Z macro-backtrace for more info)
+22 |     async fn load(&self) -> Result<u8, Error>;
+   |                             ^^^^^^^^^^^^^^^^^ required by this bound in `Loader::load::{anon_assoc#0}`
 help: consider constraining the associated type `<impl Future<Output = Result<u8, <__Context__ as cgp::prelude::HasErrorType>::Error>> as Future>::Output` to `Result<u8, _>`
    |
 36 |     async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error, Output = Result<u8, _>> {

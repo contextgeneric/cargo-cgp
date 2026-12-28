@@ -74,25 +74,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -100,26 +100,32 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod wallets {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Wallet<Currency> {
-        pub currency: Currency,
-    }
-    #[automatically_derived]
-    impl<Currency: ::core::clone::Clone> ::core::clone::Clone for __Wallet<Currency> {
-        #[inline]
-        #[rustc_trivial_field_reads]
-        fn clone(&self) -> Self {
-            __Wallet {
-                currency: ::core::clone::Clone::clone(&self.currency),
+    pub mod wallets_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Wallet<Currency> {
+            pub currency: Currency,
+        }
+        #[automatically_derived]
+        impl<Currency: ::core::clone::Clone> ::core::clone::Clone for Wallet<Currency> {
+            #[inline]
+            #[rustc_trivial_field_reads]
+            fn clone(&self) -> Self {
+                Wallet {
+                    currency: ::core::clone::Clone::clone(&self.currency),
+                }
             }
         }
     }
-    pub type Wallet<Context> = __Wallet<<Context as HasCurrencyType>::Currency>;
+    pub type Wallet<Context> = wallets_types::Wallet<
+        <Context as HasCurrencyType>::Currency,
+    >;
     ///The trait for the `wallets` module.
     pub trait Wallets: HasCurrencyType {
         ///The `Wallet` type.
@@ -135,7 +141,7 @@ mod wallets {
         ///The `Wallet` type.
         type Wallet = Wallet<Self>;
         fn wallet(currency: <Self as HasCurrencyType>::Currency) -> Self::Wallet {
-            __Wallet { currency }
+            wallets_types::Wallet { currency }
         }
     }
 }

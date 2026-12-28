@@ -19,7 +19,7 @@ where
     __Context__: SizeLister<__Context__>,
 {
     fn sizes(&self) -> Vec<u8> {
-        __Context__::sizes(self)
+        <__Context__ as SizeLister<__Context__>>::sizes(self)
     }
 }
 ///Provider trait for [`CanListSizes`]. A provider imports this trait's component key, [`SizeListerComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: SizeLister<__Context__>,
 {
     fn sizes(__context__: &__Context__) -> Vec<u8> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SizeListerComponent,
-        >>::Delegate::sizes(__context__)
+        >>::Delegate as SizeLister<__Context__>>::sizes(__context__)
     }
 }
 ///Component marker for [`CanListSizes`].
@@ -47,7 +47,7 @@ where
     __Context__: CanListSizes,
 {
     fn sizes(__context__: &__Context__) -> Vec<u8> {
-        __Context__::sizes(__context__)
+        <__Context__ as CanListSizes>::sizes(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SizeListerComponent, __Context__, ()> for UseContext
@@ -61,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: SizeLister<__Context__>,
 {
     fn sizes(__context__: &__Context__) -> Vec<u8> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::sizes(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as SizeLister<__Context__>>::sizes(__context__)
     }
 }
 impl<

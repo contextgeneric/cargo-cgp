@@ -21,7 +21,7 @@ where
     __Context__: Opener<__Context__>,
 {
     fn open(&self) -> bool {
-        __Context__::open(self)
+        <__Context__ as Opener<__Context__>>::open(self)
     }
 }
 ///Provider trait for [`CanOpen`]. A provider imports this trait's component key, [`OpenerComponent`], beside it.
@@ -35,7 +35,9 @@ where
     <__Provider__ as DelegateComponent<OpenerComponent>>::Delegate: Opener<__Context__>,
 {
     fn open(__context__: &__Context__) -> bool {
-        <__Provider__ as DelegateComponent<OpenerComponent>>::Delegate::open(__context__)
+        <<__Provider__ as DelegateComponent<
+            OpenerComponent,
+        >>::Delegate as Opener<__Context__>>::open(__context__)
     }
 }
 ///Component marker for [`CanOpen`].
@@ -45,7 +47,7 @@ where
     __Context__: CanOpen,
 {
     fn open(__context__: &__Context__) -> bool {
-        __Context__::open(__context__)
+        <__Context__ as CanOpen>::open(__context__)
     }
 }
 impl<__Context__> IsProviderFor<OpenerComponent, __Context__, ()> for UseContext
@@ -59,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Opener<__Context__>,
 {
     fn open(__context__: &__Context__) -> bool {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::open(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Opener<__Context__>>::open(__context__)
     }
 }
 impl<

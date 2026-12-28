@@ -134,12 +134,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.config,
             __PartialApp {
-                config: value,
+                config: __value__,
                 cache: self.cache,
             },
         )
@@ -156,13 +156,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("cache")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.cache,
             __PartialApp {
                 config: self.config,
-                cache: value,
+                cache: __value__,
             },
         )
     }
@@ -207,7 +207,7 @@ where
     __Context__: Auditor<__Context__>,
 {
     fn audit(&self) {
-        __Context__::audit(self)
+        <__Context__ as Auditor<__Context__>>::audit(self)
     }
 }
 ///Provider trait for [`CanAudit`]. A provider imports this trait's component key, [`AuditorComponent`], beside it.
@@ -223,9 +223,9 @@ where
     >>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AuditorComponent,
-        >>::Delegate::audit(__context__)
+        >>::Delegate as Auditor<__Context__>>::audit(__context__)
     }
 }
 ///Component marker for [`CanAudit`].
@@ -235,7 +235,7 @@ where
     __Context__: CanAudit,
 {
     fn audit(__context__: &__Context__) {
-        __Context__::audit(__context__)
+        <__Context__ as CanAudit>::audit(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AuditorComponent, __Context__, ()> for UseContext
@@ -249,7 +249,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::audit(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Auditor<__Context__>>::audit(__context__)
     }
 }
 impl<

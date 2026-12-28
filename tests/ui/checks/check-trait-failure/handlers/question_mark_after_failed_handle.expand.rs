@@ -125,9 +125,9 @@ for __PartialDb<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialDb { db_path: value })
+        (self.db_path, __PartialDb { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
@@ -230,9 +230,9 @@ for __PartialHttp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.url, __PartialHttp { url: value })
+        (self.url, __PartialHttp { url: __value__ })
     }
 }
 impl HasField<Symbol!("url")> for __PartialHttp<IsPresent> {
@@ -337,9 +337,9 @@ for __PartialApp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialApp { db_path: value })
+        (self.db_path, __PartialApp { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialApp<IsPresent> {

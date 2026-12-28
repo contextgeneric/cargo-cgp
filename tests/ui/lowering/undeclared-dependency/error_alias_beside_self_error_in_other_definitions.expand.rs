@@ -41,7 +41,7 @@ where
     __Context__: Checker<__Context__, T>,
 {
     fn check(&self, value: &T) -> bool {
-        __Context__::check(self, value)
+        <__Context__ as Checker<__Context__, T>>::check(self, value)
     }
 }
 ///Provider trait for [`CanCheck`]. A provider imports this trait's component key, [`CheckerComponent`], beside it.
@@ -57,9 +57,9 @@ where
     >>::Delegate: Checker<__Context__, T>,
 {
     fn check(__context__: &__Context__, value: &T) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CheckerComponent,
-        >>::Delegate::check(__context__, value)
+        >>::Delegate as Checker<__Context__, T>>::check(__context__, value)
     }
 }
 ///Component marker for [`CanCheck`].
@@ -69,7 +69,7 @@ where
     __Context__: CanCheck<T>,
 {
     fn check(__context__: &__Context__, value: &T) -> bool {
-        __Context__::check(__context__, value)
+        <__Context__ as CanCheck<T>>::check(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<CheckerComponent, __Context__, (T)> for UseContext
@@ -86,9 +86,9 @@ where
     >>::Delegate: Checker<__Context__, T>,
 {
     fn check(__context__: &__Context__, value: &T) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::check(__context__, value)
+        >>::Delegate as Checker<__Context__, T>>::check(__context__, value)
     }
 }
 impl<
@@ -150,10 +150,10 @@ where
     __Context__: Loader<__Context__>,
 {
     fn load(&self) -> Result<u8, Error> {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__>>::load(self)
     }
     fn last_error(&self) -> Self::Error {
-        __Context__::last_error(self)
+        <__Context__ as Loader<__Context__>>::last_error(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -168,12 +168,14 @@ where
     <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate: Loader<__Context__>,
 {
     fn load(__context__: &__Context__) -> Result<u8, Error> {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
     fn last_error(__context__: &__Context__) -> __Context__::Error {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LoaderComponent,
-        >>::Delegate::last_error(__context__)
+        >>::Delegate as Loader<__Context__>>::last_error(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -183,10 +185,10 @@ where
     __Context__: CanLoad,
 {
     fn load(__context__: &__Context__) -> Result<u8, Error> {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad>::load(__context__)
     }
     fn last_error(__context__: &__Context__) -> __Context__::Error {
-        __Context__::last_error(__context__)
+        <__Context__ as CanLoad>::last_error(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -200,12 +202,14 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Loader<__Context__>,
 {
     fn load(__context__: &__Context__) -> Result<u8, Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::load(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
     fn last_error(__context__: &__Context__) -> __Context__::Error {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::last_error(__context__)
+        >>::Delegate as Loader<__Context__>>::last_error(__context__)
     }
 }
 impl<
@@ -248,7 +252,7 @@ where
     __Context__: Sender<__Context__, T>,
 {
     fn send(&self, value: &T) -> Result<u8, <Self as HasErrorType>::Error> {
-        __Context__::send(self, value)
+        <__Context__ as Sender<__Context__, T>>::send(self, value)
     }
 }
 ///Provider trait for [`CanSend`]. A provider imports this trait's component key, [`SenderComponent`], beside it.
@@ -274,9 +278,9 @@ where
         __context__: &__Context__,
         value: &T,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SenderComponent,
-        >>::Delegate::send(__context__, value)
+        >>::Delegate as Sender<__Context__, T>>::send(__context__, value)
     }
 }
 ///Component marker for [`CanSend`].
@@ -290,7 +294,7 @@ where
         __context__: &__Context__,
         value: &T,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        __Context__::send(__context__, value)
+        <__Context__ as CanSend<T>>::send(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<SenderComponent, __Context__, (T)> for UseContext
@@ -312,9 +316,9 @@ where
         __context__: &__Context__,
         value: &T,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::send(__context__, value)
+        >>::Delegate as Sender<__Context__, T>>::send(__context__, value)
     }
 }
 impl<

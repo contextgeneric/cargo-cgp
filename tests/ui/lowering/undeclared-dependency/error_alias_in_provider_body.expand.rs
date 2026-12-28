@@ -22,7 +22,7 @@ where
     __Context__: Validator<__Context__>,
 {
     fn validate(&self) -> bool {
-        __Context__::validate(self)
+        <__Context__ as Validator<__Context__>>::validate(self)
     }
 }
 ///Provider trait for [`CanValidate`]. A provider imports this trait's component key, [`ValidatorComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Validator<__Context__>,
 {
     fn validate(__context__: &__Context__) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValidatorComponent,
-        >>::Delegate::validate(__context__)
+        >>::Delegate as Validator<__Context__>>::validate(__context__)
     }
 }
 ///Component marker for [`CanValidate`].
@@ -50,7 +50,7 @@ where
     __Context__: CanValidate,
 {
     fn validate(__context__: &__Context__) -> bool {
-        __Context__::validate(__context__)
+        <__Context__ as CanValidate>::validate(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ValidatorComponent, __Context__, ()> for UseContext
@@ -64,7 +64,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Validator<__Context__>,
 {
     fn validate(__context__: &__Context__) -> bool {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::validate(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Validator<__Context__>>::validate(__context__)
     }
 }
 impl<

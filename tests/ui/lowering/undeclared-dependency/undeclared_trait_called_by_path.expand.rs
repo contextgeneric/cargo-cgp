@@ -38,7 +38,7 @@ where
     __Context__: PairFormatter<__Context__, T>,
 {
     fn format_pair(&self, value: T) -> String {
-        __Context__::format_pair(self, value)
+        <__Context__ as PairFormatter<__Context__, T>>::format_pair(self, value)
     }
 }
 ///Provider trait for [`CanFormatPair`]. A provider imports this trait's component key, [`PairFormatterComponent`], beside it.
@@ -57,9 +57,9 @@ where
     >>::Delegate: PairFormatter<__Context__, T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PairFormatterComponent,
-        >>::Delegate::format_pair(__context__, value)
+        >>::Delegate as PairFormatter<__Context__, T>>::format_pair(__context__, value)
     }
 }
 ///Component marker for [`CanFormatPair`].
@@ -69,7 +69,7 @@ where
     __Context__: CanFormatPair<T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        __Context__::format_pair(__context__, value)
+        <__Context__ as CanFormatPair<T>>::format_pair(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<PairFormatterComponent, __Context__, (T)>
@@ -87,9 +87,9 @@ where
     >>::Delegate: PairFormatter<__Context__, T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::format_pair(__context__, value)
+        >>::Delegate as PairFormatter<__Context__, T>>::format_pair(__context__, value)
     }
 }
 impl<

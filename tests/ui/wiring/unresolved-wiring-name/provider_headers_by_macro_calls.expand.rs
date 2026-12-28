@@ -20,7 +20,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn compute(&self) -> f64 {
-        __Context__::compute(self)
+        <__Context__ as AreaCalculator<__Context__>>::compute(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaKey`], beside it.
@@ -33,7 +33,9 @@ where
     <__Provider__ as DelegateComponent<AreaKey>>::Delegate: AreaCalculator<__Context__>,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<AreaKey>>::Delegate::compute(__context__)
+        <<__Provider__ as DelegateComponent<
+            AreaKey,
+        >>::Delegate as AreaCalculator<__Context__>>::compute(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -43,7 +45,7 @@ where
     __Context__: CanCalculateArea,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        __Context__::compute(__context__)
+        <__Context__ as CanCalculateArea>::compute(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaKey, __Context__, ()> for UseContext
@@ -59,7 +61,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::compute(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::compute(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<AreaKey, __Context__, ()>
@@ -78,7 +82,7 @@ where
     __Context__: SizeCalculator<__Context__>,
 {
     fn compute(&self) -> f64 {
-        __Context__::compute(self)
+        <__Context__ as SizeCalculator<__Context__>>::compute(self)
     }
 }
 ///Provider trait for [`CanCalculateSize`]. A provider imports this trait's component key, [`SizeKey`], beside it.
@@ -91,7 +95,9 @@ where
     <__Provider__ as DelegateComponent<SizeKey>>::Delegate: SizeCalculator<__Context__>,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<SizeKey>>::Delegate::compute(__context__)
+        <<__Provider__ as DelegateComponent<
+            SizeKey,
+        >>::Delegate as SizeCalculator<__Context__>>::compute(__context__)
     }
 }
 ///Component marker for [`CanCalculateSize`].
@@ -101,7 +107,7 @@ where
     __Context__: CanCalculateSize,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        __Context__::compute(__context__)
+        <__Context__ as CanCalculateSize>::compute(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SizeKey, __Context__, ()> for UseContext
@@ -117,7 +123,9 @@ where
     >>::Delegate: SizeCalculator<__Context__>,
 {
     fn compute(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::compute(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as SizeCalculator<__Context__>>::compute(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<SizeKey, __Context__, ()>
@@ -157,7 +165,7 @@ where
     __Context__: Drawer<__Context__, Shape>,
 {
     fn draw(&self, shape: &Shape) {
-        __Context__::draw(self, shape)
+        <__Context__ as Drawer<__Context__, Shape>>::draw(self, shape)
     }
 }
 ///Provider trait for [`CanDraw`]. A provider imports this trait's component key, [`DrawerComponent`], beside it.
@@ -176,9 +184,9 @@ where
     >>::Delegate: Drawer<__Context__, Shape>,
 {
     fn draw(__context__: &__Context__, shape: &Shape) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DrawerComponent<Shape>,
-        >>::Delegate::draw(__context__, shape)
+        >>::Delegate as Drawer<__Context__, Shape>>::draw(__context__, shape)
     }
 }
 ///Component marker for [`CanDraw`].
@@ -188,7 +196,7 @@ where
     __Context__: CanDraw<Shape>,
 {
     fn draw(__context__: &__Context__, shape: &Shape) {
-        __Context__::draw(__context__, shape)
+        <__Context__ as CanDraw<Shape>>::draw(__context__, shape)
     }
 }
 impl<__Context__, Shape> IsProviderFor<DrawerComponent<Shape>, __Context__, (Shape)>
@@ -206,9 +214,9 @@ where
     >>::Delegate: Drawer<__Context__, Shape>,
 {
     fn draw(__context__: &__Context__, shape: &Shape) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::draw(__context__, shape)
+        >>::Delegate as Drawer<__Context__, Shape>>::draw(__context__, shape)
     }
 }
 impl<
@@ -272,7 +280,7 @@ where
     __Context__: Waver<__Context__>,
 {
     fn wave(&self) {
-        __Context__::wave(self)
+        <__Context__ as Waver<__Context__>>::wave(self)
     }
 }
 ///Provider trait for [`CanWave`]. A provider imports this trait's component key, [`WaveKey`], beside it.
@@ -285,7 +293,9 @@ where
     <__Provider__ as DelegateComponent<WaveKey>>::Delegate: Waver<__Context__>,
 {
     fn wave(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<WaveKey>>::Delegate::wave(__context__)
+        <<__Provider__ as DelegateComponent<
+            WaveKey,
+        >>::Delegate as Waver<__Context__>>::wave(__context__)
     }
 }
 ///Component marker for [`CanWave`].
@@ -295,7 +305,7 @@ where
     __Context__: CanWave,
 {
     fn wave(__context__: &__Context__) {
-        __Context__::wave(__context__)
+        <__Context__ as CanWave>::wave(__context__)
     }
 }
 impl<__Context__> IsProviderFor<WaveKey, __Context__, ()> for UseContext
@@ -309,7 +319,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Waver<__Context__>,
 {
     fn wave(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::wave(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Waver<__Context__>>::wave(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<WaveKey, __Context__, ()>

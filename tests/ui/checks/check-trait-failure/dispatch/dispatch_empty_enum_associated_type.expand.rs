@@ -23,7 +23,7 @@ where
 {
     type Summary = <__Context__ as Summarizer<__Context__, T>>::Summary;
     fn summarize(&self, value: &T) -> Self::Summary {
-        __Context__::summarize(self, value)
+        <__Context__ as Summarizer<__Context__, T>>::summarize(self, value)
     }
 }
 ///Provider trait for [`CanSummarize`]. A provider imports this trait's component key, [`SummarizerComponent`], beside it.
@@ -46,9 +46,9 @@ where
         SummarizerComponent,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SummarizerComponent,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 ///Component marker for [`CanSummarize`].
@@ -159,7 +159,7 @@ where
 {
     type Summary = <__Context__ as CanSummarize<T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        __Context__::summarize(__context__, value)
+        <__Context__ as CanSummarize<T>>::summarize(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<SummarizerComponent, __Context__, (T)> for UseContext
@@ -179,9 +179,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 impl<
@@ -288,8 +288,8 @@ impl HasExtractor for Never {
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {}
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {}
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {}
     }
 }
 impl HasExtractorRef for Never {

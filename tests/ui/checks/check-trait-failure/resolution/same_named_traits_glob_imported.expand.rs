@@ -32,7 +32,7 @@ where
     __Context__: Reporter<__Context__>,
 {
     fn report(&self) {
-        __Context__::report(self)
+        <__Context__ as Reporter<__Context__>>::report(self)
     }
 }
 ///Provider trait for [`CanReport`]. A provider imports this trait's component key, [`ReporterComponent`], beside it.
@@ -48,9 +48,9 @@ where
     >>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReporterComponent,
-        >>::Delegate::report(__context__)
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 ///Component marker for [`CanReport`].
@@ -60,7 +60,7 @@ where
     __Context__: CanReport,
 {
     fn report(__context__: &__Context__) {
-        __Context__::report(__context__)
+        <__Context__ as CanReport>::report(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ReporterComponent, __Context__, ()> for UseContext
@@ -74,7 +74,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::report(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 impl<

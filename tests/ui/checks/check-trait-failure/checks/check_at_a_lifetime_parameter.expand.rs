@@ -18,7 +18,7 @@ where
     __Context__: Reader<'a, __Context__>,
 {
     fn read(&self, text: &'a str) -> &'a str {
-        __Context__::read(self, text)
+        <__Context__ as Reader<'a, __Context__>>::read(self, text)
     }
 }
 ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReaderComponent,
-        >>::Delegate::read(__context__, text)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, text)
     }
 }
 ///Component marker for [`CanRead`].
@@ -49,7 +49,7 @@ where
     __Context__: CanRead<'a>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> &'a str {
-        __Context__::read(__context__, text)
+        <__Context__ as CanRead<'a>>::read(__context__, text)
     }
 }
 impl<'a, __Context__> IsProviderFor<ReaderComponent, __Context__, (Life<'a>)>
@@ -64,9 +64,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read(__context__, text)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, text)
     }
 }
 impl<

@@ -20,7 +20,7 @@ where
     __Context__: Shower<__Context__, T>,
 {
     fn show(&self) {
-        __Context__::show(self)
+        <__Context__ as Shower<__Context__, T>>::show(self)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -36,7 +36,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ShowerComponent>>::Delegate::show(__context__)
+        <<__Provider__ as DelegateComponent<
+            ShowerComponent,
+        >>::Delegate as Shower<__Context__, T>>::show(__context__)
     }
 }
 ///Component marker for [`CanShow`].
@@ -46,7 +48,7 @@ where
     __Context__: CanShow<T>,
 {
     fn show(__context__: &__Context__) {
-        __Context__::show(__context__)
+        <__Context__ as CanShow<T>>::show(__context__)
     }
 }
 impl<__Context__, T> IsProviderFor<ShowerComponent, __Context__, (T)> for UseContext
@@ -63,9 +65,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::show(__context__)
+        >>::Delegate as Shower<__Context__, T>>::show(__context__)
     }
 }
 impl<

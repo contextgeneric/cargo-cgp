@@ -22,7 +22,7 @@ where
     __Context__: Encoder<__Context__, T>,
 {
     fn encode(&self, value: &T) -> String {
-        __Context__::encode(self, value)
+        <__Context__ as Encoder<__Context__, T>>::encode(self, value)
     }
 }
 ///Provider trait for [`CanEncode`]. A provider imports this trait's component key, [`EncoderComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Encoder<__Context__, T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EncoderComponent,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 ///Component marker for [`CanEncode`].
@@ -117,7 +117,7 @@ where
     __Context__: CanEncode<T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        __Context__::encode(__context__, value)
+        <__Context__ as CanEncode<T>>::encode(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<EncoderComponent, __Context__, (T)> for UseContext
@@ -134,9 +134,9 @@ where
     >>::Delegate: Encoder<__Context__, T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 impl<

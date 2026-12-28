@@ -18,7 +18,7 @@ where
     __Context__: Pairer<__Context__, A>,
 {
     fn pair(&self, first: A) -> u32 {
-        __Context__::pair(self, first)
+        <__Context__ as Pairer<__Context__, A>>::pair(self, first)
     }
 }
 ///Provider trait for [`CanPair`]. A provider imports this trait's component key, [`PairerComponent`], beside it.
@@ -34,9 +34,9 @@ where
     >>::Delegate: Pairer<__Context__, A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PairerComponent,
-        >>::Delegate::pair(__context__, first)
+        >>::Delegate as Pairer<__Context__, A>>::pair(__context__, first)
     }
 }
 ///Component marker for [`CanPair`].
@@ -46,7 +46,7 @@ where
     __Context__: CanPair<A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        __Context__::pair(__context__, first)
+        <__Context__ as CanPair<A>>::pair(__context__, first)
     }
 }
 impl<__Context__, A> IsProviderFor<PairerComponent, __Context__, (A)> for UseContext
@@ -63,9 +63,9 @@ where
     >>::Delegate: Pairer<__Context__, A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@A)>>::Output,
-        >>::Delegate::pair(__context__, first)
+        >>::Delegate as Pairer<__Context__, A>>::pair(__context__, first)
     }
 }
 impl<
@@ -91,7 +91,7 @@ where
     __Context__: BothPairer<__Context__>,
 {
     fn pair_both(&self) -> u32 {
-        __Context__::pair_both(self)
+        <__Context__ as BothPairer<__Context__>>::pair_both(self)
     }
 }
 ///Provider trait for [`CanPairBoth`]. A provider imports this trait's component key, [`BothPairerComponent`], beside it.
@@ -107,9 +107,9 @@ where
     >>::Delegate: BothPairer<__Context__>,
 {
     fn pair_both(__context__: &__Context__) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             BothPairerComponent,
-        >>::Delegate::pair_both(__context__)
+        >>::Delegate as BothPairer<__Context__>>::pair_both(__context__)
     }
 }
 ///Component marker for [`CanPairBoth`].
@@ -119,7 +119,7 @@ where
     __Context__: CanPairBoth,
 {
     fn pair_both(__context__: &__Context__) -> u32 {
-        __Context__::pair_both(__context__)
+        <__Context__ as CanPairBoth>::pair_both(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BothPairerComponent, __Context__, ()> for UseContext
@@ -133,7 +133,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: BothPairer<__Context__>,
 {
     fn pair_both(__context__: &__Context__) -> u32 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::pair_both(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as BothPairer<__Context__>>::pair_both(__context__)
     }
 }
 impl<

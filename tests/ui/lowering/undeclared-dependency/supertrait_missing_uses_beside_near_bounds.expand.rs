@@ -28,7 +28,7 @@ where
 {
     type Output = <__Context__ as TagMaker<__Context__>>::Output;
     fn make_tag(&self) {
-        __Context__::make_tag(self)
+        <__Context__ as TagMaker<__Context__>>::make_tag(self)
     }
 }
 ///Provider trait for [`CanMakeTag`]. A provider imports this trait's component key, [`TagMakerComponent`], beside it.
@@ -52,9 +52,9 @@ where
         TagMakerComponent,
     >>::Delegate as TagMaker<__Context__>>::Output;
     fn make_tag(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TagMakerComponent,
-        >>::Delegate::make_tag(__context__)
+        >>::Delegate as TagMaker<__Context__>>::make_tag(__context__)
     }
 }
 ///Component marker for [`CanMakeTag`].
@@ -66,7 +66,7 @@ where
 {
     type Output = <__Context__ as CanMakeTag>::Output;
     fn make_tag(__context__: &__Context__) {
-        __Context__::make_tag(__context__)
+        <__Context__ as CanMakeTag>::make_tag(__context__)
     }
 }
 impl<__Context__> IsProviderFor<TagMakerComponent, __Context__, ()> for UseContext
@@ -85,7 +85,9 @@ where
         __Path__,
     >>::Delegate as TagMaker<__Context__>>::Output;
     fn make_tag(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make_tag(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as TagMaker<__Context__>>::make_tag(__context__)
     }
 }
 impl<
@@ -131,7 +133,7 @@ where
 {
     type Output = <__Context__ as LabelMaker<__Context__>>::Output;
     fn make_label(&self) {
-        __Context__::make_label(self)
+        <__Context__ as LabelMaker<__Context__>>::make_label(self)
     }
 }
 ///Provider trait for [`CanMakeLabel`]. A provider imports this trait's component key, [`LabelMakerComponent`], beside it.
@@ -155,9 +157,9 @@ where
         LabelMakerComponent,
     >>::Delegate as LabelMaker<__Context__>>::Output;
     fn make_label(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LabelMakerComponent,
-        >>::Delegate::make_label(__context__)
+        >>::Delegate as LabelMaker<__Context__>>::make_label(__context__)
     }
 }
 ///Component marker for [`CanMakeLabel`].
@@ -169,7 +171,7 @@ where
 {
     type Output = <__Context__ as CanMakeLabel>::Output;
     fn make_label(__context__: &__Context__) {
-        __Context__::make_label(__context__)
+        <__Context__ as CanMakeLabel>::make_label(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LabelMakerComponent, __Context__, ()> for UseContext
@@ -188,9 +190,9 @@ where
         __Path__,
     >>::Delegate as LabelMaker<__Context__>>::Output;
     fn make_label(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::make_label(__context__)
+        >>::Delegate as LabelMaker<__Context__>>::make_label(__context__)
     }
 }
 impl<
@@ -252,7 +254,7 @@ where
 {
     type Output = <__Context__ as NameMaker<__Context__>>::Output;
     fn make_name(&self) {
-        __Context__::make_name(self)
+        <__Context__ as NameMaker<__Context__>>::make_name(self)
     }
 }
 ///Provider trait for [`CanMakeName`]. A provider imports this trait's component key, [`NameMakerComponent`], beside it.
@@ -276,9 +278,9 @@ where
         NameMakerComponent,
     >>::Delegate as NameMaker<__Context__>>::Output;
     fn make_name(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NameMakerComponent,
-        >>::Delegate::make_name(__context__)
+        >>::Delegate as NameMaker<__Context__>>::make_name(__context__)
     }
 }
 ///Component marker for [`CanMakeName`].
@@ -290,7 +292,7 @@ where
 {
     type Output = <__Context__ as CanMakeName>::Output;
     fn make_name(__context__: &__Context__) {
-        __Context__::make_name(__context__)
+        <__Context__ as CanMakeName>::make_name(__context__)
     }
 }
 impl<__Context__> IsProviderFor<NameMakerComponent, __Context__, ()> for UseContext
@@ -309,7 +311,9 @@ where
         __Path__,
     >>::Delegate as NameMaker<__Context__>>::Output;
     fn make_name(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make_name(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as NameMaker<__Context__>>::make_name(__context__)
     }
 }
 impl<
@@ -351,7 +355,7 @@ where
 {
     type Output = <__Context__ as BaseMaker<__Context__>>::Output;
     fn make_base(&self) {
-        __Context__::make_base(self)
+        <__Context__ as BaseMaker<__Context__>>::make_base(self)
     }
 }
 ///Provider trait for [`CanMakeBase`]. A provider imports this trait's component key, [`BaseMakerComponent`], beside it.
@@ -375,9 +379,9 @@ where
         BaseMakerComponent,
     >>::Delegate as BaseMaker<__Context__>>::Output;
     fn make_base(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             BaseMakerComponent,
-        >>::Delegate::make_base(__context__)
+        >>::Delegate as BaseMaker<__Context__>>::make_base(__context__)
     }
 }
 ///Component marker for [`CanMakeBase`].
@@ -389,7 +393,7 @@ where
 {
     type Output = <__Context__ as CanMakeBase>::Output;
     fn make_base(__context__: &__Context__) {
-        __Context__::make_base(__context__)
+        <__Context__ as CanMakeBase>::make_base(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BaseMakerComponent, __Context__, ()> for UseContext
@@ -408,7 +412,9 @@ where
         __Path__,
     >>::Delegate as BaseMaker<__Context__>>::Output;
     fn make_base(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make_base(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as BaseMaker<__Context__>>::make_base(__context__)
     }
 }
 impl<

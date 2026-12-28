@@ -23,7 +23,7 @@ pub mod first {
         __Context__: FirstDescriber<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as FirstDescriber<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribeFirst`]. A provider imports this trait's component key, [`FirstDescriberComponent`], beside it.
@@ -41,9 +41,9 @@ pub mod first {
         >>::Delegate: FirstDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 FirstDescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as FirstDescriber<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribeFirst`].
@@ -53,7 +53,7 @@ pub mod first {
         __Context__: CanDescribeFirst,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribeFirst>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<FirstDescriberComponent, __Context__, ()>
@@ -70,9 +70,9 @@ pub mod first {
         >>::Delegate: FirstDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as FirstDescriber<__Context__>>::describe(__context__)
         }
     }
     impl<
@@ -99,7 +99,7 @@ pub mod second {
         __Context__: SecondDescriber<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as SecondDescriber<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribeSecond`]. A provider imports this trait's component key, [`SecondDescriberComponent`], beside it.
@@ -117,9 +117,9 @@ pub mod second {
         >>::Delegate: SecondDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 SecondDescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as SecondDescriber<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribeSecond`].
@@ -129,7 +129,7 @@ pub mod second {
         __Context__: CanDescribeSecond,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribeSecond>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<SecondDescriberComponent, __Context__, ()>
@@ -146,9 +146,9 @@ pub mod second {
         >>::Delegate: SecondDescriber<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as SecondDescriber<__Context__>>::describe(__context__)
         }
     }
     impl<
@@ -231,7 +231,7 @@ pub mod provider {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) -> String {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -247,9 +247,9 @@ pub mod provider {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -259,7 +259,7 @@ pub mod provider {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) -> String {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -273,7 +273,9 @@ pub mod provider {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<

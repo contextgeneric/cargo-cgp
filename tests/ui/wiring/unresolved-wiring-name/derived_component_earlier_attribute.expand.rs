@@ -20,7 +20,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -36,9 +36,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -48,7 +48,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -62,7 +62,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -86,7 +88,7 @@ where
     __Context__: AreaCalculator<__Context__, Shape>,
 {
     fn area(&self, shape: &Shape) -> f64 {
-        __Context__::area(self, shape)
+        <__Context__ as AreaCalculator<__Context__, Shape>>::area(self, shape)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -106,9 +108,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent<Shape>,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -118,7 +120,7 @@ where
     __Context__: CanCalculateArea<Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        __Context__::area(__context__, shape)
+        <__Context__ as CanCalculateArea<Shape>>::area(__context__, shape)
     }
 }
 impl<
@@ -138,9 +140,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 impl<

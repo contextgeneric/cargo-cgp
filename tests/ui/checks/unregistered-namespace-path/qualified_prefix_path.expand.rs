@@ -92,28 +92,28 @@ pub mod finance {
             Path!(@app.finance.types.QuantityTypeProviderComponent),
         >;
     }
-    impl<Quantity, __Context__> QuantityTypeProvider<__Context__> for UseType<Quantity> {
-        type Quantity = Quantity;
+    impl<__Type__, __Context__> QuantityTypeProvider<__Context__> for UseType<__Type__> {
+        type Quantity = __Type__;
     }
     impl<
-        Quantity,
+        __Type__,
         __Context__,
     > IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
-    for UseType<Quantity> {}
-    impl<__Provider__, Quantity, __Context__> QuantityTypeProvider<__Context__>
+    for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> QuantityTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
         __Provider__: TypeProvider<
             __Context__,
             QuantityTypeProviderComponent,
-            Type = Quantity,
+            Type = __Type__,
         >,
     {
-        type Quantity = Quantity;
+        type Quantity = __Type__;
     }
     impl<
         __Provider__,
-        Quantity,
+        __Type__,
         __Context__,
     > IsProviderFor<QuantityTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
@@ -121,7 +121,7 @@ pub mod finance {
         __Provider__: TypeProvider<
             __Context__,
             QuantityTypeProviderComponent,
-            Type = Quantity,
+            Type = __Type__,
         >,
     {}
 }

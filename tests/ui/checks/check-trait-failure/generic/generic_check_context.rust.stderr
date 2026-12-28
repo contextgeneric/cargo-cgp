@@ -17,7 +17,6 @@ help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally 
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 27 | / impl Greeter {
 28 | |     fn greet(&self, #[implicit] name: &str) -> String {
 29 | |         name.to_owned()

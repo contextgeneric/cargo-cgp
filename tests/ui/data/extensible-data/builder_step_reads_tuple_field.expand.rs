@@ -108,12 +108,12 @@ for __PartialServer<__M1__, __F1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<0>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.0,
             __PartialServer {
-                0: value,
+                0: __value__,
                 1: self.1,
             },
         )
@@ -127,13 +127,13 @@ for __PartialServer<__F0__, __M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<1>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.1,
             __PartialServer {
                 0: self.0,
-                1: value,
+                1: __value__,
             },
         )
     }
@@ -173,7 +173,7 @@ where
     __Context__: PortGetter<__Context__>,
 {
     fn port(&self) -> &u16 {
-        __Context__::port(self)
+        <__Context__ as PortGetter<__Context__>>::port(self)
     }
 }
 ///Provider trait for [`HasPort`]. A provider imports this trait's component key, [`PortGetterComponent`], beside it.
@@ -189,9 +189,9 @@ where
     >>::Delegate: PortGetter<__Context__>,
 {
     fn port(__context__: &__Context__) -> &u16 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PortGetterComponent,
-        >>::Delegate::port(__context__)
+        >>::Delegate as PortGetter<__Context__>>::port(__context__)
     }
 }
 ///Component marker for [`HasPort`].
@@ -201,7 +201,7 @@ where
     __Context__: HasPort,
 {
     fn port(__context__: &__Context__) -> &u16 {
-        __Context__::port(__context__)
+        <__Context__ as HasPort>::port(__context__)
     }
 }
 impl<__Context__> IsProviderFor<PortGetterComponent, __Context__, ()> for UseContext
@@ -215,7 +215,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: PortGetter<__Context__>,
 {
     fn port(__context__: &__Context__) -> &u16 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::port(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as PortGetter<__Context__>>::port(__context__)
     }
 }
 impl<

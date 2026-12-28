@@ -127,12 +127,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.name,
             __PartialApp {
-                name: value,
+                name: __value__,
                 port: self.port,
             },
         )
@@ -149,13 +149,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialApp {
                 name: self.name,
-                port: value,
+                port: __value__,
             },
         )
     }
@@ -272,9 +272,14 @@ for __PartialAddress<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.port, __PartialAddress { port: value })
+        (
+            self.port,
+            __PartialAddress {
+                port: __value__,
+            },
+        )
     }
 }
 impl HasField<Symbol!("port")> for __PartialAddress<IsPresent> {

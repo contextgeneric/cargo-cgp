@@ -164,12 +164,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.config,
             __PartialApp {
-                config: value,
+                config: __value__,
                 database: self.database,
                 cache: self.cache,
             },
@@ -188,13 +188,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.database,
             __PartialApp {
                 config: self.config,
-                database: value,
+                database: __value__,
                 cache: self.cache,
             },
         )
@@ -212,14 +212,14 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("cache")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.cache,
             __PartialApp {
                 config: self.config,
                 database: self.database,
-                cache: value,
+                cache: __value__,
             },
         )
     }
@@ -484,11 +484,12 @@ where
     }
 }
 ///The composite builder `build_async`, which chains builder steps.
+#[allow(async_fn_in_trait)]
 pub trait BuildAsync: IsCompositeBuilderStep {
     ///The record after the composite's steps.
     type Output;
     ///The `build_async` composite builder step.
-    fn build_async(self) -> impl ::core::future::Future<Output = Self::Output>;
+    async fn build_async(self) -> Self::Output;
 }
 impl<__Context__, WithConfig, Built> BuildAsync for __Context__
 where

@@ -98,9 +98,9 @@ for __PartialApp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.config, __PartialApp { config: value })
+        (self.config, __PartialApp { config: __value__ })
     }
 }
 impl HasField<Symbol!("config")> for __PartialApp<IsPresent> {

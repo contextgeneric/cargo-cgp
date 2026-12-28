@@ -21,7 +21,7 @@ trait PersonName {
 }
 impl<__Context__> PersonName for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn person_name(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -30,20 +30,22 @@ where
         name.to_owned()
     }
 }
+#[allow(async_fn_in_trait)]
 pub trait CanGreet {
-    fn greet(&self) -> impl ::core::future::Future<Output = String>;
+    async fn greet(&self) -> String;
 }
 impl<__Context__> CanGreet for __Context__
 where
     __Context__: Greeter<__Context__>,
 {
     async fn greet(&self) -> String {
-        __Context__::greet(self).await
+        <__Context__ as Greeter<__Context__>>::greet(self).await
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
+#[allow(async_fn_in_trait)]
 pub trait Greeter<__Context__>: IsProviderFor<GreeterComponent, __Context__, ()> {
-    fn greet(__context__: &__Context__) -> impl ::core::future::Future<Output = String>;
+    async fn greet(__context__: &__Context__) -> String;
 }
 impl<__Provider__, __Context__> Greeter<__Context__> for __Provider__
 where
@@ -54,9 +56,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     async fn greet(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
             .await
     }
 }
@@ -67,7 +69,7 @@ where
     __Context__: CanGreet,
 {
     async fn greet(__context__: &__Context__) -> String {
-        __Context__::greet(__context__).await
+        <__Context__ as CanGreet>::greet(__context__).await
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -81,7 +83,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     async fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
             .await
     }
 }

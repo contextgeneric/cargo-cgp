@@ -24,7 +24,7 @@ where
     __Context__: VolumeCalculator<__Context__>,
 {
     fn volume(&self) -> f64 {
-        __Context__::volume(self)
+        <__Context__ as VolumeCalculator<__Context__>>::volume(self)
     }
 }
 ///Provider trait for [`CanCalculateVolume`]. A provider imports this trait's component key, [`VolumeCalculatorComponent`], beside it.
@@ -42,9 +42,9 @@ where
     >>::Delegate: VolumeCalculator<__Context__>,
 {
     fn volume(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             VolumeCalculatorComponent,
-        >>::Delegate::volume(__context__)
+        >>::Delegate as VolumeCalculator<__Context__>>::volume(__context__)
     }
 }
 ///Component marker for [`CanCalculateVolume`].
@@ -54,7 +54,7 @@ where
     __Context__: CanCalculateVolume,
 {
     fn volume(__context__: &__Context__) -> f64 {
-        __Context__::volume(__context__)
+        <__Context__ as CanCalculateVolume>::volume(__context__)
     }
 }
 impl<__Context__> IsProviderFor<VolumeCalculatorComponent, __Context__, ()>
@@ -71,7 +71,9 @@ where
     >>::Delegate: VolumeCalculator<__Context__>,
 {
     fn volume(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::volume(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as VolumeCalculator<__Context__>>::volume(__context__)
     }
 }
 impl<

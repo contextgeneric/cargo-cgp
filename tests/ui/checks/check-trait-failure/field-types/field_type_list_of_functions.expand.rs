@@ -18,7 +18,7 @@ where
     __Context__: Runner<__Context__>,
 {
     fn run_steps(&self) {
-        __Context__::run_steps(self)
+        <__Context__ as Runner<__Context__>>::run_steps(self)
     }
 }
 ///Provider trait for [`CanRunSteps`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -32,9 +32,9 @@ where
     <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate: Runner<__Context__>,
 {
     fn run_steps(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RunnerComponent,
-        >>::Delegate::run_steps(__context__)
+        >>::Delegate as Runner<__Context__>>::run_steps(__context__)
     }
 }
 ///Component marker for [`CanRunSteps`].
@@ -44,7 +44,7 @@ where
     __Context__: CanRunSteps,
 {
     fn run_steps(__context__: &__Context__) {
-        __Context__::run_steps(__context__)
+        <__Context__ as CanRunSteps>::run_steps(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -58,7 +58,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
 {
     fn run_steps(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run_steps(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run_steps(__context__)
     }
 }
 impl<
@@ -99,7 +101,7 @@ where
     __Context__: Finisher<__Context__>,
 {
     fn finish(&self) {
-        __Context__::finish(self)
+        <__Context__ as Finisher<__Context__>>::finish(self)
     }
 }
 ///Provider trait for [`CanFinish`]. A provider imports this trait's component key, [`FinisherComponent`], beside it.
@@ -115,9 +117,9 @@ where
     >>::Delegate: Finisher<__Context__>,
 {
     fn finish(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FinisherComponent,
-        >>::Delegate::finish(__context__)
+        >>::Delegate as Finisher<__Context__>>::finish(__context__)
     }
 }
 ///Component marker for [`CanFinish`].
@@ -127,7 +129,7 @@ where
     __Context__: CanFinish,
 {
     fn finish(__context__: &__Context__) {
-        __Context__::finish(__context__)
+        <__Context__ as CanFinish>::finish(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FinisherComponent, __Context__, ()> for UseContext
@@ -141,7 +143,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Finisher<__Context__>,
 {
     fn finish(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::finish(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Finisher<__Context__>>::finish(__context__)
     }
 }
 impl<

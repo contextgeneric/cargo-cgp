@@ -30,7 +30,7 @@ where
     __Context__: Loader<__Context__>,
 {
     fn load(&self) -> Result<String, <Self as HasErrorType>::Error> {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__>>::load(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -52,7 +52,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -65,7 +67,7 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad>::load(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -83,7 +85,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::load(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 impl<

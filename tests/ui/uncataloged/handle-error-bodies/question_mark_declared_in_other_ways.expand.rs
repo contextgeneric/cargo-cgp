@@ -27,7 +27,7 @@ where
     __Context__: PortReporter<__Context__>,
 {
     fn report_port(&self) {
-        __Context__::report_port(self)
+        <__Context__ as PortReporter<__Context__>>::report_port(self)
     }
 }
 ///Provider trait for [`CanReportPort`]. A provider imports this trait's component key, [`PortReporterComponent`], beside it.
@@ -49,9 +49,9 @@ where
     >>::Delegate: PortReporter<__Context__>,
 {
     fn report_port(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PortReporterComponent,
-        >>::Delegate::report_port(__context__)
+        >>::Delegate as PortReporter<__Context__>>::report_port(__context__)
     }
 }
 ///Component marker for [`CanReportPort`].
@@ -62,7 +62,7 @@ where
     __Context__: CanReportPort,
 {
     fn report_port(__context__: &__Context__) {
-        __Context__::report_port(__context__)
+        <__Context__ as CanReportPort>::report_port(__context__)
     }
 }
 impl<__Context__> IsProviderFor<PortReporterComponent, __Context__, ()> for UseContext
@@ -78,9 +78,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: PortReporter<__Context__>,
 {
     fn report_port(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::report_port(__context__)
+        >>::Delegate as PortReporter<__Context__>>::report_port(__context__)
     }
 }
 impl<

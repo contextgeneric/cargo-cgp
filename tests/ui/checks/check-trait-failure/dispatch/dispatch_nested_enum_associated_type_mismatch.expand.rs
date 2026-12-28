@@ -24,7 +24,7 @@ where
 {
     type Summary = <__Context__ as Summarizer<__Context__, T>>::Summary;
     fn summarize(&self, value: &T) -> Self::Summary {
-        __Context__::summarize(self, value)
+        <__Context__ as Summarizer<__Context__, T>>::summarize(self, value)
     }
 }
 ///Provider trait for [`CanSummarize`]. A provider imports this trait's component key, [`SummarizerComponent`], beside it.
@@ -47,9 +47,9 @@ where
         SummarizerComponent,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SummarizerComponent,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 ///Component marker for [`CanSummarize`].
@@ -160,7 +160,7 @@ where
 {
     type Summary = <__Context__ as CanSummarize<T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        __Context__::summarize(__context__, value)
+        <__Context__ as CanSummarize<T>>::summarize(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<SummarizerComponent, __Context__, (T)> for UseContext
@@ -180,9 +180,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Summarizer<__Context__, T>>::Summary;
     fn summarize(__context__: &__Context__, value: &T) -> Self::Summary {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::summarize(__context__, value)
+        >>::Delegate as Summarizer<__Context__, T>>::summarize(__context__, value)
     }
 }
 impl<
@@ -314,9 +314,9 @@ impl FromVariant<Symbol!("Line")> for Group {
     type Value = Line;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-        value: <Self as FromVariant<Symbol!("Line")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Line")>>::Value,
     ) -> Self {
-        Self::Line(value)
+        Self::Line(__value__)
     }
 }
 ///The partial extractor for [`Group`].
@@ -338,12 +338,12 @@ impl HasExtractor for Group {
     type Extractor = __PartialGroup<IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Line(value) => __PartialGroup::Line(value),
+            Self::Line(__value__) => __PartialGroup::Line(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialGroup::Line(value) => Self::Line(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialGroup::Line(__value__) => Self::Line(__value__),
         }
     }
 }
@@ -355,7 +355,7 @@ impl HasExtractorRef for Group {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefGroup::Line(value),
+            Self::Line(__value__) => __PartialRefGroup::Line(__value__),
         }
     }
 }
@@ -367,7 +367,7 @@ impl HasExtractorMut for Group {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefGroup::Line(value),
+            Self::Line(__value__) => __PartialRefGroup::Line(__value__),
         }
     }
 }
@@ -388,12 +388,12 @@ impl ExtractField<Symbol!("Line")> for __PartialGroup<IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialGroup::Line(value) => Ok(value),
+            __PartialGroup::Line(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -404,12 +404,12 @@ for __PartialRefGroup<'__a__, __R__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialRefGroup::Line(value) => Ok(value),
+            __PartialRefGroup::Line(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -504,18 +504,18 @@ impl FromVariant<Symbol!("Dot")> for Shape {
     type Value = Dot;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-        value: <Self as FromVariant<Symbol!("Dot")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Dot")>>::Value,
     ) -> Self {
-        Self::Dot(value)
+        Self::Dot(__value__)
     }
 }
 impl FromVariant<Symbol!("Group")> for Shape {
     type Value = Group;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-        value: <Self as FromVariant<Symbol!("Group")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Group")>>::Value,
     ) -> Self {
-        Self::Group(value)
+        Self::Group(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -539,14 +539,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Dot(value) => __PartialShape::Dot(value),
-            Self::Group(value) => __PartialShape::Group(value),
+            Self::Dot(__value__) => __PartialShape::Dot(__value__),
+            Self::Group(__value__) => __PartialShape::Group(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Dot(value) => Self::Dot(value),
-            __PartialShape::Group(value) => Self::Group(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Dot(__value__) => Self::Dot(__value__),
+            __PartialShape::Group(__value__) => Self::Group(__value__),
         }
     }
 }
@@ -558,8 +558,8 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Dot(value) => __PartialRefShape::Dot(value),
-            Self::Group(value) => __PartialRefShape::Group(value),
+            Self::Dot(__value__) => __PartialRefShape::Dot(__value__),
+            Self::Group(__value__) => __PartialRefShape::Group(__value__),
         }
     }
 }
@@ -571,8 +571,8 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Dot(value) => __PartialRefShape::Dot(value),
-            Self::Group(value) => __PartialRefShape::Group(value),
+            Self::Dot(__value__) => __PartialRefShape::Dot(__value__),
+            Self::Group(__value__) => __PartialRefShape::Group(__value__),
         }
     }
 }
@@ -594,13 +594,15 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialShape::Dot(value) => Ok(value),
-            __PartialShape::Group(value) => Err(__PartialShape::Group(value)),
+            __PartialShape::Dot(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Group(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Group(__value__))
+            }
         }
     }
 }
@@ -611,13 +613,15 @@ for __PartialShape<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Group")>>::Value,
         <Self as ExtractField<Symbol!("Group")>>::Remainder,
     > {
         match self {
-            __PartialShape::Dot(value) => Err(__PartialShape::Dot(value)),
-            __PartialShape::Group(value) => Ok(value),
+            __PartialShape::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Dot(__value__))
+            }
+            __PartialShape::Group(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -628,13 +632,15 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Dot(value) => Ok(value),
-            __PartialRefShape::Group(value) => Err(__PartialRefShape::Group(value)),
+            __PartialRefShape::Dot(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Group(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Group(__value__))
+            }
         }
     }
 }
@@ -645,13 +651,15 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Group")>>::Value,
         <Self as ExtractField<Symbol!("Group")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Dot(value) => Err(__PartialRefShape::Dot(value)),
-            __PartialRefShape::Group(value) => Ok(value),
+            __PartialRefShape::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Dot(__value__))
+            }
+            __PartialRefShape::Group(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

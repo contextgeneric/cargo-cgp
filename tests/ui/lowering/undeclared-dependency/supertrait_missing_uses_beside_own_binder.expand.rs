@@ -28,7 +28,7 @@ where
 {
     type Output = <__Context__ as Keeper<'c, __Context__>>::Output;
     fn keep(&self, value: &'c str) {
-        __Context__::keep(self, value)
+        <__Context__ as Keeper<'c, __Context__>>::keep(self, value)
     }
 }
 ///Provider trait for [`CanKeep`]. A provider imports this trait's component key, [`KeeperComponent`], beside it.
@@ -55,9 +55,9 @@ where
         KeeperComponent,
     >>::Delegate as Keeper<'c, __Context__>>::Output;
     fn keep(__context__: &__Context__, value: &'c str) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeeperComponent,
-        >>::Delegate::keep(__context__, value)
+        >>::Delegate as Keeper<'c, __Context__>>::keep(__context__, value)
     }
 }
 ///Component marker for [`CanKeep`].
@@ -69,7 +69,7 @@ where
 {
     type Output = <__Context__ as CanKeep<'c>>::Output;
     fn keep(__context__: &__Context__, value: &'c str) {
-        __Context__::keep(__context__, value)
+        <__Context__ as CanKeep<'c>>::keep(__context__, value)
     }
 }
 impl<'c, __Context__> IsProviderFor<KeeperComponent, __Context__, (Life<'c>)>
@@ -89,9 +89,9 @@ where
         __Path__,
     >>::Delegate as Keeper<'c, __Context__>>::Output;
     fn keep(__context__: &__Context__, value: &'c str) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::keep(__context__, value)
+        >>::Delegate as Keeper<'c, __Context__>>::keep(__context__, value)
     }
 }
 impl<
@@ -139,7 +139,7 @@ where
 {
     type Output = <__Context__ as Holder<'c, __Context__>>::Output;
     fn hold(&self, value: &'c str) {
-        __Context__::hold(self, value)
+        <__Context__ as Holder<'c, __Context__>>::hold(self, value)
     }
 }
 ///Provider trait for [`CanHold`]. A provider imports this trait's component key, [`HolderComponent`], beside it.
@@ -166,9 +166,9 @@ where
         HolderComponent,
     >>::Delegate as Holder<'c, __Context__>>::Output;
     fn hold(__context__: &__Context__, value: &'c str) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HolderComponent,
-        >>::Delegate::hold(__context__, value)
+        >>::Delegate as Holder<'c, __Context__>>::hold(__context__, value)
     }
 }
 ///Component marker for [`CanHold`].
@@ -180,7 +180,7 @@ where
 {
     type Output = <__Context__ as CanHold<'c>>::Output;
     fn hold(__context__: &__Context__, value: &'c str) {
-        __Context__::hold(__context__, value)
+        <__Context__ as CanHold<'c>>::hold(__context__, value)
     }
 }
 impl<'c, __Context__> IsProviderFor<HolderComponent, __Context__, (Life<'c>)>
@@ -200,9 +200,9 @@ where
         __Path__,
     >>::Delegate as Holder<'c, __Context__>>::Output;
     fn hold(__context__: &__Context__, value: &'c str) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::hold(__context__, value)
+        >>::Delegate as Holder<'c, __Context__>>::hold(__context__, value)
     }
 }
 impl<

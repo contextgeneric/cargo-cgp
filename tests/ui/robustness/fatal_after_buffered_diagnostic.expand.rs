@@ -23,7 +23,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn area(&self) -> f64 {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -41,9 +41,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -53,7 +53,7 @@ where
     __Context__: CanCalculateArea,
 {
     fn area(__context__: &__Context__) -> f64 {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea>::area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()> for UseContext
@@ -69,7 +69,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 impl<

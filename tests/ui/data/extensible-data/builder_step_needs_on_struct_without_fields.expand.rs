@@ -19,7 +19,7 @@ where
     __Context__: Auditor<__Context__>,
 {
     fn audit(&self, message: &str) {
-        __Context__::audit(self, message)
+        <__Context__ as Auditor<__Context__>>::audit(self, message)
     }
 }
 ///Provider trait for [`CanAudit`]. A provider imports this trait's component key, [`AuditorComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__, message: &str) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AuditorComponent,
-        >>::Delegate::audit(__context__, message)
+        >>::Delegate as Auditor<__Context__>>::audit(__context__, message)
     }
 }
 ///Component marker for [`CanAudit`].
@@ -47,7 +47,7 @@ where
     __Context__: CanAudit,
 {
     fn audit(__context__: &__Context__, message: &str) {
-        __Context__::audit(__context__, message)
+        <__Context__ as CanAudit>::audit(__context__, message)
     }
 }
 impl<__Context__> IsProviderFor<AuditorComponent, __Context__, ()> for UseContext
@@ -61,9 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__, message: &str) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::audit(__context__, message)
+        >>::Delegate as Auditor<__Context__>>::audit(__context__, message)
     }
 }
 impl<
@@ -145,7 +145,7 @@ pub trait WriteReport {
 impl<__Context__> WriteReport for __Context__
 where
     Self: CanAudit,
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn write_report(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

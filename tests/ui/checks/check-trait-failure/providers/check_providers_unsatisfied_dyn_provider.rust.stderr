@@ -17,7 +17,6 @@ help: the trait `IsProviderFor<NotifierComponent, __Context__>` is conditionally
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<10, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<10, Chars<..>>>>::Value: 'static`
 25 | / impl Notifier {
 26 | |     fn notify(&self, #[implicit] smtp_relay: &str, message: &str) -> String {
 27 | |         format!("email via {smtp_relay}: {message}")

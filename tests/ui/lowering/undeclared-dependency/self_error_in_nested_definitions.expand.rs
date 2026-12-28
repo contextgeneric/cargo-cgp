@@ -21,7 +21,7 @@ where
     __Context__: Checker<__Context__>,
 {
     fn check(&self) -> bool {
-        __Context__::check(self)
+        <__Context__ as Checker<__Context__>>::check(self)
     }
 }
 ///Provider trait for [`CanCheck`]. A provider imports this trait's component key, [`CheckerComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Checker<__Context__>,
 {
     fn check(__context__: &__Context__) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CheckerComponent,
-        >>::Delegate::check(__context__)
+        >>::Delegate as Checker<__Context__>>::check(__context__)
     }
 }
 ///Component marker for [`CanCheck`].
@@ -49,7 +49,7 @@ where
     __Context__: CanCheck,
 {
     fn check(__context__: &__Context__) -> bool {
-        __Context__::check(__context__)
+        <__Context__ as CanCheck>::check(__context__)
     }
 }
 impl<__Context__> IsProviderFor<CheckerComponent, __Context__, ()> for UseContext
@@ -63,7 +63,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Checker<__Context__>,
 {
     fn check(__context__: &__Context__) -> bool {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::check(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Checker<__Context__>>::check(__context__)
     }
 }
 impl<

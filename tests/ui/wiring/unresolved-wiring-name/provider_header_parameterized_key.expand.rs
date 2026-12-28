@@ -22,7 +22,7 @@ pub mod components {
         __Context__: AreaCalculator<__Context__, Shape>,
     {
         fn area(&self, shape: &Shape) -> f64 {
-            __Context__::area(self, shape)
+            <__Context__ as AreaCalculator<__Context__, Shape>>::area(self, shape)
         }
     }
     ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -42,9 +42,9 @@ pub mod components {
         >>::Delegate: AreaCalculator<__Context__, Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorComponent<Shape>,
-            >>::Delegate::area(__context__, shape)
+            >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
         }
     }
     ///Component marker for [`CanCalculateArea`].
@@ -54,7 +54,7 @@ pub mod components {
         __Context__: CanCalculateArea<Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            __Context__::area(__context__, shape)
+            <__Context__ as CanCalculateArea<Shape>>::area(__context__, shape)
         }
     }
     impl<
@@ -76,9 +76,9 @@ pub mod components {
         >>::Delegate: AreaCalculator<__Context__, Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-            >>::Delegate::area(__context__, shape)
+            >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
         }
     }
     impl<
@@ -106,7 +106,7 @@ pub mod components {
         __Context__: Reader<'a, __Context__, Source>,
     {
         fn read(&self, source: &'a Source) -> &'a str {
-            __Context__::read(self, source)
+            <__Context__ as Reader<'a, __Context__, Source>>::read(self, source)
         }
     }
     ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderKey`], beside it.
@@ -127,9 +127,9 @@ pub mod components {
         >>::Delegate: Reader<'a, __Context__, Source>,
     {
         fn read(__context__: &__Context__, source: &'a Source) -> &'a str {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 ReaderKey<'a, Source>,
-            >>::Delegate::read(__context__, source)
+            >>::Delegate as Reader<'a, __Context__, Source>>::read(__context__, source)
         }
     }
     ///Component marker for [`CanRead`].
@@ -141,7 +141,7 @@ pub mod components {
         __Context__: CanRead<'a, Source>,
     {
         fn read(__context__: &__Context__, source: &'a Source) -> &'a str {
-            __Context__::read(__context__, source)
+            <__Context__ as CanRead<'a, Source>>::read(__context__, source)
         }
     }
     impl<
@@ -170,9 +170,9 @@ pub mod components {
         >>::Delegate: Reader<'a, __Context__, Source>,
     {
         fn read(__context__: &__Context__, source: &'a Source) -> &'a str {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Source)>>::Output,
-            >>::Delegate::read(__context__, source)
+            >>::Delegate as Reader<'a, __Context__, Source>>::read(__context__, source)
         }
     }
     impl<
@@ -200,7 +200,7 @@ pub mod components {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -216,9 +216,9 @@ pub mod components {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -228,7 +228,7 @@ pub mod components {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -242,7 +242,9 @@ pub mod components {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<

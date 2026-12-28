@@ -131,12 +131,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("first_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.first_name,
             __PartialPerson {
-                first_name: value,
+                first_name: __value__,
                 surname: self.surname,
             },
         )
@@ -153,13 +153,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("surname")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.surname,
             __PartialPerson {
                 first_name: self.first_name,
-                surname: value,
+                surname: __value__,
             },
         )
     }
@@ -318,12 +318,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("first_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.first_name,
             __PartialEmployee {
-                first_name: value,
+                first_name: __value__,
                 last_name: self.last_name,
             },
         )
@@ -340,13 +340,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("last_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.last_name,
             __PartialEmployee {
                 first_name: self.first_name,
-                last_name: value,
+                last_name: __value__,
             },
         )
     }

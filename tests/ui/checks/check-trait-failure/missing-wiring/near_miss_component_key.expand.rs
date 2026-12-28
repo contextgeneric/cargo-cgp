@@ -18,7 +18,7 @@ where
     __Context__: HttpClient<__Context__>,
 {
     fn send_http(&self, url: &str) -> String {
-        __Context__::send_http(self, url)
+        <__Context__ as HttpClient<__Context__>>::send_http(self, url)
     }
 }
 ///Provider trait for [`CanSendHttp`]. A provider imports this trait's component key, [`HttpClientComponent`], beside it.
@@ -34,9 +34,9 @@ where
     >>::Delegate: HttpClient<__Context__>,
 {
     fn send_http(__context__: &__Context__, url: &str) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HttpClientComponent,
-        >>::Delegate::send_http(__context__, url)
+        >>::Delegate as HttpClient<__Context__>>::send_http(__context__, url)
     }
 }
 ///Component marker for [`CanSendHttp`].
@@ -46,7 +46,7 @@ where
     __Context__: CanSendHttp,
 {
     fn send_http(__context__: &__Context__, url: &str) -> String {
-        __Context__::send_http(__context__, url)
+        <__Context__ as CanSendHttp>::send_http(__context__, url)
     }
 }
 impl<__Context__> IsProviderFor<HttpClientComponent, __Context__, ()> for UseContext
@@ -60,9 +60,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: HttpClient<__Context__>,
 {
     fn send_http(__context__: &__Context__, url: &str) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::send_http(__context__, url)
+        >>::Delegate as HttpClient<__Context__>>::send_http(__context__, url)
     }
 }
 impl<
@@ -86,7 +86,7 @@ where
     __Context__: HTTPClient<__Context__>,
 {
     fn send_legacy(&self, url: &str) -> String {
-        __Context__::send_legacy(self, url)
+        <__Context__ as HTTPClient<__Context__>>::send_legacy(self, url)
     }
 }
 ///Provider trait for [`CanSendHTTP`]. A provider imports this trait's component key, [`HTTPClientComponent`], beside it.
@@ -102,9 +102,9 @@ where
     >>::Delegate: HTTPClient<__Context__>,
 {
     fn send_legacy(__context__: &__Context__, url: &str) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HTTPClientComponent,
-        >>::Delegate::send_legacy(__context__, url)
+        >>::Delegate as HTTPClient<__Context__>>::send_legacy(__context__, url)
     }
 }
 ///Component marker for [`CanSendHTTP`].
@@ -114,7 +114,7 @@ where
     __Context__: CanSendHTTP,
 {
     fn send_legacy(__context__: &__Context__, url: &str) -> String {
-        __Context__::send_legacy(__context__, url)
+        <__Context__ as CanSendHTTP>::send_legacy(__context__, url)
     }
 }
 impl<__Context__> IsProviderFor<HTTPClientComponent, __Context__, ()> for UseContext
@@ -128,9 +128,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: HTTPClient<__Context__>,
 {
     fn send_legacy(__context__: &__Context__, url: &str) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::send_legacy(__context__, url)
+        >>::Delegate as HTTPClient<__Context__>>::send_legacy(__context__, url)
     }
 }
 impl<

@@ -21,10 +21,10 @@ where
     __Context__: Counter<__Context__>,
 {
     fn small(&self) -> u32 {
-        __Context__::small(self)
+        <__Context__ as Counter<__Context__>>::small(self)
     }
     fn large(&self) -> u64 {
-        __Context__::large(self)
+        <__Context__ as Counter<__Context__>>::large(self)
     }
 }
 ///Provider trait for [`CanCount`]. A provider imports this trait's component key, [`CounterComponent`], beside it.
@@ -41,14 +41,14 @@ where
     >>::Delegate: Counter<__Context__>,
 {
     fn small(__context__: &__Context__) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CounterComponent,
-        >>::Delegate::small(__context__)
+        >>::Delegate as Counter<__Context__>>::small(__context__)
     }
     fn large(__context__: &__Context__) -> u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CounterComponent,
-        >>::Delegate::large(__context__)
+        >>::Delegate as Counter<__Context__>>::large(__context__)
     }
 }
 ///Component marker for [`CanCount`].
@@ -58,10 +58,10 @@ where
     __Context__: CanCount,
 {
     fn small(__context__: &__Context__) -> u32 {
-        __Context__::small(__context__)
+        <__Context__ as CanCount>::small(__context__)
     }
     fn large(__context__: &__Context__) -> u64 {
-        __Context__::large(__context__)
+        <__Context__ as CanCount>::large(__context__)
     }
 }
 impl<__Context__> IsProviderFor<CounterComponent, __Context__, ()> for UseContext
@@ -75,10 +75,14 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Counter<__Context__>,
 {
     fn small(__context__: &__Context__) -> u32 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::small(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Counter<__Context__>>::small(__context__)
     }
     fn large(__context__: &__Context__) -> u64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::large(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Counter<__Context__>>::large(__context__)
     }
 }
 impl<

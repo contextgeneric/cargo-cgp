@@ -19,7 +19,7 @@ where
     __Context__: Scanner<'a, __Context__, Source>,
 {
     fn scan(&self, source: &'a Source) -> &'a str {
-        __Context__::scan(self, source)
+        <__Context__ as Scanner<'a, __Context__, Source>>::scan(self, source)
     }
 }
 ///Provider trait for [`CanScan`]. A provider imports this trait's component key, [`ScannerComponent`], beside it.
@@ -40,9 +40,9 @@ where
     >>::Delegate: Scanner<'a, __Context__, Source>,
 {
     fn scan(__context__: &__Context__, source: &'a Source) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ScannerComponent<'a, Source>,
-        >>::Delegate::scan(__context__, source)
+        >>::Delegate as Scanner<'a, __Context__, Source>>::scan(__context__, source)
     }
 }
 ///Component marker for [`CanScan`].
@@ -54,7 +54,7 @@ where
     __Context__: CanScan<'a, Source>,
 {
     fn scan(__context__: &__Context__, source: &'a Source) -> &'a str {
-        __Context__::scan(__context__, source)
+        <__Context__ as CanScan<'a, Source>>::scan(__context__, source)
     }
 }
 impl<
@@ -76,9 +76,9 @@ where
     >>::Delegate: Scanner<'a, __Context__, Source>,
 {
     fn scan(__context__: &__Context__, source: &'a Source) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Source)>>::Output,
-        >>::Delegate::scan(__context__, source)
+        >>::Delegate as Scanner<'a, __Context__, Source>>::scan(__context__, source)
     }
 }
 impl<
@@ -104,7 +104,7 @@ where
     __Context__: Reader<'a, __Context__>,
 {
     fn read(&self, source: &'a str) -> &'a str {
-        __Context__::read(self, source)
+        <__Context__ as Reader<'a, __Context__>>::read(self, source)
     }
 }
 ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderComponent`], beside it.
@@ -123,9 +123,9 @@ where
     >>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReaderComponent<'a>,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 ///Component marker for [`CanRead`].
@@ -135,7 +135,7 @@ where
     __Context__: CanRead<'a>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        __Context__::read(__context__, source)
+        <__Context__ as CanRead<'a>>::read(__context__, source)
     }
 }
 impl<'a, __Context__> IsProviderFor<ReaderComponent<'a>, __Context__, (Life<'a>)>
@@ -150,9 +150,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 impl<

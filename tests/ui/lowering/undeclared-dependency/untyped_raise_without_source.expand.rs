@@ -51,7 +51,7 @@ where
     __Context__: LevelLoader<__Context__>,
 {
     fn load_level(&self, text: &str) -> Result<u32, <Self as HasErrorType>::Error> {
-        __Context__::load_level(self, text)
+        <__Context__ as LevelLoader<__Context__>>::load_level(self, text)
     }
 }
 ///Provider trait for [`CanLoadLevel`]. A provider imports this trait's component key, [`LevelLoaderComponent`], beside it.
@@ -77,9 +77,9 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u32, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LevelLoaderComponent,
-        >>::Delegate::load_level(__context__, text)
+        >>::Delegate as LevelLoader<__Context__>>::load_level(__context__, text)
     }
 }
 ///Component marker for [`CanLoadLevel`].
@@ -93,7 +93,7 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u32, <__Context__ as HasErrorType>::Error> {
-        __Context__::load_level(__context__, text)
+        <__Context__ as CanLoadLevel>::load_level(__context__, text)
     }
 }
 impl<__Context__> IsProviderFor<LevelLoaderComponent, __Context__, ()> for UseContext
@@ -112,9 +112,9 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u32, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::load_level(__context__, text)
+        >>::Delegate as LevelLoader<__Context__>>::load_level(__context__, text)
     }
 }
 impl<

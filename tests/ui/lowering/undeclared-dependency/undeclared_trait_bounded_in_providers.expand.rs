@@ -19,7 +19,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> u32 {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -47,7 +47,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> u32 {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -61,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u32 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -85,7 +87,7 @@ where
     __Context__: Host<__Context__, Guest>,
 {
     fn host(&self, guest: &Guest) -> u32 {
-        __Context__::host(self, guest)
+        <__Context__ as Host<__Context__, Guest>>::host(self, guest)
     }
 }
 ///Provider trait for [`CanHost`]. A provider imports this trait's component key, [`HostComponent`], beside it.
@@ -101,9 +103,9 @@ where
     >>::Delegate: Host<__Context__, Guest>,
 {
     fn host(__context__: &__Context__, guest: &Guest) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HostComponent,
-        >>::Delegate::host(__context__, guest)
+        >>::Delegate as Host<__Context__, Guest>>::host(__context__, guest)
     }
 }
 ///Component marker for [`CanHost`].
@@ -113,7 +115,7 @@ where
     __Context__: CanHost<Guest>,
 {
     fn host(__context__: &__Context__, guest: &Guest) -> u32 {
-        __Context__::host(__context__, guest)
+        <__Context__ as CanHost<Guest>>::host(__context__, guest)
     }
 }
 impl<__Context__, Guest> IsProviderFor<HostComponent, __Context__, (Guest)>
@@ -131,9 +133,9 @@ where
     >>::Delegate: Host<__Context__, Guest>,
 {
     fn host(__context__: &__Context__, guest: &Guest) -> u32 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Guest)>>::Output,
-        >>::Delegate::host(__context__, guest)
+        >>::Delegate as Host<__Context__, Guest>>::host(__context__, guest)
     }
 }
 impl<
@@ -188,7 +190,7 @@ where
     __Context__: Pricer<__Context__, Item>,
 {
     fn price(&self, item: Item) -> u32 {
-        __Context__::price(self, item)
+        <__Context__ as Pricer<__Context__, Item>>::price(self, item)
     }
 }
 ///Provider trait for [`CanPrice`]. A provider imports this trait's component key, [`PricerComponent`], beside it.
@@ -207,9 +209,9 @@ where
     >>::Delegate: Pricer<__Context__, Item>,
 {
     fn price(__context__: &__Context__, item: Item) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PricerComponent,
-        >>::Delegate::price(__context__, item)
+        >>::Delegate as Pricer<__Context__, Item>>::price(__context__, item)
     }
 }
 ///Component marker for [`CanPrice`].
@@ -219,7 +221,7 @@ where
     __Context__: CanPrice<Item>,
 {
     fn price(__context__: &__Context__, item: Item) -> u32 {
-        __Context__::price(__context__, item)
+        <__Context__ as CanPrice<Item>>::price(__context__, item)
     }
 }
 impl<__Context__, Item> IsProviderFor<PricerComponent, __Context__, (Item)>
@@ -237,9 +239,9 @@ where
     >>::Delegate: Pricer<__Context__, Item>,
 {
     fn price(__context__: &__Context__, item: Item) -> u32 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Item)>>::Output,
-        >>::Delegate::price(__context__, item)
+        >>::Delegate as Pricer<__Context__, Item>>::price(__context__, item)
     }
 }
 impl<

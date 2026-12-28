@@ -93,9 +93,9 @@ for __PartialDb<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialDb { db_path: value })
+        (self.db_path, __PartialDb { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
@@ -256,12 +256,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.db_path,
             __PartialApp {
-                db_path: value,
+                db_path: __value__,
                 url: self.url,
             },
         )
@@ -278,13 +278,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.url,
             __PartialApp {
                 db_path: self.db_path,
-                url: value,
+                url: __value__,
             },
         )
     }
@@ -434,12 +434,12 @@ for __PartialHttp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("timeout_url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.timeout_url,
             __PartialHttp {
-                timeout_url: value,
+                timeout_url: __value__,
             },
         )
     }

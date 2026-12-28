@@ -23,7 +23,7 @@ where
     __Context__: Worker<__Context__, Job>,
 {
     fn work(&self, job: Job) {
-        __Context__::work(self, job)
+        <__Context__ as Worker<__Context__, Job>>::work(self, job)
     }
 }
 ///Provider trait for [`CanWork`]. A provider imports this trait's component key, [`WorkerComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: Worker<__Context__, Job>,
 {
     fn work(__context__: &__Context__, job: Job) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             WorkerComponent,
-        >>::Delegate::work(__context__, job)
+        >>::Delegate as Worker<__Context__, Job>>::work(__context__, job)
     }
 }
 ///Component marker for [`CanWork`].
@@ -51,7 +51,7 @@ where
     __Context__: CanWork<Job>,
 {
     fn work(__context__: &__Context__, job: Job) {
-        __Context__::work(__context__, job)
+        <__Context__ as CanWork<Job>>::work(__context__, job)
     }
 }
 impl<__Context__, Job> IsProviderFor<WorkerComponent, __Context__, (Job)> for UseContext
@@ -68,9 +68,9 @@ where
     >>::Delegate: Worker<__Context__, Job>,
 {
     fn work(__context__: &__Context__, job: Job) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Job)>>::Output,
-        >>::Delegate::work(__context__, job)
+        >>::Delegate as Worker<__Context__, Job>>::work(__context__, job)
     }
 }
 impl<
@@ -96,7 +96,7 @@ where
     __Context__: Tester<__Context__, Job>,
 {
     fn test(&self, job: Job) {
-        __Context__::test(self, job)
+        <__Context__ as Tester<__Context__, Job>>::test(self, job)
     }
 }
 ///Provider trait for [`CanTest`]. A provider imports this trait's component key, [`TesterComponent`], beside it.
@@ -112,9 +112,9 @@ where
     >>::Delegate: Tester<__Context__, Job>,
 {
     fn test(__context__: &__Context__, job: Job) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TesterComponent,
-        >>::Delegate::test(__context__, job)
+        >>::Delegate as Tester<__Context__, Job>>::test(__context__, job)
     }
 }
 ///Component marker for [`CanTest`].
@@ -124,7 +124,7 @@ where
     __Context__: CanTest<Job>,
 {
     fn test(__context__: &__Context__, job: Job) {
-        __Context__::test(__context__, job)
+        <__Context__ as CanTest<Job>>::test(__context__, job)
     }
 }
 impl<__Context__, Job> IsProviderFor<TesterComponent, __Context__, (Job)> for UseContext
@@ -141,9 +141,9 @@ where
     >>::Delegate: Tester<__Context__, Job>,
 {
     fn test(__context__: &__Context__, job: Job) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Job)>>::Output,
-        >>::Delegate::test(__context__, job)
+        >>::Delegate as Tester<__Context__, Job>>::test(__context__, job)
     }
 }
 impl<

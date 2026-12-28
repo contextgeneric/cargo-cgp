@@ -102,33 +102,33 @@ where
     >>::Delegate: IsProviderFor<DbTypeProviderComponent, __Context__, ()>
         + DbTypeProvider<__Context__>,
 {}
-impl<Db, __Context__> DbTypeProvider<__Context__> for UseType<Db>
+impl<__Type__, __Context__> DbTypeProvider<__Context__> for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
-impl<Db, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
-for UseType<Db>
+impl<__Type__, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
+for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {}
-impl<__Provider__, Db, __Context__> DbTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> DbTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
 impl<
     __Provider__,
-    Db,
+    __Type__,
     __Context__,
 > IsProviderFor<DbTypeProviderComponent, __Context__, ()> for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasTransactionType {
     type Transaction;
@@ -197,29 +197,28 @@ where
     >>::Delegate: IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
         + TransactionTypeProvider<__Context__>,
 {}
-impl<Transaction, __Context__> TransactionTypeProvider<__Context__>
-for UseType<Transaction> {
-    type Transaction = Transaction;
+impl<__Type__, __Context__> TransactionTypeProvider<__Context__> for UseType<__Type__> {
+    type Transaction = __Type__;
 }
 impl<
-    Transaction,
+    __Type__,
     __Context__,
 > IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
-for UseType<Transaction> {}
-impl<__Provider__, Transaction, __Context__> TransactionTypeProvider<__Context__>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> TransactionTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         TransactionTypeProviderComponent,
-        Type = Transaction,
+        Type = __Type__,
     >,
 {
-    type Transaction = Transaction;
+    type Transaction = __Type__;
 }
 impl<
     __Provider__,
-    Transaction,
+    __Type__,
     __Context__,
 > IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -227,7 +226,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         TransactionTypeProviderComponent,
-        Type = Transaction,
+        Type = __Type__,
     >,
 {}
 ///The trait for the `begin_transaction` operation.

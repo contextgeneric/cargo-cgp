@@ -17,7 +17,6 @@ help: the trait `IsProviderFor<LoaderComponent, __Context__>` is conditionally i
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 22 |   #[use_type(HasErrorType.{Error = String})]
    |                            -------------- unsatisfied requirement introduced here: `<_ as cgp::prelude::HasErrorType>::Error == String`
 23 | / impl Loader {

@@ -23,7 +23,6 @@ help: the trait `IsProviderFor<DrawerComponent, __Context__, Target>` is conditi
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 30 |   impl<Target: HasFields> Drawer<Target> {
    |   ^            --------- unsatisfied requirement introduced here: `_: HasFields`
    |  _|

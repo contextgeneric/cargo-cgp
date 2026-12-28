@@ -38,7 +38,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -58,9 +58,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -71,7 +71,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -87,7 +87,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -123,7 +125,7 @@ where
     __Context__: Bower<__Context__>,
 {
     fn bow(&self) {
-        __Context__::bow(self)
+        <__Context__ as Bower<__Context__>>::bow(self)
     }
 }
 ///Provider trait for [`CanBow`]. A provider imports this trait's component key, [`BowerComponent`], beside it.
@@ -143,7 +145,9 @@ where
     <__Provider__ as DelegateComponent<BowerComponent>>::Delegate: Bower<__Context__>,
 {
     fn bow(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<BowerComponent>>::Delegate::bow(__context__)
+        <<__Provider__ as DelegateComponent<
+            BowerComponent,
+        >>::Delegate as Bower<__Context__>>::bow(__context__)
     }
 }
 ///Component marker for [`CanBow`].
@@ -155,7 +159,7 @@ where
     __Context__: CanBow,
 {
     fn bow(__context__: &__Context__) {
-        __Context__::bow(__context__)
+        <__Context__ as CanBow>::bow(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BowerComponent, __Context__, ()> for UseContext
@@ -173,7 +177,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Bower<__Context__>,
 {
     fn bow(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::bow(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Bower<__Context__>>::bow(__context__)
     }
 }
 impl<
