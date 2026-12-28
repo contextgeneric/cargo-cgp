@@ -78,11 +78,12 @@ declares two:
 ```
 
 - `//@quality:` records how well the tool presents the error today: `acceptable` (the tool leads
-  with the cause), `usability` (the cause is present but buried), `hidden` (the cause is absent
-  from the output), or `local` (a [local mistake](../AGENTS.md#what-the-tool-is-for) whose message
-  stays as it is). Improving a message changes this field, not the fixture's directory. The
-  fixtures with `usability` or `hidden` show what is still open: a semantic error, a mistake in a
-  wiring table that is hard to read, or a fault of the tool.
+  with the cause), `usability` (the cause is present but buried), `hidden` (the cause is absent from
+  the output), or `local` (a [local mistake](../AGENTS.md#what-the-tool-is-for) that the tool does
+  not explain, or explains in part, and whose message stays as it is). A local mistake whose message
+  leads with the cause is `acceptable`. Improving a message changes this field, not the fixture's
+  directory. The fixtures with `usability` or `hidden` show what is still open: a semantic error, a
+  mistake in a wiring table that is hard to read, or a fault of the tool.
 - `//@codes:` lists the exact set of `[CGP-Exxx]` codes the tool's output carries, or `none`. The
   harness fails a fixture whose output gains or loses a code.
 
@@ -342,7 +343,7 @@ snapshot diff:
 
 - Run the three passes: the tool run, the plain `cargo check` baseline, and the expand run.
 - File a fixture under its error class, mirroring the knowledge base's error catalog.
-- Record a fixture's output quality in its `//@quality:` header, or `local` for a local mistake.
+- Record a fixture's output [quality](#the-fixture-header) in its `//@quality:` header.
 - Bless a new or changed fixture with the pinned toolchain, and review each diff.
 - Format the auxiliary crates' sources directly, because their manifests are templates.
 - Run the suite alone with `cargo test -p cargo-cgp-ui-tests` when only the fixtures change.
