@@ -10,7 +10,7 @@
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: local
+//@quality: usability
 //@codes: CGP-E030 CGP-E031
 
 pub mod first {

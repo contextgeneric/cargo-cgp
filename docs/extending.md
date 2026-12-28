@@ -1,8 +1,9 @@
 # Extending the tool
 
-You have a wiring error that `cargo-cgp` words badly, or not at all. What do you have to change? Not
-every such error is work for the tool, so [the first section](#whether-the-tool-should-explain-it)
-helps you decide that. After that, the answer depends on how the tool can find the mistake, which
+You have an error that `cargo-cgp` words badly, or not at all. What do you have to change? Not every
+such error is work for the tool, so
+[the first section](#whether-the-tool-should-explain-it) helps you decide that. For a wiring error,
+the answer then depends on how the tool can find the mistake, which
 [the path of an error](error-path.md) explains:
 
 - **A root cause** is a requirement at which the walk ends, such as a missing field. Add one when
