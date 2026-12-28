@@ -22,7 +22,7 @@ fn check(text: &str, mentions: &[(usize, Mention<'_>)], between: &[&str]) {
     assert_eq!(read.between, between, "{text}");
 }
 
-// Property: each associated type of a module's trait and each hidden item is taken out with its
+// Property: each associated type of a module's trait and each inner item is taken out with its
 //   arguments, and the rest of the text stays, in turn.
 #[test]
 fn the_places_of_module_types_are_taken_out() {
@@ -32,11 +32,11 @@ fn the_places_of_module_types_are_taken_out() {
         &["", ""],
     );
     check(
-        "&(shapes::__Label<<C as HasName>::Name>, _, <C as shapes::HasShapeTypes>::Color)",
+        "&(shapes::shapes_types::Label<<C as HasName>::Name>, _, <C as shapes::HasShapeTypes>::Color)",
         &[
             (
                 0,
-                Mention::Hidden {
+                Mention::Inner {
                     args: "<<C as HasName>::Name>",
                 },
             ),
@@ -70,7 +70,7 @@ fn a_context_with_brackets_is_read_whole() {
     }
 }
 
-// Concern: another name can begin or end with that of a type, a trait, or a hidden item.
+// Concern: another name can begin or end with that of a type, a trait, or an inner item.
 // Handled: only the whole name counts.
 #[test]
 fn a_name_that_only_holds_a_types_name_is_left() {
@@ -78,9 +78,9 @@ fn a_name_that_only_holds_a_types_name_is_left() {
         "<C as shapes::HasShapeTypes>::LabelText",
         "<C as shapes::HasShapeTypesAndMore>::Label",
         "<C as other::shapes::HasShapeTypes>::Label",
-        "shapes::__LabelText<u8>",
-        "my_shapes::__Label<u8>",
-        "shapes::__Label::Inner",
+        "shapes::shapes_types::LabelText<u8>",
+        "my_shapes::shapes_types::Label<u8>",
+        "shapes::shapes_types::Label::Inner",
         "<C as shapes::HasShapeTypes>",
         "<C>::Label",
         "<C as shapes::HasShapeTypes",

@@ -8,8 +8,9 @@ about the types of a `#[cgp_module]`.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in using them gives. `#[cgp_module]` writes a struct
-`Amount` of its module as a hidden `__Amount<Quantity>`, an alias `Amount<Context>`, and an
-associated type of the module's trait, and an error can name any of the three. The crate
+`Amount` of the module `transfers` as an inner `transfers_types::Amount<Quantity>`, an alias
+`Amount<Context>`, and an associated type of the module's trait, and an error can name any of the
+three. The crate
 `cargo-cgp-module-types` has the questions that tell that they are one type. The providers here
 answer them for any context that holds the compiler's handle:
 
@@ -55,7 +56,7 @@ with_tcx(program, |tcx| {
     let [amount] = &types[..] else { unreachable!() };
     assert_eq!(amount.name, "Amount");
     assert_eq!(amount.trait_path, "transfers::Transfers");
-    assert_eq!(amount.hidden_path, "transfers::__Amount");
+    assert_eq!(amount.inner_path, "transfers::transfers_types::Amount");
 });
 ```
 

@@ -15,11 +15,11 @@ use crate::{
 /// whose body holds `caret`, or `None` when the two differ in another way.
 ///
 /// Each text is a type as the compiler prints it. A place counts where one has the associated type
-/// of a module's trait on a context of the definition, and the other the hidden item behind it.
+/// of a module's trait on a context of the definition, and the other the inner item behind it.
 ///
-/// Postcondition: `Some` only when the two are equal apart from such places, and each hidden item
+/// Postcondition: `Some` only when the two are equal apart from such places, and each inner item
 /// is one of the same context: its arguments name that context, and no associated type of another.
-/// So a hidden item over concrete types alone gives `None`, since they can come from another
+/// So an inner item over concrete types alone gives `None`, since they can come from another
 /// context.
 #[cgp_fn]
 #[uses(CanReadDefinitionContext, CanListModuleTypes)]
@@ -42,8 +42,8 @@ pub fn classify_module_type_not_open(
             return None;
         }
         let unopened = match (one, other) {
-            (projection @ Mention::Projection { .. }, Mention::Hidden { args })
-            | (Mention::Hidden { args }, projection @ Mention::Projection { .. }) => {
+            (projection @ Mention::Projection { .. }, Mention::Inner { args })
+            | (Mention::Inner { args }, projection @ Mention::Projection { .. }) => {
                 unopened_type(&contexts, projection, args, index, &module_types)?
             }
             _ if one == other => continue,
@@ -57,11 +57,11 @@ pub fn classify_module_type_not_open(
 }
 
 /// The type at `index` of `module_types`, whose associated type is `projection` and whose hidden
-/// item has the arguments `hidden_args`, when both are of one of the `contexts`.
+/// item has the arguments `inner_args`, when both are of one of the `contexts`.
 fn unopened_type(
     contexts: &DefinitionContexts,
     projection: Mention<'_>,
-    hidden_args: &str,
+    inner_args: &str,
     index: usize,
     module_types: &[ModuleType],
 ) -> Option<UnopenedType> {
@@ -76,10 +76,8 @@ fn unopened_type(
     let own = contexts.own.as_deref();
     let is_own = own == Some(context);
     let is_of_context = (is_own || contexts.others.iter().any(|other| other == context))
-        && has_name(hidden_args, context)
-        && qualifying_types(hidden_args)
-            .iter()
-            .all(|&ty| ty == context);
+        && has_name(inner_args, context)
+        && qualifying_types(inner_args).iter().all(|&ty| ty == context);
     let ty = &module_types[index];
     is_of_context.then(|| UnopenedType {
         name: format!("{}{}", ty.name, writable_args(args, own)),

@@ -205,7 +205,7 @@ impl CanPickColor {
             ),
             Sublevel::Note,
             "expected associated type `<__Context__ as shape_types::HasShapeTypes>::Color`\n\
-             \x20             found struct `shape_types::__Color<<__Context__ as HasNameType>::Name>`",
+             \x20             found struct `shape_types::shape_types_types::Color<<__Context__ as HasNameType>::Name>`",
         );
         check_order::<CgpImplMisuseStage, ModuleTypeNotOpenStage>(
             tcx,

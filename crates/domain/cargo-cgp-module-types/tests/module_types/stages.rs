@@ -88,11 +88,11 @@ const DEFINED_HERE: &str = "method defined here";
 fn not_open() -> TestDiag<&'static str> {
     TestDiag {
         code: Some(308),
-        labels: vec!["expected associated type, found `__Label<_>`"],
+        labels: vec!["expected associated type, found `shapes_types::Label<_>`"],
         notes: vec![
             DEFINED_HERE,
             "expected associated type `<__Context__ as shapes::HasShapeTypes>::Label`\n              \
-           found enum `shapes::__Label<<__Context__ as HasName>::Name>`",
+           found enum `shapes::shapes_types::Label<<__Context__ as HasName>::Name>`",
         ],
         caret: Some("shape.label"),
         ..TestDiag::default()

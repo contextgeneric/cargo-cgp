@@ -484,13 +484,13 @@ const LOGGING: &str = "
     impl core::fmt::Display for shop::Plain {
         fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
     }
-    impl<U> core::fmt::Display for shop::__Held<U> {
+    impl<U> core::fmt::Display for shop::shop_types::Held<U> {
         fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
     }
     impl LogValue for shop::Plain {
         fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
     }
-    impl<U> LogValue for shop::__Held<U> {
+    impl<U> LogValue for shop::shop_types::Held<U> {
         fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
     }
     pub struct Pair<A, B>(pub A, pub B);

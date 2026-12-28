@@ -362,12 +362,16 @@ impl<'tcx> LogCallLister {
 }
 
 /// What `ty` stands for under the bounds of `function`. It stays as it is written when the solver
-/// cannot settle it, and when it stands for a type with a hidden definition in it, such as the
-/// struct `__Amount<…>` that `#[cgp_module]` writes for the `Amount` of the program.
+/// cannot settle it, and when it stands for a type with a definition in it that is hidden, or whose
+/// module is, such as the struct `transfers_types::Amount<…>` that `#[cgp_module]` writes for the
+/// `Amount` of the program.
 fn settled_ty<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, function: DefId) -> Ty<'tcx> {
     let is_hidden = |part: ty::GenericArg<'tcx>| {
         let definition = part.as_type().and_then(Ty::ty_adt_def);
-        definition.is_some_and(|definition| tcx.is_doc_hidden(definition.did()))
+        definition.is_some_and(|definition| {
+            let did = definition.did();
+            tcx.is_doc_hidden(did) || tcx.opt_parent(did).is_some_and(|it| tcx.is_doc_hidden(it))
+        })
     };
     normalized_under(tcx, ty, function)
         .filter(|settled| !settled.walk().any(is_hidden))

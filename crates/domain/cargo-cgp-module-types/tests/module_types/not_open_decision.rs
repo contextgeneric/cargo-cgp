@@ -10,10 +10,10 @@ const CARET: &str = "the body";
 const LABEL: &str = "<__Context__ as shapes::HasShapeTypes>::Label";
 /// The associated type `Color`.
 const COLOR: &str = "<__Context__ as shapes::HasShapeTypes>::Color";
-/// The hidden item behind [`LABEL`].
-const HIDDEN_LABEL: &str = "shapes::__Label<<__Context__ as HasName>::Name>";
-/// The hidden item behind [`COLOR`].
-const HIDDEN_COLOR: &str = "shapes::__Color<<__Context__ as HasName>::Name>";
+/// The inner item behind [`LABEL`].
+const INNER_LABEL: &str = "shapes::shapes_types::Label<<__Context__ as HasName>::Name>";
+/// The inner item behind [`COLOR`].
+const INNER_COLOR: &str = "shapes::shapes_types::Color<<__Context__ as HasName>::Name>";
 
 /// Check which types, each with its trait, have to be opened for `expected` and `found` to be one,
 /// in either order of the two.
@@ -37,19 +37,19 @@ fn unopened_types(types: &[(&str, &str)]) -> Vec<UnopenedType> {
     types.collect()
 }
 
-// Property: an associated type of a module's trait set against its hidden item is a type to open,
+// Property: an associated type of a module's trait set against its inner item is a type to open,
 //   at the top or inside another type, on either side. Several are listed once each.
 #[test]
-fn a_type_set_against_its_hidden_item_is_to_open() {
-    check(LABEL, HIDDEN_LABEL, &[("Label", "HasShapeTypes")]);
+fn a_type_set_against_its_inner_item_is_to_open() {
+    check(LABEL, INNER_LABEL, &[("Label", "HasShapeTypes")]);
     check(
         &format!("Option<&{LABEL}>"),
-        &format!("Option<&{HIDDEN_LABEL}>"),
+        &format!("Option<&{INNER_LABEL}>"),
         &[("Label", "HasShapeTypes")],
     );
     check(
-        &format!("({LABEL}, _, {HIDDEN_COLOR}, {LABEL})"),
-        &format!("({HIDDEN_LABEL}, _, {COLOR}, {HIDDEN_LABEL})"),
+        &format!("({LABEL}, _, {INNER_COLOR}, {LABEL})"),
+        &format!("({INNER_LABEL}, _, {COLOR}, {INNER_LABEL})"),
         &[("Label", "HasShapeTypes"), ("Color", "HasShapeTypes")],
     );
 }
@@ -59,43 +59,47 @@ fn a_type_set_against_its_hidden_item_is_to_open() {
 // Handled: the two have to be equal apart from the types to open.
 #[test]
 fn a_mismatch_with_another_part_is_left() {
-    check(&format!("Option<{LABEL}>"), HIDDEN_LABEL, &[]);
+    check(&format!("Option<{LABEL}>"), INNER_LABEL, &[]);
     check(
         &format!("({LABEL}, u8)"),
-        &format!("({HIDDEN_LABEL}, u16)"),
+        &format!("({INNER_LABEL}, u16)"),
         &[],
     );
-    check(LABEL, HIDDEN_COLOR, &[]);
-    check(HIDDEN_LABEL, HIDDEN_COLOR, &[]);
+    check(LABEL, INNER_COLOR, &[]);
+    check(INNER_LABEL, INNER_COLOR, &[]);
     check(LABEL, COLOR, &[]);
-    check(HIDDEN_LABEL, "shapes::__Label<u8>", &[]);
+    check(INNER_LABEL, "shapes::shapes_types::Label<u8>", &[]);
     check("u8", "u16", &[]);
     check(LABEL, LABEL, &[]);
 }
 
 // Property: both have to be of one context of a CGP definition.
-// Concern: a hidden item of another context reads almost the same, and one over concrete types
+// Concern: an inner item of another context reads almost the same, and one over concrete types
 //   names no context at all.
 // Handled: the arguments have to name the context, and may ask no other type for one of its own.
 #[test]
 fn a_type_of_another_context_is_left() {
-    check(LABEL, "shapes::__Label<<Shop as HasName>::Name>", &[]);
     check(
         LABEL,
-        "shapes::__Label<<__Context__ as HasName>::Name, <Shop as HasName>::Name>",
+        "shapes::shapes_types::Label<<Shop as HasName>::Name>",
         &[],
     );
-    check(LABEL, "shapes::__Label<String>", &[]);
-    check(LABEL, "shapes::__Label", &[]);
+    check(
+        LABEL,
+        "shapes::shapes_types::Label<<__Context__ as HasName>::Name, <Shop as HasName>::Name>",
+        &[],
+    );
+    check(LABEL, "shapes::shapes_types::Label<String>", &[]);
+    check(LABEL, "shapes::shapes_types::Label", &[]);
     check(
         "<Mall as shapes::HasShapeTypes>::Label",
-        "shapes::__Label<<Mall as HasName>::Name>",
+        "shapes::shapes_types::Label<<Mall as HasName>::Name>",
         &[],
     );
     // A type that holds the context itself is of the context.
     check(
         LABEL,
-        "shapes::__Label<__Context__>",
+        "shapes::shapes_types::Label<__Context__>",
         &[("Label", "HasShapeTypes")],
     );
 }
@@ -104,7 +108,7 @@ fn a_type_of_another_context_is_left() {
 //   lifetime, a part that rustc left out, or a name of a macro read as `…`.
 #[test]
 fn the_arguments_of_a_generic_module_are_kept() {
-    let hidden = "tags::__Tagged<<__Context__ as HasUnit>::Unit, _>";
+    let inner = "tags::tags_types::Tagged<<__Context__ as HasUnit>::Unit, _>";
     for (trait_args, args, trait_name, name) in [
         ("<u8, 3>", "<Vec<u32>>", "Tags<u8, 3>", "Tagged<Vec<u32>>"),
         ("<'_, u8>", "<_>", "Tags<…>", "Tagged<…>"),
@@ -112,7 +116,7 @@ fn the_arguments_of_a_generic_module_are_kept() {
     ] {
         check(
             &format!("<__Context__ as tags::Tags{trait_args}>::Tagged{args}"),
-            hidden,
+            inner,
             &[(name, trait_name)],
         );
     }
@@ -131,7 +135,9 @@ fn traits_that_share_a_name_have_their_paths() {
         program.classify_module_type_not_open(
             CARET,
             &format!("<__Context__ as {of}::slot_types::HasSlotTypes>::Slot"),
-            &format!("{behind}::slot_types::__Slot<<__Context__ as HasUnit>::Unit>"),
+            &format!(
+                "{behind}::slot_types::slot_types_types::Slot<<__Context__ as HasUnit>::Unit>"
+            ),
         )
     };
     for outer in ["shop", "mall"] {
@@ -153,7 +159,7 @@ fn the_context_is_a_parameter_of_the_definition() {
         let mistake = program.classify_module_type_not_open(
             CARET,
             "<Shop as shapes::HasShapeTypes>::Label",
-            "shapes::__Label<<Shop as HasName>::Name>",
+            "shapes::shapes_types::Label<<Shop as HasName>::Name>",
         );
         mistake.map(|mistake| mistake.types)
     };

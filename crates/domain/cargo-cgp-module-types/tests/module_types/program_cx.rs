@@ -91,11 +91,12 @@ delegate_components! {
 
 /// The type `name` of the module at the path `module`, whose trait is `trait_name`.
 pub fn module_type(name: &str, module: &str, trait_name: &str) -> ModuleType {
+    let module_name = module.rsplit("::").next().unwrap_or(module);
     ModuleType {
         name: name.to_owned(),
-        module_name: module.rsplit("::").next().unwrap_or(module).to_owned(),
+        module_name: module_name.to_owned(),
         trait_path: format!("{module}::{trait_name}"),
-        hidden_path: format!("{module}::__{name}"),
+        inner_path: format!("{module}::{module_name}_types::{name}"),
     }
 }
 

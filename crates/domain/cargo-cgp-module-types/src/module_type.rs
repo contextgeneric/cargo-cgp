@@ -1,13 +1,14 @@
 //! What the tool asks of the compiler about the types of a `#[cgp_module]`.
 //!
-//! `#[cgp_module]` writes a struct or an enum `Amount` that holds an abstract type as three items:
-//! a hidden one, `__Amount<Quantity>`, an alias `Amount<Context>` of it, and, for a public type, an
+//! `#[cgp_module]` writes a struct or an enum `Amount` of the module `transfers` that holds an
+//! abstract type as three items: an inner one, `transfers_types::Amount<Quantity>`, which stands in
+//! a module inside the program's, an alias `Amount<Context>` of it, and, for a public type, an
 //! associated type `Amount` of the module's trait.
 
 use cargo_cgp_facts::HasDefIdType;
 use cgp::prelude::*;
 
-/// A public struct or enum of a `#[cgp_module]` that has a hidden item, by the names that the
+/// A public struct or enum of a `#[cgp_module]` that has an inner item, by the names that the
 /// compiler's messages give it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModuleType {
@@ -19,9 +20,9 @@ pub struct ModuleType {
     /// The path of the module's trait, whose associated type `name` is, without generic arguments,
     /// such as `transfers::Transfers`.
     pub trait_path: String,
-    /// The path of the hidden item, without generic arguments, such as `transfers::__Amount`, or
-    /// `__Amount` where no other item has the name.
-    pub hidden_path: String,
+    /// The path of the inner item, without generic arguments, such as
+    /// `transfers::transfers_types::Amount`.
+    pub inner_path: String,
 }
 
 /// The alias that `#[cgp_module]` writes for a type of the module, which takes the context.
@@ -38,10 +39,10 @@ pub struct ModuleAlias {
 #[cgp_component(ModuleTypeLister)]
 #[prefix(@cargo_cgp.module_types in DefaultNamespace)]
 pub trait CanListModuleTypes {
-    /// The public structs and enums with a hidden item, of every `#[cgp_module]` that the program
+    /// The public structs and enums with an inner item, of every `#[cgp_module]` that the program
     /// can reach, one of another crate included. A type that holds no abstract type is left out,
-    /// since the macro writes no hidden item for it, and so are a private type and a type alias of
-    /// the module.
+    /// since the macro leaves it in the program's module, and so are a private type and a type
+    /// alias of the module.
     ///
     /// Precondition: the compiler is at an error that names a type, so it has worked out the
     /// shortest paths.
