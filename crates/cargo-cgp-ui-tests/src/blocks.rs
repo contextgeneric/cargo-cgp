@@ -67,8 +67,8 @@ pub fn print_block(
 }
 
 /// List the selected fixtures with their declared quality and codes, one per line, without
-/// compiling anything. The quality leads each line, so `--list | grep ^usability` finds every
-/// fixture whose presentation still needs work.
+/// compiling anything. The quality leads each line, so `--list | grep -E '^(usability|hidden)'`
+/// finds every fixture whose presentation still needs work.
 pub fn list_block(fixtures_dir: &Path, fixtures: &[PathBuf]) -> String {
     let mut out = String::new();
     for fixture in fixtures {

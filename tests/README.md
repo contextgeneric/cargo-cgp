@@ -46,10 +46,11 @@ mirror the error catalog:
   value, or provider that names nothing, or the wrong kind of item).
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
-- [`ui/uncataloged/`](ui/uncataloged): mistakes the catalog does not cover yet, one directory per
+- [`ui/uncataloged/`](ui/uncataloged): mistakes that the catalog does not cover, one directory per
   class: `implicit-arguments/`, `macro-defects/` (mistakes a `cgp` macro mishandles),
   `handle-error-bodies/` (mistakes in a `#[handle_error]` body, or in a body that needs the
-  attribute), and `log-fields/` (a log field whose value is not a `LogValue`).
+  attribute), and `log-fields/` (a log field whose value is not a `LogValue`). Most of them
+  are [local mistakes](../AGENTS.md#what-the-tool-is-for), and the directory takes no new ones.
 
 Three more directories hold fixtures that belong to no error class:
 
@@ -77,8 +78,11 @@ declares two:
 ```
 
 - `//@quality:` records how well the tool presents the error today: `acceptable` (the tool leads
-  with the cause), `usability` (the cause is present but buried), or `hidden` (the cause is absent
-  from the output). Improving a message changes this field, not the fixture's directory.
+  with the cause), `usability` (the cause is present but buried), `hidden` (the cause is absent
+  from the output), or `local` (a [local mistake](../AGENTS.md#what-the-tool-is-for) whose message
+  stays as it is). Improving a message changes this field, not the fixture's directory. The
+  fixtures with `usability` or `hidden` show what is still open: a semantic error, a mistake in a
+  wiring table that is hard to read, or a fault of the tool.
 - `//@codes:` lists the exact set of `[CGP-Exxx]` codes the tool's output carries, or `none`. The
   harness fails a fixture whose output gains or loses a code.
 
@@ -237,7 +241,7 @@ cargo test -p cargo-cgp-ui-tests --test ui -- --bless      # regenerate the snap
 cargo test -p cargo-cgp-ui-tests --test ui -- -j 4         # check at most 4 fixtures at once
 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3  # under threads, three times
 cargo test -q -p cargo-cgp-ui-tests --test ui -- --print unsatisfied_dependency  # raw output of all three passes
-cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep ^usability        # the fixtures still to improve
+cargo test -q -p cargo-cgp-ui-tests --test ui -- --list | grep -E "^(usability|hidden)"  # the fixtures still to improve
 ```
 
 Fixtures are checked in parallel across a pool of workers, one throwaway crate each, with
@@ -265,6 +269,10 @@ compilation marks with their items.
 
 ## Adding a fixture
 
+First ask [whether the tool should explain the error](../AGENTS.md#what-the-tool-is-for). A fixture
+shows a semantic error, or pins the repair of a fault of the tool itself, such as a lost error. A
+local mistake gets none.
+
 Put a new `<name>.rs` in the directory of the error class it reproduces (or `ok/` for a clean
 compile, `pass-through/` for a plain Rust error, `robustness/` for a failure of the tool itself),
 with a name no other fixture uses. Give it a `fn main`, since the harness compiles it as a binary.
@@ -283,9 +291,9 @@ construct left as a raw type-level spine, is a finding of its own.
 
 Two catalogs in the knowledge base describe what a fixture shows, so a new fixture changes them too:
 
-- **The error catalog:** list the fixture in its class document, and correct each sentence there
-  that its output contradicts. When a `cgp` change alters the class, update the fixture and the
-  class document together.
+- **The error catalog:** correct each sentence of the class document that the fixture's output
+  contradicts. When a `cgp` change alters the class, update the fixture and the class document
+  together.
 - **The tool's
   [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md):**
   compare the entry of each code that the fixture shows with the output, such as its `help`, and
@@ -324,7 +332,8 @@ These variants have found the most mistakes:
 - **Threads:** run it with `--threads default --iterations 6` when two errors are at one place,
   since their order can vary.
 
-A variant that shows something new becomes a fixture. One fixture for each finding is enough.
+A variant becomes a fixture when it shows a semantic error that no other fixture has, or a fault of
+the tool. One fixture for each finding is enough.
 
 ## Rules for the fixtures
 
@@ -333,7 +342,7 @@ snapshot diff:
 
 - Run the three passes: the tool run, the plain `cargo check` baseline, and the expand run.
 - File a fixture under its error class, mirroring the knowledge base's error catalog.
-- Record a fixture's output quality in its `//@quality:` header.
+- Record a fixture's output quality in its `//@quality:` header, or `local` for a local mistake.
 - Bless a new or changed fixture with the pinned toolchain, and review each diff.
 - Format the auxiliary crates' sources directly, because their manifests are templates.
 - Run the suite alone with `cargo test -p cargo-cgp-ui-tests` when only the fixtures change.

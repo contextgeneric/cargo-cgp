@@ -9,7 +9,7 @@
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: local
 //@codes: none
 
 // A tuple field is keyed by `Index<N>`, never by a string of its digit, so `Symbol!("0")` names no

@@ -9,7 +9,7 @@
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: local
 //@codes: CGP-E083
 
 use core::fmt::Debug;
