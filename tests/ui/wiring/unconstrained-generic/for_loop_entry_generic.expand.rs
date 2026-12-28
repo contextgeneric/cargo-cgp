@@ -2,9 +2,9 @@
 //! A `for` loop whose key uses the loop's variable, around an entry that binds a parameter of its
 //! own.
 //!
-//! The key binds `T`, and the table's bound on `T` binds `Provider` where the entry uses it. So
-//! `App`'s `[CGP-E019]` names `U` alone. `Shop` wires a fixed provider instead, so nothing binds
-//! its `Provider`, and the `[CGP-E019]` names both.
+//! The key binds `T`, and the table's bound on `T` binds `Provider`, whether the entry uses it, as
+//! `App`'s does, or wires a fixed provider instead, as `Shop`'s does. So the `[CGP-E019]` names `U`
+//! alone for both.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 extern crate std;
@@ -20,7 +20,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> String {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -36,9 +36,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -48,7 +48,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> String {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -62,7 +62,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -139,7 +141,7 @@ impl<
     Provider,
 > DelegateComponent<PathCons<Symbol!("app"), PathCons<T, __Wildcard__>>> for Shop
 where
-    T: TableA<Shop, Delegate = First>,
+    T: TableA<Shop, Delegate = Provider>,
 {
     type Delegate = First;
 }
@@ -156,7 +158,7 @@ impl<
     __Params__,
 > for Shop
 where
-    T: TableA<Shop, Delegate = First>,
+    T: TableA<Shop, Delegate = Provider>,
     First: IsProviderFor<
         PathCons<Symbol!("app"), PathCons<T, __Wildcard__>>,
         __Context__,

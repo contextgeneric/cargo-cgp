@@ -1,9 +1,9 @@
 //! A `for` loop whose key uses the loop's variable, around an entry that binds a parameter of its
 //! own.
 //!
-//! The key binds `T`, and the table's bound on `T` binds `Provider` where the entry uses it. So
-//! `App`'s `[CGP-E019]` names `U` alone. `Shop` wires a fixed provider instead, so nothing binds
-//! its `Provider`, and the `[CGP-E019]` names both.
+//! The key binds `T`, and the table's bound on `T` binds `Provider`, whether the entry uses it, as
+//! `App`'s does, or wires a fixed provider instead, as `Shop`'s does. So the `[CGP-E019]` names `U`
+//! alone for both.
 //!
 //! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 
@@ -46,7 +46,7 @@ delegate_components! {
 
 pub struct Shop;
 
-// MISTAKE: nothing uses `U` or `Provider`.
+// MISTAKE: nothing uses `U`.
 delegate_components! {
     Shop {
         for <T, Provider> in TableA {

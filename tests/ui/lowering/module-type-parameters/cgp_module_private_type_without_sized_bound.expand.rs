@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
 //! A private `#[cgp_module]` type that names `Self`, in the signature of a private function without
-//! `where Self: Sized`. The type's hidden item takes the context as a type parameter, which must be
-//! sized, while the private trait's method does not assume `Self: Sized`, so the signature fails
-//! with `E0277` on the attribute. Of rustc's two suggestions, the bound on the function is the fix;
-//! the `?Sized` relaxation names a struct header the user cannot write.
+//! `where Self: Sized`. The struct behind the type takes the context as a type parameter, which
+//! must be sized, while the private trait's method does not assume `Self: Sized`, so the signature
+//! fails with `E0277` on the attribute. Of rustc's two suggestions, the bound on the function is
+//! the fix; the `?Sized` relaxation names a struct header the user cannot write.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
@@ -13,11 +13,15 @@ use cgp::prelude::*;
 mod holders {
     use core::marker::PhantomData;
     #[doc(hidden)]
-    struct __Holder<__Context__> {
-        context: PhantomData<__Context__>,
+    pub mod holders_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub(super) struct Holder<__Context__> {
+            pub(super) context: PhantomData<__Context__>,
+        }
     }
     #[allow(dead_code)]
-    type Holder<Context> = __Holder<Context>;
+    type Holder<Context> = holders_types::Holder<Context>;
     ///The trait for the `holders` module.
     pub trait Holders {}
     impl<__Context__> Holders for __Context__ {}

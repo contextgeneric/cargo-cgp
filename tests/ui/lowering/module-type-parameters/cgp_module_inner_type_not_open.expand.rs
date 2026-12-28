@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
 //! A `#[cgp_fn]` opens the module type `Shape` and passes its field, a `Label` of the same module,
 //! to a function that takes a `Label`. The function does not open `Label`, so rustc's `E0308` sets
-//! the associated type `HasShapeTypes::Label` against the hidden enum `__Label` behind it.
-//! `[CGP-E073]` must say that `Label` is not open there, and the `help` must open it. `__Label`, a
-//! name that the program does not write, must not appear.
+//! the associated type `HasShapeTypes::Label` against the enum behind it, which the macro
+//! puts into a module of its own. `[CGP-E073]` must say that `Label` is not open there, and the
+//! `help` must open it. The path of that module, which the program does not write, must not appear.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
@@ -75,46 +75,48 @@ where
     >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
         + NameTypeProvider<__Context__>,
 {}
-impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-    type Name = Name;
+impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+    type Name = __Type__;
 }
-impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-for UseType<Name> {}
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 impl<
     __Provider__,
-    Name,
+    __Type__,
     __Context__,
 > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {}
 mod shape_types {
     use super::HasNameType;
     #[doc(hidden)]
-    pub enum __Label<Name> {
-        Named(Name),
-        Blank,
+    pub mod shape_types_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub enum Label<Name> {
+            Named(Name),
+            Blank,
+        }
+        pub struct Color<Name> {
+            pub name: Name,
+        }
+        pub struct Shape<Name> {
+            pub label: shape_types_types::Label<Name>,
+            pub color: shape_types_types::Color<Name>,
+        }
     }
-    pub type Label<Context> = __Label<<Context as HasNameType>::Name>;
-    #[doc(hidden)]
-    pub struct __Color<Name> {
-        pub name: Name,
-    }
-    pub type Color<Context> = __Color<<Context as HasNameType>::Name>;
-    #[doc(hidden)]
-    pub struct __Shape<Name> {
-        pub label: __Label<Name>,
-        pub color: __Color<Name>,
-    }
-    pub type Shape<Context> = __Shape<<Context as HasNameType>::Name>;
+    pub type Label<Context> = shape_types_types::Label<<Context as HasNameType>::Name>;
+    pub type Color<Context> = shape_types_types::Color<<Context as HasNameType>::Name>;
+    pub type Shape<Context> = shape_types_types::Shape<<Context as HasNameType>::Name>;
     ///The trait for the `shape_types` module.
     pub trait HasShapeTypes: HasNameType {
         ///The `Label` type.

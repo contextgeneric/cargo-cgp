@@ -1,15 +1,16 @@
 #![feature(prelude_import)]
 //! Clean compile: an `#[async_trait]` method with a default body.
 //!
-//! The attribute rewrites the method to return `impl Future` and wraps the body in `async move`, so
-//! the body becomes the returned future, as the expansion shows.
+//! The attribute allows the lint on an `async fn` in a trait, and leaves the method and its body as
+//! they are, as the expansion shows.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::prelude::*;
+#[allow(async_fn_in_trait)]
 pub trait CanFetch {
-    fn fetch(&self) -> impl ::core::future::Future<Output = u32> {
-        async move { 1 }
+    async fn fetch(&self) -> u32 {
+        1
     }
 }
 fn main() {}

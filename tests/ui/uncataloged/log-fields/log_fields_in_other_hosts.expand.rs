@@ -3,9 +3,9 @@
 //! `#[cgp_module]`.
 //!
 //! The tool words the first two as in a `#[cgp_fn]`, and `Item`, a type of the module, as any other
-//! type. `Price` holds an abstract type, so the module writes a hidden struct for it. The error
-//! names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a bound
-//! of `Rate` by `Debug` is enough for `?price`.
+//! type. `Price` holds an abstract type, so the macro puts its struct into a hidden module. The
+//! error names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a
+//! bound of `Rate` by `Debug` is enough for `?price`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
@@ -30,7 +30,7 @@ where
     __Context__: UserLogger<__Context__>,
 {
     fn log_user(&self, user: &User) {
-        __Context__::log_user(self, user)
+        <__Context__ as UserLogger<__Context__>>::log_user(self, user)
     }
 }
 ///Provider trait for [`CanLogUser`]. A provider imports this trait's component key, [`UserLoggerComponent`], beside it.
@@ -46,9 +46,9 @@ where
     >>::Delegate: UserLogger<__Context__>,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             UserLoggerComponent,
-        >>::Delegate::log_user(__context__, user)
+        >>::Delegate as UserLogger<__Context__>>::log_user(__context__, user)
     }
 }
 ///Component marker for [`CanLogUser`].
@@ -58,7 +58,7 @@ where
     __Context__: CanLogUser,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        __Context__::log_user(__context__, user)
+        <__Context__ as CanLogUser>::log_user(__context__, user)
     }
 }
 impl<__Context__> IsProviderFor<UserLoggerComponent, __Context__, ()> for UseContext
@@ -72,9 +72,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: UserLogger<__Context__>,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::log_user(__context__, user)
+        >>::Delegate as UserLogger<__Context__>>::log_user(__context__, user)
     }
 }
 impl<
@@ -241,29 +241,49 @@ where
     >>::Delegate: IsProviderFor<RateTypeProviderComponent, __Context__, ()>
         + RateTypeProvider<__Context__>,
 {}
-impl<Rate, __Context__> RateTypeProvider<__Context__> for UseType<Rate> {
-    type Rate = Rate;
+impl<__Type__, __Context__> RateTypeProvider<__Context__> for UseType<__Type__> {
+    type Rate = __Type__;
 }
-impl<Rate, __Context__> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
-for UseType<Rate> {}
-impl<__Provider__, Rate, __Context__> RateTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<RateTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> RateTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = Rate>,
+    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = __Type__>,
 {
-    type Rate = Rate;
+    type Rate = __Type__;
 }
 impl<
     __Provider__,
-    Rate,
+    __Type__,
     __Context__,
 > IsProviderFor<RateTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = Rate>,
+    __Provider__: TypeProvider<__Context__, RateTypeProviderComponent, Type = __Type__>,
 {}
 mod ports {
     use super::HasRateType;
+    #[doc(hidden)]
+    pub mod ports_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Price<Rate> {
+            pub rate: Rate,
+        }
+        #[automatically_derived]
+        impl<Rate: ::core::fmt::Debug> ::core::fmt::Debug for Price<Rate> {
+            #[inline]
+            #[rustc_trivial_field_reads]
+            fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+                ::core::fmt::Formatter::debug_struct_field1_finish(
+                    f,
+                    "Price rate",
+                    &&self.rate,
+                )
+            }
+        }
+    }
     pub struct Item;
     #[automatically_derived]
     impl ::core::fmt::Debug for Item {
@@ -273,23 +293,7 @@ mod ports {
             ::core::fmt::Formatter::write_str(f, "Item")
         }
     }
-    #[doc(hidden)]
-    pub struct __Price<Rate> {
-        pub rate: Rate,
-    }
-    #[automatically_derived]
-    impl<Rate: ::core::fmt::Debug> ::core::fmt::Debug for __Price<Rate> {
-        #[inline]
-        #[rustc_trivial_field_reads]
-        fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
-            ::core::fmt::Formatter::debug_struct_field1_finish(
-                f,
-                "__Price rate",
-                &&self.rate,
-            )
-        }
-    }
-    pub type Price<Context> = __Price<<Context as HasRateType>::Rate>;
+    pub type Price<Context> = ports_types::Price<<Context as HasRateType>::Rate>;
     ///The trait for the `ports` module.
     pub trait Ports: HasRateType {
         ///The `Item` type.

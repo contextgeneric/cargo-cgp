@@ -1,5 +1,6 @@
-//! `PromoteComputer<Double>` wired as a handler for a hand-written `Computer` provider.
+//! `PromoteAsync<Double>` wired as a handler for a hand-written `Computer` provider.
 //!
+//! The step from a `TryComputer` to a `Handler` is right, and the one before it is missing.
 //! `[CGP-E115]` says `Double` does not implement `TryComputer`, and its `help` names the adapter
 //! that makes it one, `Promote<Double>`, with the `use` it needs, which the solver confirms.
 //!
@@ -11,8 +12,7 @@
 use core::marker::PhantomData;
 
 use cgp::core::error::ErrorTypeProviderComponent;
-use cgp::extra::handler::PromoteComputer;
-use cgp::extra::handler::{Computer, ComputerComponent, HandlerComponent};
+use cgp::extra::handler::{Computer, ComputerComponent, HandlerComponent, PromoteAsync};
 use cgp::prelude::*;
 
 #[cgp_new_provider]
@@ -29,7 +29,7 @@ pub struct App;
 delegate_components! {
     App {
         ErrorTypeProviderComponent: UseType<String>,
-        HandlerComponent: PromoteComputer<Double>,
+        HandlerComponent: PromoteAsync<Double>,
     }
 }
 

@@ -1,6 +1,6 @@
 //! A `#[cgp_fn]` opens both types of a module that it uses, and passes a `Shape` where a `Label`
-//! belongs. Both sides of the `E0308` are hidden types of the module, `__Shape` and `__Label`, and
-//! no import is missing, so the tool must leave the error as it is.
+//! belongs. Both sides of the `E0308` are structs of the module, `shape_types_types::Shape` and
+//! `Label` beside it, and no import is missing, so the tool must leave the error as it is.
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 

@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_fn]` builds a `#[cgp_module]` struct under a plain `#[use_type]` import. A plain import
 //! keeps the type opaque, an associated type of the module's trait, so the struct literal is no
-//! value of it, and rustc's `E0308` finds the hidden `__Amount`. `[CGP-E073]` must say that
+//! value of it, and rustc's `E0308` finds the struct behind it. `[CGP-E073]` must say that
 //! `Amount` is not open there, and the `help` must open it, which pins the type to the module's
 //! struct.
 //!
@@ -75,25 +75,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -101,17 +101,23 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod amounts {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Amount<Currency> {
-        pub currency: Currency,
-        pub cents: u64,
+    pub mod amounts_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Amount<Currency> {
+            pub currency: Currency,
+            pub cents: u64,
+        }
     }
-    pub type Amount<Context> = __Amount<<Context as HasCurrencyType>::Currency>;
+    pub type Amount<Context> = amounts_types::Amount<
+        <Context as HasCurrencyType>::Currency,
+    >;
     ///The trait for the `amounts` module.
     pub trait Amounts: HasCurrencyType {
         ///The `Amount` type.

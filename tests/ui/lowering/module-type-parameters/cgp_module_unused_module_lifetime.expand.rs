@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_module]` with `#[generics('a)]` whose type does not use `'a`. Every type takes the
-//! module's lifetimes, so the hidden item fails with `E0392` on `'a`. The fix is a
-//! `PhantomData<&'a ()>` field.
+//! module's lifetimes, so the struct that the macro writes fails with `E0392` on `'a`. The
+//! fix is a `PhantomData<&'a ()>` field.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 extern crate std;
@@ -73,25 +73,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -99,16 +99,23 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod views {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Marker<'a, Currency> {
-        pub currency: Currency,
+    pub mod views_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Marker<'a, Currency> {
+            pub currency: Currency,
+        }
     }
-    pub type Marker<'a, Context> = __Marker<'a, <Context as HasCurrencyType>::Currency>;
+    pub type Marker<'a, Context> = views_types::Marker<
+        'a,
+        <Context as HasCurrencyType>::Currency,
+    >;
     ///The trait for the `views` module.
     pub trait Views<'a>: HasCurrencyType {
         ///The `Marker` type.

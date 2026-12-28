@@ -1,6 +1,6 @@
 //! A `#[cgp_fn]` builds a `#[cgp_module]` struct under a plain `#[use_type]` import. A plain import
 //! keeps the type opaque, an associated type of the module's trait, so the struct literal is no
-//! value of it, and rustc's `E0308` finds the hidden `__Amount`. `[CGP-E073]` must say that
+//! value of it, and rustc's `E0308` finds the struct behind it. `[CGP-E073]` must say that
 //! `Amount` is not open there, and the `help` must open it, which pins the type to the module's
 //! struct.
 //!

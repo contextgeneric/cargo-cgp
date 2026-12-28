@@ -1,21 +1,21 @@
 error[E0308]: mismatched types
-  --> src/main.rs:46:19
+  --> src/main.rs:48:19
    |
-46 |     self.is_blank(shape.label)
-   |          -------- ^^^^^^^^^^^ expected associated type, found `__Label<String>`
+48 |     self.is_blank(shape.label)
+   |          -------- ^^^^^^^^^^^ expected associated type, found `Label<String>`
    |          |
    |          arguments to this method are incorrect
    |
    = note: expected associated type `<__Context__ as shape_types::HasShapeTypes>::Label`
-                         found enum `__Label<String>`
-   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `__Label<String>` or calling a method that returns `<__Context__ as shape_types::HasShapeTypes>::Label`
+                         found enum `shape_types::shape_types_types::Label<String>`
+   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `shape_types::shape_types_types::Label<String>` or calling a method that returns `<__Context__ as shape_types::HasShapeTypes>::Label`
    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
 note: method defined here
-  --> src/main.rs:35:8
+  --> src/main.rs:37:8
    |
-33 | #[cgp_fn]
-34 | #[use_type(HasShapeTypes.{open Label})]
-35 | pub fn is_blank(&self, label: Label) -> bool {
+35 | #[cgp_fn]
+36 | #[use_type(HasShapeTypes.{open Label})]
+37 | pub fn is_blank(&self, label: Label) -> bool {
    |        ^^^^^^^^        ------------
 
 For more information about this error, try `rustc --explain E0308`.

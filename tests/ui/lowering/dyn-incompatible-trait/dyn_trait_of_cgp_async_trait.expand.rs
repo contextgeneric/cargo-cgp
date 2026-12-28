@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
-//! A dyn type of a `#[derive_dyn]` component whose `async fn` CGP's `#[async_trait]` desugars.
+//! A dyn type of a `#[derive_dyn]` component with an `async fn` under CGP's `#[async_trait]`.
 //!
-//! `#[async_trait]` below `#[cgp_component]` copies onto the generated dyn-compatible trait, where
-//! it rewrites `async fn fetch` to `fn fetch(...) -> impl Future`. A method that returns
-//! `impl Trait` is not dyn compatible, so the field's `Box<dyn DynFetcher<App>>` fails with
-//! `E0038`. The `async-trait` crate, which boxes each future, gives a dyn-compatible trait instead.
+//! `#[async_trait]` below `#[cgp_component]` only allows a lint, so the trait that `#[derive_dyn]`
+//! writes has an `async fn` too. Such a method is not dyn compatible, so the field's
+//! `Box<dyn DynFetcher<App>>` fails with `E0038`. The attribute of the same name in the
+//! `async-trait` crate boxes each future, and gives a dyn-compatible trait instead.
 //!
 //! `#[derive(HasField)]` names the field's type too, so rustc repeats the error there, and twice at
 //! the field, once with a suggestion to write `Self`. The tool keeps one copy per place and drops
@@ -16,23 +16,22 @@ extern crate std;
 use std::prelude::rust_2024::*;
 use cgp::core::component::UseDyn;
 use cgp::prelude::*;
+#[allow(async_fn_in_trait)]
 pub trait CanFetch {
-    fn fetch(&self, key: &str) -> impl ::core::future::Future<Output = String>;
+    async fn fetch(&self, key: &str) -> String;
 }
 impl<__Context__> CanFetch for __Context__
 where
     __Context__: Fetcher<__Context__>,
 {
     async fn fetch(&self, key: &str) -> String {
-        __Context__::fetch(self, key).await
+        <__Context__ as Fetcher<__Context__>>::fetch(self, key).await
     }
 }
 ///Provider trait for [`CanFetch`]. A provider imports this trait's component key, [`FetcherComponent`], beside it.
+#[allow(async_fn_in_trait)]
 pub trait Fetcher<__Context__>: IsProviderFor<FetcherComponent, __Context__, ()> {
-    fn fetch(
-        __context__: &__Context__,
-        key: &str,
-    ) -> impl ::core::future::Future<Output = String>;
+    async fn fetch(__context__: &__Context__, key: &str) -> String;
 }
 impl<__Provider__, __Context__> Fetcher<__Context__> for __Provider__
 where
@@ -43,21 +42,18 @@ where
     >>::Delegate: Fetcher<__Context__>,
 {
     async fn fetch(__context__: &__Context__, key: &str) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FetcherComponent,
-        >>::Delegate::fetch(__context__, key)
+        >>::Delegate as Fetcher<__Context__>>::fetch(__context__, key)
             .await
     }
 }
 ///Component marker for [`CanFetch`].
 pub struct FetcherComponent;
 ///Dyn-compatible trait for [`CanFetch`]. A context stores a value of it in a field and wires [`FetcherComponent`] to `UseDyn`.
+#[allow(async_fn_in_trait)]
 pub trait DynFetcher<__Context__> {
-    fn fetch(
-        &self,
-        __context__: &__Context__,
-        key: &str,
-    ) -> impl ::core::future::Future<Output = String>;
+    async fn fetch(&self, __context__: &__Context__, key: &str) -> String;
 }
 impl<__Context__, __Provider__> DynFetcher<__Context__> for AsDyn<__Provider__>
 where
@@ -72,7 +68,7 @@ where
     __Context__: CanFetch,
 {
     async fn fetch(__context__: &__Context__, key: &str) -> String {
-        __Context__::fetch(__context__, key).await
+        <__Context__ as CanFetch>::fetch(__context__, key).await
     }
 }
 impl<__Context__> IsProviderFor<FetcherComponent, __Context__, ()> for UseContext
@@ -86,9 +82,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Fetcher<__Context__>,
 {
     async fn fetch(__context__: &__Context__, key: &str) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::fetch(__context__, key)
+        >>::Delegate as Fetcher<__Context__>>::fetch(__context__, key)
             .await
     }
 }

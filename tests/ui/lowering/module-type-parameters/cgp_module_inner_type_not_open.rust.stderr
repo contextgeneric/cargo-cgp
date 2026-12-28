@@ -2,13 +2,13 @@ error[E0308]: mismatched types
   --> src/main.rs:52:19
    |
 52 |     self.is_blank(shape.label)
-   |          -------- ^^^^^^^^^^^ expected associated type, found `__Label<_>`
+   |          -------- ^^^^^^^^^^^ expected associated type, found `Label<_>`
    |          |
    |          arguments to this method are incorrect
    |
    = note: expected associated type `<__Context__ as shape_types::HasShapeTypes>::Label`
-                         found enum `__Label<<__Context__ as HasNameType>::Name>`
-   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `__Label<<__Context__ as HasNameType>::Name>` or calling a method that returns `<__Context__ as shape_types::HasShapeTypes>::Label`
+                         found enum `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`
+   = help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>` or calling a method that returns `<__Context__ as shape_types::HasShapeTypes>::Label`
    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
 note: method defined here
   --> src/main.rs:41:8
