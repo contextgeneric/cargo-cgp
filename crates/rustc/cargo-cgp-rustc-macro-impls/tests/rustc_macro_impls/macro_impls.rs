@@ -111,7 +111,7 @@ fn the_context_parameter_is_at_the_macros_call() {
 }
 
 // Property: the impls that `#[cgp_auto_dispatch]` writes are told from every other impl of its
-//   trait, under a renamed import and for a trait without a method too.
+//   trait, under a renamed import too.
 // Concern: the macro spans its blanket impl on the trait's name, which the program wrote, and a
 //   macro of the program can write the trait.
 // Handled: the type that the impl is for keeps the macro's place.
@@ -124,8 +124,8 @@ fn a_dispatched_traits_impl_is_told_by_its_macro() {
                  impl<T> HasArea for Own<T> where for<'a> T: __CgpDispatchWalk__HasArea__area<'a, u8>\n\
                  { fn area(&self) -> f64 { 0.0 } }\n\
                  #[dispatched]\n\
-                 pub trait Marked {}\n\
-                 impl Marked for Own<u8> {}\n\
+                 pub trait Marked { fn mark(&self) -> u8; }\n\
+                 impl Marked for Own<u8> { fn mark(&self) -> u8 { 0 } }\n\
                  macro_rules! sized { () => {\n\
                      #[cgp_auto_dispatch] pub trait HasSize { fn size(&self) -> f64; }\n\
                      impl<T> HasSize for Own<T> { fn size(&self) -> f64 { 0.0 } }\n\

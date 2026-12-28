@@ -4,7 +4,7 @@ use std::ops::Deref;
 
 use cgp::prelude::*;
 
-use crate::node::{__ChainNode, ChainNode, DepNode, HasChainTypes, Subject};
+use crate::node::{ChainNode, DepNode, HasChainTypes, Subject, chain_types_types};
 use crate::{
     CanClearFix, CanOmitStep, CanRecognizeUnimplementedProvider, CanReconcileCause, CauseIdentity,
     HasLeafType,
@@ -141,20 +141,20 @@ pub mod merge_causes {
 
 // The methods of `Causes`, on the item the module generates for it, since a module takes no impl
 // block. None of them adds a cause.
-impl<Leaf: Clone> __Causes<Leaf, __ChainNode<Leaf>> {
+impl<Leaf: Clone> merge_causes_types::Causes<Leaf, chain_types_types::ChainNode<Leaf>> {
     /// Head every path with `node`, so a recovered CGP chain hangs beneath the trait the programmer
     /// actually wrote (the wrapper an `impl` block names). Prepending a single constant hop cannot
     /// change any leaf's identity, so the grouping is unaffected and the operation needs no
     /// re-merge.
     pub fn headed_by(&self, node: &DepNode) -> Self {
-        let causes = self.causes.iter().map(|cause| __Cause {
+        let causes = self.causes.iter().map(|cause| merge_causes_types::Cause {
             leaf: cause.leaf.clone(),
             paths: cause
                 .paths
                 .iter()
                 .map(|path| {
                     let mut path = path.clone();
-                    path.insert(0, __ChainNode::Hop(node.clone()));
+                    path.insert(0, chain_types_types::ChainNode::Hop(node.clone()));
                     path
                 })
                 .collect(),
@@ -165,15 +165,15 @@ impl<Leaf: Clone> __Causes<Leaf, __ChainNode<Leaf>> {
     }
 }
 
-impl<Leaf, Node> Default for __Causes<Leaf, Node> {
+impl<Leaf, Node> Default for merge_causes_types::Causes<Leaf, Node> {
     /// No causes.
     fn default() -> Self {
         Self { causes: Vec::new() }
     }
 }
 
-impl<Leaf, Node> Deref for __Causes<Leaf, Node> {
-    type Target = [__Cause<Leaf, Node>];
+impl<Leaf, Node> Deref for merge_causes_types::Causes<Leaf, Node> {
+    type Target = [merge_causes_types::Cause<Leaf, Node>];
 
     fn deref(&self) -> &Self::Target {
         &self.causes

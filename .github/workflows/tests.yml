@@ -164,7 +164,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: v0.9.0
+          ref: dispatch-and-handlers
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4
@@ -209,7 +209,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: v0.9.0
+          ref: dispatch-and-handlers
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4

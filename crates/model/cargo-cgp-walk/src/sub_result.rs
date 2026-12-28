@@ -69,7 +69,9 @@ pub mod sub_result_types {
 
 // The ways to build a `SubResult`, on the item the module generates for it, since a module takes no
 // impl block.
-impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, DefId, Fingerprint> {
+impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash>
+    sub_result_types_types::SubResult<Leaf, Node, DefId, Fingerprint>
+{
     /// A branch that a guard cut, for `reason`: no causes, and an end that keeps it and every
     /// ancestor up the stack out of the cache.
     pub fn cut(reason: WiringOverflow) -> Self {
@@ -119,7 +121,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash> __SubResult<Leaf, Node, D
     /// The route is empty until the walk adds the stage of the node.
     pub fn cause(path: Vec<Node>, leaf: Leaf, required: DefId, reachable: &[Fingerprint]) -> Self {
         Self {
-            causes: vec![__SubCause {
+            causes: vec![sub_result_types_types::SubCause {
                 leaf,
                 path,
                 required,
