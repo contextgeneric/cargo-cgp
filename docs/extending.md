@@ -1,8 +1,9 @@
 # Extending the tool
 
-You have an error that `cargo-cgp` words badly, or not at all. What do you have to change? The
-answer depends on how the tool can find the mistake, which [the path of an error](error-path.md)
-explains:
+You have a wiring error that `cargo-cgp` words badly, or not at all. What do you have to change? Not
+every such error is work for the tool, so [the first section](#whether-the-tool-should-explain-it)
+helps you decide that. After that, the answer depends on how the tool can find the mistake, which
+[the path of an error](error-path.md) explains:
 
 - **A root cause** is a requirement at which the walk ends, such as a missing field. Add one when
   the tool finds the right requirement and describes it badly.
@@ -13,6 +14,18 @@ explains:
 
 Each kind has its steps below. The getters and the source errors serve as examples, because their
 crates are small.
+
+## Whether the tool should explain it
+
+Before you change anything, ask one question: does each definition and each table compile by itself,
+so that the error appears only where they meet? If so, the error is semantic, and the tool should
+explain it. A field that a context lacks is an example, because the provider that reads the field
+and the context are each right by themselves.
+
+Otherwise one definition or one table is wrong by itself, as with a misspelled name or a missing
+`#[uses]`. Such a local mistake stays with rustc, and the steps below are not for it.
+[AGENTS.md](../AGENTS.md#what-the-tool-is-for) has the whole rule, with its exceptions for the
+wiring tables and for faults of the tool itself.
 
 ## Start with a fixture
 
@@ -79,7 +92,8 @@ so it shows every part:
 3. **Add a variant to [`Leaf`](../crates/model/cargo-cgp-leaf/src/leaf.rs),** with the name of the
    struct.
 4. **Word it.** A provider of `CauseDescriber` gives the sentence and the code, and one of
-   `CauseHelper` the `help`s. Suggest a fix only where the program confirms that it applies.
+   `CauseHelper` the `help`s. Suggest a fix only where the program confirms that it applies, and do
+   not add a `help` that the maintainer has not asked for.
 5. **Answer the questions about it** in
    [`shared_wordings.rs`](../crates/model/cargo-cgp-wording-wiring/src/shared_wordings.rs), with one
    entry for each component of the table below.
@@ -116,6 +130,9 @@ cases would take the same requirement. Add a test for such a pair to
 [`leaf_order.rs`](../crates/rustc/cargo-cgp-rustc-context/tests/rustc_context/leaf_order.rs).
 
 ## Add a class of mistake
+
+Most classes in the tool word local mistakes. They stay, and new ones are not added without the
+maintainer's word.
 
 A class has a struct, a wording, and a stage that recognizes it. The crate
 [`cargo-cgp-getters`](../crates/domain/cargo-cgp-getters) has all three for a getter that returns a

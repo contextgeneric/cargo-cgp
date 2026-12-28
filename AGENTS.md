@@ -21,14 +21,52 @@ holds their canonical wording: read it first, and change a rule there before upd
 - Apply point-first writing to internal prose, and natural writing to public-facing documents
   such as READMEs, using the optional `/point-first-writing` skill when it is available.
 
+## What the tool is for
+
+`cargo-cgp` explains wiring errors, above all to people who are new to CGP. Its subject is a
+requirement that is not met somewhere else, in code that compiles by itself: a field that a context
+lacks, a component that nobody wired, a type without the trait that a provider needs. Rust reports
+such an error far from its cause, or hides the cause in type-level constructs.
+
+Ask this question before any work on a message:
+
+> Does each definition and each table compile by itself, so that the error appears only where they
+> meet?
+
+- **Yes: the error is semantic.** It remains although all generated code is well formed, and no
+  change to the syntax alone removes it. The tool should explain it. The fix changes what the
+  program says: it adds a field, an entry, or an impl.
+- **No: the error is a local mistake.** One definition or one table is wrong by itself. Leave it to
+  rustc. Examples are a missing `#[uses]`, a misspelled name, a trait in the wrong place of a
+  header, two entries for one key, and a parameter that nothing uses.
+
+These rules follow from it:
+
+- Do not add a code, class of mistake, stage, `help`, or fixture for a local mistake. The one
+  exception is a fixture that pins the repair of a fault of the tool itself.
+- Keep the messages for local mistakes that the tool already has. Change one only where it is worse
+  than rustc's own: it loses an error, states something false, or gives advice that fails. Prefer
+  to remove the rewrite over adding logic that decides when it is right.
+- Take the most care with the wiring tables, `delegate_components!`, `check_components!`, and
+  `cgp_namespace!`. They are the core of CGP, and every user writes them, so their messages have to
+  stay good, for local mistakes too. A new one still needs the maintainer's word.
+- Give the attributes the least attention. They are optional sugar, and a user can write the
+  generics and the `where` clause by hand.
+- Prefer rustc's error where it is short and names what the programmer wrote.
+- Give an advanced use of CGP less attention than a mistake that a beginner makes.
+- Do not add a `help`, for a semantic error either, unless the maintainer asks for one. Where a
+  message is unclear, improve the statement of the error. Remove a `help` that repeats its headline.
+
 ## Task guides
 
-Each kind of task has a guide that holds its rules. Read the guide before the task:
+Each kind of task has a guide that holds its rules. Read the guide before the task, and for a task
+on a message first ask [the question above](#what-the-tool-is-for):
 
-- **Adding a question to the compiler, a root cause, a class of mistake, or a stage:**
-  [docs/extending.md](docs/extending.md).
-- **Adding or changing a UI fixture:** [tests/README.md](tests/README.md#rules-for-the-fixtures).
-- **Improving an error message against real-world CGP code:** the knowledge base's
+- **For a semantic error, adding a question to the compiler, a root cause, a class of mistake, or a
+  stage:** [docs/extending.md](docs/extending.md).
+- **Adding or changing a UI fixture:** [tests/README.md](tests/README.md#adding-a-fixture), and its
+  [rules](tests/README.md#rules-for-the-fixtures).
+- **For a semantic error, improving its message against real-world CGP code:** the knowledge base's
   [improving-errors.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/improving-errors.md),
   as [Improving error messages](#improving-error-messages-against-real-world-cgp-code) says.
 - **Writing a `cargo-cgp` document in the knowledge base:**
@@ -124,7 +162,8 @@ reviewed snapshot diff:
 
 Follow the knowledge base's
 [improving-errors.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/improving-errors.md)
-when the user asks to improve the tool's output for a project; it holds the loop and its rules.
+when the user asks to improve the tool's output for a project; it holds the loop and its rules. A
+local mistake is [no work for the tool](#what-the-tool-is-for), so tell the user so instead.
 
 ## Nix
 

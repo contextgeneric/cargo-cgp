@@ -30,7 +30,8 @@ you wrote. When a provider needs a value its context does not supply, the mistak
 about types you never typed, under machinery names like `IsProviderFor` and `CanUseComponent`, with
 the missing field written as a nested `Symbol<6, Chars<…>>` type or absent from the output. The tool
 reads those diagnostics inside the compiler and rewrites them to name the real cause and the
-dependency chain that leads to it.
+dependency chain that leads to it. An ordinary Rust mistake inside one definition, such as a
+misspelled variable, keeps the message that `rustc` gives it.
 
 A small program with one deliberate mistake shows the difference. A provider computes a rectangle's
 area from `width` and `height` fields, but the `Rectangle` context has no `height`:
