@@ -2,14 +2,15 @@
 //! branches.
 //!
 //! The lookup ends in `WorkEnd`, which reads `_volume`, a field that `App` lacks. The tool gives up
-//! before that, and must not say that the lookup never resolves. rustc's own error stays, whose
-//! advice to raise the recursion limit is right, and the missing field shows then. The tool has to
-//! end within seconds, since a search that repeats both branches doubles at every step.
+//! before that, and must not say that the lookup never resolves. rustc's own error stays, which
+//! does not name the field. Its advice to raise the recursion limit is right, and the field shows
+//! then. The tool has to end within seconds, since a search that repeats both branches doubles at
+//! every step.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: usability
+//@quality: hidden
 //@codes: none
 
 use cgp::core::field::types::{Cons, Nil};

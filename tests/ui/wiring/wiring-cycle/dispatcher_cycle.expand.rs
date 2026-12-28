@@ -5,17 +5,16 @@
 //! context through its inner `UseContext`, and `EvalAdd` evaluates a `Plus<Expr>` by asking the
 //! context to evaluate each operand, an `Expr` again. Wired as `Interp`'s entry for `Expr`, the
 //! dispatcher makes that recursion part of the trait resolution, so checking either key overflows
-//! (`E0275`). The fix is a wrapper provider for `Expr` whose impl has no `where` clause and calls
-//! the dispatcher in its body, as the expression interpreter example does.
+//! (`E0275`). Two changes end the cycle. One is a wrapper provider for `Expr` whose impl has no
+//! `where` clause and calls the dispatcher in its body, as the expression interpreter example does.
+//! The other is a provider for `Plus<Expr>` that is written for `Interp` alone, in place of
+//! `EvalAdd`.
 //!
 //! Both checks are `[CGP-E020]`. The `Expr` check's help names `EvalAdd`, the entry whose
-//! requirement closes its loop. The `Plus<Expr>` check's loop closes at the dispatcher's inner
-//! `UseContext`, which no entry names, so its help names no provider. The output stays `usability`:
-//! neither help points at the `Expr` entry, the one to change.
+//! requirement closes its loop, and so the second change. The `Plus<Expr>` check's loop closes at
+//! the dispatcher's inner `UseContext`, which no entry names, so its help names no provider.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
