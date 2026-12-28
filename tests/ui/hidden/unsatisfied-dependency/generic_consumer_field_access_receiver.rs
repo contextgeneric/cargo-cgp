@@ -1,13 +1,13 @@
 //! A generic consumer called on a field access. The use-site anchor reaches a component only with
 //! the parameter its key carries, and this one rides in the call, whose receiver the call-site
-//! anchor cannot type. So the resolver declines and the cause stays under rustc's headline.
+//! anchor cannot type. So the resolver declines, and rustc's error never names the missing field.
 //!
 //! CGP error class:
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md.
 //!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 
-//@quality: usability
+//@quality: hidden
 //@codes: none
 
 use cgp::prelude::*;

@@ -11,7 +11,7 @@
 //! CGP error class: out-of-scope generated name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/out-of-scope-generated-name.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: local
 //@codes: none
 
 use cgp::prelude::*;

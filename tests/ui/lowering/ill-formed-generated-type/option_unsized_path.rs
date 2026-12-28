@@ -12,7 +12,7 @@
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: local
 //@codes: none
 
 use std::path::Path;

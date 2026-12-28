@@ -10,7 +10,7 @@
 //! CGP error class: dyn-incompatible generated trait (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/dyn-incompatible-trait.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
-//@quality: usability
+//@quality: local
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
 
 use std::sync::Arc;
