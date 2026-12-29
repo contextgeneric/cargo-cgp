@@ -119,7 +119,8 @@ Usage:
 
 Looks up the published versions on crates.io. A stable install moves only to a newer stable
 release; a pre-release install moves to the newest newer version, pre-release or stable.
-Needs a network connection.
+The new version replaces this one in the directory where `cargo install` put it. The Nix
+package is updated through Nix instead. Needs a network connection.
 
 Options:
     -h, --help    Print this help."
