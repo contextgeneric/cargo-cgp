@@ -10,6 +10,5 @@ error[E0271]: [CGP-E005] associated type `Summary` of `Summarizer` on `UseDispat
                └─ [CGP-E102] provider trait impl `Summarizer<Shape>` with context `App` for provider `UseDispatch`
                  └─ [CGP-E105] the dispatch of `summarize` to the variant `Group`
                    └─ [CGP-E116] associated type `Summary` of `Summarizer` on `UseDispatch` is `u64`, but `u32` is required
-   = help: dispatch takes `Summary` from the first variant, so make `UseDispatch` give `u32`
 
 For more information about this error, try `rustc --explain E0271`.

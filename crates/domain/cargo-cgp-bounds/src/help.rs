@@ -1,6 +1,7 @@
 //! Helping with the causes in a bound.
 
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
+use cargo_cgp_item_names::USE_DISPATCH_TYPE;
 use cgp::prelude::*;
 
 use crate::{AssocTypeMismatch, Bound, BoundHint, DispatchMismatchOwner, UnboundedParameter};
@@ -84,6 +85,10 @@ fn assoc_mismatch_help(mismatch: &AssocTypeMismatch) -> Option<String> {
 
 /// The `help` for an associated type that a dispatched variant gives differently: dispatch takes
 /// the type from the first variant, so the variant's provider or the payload's impl must give it.
+///
+/// There is none for a payload that is wired to `UseDispatch` like the enum that holds it. The
+/// provider of the payload's own first variant gives the type then, and the mismatch does not name
+/// it.
 fn dispatch_mismatch_help(mismatch: &AssocTypeMismatch) -> Option<String> {
     let AssocTypeMismatch {
         assoc,
@@ -97,6 +102,9 @@ fn dispatch_mismatch_help(mismatch: &AssocTypeMismatch) -> Option<String> {
     else {
         return None;
     };
+    if owner.split('<').next() == Some(USE_DISPATCH_TYPE) {
+        return None;
+    }
     let required = expected_normalized.as_deref().unwrap_or(expected);
     let giver = match kind {
         DispatchMismatchOwner::Provider => format!("`{owner}`"),

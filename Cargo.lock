@@ -75,6 +75,7 @@ dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-item-names",
  "cargo-cgp-leaf-case",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
