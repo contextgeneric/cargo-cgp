@@ -65,6 +65,7 @@ pub mod node_step_types {
     CanFindProjectionMismatch,
     CanRecognizeNamespace,
     CanRecognizeFieldAccess,
+    CanFindFieldRead,
     CanRecognizeFieldHolder,
     CanRecognizeImplSubject,
     CanFindOwnCause,
@@ -81,10 +82,10 @@ pub mod select_node_children {
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
     use crate::{
-        CanCheckOverflow, CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch,
-        CanJudgeObligation, CanReadMisdirectedImpl, CanRecognizeFieldAccess,
-        CanRecognizeFieldHolder, CanRecognizeImplSubject, HasFingerprintType, HasNodeStepType,
-        HasSubResultType, NodeStep, SubResult,
+        CanCheckOverflow, CanEndPath, CanFindFieldRead, CanFindMissingWiring,
+        CanFindProjectionMismatch, CanJudgeObligation, CanReadMisdirectedImpl,
+        CanRecognizeFieldAccess, CanRecognizeFieldHolder, CanRecognizeImplSubject,
+        HasFingerprintType, HasNodeStepType, HasSubResultType, NodeStep, SubResult,
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own
@@ -248,12 +249,33 @@ pub mod select_node_children {
     /// consumer or provider-trait obligation, and only the latter is walked, since the
     /// `IsProviderFor` bound just re-states the provider's `where` clause, which the real provider
     /// impl already carries.
+    ///
+    /// A clause that changes a field is taken as the read of it where the type does not give the
+    /// field either (`change_or_read`). A clause that reads the same field beside it is then left
+    /// out.
     pub fn unmet_clauses(&self, failing: &[Obligation]) -> Vec<Obligation> {
-        failing
-            .iter()
-            .copied()
-            .filter(|nested| !self.is_workaround_plumbing(*nested))
-            .collect()
+        let mut unmet = Vec::new();
+        for &nested in failing {
+            let nested = self.change_or_read(nested);
+            if !self.is_workaround_plumbing(nested) && !unmet.contains(&nested) {
+                unmet.push(nested);
+            }
+        }
+        unmet
+    }
+
+    /// What the walk takes `failing` for, a clause that does not hold.
+    ///
+    /// `HasFieldMut` has a blanket impl for each type with `DerefMut`. Below it, a type that lacks
+    /// the field would seem to lack `DerefMut`, which is the cause only for a type that gives the
+    /// field through `Deref`.
+    ///
+    /// Postcondition: the read of the field, when `failing` changes one and the read does not hold.
+    /// Otherwise `failing` itself.
+    pub fn change_or_read(&self, failing: Obligation) -> Obligation {
+        self.field_read(failing)
+            .filter(|read| !self.holds(*read))
+            .unwrap_or(failing)
     }
 
     /// What a node that is not descendable does with its `unmet` clauses: it follows all or some of

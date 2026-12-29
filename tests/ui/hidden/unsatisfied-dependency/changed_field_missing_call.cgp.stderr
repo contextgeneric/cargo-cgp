@@ -1,20 +1,10 @@
-error[E0599]: [CGP-E003] missing field `count` on `App`
+error[E0599]: [CGP-E003] missing fields `count` and `total` on `App`
   --> src/main.rs:53:9
    |
 53 |     app.read_count();
    |         ^^^^^^^^^^
-   |
-   = note: root cause: [CGP-E110] missing field `count` on `App`
-           this is required through the dependency chain:
-             [CGP-E104] trait impl `ReadCount` for `App`
-             └─ [CGP-E110] missing field `count` on `App`
-   = help: add the field `count: u32` to `App`
-
-error[E0599]: [CGP-E003] the trait bound `App: DerefMut` is not satisfied
-  --> src/main.rs:54:9
-   |
 54 |     app.add_count();
-   |         ^^^^^^^^^
+   |         --------- also required here
 55 |     app.add_total();
    |         --------- also required here
 56 |     app.add_both();
@@ -22,17 +12,20 @@ error[E0599]: [CGP-E003] the trait bound `App: DerefMut` is not satisfied
 57 |     app.reset_count();
    |         ----------- also required here
    |
-   = note: root cause: [CGP-E117] the trait bound `App: DerefMut` is not satisfied
+   = note: root causes:
+             - [CGP-E110] missing field `count` on `App`
+             - [CGP-E110] missing field `total` on `App`
            this is required through the dependency chain:
+             ├─ [CGP-E104] trait impl `ReadCount` for `App`
+             │ └─ [CGP-E110] missing field `count` on `App`
              ├─ [CGP-E104] trait impl `AddBoth` for `App`
              │ ├─ [CGP-E104] trait impl `AddCount` for `App`
-             │ │ └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `App`
-             │ │   └─ [CGP-E117] the trait bound `App: DerefMut` is not satisfied
+             │ │ └─ [CGP-E110] missing field `count` on `App`
              │ └─ [CGP-E104] trait impl `AddTotal` for `App`
-             │   └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("total")>` for `App`
-             │     └─ [CGP-E117] the trait bound `App: DerefMut` is not satisfied
+             │   └─ [CGP-E110] missing field `total` on `App`
              └─ [CGP-E104] trait impl `ResetCount` for `App`
                └─ [CGP-E104] trait impl `HasCountMut` for `App`
-                 └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `App` (*)
+                 └─ [CGP-E110] missing field `count` on `App`
+   = help: add the fields `count: u32` and `total: u64` to `App`
 
 For more information about this error, try `rustc --explain E0599`.

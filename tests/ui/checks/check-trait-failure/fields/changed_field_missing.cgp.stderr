@@ -1,55 +1,54 @@
-error[E0277]: [CGP-E001] the trait bound `Lacking: DerefMut` is not satisfied
+error[E0277]: [CGP-E001] missing field `count` on `Lacking`
    --> src/main.rs:124:31
     |
 124 | check_components! { Lacking { CounterComponent } }
     |                               ^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Lacking: DerefMut` is not satisfied
+    = note: root cause: [CGP-E110] missing field `count` on `Lacking`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanCount` for context `Lacking`
               └─ [CGP-E102] provider trait impl `Counter` with context `Lacking` for provider `CountUp`
-                └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `Lacking`
-                  └─ [CGP-E117] the trait bound `Lacking: DerefMut` is not satisfied
+                └─ [CGP-E110] missing field `count` on `Lacking`
+    = help: add the field `count: u32` to `Lacking`
 
-error[E0277]: [CGP-E001] the trait bound `Underived: DerefMut` is not satisfied
+error[E0277]: [CGP-E001] `HasField` not derived for field `count` of `Underived`
    --> src/main.rs:125:33
     |
 125 | check_components! { Underived { CounterComponent } }
     |                                 ^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Underived: DerefMut` is not satisfied
+    = note: root cause: [CGP-E111] `HasField` not derived for field `count` of `Underived`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanCount` for context `Underived`
               └─ [CGP-E102] provider trait impl `Counter` with context `Underived` for provider `CountUp`
-                └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `Underived`
-                  └─ [CGP-E117] the trait bound `Underived: DerefMut` is not satisfied
+                └─ [CGP-E111] `HasField` not derived for field `count` of `Underived`
+    = help: add `#[derive(HasField)]` to `Underived`
 
-error[E0277]: [CGP-E001] the trait bound `Inner: DerefMut` is not satisfied
+error[E0277]: [CGP-E001] `HasField` not derived for field `count` of `Wrapper`
    --> src/main.rs:126:31
     |
 126 | check_components! { Wrapper { CounterComponent } }
     |                               ^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Inner: DerefMut` is not satisfied
+    = note: root cause: [CGP-E111] `HasField` not derived for field `count` of `Wrapper`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanCount` for context `Wrapper`
               └─ [CGP-E102] provider trait impl `Counter` with context `Wrapper` for provider `CountUp`
-                └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `Wrapper`
-                  └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `Inner`
-                    └─ [CGP-E117] the trait bound `Inner: DerefMut` is not satisfied
+                └─ [CGP-E111] `HasField` not derived for field `count` of `Wrapper`
+    = help: add `#[derive(HasField)]` to `Inner`
 
-error[E0277]: [CGP-E001] the trait bound `Unnamed: DerefMut` is not satisfied
+error[E0277]: [CGP-E001] missing field `nickname` on `Unnamed`
    --> src/main.rs:127:31
     |
 127 | check_components! { Unnamed { CounterComponent } }
     |                               ^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Unnamed: DerefMut` is not satisfied
+    = note: root cause: [CGP-E110] missing field `nickname` on `Unnamed`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanCount` for context `Unnamed`
               └─ [CGP-E102] provider trait impl `Counter` with context `Unnamed` for provider `ClearNickname`
-                └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("nickname")>` for `Unnamed`
-                  └─ [CGP-E117] the trait bound `Unnamed: DerefMut` is not satisfied
+                └─ [CGP-E110] missing field `nickname` on `Unnamed`
+    = help: add the field `nickname: Option<String>` to `Unnamed`
 
 error[E0277]: [CGP-E001] the trait bound `ReadOnly: DerefMut` is not satisfied
    --> src/main.rs:128:32
@@ -64,15 +63,18 @@ error[E0277]: [CGP-E001] the trait bound `ReadOnly: DerefMut` is not satisfied
                 └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for `ReadOnly`
                   └─ [CGP-E117] the trait bound `ReadOnly: DerefMut` is not satisfied
 
-error[E0277]: the trait bound `Login: HasField<Symbol!("user")>` is not satisfied
+error[E0277]: [CGP-E001] missing field `user` on `Login`
    --> src/main.rs:129:27
     |
 129 | check_components! { App { RequestCleanerComponent: Login } }
-    |                           ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^
     |
-    = note: this is required through the dependency chain:
+    = note: root cause: [CGP-E110] missing field `user` on `Login`
+            this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanClean<Login>` for context `App`
               └─ [CGP-E102] provider trait impl `RequestCleaner<Login>` with context `App` for provider `CleanUser`
-                └─ [CGP-E117] the trait bound `Login: HasUserMut` is not satisfied
+                └─ [CGP-E104] trait impl `HasUserMut` for `Login`
+                  └─ [CGP-E110] missing field `user` on `Login`
+    = help: add the field `user: String` to `Login`
 
 For more information about this error, try `rustc --explain E0277`.

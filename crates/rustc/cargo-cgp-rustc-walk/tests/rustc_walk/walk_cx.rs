@@ -35,14 +35,14 @@ use cargo_cgp_rustc_solver::{
 use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
+    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
-    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent, HasNodeKeyType,
-    HasSubResultType, ImplSubjectRecognizerComponent, LifetimeEraserComponent,
+    FieldHolderRecognizerComponent, FieldReadFinderComponent, FingerprintTypeProviderComponent,
+    HasNodeKeyType, HasSubResultType, ImplSubjectRecognizerComponent, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeper, NodeKeeperComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
@@ -82,6 +82,7 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         FailedCheckExplainerComponent: NameRequirement,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FieldReadFinderComponent: ReadFieldSupertrait,
         FieldHolderRecognizerComponent: ReadHolderKind,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,

@@ -1,13 +1,13 @@
 //! Calls that change fields which the context lacks.
 //!
 //! `App` lacks the fields `count` and `total`. A `#[cgp_fn]` changes each one, `add_both` uses both
-//! functions, and a getter lends `count` by `&mut`. Each call names the field that it needs, and
-//! `add_both` names two. The call `read_count` reads the same missing field.
+//! functions, and a getter lends `count` by `&mut`. The call `read_count` reads the same missing
+//! field. One message names both fields, with the way from each function to its field.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: hidden
-//@codes: CGP-E003 CGP-E104 CGP-E110 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E110
 
 use cgp::prelude::*;
 

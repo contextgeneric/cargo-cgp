@@ -1,19 +1,19 @@
 error[E0599]: the method `add_port` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
-  --> src/main.rs:29:28
+  --> src/main.rs:30:28
    |
-16 | pub struct App {
+17 | pub struct App {
    | -------------- method `add_port` not found for this struct because it doesn't satisfy `_: HasField<Symbol<5, Chars<..>>>` or `__PartialApp<IsNothing, IsNothing>: AddPort`
 ...
-29 |     let _ = App::builder().add_port();
+30 |     let _ = App::builder().add_port();
    |                            ^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
    |
 note: trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>` was not satisfied
-  --> src/main.rs:21:1
+  --> src/main.rs:22:1
    |
-21 | #[cgp_fn]
+22 | #[cgp_fn]
    | ^^^^^^^^^
-22 | #[builder(port => add_port)]
-23 | pub fn port(&mut self, #[implicit] count: &mut u32) -> u16 {
+23 | #[builder(port => add_port)]
+24 | pub fn port(&mut self, #[implicit] count: &mut u32) -> u16 {
    |        ^^^^
    = note: the following trait bounds were not satisfied:
            `&__PartialApp<IsNothing, IsNothing>: UpdateField<Symbol<4, cgp::macro_prelude::Chars<..>>, IsPresent>`
@@ -27,9 +27,9 @@ note: the trait `HasField` must be implemented
    | ^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `AddPort` defines an item `add_port`, perhaps you need to implement it
-  --> src/main.rs:21:1
+  --> src/main.rs:22:1
    |
-21 | #[cgp_fn]
+22 | #[cgp_fn]
    | ^^^^^^^^^
    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -5,13 +5,13 @@ use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
 use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl, ReadImplSubject};
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
+    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
-    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent,
+    FieldHolderRecognizerComponent, FieldReadFinderComponent, FingerprintTypeProviderComponent,
     ImplSubjectRecognizerComponent, KeepInCache, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeperComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
@@ -30,6 +30,7 @@ delegate_components! {
         TableLookupRecognizerComponent: RecognizeDelegateComponent,
         ProviderCheckRecognizerComponent: RecognizeCheckTraits,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FieldReadFinderComponent: ReadFieldSupertrait,
         FieldHolderRecognizerComponent: ReadHolderKind,
         ImplSubjectRecognizerComponent: ReadImplSubject,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
@@ -59,6 +60,7 @@ check_components! {
         TableLookupRecognizerComponent,
         ProviderCheckRecognizerComponent,
         FieldAccessRecognizerComponent,
+        FieldReadFinderComponent,
         FieldHolderRecognizerComponent,
         ImplSubjectRecognizerComponent,
         FingerprintTypeProviderComponent,

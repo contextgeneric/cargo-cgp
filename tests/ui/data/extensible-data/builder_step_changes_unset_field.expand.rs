@@ -2,8 +2,9 @@
 //! A builder step that changes a field which the builder has not set yet.
 //!
 //! `add_port` changes the field `count` of the partial record. `App::builder()` has set no field,
-//! so the step has nothing to change. The message names the field that has to be set first, as it
-//! does for a step that reads one.
+//! so the step has nothing to change. The message names the field that is not set, as it does for a
+//! step that reads one. Setting it does not make this step compile, since a partial record does not
+//! lend a field by `&mut` in this version of `cgp`.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

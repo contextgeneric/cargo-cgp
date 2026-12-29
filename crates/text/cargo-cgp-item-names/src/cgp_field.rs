@@ -24,6 +24,10 @@ pub const COPY_VALUE_FN: &str = "copy_value";
 /// genuine CGP `HasField` before decoding its `Symbol!` field name.
 pub const HAS_FIELD_TRAIT: &str = "HasField";
 
+/// The item name of the trait that lets a field be changed, defined by [`CGP_FIELD_CRATE`] beside
+/// [`HAS_FIELD_TRAIT`], which is its supertrait.
+pub const HAS_FIELD_MUT_TRAIT: &str = "HasFieldMut";
+
 /// The crate that defines [`HAS_FIELD_TRAIT`], distinct from
 /// [`CGP_COMPONENT_CRATE`](super::CGP_COMPONENT_CRATE), since `HasField` lives in `cgp-field`, not
 /// `cgp-component`.
@@ -122,7 +126,7 @@ pub const VALUE_ASSOC: &str = "Value";
 /// whole record or enum.
 pub const FIELD_ACCESS_TRAITS: &[&str] = &[
     HAS_FIELD_TRAIT,
-    "HasFieldMut",
+    HAS_FIELD_MUT_TRAIT,
     "FieldGetter",
     "MutFieldGetter",
 ];

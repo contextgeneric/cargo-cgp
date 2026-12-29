@@ -17,11 +17,11 @@ use cargo_cgp_rustc_testing::bound_on;
 pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
-    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
+    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_walk::{
-    FieldAccessRecognizerComponent, FieldHolderRecognizerComponent,
+    FieldAccessRecognizerComponent, FieldHolderRecognizerComponent, FieldReadFinderComponent,
     FingerprintTypeProviderComponent, LifetimeEraserComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
@@ -52,6 +52,7 @@ delegate_components! {
         DataTraitRecognizerComponent: RecognizeByFieldCrates,
         DispatchWalkReaderComponent: ReadWalkName,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FieldReadFinderComponent: ReadFieldSupertrait,
         FieldHolderRecognizerComponent: ReadHolderKind,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,

@@ -1,10 +1,10 @@
 //! What the compiler's context answers to the questions that the walk alone asks.
 
 use cargo_cgp_walk::{
-    CanBuildNodeKey as _, CanCompareObligations as _, CanEraseLifetimes as _, CanFingerprint as _,
-    CanMeasureObligation as _, CanReadTypeHead as _, CanRecognizeFieldAccess as _,
-    CanRecognizeFieldHolder as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
-    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanBuildNodeKey as _, CanCompareObligations as _, CanEraseLifetimes as _,
+    CanFindFieldRead as _, CanFingerprint as _, CanMeasureObligation as _, CanReadTypeHead as _,
+    CanRecognizeFieldAccess as _, CanRecognizeFieldHolder as _, CanRecognizeOpenType as _,
+    CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -54,6 +54,31 @@ fn a_trait_of_the_machinery_is_known_by_its_definition() {
         cx.is_provider_check(trait_did)
     });
     check_recognized(&["HasField"], |cx, trait_did| cx.is_field_access(trait_did));
+}
+
+// Property: the read behind a change of a field is on the same type with the same tag, and no other
+//   requirement has one, a trait of the same name that the program declares included.
+#[test]
+fn a_change_of_a_field_leads_to_its_read() {
+    let items = "pub mod own { pub trait HasFieldMut<Tag> {} } pub struct App; pub struct Name;";
+    with_subject(items, "Subject = (App, Name)", |cx, pair, _| {
+        let types = pair.tuple_fields();
+        let on = |trait_did| -> ty::PolyTraitClause<'_> {
+            let bound = ty::TraitRef::new(cx.tcx, trait_did, [types[0], types[1]]);
+            ty::Binder::dummy(bound).upcast(cx.tcx)
+        };
+        let named = |name: &str, local: bool| {
+            let mut traits = cx.tcx.all_traits_including_private();
+            let found = traits.find(|&trait_did| {
+                trait_did.is_local() == local && cx.tcx.item_name(trait_did).as_str() == name
+            });
+            on(found.expect("the trait is there"))
+        };
+        let read = named("HasField", false);
+        assert_eq!(cx.field_read(named("HasFieldMut", false)), Some(read));
+        assert_eq!(cx.field_read(named("HasFieldMut", true)), None);
+        assert_eq!(cx.field_read(read), None);
+    });
 }
 
 // Property: two requirements that differ by a lifetime alone are equal once their lifetimes are
