@@ -125,9 +125,9 @@ pub fn is_misdirected_impl(
 /// wrong trait in a bound gives none of the three, since the header beside it is right.
 ///
 /// Either mistake can lead to an `E0308` in the impl or at the attribute, on a value of the type
-/// `__Context__`. It counts
-/// only when it names that type, so a type error of the program's own that names no generated type
-/// is kept. One that does is dropped with the mistake, since nothing tells the two apart.
+/// `__Context__`. It counts only when it names that type, so a type error of the program's own that
+/// names no generated type is kept. One that does is dropped with the mistake, since nothing tells
+/// the two apart.
 #[cgp_fn]
 #[uses(CanReadDiagnostic, CanReadByteRange, CanSearchMessages)]
 #[use_type(HasDiagnosticType.Diagnostic)]
