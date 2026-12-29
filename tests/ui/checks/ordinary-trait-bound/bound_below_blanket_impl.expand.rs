@@ -5,8 +5,8 @@
 //! that `Cents` is made from. So `Cents: From<Dollars>` is what the program lacks. The headline
 //! names it at the check of `Checked` and at the call `called.store`, and the chain ends at the
 //! bound of the provider. `Ledger` also lacks a component, so its headline counts two causes. For
-//! `biller.charge_fee`, rustc's `E0599` does not say what the bound needs, and the message ends at
-//! the bound of the provider.
+//! `biller.charge_fee`, rustc's `E0599` does not say that its bound is below that of the provider,
+//! so the headline has the bound of the provider.
 //!
 //! CGP error class: unsatisfied ordinary trait bound (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/ordinary-trait-bound.md).
 extern crate std;

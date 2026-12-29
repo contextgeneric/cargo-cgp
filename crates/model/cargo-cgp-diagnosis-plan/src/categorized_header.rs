@@ -7,7 +7,7 @@ use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, NIL_T
 use cargo_cgp_leaf::{Leaf, Resolved, ResolvedClass};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_rewrite::RewriteTraitBound;
-use cargo_cgp_signals::{ParsedTraitBound, parse_trait_bound};
+use cargo_cgp_signals::{ParsedTraitBound, parse_trait_bound, required_impl_in_text};
 use cgp::prelude::*;
 
 use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
@@ -19,8 +19,8 @@ use crate::mismatch_leaf::{assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_
 pub struct Header {
     /// The rewritten main message, or `None` to keep rustc's own.
     pub text: Option<String>,
-    /// The leaf the rewritten message states in full, when it was worded from one, so the note can
-    /// drop that leaf's now-redundant `root cause:` lead.
+    /// The leaf whose `root cause:` lead the note drops: one that the rewritten message states in
+    /// full, or one that rustc's own message goes below ([`bound_above_headline`]).
     pub states_leaf: Option<Leaf>,
     /// The headline the text rewrite gives rustc's own message, when it is a different class
     /// sentence a declined re-report of the same failure would carry.
@@ -34,6 +34,14 @@ impl Header {
             text: None,
             states_leaf: None,
             declined: None,
+        }
+    }
+
+    /// A header that keeps rustc's own main message, which says what `leaf` lacks.
+    fn keep_below(leaf: &Leaf) -> Self {
+        Header {
+            states_leaf: Some(leaf.clone()),
+            ..Header::keep()
         }
     }
 
@@ -65,6 +73,7 @@ pub fn categorized_header(
     &self,
     kind: DiagKind,
     main_message: Option<&str>,
+    notes: &[&str],
     resolved: &Resolved,
 ) -> Header {
     if kind == DiagKind::TypeMismatch
@@ -86,7 +95,7 @@ pub fn categorized_header(
     if let Some(text) = main_message
         && let Some(parsed) = parse_trait_bound(text)
     {
-        return self.bound_text_header(resolved, text, &parsed);
+        return self.bound_text_header(resolved, text, &parsed, notes);
     }
     // A failure recovered at the use site reports the consumer trait the *call* needs.
     if kind == DiagKind::MethodNotFound {
@@ -141,7 +150,8 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
     None
 }
 
-/// The headline of a failure whose main message `text` is the trait bound `parsed`.
+/// The headline of a failure whose main message `text` is the trait bound `parsed`, with the
+/// texts of rustc's `notes` below it.
 #[cgp_fn]
 #[uses(CanDescribeCause<Leaf>, RewriteTraitBound, ConsumerHeader)]
 pub fn bound_text_header(
@@ -149,6 +159,7 @@ pub fn bound_text_header(
     resolved: &Resolved,
     text: &str,
     parsed: &ParsedTraitBound<'_>,
+    notes: &[&str],
 ) -> Header {
     if parsed.trait_name == CAN_USE_COMPONENT_TRAIT {
         return Header::rewritten(self.consumer_header(resolved));
@@ -185,8 +196,13 @@ pub fn bound_text_header(
             _ => Header::keep(),
         };
     }
-    // The main message is a trait bound, but not a recognized CGP wiring bound and not a
-    // recovered leaf: rustc descended to a mid-chain *symptom* (a getter bound on a
+    // rustc went on through an impl at which the walk ends: its headline is what the recovered
+    // leaf lacks, such as `Cents: From<Dollars>` for `Dollars: Into<Cents>`.
+    if let Some(leaf) = bound_above_headline(resolved, notes) {
+        return Header::keep_below(leaf);
+    }
+    // The main message is a trait bound, but not a recognized CGP wiring bound, not a recovered
+    // leaf, and not below one: rustc descended to a mid-chain *symptom* (a getter bound on a
     // request, say, whose real cause is a missing wiring one level down). Naming the
     // consumer trait the context fails to implement is truer than leaking that symptom
     // bound as the headline.
@@ -209,6 +225,25 @@ pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
     };
     let mut leaves = resolved.causes.iter().map(|cause| &cause.leaf);
     leaves.find(|leaf| states(leaf))
+}
+
+/// The recovered [`Leaf::Bound`] that rustc's headline lies below, if any: the only cause, when one
+/// of rustc's `notes` says that it is ``required for `X` to implement `Y` ``. Each such note leads
+/// from the headline one requirement up, so the headline is then what the leaf itself needs.
+///
+/// With several causes, the headline is about one of them alone, so none is returned.
+pub fn bound_above_headline<'a>(resolved: &'a Resolved, notes: &[&str]) -> Option<&'a Leaf> {
+    let [cause] = &resolved.causes[..] else {
+        return None;
+    };
+    let Leaf::Bound(Bound { summary, .. }) = &cause.leaf else {
+        return None;
+    };
+    let erased = as_rustc_prints(summary);
+    let mut impls = notes.iter().filter_map(|note| required_impl_in_text(note));
+    impls
+        .any(|(ty, trait_path)| is_bound_of_erased(&format!("{ty}: {trait_path}"), &erased))
+        .then_some(&cause.leaf)
 }
 
 /// A bound as rustc prints it: the leaf's `Product![]` and `Sum![]` back to `Nil` and `Void`.

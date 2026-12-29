@@ -3,13 +3,14 @@
 //! Each provider bounds a key by a namespace: `App` a component's key, `Shop` a path, `Mall` a
 //! component's key by a namespace that inherits another one, and `Kiosk` a path for the table
 //! `Labels`. An entry in the wiring of a context or of a table does not add one to a namespace, so
-//! none of these bounds holds. The tool states each one as the provider wrote it, with the chain
-//! that leads to it, and does not ask for wiring that is there.
+//! none of these bounds holds. Each chain ends at the bound as the provider wrote it, and nothing
+//! asks for wiring that is there. The headline for `Mall` names the inherited namespace, where the
+//! compiler's lookup ends.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
+//@codes: CGP-E101 CGP-E102 CGP-E117
 
 use cgp::prelude::*;
 

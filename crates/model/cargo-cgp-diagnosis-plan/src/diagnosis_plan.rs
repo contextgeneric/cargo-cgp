@@ -1,9 +1,10 @@
 //! The plan the emitter applies, and the function that builds it.
 //!
 //! [`PlanResolved::plan_resolved`] is the rustc-free heart of the typed-resolution transform. From
-//! the recovered [`Resolved`] and the diagnostic's kind and main-message text, it decides the main
-//! message and the replacement sub-messages. The resolver takes those inputs from the live
-//! `DiagInner` and turns the strings of the [`DiagnosisPlan`] into `rustc` sub-diagnostics.
+//! the recovered [`Resolved`] and the diagnostic's kind, main-message text, and note texts, it
+//! decides the main message and the replacement sub-messages. The resolver takes those inputs from
+//! the live `DiagInner` and turns the strings of the [`DiagnosisPlan`] into `rustc`
+//! sub-diagnostics.
 
 use cargo_cgp_cause::{CanHelpCause, merge_helps};
 use cargo_cgp_coded_header::split_code;
@@ -53,24 +54,26 @@ impl DiagnosisPlan {
 /// headline is its cause sentence, and every other class gives way to
 /// [`CauseHeadline::cause_headline`], keeping the class sentence as the internal headline. The
 /// sub-messages are replaced either way. When the main message already states the leaf (a mismatch,
-/// or a kept rustc headline restating the ordinary bound), the note drops its `root cause:` lead so
-/// it does not repeat the header. Causes that share one fix (several underived fields on one
-/// struct) are first coalesced into a single cause ([`coalesce_underived_fields`]), so the note
-/// lists one root cause per required fix. The note is returned unrendered, as a [`PendingNote`];
-/// the caller renders it once it knows what earlier notes have drawn.
+/// or a kept rustc headline that restates the ordinary bound or goes below it), the note drops its
+/// `root cause:` lead so it does not repeat the header. Causes that share one fix (several
+/// underived fields on one struct) are first coalesced into a single cause
+/// ([`coalesce_underived_fields`]), so the note lists one root cause per required fix. The note is
+/// returned unrendered, as a [`PendingNote`]; the caller renders it once it knows what earlier
+/// notes have drawn.
 #[cgp_fn]
 #[uses(CategorizedHeader, CauseHeadline, CanHelpCause<Leaf>)]
 pub fn plan_resolved(
     &self,
     kind: DiagKind,
     main_message: Option<&str>,
+    notes: &[&str],
     resolved: &Resolved,
 ) -> DiagnosisPlan {
     let Header {
         text,
         states_leaf,
         declined,
-    } = self.categorized_header(kind, main_message, resolved);
+    } = self.categorized_header(kind, main_message, notes, resolved);
     let causes = coalesce_underived_fields(&resolved.causes);
     let helps = merge_helps(causes.iter().map(|cause| self.cause_helps(&cause.leaf)));
     // A mismatch headline already is its cause; every other class headline gives way to the cause.
@@ -82,8 +85,9 @@ pub fn plan_resolved(
         },
     });
     // The leaf the main message already states, whether because the header was *rewritten* from
-    // that leaf or because rustc's kept header restates the ordinary bound the walk descended to.
-    // Its note then drops the `root cause:` lead rather than repeating the header.
+    // that leaf or because rustc's kept header restates the ordinary bound the walk descended to,
+    // or says what that bound lacks. Its note then drops the `root cause:` lead rather than
+    // repeating the header.
     let header_leaf = states_leaf.or_else(|| {
         if text.is_some() {
             return None;

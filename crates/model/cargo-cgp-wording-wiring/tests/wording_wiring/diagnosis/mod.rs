@@ -56,14 +56,14 @@ fn notes(plan: &DiagnosisPlan) -> Vec<String> {
     LeafCx.render_note(&plan.note, &mut HashSet::new())
 }
 
-/// The plan of a resolved failure, on the shipped wordings.
+/// The plan of a resolved failure without a note of rustc's, on the shipped wordings.
 fn plan_resolved(
     kind: DiagKind,
     main_message: Option<&str>,
     resolved: &Resolved,
     names: &ComponentNameMap,
 ) -> DiagnosisPlan {
-    NamesCx { names }.plan_resolved(kind, main_message, resolved)
+    NamesCx { names }.plan_resolved(kind, main_message, &[], resolved)
 }
 
 /// The signature of a resolved failure, on the shipped wordings.
