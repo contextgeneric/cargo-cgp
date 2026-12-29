@@ -1,10 +1,10 @@
-error[E0119]: [CGP-E011] conflicting wiring: `App` wires `@cgp.core.error.ErrorRaiserComponent.Key`, which `AppDefaults` already covers
-  --> src/main.rs:52:14
+error[E0119]: [CGP-E011] conflicting wiring: `App` wires `@cgp.core.error.raiser.ErrorRaiserComponent.Key`, which `AppDefaults` already covers
+  --> src/main.rs:46:14
    |
-49 |         namespace AppDefaults;
+43 |         namespace AppDefaults;
    |                   ----------- first implementation here
 ...
-52 |             @cgp.core.error.ErrorRaiserComponent.Key: Value,
-   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+46 |             @cgp.core.error.raiser.ErrorRaiserComponent.Key: Value,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
 
 For more information about this error, try `rustc --explain E0119`.
