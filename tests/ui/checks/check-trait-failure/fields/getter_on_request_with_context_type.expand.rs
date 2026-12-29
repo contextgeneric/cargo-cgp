@@ -2,8 +2,8 @@
 //! A getter on a request that returns an abstract type of the context, where the request lacks the
 //! field.
 //!
-//! `App` gives the type `Credential`, so the missing field is the one cause there. `Bare` does not
-//! wire the type, which is a second mistake, and the block for it should name both.
+//! `App` gives the type `Credential`, so the field that `Login` lacks is the one cause there.
+//! `Bare` does not wire the type, which is a second mistake, and the block for it names both.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -245,6 +245,26 @@ impl HasFieldMut<Symbol!("user")> for Login {
         &mut self.user
     }
 }
+pub struct Logout {
+    pub session: u64,
+}
+impl HasField<Symbol!("session")> for Logout {
+    type Value = u64;
+    fn get_field(
+        &self,
+        key: ::core::marker::PhantomData<Symbol!("session")>,
+    ) -> &Self::Value {
+        &self.session
+    }
+}
+impl HasFieldMut<Symbol!("session")> for Logout {
+    fn get_field_mut(
+        &mut self,
+        key: ::core::marker::PhantomData<Symbol!("session")>,
+    ) -> &mut Self::Value {
+        &mut self.session
+    }
+}
 pub struct App;
 impl DelegateComponent<CredentialTypeProviderComponent> for App {
     type Delegate = UseType<String>;
@@ -296,5 +316,5 @@ trait __CheckBare<
     __Component__,
     __Params__: ?Sized,
 >: CanUseComponent<__Component__, __Params__> {}
-impl __CheckBare<RequestHandlerComponent, Login> for Bare {}
+impl __CheckBare<RequestHandlerComponent, Logout> for Bare {}
 fn main() {}

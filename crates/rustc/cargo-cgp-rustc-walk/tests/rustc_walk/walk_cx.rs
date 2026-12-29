@@ -33,19 +33,20 @@ use cargo_cgp_rustc_solver::{
 use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
-    RecognizeHasField, TrimUnknownTail,
+    HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
+    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
-    FingerprintTypeProviderComponent, HasNodeKeyType, HasSubResultType, LifetimeEraserComponent,
-    MisdirectedImplReaderComponent, NodeKeeper, NodeKeeperComponent, NodeKeyBuilderComponent,
-    NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
-    ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
-    OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
+    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent, HasNodeKeyType,
+    HasSubResultType, LifetimeEraserComponent, MisdirectedImplReaderComponent, NodeKeeper,
+    NodeKeeperComponent, NodeKeyBuilderComponent, NodeKeyTypeProviderComponent,
+    ObligationComparerComponent, ObligationFingerprinterComponent, ObligationLabelerComponent,
+    ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
+    OverflowCheckerComponent, ProjectionMismatchFinderComponent, ProviderCheckRecognizerComponent,
+    TableLookupRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
+    TypeHeadReaderComponent, UseMaxDepth,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -79,6 +80,7 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         FailedCheckExplainerComponent: NameRequirement,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FieldHolderRecognizerComponent: ReadHolderKind,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,
         LeafCaseClassifierComponent: NameRequirement,

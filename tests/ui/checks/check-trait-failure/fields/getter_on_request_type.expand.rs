@@ -2,8 +2,8 @@
 //! A provider that needs a getter on its argument's type, which is no context.
 //!
 //! `Login` lacks the field `user`, and `Logout` has one of another type. The getter `HasUser` is
-//! implemented by a macro, so its bound alone does not lead to the field. Each check should name
-//! the field on the request.
+//! implemented by a macro, so its bound alone does not lead to the field. Each check names the
+//! field on the request.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

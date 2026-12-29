@@ -1,29 +1,35 @@
-error[E0277]: [CGP-E001] the trait bound `Login: HasCredential<App>` is not satisfied
-  --> src/main.rs:64:9
+error[E0277]: [CGP-E001] missing field `credential` on `Login`
+  --> src/main.rs:69:9
    |
-64 |         RequestHandlerComponent: Login,
+69 |         RequestHandlerComponent: Login,
    |         ^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `Login: HasCredential<App>` is not satisfied
+   = note: root cause: [CGP-E110] missing field `credential` on `Login`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanHandle<Login>` for context `App`
              └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `App` for provider `HandleWithCredential`
-               └─ [CGP-E117] the trait bound `Login: HasCredential<App>` is not satisfied
+               └─ [CGP-E104] trait impl `HasCredential<App>` for `Login`
+                 └─ [CGP-E110] missing field `credential` on `Login`
+   = help: add the field `credential` to `Login`
 
-error[E0277]: [CGP-E001] missing wiring for `CredentialTypeProviderComponent` on `Bare`
-  --> src/main.rs:70:9
+error[E0277]: [CGP-E001] the consumer trait `CanHandle<Logout>` is not implemented for context `Bare`: 2 root causes
+  --> src/main.rs:75:9
    |
-70 |         RequestHandlerComponent: Login,
+75 |         RequestHandlerComponent: Logout,
    |         ^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+   = note: root causes:
+             - [CGP-E110] missing field `credential` on `Logout`
+             - [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanHandle<Login>` for context `Bare`
-             └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `Bare` for provider `HandleWithCredential`
-               ├─ [CGP-E104] trait impl `HasCredential<Bare>` for `Login`
+             [CGP-E101] consumer trait impl `CanHandle<Logout>` for context `Bare`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Logout>` with context `Bare` for provider `HandleWithCredential`
+               ├─ [CGP-E104] trait impl `HasCredential<Bare>` for `Logout`
+               │ ├─ [CGP-E110] missing field `credential` on `Logout`
                │ └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare`
                │   └─ [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
                └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare` (*)
+   = help: add the field `credential` to `Logout`
    = help: wire `CredentialTypeProviderComponent` to a provider in the wiring of `Bare`
 
 For more information about this error, try `rustc --explain E0277`.

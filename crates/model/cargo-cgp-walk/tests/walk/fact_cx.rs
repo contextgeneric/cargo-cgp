@@ -385,6 +385,15 @@ impl FieldAccessRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl FieldHolderRecognizer {
+    fn can_have_fields(&self, ty: Ty) -> bool {
+        // `Kind` is the one enum.
+        ![Named("Kind"), Named("u8")].contains(&ty)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasObligationType.{Obligation = TestBound})]
 impl LifetimeEraser {
     fn erase_lifetimes(&self, obligation: Obligation) -> Obligation {
@@ -700,6 +709,7 @@ delegate_components! {
             TableLookupRecognizerComponent,
             ProviderCheckRecognizerComponent,
             FieldAccessRecognizerComponent,
+            FieldHolderRecognizerComponent,
             LifetimeEraserComponent,
             ObligationFingerprinterComponent,
             NodeKeyBuilderComponent,

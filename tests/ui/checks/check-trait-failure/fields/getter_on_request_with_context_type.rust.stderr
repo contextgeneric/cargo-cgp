@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `Login: HasField<Symbol<10, Chars<..>>>` is not satisfied
-  --> src/main.rs:64:9
+  --> src/main.rs:69:9
    |
-64 |         RequestHandlerComponent: Login,
+69 |         RequestHandlerComponent: Login,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `HasField<Symbol<10, Chars<..>>>` is not implemented for `Login`
@@ -27,28 +27,28 @@ note: required for `HandleWithCredential` to implement `IsProviderFor<RequestHan
    |               ------------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<RequestHandlerComponent, Login>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:62:1
+  --> src/main.rs:67:1
    |
-62 | / check_components! {
-63 | |     App {
-64 | |         RequestHandlerComponent: Login,
-65 | |     }
-66 | | }
+67 | / check_components! {
+68 | |     App {
+69 | |         RequestHandlerComponent: Login,
+70 | |     }
+71 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0277]: the trait bound `Login: HasCredential<Bare>` is not satisfied
-  --> src/main.rs:70:9
+error[E0277]: the trait bound `Logout: HasCredential<Bare>` is not satisfied
+  --> src/main.rs:75:9
    |
-70 |         RequestHandlerComponent: Login,
+75 |         RequestHandlerComponent: Logout,
    |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
-help: the trait `HasCredential<Bare>` is not implemented for `Login`
-  --> src/main.rs:41:1
+help: the trait `HasCredential<Bare>` is not implemented for `Logout`
+  --> src/main.rs:46:1
    |
-41 | pub struct Login {
-   | ^^^^^^^^^^^^^^^^
-note: required for `HandleWithCredential` to implement `IsProviderFor<RequestHandlerComponent, Bare, Login>`
+46 | pub struct Logout {
+   | ^^^^^^^^^^^^^^^^^
+note: required for `HandleWithCredential` to implement `IsProviderFor<RequestHandlerComponent, Bare, Logout>`
   --> src/main.rs:32:1
    |
 32 | #[cgp_impl(new HandleWithCredential)]
@@ -56,15 +56,15 @@ note: required for `HandleWithCredential` to implement `IsProviderFor<RequestHan
 33 | #[uses(HasCredentialType)]
 34 | impl<Request: HasCredential<Self>> RequestHandler<Request> {
    |               ------------------- unsatisfied trait bound introduced here
-   = note: required for `Bare` to implement `CanUseComponent<RequestHandlerComponent, Login>`
+   = note: required for `Bare` to implement `CanUseComponent<RequestHandlerComponent, Logout>`
 note: required by a bound in `__CheckBare`
-  --> src/main.rs:68:1
+  --> src/main.rs:73:1
    |
-68 | / check_components! {
-69 | |     Bare {
-70 | |         RequestHandlerComponent: Login,
-71 | |     }
-72 | | }
+73 | / check_components! {
+74 | |     Bare {
+75 | |         RequestHandlerComponent: Logout,
+76 | |     }
+77 | | }
    | |_^ required by this bound in `__CheckBare`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

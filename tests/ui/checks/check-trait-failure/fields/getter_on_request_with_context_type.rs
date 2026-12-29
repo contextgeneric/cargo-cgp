@@ -1,13 +1,13 @@
 //! A getter on a request that returns an abstract type of the context, where the request lacks the
 //! field.
 //!
-//! `App` gives the type `Credential`, so the missing field is the one cause there. `Bare` does not
-//! wire the type, which is a second mistake, and the block for it should name both.
+//! `App` gives the type `Credential`, so the field that `Login` lacks is the one cause there.
+//! `Bare` does not wire the type, which is a second mistake, and the block for it names both.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E113 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E110 CGP-E113
 
 use cgp::prelude::*;
 
@@ -42,6 +42,11 @@ pub struct Login {
     pub user: String,
 }
 
+#[derive(HasField)]
+pub struct Logout {
+    pub session: u64,
+}
+
 pub struct App;
 
 delegate_components! {
@@ -67,7 +72,7 @@ check_components! {
 
 check_components! {
     Bare {
-        RequestHandlerComponent: Login,
+        RequestHandlerComponent: Logout,
     }
 }
 

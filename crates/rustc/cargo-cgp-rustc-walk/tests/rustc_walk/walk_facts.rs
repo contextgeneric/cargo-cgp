@@ -3,8 +3,8 @@
 use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanCompareObligations as _, CanEraseLifetimes as _, CanFingerprint as _,
     CanMeasureObligation as _, CanReadTypeHead as _, CanRecognizeFieldAccess as _,
-    CanRecognizeOpenType as _, CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _,
-    CanRecognizeTypeError as _,
+    CanRecognizeFieldHolder as _, CanRecognizeOpenType as _, CanRecognizeProviderCheck as _,
+    CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
 };
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -146,6 +146,29 @@ fn the_head_of_a_type_is_its_definition() {
             let head = cx.type_head(ty).map(|head| cx.tcx.item_name(head));
             let head = head.as_ref().map(|name| name.as_str());
             assert_eq!(head, expected, "{alias}");
+        });
+    }
+}
+
+// Property: a struct can have a field, also one of another crate and one behind a reference, and no
+//   type of another kind can.
+#[test]
+fn a_struct_alone_can_have_a_field() {
+    let items = "pub struct Wrap<T>(pub T); pub struct Unit; pub enum Kind { A }\n\
+                 #[derive(Clone, Copy)] pub union Both { a: u8, b: i8 }";
+    for (ty, expected) in [
+        ("Wrap<u8>", true),
+        ("Unit", true),
+        ("Vec<u8>", true),
+        ("&'static &'static Unit", true),
+        ("Kind", false),
+        ("Both", false),
+        ("&'static Kind", false),
+        ("u8", false),
+        ("(Unit, Unit)", false),
+    ] {
+        with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+            assert_eq!(cx.can_have_fields(subject), expected, "{ty}");
         });
     }
 }
