@@ -1,52 +1,69 @@
 error[E0277]: the trait bound `Cons<Field<Index<0>, u8>, Cons<Field<Index<1>, u16>, Nil>>: Needs` is not satisfied
-  --> src/main.rs:25:15
+  --> src/main.rs:26:15
    |
-25 |     require::<Struct!(u8, u16)>();
+26 |     require::<Struct!(u8, u16)>();
    |               ^^^^^^^^^^^^^^^^ the trait `Needs` is not implemented for `Cons<Field<Index<0>, u8>, Cons<Field<Index<1>, u16>, Nil>>`
    |
 help: this trait has no implementations, consider adding one
-  --> src/main.rs:20:1
+  --> src/main.rs:21:1
    |
-20 | pub trait Needs {}
+21 | pub trait Needs {}
    | ^^^^^^^^^^^^^^^
 note: required by a bound in `require`
-  --> src/main.rs:22:15
+  --> src/main.rs:23:15
    |
-22 | fn require<T: Needs>() {}
+23 | fn require<T: Needs>() {}
+   |               ^^^^^ required by this bound in `require`
+
+error[E0277]: the trait bound `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Index<0>, u8>, Nil>: Needs` is not satisfied
+  --> src/main.rs:27:15
+   |
+27 |     require::<Struct!(u8)>();
+   |               ^^^^^^^^^^^ the trait `Needs` is not implemented for `Cons<cgp::macro_prelude::Field<cgp::macro_prelude::Index<0>, u8>, Nil>`
+   |
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:21:1
+   |
+21 | pub trait Needs {}
+   | ^^^^^^^^^^^^^^^
+note: required by a bound in `require`
+  --> src/main.rs:23:15
+   |
+23 | fn require<T: Needs>() {}
    |               ^^^^^ required by this bound in `require`
 
 error[E0277]: the trait bound `Cons<Field<Symbol<4, Chars<..>>, u8>, _>: Needs` is not satisfied
-  --> src/main.rs:26:15
+  --> src/main.rs:28:15
    |
-26 |     require::<Struct! { r#type: u8, name: u16 }>();
+28 |     require::<Struct! { r#type: u8, name: u16 }>();
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Needs` is not implemented for `Cons<Field<Symbol<4, Chars<..>>, u8>, _>`
    |
 help: this trait has no implementations, consider adding one
-  --> src/main.rs:20:1
+  --> src/main.rs:21:1
    |
-20 | pub trait Needs {}
+21 | pub trait Needs {}
    | ^^^^^^^^^^^^^^^
 note: required by a bound in `require`
-  --> src/main.rs:22:15
+  --> src/main.rs:23:15
    |
-22 | fn require<T: Needs>() {}
+23 | fn require<T: Needs>() {}
    |               ^^^^^ required by this bound in `require`
 
 error[E0277]: the trait bound `Either<Field<Symbol<5, Chars<..>>, Nil>, _>: Needs` is not satisfied
-  --> src/main.rs:27:15
+  --> src/main.rs:29:15
    |
-27 |     require::<Enum! { Empty, Pair(u8, u16), Rect { w: f64 } }>();
-   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Needs` is not implemented for `Either<Field<Symbol<5, Chars<..>>, Nil>, _>`
+29 |     require::<Enum! { Empty, Pair(u8, u16), Rect { w: f64 }, One(Struct!(u8)), Bare(u8) }>();
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Needs` is not implemented for `Either<Field<Symbol<5, Chars<..>>, Nil>, _>`
    |
 help: this trait has no implementations, consider adding one
-  --> src/main.rs:20:1
+  --> src/main.rs:21:1
    |
-20 | pub trait Needs {}
+21 | pub trait Needs {}
    | ^^^^^^^^^^^^^^^
 note: required by a bound in `require`
-  --> src/main.rs:22:15
+  --> src/main.rs:23:15
    |
-22 | fn require<T: Needs>() {}
+23 | fn require<T: Needs>() {}
    |               ^^^^^ required by this bound in `require`
 
 For more information about this error, try `rustc --explain E0277`.
