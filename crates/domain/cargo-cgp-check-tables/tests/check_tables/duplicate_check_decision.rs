@@ -31,14 +31,19 @@ fn repeated() -> PlacedImpl {
     table_check("later", "App", "GreeterComponent", None)
 }
 
+/// The claim on `mistake`, which the decision finds in the table of the checks in these programs.
+fn taken(mistake: DuplicateCheck) -> Option<Claim<(&'static str, DuplicateCheck)>> {
+    Some(Claim::Take(("a trait", mistake)))
+}
+
 /// The mistake of a repeated `entry` on `context`.
-fn mistake(context: &str, entry: &str) -> Option<Claim<DuplicateCheck>> {
-    Some(Claim::Take(DuplicateCheck {
+fn mistake(context: &str, entry: &str) -> Option<Claim<(&'static str, DuplicateCheck)>> {
+    taken(DuplicateCheck {
         context: context.to_owned(),
         entry: entry.to_owned(),
         form: CheckForm::CheckComponents,
         conflict: CheckConflict::Repeated { times: 2 },
-    }))
+    })
 }
 
 // Property: a check conflicts with an impl by hand exactly when one stands at the other place. With
@@ -107,7 +112,7 @@ fn a_check_tells_what_it_conflicts_with() {
             ..program(vec![counted(times)])
         };
         let claim = program.classify_duplicate_check(CONFLICT, other, UNNAMED);
-        let Some(Claim::Take(mistake)) = claim else {
+        let Some(Claim::Take((_, mistake))) = claim else {
             panic!("no mistake: {why}");
         };
         assert_eq!(mistake.conflict, expected, "{why}");
@@ -124,19 +129,19 @@ fn a_check_tells_what_it_conflicts_with() {
 fn a_repeated_provider_is_told_from_a_repeated_entry() {
     let check =
         |impl_did, provider| provider_check(impl_did, provider, "App", "GreeterComponent", None);
-    let of_provider = Some(Claim::Take(DuplicateCheck {
+    let of_provider = taken(DuplicateCheck {
         context: "App".to_owned(),
         entry: "Greet".to_owned(),
         form: CheckForm::CheckComponents,
         conflict: CheckConflict::RepeatedProvider,
-    }));
+    });
     let by_hand = || {
-        Some(Claim::Take(DuplicateCheck {
+        taken(DuplicateCheck {
             context: "App".to_owned(),
             entry: "GreeterComponent".to_owned(),
             form: CheckForm::CheckComponents,
             conflict: CheckConflict::ImplByHand,
-        }))
+        })
     };
     for (earlier, other, expected, why) in [
         (
@@ -218,7 +223,7 @@ fn the_entry_of_a_provider_check_is_read_off_the_message() {
         for _ in 0..2 {
             let conflict = named_conflict_in_text(&message);
             let claim = program(placed.clone()).classify_duplicate_check(CONFLICT, None, conflict);
-            let Some(Claim::Take(mistake)) = claim else {
+            let Some(Claim::Take((_, mistake))) = claim else {
                 panic!("no mistake: {args}");
             };
             assert_eq!(mistake.entry, expected, "{args}");
@@ -265,22 +270,26 @@ fn an_entry_is_named_with_its_parameters() {
 // Handled: the check is dropped only for an entry that is wired twice.
 #[test]
 fn who_wrote_a_check_decides_its_conflict() {
-    let taken = |form| {
-        Some(Claim::Take(DuplicateCheck {
+    let written_in = |form| {
+        taken(DuplicateCheck {
             context: "App".to_owned(),
             entry: "GreeterComponent".to_owned(),
             form,
             conflict: CheckConflict::Repeated { times: 2 },
-        }))
+        })
     };
     let checked = || Some(CheckForm::CheckComponents);
     let wired = || Some(CheckForm::DelegateAndCheckComponents);
     for (form, is_wired_twice, expected) in [
-        (checked(), false, taken(CheckForm::CheckComponents)),
+        (checked(), false, written_in(CheckForm::CheckComponents)),
         // The table that wires the entry twice is another one, whose own error stays.
-        (checked(), true, taken(CheckForm::CheckComponents)),
+        (checked(), true, written_in(CheckForm::CheckComponents)),
         (wired(), true, Some(Claim::Drop)),
-        (wired(), false, taken(CheckForm::DelegateAndCheckComponents)),
+        (
+            wired(),
+            false,
+            written_in(CheckForm::DelegateAndCheckComponents),
+        ),
         (None, false, None),
         (None, true, None),
     ] {
@@ -352,7 +361,7 @@ fn message(args: &str, context: &str) -> String {
 }
 
 // Property: a check whose trait has the name that the message gives decides before any other, and
-//   the module of the trait does not count.
+//   the module of the trait does not count. The mistake is in the table of that trait.
 // Concern: a macro of the program can write tables for contexts that the message prints alike up to
 //   their arguments, as `Wrap<Shop<_>>` and `Wrap<Mall<_>>`, or that it prints as no check does.
 // Handled: the tables of one module have check traits of different names.
@@ -363,7 +372,9 @@ fn the_check_trait_that_the_message_names_decides_first() {
             trait_did,
             ..table_check(impl_did, context, "Shower", Some("u8"))
         };
-        found.check.as_mut().expect("a check").times = times;
+        let check = found.check.as_mut().expect("a check");
+        check.check_trait = trait_did;
+        check.times = times;
         found
     };
     for (named, context) in [
@@ -380,9 +391,10 @@ fn the_check_trait_that_the_message_names_decides_first() {
         for placed in [vec![first.clone(), second.clone()], vec![second, first]] {
             let conflict = named_conflict_in_text(&message);
             let claim = program(placed).classify_duplicate_check(CONFLICT, None, conflict);
-            let Some(Claim::Take(mistake)) = claim else {
+            let Some(Claim::Take((check_trait, mistake))) = claim else {
                 panic!("no mistake: {message}");
             };
+            assert_eq!(check_trait, "shops::CheckB", "{message}");
             assert_eq!(mistake.context, "Wrap<Mall<T>>", "{message}");
         }
     }
@@ -460,7 +472,7 @@ fn the_check_that_the_message_names_decides() {
         for placed in [vec![first.clone(), second.clone()], vec![second, first]] {
             let conflict = named_conflict_in_text(&message);
             let claim = program(placed).classify_duplicate_check(CONFLICT, None, conflict);
-            let Some(Claim::Take(mistake)) = claim else {
+            let Some(Claim::Take((_, mistake))) = claim else {
                 panic!("no mistake: {why}");
             };
             let named = (&*mistake.context, &*mistake.entry);

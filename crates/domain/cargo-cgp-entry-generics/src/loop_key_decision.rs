@@ -3,7 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/entry-generics.md`.
 
 use cargo_cgp_facts::{
-    CanDescribeKeyByOwnName, CanPrintTyByOwnName, CanRecognizeNamespace, HasSpanType,
+    CanDescribeKeyByOwnName, CanPrintTyByOwnName, CanRecognizeNamespace, HasDefIdType, HasSpanType,
 };
 use cgp::prelude::*;
 
@@ -14,8 +14,8 @@ use crate::{
 };
 
 /// The `for` loop that an `E0207` at `caret` is about, when the parameter there belongs to an entry
-/// of a loop, or `None` when no such loop is there, which leaves the diagnostic to the later
-/// stages.
+/// of a loop, with the impl of that entry, or `None` when no such loop is there, which leaves the
+/// diagnostic to the later stages.
 ///
 /// `for <T, Provider> in Table { Key: Provider }` lowers to an impl of `DelegateComponent<Key>` for
 /// the context, and one of `IsProviderFor`, both with the bound `T: Table<…, Delegate = Provider>`.
@@ -46,10 +46,14 @@ use crate::{
 )]
 #[use_type(
     HasSpanType.Span,
+    HasDefIdType.DefId,
     HasParamImplType.{open ParamImpl},
     HasParamBoundType.{open ParamBound},
 )]
-pub fn classify_loop_key_without_variable(&self, caret: Span) -> Option<LoopKeyWithoutVariable> {
+pub fn classify_loop_key_without_variable(
+    &self,
+    caret: Span,
+) -> Option<(DefId, LoopKeyWithoutVariable)> {
     let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
     impls.iter().find_map(|entry| {
         // The trait of a wiring table has the form of a namespace too, so it is told apart first.
@@ -76,10 +80,11 @@ pub fn classify_loop_key_without_variable(&self, caret: Span) -> Option<LoopKeyW
         } else {
             EntryTable::Namespace(self.describe_namespace_by_own_name(entry.impl_did))
         };
-        Some(LoopKeyWithoutVariable {
+        let mistake = LoopKeyWithoutVariable {
             table,
             variable: variable.name,
             key,
-        })
+        };
+        Some((entry.impl_did, mistake))
     })
 }

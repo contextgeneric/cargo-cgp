@@ -112,6 +112,7 @@ fn read_check<'tcx>(
     });
     Some(CheckImpl::<RustcFactTypes<'tcx>> {
         impl_did,
+        check_trait: checked.def_id,
         context,
         provider,
         component: args.type_at(1),

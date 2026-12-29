@@ -10,9 +10,12 @@ use crate::entry_generics::entry_cx::{
     ProgramImpl, context_entry, in_loop, namespace_entry, param, program, provider_impl, twin_of,
 };
 
-/// What the decision makes of the parameter `caret` in a program of `impls`.
+/// What the decision makes of the parameter `caret` in a program of `impls`. It names an impl of
+/// the entry in each program of these tests.
 fn classify(impls: Vec<ProgramImpl>, caret: &'static str) -> Option<EntryParametersNotInKey> {
-    program(impls).classify_entry_parameters_not_in_key(caret)
+    let (entry, mistake) = program(impls).classify_entry_parameters_not_in_key(caret)?;
+    assert_eq!(entry, "the entry");
+    Some(mistake)
 }
 
 /// The parameters of an entry named `names`, each with its kind.

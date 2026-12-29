@@ -4,7 +4,7 @@
 
 use cargo_cgp_facts::{
     CanDescribeKeyByOwnName, CanNameType, CanPrintTyByOwnName, CanReadDelegate,
-    CanRecognizeNamespace, CanRecognizeParam, HasSpanType,
+    CanRecognizeNamespace, CanRecognizeParam, HasDefIdType, HasSpanType,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -15,8 +15,9 @@ use crate::{
     ProviderUse,
 };
 
-/// The `#[default_impl]` that an `E0207` at `caret` is about, or `None` when no registration
-/// declares the parameter there, which leaves the diagnostic to the later stages.
+/// The `#[default_impl]` that an `E0207` at `caret` is about, with the impl of its registration, or
+/// `None` when no registration declares the parameter there, which leaves the diagnostic to the
+/// later stages.
 ///
 /// The registration, `impl<T, __Components__> Table<…, __Components__> for Key { type Delegate =
 /// Provider; }`, copies the parameters of the provider's impl. So one that neither the key nor the
@@ -43,8 +44,8 @@ use crate::{
     CanDescribeKeyByOwnName,
     CanPrintTyByOwnName
 )]
-#[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
-pub fn classify_generic_default_impl(&self, caret: Span) -> Option<GenericDefaultImpl> {
+#[use_type(HasSpanType.Span, HasDefIdType.DefId, HasParamImplType.{open ParamImpl})]
+pub fn classify_generic_default_impl(&self, caret: Span) -> Option<(DefId, GenericDefaultImpl)> {
     let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
     for found in &impls {
         // The trait of a wiring table has the form of a namespace too, but an entry's own parameter
@@ -87,12 +88,13 @@ pub fn classify_generic_default_impl(&self, caret: Span) -> Option<GenericDefaul
             }
             _ => return None,
         };
-        return Some(GenericDefaultImpl {
+        let mistake = GenericDefaultImpl {
             provider: self.print_ty_by_own_name(provider),
             key,
             parameter: param.name.clone(),
             provider_use,
-        });
+        };
+        return Some((found.impl_did, mistake));
     }
     None
 }

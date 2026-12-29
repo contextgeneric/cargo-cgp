@@ -34,7 +34,7 @@ fn check_registration(
     let program = program(vec![provider_impl(declares), registration]);
     assert_eq!(
         program.classify_generic_default_impl(caret),
-        expected,
+        expected.map(|mistake| ("the entry", mistake)),
         "`{provider}` at `{key}`, on `{caret}`"
     );
 }
@@ -126,7 +126,10 @@ fn an_impl_that_is_no_mistake_is_passed() {
         );
         assert_eq!(
             program(vec![of_provider(), first.clone(), later()]).classify_generic_default_impl("T"),
-            Some(mistake("ShowText", "String", "T", ProviderUse::Unnamed)),
+            Some((
+                "a later registration",
+                mistake("ShowText", "String", "T", ProviderUse::Unnamed)
+            )),
             "{first:?}"
         );
     }

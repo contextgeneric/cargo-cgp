@@ -105,6 +105,7 @@ fn a_check_is_found_at_its_entry() {
             assert_eq!(cx.source_text(span).as_deref(), Some(entry), "`{table}`");
             let check = first_check_at(cx, span).expect("the check is at its entry");
             assert_eq!(check.impl_did, impl_did, "`{table}`");
+            assert_eq!(check.check_trait, trait_named(cx.tcx, check_trait));
             assert_eq!(cx.print_ty_by_own_name(check.context), context, "`{table}`");
             assert_eq!(cx.print_ty_by_own_name(check.component), "ShowerComponent");
             let named = check.params.map(|params| cx.print_ty_by_own_name(params));

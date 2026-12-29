@@ -40,7 +40,7 @@ pub use duplicate_check_stage::DuplicateCheckStage;
 pub use duplicate_check_trait_stage::DuplicateCheckTraitStage;
 pub use non_component_decision::ClassifyCheckOfNonComponent;
 pub use non_component_stage::CheckOfNonComponentStage;
-pub use reported::{HasReportedCheckMistakes, ReportCheckMistake};
+pub use reported::{HasReportedCheckMistakes, ReportCheckMistake, ReportedCheck, ReportedTable};
 pub use unit_parameters_decision::ClassifyCheckAtUnitParameters;
 pub use unit_parameters_stage::CheckAtUnitParametersStage;
 pub use unmet_requirement::unmet_requirement_in_text;

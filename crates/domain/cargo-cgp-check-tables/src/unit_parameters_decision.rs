@@ -3,7 +3,7 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/check-tables.md`.
 
 use cargo_cgp_facts::{
-    CanPrintTyByOwnName, CanPrintTyWithLifetimes, CanReadSourceText, HasSpanType,
+    CanPrintTyByOwnName, CanPrintTyWithLifetimes, CanReadSourceText, HasDefIdType, HasSpanType,
 };
 use cgp::prelude::*;
 
@@ -13,9 +13,9 @@ use crate::{
     CheckAtUnitParameters, CheckImpl, HasCheckImplType,
 };
 
-/// The check entry at `caret` that names no parameters for a component that takes some, or `None`
-/// when the failed check there is not such an entry, which leaves the diagnostic to the later
-/// stages.
+/// The check entry at `caret` that names no parameters for a component that takes some, with the
+/// check trait of its table, or `None` when the failed check there is not such an entry, which
+/// leaves the diagnostic to the later stages.
 ///
 /// An entry without parameters stands alone at its key, unless one macro of the program writes the
 /// tables of several contexts. The context of `unmet`, the requirement that the message says is not
@@ -39,12 +39,12 @@ use crate::{
     CanPrintTyWithLifetimes,
     CanReadSourceText
 )]
-#[use_type(HasSpanType.Span, HasCheckImplType.{open CheckImpl})]
+#[use_type(HasSpanType.Span, HasDefIdType.DefId, HasCheckImplType.{open CheckImpl})]
 pub fn classify_check_at_unit_parameters(
     &self,
     caret: Span,
     unmet: Option<&str>,
-) -> Option<CheckAtUnitParameters> {
+) -> Option<(DefId, CheckAtUnitParameters)> {
     let checks: Vec<CheckImpl> = self.check_impls_at(caret);
     let is_unmet = |check: &&CheckImpl| {
         let context = self.print_ty_with_lifetimes(check.context);
@@ -68,10 +68,11 @@ pub fn classify_check_at_unit_parameters(
     if parameters.is_empty() {
         return None;
     }
-    Some(CheckAtUnitParameters {
+    let mistake = CheckAtUnitParameters {
         context: self.print_ty_by_own_name(check.context),
         entry: self.source_text(caret)?,
         parameters,
         form,
-    })
+    };
+    Some((check.check_trait, mistake))
 }

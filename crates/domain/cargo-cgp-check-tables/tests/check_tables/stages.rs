@@ -9,10 +9,10 @@ use cargo_cgp_check_tables::{
     DuplicateCheck, DuplicateCheckStage, DuplicateCheckTrait, DuplicateCheckTraitStage,
     HelpCheckAtUnitParameters, HelpCheckOfNonComponent, HelpDuplicateCheck,
     HelpDuplicateCheckTrait, PlanCheckAtUnitParameters, PlanCheckOfNonComponent,
-    PlanDuplicateCheck, PlanDuplicateCheckTrait,
+    PlanDuplicateCheck, PlanDuplicateCheckTrait, ReportedCheck,
 };
 use cargo_cgp_claim::{Claim, FirstTake};
-use cargo_cgp_facts::{HasSpanType, SpanTypeProviderComponent};
+use cargo_cgp_facts::{DefIdTypeProviderComponent, HasSpanType, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     ArgumentReaderComponent, CanRunStage, DiagnosticReaderComponent,
@@ -29,6 +29,8 @@ use crate::check_tables::check_cx::{
 
 /// The place of a definition that `check_components!` wrote.
 const CHECKED: &str = "check_components!";
+/// The place of another definition that `check_components!` wrote.
+const CHECKED_LATER: &str = "a later check_components!";
 /// The place of a definition that `delegate_and_check_components!` wrote.
 const WIRED: &str = "delegate_and_check_components!";
 
@@ -38,9 +40,11 @@ const WIRED: &str = "delegate_and_check_components!";
 struct TestEmitter {
     /// The macro whose table lists an entry twice.
     repeated_in: CheckForm,
+    /// The check trait of the table that holds the checks of `App`.
+    table: &'static str,
     /// The components of the program, by their keys.
     keys: Vec<&'static str>,
-    reported_check_mistakes: Vec<CheckMistake>,
+    reported_check_mistakes: Vec<ReportedCheck<&'static str, &'static str>>,
     built: Cell<usize>,
 }
 
@@ -53,14 +57,18 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
     fn fact_cx(&'a self, _handle: ()) -> CheckCx {
         self.built.set(self.built.get() + 1);
         let mut later = table_check("later", "App", "GreeterComponent", None);
-        later.check.as_mut().expect("a check").form = Some(self.repeated_in.clone());
+        let repeated = later.check.as_mut().expect("a check");
+        repeated.form = Some(self.repeated_in.clone());
+        repeated.check_trait = self.table;
+        let mut program = unit_check(&["String"]);
+        program.check.check_trait = self.table;
         CheckCx {
             placed: vec![later, table_check("last", "Mall", "GreeterComponent", None)],
             earlier: vec![hand_check("by hand", "App", "GreeterComponent")],
             wired_twice: vec!["later"],
             keys: self.keys.clone(),
             parameterized: self.keys.clone(),
-            ..unit_check(&["String"])
+            ..program
         }
     }
 }
@@ -71,7 +79,7 @@ impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
 impl CheckMacroReader {
     fn check_macro_at(&self, span: Span) -> Option<CheckForm> {
         match span {
-            CHECKED => Some(CheckForm::CheckComponents),
+            CHECKED | CHECKED_LATER => Some(CheckForm::CheckComponents),
             WIRED => Some(CheckForm::DelegateAndCheckComponents),
             _ => None,
         }
@@ -83,7 +91,7 @@ delegate_components! {
         open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
-        SpanTypeProviderComponent: UseType<&'static str>,
+        [DefIdTypeProviderComponent, SpanTypeProviderComponent]: UseType<&'static str>,
         [
             DiagnosticReaderComponent,
             SpanReaderComponent,
@@ -115,6 +123,7 @@ delegate_components! {
 fn emitter() -> TestEmitter {
     TestEmitter {
         repeated_in: CheckForm::CheckComponents,
+        table: "__CheckApp",
         keys: vec!["shop::ShowerComponent"],
         reported_check_mistakes: Vec::new(),
         built: Cell::new(0),
@@ -325,7 +334,7 @@ fn a_check_without_parameters_is_reported() {
 }
 
 // Property: a failed check of a type that is no component's key is reported over the caret alone,
-//   once for all the errors of its entry.
+//   once for all the errors of its entry, and again for an equal entry of another table.
 // Relies on: the decision's tests in `non_component_decision.rs`, and the wording's in
 //   `wording.rs`.
 #[test]
@@ -341,6 +350,9 @@ fn a_check_of_no_component_is_reported() {
     assert_eq!(span, SpanPolicy::Primary);
     let claim = emitter.run_stage(Some(()), &failed_check());
     assert_eq!(claim, Some(Claim::Drop));
+    emitter.table = "shop::__CheckApp";
+    let claim = emitter.run_stage(Some(()), &failed_check());
+    assert_eq!(reshaped(claim), Some((header, span)));
 }
 
 // Property: a diagnostic without the code, a caret, or a handle is left, and no fact is asked about
@@ -426,11 +438,23 @@ fn a_failure_outside_the_gate_asks_no_fact() {
 }
 
 // Property: a mistake that the context reported already is dropped, and another one of the same
-//   class is not.
+//   class is not. Neither is an equal one in another table, which reads alike.
+// Concern: a second table with the same mistake lost its error until the first one was fixed.
+// Handled: the memory holds the check trait of the table beside the mistake, or the place of the
+//   error where two tables share the trait's name.
 #[test]
 fn a_repeated_mistake_is_dropped() {
     let mut emitter = emitter();
     for diag in [failed_check(), repeated_name(), repeated_entry()] {
+        assert!(reshaped(emitter.run_stage(Some(()), &diag)).is_some());
+        assert_eq!(emitter.run_stage(Some(()), &diag), Some(Claim::Drop));
+    }
+    emitter.table = "shop::__CheckApp";
+    let of_a_later_name = TestDiag {
+        caret: Some(CHECKED_LATER),
+        ..repeated_name()
+    };
+    for diag in [failed_check(), of_a_later_name, repeated_entry()] {
         assert!(reshaped(emitter.run_stage(Some(()), &diag)).is_some());
         assert_eq!(emitter.run_stage(Some(()), &diag), Some(Claim::Drop));
     }

@@ -1,6 +1,6 @@
 //! What the context of every output format remembers between diagnostics.
 
-use cargo_cgp_check_tables::CheckMistake;
+use cargo_cgp_check_tables::ReportedCheck;
 use cargo_cgp_entry_generics::EntryMistake;
 use cargo_cgp_rewrite::ComponentNameMap;
 use cargo_cgp_rustc_context::RustcCache;
@@ -39,10 +39,10 @@ pub struct EmitterMemory {
     cgp_impl_misuses: CgpImplMisuses,
     /// The memory behind
     /// [`HasReportedCheckMistakes`](cargo_cgp_check_tables::HasReportedCheckMistakes).
-    reported_check_mistakes: Vec<CheckMistake>,
+    reported_check_mistakes: Vec<ReportedCheck<DefId, Span>>,
     /// The memory behind
     /// [`HasReportedEntryMistakes`](cargo_cgp_entry_generics::HasReportedEntryMistakes).
-    reported_entry_mistakes: Vec<EntryMistake>,
+    reported_entry_mistakes: Vec<(DefId, EntryMistake)>,
     /// The memory behind [`HasReportedHeaders`](cargo_cgp_wiring_names::HasReportedHeaders).
     reported_headers: Vec<DefId>,
     /// The memory behind

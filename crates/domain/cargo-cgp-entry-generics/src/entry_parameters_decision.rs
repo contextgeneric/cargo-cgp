@@ -16,8 +16,8 @@ use crate::{
 };
 
 /// The wiring entry that an `E0207` at `caret` is about, when its key leaves out a parameter that
-/// the entry declares there, or `None` when no such entry is there, which leaves the diagnostic to
-/// the later stages.
+/// the entry declares there, with an impl of the entry, or `None` when no such entry is there,
+/// which leaves the diagnostic to the later stages.
 ///
 /// `<T> GreeterComponent: GreetWith<T>` in the wiring of `Person` lowers to
 /// `impl<T> DelegateComponent<GreeterComponent> for Person`, with an impl of `IsProviderFor`, and
@@ -26,11 +26,11 @@ use crate::{
 /// a parameter there, so the compiler reports each one that the key leaves out, once per impl.
 ///
 /// Postcondition: the mistake names every parameter that the compiler rejects so, so each of those
-/// errors gives the same one. A lifetime is among them when the entry's value uses it. The answer
-/// is `None` when the key has no wording, and for an entry for every key. An entry of a `for` loop
-/// over a namespace whose variable is unbound is none, and neither is a registration that a
-/// `#[default_impl]` writes. A loop over a table that is no namespace to [`CanRecognizeNamespace`]
-/// reads as an entry with the loop's variables.
+/// errors gives the same one, with the same impl. A lifetime is among them when the entry's value
+/// uses it. The answer is `None` when the key has no wording, and for an entry for every key. An
+/// entry of a `for` loop over a namespace whose variable is unbound is none, and neither is a
+/// registration that a `#[default_impl]` writes. A loop over a table that is no namespace to
+/// [`CanRecognizeNamespace`] reads as an entry with the loop's variables.
 #[cgp_fn]
 #[uses(
     CanListParamImpls,
@@ -47,8 +47,11 @@ use crate::{
     CanDescribeNamespaceByOwnName,
     CanPrintTyByOwnName
 )]
-#[use_type(HasSpanType.Span, HasParamImplType.{open ParamImpl})]
-pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryParametersNotInKey> {
+#[use_type(HasSpanType.Span, HasDefIdType.DefId, HasParamImplType.{open ParamImpl})]
+pub fn classify_entry_parameters_not_in_key(
+    &self,
+    caret: Span,
+) -> Option<(DefId, EntryParametersNotInKey)> {
     let impls: Vec<ParamImpl> = self.impls_with_param_at(caret);
     let place = Self::byte_range(caret);
     for found in &impls {
@@ -89,12 +92,13 @@ pub fn classify_entry_parameters_not_in_key(&self, caret: Span) -> Option<EntryP
             name: param.name,
             kind: param.kind,
         });
-        return Some(EntryParametersNotInKey {
+        let mistake = EntryParametersNotInKey {
             table,
             key,
             parameters: parameters.collect(),
             used,
-        });
+        };
+        return Some((found.impl_did, mistake));
     }
     None
 }
