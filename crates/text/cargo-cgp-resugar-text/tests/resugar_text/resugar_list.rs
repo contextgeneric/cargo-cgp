@@ -51,7 +51,7 @@ fn resugars_a_sum_of_fields_to_an_enum() {
     );
 }
 
-// Property: for all products of two or more `Index` fields in order, `resugar_lists` gives
+// Property: for all products of `Index` fields in order, `resugar_lists` gives
 // `Struct!(A, B, ...)`.
 #[test]
 fn resugars_a_product_of_index_fields_to_a_tuple_struct() {
@@ -59,15 +59,19 @@ fn resugars_a_product_of_index_fields_to_a_tuple_struct() {
         resugar_lists("Cons<Field<Index<0>, u64>, Cons<Field<Index<1>, String>, Nil>>").as_deref(),
         Some("Struct!(u64, String)"),
     );
+    assert_eq!(
+        resugar_lists("Cons<Field<Index<0>, u64>, Nil>").as_deref(),
+        Some("Struct!(u64)"),
+    );
 }
 
 // Property: a product whose shape has no exact `Struct!` spelling keeps the plain list form.
 #[test]
-fn a_single_index_field_stays_a_plain_product() {
-    // `Struct!(u64)` is the bare `u64`, so this one-element list has no `Struct!` spelling.
+fn an_index_field_out_of_place_stays_a_plain_product() {
+    // The positions of `Struct!` count from 0.
     assert_eq!(
-        resugar_lists("Cons<Field<Index<0>, u64>, Nil>").as_deref(),
-        Some("Product![Field<Index<0>, u64>]"),
+        resugar_lists("Cons<Field<Index<1>, u64>, Nil>").as_deref(),
+        Some("Product![Field<Index<1>, u64>]"),
     );
 }
 
@@ -101,7 +105,7 @@ fn each_variant_takes_its_shortest_spelling() {
              Either<Field<Symbol!(\"One\"), Cons<Field<Index<0>, u8>, Nil>>, Void>>>>"
         )
         .as_deref(),
-        Some("Enum! { Empty, Pair(u8, u16), Rect { width: f64 }, One(Product![Field<Index<0>, u8>]) }"),
+        Some("Enum! { Empty, Pair(u8, u16), Rect { width: f64 }, One(Struct!(u8)) }"),
     );
 }
 

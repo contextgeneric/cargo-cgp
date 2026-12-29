@@ -59,10 +59,14 @@ fn named_cells_render_as_a_named_struct() {
     );
 }
 
-// Property: a product tagged `Index<0>`, `Index<1>`, and on in order, with at least two cells,
-//   renders as `Struct!(A, B)` (`render_struct_shape`'s doc).
+// Property: a product of one or more cells tagged `Index<0>`, `Index<1>`, and on in order renders
+//   as `Struct!(A, B)` (`render_struct_shape`'s doc).
 #[test]
 fn index_cells_in_order_render_as_a_tuple_struct() {
+    assert_eq!(
+        render_struct_shape(&fields(&[(ShapeTag::Index(0), "u64")])).as_deref(),
+        Some("Struct!(u64)"),
+    );
     assert_eq!(
         render_struct_shape(&fields(&[
             (ShapeTag::Index(0), "u64"),
@@ -73,16 +77,15 @@ fn index_cells_in_order_render_as_a_tuple_struct() {
     );
 }
 
-// Property: a product with a single `Index` cell, a gap or reorder in its positions, mixed tags, an
-//   unwritable name, or no cells has no `Struct!` spelling (`render_struct_shape`'s doc).
+// Property: a product with a gap or reorder in its positions, mixed tags, an unwritable name, or no
+//   cells has no `Struct!` spelling (`render_struct_shape`'s doc).
 #[test]
 fn a_product_with_no_struct_spelling_declines() {
-    // `Struct!(T)` is the bare `T`, so a single `Index` cell has no spelling.
+    // Positions must count up from 0 with no gap.
     assert_eq!(
-        render_struct_shape(&fields(&[(ShapeTag::Index(0), "u64")])),
+        render_struct_shape(&fields(&[(ShapeTag::Index(1), "u8")])),
         None
     );
-    // Positions must count up from 0 with no gap.
     assert_eq!(
         render_struct_shape(&fields(&[
             (ShapeTag::Index(1), "u8"),
@@ -126,9 +129,39 @@ fn a_variant_takes_the_shortest_spelling_of_its_payload() {
     );
     // A payload whose list has no `Struct!` spelling stays the single positional field.
     assert_eq!(
-        render_variant("One", Some("Product![Field<Index<0>, u8>]")),
-        "One(Product![Field<Index<0>, u8>])",
+        render_variant("Late", Some("Product![Field<Index<1>, u8>]")),
+        "Late(Product![Field<Index<1>, u8>])",
     );
+}
+
+// Property: for all types `T`, a payload `Struct!(T)` renders as `V(Struct!(T))`, while one of
+//   several types lends the variant its parentheses (`render_variant`'s doc).
+// Concern: a comma or a bracket inside `T` could make it read as several types.
+// Handled: only a comma outside every bracket and string literal separates two types, and the arrow
+//   of a function type closes no bracket.
+#[test]
+fn a_payload_of_one_unnamed_field_keeps_its_shape() {
+    for one in [
+        "u8",
+        "Pair<u8, u16>",
+        "(u8, u16)",
+        "[Pair<u8, u16>; 2]",
+        "fn(u8, u16) -> u8",
+        "Box<dyn Fn(u8) -> Pair<u8, u16>>",
+        "Struct! { a: u8, b: u16 }",
+        "Struct!(u8, u16)",
+        "Symbol!(\"a, b\")",
+    ] {
+        let payload = format!("Struct!({one})");
+        assert_eq!(
+            render_variant("V", Some(&payload)),
+            format!("V(Struct!({one}))")
+        );
+        for several in [format!("{one}, u8"), format!("u8, {one}")] {
+            let payload = format!("Struct!({several})");
+            assert_eq!(render_variant("V", Some(&payload)), format!("V({several})"));
+        }
+    }
 }
 
 // Property: a payload whose `Struct!` call is not the whole text stays the single positional field
@@ -179,9 +212,12 @@ fn a_sum_with_no_enum_spelling_declines() {
 #[test]
 fn a_delimiter_inside_a_literal_does_not_close_the_shape() {
     assert_eq!(
-        render_variant("V", Some(r#"Struct!(Symbol!("\")"))"#)),
-        r#"V(Symbol!("\")"))"#
+        render_variant("V", Some(r#"Struct!(Symbol!("\")"), u8)"#)),
+        r#"V(Symbol!("\")"), u8)"#
     );
     // The `(` is inside the literal, so the call's own `)` still balances the body.
-    assert_eq!(render_variant("V", Some(r#"Struct!("a(b)"#)), r#"V("a(b)"#);
+    assert_eq!(
+        render_variant("V", Some(r#"Struct!(u8, "a(b)"#)),
+        r#"V(u8, "a(b)"#
+    );
 }

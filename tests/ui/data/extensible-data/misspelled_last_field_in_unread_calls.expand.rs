@@ -134,12 +134,10 @@ impl HasFieldMut<Index<0>> for Label {
     }
 }
 impl HasFields for Label {
-    type Fields = Product![Field<Index<0>, String>];
+    type Fields = Struct!(String);
 }
 impl HasFieldsRef for Label {
-    type FieldsRef<'__a> = Product![Field<Index<0>, &'__a String>]
-    where
-        Self: '__a;
+    type FieldsRef<'__a> = Struct!(&'__a String) where Self: '__a;
 }
 impl FromFields for Label {
     fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {

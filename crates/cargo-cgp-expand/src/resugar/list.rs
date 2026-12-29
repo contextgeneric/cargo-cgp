@@ -5,8 +5,9 @@ use cargo_cgp_item_names::{CONS_TYPE, EITHER_TYPE, FIELD_TYPE, INDEX_TYPE, NIL_T
 use cargo_cgp_shape::shape_name;
 use proc_macro2::{Ident, TokenStream};
 use quote::quote;
+use syn::punctuated::Punctuated;
 use syn::visit_mut::{self, VisitMut};
-use syn::{Expr, ExprLit, GenericArgument, Lit, MacroDelimiter, Type};
+use syn::{Expr, ExprLit, GenericArgument, Lit, Macro, MacroDelimiter, Token, Type};
 
 use crate::resugar::parts::{Delimiter, is_terminator, macro_type, type_args};
 use crate::resugar::symbol::symbol_macro_name;
@@ -70,9 +71,9 @@ enum Tag {
 
 /// The `Struct!` a product of `Field` cells becomes, or `None` when it has no exact spelling.
 ///
-/// Every tag a writable name gives `Struct! { a: A }`. Every tag an `Index`, counting up from 0
-/// with at least two cells, gives `Struct!(A, B)`. A single `Index` cell has no spelling, because
-/// `Struct!(T)` is the bare `T`, and neither has a list that mixes the tags or skips a position.
+/// Every tag a writable name gives `Struct! { a: A }`. Every tag an `Index`, counting up from 0,
+/// gives `Struct!(A, B)`, also for one cell. A list that mixes the tags or skips a position has no
+/// spelling.
 fn struct_shape(elements: &[Type]) -> Option<Type> {
     let cells = field_cells(elements)?;
 
@@ -87,9 +88,6 @@ fn struct_shape(elements: &[Type]) -> Option<Type> {
         return Some(macro_type("Struct", Delimiter::Brace, quote!(#(#fields),*)));
     }
 
-    if cells.len() < 2 {
-        return None;
-    }
     let positional = cells
         .iter()
         .enumerate()
@@ -108,8 +106,9 @@ fn struct_shape(elements: &[Type]) -> Option<Type> {
 /// The `Enum!` a sum of named `Field` cells becomes, or `None` when it has no exact spelling.
 ///
 /// Each variant takes the shortest of its equivalent spellings: a `Nil` payload is a unit variant,
-/// a payload already folded to `Struct! { … }` or `Struct!(…)` lends the variant its braces or
-/// parentheses, and any other payload is the single positional field of `V(T)`.
+/// a payload already folded to `Struct! { … }` or `Struct!(A, B)` lends the variant its braces or
+/// parentheses, and any other payload is the single field of `V(T)`. So is `Struct!(T)`, since the
+/// payload of `V(T)` is the bare `T` and not a list.
 fn enum_shape(elements: &[Type]) -> Option<Type> {
     let variants = field_cells(elements)?
         .into_iter()
@@ -136,12 +135,20 @@ fn variant(name: &Ident, payload: &Type) -> TokenStream {
         let body = &shape.mac.tokens;
         match shape.mac.delimiter {
             MacroDelimiter::Brace(_) => return quote!(#name { #body }),
-            MacroDelimiter::Paren(_) => return quote!(#name(#body)),
-            MacroDelimiter::Bracket(_) => {}
+            MacroDelimiter::Paren(_) if has_several_types(&shape.mac) => {
+                return quote!(#name(#body));
+            }
+            MacroDelimiter::Paren(_) | MacroDelimiter::Bracket(_) => {}
         }
     }
 
     quote!(#name(#payload))
+}
+
+/// Whether `shape`, a `Struct!(…)` call, holds more than one type.
+fn has_several_types(shape: &Macro) -> bool {
+    let types = shape.parse_body_with(Punctuated::<Type, Token![,]>::parse_terminated);
+    types.is_ok_and(|types| types.len() > 1)
 }
 
 /// Interpret every element as a `Field<Tag, Value>` cell whose tag is a writable `Symbol!` name or
