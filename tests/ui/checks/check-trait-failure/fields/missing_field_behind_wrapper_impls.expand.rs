@@ -3,10 +3,9 @@
 //!
 //! The provider asks for `Json<Page<App>>: IntoResponse`. The impl for `Json<Body>` needs
 //! `Body: Serialize`, and the one for `Page<App>` needs the getter `HasTitle` of `App`, which lacks
-//! the field `title`. The message ends at the bound of the provider, and does not name the field.
+//! the field `title`. The message names the field, and the chain has both impls.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

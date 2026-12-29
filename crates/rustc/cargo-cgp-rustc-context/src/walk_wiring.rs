@@ -2,7 +2,7 @@
 
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
-use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl};
+use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl, ReadImplSubject};
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
     HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
@@ -11,14 +11,14 @@ use cargo_cgp_rustc_walk::{
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
-    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent, KeepInCache,
-    LifetimeEraserComponent, MisdirectedImplReaderComponent, NodeKeeperComponent,
-    NodeKeyBuilderComponent, NodeKeyTypeProviderComponent, ObligationComparerComponent,
-    ObligationFingerprinterComponent, ObligationLabelerComponent, ObligationMeasurerComponent,
-    OpenLookupTrimmerComponent, OpenTypeRecognizerComponent, OverflowCheckerComponent,
-    ProjectionMismatchFinderComponent, ProviderCheckRecognizerComponent,
-    TableLookupRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
-    TypeHeadReaderComponent, UseMaxDepth,
+    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent,
+    ImplSubjectRecognizerComponent, KeepInCache, LifetimeEraserComponent,
+    MisdirectedImplReaderComponent, NodeKeeperComponent, NodeKeyBuilderComponent,
+    NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
+    ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
+    OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
+    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
+    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -31,6 +31,7 @@ delegate_components! {
         ProviderCheckRecognizerComponent: RecognizeCheckTraits,
         FieldAccessRecognizerComponent: RecognizeHasField,
         FieldHolderRecognizerComponent: ReadHolderKind,
+        ImplSubjectRecognizerComponent: ReadImplSubject,
         FingerprintTypeProviderComponent: UseType<Fingerprint>,
         NodeKeyTypeProviderComponent: UseType<NodeKey>,
         LifetimeEraserComponent: EraseRegions,
@@ -59,6 +60,7 @@ check_components! {
         ProviderCheckRecognizerComponent,
         FieldAccessRecognizerComponent,
         FieldHolderRecognizerComponent,
+        ImplSubjectRecognizerComponent,
         FingerprintTypeProviderComponent,
         NodeKeyTypeProviderComponent,
         LifetimeEraserComponent,

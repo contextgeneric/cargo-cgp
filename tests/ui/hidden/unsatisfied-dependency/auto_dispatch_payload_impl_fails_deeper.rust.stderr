@@ -1,19 +1,19 @@
 error[E0599]: the method `area` exists for enum `Shape`, but its trait bounds were not satisfied
-    --> src/main.rs:39:35
+    --> src/main.rs:38:35
      |
-  17 | pub struct Opaque;
+  16 | pub struct Opaque;
      | ----------------- doesn't satisfy `Opaque: std::fmt::Display`
 ...
-  34 | pub enum Shape {
+  33 | pub enum Shape {
      | -------------- method `area` not found for this enum because it doesn't satisfy `Shape: HasArea`
 ...
-  39 |     let _ = Shape::Circle(Circle).area();
+  38 |     let _ = Shape::Circle(Circle).area();
      |                                   ^^^^ method cannot be called on `Shape` due to unsatisfied trait bounds
      |
 note: trait bound `Opaque: std::fmt::Display` was not satisfied
-    --> src/main.rs:24:9
+    --> src/main.rs:23:9
      |
-  24 | impl<T: Display> HasArea for Labelled<T> {
+  23 | impl<T: Display> HasArea for Labelled<T> {
      |         ^^^^^^^  -------     -----------
      |         |
      |         unsatisfied trait bound introduced here
@@ -23,17 +23,17 @@ note: the trait `std::fmt::Display` must be implemented
 1254 | pub trait Display: PointeeSized {
      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: the method `area` exists on the type `Circle`
-    --> src/main.rs:31:5
+    --> src/main.rs:30:5
      |
-  31 |     fn area(&self) -> f64;
+  30 |     fn area(&self) -> f64;
      |     ^^^^^^^^^^^^^^^^^^^^^^
      = help: items from traits can only be used if the trait is implemented and in scope
 note: `HasArea` defines an item `area`, perhaps you need to implement it
-    --> src/main.rs:30:1
+    --> src/main.rs:29:1
      |
-  30 | pub trait HasArea {
+  29 | pub trait HasArea {
      | ^^^^^^^^^^^^^^^^^
-  31 |     fn area(&self) -> f64;
+  30 |     fn area(&self) -> f64;
      |
 
 For more information about this error, try `rustc --explain E0599`.

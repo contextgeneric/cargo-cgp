@@ -2,12 +2,11 @@
 //! A `#[cgp_auto_dispatch]` payload whose own impl of the trait needs a bound its argument lacks.
 //!
 //! `Labelled<T>` implements `HasArea` only when `T: Display`, and the variant holds
-//! `Labelled<Opaque>`. rustc's notes name the unmet `Opaque: Display`. The tool leads with
-//! ``[CGP-E003] the trait bound `Labelled<Opaque>: HasArea` is not satisfied`` and stops there,
-//! since the walk does not descend a payload's own impl. It loses rustc's cause, `Opaque: Display`.
+//! `Labelled<Opaque>`. The headline names the unmet `Opaque: Display`, as rustc's notes do, and the
+//! chain leads to it through the payload's own impl. No `help` asks to implement `HasArea` for the
+//! payload, which has it.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

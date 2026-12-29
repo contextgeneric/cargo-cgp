@@ -1,13 +1,17 @@
-error[E0277]: [CGP-E001] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
-  --> src/main.rs:73:9
+error[E0277]: [CGP-E001] missing field `title` on `App`
+  --> src/main.rs:72:9
    |
-73 |         RequestHandlerComponent,
+72 |         RequestHandlerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
+   = note: root cause: [CGP-E110] missing field `title` on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanHandle` for context `App`
              └─ [CGP-E102] provider trait impl `RequestHandler` with context `App` for provider `RespondWithPage`
-               └─ [CGP-E117] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
+               └─ [CGP-E104] trait impl `IntoResponse` for `Json<Page<App>>`
+                 └─ [CGP-E104] trait impl `Serialize` for `Page<App>`
+                   └─ [CGP-E104] trait impl `HasTitle` for `App`
+                     └─ [CGP-E110] missing field `title` on `App`
+   = help: add the field `title: String` to `App`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -82,6 +82,10 @@ These are the questions:
   `CanRecognizeFieldAccess` whether it reads a field.
 - **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
   requirement on it is followed there.
+- **Requirements on other types:** `CanRecognizeImplSubject` asks whether the impl behind a
+  requirement is written for types of one form, such as `Json<T>`. Such an impl says what the type
+  needs, where one for every type may match by chance. `CanRecognizeFieldHolder` asks whether a type
+  can have a field that a getter reads.
 - **Nodes that it has met:** `CanEraseLifetimes` leaves the lifetimes out of a requirement, so the
   walk notices that it meets one again also when a lifetime differs. `CanBuildNodeKey` gives the key
   by which the walk keeps what it found below a requirement for one context. `CanFingerprint` gives a

@@ -2,11 +2,10 @@
 //! A bound on a wrapper type whose impl of the trait needs a trait of what the wrapper holds.
 //!
 //! The provider asks for `Json<Receipt>: IntoResponse`. The impl for `Json<Body>` needs
-//! `Body: Serialize`, which `Receipt` does not implement. The message ends at the bound of the
-//! provider, although an impl is there for it, and loses rustc's cause, `Receipt: Serialize`.
+//! `Body: Serialize`, which `Receipt` does not implement. That is the cause, since an impl is there
+//! for the bound of the provider. The chain names that impl.
 //!
 //! CGP error class: unsatisfied ordinary trait bound (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/ordinary-trait-bound.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -336,10 +336,49 @@ fn outcome(step: NodeStep<TestFactCx>) -> Result<Vec<TestBound>, Vec<String>> {
     }
 }
 
-// Property: a requirement on another type leads on to the same trait, to what belongs to the
-//   context, and to a field of the type itself. A provider for another context, a field of a third
-//   type, another data trait, and any other bound are not followed. A requirement that leads to
-//   none of the first kinds is itself the cause.
+// Property: a requirement on another type leads to each unmet clause of an impl that names the form
+//   of the type, and is the cause where such an impl leaves none. A look-up in a namespace is the
+//   cause itself, also where the entry comes from a loop over another one.
+// Property: an associated type of any trait that such an impl requires to be another one is a cause
+//   beside those clauses.
+#[test]
+fn an_impl_for_the_type_leads_to_every_clause() {
+    let node = bound("IsPriced", PLAIN, &[]);
+    let looked_up = bound("ShopNamespace", PLAIN, &[Named("Table")]);
+    let cx = TestFactCx {
+        for_types: vec![node, looked_up],
+        ..program(|_| None)
+    };
+    let follow = |at, bounds| outcome(cx.followable_children(at, None, APP, at, bounds));
+    let clauses = vec![
+        bound("Clone", Named("Spare"), &[]),
+        bound("HasBuilder", PLAIN, &[]),
+        bound("HasName", APP, &[]),
+        bound("HasField", Named("Kind"), &[Named("price")]),
+    ];
+    assert_eq!(follow(node, clauses.clone()), Ok(clauses.clone()));
+    let itself = |cause: &str| Err(vec![cause.to_owned()]);
+    assert_eq!(follow(node, Vec::new()), itself("IsPriced of Plain"));
+    let registered = vec![bound("DefaultImpls1", Named("Spare"), &[])];
+    let cause = itself("ShopNamespace<Table> of Plain");
+    assert_eq!(follow(looked_up, registered), cause);
+    let cx = TestFactCx {
+        mismatches: vec![(node, bound("HasUnit", Named("Spare"), &[]))],
+        ..cx
+    };
+    let NodeStep::<TestFactCx>::DescendBeside(children, own) =
+        cx.followable_children(node, None, APP, node, clauses.clone())
+    else {
+        panic!("the clauses and the mismatch are both followed");
+    };
+    assert_eq!(children, clauses);
+    assert_eq!(causes(&own), ["HasUnit of Spare is no u8"]);
+}
+
+// Property: a requirement on another type, met by a blanket impl alone, leads on to the same trait,
+//   to what belongs to the context, and to a field of the type itself. A provider for another
+//   context, a field of a third type, another data trait, and any other bound are not followed. A
+//   requirement that leads to none of the first kinds is itself the cause.
 #[test]
 fn a_requirement_on_another_type_leads_to_the_context_alone() {
     let node = bound("IsPriced", PLAIN, &[]);

@@ -1471,6 +1471,7 @@ dependencies = [
  "cargo-cgp-rustc-keys",
  "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-misdirected-impls",
+ "cargo-cgp-rustc-namespaces",
  "cargo-cgp-rustc-partial",
  "cargo-cgp-rustc-render",
  "cargo-cgp-rustc-solver",

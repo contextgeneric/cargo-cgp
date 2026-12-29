@@ -63,8 +63,10 @@ pub mod node_step_types {
     CanCheckDerive,
     CanReadMisdirectedImpl,
     CanFindProjectionMismatch,
+    CanRecognizeNamespace,
     CanRecognizeFieldAccess,
     CanRecognizeFieldHolder,
+    CanRecognizeImplSubject,
     CanFindOwnCause,
     CanExplainFailedCheck
 )]
@@ -73,16 +75,16 @@ pub mod select_node_children {
     use cargo_cgp_facts::{
         BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadDispatchStep,
         CanReadDispatchWalk, CanReadImplObligations, CanReadTraitRef, CanRecognizeDataTrait,
-        HasBoundPartsType, HasDefIdType, HasObligationType, HasProjectionMismatchType,
-        HasTraitRefType, HasTyType, ProjectionMismatch,
+        CanRecognizeNamespace, HasBoundPartsType, HasDefIdType, HasObligationType,
+        HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
     };
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
     use crate::{
         CanCheckOverflow, CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch,
         CanJudgeObligation, CanReadMisdirectedImpl, CanRecognizeFieldAccess,
-        CanRecognizeFieldHolder, HasFingerprintType, HasNodeStepType, HasSubResultType, NodeStep,
-        SubResult,
+        CanRecognizeFieldHolder, CanRecognizeImplSubject, HasFingerprintType, HasNodeStepType,
+        HasSubResultType, NodeStep, SubResult,
     };
 
     /// Choose what the node `erased` does: the context-wiring leaf, a misdirected provider's own
@@ -254,11 +256,18 @@ pub mod select_node_children {
             .collect()
     }
 
-    /// What a node that is not descendable does with its `unmet` clauses: it follows the ones
-    /// below, or ends as a terminal leaf.
+    /// What a node that is not descendable does with its `unmet` clauses: it follows all or some of
+    /// them, or ends as a terminal leaf.
     ///
-    /// A foreign-type bound is normally the terminal root cause, and the descent must not wander
-    /// into whatever `std` blanket impl happens to satisfy it. These exceptions are followed:
+    /// All of them are followed where the impl names the form of the type, as the one for `Json<T>`
+    /// does (`is_met_by_impl_for_type`). It says what such a type needs, so what it lacks is the
+    /// cause, and so is an associated type that the impl requires to be another one than it is. An
+    /// entry of a namespace says nothing of the kind: it is an impl for its key, and a look-up that
+    /// fails there lacks an entry.
+    ///
+    /// A blanket impl takes any type, and `std` has some that only happen to match, as
+    /// `impl<F: FnPtr> Eq for F` does for `f64: Eq`. There the bound itself is normally the cause.
+    /// Only these clauses of a blanket impl are followed:
     ///
     /// - a CGP getter or blanket trait on a non-context type whose blanket impl depends on the
     ///   *context*, so the real cause surfaces and de-duplicates;
@@ -286,11 +295,13 @@ pub mod select_node_children {
             trait_did: this_trait,
             owner,
         } = self.asked_parts(erased);
+        let for_type = !self.is_namespace(this_trait) && self.is_met_by_impl_for_type(erased);
         let has_fields = self.can_have_fields(owner);
         let followable: Vec<_> = unmet
             .into_iter()
             .filter(|nested| {
-                self.asked_parts(*nested).trait_did == this_trait
+                for_type
+                    || self.asked_parts(*nested).trait_did == this_trait
                     || self.is_step_at_variant(*nested)
                     || (has_fields
                         && self.is_has_field(*nested)
@@ -300,9 +311,12 @@ pub mod select_node_children {
             })
             .collect();
         let leaf_ref = self.trait_ref_of(erased);
-        let mismatch = self
-            .own_field_mismatch(erased)
-            .map(|mismatch| self.projection_result(erased, leaf_ref, context, mismatch, self_fp));
+        let mismatch = if for_type {
+            self.projection_mismatch(erased)
+        } else {
+            self.own_field_mismatch(erased)
+        }
+        .map(|mismatch| self.projection_result(erased, leaf_ref, context, mismatch, self_fp));
         match (followable.is_empty(), mismatch) {
             (true, None) => {
                 NodeStep::Terminal(self.terminal_result(erased, leaf_ref, parent, context, self_fp))

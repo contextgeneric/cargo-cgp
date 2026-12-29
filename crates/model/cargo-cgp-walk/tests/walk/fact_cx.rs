@@ -79,6 +79,8 @@ pub struct TestFactCx {
     pub impls: Impls,
     /// The obligations that hold.
     pub holding: Vec<TestBound>,
+    /// The requirements whose impl names the form of their type.
+    pub for_types: Vec<TestBound>,
     /// The requirements whose impl needs an associated type to be another one, with that type.
     pub mismatches: Vec<(TestBound, TestBound)>,
     /// The provider obligations whose impl names the consumer trait: the bounds of that impl.
@@ -125,6 +127,7 @@ pub fn program(impls: Impls) -> TestFactCx {
     TestFactCx {
         impls,
         holding: Vec::new(),
+        for_types: Vec::new(),
         mismatches: Vec::new(),
         misdirected: Vec::new(),
         own_causes: Vec::new(),
@@ -385,11 +388,31 @@ impl FieldAccessRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl NamespaceRecognizer {
+    fn is_namespace(&self, trait_did: DefId) -> bool {
+        trait_did == "ShopNamespace"
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl FieldHolderRecognizer {
     fn can_have_fields(&self, ty: Ty) -> bool {
         // `Kind` is the one enum.
         ![Named("Kind"), Named("u8")].contains(&ty)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl ImplSubjectRecognizer {
+    fn is_met_by_impl_for_type(
+        &self,
+        #[implicit] for_types: &Vec<TestBound>,
+        obligation: Obligation,
+    ) -> bool {
+        for_types.contains(&obligation)
     }
 }
 
@@ -710,6 +733,8 @@ delegate_components! {
             ProviderCheckRecognizerComponent,
             FieldAccessRecognizerComponent,
             FieldHolderRecognizerComponent,
+            NamespaceRecognizerComponent,
+            ImplSubjectRecognizerComponent,
             LifetimeEraserComponent,
             ObligationFingerprinterComponent,
             NodeKeyBuilderComponent,
