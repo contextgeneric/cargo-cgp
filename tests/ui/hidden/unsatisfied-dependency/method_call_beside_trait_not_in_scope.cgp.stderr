@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `ReportShowerComponent` on `App`
+  --> src/main.rs:63:14
+   |
+63 |     app.show(&1_u8)
+   |              ^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ReportShowerComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShowReport<u8>` for context `App`
+             └─ [CGP-E113] missing wiring for `ReportShowerComponent` on `App`
+   = help: wire `ReportShowerComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

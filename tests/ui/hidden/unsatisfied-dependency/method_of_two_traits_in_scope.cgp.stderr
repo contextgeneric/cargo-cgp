@@ -1,0 +1,63 @@
+error[E0599]: [CGP-E001] missing wiring for `WideFormatterComponent` on `App`
+   --> src/main.rs:103:17
+    |
+103 |     let _ = app.format(1_u32);
+    |                 ^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `WideFormatterComponent` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanFormatWide<u32>` for context `App`
+              └─ [CGP-E113] missing wiring for `WideFormatterComponent` on `App`
+    = help: wire `WideFormatterComponent` to a provider in the wiring of `App`
+
+error[E0599]: [CGP-E001] missing field `separator` on `App`
+   --> src/main.rs:104:17
+    |
+104 |     let _ = app.print(1_u32);
+    |                 ^^^^^
+    |
+    = note: root cause: [CGP-E110] missing field `separator` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanPrintPlain<u32>` for context `App`
+              └─ [CGP-E102] provider trait impl `PlainPrinter<u32>` with context `App` for provider `WithSeparator`
+                └─ [CGP-E110] missing field `separator` on `App`
+    = help: add the field `separator` to `App`
+
+error[E0599]: [CGP-E001] missing wiring for `BellGreeterComponent` on `App`
+   --> src/main.rs:108:17
+    |
+108 |     let _ = app.greet();
+    |                 ^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `BellGreeterComponent` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanGreetByBell` for context `App`
+              └─ [CGP-E113] missing wiring for `BellGreeterComponent` on `App`
+    = help: wire `BellGreeterComponent` to a provider in the wiring of `App`
+
+error[E0599]: [CGP-E001] missing field `name` on `App`
+   --> src/main.rs:109:17
+    |
+109 |     let _ = app.wave();
+    |                 ^^^^
+    |
+    = note: root cause: [CGP-E110] missing field `name` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `App`
+              └─ [CGP-E102] provider trait impl `Waver` with context `App` for provider `WithName`
+                └─ [CGP-E110] missing field `name` on `App`
+    = help: add the field `name` to `App`
+
+error[E0599]: [CGP-E001] missing wiring for `WidePrinterComponent` on `App`
+   --> src/main.rs:115:17
+    |
+115 |     let _ = app.print(value);
+    |                 ^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `WidePrinterComponent` on `App`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanPrintWide<_>` for context `App`
+              └─ [CGP-E113] missing wiring for `WidePrinterComponent` on `App`
+    = help: wire `WidePrinterComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0599`.
