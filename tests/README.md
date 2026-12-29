@@ -215,7 +215,8 @@ declare several. The auxiliary crates and the fixtures they back:
   `#[handle_error]` call: `error_backend_path_without_namespace`,
   `error_backend_wired_by_key_without_context`, and `user_error_raised_through_generic_source`.
 
-One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
+One mistake compiles clean under the tool: two namespaces that inherit from each other, while no
+context uses them, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).
 Stable `rustc` rejects it with an `E0275` overflow, but the pinned nightly uses the next-generation
 trait solver, which accepts it, so both snapshots are empty. It is a *missing* error rather than a
