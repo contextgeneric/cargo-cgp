@@ -1,0 +1,9 @@
+error[E0119]: conflicting implementations of trait `AppNamespace<_>` for type `DelegateComponentKey`
+  --> src/main.rs:56:9
+   |
+55 |         DelegateComponentKey: GreetHello,
+   |         -------------------- first implementation here
+56 |         DelegateComponentKey: GreetGoodbye,
+   |         ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `DelegateComponentKey`
+
+For more information about this error, try `rustc --explain E0119`.
