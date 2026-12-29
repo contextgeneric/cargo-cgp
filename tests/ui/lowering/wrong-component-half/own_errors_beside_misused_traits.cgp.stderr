@@ -1,0 +1,33 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:34:6
+   |
+34 | impl CanGreet {
+   |      ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:44:9
+   |
+44 | impl<T> CanGreet {
+   |         ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0107]: [CGP-E032] `CanLoad` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Loader`
+  --> src/main.rs:49:6
+   |
+49 | impl CanLoad {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Loader` (not `impl CanLoad`)
+
+error[E0107]: [CGP-E034] `CanCalculateArea` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `AreaCalculator`
+  --> src/main.rs:57:23
+   |
+57 | #[use_provider(Inner: CanCalculateArea)]
+   |                       ^^^^^^^^^^^^^^^^
+   |
+   = help: name the provider trait in the bound, idiomatically `#[use_provider(… : AreaCalculator)]` (not the consumer trait `CanCalculateArea`)
+
+For more information about this error, try `rustc --explain E0107`.

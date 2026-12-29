@@ -1,0 +1,182 @@
+error[E0425]: cannot find type `CanGreetComponent` in module `shop`
+  --> src/main.rs:45:12
+   |
+45 | impl shop::CanGreet {
+   |            ^^^^^^^^ not found in `shop`
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:19:21
+   |
+19 |     #[cgp_component(Greeter)]
+   |                     ^^^^^^^
+help: a struct with a similar name exists
+   |
+45 - impl shop::CanGreet {
+45 + impl shop::GreeterComponent {
+   |
+
+error[E0425]: cannot find type `CanReadComponent` in this scope
+  --> src/main.rs:54:17
+   |
+54 | impl<'a, T: 'a> CanRead<'a, T> {
+   |                 ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+54 | impl<'a, T: 'a, CanReadComponent> CanRead<'a, T> {
+   |               ++++++++++++++++++
+
+error[E0425]: cannot find type `CanShowComponent` in this scope
+  --> src/main.rs:59:9
+   |
+59 | impl<T> CanShow<Vec<T>> {
+   |         ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+59 | impl<T, CanShowComponent> CanShow<Vec<T>> {
+   |       ++++++++++++++++++
+
+error[E0425]: cannot find type `CanShowKey` in module `shop`
+  --> src/main.rs:64:32
+   |
+64 | #[cgp_impl(new ShowByte: shop::CanShowKey)]
+   |                                ^^^^^^^^^^ not found in `shop`
+   |
+note: similarly named trait `CanShow` defined here
+  --> src/main.rs:32:5
+   |
+32 |     pub trait CanShow<T> {
+   |     ^^^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+64 - #[cgp_impl(new ShowByte: shop::CanShowKey)]
+64 + #[cgp_impl(new ShowByte: shop::CanShow)]
+   |
+
+error[E0425]: cannot find type `CanRunComponent` in this scope
+  --> src/main.rs:78:26
+   |
+78 | run_with!(RunByArgument, CanRun);
+   |                          ^^^^^^ not found in this scope
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:45:12
+   |
+45 | impl shop::CanGreet {
+   |            ^^^^^^^^ expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:15
+   |
+20 |     pub trait CanGreet {
+   |               ^^^^^^^^
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:54:17
+   |
+54 | impl<'a, T: 'a> CanRead<'a, T> {
+   |                 ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:27:15
+   |
+27 |     pub trait CanRead<'a, T: 'a> {
+   |               ^^^^^^^     -
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:59:9
+   |
+59 | impl<T> CanShow<Vec<T>> {
+   |         ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:32:15
+   |
+32 |     pub trait CanShow<T> {
+   |               ^^^^^^^ -
+
+error[E0107]: trait takes 1 generic argument but 2 generic arguments were supplied
+  --> src/main.rs:65:6
+   |
+65 | impl CanShow<u8> {
+   |      ^^^^^^^ expected 1 generic argument
+   |
+note: trait defined here, with 1 generic parameter: `T`
+  --> src/main.rs:32:15
+   |
+32 |     pub trait CanShow<T> {
+   |               ^^^^^^^ -
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:78:26
+   |
+71 |           #[cgp_impl(new $provider)]
+   |  ___________________________________-
+72 | |         impl $trait_name {
+73 | |             fn run(&self) {}
+...  |
+78 | | run_with!(RunByArgument, CanRun);
+   | |                          ^^^^^-
+   | |__________________________|____|
+   |                            |    help: remove the unnecessary generics
+   |                            expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:37:15
+   |
+37 |     pub trait CanRun {
+   |               ^^^^^^
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:44:1
+   |
+44 | #[cgp_impl(new GreetByte)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetByte` type and use it in the type definition
+   |
+44 | #[cgp_impl(new GreetByte<__Context__>)]
+   |                         +++++++++++++
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:48:5
+   |
+23 |         fn greet(&self) -> Self::Out;
+   |         ----------------------------- `&self` used in trait
+...
+48 |     fn greet(&self) -> Self::Out {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0186]: method `run` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:73:13
+   |
+38 |         fn run(&self);
+   |         -------------- `&self` used in trait
+...
+69 | macro_rules! run_with {
+...
+73 |             fn run(&self) {}
+   |             ^^^^^^^^^^^^^ expected `&self` in impl
+...
+78 | run_with!(RunByArgument, CanRun);
+   | -------------------------------- in this macro invocation
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:71:9
+   |
+71 |         #[cgp_impl(new $provider)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+...
+78 | run_with!(RunByArgument, CanRun);
+   | -------------------------------- in this macro invocation
+   |
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `run_with` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `RunByArgument` type and use it in the type definition
+   |
+78 | run_with!(RunByArgument<__Context__>, CanRun);
+   |                        +++++++++++++
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

@@ -1,0 +1,48 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:45:12
+   |
+45 | impl shop::CanGreet {
+   |            ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0107]: [CGP-E032] `CanRead` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Reader`
+  --> src/main.rs:54:17
+   |
+54 | impl<'a, T: 'a> CanRead<'a, T> {
+   |                 ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Reader<'a, T>` (not `impl CanRead<'a, T>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:59:9
+   |
+59 | impl<T> CanShow<Vec<T>> {
+   |         ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<Vec<T>>` (not `impl CanShow<Vec<T>>`)
+
+error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
+  --> src/main.rs:65:6
+   |
+65 | impl CanShow<u8> {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Shower<u8>` (not `impl CanShow<u8>`)
+
+error[E0107]: [CGP-E032] `CanRun` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Runner`
+  --> src/main.rs:78:26
+   |
+78 | run_with!(RunByArgument, CanRun);
+   |                          ^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Runner` (not `impl CanRun`)
+
+error[E0425]: cannot find type `CanRunComponent` in this scope
+  --> src/main.rs:78:26
+   |
+78 | run_with!(RunByArgument, CanRun);
+   |                          ^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0107, E0425.
+For more information about an error, try `rustc --explain E0107`.
