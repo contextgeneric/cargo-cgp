@@ -14,7 +14,7 @@ use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
 use crate::holds::{holds, holds_projection};
-use crate::{impls_concrete_first, match_impl};
+use crate::{match_impl, matched_impl};
 
 /// When the impl that satisfies `pred`'s trait obligation carries an unmet associated-type
 /// projection, return it. The walk's trait clauses do not lead to such a failure, since the trait
@@ -29,39 +29,18 @@ use crate::{impls_concrete_first, match_impl};
 /// more specific classification and the one whose leaf can name the struct field to fix; the walk
 /// reports a single leaf per node either way, as it always has.
 ///
-/// Matches each impl as [`impl_where_obligations`](super::impl_where_obligations) does
+/// Takes the impl that [`impl_where_obligations`](super::impl_where_obligations) does
 /// ([`match_impl`]), but keeps the projection predicates rather than the trait ones, and leaves
 /// each projection un-normalized so its `<.. as Trait>::Assoc` alias survives for the hold check.
 pub fn projection_mismatch<'tcx>(
     tcx: TyCtxt<'tcx>,
     pred: ty::PolyTraitClause<'tcx>,
 ) -> Option<ProjectionMismatch<RustcFactTypes<'tcx>>> {
-    // Prefer a concrete-`Self` impl, falling back to a blanket, exactly as
-    // `impl_where_obligations` does. For a provider trait both the concrete provider impl (which
-    // carries the projection) and the delegation blanket (`impl<.., P> Provider<..> for P`, which
-    // does not) unify with the obligation, and only the concrete one is authoritative, matching the
-    // blanket first would wrongly report no mismatch. But a getter trait's *only* impl is itself a
-    // blanket (`impl<C: HasField<..>> HasName for C`), and that one *does* carry the projection, so
-    // a blanket is deferred, not skipped outright.
-    for impl_did in impls_concrete_first(tcx, pred.def_id()) {
-        if let Some(result) = impl_projection_mismatch(tcx, pred, impl_did) {
-            return result;
-        }
-    }
-    None
-}
-
-/// Test one impl for [`projection_mismatch`]: `None` when the impl does not unify with `pred`,
-/// `Some(None)` when it unifies but carries no unmet projection, and `Some(Some(mismatch))` for the
-/// unmet projection it does carry.
-fn impl_projection_mismatch<'tcx>(
-    tcx: TyCtxt<'tcx>,
-    pred: ty::PolyTraitClause<'tcx>,
-    impl_did: DefId,
-) -> Option<Option<ProjectionMismatch<RustcFactTypes<'tcx>>>> {
+    let trait_ref = pred.map_bound(|p| p.trait_ref);
+    let impl_did = matched_impl(tcx, trait_ref)?;
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
     let ocx = ObligationCtxt::new(&infcx);
-    let impl_args = match_impl(&ocx, pred.map_bound(|p| p.trait_ref), impl_did)?;
+    let impl_args = match_impl(&ocx, trait_ref, impl_did)?;
 
     // Keep each projection un-normalized so its `<.. as Trait>::Assoc` alias survives;
     // `skip_norm_wip` unwraps without normalizing, unlike the `ocx.normalize` the trait-clause walk
@@ -71,8 +50,7 @@ fn impl_projection_mismatch<'tcx>(
         .instantiate(tcx, impl_args)
         .into_iter()
         .map(|(predicate, _)| infcx.deeply_resolve_ignoring_regions(predicate.skip_norm_wip()));
-    // Unified with the impl; report whatever mismatch it carried, if any.
-    Some(unmet_projection(tcx, clauses))
+    unmet_projection(tcx, clauses)
 }
 
 /// The first unmet associated-type projection among an impl's instantiated `clauses`: a `HasField`

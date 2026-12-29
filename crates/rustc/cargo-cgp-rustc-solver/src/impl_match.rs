@@ -13,66 +13,48 @@ use rustc_span::DUMMY_SP;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::{resolve_fixed_projections, unknowns_to_placeholders, written_order};
+use crate::{matched_impl, resolve_fixed_projections, unknowns_to_placeholders, written_order};
 
 /// The instantiated `where`-clause trait obligations of the impl that would satisfy `obligation`
 /// (its direct dependencies), or `None` when no impl matches at all (so the caller can treat the
-/// obligation as a terminal leaf). Found by unifying `obligation` with each candidate impl's trait
-/// ref ([`match_impl`]), then instantiating and normalizing that impl's predicates. `Some(vec![])`
-/// means an impl matched but carries no trait-clause `where` obligations.
-///
-/// A **concrete-`Self`** impl (one whose declared `Self` is a struct/enum, like the
-/// `#[cgp_provider]` impl `impl ValueDeserializer<…> for DeserializeRecordFields`) is preferred
-/// over a **blanket** one (whose `Self` is a bare type parameter, like the CGP delegation blanket
-/// `impl<P: DelegateComponent> ValueDeserializer<…> for P`). Both unify with a provider obligation
-/// such as `DeserializeRecordFields: ValueDeserializer<…>`, but only the specific impl's
-/// `where`-clauses lead to the real cause; the blanket's lead to a
-/// `DeserializeRecordFields: DelegateComponent` dead-end, since a leaf provider does not delegate.
-/// A blanket impl is used only when no concrete-`Self` one matches, the usual case for an
-/// obligation whose `Self` *is* the context (`App: CanUseComponent<…>` has only the blanket).
+/// obligation as a terminal leaf). The impl is the one that [`matched_impl`] chooses, whose
+/// predicates are then instantiated and normalized. `Some(vec![])` means an impl matched but
+/// carries no trait-clause `where` obligations.
 pub fn impl_where_obligations<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
 ) -> Option<Vec<ty::PolyTraitClause<'tcx>>> {
     let param_env = ty::ParamEnv::empty();
+    let trait_ref = obligation.map_bound(|p| p.trait_ref);
+    let impl_did = matched_impl(tcx, trait_ref)?;
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let impl_args = match_impl(&ocx, trait_ref, impl_did)?;
 
-    for impl_did in impls_concrete_first(tcx, obligation.def_id()) {
-        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        let ocx = ObligationCtxt::new(&infcx);
-        let Some(impl_args) = match_impl(&ocx, obligation.map_bound(|p| p.trait_ref), impl_did)
-        else {
-            continue;
-        };
-
-        // Read the clauses in written order, so the causes they lead to are reported in it.
-        let raw = written_order_clauses(tcx, impl_did, impl_args);
-        // Register every predicate so the solver can propagate the constraints that *do* hold onto
-        // the impl's otherwise-free parameters, before any single one is read. A record
-        // deserializer's `Record: HasOptionalBuilder<Builder = Builder>` clause pins the free
-        // `Builder` param to the concrete builder type; without solving it first, the sibling
-        // `Record::Fields: HandleMapEntry<.., Builder>` clause (the branch that leads to the real
-        // cause) carries `Builder` as a stray inference var and is dropped as inference-laden
-        // below.
-        for &clause in &raw {
-            ocx.register_obligation(Obligation::new(
-                tcx,
-                ObligationCause::dummy(),
-                param_env,
-                clause.skip_norm_wip(),
-            ));
-        }
-        let _ = ocx.try_evaluate_obligations();
-
-        let mut obligations = Vec::new();
-        for clause in raw {
-            if let Some(obligation) = read_where_clause(&ocx, clause) {
-                obligations.push(obligation);
-            }
-        }
-
-        return Some(obligations);
+    // Read the clauses in written order, so the causes they lead to are reported in it.
+    let raw = written_order_clauses(tcx, impl_did, impl_args);
+    // Register every predicate so the solver can propagate the constraints that *do* hold onto the
+    // impl's otherwise-free parameters, before any single one is read. A record deserializer's
+    // `Record: HasOptionalBuilder<Builder = Builder>` clause pins the free `Builder` param to the
+    // concrete builder type; without solving it first, the sibling
+    // `Record::Fields: HandleMapEntry<.., Builder>` clause (the branch that leads to the real
+    // cause) carries `Builder` as a stray inference var and is dropped as inference-laden below.
+    for &clause in &raw {
+        ocx.register_obligation(Obligation::new(
+            tcx,
+            ObligationCause::dummy(),
+            param_env,
+            clause.skip_norm_wip(),
+        ));
     }
-    None
+    let _ = ocx.try_evaluate_obligations();
+
+    let clauses = raw.into_iter();
+    Some(
+        clauses
+            .filter_map(|clause| read_where_clause(&ocx, clause))
+            .collect(),
+    )
 }
 
 /// One `where` clause of an impl that the walk descends into, as it reads the clause, or `None`
@@ -250,23 +232,7 @@ pub fn written_order_clauses<'tcx>(
     }
 }
 
-/// Every impl of `trait_did`, with the concrete-`Self` impls ahead of the blanket (param-`Self`)
-/// ones, so a caller that takes the first *unifying* impl prefers the specific impl over the
-/// delegation blanket. [`impl_where_obligations`],
-/// [`projection_mismatch`](fn@super::projection_mismatch), and the reader of a missing field's
-/// required type rely on this order.
-pub fn impls_concrete_first(tcx: TyCtxt<'_>, trait_did: DefId) -> Vec<DefId> {
-    let (blanket, concrete): (Vec<DefId>, Vec<DefId>) =
-        tcx.all_impls(trait_did).partition(|&did| {
-            matches!(
-                tcx.impl_trait_ref(did).skip_binder().self_ty().kind(),
-                ty::Param(_)
-            )
-        });
-    concrete.into_iter().chain(blanket).collect()
-}
-
-/// Matches the impls of the trait in turn, as [`impl_where_obligations`] does.
+/// Reads the bounds of the impl that matches, as [`impl_where_obligations`] does.
 #[cgp_impl(new MatchImplHeader)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasObligationType.{Obligation = ty::PolyTraitClause<'tcx>})]
