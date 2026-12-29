@@ -4,27 +4,29 @@
 //! with a note renamed or dropped, when it checks one requirement once for each item a macro
 //! generated, or at a second caret on the same line, when it checks a call's bound once for the
 //! call and once for an argument. The two blocks state one mistake, so they are merged into one at
-//! the earlier block's position, written as the block with more notes, the earlier on a tie, so the
+//! the earlier block's position, written as the block that says more, the earlier on a tie, so the
 //! fuller notes survive whichever block arrived first. A caret the merged block already covers,
 //! such as the whole call around its method name, adds nothing; one elsewhere on the line is kept
 //! as a secondary caret labelled [`COALESCED_SITE_LABEL`], so no location is lost.
 //!
-//! Two errors that the tool worded are one mistake only when they say the same: their headline
-//! names the class, and a `help` can name what differs, such as the arguments of the trait to
-//! declare.
+//! Two errors on one line can also share a headline and be about different types, as two `?` on
+//! errors that do not convert are, or two calls that need a trait with a message of its own. What
+//! differs then stands in a label or a note, so [`says_the_same`] compares these too. Where the
+//! tool worded the headline, a `help` can hold it, such as the arguments of the trait to declare.
 
 use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
-use cargo_cgp_rustc_diag::{main_message_text, message_signature};
+use cargo_cgp_rustc_diag::{
+    adds_no_child_text, main_message_text, message_signature, primary_labels,
+};
 use rustc_errors::{DiagInner, DiagMessage};
 use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
 
-/// `diags` with each repeat of an earlier diagnostic merged into it: the same level, code, and
-/// plain-string message, with a primary caret on the same line of the same file. A diagnostic
-/// without a code is no repeat, and neither is one with the code of an error class whose notes or
-/// helps have other texts. The merged block sits at the earlier one's position and is the one
-/// with more notes, the earlier on a tie.
+/// `diags` with each repeat of an earlier diagnostic merged into it: the same level and code, with
+/// a primary caret on the same line of the same file, where both say the same. A diagnostic without
+/// a code is no repeat. The merged block sits at the earlier one's position and is the one that
+/// says more, the earlier on a tie.
 pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagInner> {
     let mut kept: Vec<DiagInner> = Vec::with_capacity(diags.len());
     for diag in diags {
@@ -46,10 +48,10 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
             kept.push(diag);
             continue;
         };
-        // Keep the fuller notes: the later block takes the earlier one's place when it has more,
+        // Keep the fuller notes: the later block takes the earlier one's place when it says more,
         // and the earlier one's caret is then the one to label.
         let mut diag = diag;
-        if diag.children.len() > earlier.children.len() {
+        if says_more(&diag, earlier) {
             std::mem::swap(earlier, &mut diag);
             // The carets earlier merges labelled on the block now replaced move to the new base.
             for label in diag.span.span_labels() {
@@ -79,14 +81,43 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
     kept
 }
 
-/// Whether the message of `earlier` and `later` is one plain string, and, where it is a headline of
-/// the tool, whether their notes and helps have the same texts too.
+/// Whether `earlier` and `later` state one mistake. Their messages are one plain string. For the
+/// headline of an error class, their notes and helps have the same texts too. For any other, the
+/// labels at their primary carets agree, and so do the carets, or one has no note or help that the
+/// other lacks. A caret inside a macro counts as another one in each call of the macro.
 fn says_the_same(earlier: &DiagInner, later: &DiagInner) -> bool {
     let Some(message) = main_message_text(earlier) else {
         return false;
     };
-    main_message_text(later) == Some(message)
-        && (!carries_class_code(message) || message_signature(earlier) == message_signature(later))
+    if main_message_text(later) != Some(message) {
+        return false;
+    }
+    if carries_class_code(message) {
+        return message_signature(earlier) == message_signature(later);
+    }
+    primary_labels(earlier) == primary_labels(later)
+        && (place(earlier) == place(later)
+            || adds_no_child_text(earlier, later)
+            || adds_no_child_text(later, earlier))
+}
+
+/// Whether `later` says more than `earlier`: it has a note or help that `earlier` lacks, and lacks
+/// none itself. Where each has one of its own, or neither has, the number of them decides.
+fn says_more(later: &DiagInner, earlier: &DiagInner) -> bool {
+    match (
+        adds_no_child_text(earlier, later),
+        adds_no_child_text(later, earlier),
+    ) {
+        (true, false) => true,
+        (false, true) => false,
+        _ => later.children.len() > earlier.children.len(),
+    }
+}
+
+/// The primary caret of `diag`, without the item that an incremental compilation marks it with,
+/// since rustc can report one mistake once for each of two items that share a place.
+fn place(diag: &DiagInner) -> Option<Span> {
+    diag.span.primary_span().map(|span| span.with_parent(None))
 }
 
 /// Whether `a` and `b` start on the same line of the same file.

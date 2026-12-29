@@ -47,6 +47,26 @@ pub fn message_signature(diag: &DiagInner) -> String {
     parts.join("\u{1f}")
 }
 
+/// The labels at the primary carets of `diag`, in their order. A caret without a label gives none.
+pub fn primary_labels(diag: &DiagInner) -> Vec<DiagMessage> {
+    let labels = diag.span.span_labels().into_iter();
+    labels
+        .filter(|label| label.is_primary)
+        .filter_map(|label| label.label)
+        .collect()
+}
+
+/// Whether the text of every note and help of `diag` is also that of a note or help of `other`.
+/// The places that they point at are left out.
+pub fn adds_no_child_text(diag: &DiagInner, other: &DiagInner) -> bool {
+    diag.children.iter().all(|child| {
+        other.children.iter().any(|candidate| {
+            let texts = child.messages.iter().map(|(text, _)| text);
+            texts.eq(candidate.messages.iter().map(|(text, _)| text))
+        })
+    })
+}
+
 /// Whether `diag` is a downstream `?`-operator cascade: the `Try` / `FromResidual` error rustc
 /// emits when the `?` in `expr?` is applied to a value whose type it could not resolve because an
 /// earlier trait bound on that same expression failed ([`is_question_mark_cascade_text`]). On its

@@ -1,10 +1,12 @@
 #![feature(prelude_import)]
 //! A trait of the program whose own message names no type, unmet by two types on one line.
 //!
-//! `#[diagnostic::on_unimplemented]` replaces rustc's headline, so two errors about different types
-//! have the same one. What tells them apart is the label in the first function, and only a note in
-//! the other two. In the last function the two carets also overlap, since one call is the argument
-//! of the other. Every line has two mistakes, so every line must show two errors.
+//! `#[diagnostic::on_unimplemented]` replaces rustc's headline, so two errors about different
+//! types have the same one. What tells them apart is the label in the first function, and only a
+//! note in the others. In `carets_overlap`, one call is the argument of the other. In
+//! `carets_in_one_macro`, the two calls of a macro stand on two lines, and rustc puts both carets
+//! at one place in the macro's body. Each function has two mistakes, so each must show two
+//! errors.
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 extern crate std;
@@ -106,7 +108,17 @@ fn only_a_note_names_the_type() {
 fn carets_overlap() {
     transmit(transmit("a"));
 }
+macro_rules! transmit_one {
+    ($value:expr) => {
+        transmit([$value])
+    };
+}
+fn carets_in_one_macro() {
+    transmit([1u8]);
+    transmit(["a"]);
+}
 fn main() {
+    carets_in_one_macro();
     label_names_the_type();
     only_a_note_names_the_type();
     carets_overlap();

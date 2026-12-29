@@ -6,8 +6,6 @@
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 
-//@rewrites-falsely: the second error is merged into the first, whose label names another type
-
 use cgp::prelude::*;
 
 #[cgp_component(Greeter)]

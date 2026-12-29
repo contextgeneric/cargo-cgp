@@ -212,7 +212,7 @@ cargo +nightly-2026-12-18 fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --document-private-items
 CARGO_INCREMENTAL=0 cargo test
-CARGO_INCREMENTAL=1 cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/ provider_header
+CARGO_INCREMENTAL=1 cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/ provider_header implicit_conflicting
 CARGO_INCREMENTAL=0 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3
 cargo +stable test -p cargo-cgp-expand \
   $(printf -- '-p %s ' $(basename -a crates/{text,model,domain}/*))
