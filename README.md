@@ -235,6 +235,9 @@ text, model, and domain crates, `cargo-cgp-expand`, and the three crates of the 
 users build with their own Rust. They promise to build on Rust 1.96 and newer, so CI runs the
 command on 1.96 too, and tests the front end on macOS and Windows as well.
 
+No CI job builds the Nix package. After a change to `Cargo.lock` or `flake.nix`, run `nix build` as
+well: it fails when a Git source has moved without its hash in the flake.
+
 ## Learn more
 
 The [website](https://contextgeneric.dev/docs/tooling/cargo-cgp/) documents the tool for its users, and the
