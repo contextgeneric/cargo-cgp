@@ -3,6 +3,7 @@
 use cargo_cgp_leaf::{ResolvedClass, WrapperFailure};
 use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_use_site_anchors::{UseSite, UseSiteBlanketTrait, UseSiteConsumer};
+use rustc_errors::codes::E0599;
 use rustc_span::{BytePos, Span};
 
 use crate::rustc_use_site_anchors::support::{starts, with_program};
@@ -37,27 +38,76 @@ const WIRED: &str = "
             WaverComponent: Waves,
             LoaderComponent: Loads,
             @ShowerComponent.u8: Shows,
+            @ShowerComponent.u16: Shows,
             @ShowerComponent.<T> Vec<T>: Shows,
         }
     }
     pub fn needs_name(_value: &impl PrintName) {}
     pub fn run() { let app = App {}; needs_name(&app) }
+    pub struct Holder { pub app: App }
+    pub fn calls(holder: &Holder) {
+        holder.app.greet();
+        holder.app.wave();
+        holder.app.show(&1_u8);
+        holder.app.clone();
+        holder.app.print_name();
+        holder.app.print_twice();
+    }
+    #[cgp_fn]
+    #[uses(PrintName)]
+    pub fn print_twice(&self) { self.print_name(); }
 ";
 
-// Property: a place on the context's definition stands for each component that the context wires
-//   and that fails, with the type that an entry of its own names. A component whose entry leaves a
-//   type open is left out, and so is one that holds. Of several lookups that grow, the first is
-//   kept.
+// Property: a place on the context's definition stands for each component that the context wires,
+//   that fails, and that the failing code names: the method at the caret is the component's own,
+//   or a place is on one of its two traits. A component whose entry leaves a type open is left
+//   out. Of several lookups that grow, the first is kept.
+// Concern: rustc points at the definition of the context for every trait that it lacks, such as
+//   `Clone`. A component that fails and that nothing uses was then taken for the cause.
+// Handled: a component that nothing at the failure names is not asked about.
 #[test]
-fn a_context_stands_for_each_wired_component_that_fails() {
+fn a_context_stands_for_each_failing_component_that_the_code_names() {
     with_program(WIRED, |program| {
-        let call = program.place("needs_name(&app)");
-        let found = program.read::<UseSite>(call, &[program.place("pub struct App")]);
-        let mut requirements = starts(&found);
-        let growing = found.and_then(|resolved| resolved.growing);
-        assert_eq!(growing.as_ref(), requirements.first());
-        requirements.sort();
-        assert_eq!(requirements, ["App: CanGreet", "App: CanShow<u8>"]);
+        let tcx = program.cx.tcx;
+        let bound = program.place("needs_name(&app)");
+        let greeter = "App: CanGreet";
+        let shower = ["App: CanShow<u16>", "App: CanShow<u8>"];
+        for (caret, traits, expected) in [
+            // A method call.
+            (program.place("greet();"), &[][..], &[greeter][..]),
+            (program.place("show(&1_u8)"), &[], &shower),
+            (program.place("wave();"), &[], &[]),
+            (program.place("clone();"), &[], &[]),
+            // A bound, with the traits that the notes point at.
+            (bound, &[], &[]),
+            (bound, &["CanGreet"], &[greeter]),
+            (bound, &["Greeter"], &[greeter]),
+            (bound, &["CanWave", "CanLoad"], &[]),
+            (
+                bound,
+                &["Shower", "CanGreet"],
+                &[greeter, shower[0], shower[1]],
+            ),
+            // A call whose notes name another component.
+            (
+                program.place("greet();"),
+                &["CanShow"],
+                &[greeter, shower[0], shower[1]],
+            ),
+        ] {
+            let mut places = vec![program.place("pub struct App")];
+            places.extend(
+                traits
+                    .iter()
+                    .map(|name| tcx.def_span(trait_named(tcx, name))),
+            );
+            let found = program.read::<UseSite>(caret, &places);
+            let mut requirements = starts(&found);
+            let growing = found.and_then(|resolved| resolved.growing);
+            assert_eq!(growing.as_ref(), requirements.first());
+            requirements.sort();
+            assert_eq!(requirements, expected, "{traits:?} at {caret:?}");
+        }
     });
 }
 
@@ -71,7 +121,8 @@ fn a_provider_or_a_component_is_no_context() {
             "#[cgp_component(Greeter)]",
             "pub trait CanWave",
         ] {
-            let found = program.read::<UseSite>(call, &[program.place(text)]);
+            let greeter = program.place("pub trait CanGreet");
+            let found = program.read::<UseSite>(call, &[greeter, program.place(text)]);
             assert_eq!(found, None, "`{text}`");
         }
     });
@@ -116,6 +167,32 @@ fn a_named_blanket_trait_is_required_of_the_value_at_the_caret() {
         let consumer = program.place("pub trait CanGreet");
         let found = program.read::<UseSiteBlanketTrait>(program.place("&app"), &[consumer]);
         assert_eq!(found, None, "a consumer trait is the other anchor's");
+    });
+}
+
+// Property: for a method call, the trait of a `#[cgp_fn]` stands for itself on the context whose
+//   definition a place is on, exactly when a place is on the trait too and the method is its own.
+// Concern: a note can point at a trait that the called one needs, which the call does not mean.
+#[test]
+fn a_called_blanket_trait_is_required_of_the_noted_context() {
+    with_program(WIRED, |program| {
+        let tcx = program.cx.tcx;
+        let app = program.place("pub struct App");
+        let [name, twice] =
+            ["PrintName", "PrintTwice"].map(|name| tcx.def_span(trait_named(tcx, name)));
+        let call_name = program.place("print_name();\n        holder");
+        let call_twice = program.place("print_twice();");
+        for (caret, places, expected) in [
+            (call_name, &[app, name][..], &["App: PrintName"][..]),
+            (call_twice, &[app, twice], &["App: PrintTwice"]),
+            (call_twice, &[app, twice, name], &["App: PrintTwice"]),
+            (call_twice, &[app, name], &[]),
+            (call_twice, &[app], &[]),
+            (call_twice, &[twice], &[]),
+        ] {
+            let found = program.read_code::<UseSiteBlanketTrait>(Some(E0599), caret, places);
+            assert_eq!(starts(&found), expected, "{places:?} at {caret:?}");
+        }
     });
 }
 

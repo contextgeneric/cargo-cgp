@@ -1434,6 +1434,7 @@ dependencies = [
  "cargo-cgp-rustc-call-seeds",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-seeds",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-spine",

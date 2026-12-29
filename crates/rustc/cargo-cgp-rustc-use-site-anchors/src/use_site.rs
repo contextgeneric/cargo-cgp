@@ -1,4 +1,4 @@
-//! The by-component use-site anchor: re-checking every component the context wires.
+//! The by-component use-site anchor: re-checking each wired component that the failing code names.
 
 use cargo_cgp_cause::{CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, Resolved, ResolvedClass};
@@ -17,15 +17,20 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 use crate::context_candidates::context_candidates_from_spans;
+use crate::named_traits::NamedTraits;
 
 /// The by-component use-site anchor: resolves the root cause(s) of a CGP wiring failure reported at
 /// a *use site* rather than a `check_components!` entry: a consumer-method call (`E0599`) or any
 /// other diagnostic whose obligation is not recoverable from a check impl. There is no check impl
 /// to anchor on, so the context type is recovered from a diagnostic span that lands on a local
-/// struct/enum definition, and every component that context wires (through its `DelegateComponent`
-/// impls) is re-checked, apart from one with parameters that its entry does not give; each one that
-/// cannot be used contributes its dependency tree. `None` when no context is found or no component
-/// that is re-checked fails resolvably.
+/// struct/enum definition. Of the components which that context wires through its
+/// `DelegateComponent` impls, the anchor re-checks each one that the failing code names: the called
+/// method is the component's, or a span is on one of its two traits. One with parameters that its
+/// entry does not give is left out. Each one that cannot be used contributes its dependency tree.
+///
+/// `None` when no context is found, or when no component that is re-checked fails resolvably. An
+/// error on a plain trait, for which rustc points at the context's definition too, names no
+/// component.
 #[cgp_impl(new UseSite)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(
@@ -36,6 +41,7 @@ use crate::context_candidates::context_candidates_from_spans;
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
         let tcx = self.tcx();
+        let named = NamedTraits::read(tcx, input);
         // The spans can land on several types of the program, so try each candidate and keep the
         // first that actually wires a failing component.
         for context in context_candidates_from_spans(tcx, &input.spans) {
@@ -48,9 +54,16 @@ impl<'tcx> AnchorResolver {
                 // `params` is `()` for an ordinary (non-dispatched) component, or the recovered
                 // dispatch value for an `open`-dispatched one; a component whose form holds is
                 // skipped.
-                let Some((consumer_did, _)) = marker_to_consumer(tcx, marker) else {
+                let Some((consumer_did, provider_did)) = marker_to_consumer(tcx, marker) else {
                     continue;
                 };
+                // The consumer has the methods that a call names, and a note can point at either.
+                if !named.is_called(tcx, consumer_did)
+                    && !named.is_noted(tcx, consumer_did)
+                    && !named.is_noted(tcx, provider_did)
+                {
+                    continue;
+                }
                 let Some(top) = consumer_obligation(tcx, context, consumer_did, params) else {
                     continue;
                 };
@@ -63,8 +76,8 @@ impl<'tcx> AnchorResolver {
                             consumers.push(consumer);
                         }
                     }
-                    // Unioned below, so a cause several wired components reach keeps every
-                    // component's path rather than only the first's.
+                    // Unioned below, so a cause that several entries reach, such as two types of
+                    // one component, keeps the path of each rather than only the first's.
                     causes.push(resolved.causes);
                     growing = growing.or(resolved.growing);
                 }

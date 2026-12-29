@@ -9,8 +9,8 @@ from the items that an error's notes point at.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. When a method cannot be called,
 the notes of the error point at the struct and at traits. The three parts of this crate take the
-context from those places and ask which of its requirements fail. One of them reads only the error
-of a failed bound:
+context from those places and ask which of its requirements fail. One of them leaves out a
+mismatched associated type:
 
 ```rust
 #![feature(rustc_private)]
@@ -34,15 +34,23 @@ let input = |code: ErrCode, data_call_only| AnchorInput {
 let method_call = input(codes::E0599, false);
 assert!((UseSite::RULE.gate)(&method_call));
 assert!((UseSiteConsumer::RULE.gate)(&method_call));
-assert!(!(UseSiteBlanketTrait::RULE.gate)(&method_call));
-assert!((UseSiteBlanketTrait::RULE.gate)(&input(codes::E0277, false)));
+assert!((UseSiteBlanketTrait::RULE.gate)(&method_call));
+
+let mismatch = input(codes::E0271, false);
+assert!((UseSite::RULE.gate)(&mismatch));
+assert!(!(UseSiteBlanketTrait::RULE.gate)(&mismatch));
 ```
 
-`UseSite` tries each component that the context wires, apart from one with parameters that its entry
-does not give. `UseSiteConsumer` tries the component traits of the program that the places name, and
-`UseSiteBlanketTrait` the other traits with a blanket impl, such as that of a `#[cgp_fn]`. Both
-leave out a trait with parameters, since the places do not say what they are. All three guess, since
-the places do not say which requirement the code needs. They only take one that does not hold.
+`UseSite` tries the components that the context wires and that the failing code names: the called
+method is one of theirs, or a note points at one of their traits. It leaves out one with parameters
+that its entry does not give. `UseSiteConsumer` tries the component traits of the program that the
+places name, and `UseSiteBlanketTrait` the other traits with a blanket impl, such as that of a
+`#[cgp_fn]`. For a method call, the last one also asks that the method is the trait's own. Both
+leave out a trait with parameters, since the places do not say what they are.
+
+All three guess, since the places do not say which requirement the code needs. They only take one
+that does not hold and that something at the failure names. The first condition alone is not enough,
+since a context can wire a component that fails and that nothing uses.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
