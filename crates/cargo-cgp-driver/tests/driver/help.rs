@@ -1,6 +1,6 @@
-//! Tests for the driver's help query ([`cargo_cgp_driver::help`]).
+//! Tests for the driver's help query ([`cargo_cgp_driver::help_text`]).
 
-use cargo_cgp_driver::help::{help_text, wants_help};
+use cargo_cgp_driver::{help_text, wants_help};
 
 fn args(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

@@ -1,6 +1,6 @@
-//! Tests for the rustc argument-vector preparation ([`cargo_cgp_driver::args::rustc_args`]).
+//! Tests for the rustc argument-vector preparation ([`cargo_cgp_driver::rustc_args`]).
 
-use cargo_cgp_driver::args::{expand_arg_files, rustc_args};
+use cargo_cgp_driver::{expand_arg_files, rustc_args};
 
 fn args(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()

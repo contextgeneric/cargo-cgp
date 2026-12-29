@@ -7,7 +7,8 @@
 //! `rustc` it was compiled against (all baked in by `build.rs`).
 //!
 //! In *wrapper* mode the same flags belong to the real compiler (cargo probes it with
-//! `rustc -vV` / `--version`), so [`crate::run`] answers here only when not in wrapper mode.
+//! `rustc -vV` / `--version`), so [`run()`](crate::run()) answers here only when
+//! not in wrapper mode.
 
 use cargo_cgp_handshake::{DriverVersion, version_record};
 use rustc_errors::DiagCtxtHandle;

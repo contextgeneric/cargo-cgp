@@ -23,7 +23,7 @@ pub fn expand_arg_files(raw: Vec<String>) -> Vec<String> {
 
 /// Build the argument vector handed to [`rustc_driver::compiler_entrypoint`]: drop the compiler
 /// path cargo passes in wrapper mode, inject `--sysroot` from `sysroot` and each of
-/// `injected_flags` ([`crate::config::VERBOSE_FLAG`]) unless the invocation already sets it, and
+/// `injected_flags` (the driver's is `--verbose`) unless the invocation already sets it, and
 /// skip the injection for cargo's `-vV` and `--print` info queries.
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/driver/program.md` for the order of the steps
@@ -69,9 +69,9 @@ fn is_info_query(args: &[String]) -> bool {
 
 /// Whether `args[1]` is a path to `rustc`, i.e. cargo called us as its rustc wrapper.
 ///
-/// Public because [`crate::run`] uses it to tell a cargo probe (wrapper mode, where `-vV`
-/// or `--version` must reach the real compiler) from a direct `cargo-cgp-driver --version`
-/// query (non-wrapper mode, which the driver answers itself; see [`crate::version`]).
+/// [`run()`](crate::run()) uses it to tell a cargo probe (wrapper mode, where `-vV` or `--version`
+/// must reach the real compiler) from a direct `cargo-cgp-driver --version` query (non-wrapper
+/// mode, which the driver answers itself; see [`crate::version`]).
 pub fn is_wrapper_mode(args: &[String]) -> bool {
     args.get(1)
         .map(Path::new)

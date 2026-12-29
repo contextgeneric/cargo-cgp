@@ -14,10 +14,15 @@ extern crate rustc_middle;
 extern crate rustc_session;
 extern crate rustc_span;
 
-pub mod args;
-pub mod callbacks;
-pub mod config;
-pub mod expand;
-pub mod help;
-pub mod run;
-pub mod version;
+mod args;
+mod callbacks;
+mod config;
+mod expand;
+mod help;
+mod run;
+mod version;
+
+pub use args::{expand_arg_files, rustc_args};
+pub use expand::{ExpandRequest, take_expand_request};
+pub use help::{help_text, wants_help};
+pub use run::run;

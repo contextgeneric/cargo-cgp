@@ -3,7 +3,7 @@
 //! When `cargo-cgp-driver` is run directly (not as cargo's rustc wrapper), a `--help` or
 //! `-h` flag, or a bare invocation with no arguments, prints this and exits, instead of
 //! running the compiler. In *wrapper* mode the same flags belong to the real compiler, so
-//! [`crate::run`] answers here only when not in wrapper mode, exactly as it does for
+//! [`run()`](crate::run()) answers here only when not in wrapper mode, exactly as it does for
 //! [`crate::version`].
 
 use crate::version::{PINNED_TOOLCHAIN, TOOL_VERSION};

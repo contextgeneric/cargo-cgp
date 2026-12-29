@@ -18,7 +18,7 @@ use crate::version::{add_version_note, version_string, wants_version};
 
 /// Run the compiler in-process over the wrapper's arguments and return the exit code.
 ///
-/// The sysroot supplied by `cargo-cgp` (via [`SYSROOT_ENV`]) and the diagnostic [`VERBOSE_FLAG`]
+/// The sysroot supplied by `cargo-cgp` (via [`SYSROOT_ENV`]) and the diagnostic `--verbose`
 /// are folded into the rustc arguments by [`rustc_args`]; a thread count the invocation carries
 /// reaches rustc unchanged, and without one rustc runs its front end on its default thread count.
 /// [`rustc_driver::catch_with_exit_code`] runs the compiler and turns a compiler-signalled
