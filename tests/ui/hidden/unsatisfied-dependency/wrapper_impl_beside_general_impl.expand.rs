@@ -3,7 +3,7 @@
 //!
 //! `Server<App>` has two impls of `CanServe`. The one for the wrapper needs `App: CanShow`, whose
 //! provider reads the field `name`, which `App` lacks. The other takes every `IsSmall` type. The
-//! wrapper-chain anchor should follow the wrapper's own impl, wherever it is defined.
+//! wrapper-chain anchor follows the wrapper's own impl, wherever it is defined.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

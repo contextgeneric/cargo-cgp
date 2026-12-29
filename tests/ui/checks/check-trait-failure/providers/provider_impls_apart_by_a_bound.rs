@@ -2,13 +2,13 @@
 //!
 //! The general impl takes every `Copy` type, and `Local` is not one, so rustc accepts both impls.
 //! The one for `Local` is meant, and it reads the field `name`, which the contexts lack. The two
-//! providers differ in the order of their impls alone, and both blocks should name the field. The
+//! providers differ in the order of their impls alone, and both blocks name the field. The
 //! bound `Local: Copy` is no cause: with it, the two impls would overlap.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::prelude::*;
 

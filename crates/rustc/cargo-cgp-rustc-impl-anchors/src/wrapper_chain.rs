@@ -10,7 +10,7 @@ use cargo_cgp_rustc_anchors::{
 };
 use cargo_cgp_rustc_components::{consumer_provider_trait, is_provider_trait};
 use cargo_cgp_rustc_handle::HasTcx;
-use cargo_cgp_rustc_solver::{holds, match_impl};
+use cargo_cgp_rustc_solver::{holds, match_impl, matched_impl};
 use cargo_cgp_rustc_walk::ResolveLeaves;
 use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
 use cgp::prelude::*;
@@ -234,53 +234,48 @@ fn consumer_handoff<'tcx>(&self, obligation: ty::PolyTraitClause<'tcx>) -> Optio
 /// itself is not, which is exactly why the ordinary
 /// [`impl_where_obligations`](cargo_cgp_rustc_solver::impl_where_obligations) (which normalizes,
 /// turning the projection into an inference variable it then drops) cannot surface it. `None` when
-/// no impl matches. A bound that the impl leaves with an unknown type is left out. Matches each
-/// impl as `impl_where_obligations` does ([`match_impl`]), in the order the compiler lists them,
-/// but reads the impl's predicates un-normalized so an associated-type `Self` survives long enough
-/// to read its base.
+/// no impl matches. A bound that the impl leaves with an unknown type is left out. Takes the impl
+/// that `impl_where_obligations` does ([`matched_impl`]), but reads the impl's predicates
+/// un-normalized so an associated-type `Self` survives long enough to read its base.
 fn wrapper_chain_children<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
 ) -> Option<Vec<ty::PolyTraitClause<'tcx>>> {
-    for impl_did in tcx.all_impls(obligation.def_id()) {
-        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        let ocx = ObligationCtxt::new(&infcx);
-        let Some(impl_args) = match_impl(&ocx, obligation.map_bound(|p| p.trait_ref), impl_did)
-        else {
+    let trait_ref = obligation.map_bound(|p| p.trait_ref);
+    let impl_did = matched_impl(tcx, trait_ref)?;
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let impl_args = match_impl(&ocx, trait_ref, impl_did)?;
+
+    let mut children = Vec::new();
+    for (predicate, _) in tcx.clauses_of(impl_did).instantiate(tcx, impl_args) {
+        // Keep the predicate un-normalized so an associated-type `Self` survives;
+        // `skip_norm_wip` unwraps without normalizing, unlike the `ocx.normalize` a
+        // trait-clause walk uses.
+        let clause = infcx.deeply_resolve_ignoring_regions(predicate.skip_norm_wip());
+        let clause = tcx.erase_and_anonymize_regions(clause);
+        let Some(tp) = clause.as_trait_clause() else {
             continue;
         };
-
-        let mut children = Vec::new();
-        for (predicate, _) in tcx.clauses_of(impl_did).instantiate(tcx, impl_args) {
-            // Keep the predicate un-normalized so an associated-type `Self` survives;
-            // `skip_norm_wip` unwraps without normalizing, unlike the `ocx.normalize` a
-            // trait-clause walk uses.
-            let clause = infcx.deeply_resolve_ignoring_regions(predicate.skip_norm_wip());
-            let clause = tcx.erase_and_anonymize_regions(clause);
-            let Some(tp) = clause.as_trait_clause() else {
-                continue;
-            };
-            // An associated-type bound (`<App as CanHandleApi<Api>>::Response: Send`) descends to
-            // the projection's base trait (`App: CanHandleApi<Api>`) (what it truly rests on)
-            // rather than the bound itself. The base leaves the binder of a bound over every
-            // lifetime (`for<'a> <App as CanView<'a>>::Out: Send`), so its lifetimes are erased.
-            let child = match tp.self_ty().skip_binder().kind() {
-                ty::Alias(_, alias) if matches!(alias.kind, ty::AliasTyKind::Projection { .. }) => {
-                    let base = tp.self_ty().rebind(alias.trait_ref(tcx));
-                    ty::Binder::dummy(tcx.instantiate_bound_regions_with_erased(base)).upcast(tcx)
-                }
-                _ => tp,
-            };
-            // An unconstrained impl parameter leaves inference vars behind; such a child cannot be
-            // re-checked in a fresh context, so skip it.
-            if child.has_non_region_infer() {
-                continue;
+        // An associated-type bound (`<App as CanHandleApi<Api>>::Response: Send`) descends to
+        // the projection's base trait (`App: CanHandleApi<Api>`) (what it truly rests on)
+        // rather than the bound itself. The base leaves the binder of a bound over every
+        // lifetime (`for<'a> <App as CanView<'a>>::Out: Send`), so its lifetimes are erased.
+        let child = match tp.self_ty().skip_binder().kind() {
+            ty::Alias(_, alias) if matches!(alias.kind, ty::AliasTyKind::Projection { .. }) => {
+                let base = tp.self_ty().rebind(alias.trait_ref(tcx));
+                ty::Binder::dummy(tcx.instantiate_bound_regions_with_erased(base)).upcast(tcx)
             }
-            children.push(child);
+            _ => tp,
+        };
+        // An unconstrained impl parameter leaves inference vars behind; such a child cannot be
+        // re-checked in a fresh context, so skip it.
+        if child.has_non_region_infer() {
+            continue;
         }
-        return Some(children);
+        children.push(child);
     }
-    None
+    Some(children)
 }
 
 /// Prepend a top-to-bottom list of ordinary-hop nodes to `path`, so `chain[0]` becomes the

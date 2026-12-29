@@ -14,7 +14,6 @@ extern crate rustc_trait_selection;
 mod holds;
 mod impl_choice;
 mod impl_match;
-
 mod projected_type;
 mod projection_mismatch;
 mod unknowns;

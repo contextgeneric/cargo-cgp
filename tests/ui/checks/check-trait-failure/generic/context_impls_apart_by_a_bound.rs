@@ -2,12 +2,12 @@
 //!
 //! A context `App<Local, _>` has its own impl of each trait, which needs a `Printable` unit. The
 //! general impl takes a `Copy` value, and `Local` is not one, so rustc accepts both. The two traits
-//! differ in the order of their impls alone, and both blocks should name `Meter: Printable`. The
-//! bound `Local: Copy` is no cause: with it, the two impls would overlap.
+//! differ in the order of their impls alone, and both checks name `Meter: Printable`. The bound
+//! `Local: Copy` is no cause: with it, the two impls would overlap.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
+//@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E117
 
 use cgp::prelude::*;

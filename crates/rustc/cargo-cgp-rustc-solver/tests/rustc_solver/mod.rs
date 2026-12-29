@@ -1,4 +1,5 @@
 pub mod bounds;
+pub mod impl_choice;
 pub mod impl_obligations;
 pub mod mismatches;
 pub mod projections;

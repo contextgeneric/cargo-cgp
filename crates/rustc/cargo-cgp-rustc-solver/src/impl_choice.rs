@@ -1,33 +1,58 @@
 //! Choosing the impl that a requirement is read through.
 
 use rustc_infer::infer::TyCtxtInferExt as _;
-use rustc_middle::ty::{self, TyCtxt, TypingMode};
+use rustc_infer::traits::ObligationCause;
+use rustc_middle::ty::{self, TyCtxt, TypingMode, Unnormalized};
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
-use crate::match_impl;
+use crate::{fresh_impl_ref, match_impl};
 
-/// The impl whose header unifies with `obligation` ([`match_impl`]), or `None` when none does. The
-/// readers of an impl's clauses ask this function, so that the cause, its mismatch, and the type in
-/// its help come from one impl.
+/// The impl that the program means for `obligation`, among those whose header unifies with it
+/// ([`match_impl`]), or `None` when none does. The readers of an impl's clauses ask this function,
+/// so that the cause, its mismatch, and the type in its help come from one impl.
 ///
-/// An impl with a **concrete `Self`**, a struct or an enum, comes before a **blanket** one, whose
-/// `Self` is a parameter. A provider has both: its own impl, and CGP's delegation blanket
-/// `impl<P: DelegateComponent> Shower<…> for P`. Only the own impl leads to the cause, since a
-/// provider that wires nothing does not delegate. A blanket is not left out, because it is the only
-/// impl for many contexts, as that of a getter trait is. Among several of one kind, the first in
-/// the order of definition is taken.
+/// The impl with the **most special header** is meant, one that is an instance of the others.
+/// Rust accepts two impls that match one type only when a bound of one of them fails for every
+/// type that both cover. Beside `impl Shower<Local> for ShowIt`, that is the bound of
+/// `impl<T: Copy> Shower<T> for ShowIt`. So the bound is no cause, and meeting it would make the
+/// two impls overlap.
+///
+/// CGP's delegation blanket, `impl<P: DelegateComponent> Shower<…> for P`, is the least special
+/// impl of its trait. A provider's own impl therefore comes before it, and it is still chosen for a
+/// type that has no impl of its own.
+///
+/// Postcondition: the header of no other impl that unifies is more special than that of the result.
+/// Where several such impls are left, one with a concrete `Self` comes before a blanket one, and
+/// then the first in the order of definition.
 pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>) -> Option<DefId> {
     let (blanket, concrete): (Vec<DefId>, Vec<DefId>) =
         tcx.all_impls(obligation.def_id()).partition(|&did| {
-            matches!(
-                tcx.impl_trait_ref(did).skip_binder().self_ty().kind(),
-                ty::Param(_)
-            )
+            let self_ty = tcx.impl_trait_ref(did).skip_binder().self_ty();
+            matches!(self_ty.kind(), ty::Param(_))
         });
-    let mut impls = concrete.into_iter().chain(blanket);
-    impls.find(|&impl_did| {
+    let impls = concrete.into_iter().chain(blanket);
+    let matching = impls.filter(|&impl_did| {
         let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
         match_impl(&ObligationCtxt::new(&infcx), obligation, impl_did).is_some()
+    });
+    // One pass is enough: what is more special than the chosen one is so than each one before it.
+    matching.reduce(|chosen, other| {
+        let replaces = is_instance(tcx, other, chosen) && !is_instance(tcx, chosen, other);
+        if replaces { other } else { chosen }
     })
+}
+
+/// Whether some choice of the parameters of the impl `general` makes its header that of the impl
+/// `special`, whose own parameters are not chosen. Lifetimes and bounds are not considered. An
+/// associated type is the type that it stands for, and any type where a parameter decides it.
+fn is_instance(tcx: TyCtxt<'_>, special: DefId, general: DefId) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let (cause, env) = (ObligationCause::dummy(), ty::ParamEnv::empty());
+    let special = tcx.impl_trait_ref(special).instantiate_identity();
+    let special = ocx.normalize(&cause, env, special);
+    let (_, general) = fresh_impl_ref(&infcx, general);
+    let general = ocx.normalize(&cause, env, Unnormalized::new_wip(general));
+    ocx.eq(&cause, env, special, general).is_ok()
 }

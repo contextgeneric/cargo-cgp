@@ -1,13 +1,15 @@
-error[E0277]: the trait bound `Local: Copy` is not satisfied
+error[E0277]: [CGP-E001] missing field `name` on `AppOne`
   --> src/main.rs:78:9
    |
 78 |         ShowerComponent: Local,
-   |         ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Local`
+   |         ^^^^^^^^^^^^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E110] missing field `name` on `AppOne`
+           this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<Local>` for context `AppOne`
              └─ [CGP-E102] provider trait impl `Shower<Local>` with context `AppOne` for provider `ShowGeneralFirst`
-               └─ [CGP-E117] the trait bound `Local: Copy` is not satisfied
+               └─ [CGP-E110] missing field `name` on `AppOne`
+   = help: add the field `name` to `AppOne`
 
 error[E0277]: [CGP-E001] missing field `name` on `AppTwo`
   --> src/main.rs:84:9
