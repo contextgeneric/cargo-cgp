@@ -64,8 +64,7 @@ pub mod judge_obligation {
     /// `ProvideFoo: Foo<App>` bound routes on to the provider's own real `where` bounds), the
     /// `DelegateComponent` table lookup, or any obligation on the context itself (its consumer,
     /// getter, and blanket traits). A foreign bound the walk does not descend is still followed
-    /// into these dependencies of its blanket impl, since they reach the context, but not into a
-    /// data trait's, which is about the foreign type itself.
+    /// into these dependencies of its blanket impl, since they reach the context.
     ///
     /// It deliberately does *not* cover `CanUseComponent`/`IsProviderFor`: the resolver reads a
     /// provider's bounds from the provider trait's own impl, not from the `IsProviderFor` marker's
