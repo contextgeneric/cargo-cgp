@@ -224,6 +224,33 @@ fn the_front_ends_own_path_is_needed_only_without_an_override() {
     assert_eq!(wrapper_of_cargo(&front_end), "/opt/driver");
 }
 
+// Property: a driver from `CARGO_CGP_DRIVER` that does not match stops the run with the reason
+//   alone. `setup` installs another driver, and the variable would still win.
+#[test]
+fn a_refused_driver_from_the_override_does_not_name_setup() {
+    for (run, expected) in [
+        (NOT_FOUND, "No such file or directory".to_owned()),
+        (
+            prints(driver_record("0.0.1", RUSTC)),
+            format!(
+                "is version 0.0.1, but this cargo-cgp is {VERSION} (the two are out of lockstep)"
+            ),
+        ),
+    ] {
+        let front_end = MockFrontEnd::healthy()
+            .with_env("CARGO_CGP_DRIVER", "/opt/driver")
+            .with_program("/opt/driver --version", run);
+        let report = front_end
+            .dispatch_line("check")
+            .expect_err("the driver does not match");
+        assert!(report.ends_with(&expected), "{report}");
+        assert!(
+            report.contains("the cargo-cgp-driver at /opt/driver (from CARGO_CGP_DRIVER)"),
+            "{report}"
+        );
+    }
+}
+
 // Property: a driver that is only on `PATH` is the one that is checked and that cargo runs.
 #[test]
 fn a_driver_on_path_serves_when_none_is_beside_the_front_end() {
