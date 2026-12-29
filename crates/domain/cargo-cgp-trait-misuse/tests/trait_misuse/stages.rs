@@ -180,9 +180,19 @@ fn reported() -> TestEmitter {
     emitter
 }
 
+/// The mistake of a bound in the impl of the test program that names a consumer trait.
+fn misused_bound() -> CgpImplMisuse {
+    CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
+        consumer: "CanGreet".to_owned(),
+        provider: "Greeter".to_owned(),
+        arguments: Vec::new(),
+    })
+}
+
 /// Errors that follow from the misused header, and others at the same places or elsewhere, each
 /// with whether it follows.
 fn siblings() -> Vec<(TestDiag<At>, bool, &'static str)> {
+    let name = place(HEADER);
     let body = at(150, 151);
     let mut noted = error(308, "mismatched types", body);
     noted.notes = vec!["expected `&__Context__`"];
@@ -193,10 +203,37 @@ fn siblings() -> Vec<(TestDiag<At>, bool, &'static str)> {
     let mut codeless = error(425, "cannot find type", body);
     codeless.code = None;
     vec![
-        (error(425, "cannot find type", CALL), true, "at the call"),
-        (error(425, "cannot find type", body), true, "in the impl"),
+        (
+            error(425, "cannot find type", name),
+            true,
+            "on the trait's name",
+        ),
+        (
+            error(425, "cannot find value", body),
+            false,
+            "a name of the program's own in the impl",
+        ),
+        (
+            error(425, "cannot find type", CALL),
+            false,
+            "at the attribute",
+        ),
         (error(186, "`&self` declaration", body), true, "`E0186`"),
-        (error(207, "unconstrained", CALL), true, "`E0207`"),
+        (
+            error(186, "`&self` declaration", at(200, 210)),
+            false,
+            "a method after the impl",
+        ),
+        (
+            error(207, "unconstrained", CALL),
+            true,
+            "the context without a constraint",
+        ),
+        (
+            error(207, "unconstrained", body),
+            false,
+            "a parameter of the program's own",
+        ),
         (
             error(425, "cannot find type", at(95, 100)),
             false,
@@ -211,6 +248,16 @@ fn siblings() -> Vec<(TestDiag<At>, bool, &'static str)> {
             error(308, "found `__Context__`", body),
             true,
             "named in the message",
+        ),
+        (
+            error(308, "found `__Context__`", CALL),
+            true,
+            "named at the attribute",
+        ),
+        (
+            error(308, "found `__Context__`", at(200, 210)),
+            false,
+            "named after the impl",
         ),
         (noted, true, "named in a note"),
         (labelled, false, "named in a label alone"),
@@ -232,8 +279,11 @@ fn siblings() -> Vec<(TestDiag<At>, bool, &'static str)> {
 
 // Property: the error on a misused name is reshaped, and the buffered errors that follow from it
 //   are dropped. An error that follows later is dropped as it arrives. Each other one is left.
-// Concern: a type error of the program's own in the same impl would be dropped with the mistake.
-// Handled: a mismatch counts only when a message of it names the generated context.
+// Concern: an error of the program's own in the same impl would be dropped with the mistake, such
+//   as one on a misspelled name or an unused parameter.
+// Handled: an unresolved name counts only on the name of the trait, and a parameter without a
+//   constraint only at the attribute. A mismatch counts only when a message of it names the
+//   generated context.
 #[test]
 fn the_errors_that_follow_from_a_misused_header_are_dropped() {
     let mut emitter = emitter();
@@ -250,6 +300,23 @@ fn the_errors_that_follow_from_a_misused_header_are_dropped() {
     let kept: Vec<_> = kept.map(|(diag, _, _)| diag).collect();
     assert_eq!(emitter.buffered, kept);
     for (diag, follows, why) in siblings() {
+        let claim = emitter.run_stage(Some(()), &diag);
+        assert_eq!(claim, follows.then_some(Claim::Drop), "{why}");
+    }
+}
+
+// Property: a misused trait in a bound has no error of a wrong header, and only a mismatch that
+//   names the generated context follows from it.
+// Concern: a misspelled name in the body of a higher-order provider would be dropped with the
+//   mistake in its bound.
+// Handled: the header of such an impl is right, so an error of its kinds is the program's own.
+#[test]
+fn a_misused_bound_drops_no_error_of_a_wrong_header() {
+    let mut emitter = reported();
+    let misuses = emitter.cgp_impl_misuses.as_mut().expect("the look");
+    misuses[0].misuse = misused_bound();
+    for (diag, follows, why) in siblings() {
+        let follows = follows && diag.code == Some(308);
         let claim = emitter.run_stage(Some(()), &diag);
         assert_eq!(claim, follows.then_some(Claim::Drop), "{why}");
     }
@@ -313,11 +380,7 @@ fn a_misdirected_impl_is_known_by_its_place() {
         "before the look"
     );
     let misuses = emitter.cgp_impl_misuses.as_mut().expect("the look");
-    misuses[0].misuse = CgpImplMisuse::ConsumerTraitInProviderBound(ConsumerTraitInProviderBound {
-        consumer: "CanGreet".to_owned(),
-        provider: "Greeter".to_owned(),
-        arguments: Vec::new(),
-    });
+    misuses[0].misuse = misused_bound();
     assert!(!emitter.is_misdirected_impl(place), "a bound's");
 }
 

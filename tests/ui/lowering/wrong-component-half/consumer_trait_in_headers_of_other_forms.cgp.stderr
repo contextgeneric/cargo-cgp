@@ -22,6 +22,23 @@ error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` prov
    |
    = help: change the impl header to target the provider trait: `impl Shower<Vec<T>>` (not `impl CanShow<Vec<T>>`)
 
+error[E0425]: cannot find type `CanShowKey` in module `shop`
+  --> src/main.rs:64:32
+   |
+64 | #[cgp_impl(new ShowByte: shop::CanShowKey)]
+   |                                ^^^^^^^^^^ not found in `shop`
+   |
+note: similarly named trait `CanShow` defined here
+  --> src/main.rs:32:5
+   |
+32 |     pub trait CanShow<T> {
+   |     ^^^^^^^^^^^^^^^^^^^^
+help: a trait with a similar name exists
+   |
+64 - #[cgp_impl(new ShowByte: shop::CanShowKey)]
+64 + #[cgp_impl(new ShowByte: shop::CanShow)]
+   |
+
 error[E0107]: [CGP-E032] `CanShow` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Shower`
   --> src/main.rs:65:6
    |
@@ -37,12 +54,6 @@ error[E0107]: [CGP-E032] `CanRun` is a consumer trait, but a `#[cgp_impl]` provi
    |                          ^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Runner` (not `impl CanRun`)
-
-error[E0425]: cannot find type `CanRunComponent` in this scope
-  --> src/main.rs:78:26
-   |
-78 | run_with!(RunByArgument, CanRun);
-   |                          ^^^^^^ not found in this scope
 
 Some errors have detailed explanations: E0107, E0425.
 For more information about an error, try `rustc --explain E0107`.
