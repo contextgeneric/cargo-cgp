@@ -11,21 +11,21 @@ use rustc_session::output::ErrorOutputType;
 
 use crate::args::{expand_arg_files, is_wrapper_mode, rustc_args};
 use crate::callbacks::CgpCallbacks;
-use crate::config::{BUG_REPORT_URL, NEXT_SOLVER_FLAG, SYSROOT_FLAG, VERBOSE_FLAG};
+use crate::config::{BUG_REPORT_URL, SYSROOT_FLAG, VERBOSE_FLAG};
 use crate::expand::take_expand_request;
 use crate::help::{help_text, wants_help};
 use crate::version::{add_version_note, version_string, wants_version};
 
 /// Run the compiler in-process over the wrapper's arguments and return the exit code.
 ///
-/// The sysroot supplied by `cargo-cgp` (via [`SYSROOT_ENV`]), the next-gen trait solver flag
-/// ([`NEXT_SOLVER_FLAG`]), and the diagnostic [`VERBOSE_FLAG`] are folded into the rustc arguments
-/// by [`rustc_args`]; a thread count the invocation carries reaches rustc unchanged, and without one
-/// rustc runs its front end on its default thread count. [`rustc_driver::catch_with_exit_code`]
-/// runs the compiler and turns a compiler-signalled failure into the process exit code, matching
-/// what plain `rustc` would return. Before it runs, the driver sets up what rustc's own driver
-/// does: the `RUSTC_LOG` logger, and an ICE hook, here naming cargo-cgp's issue tracker and wrapped
-/// so a panic the emitter contains is not reported (see [`install_panic_hooks`]).
+/// The sysroot supplied by `cargo-cgp` (via [`SYSROOT_ENV`]) and the diagnostic [`VERBOSE_FLAG`]
+/// are folded into the rustc arguments by [`rustc_args`]; a thread count the invocation carries
+/// reaches rustc unchanged, and without one rustc runs its front end on its default thread count.
+/// [`rustc_driver::catch_with_exit_code`] runs the compiler and turns a compiler-signalled
+/// failure into the process exit code, matching what plain `rustc` would return. Before it runs,
+/// the driver sets up what rustc's own driver does: the `RUSTC_LOG` logger, and an ICE hook, here
+/// naming cargo-cgp's issue tracker and wrapped so a panic the emitter contains is not reported
+/// (see [`install_panic_hooks`]).
 pub fn run() -> ExitCode {
     // A direct invocation (not cargo's wrapper call) answers the tool's own queries here,
     // before touching the compiler: `--help`/`-h` or no arguments prints the help, and
@@ -68,12 +68,12 @@ pub fn run() -> ExitCode {
         // out of the vector here, before the arguments are prepared.
         let expand = take_expand_request(&mut raw, EXPAND_FLAG, EXPAND_ITEM_FLAG);
 
-        // The injected flags shape diagnostics produced during analysis, which expand mode never
-        // reaches (it stops once the crate is expanded), so they are left off there.
+        // The injected flag shapes diagnostics produced during analysis, which expand mode never
+        // reaches (it stops once the crate is expanded), so it is left off there.
         let injected_flags: &[&str] = if expand.is_some() {
             &[]
         } else {
-            &[NEXT_SOLVER_FLAG, VERBOSE_FLAG]
+            &[VERBOSE_FLAG]
         };
 
         let sysroot = env::var(SYSROOT_ENV).ok();

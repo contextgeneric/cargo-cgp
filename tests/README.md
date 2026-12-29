@@ -217,12 +217,11 @@ declare several. The auxiliary crates and the fixtures they back:
 
 One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).
-Stable `rustc` rejects it with an `E0275` overflow, but on the pinned nightly both the default
-solver and the next-generation solver accept it, so both snapshots are empty. It is a *missing*
-error rather than a suppressed cause, and a documented limitation of checking with the next solver
-(see
+Stable `rustc` rejects it with an `E0275` overflow, but the pinned nightly uses the next-generation
+trait solver, which accepts it, so both snapshots are empty. It is a *missing* error rather than a
+suppressed cause, and a documented limitation of checking with that solver (see
 [The injected flags](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/flags.md#choosing-the-trait-solver)).
-Its exit-status check fails if a later nightly makes the two compilers disagree.
+Its exit-status check fails if a later nightly makes the two commands disagree.
 
 ## Running
 

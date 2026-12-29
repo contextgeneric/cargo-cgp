@@ -114,9 +114,10 @@ code. An error the tool does not recognize passes through as `rustc` wrote it. T
 [reading guide](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output) walks through the rewritten
 output in more detail.
 
-The check turns on the next-generation trait solver, which surfaces CGP dependency errors the default
-solver hides, so its errors can differ from those of plain `cargo check`. The tool does not add a way to
-build, run, or test, so keep using plain cargo for those.
+The check runs on a pinned nightly compiler, whose next-generation trait solver reports CGP
+dependency errors that stable Rust hides, so its errors can differ from those of your project's own
+`cargo check`. The tool does not add a way to build, run, or test, so keep using plain cargo for
+those.
 
 ## Installing
 

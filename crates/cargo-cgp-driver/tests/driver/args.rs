@@ -63,30 +63,17 @@ fn leaves_direct_invocation_untouched() {
     assert_eq!(out, ["cargo-cgp-driver", "--version"]);
 }
 
-// Property: for a compilation whose arguments do not set an injected flag's key, `rustc_args`
-//   appends that flag after the invocation's own arguments.
+// Property: an injected flag that the invocation already carries is not appended a second time,
+//   which rustc would reject.
 #[test]
-fn appends_injected_flags_when_absent() {
+fn keeps_an_injected_flag_the_invocation_carries_single() {
     let out = rustc_args(
-        args(&["d", "/tk/bin/rustc", "lib.rs"]),
+        args(&["d", "/tk/bin/rustc", "--verbose", "lib.rs"]),
         None,
         "--sysroot",
-        &["-Znext-solver=globally"],
+        &["--verbose"],
     );
-    assert_eq!(out, ["d", "lib.rs", "-Znext-solver=globally"]);
-}
-
-// Property: an argument with the key of an injected `-Zkey=value` flag (`-Znext-solver=no`) is
-//   the user's choice, so the injected flag is not appended.
-#[test]
-fn keeps_user_override_of_injected_flag() {
-    let out = rustc_args(
-        args(&["d", "/tk/bin/rustc", "-Znext-solver=no", "lib.rs"]),
-        None,
-        "--sysroot",
-        &["-Znext-solver=globally"],
-    );
-    assert_eq!(out, ["d", "-Znext-solver=no", "lib.rs"]);
+    assert_eq!(out, ["d", "--verbose", "lib.rs"]);
 }
 
 // Property: cargo's `-vV` version probe, an info query, receives none of the injected flags:
@@ -97,7 +84,7 @@ fn skips_injection_on_version_probe() {
         args(&["d", "/tk/bin/rustc", "-vV"]),
         None,
         "--sysroot",
-        &["-Znext-solver=globally", "--verbose"],
+        &["--verbose"],
     );
     assert_eq!(out, ["d", "-vV"]);
 }
@@ -110,7 +97,7 @@ fn skips_injection_on_print_query() {
         args(&["d", "/tk/bin/rustc", "--print", "cfg"]),
         None,
         "--sysroot",
-        &["-Znext-solver=globally", "--verbose"],
+        &["--verbose"],
     );
     assert_eq!(split, ["d", "--print", "cfg"]);
 
@@ -118,36 +105,26 @@ fn skips_injection_on_print_query() {
         args(&["d", "/tk/bin/rustc", "--print=file-names", "lib.rs"]),
         None,
         "--sysroot",
-        &["-Znext-solver=globally", "--verbose"],
+        &["--verbose"],
     );
     assert_eq!(joined, ["d", "--print=file-names", "lib.rs"]);
 }
 
-// Property: a compilation carrying neither `-vV` nor `--print` receives every injected flag, in
-//   the given order, after its own arguments.
+// Property: a compilation carrying neither `-vV` nor `--print` receives an injected flag that it
+//   does not set, after its own arguments.
 #[test]
 fn injects_flags_on_a_real_compilation() {
     let out = rustc_args(
         args(&["d", "/tk/bin/rustc", "--edition=2024", "lib.rs"]),
         None,
         "--sysroot",
-        &["-Znext-solver=globally", "--verbose"],
+        &["--verbose"],
     );
-    assert_eq!(
-        out,
-        [
-            "d",
-            "--edition=2024",
-            "lib.rs",
-            "-Znext-solver=globally",
-            "--verbose"
-        ]
-    );
+    assert_eq!(out, ["d", "--edition=2024", "lib.rs", "--verbose"]);
 }
 
 // Property: `expand_arg_files` replaces an `@file` argument, in place, with the file's lines, so
-//   `rustc_args` sees a user's choice inside the file (`-Znext-solver=no`) and does not append
-//   the injected flag.
+//   `rustc_args` sees a flag of the user's inside the file and does not append it again.
 #[test]
 fn expands_an_argument_file_before_the_driver_reads_its_flags() {
     // When a command line grows long, cargo keeps the wrapper and the rustc path visible and moves
@@ -158,7 +135,7 @@ fn expands_an_argument_file_before_the_driver_reads_its_flags() {
     let file = dir.join("args");
     std::fs::write(
         &file,
-        "--crate-name=demo\n--cgp-expand=/tmp/out.rs\n-Znext-solver=no\nlib.rs",
+        "--crate-name=demo\n--cgp-expand=/tmp/out.rs\n--verbose\nlib.rs",
     )
     .expect("an argument file");
 
@@ -176,26 +153,12 @@ fn expands_an_argument_file_before_the_driver_reads_its_flags() {
             "/tk/bin/rustc",
             "--crate-name=demo",
             "--cgp-expand=/tmp/out.rs",
-            "-Znext-solver=no",
+            "--verbose",
             "lib.rs"
         ]
     );
-    // The user's solver choice inside the file is now seen, so the injected one is not appended.
-    let out = rustc_args(expanded, None, "--sysroot", &["-Znext-solver=globally"]);
-    assert!(!out.iter().any(|arg| arg == "-Znext-solver=globally"));
-}
-
-// Property: a `-Z` option written as two arguments (`-Z next-solver=no`) sets its key as
-//   `-Znext-solver=no` does, so the injected flag is not appended after it.
-#[test]
-fn keeps_a_user_override_written_as_two_arguments() {
-    let out = rustc_args(
-        args(&["d", "/tk/bin/rustc", "-Z", "next-solver=no", "lib.rs"]),
-        None,
-        "--sysroot",
-        &["-Znext-solver=globally"],
-    );
-    assert_eq!(out, ["d", "-Z", "next-solver=no", "lib.rs"]);
+    let out = rustc_args(expanded, None, "--sysroot", &["--verbose"]);
+    assert_eq!(out.iter().filter(|arg| *arg == "--verbose").count(), 1);
 }
 
 // Property: `-v` sets `--verbose`, so `--verbose` is not appended beside it, which would make
@@ -212,7 +175,7 @@ fn treats_the_short_verbose_flag_as_verbose() {
 }
 
 // Property: a thread count the invocation sets, in each spelling rustc accepts, reaches rustc
-//   unchanged beside the injected flags, so a user's choice decides the front end's threads.
+//   unchanged beside the injected flag, so a user's choice decides the front end's threads.
 #[test]
 fn keeps_a_thread_count_the_invocation_sets() {
     for count in [
@@ -228,14 +191,9 @@ fn keeps_a_thread_count_the_invocation_sets() {
         let expected: Vec<&str> = ["d"]
             .into_iter()
             .chain(count.iter().copied())
-            .chain(["lib.rs", "-Znext-solver=globally", "--verbose"])
+            .chain(["lib.rs", "--verbose"])
             .collect();
-        let out = rustc_args(
-            args(&input),
-            None,
-            "--sysroot",
-            &["-Znext-solver=globally", "--verbose"],
-        );
+        let out = rustc_args(args(&input), None, "--sysroot", &["--verbose"]);
         assert_eq!(out, expected, "for {count:?}");
     }
 }
