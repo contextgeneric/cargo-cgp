@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E051] the trait bound `__PartialApp<IsNothing, IsNothing>: DerefMut` is not satisfied
+  --> src/main.rs:29:28
+   |
+29 |     let _ = App::builder().add_port();
+   |                            ^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `__PartialApp<IsNothing, IsNothing>: DerefMut` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `AddPort` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `Port` for the builder of `App` with no field set
+               └─ [CGP-E104] trait impl `HasFieldMut<Symbol!("count")>` for the builder of `App` with no field set
+                 └─ [CGP-E117] the trait bound `__PartialApp<IsNothing, IsNothing>: DerefMut` is not satisfied
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,172 @@
+error[E0277]: the trait bound `Lacking: CanUseComponent<CounterComponent>` is not satisfied
+   --> src/main.rs:124:31
+    |
+124 | check_components! { Lacking { CounterComponent } }
+    |                               ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `HasField<Symbol<5, Chars<..>>>` is not implemented for `Lacking`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for it
+   --> src/main.rs:59:9
+    |
+ 59 |     pub name: String,
+    |         ^^^^
+note: required for `CountUp` to implement `IsProviderFor<CounterComponent, Lacking>`
+   --> src/main.rs:24:1
+    |
+ 24 | #[cgp_impl(new CountUp)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: required for `Lacking` to implement `CanUseComponent<CounterComponent>`
+note: required by a bound in `__CheckLacking`
+   --> src/main.rs:124:1
+    |
+124 | check_components! { Lacking { CounterComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckLacking`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Underived: CanUseComponent<CounterComponent>` is not satisfied
+   --> src/main.rs:125:33
+    |
+125 | check_components! { Underived { CounterComponent } }
+    |                                 ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>` is not implemented for `Underived`
+   --> src/main.rs:62:1
+    |
+ 62 | pub struct Underived {
+    | ^^^^^^^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol<5, Chars<..>>>` is implemented for `Stats`
+   --> src/main.rs:95:9
+    |
+ 95 |     pub count: u32,
+    |         ^^^^^
+note: required for `CountUp` to implement `IsProviderFor<CounterComponent, Underived>`
+   --> src/main.rs:24:1
+    |
+ 24 | #[cgp_impl(new CountUp)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: required for `Underived` to implement `CanUseComponent<CounterComponent>`
+note: required by a bound in `__CheckUnderived`
+   --> src/main.rs:125:1
+    |
+125 | check_components! { Underived { CounterComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckUnderived`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Wrapper: CanUseComponent<CounterComponent>` is not satisfied
+   --> src/main.rs:126:31
+    |
+126 | check_components! { Wrapper { CounterComponent } }
+    |                               ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `cgp::macro_prelude::HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>` is not implemented for `Wrapper`
+   --> src/main.rs:70:1
+    |
+ 70 | pub struct Wrapper {
+    | ^^^^^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol<5, Chars<..>>>` is implemented for `Stats`
+   --> src/main.rs:95:9
+    |
+ 95 |     pub count: u32,
+    |         ^^^^^
+note: required for `CountUp` to implement `IsProviderFor<CounterComponent, Wrapper>`
+   --> src/main.rs:24:1
+    |
+ 24 | #[cgp_impl(new CountUp)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: required for `Wrapper` to implement `CanUseComponent<CounterComponent>`
+note: required by a bound in `__CheckWrapper`
+   --> src/main.rs:126:1
+    |
+126 | check_components! { Wrapper { CounterComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckWrapper`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Unnamed: CanUseComponent<CounterComponent>` is not satisfied
+   --> src/main.rs:127:31
+    |
+127 | check_components! { Unnamed { CounterComponent } }
+    |                               ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `HasField<Symbol<8, Chars<..>>>` is not implemented for `Unnamed`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for it
+   --> src/main.rs:90:9
+    |
+ 90 |     pub name: String,
+    |         ^^^^
+note: required for `ClearNickname` to implement `IsProviderFor<CounterComponent, Unnamed>`
+   --> src/main.rs:31:1
+    |
+ 31 | #[cgp_impl(new ClearNickname)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: required for `Unnamed` to implement `CanUseComponent<CounterComponent>`
+note: required by a bound in `__CheckUnnamed`
+   --> src/main.rs:127:1
+    |
+127 | check_components! { Unnamed { CounterComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckUnnamed`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ReadOnly: CanUseComponent<CounterComponent>` is not satisfied
+   --> src/main.rs:128:32
+    |
+128 | check_components! { ReadOnly { CounterComponent } }
+    |                                ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `HasFieldMut<Symbol<5, cgp::macro_prelude::Chars<..>>>` is not implemented for `ReadOnly`
+   --> src/main.rs:98:1
+    |
+ 98 | pub struct ReadOnly {
+    | ^^^^^^^^^^^^^^^^^^^
+help: the trait `HasFieldMut<Symbol<5, Chars<..>>>` is implemented for `Stats`
+   --> src/main.rs:95:9
+    |
+ 95 |     pub count: u32,
+    |         ^^^^^
+note: required for `CountUp` to implement `IsProviderFor<CounterComponent, ReadOnly>`
+   --> src/main.rs:24:1
+    |
+ 24 | #[cgp_impl(new CountUp)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: required for `ReadOnly` to implement `CanUseComponent<CounterComponent>`
+note: required by a bound in `__CheckReadOnly`
+   --> src/main.rs:128:1
+    |
+128 | check_components! { ReadOnly { CounterComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckReadOnly`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Login: HasField<Symbol<4, Chars<..>>>` is not satisfied
+   --> src/main.rs:129:27
+    |
+129 | check_components! { App { RequestCleanerComponent: Login } }
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `HasField<Symbol<4, Chars<..>>>` is not implemented for `Login`
+      but trait `HasField<Symbol<8, Chars<..>>>` is implemented for it
+   --> src/main.rs:112:9
+    |
+112 |     pub password: String,
+    |         ^^^^^^^^
+note: required for `Login` to implement `HasUserMut`
+   --> src/main.rs:40:1
+    |
+ 40 | #[cgp_auto_getter]
+    | ^^^^^^^^^^^^^^^^^^
+ 41 | pub trait HasUserMut {
+    |           ^^^^^^^^^^
+note: required for `CleanUser` to implement `IsProviderFor<RequestCleanerComponent, App, Login>`
+   --> src/main.rs:50:1
+    |
+ 50 | #[cgp_impl(new CleanUser)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 51 | impl<Request: HasUserMut> RequestCleaner<Request> {
+    |               ---------- unsatisfied trait bound introduced here
+    = note: required for `App` to implement `CanUseComponent<RequestCleanerComponent, Login>`
+note: required by a bound in `__CheckApp`
+   --> src/main.rs:129:1
+    |
+129 | check_components! { App { RequestCleanerComponent: Login } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+    = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
