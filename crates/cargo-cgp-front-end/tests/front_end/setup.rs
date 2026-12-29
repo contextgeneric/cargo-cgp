@@ -17,7 +17,7 @@ fn installs_the_driver_locked_at_the_front_end_version() {
     // `--locked` builds the lockfile the release was tested with, rather than the newest
     // compatible version of every dependency.
     assert_eq!(
-        strings(driver_install_args("0.1.0", None)),
+        strings(driver_install_args("0.1.0", None, false)),
         [
             "install",
             "cargo-cgp-driver",
@@ -33,7 +33,8 @@ fn installs_the_driver_beside_the_front_end() {
     assert_eq!(
         strings(driver_install_args(
             "0.1.0",
-            Some(Path::new("/home/u/.cargo"))
+            Some(Path::new("/home/u/.cargo")),
+            false
         )),
         [
             "install",

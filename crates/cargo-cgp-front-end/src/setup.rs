@@ -7,8 +7,11 @@ use std::path::{Path, PathBuf};
 
 use cgp::prelude::*;
 
-use crate::config::{DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
-use crate::effect::{CanLocateSelf, CanRunProcess, CanTellUser, OutputMode, ProcessRequest};
+use crate::config::{DRIVER_BIN, DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
+use crate::effect::{
+    CanLocateSelf, CanReadEnv, CanRunProcess, CanTellUser, OutputMode, ProcessRequest,
+};
+use crate::launch::{CanLocateDriver, CanRunPreflight, DriverOrigin, driver_file_name};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -73,16 +76,19 @@ pub fn install_toolchain(&self, toolchain: &str) -> Result<(), Error> {
 }
 
 /// Build and install the driver under `toolchain`, at the front-end's own version, next to
-/// the front-end. `cargo install` is idempotent here: it exits successfully (a no-op) when
-/// that exact version is already installed, and replaces an older one when it is not.
+/// the front-end. `cargo install` does nothing and succeeds when that exact version is installed,
+/// whatever compiler built it, so a driver that the preflight refuses is replaced by force.
+///
+/// Precondition: `toolchain` is installed, since the driver is judged under it.
 #[cgp_fn(CanInstallDriver)]
 #[handle_error]
-#[uses(CanChooseInstallRoot, CanRunProcess)]
+#[uses(CanChooseInstallRoot, CanJudgeInstalledDriver, CanRunProcess)]
 pub fn install_driver(&self, toolchain: &str) -> Result<(), Error> {
     let root = self.install_root();
+    let replace = self.has_refused_driver(root.as_deref(), toolchain);
     let request = ProcessRequest::new("cargo")
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
-        .args(driver_install_args(TOOL_VERSION, root.as_deref()));
+        .args(driver_install_args(TOOL_VERSION, root.as_deref(), replace));
     let output = self
         .run_process(&request, OutputMode::PassThrough)
         .raise_and_wrap_error::<io::Error>(
@@ -99,9 +105,10 @@ pub fn install_driver(&self, toolchain: &str) -> Result<(), Error> {
 }
 
 /// The `cargo install` arguments that install the driver at `version`, into `root` when one is
-/// given. `--locked` builds the published lockfile, the dependency versions the release was tested
-/// with, instead of re-resolving to the newest compatible ones.
-pub fn driver_install_args(version: &str, root: Option<&Path>) -> Vec<OsString> {
+/// given, and over a driver of the same version when `replace` says so. `--locked` builds the
+/// published lockfile, the dependency versions the release was tested with, instead of
+/// re-resolving to the newest compatible ones.
+pub fn driver_install_args(version: &str, root: Option<&Path>, replace: bool) -> Vec<OsString> {
     let mut args: Vec<OsString> = ["install", DRIVER_CRATE, "--version", version, "--locked"]
         .into_iter()
         .map(OsString::from)
@@ -110,7 +117,30 @@ pub fn driver_install_args(version: &str, root: Option<&Path>) -> Vec<OsString> 
         args.push("--root".into());
         args.push(root.into());
     }
+    if replace {
+        args.push("--force".into());
+    }
     args
+}
+
+/// Whether the driver that an install into `root` would leave in place is one that the preflight
+/// refuses under `toolchain`. Without a root, cargo chooses the place, so this judges the driver
+/// that a check finds on `PATH`. No driver at all is nothing to replace.
+#[cgp_fn(CanJudgeInstalledDriver)]
+#[uses(CanLocateDriver, CanReadEnv, CanRunPreflight)]
+pub fn has_refused_driver(&self, root: Option<&Path>, toolchain: &str) -> bool {
+    let bin = root.map(|root| root.join("bin"));
+    let path_var = match bin {
+        Some(_) => None,
+        None => self.env_var("PATH"),
+    };
+    let driver = self.locate_driver(
+        None,
+        bin.as_deref(),
+        path_var.as_deref(),
+        &driver_file_name(DRIVER_BIN),
+    );
+    driver.origin != DriverOrigin::Missing && self.run_preflight(&driver, toolchain).is_err()
 }
 
 /// The `--root` for `cargo install` so the driver lands *next to* the front-end, since the

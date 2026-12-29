@@ -4,7 +4,8 @@
 use cargo_cgp_front_end::{OutputMode, PINNED_TOOLCHAIN};
 
 use crate::front_end::mock::{
-    DENIED, Event, MockFrontEnd, NOT_FOUND, VERSION, fails, message, ran,
+    DENIED, Event, MockFrontEnd, NOT_FOUND, RUSTC, Run, VERSION, driver_query, driver_record,
+    fails, message, prints, ran, sysroot_query, version_query,
 };
 
 /// The status line before the toolchain's install.
@@ -27,12 +28,29 @@ fn driver_install() -> String {
     format!("cargo install cargo-cgp-driver --version {VERSION} --locked")
 }
 
+/// The line that installs the driver beside the healthy machine's front end.
+fn sibling_install() -> String {
+    format!("{} --root /home/u/.cargo", driver_install())
+}
+
+/// The last program that `setup` ran, which is the driver's install.
+fn last_program(front_end: &MockFrontEnd) -> String {
+    front_end.programs().pop().expect("`setup` ran a program")
+}
+
+/// A machine without a driver, where `setup` has nothing to judge.
+fn without_driver() -> MockFrontEnd {
+    let mut front_end = MockFrontEnd::healthy();
+    front_end.files.clear();
+    front_end
+}
+
 // Property: `setup` installs the toolchain with the components that the driver links, and then the
 //   driver of its own version, built under that toolchain and placed beside the front end. A status
 //   line comes before each install, and one after both.
 #[test]
 fn setup_installs_the_toolchain_and_then_the_driver() {
-    let front_end = MockFrontEnd::healthy();
+    let front_end = without_driver();
     assert_eq!(front_end.dispatch_line("setup"), Ok(0));
     assert_eq!(
         front_end.events(),
@@ -42,7 +60,7 @@ fn setup_installs_the_toolchain_and_then_the_driver() {
             message(&installing_driver()),
             Event::LocatedSelf,
             ran(
-                &format!("{} --root /home/u/.cargo", driver_install()),
+                &sibling_install(),
                 &[("RUSTUP_TOOLCHAIN", PINNED_TOOLCHAIN)],
                 OutputMode::PassThrough
             ),
@@ -51,10 +69,93 @@ fn setup_installs_the_toolchain_and_then_the_driver() {
     );
 }
 
-// Property: `CARGO_CGP_TOOLCHAIN` takes the pin's place in both installs.
+// Property: after a `setup` that succeeds, the preflight accepts the driver. Cargo keeps a driver
+//   of the version it is asked for, whatever compiler built it, so `setup` has cargo replace each
+//   one beside the front end that the preflight refuses, and leaves one that it accepts.
+// Relies on: the preflight's verdicts, which `preflight.rs` tests.
+#[test]
+fn setup_replaces_a_driver_that_the_preflight_refuses() {
+    let other_rustc = "rustc 1.98.0-nightly (2222222 2026-11-16)";
+    let answers: [(&str, Run, bool); 5] = [
+        ("a match", prints(driver_record(VERSION, RUSTC)), false),
+        (
+            "another compiler",
+            prints(driver_record(VERSION, other_rustc)),
+            true,
+        ),
+        (
+            "another version",
+            prints(driver_record("0.0.1", RUSTC)),
+            true,
+        ),
+        (
+            "no `librustc_driver`",
+            fails(127, "cannot open shared object file"),
+            true,
+        ),
+        ("no permission to run it", DENIED, true),
+    ];
+    for (driver, answer, replaced) in answers {
+        let front_end = MockFrontEnd::healthy().with_program(&driver_query(), answer);
+        assert_eq!(front_end.dispatch_line("setup"), Ok(0), "{driver}");
+        let force = if replaced { " --force" } else { "" };
+        assert_eq!(
+            front_end.programs(),
+            [
+                toolchain_install(),
+                version_query(PINNED_TOOLCHAIN),
+                sysroot_query(PINNED_TOOLCHAIN),
+                driver_query(),
+                format!("{}{force}", sibling_install()),
+            ],
+            "{driver}"
+        );
+    }
+}
+
+// Property: where cargo chooses the place, `setup` judges the driver that a check finds on `PATH`.
+#[test]
+fn setup_replaces_a_refused_driver_on_path_when_cargo_chooses_the_place() {
+    for (answer, force) in [
+        (prints(driver_record(VERSION, RUSTC)), ""),
+        (prints(driver_record("0.0.1", RUSTC)), " --force"),
+    ] {
+        let mut front_end = MockFrontEnd::healthy()
+            .with_env("PATH", "/home/u/.cargo/bin")
+            .with_program(&driver_query(), answer);
+        front_end.exe = Some("/work/target/debug/cargo-cgp".into());
+        assert_eq!(front_end.dispatch_line("setup"), Ok(0));
+        assert_eq!(
+            last_program(&front_end),
+            format!("{}{force}", driver_install())
+        );
+    }
+}
+
+// Property: a driver on `PATH` is left alone when `setup` installs beside the front end, where a
+//   check finds the new one first.
+#[test]
+fn setup_leaves_another_driver_on_path_alone() {
+    let mut front_end = MockFrontEnd::healthy().with_env("PATH", "/usr/bin");
+    front_end.files = vec!["/usr/bin/cargo-cgp-driver".into()];
+    assert_eq!(front_end.dispatch_line("setup"), Ok(0));
+    assert_eq!(
+        front_end.programs(),
+        [toolchain_install(), sibling_install()]
+    );
+}
+
+// Property: `CARGO_CGP_TOOLCHAIN` takes the pin's place in both installs, and in the question
+//   whether the driver has to be replaced.
 #[test]
 fn setup_follows_the_toolchain_override() {
-    let front_end = MockFrontEnd::healthy().with_env("CARGO_CGP_TOOLCHAIN", "nightly-next");
+    let front_end = MockFrontEnd::healthy()
+        .with_env("CARGO_CGP_TOOLCHAIN", "nightly-next")
+        .with_program(
+            &version_query("nightly-next"),
+            prints("rustc 2.0.0-nightly (3333333 2027-01-17)\n"),
+        )
+        .with_program(&sysroot_query("nightly-next"), prints("/next\n"));
     assert_eq!(front_end.dispatch_line("setup"), Ok(0));
     let events = front_end.events();
     assert!(events.contains(&ran(
@@ -63,7 +164,7 @@ fn setup_follows_the_toolchain_override() {
         OutputMode::PassThrough
     )));
     assert!(events.contains(&ran(
-        &format!("{} --root /home/u/.cargo", driver_install()),
+        &format!("{} --force", sibling_install()),
         &[("RUSTUP_TOOLCHAIN", "nightly-next")],
         OutputMode::PassThrough
     )));
