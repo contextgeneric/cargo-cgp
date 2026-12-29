@@ -164,7 +164,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: 13b53e1984440449bca6ae9aedf7b81e681a61d7
+          ref: rustdoc-and-readmes
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4
@@ -209,7 +209,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: 13b53e1984440449bca6ae9aedf7b81e681a61d7
+          ref: rustdoc-and-readmes
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4
