@@ -3,7 +3,7 @@
 //!
 //! `#[diagnostic::on_unimplemented]` replaces rustc's headline, so two errors about different
 //! types have the same one. What tells them apart is the label in the first function, and only a
-//! note in the others. In `carets_overlap`, one call is the argument of the other. In
+//! help in the others. In `carets_overlap`, one call is the argument of the other. In
 //! `carets_in_one_macro`, the two calls of a macro stand on two lines, and rustc puts both carets
 //! at one place in the macro's body. In `one_caret`, a single argument fails two bounds of the
 //! function, on its own type and on an associated type of it. Each function has two mistakes, so
@@ -102,7 +102,7 @@ fn label_names_the_type() {
     store("a");
 }
 #[rustfmt::skip]
-fn only_a_note_names_the_type() {
+fn only_a_help_names_the_type() {
     transmit(1u8);
     transmit("a");
 }
@@ -137,7 +137,7 @@ fn one_caret() {
 fn main() {
     carets_in_one_macro();
     label_names_the_type();
-    only_a_note_names_the_type();
+    only_a_help_names_the_type();
     carets_overlap();
     one_caret();
 }
