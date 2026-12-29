@@ -1,9 +1,9 @@
-//! Two needs of a request type that the walk does not follow, since the request is no context.
+//! Two needs of a request type behind blanket impls, which the walk does not follow there.
 //!
 //! `Login` lacks the field `user`, which `HasUser` reads. The provider asks for `HasOwner`, whose
-//! impl requires `HasUser` in turn. `Logout` has a field `user` of the type `u64`, and the function
-//! `hello` reads it as a `&str`, which needs `u64: AsRef<str>`. Both messages end at the bound of
-//! the provider, and do not name the field.
+//! impl for any type requires `HasUser` in turn. `Logout` has a field `user` of the type `u64`, and
+//! the function `hello` reads it as a `&str`, which needs `u64: AsRef<str>`. Both messages end at
+//! the bound of the provider, and do not name the field.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
