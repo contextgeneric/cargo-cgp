@@ -12,7 +12,7 @@
 //!
 //! The error class is the wiring cycle (`cgp-knowledge-base/cgp/errors/wiring/wiring-cycle.md`);
 //! the guard on growth is in
-//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md`.
+//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/endless-lookups.md`.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
