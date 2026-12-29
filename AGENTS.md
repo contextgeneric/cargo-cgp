@@ -76,21 +76,18 @@ on a message first ask [the question above](#what-the-tool-is-for):
 
 ## Orient before any task
 
-Read how the tool works and what CGP's errors are before changing either:
+Read how the tool works, and then only what the task needs:
 
 - Invoke the `/cgp` skill when a task touches CGP constructs or their diagnostics.
-- Read the [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-  for CGP's error classes, and the tool's
-  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md)
-  for the codes that it adds to them.
-- Read [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
-  for what the tool does, and
-  [troubleshooting](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/troubleshooting.md)
-  when a run of it fails.
 - Read the [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md),
   then the documents that
   [the table of tasks](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/README.md#which-documents-a-task-needs)
   names for the task.
+- Look up a `CGP-E` code by its heading in the
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md),
+  and a class of error in the
+  [table by code](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md#the-classes-by-code)
+  of the error catalog, instead of reading either whole.
 - Treat the Rust compiler and Clippy checkouts under `../external/` as read-only ground truth; cite
   them, never edit them, and never depend on them.
 - Read the `cgp` source to understand CGP behavior; never modify it.

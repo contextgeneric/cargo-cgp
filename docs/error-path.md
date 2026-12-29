@@ -118,4 +118,6 @@ These pages lead on from here:
   mistake.
 - The knowledge base's
   [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md)
-  lists every crate, with a link to the document on each part.
+  has the groups of crates and the order between them, and its
+  [list of crates](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/crates.md)
+  says what each one holds.
