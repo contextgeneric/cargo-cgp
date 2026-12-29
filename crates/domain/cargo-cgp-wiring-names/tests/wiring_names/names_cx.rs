@@ -289,7 +289,7 @@ impl ScopeReader for NamesCx {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathFinder for NamesCx {
-    fn import_path(&self, item: DefId) -> Option<String> {
+    fn import_path(&self, item: DefId, _owner: Option<DefId>) -> Option<String> {
         let is_private = self.private.iter().any(|(known, _)| *known == item);
         let is_reachable = !is_private && !self.unreachable.contains(&item);
         is_reachable.then(|| format!("crate::{item}"))

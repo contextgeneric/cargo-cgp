@@ -15,21 +15,37 @@ use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
 /// How deep the public module tree of a dependency is searched for an item's import path.
 const IMPORT_PATH_DEPTH: usize = 6;
 
-/// The path a `use` imports `def_id` by: a `crate::` path for a local item, and for an item of a
-/// dependency the shortest public path from a direct dependency's root, following re-exports
-/// (`cgp::core::error::ErrorTypeProviderComponent`), never through [`CGP_MACRO_PRELUDE_MODULE`].
-/// The compiler's own path printing names a re-exported crate by its crate name
-/// (`cgp::cgp_core::…`), which does not compile where the re-export renames it, so the module tree
-/// is walked instead. `None` when no public path is found.
-pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId) -> Option<String> {
+/// The path a `use` in the module `from` imports `def_id` by: for a local item the `crate::` path
+/// of its declaration, and for an item of a dependency the shortest public path from a direct
+/// dependency's root, following re-exports (`cgp::core::error::ErrorTypeProviderComponent`), never
+/// through [`CGP_MACRO_PRELUDE_MODULE`]. The compiler's own path printing names a re-exported crate
+/// by its crate name (`cgp::cgp_core::…`), which does not compile where the re-export renames it,
+/// so the module tree is walked instead. `None` when no public path is found, and when `from`
+/// cannot name the declaration of a local item, though a re-export may lead to it.
+pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     if def_id.is_local() {
-        return Some(with_no_trimmed_paths!(with_crate_prefix!(
-            tcx.def_path_str(def_id)
-        )));
+        return is_declaration_visible(tcx, def_id, from)
+            .then(|| with_no_trimmed_paths!(with_crate_prefix!(tcx.def_path_str(def_id))));
     }
     let path = public_dependency_path(tcx, |_, child_did, _| child_did == def_id)?;
     let segments: Vec<&str> = path.iter().map(Symbol::as_str).collect();
     Some(segments.join("::"))
+}
+
+/// Whether the module `from` can name the local item `def_id` by the path of its declaration:
+/// modules alone lead to it, and `from` can see each of them and the item. An item in the body of a
+/// function has no such path.
+fn is_declaration_visible(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> bool {
+    let mut item = def_id;
+    while let Some(parent) = tcx.opt_parent(item) {
+        if tcx.def_kind(parent) != DefKind::Mod
+            || !tcx.visibility(item).is_accessible_from(from, tcx)
+        {
+            return false;
+        }
+        item = parent;
+    }
+    true
 }
 
 /// The name of the crate that defines `def_id` when the crate exports it by no path: no module that
@@ -169,7 +185,14 @@ pub fn public_dependency_path(
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> ImportPathFinder {
-    fn import_path(&self, item: DefId) -> Option<String> {
-        import_path(self.tcx(), item)
+    fn import_path(&self, item: DefId, owner: Option<DefId>) -> Option<String> {
+        let tcx = self.tcx();
+        let from = match owner {
+            Some(owner) => tcx
+                .parent_module_from_def_id(owner.as_local()?)
+                .to_local_def_id(),
+            None => CRATE_DEF_ID,
+        };
+        import_path(tcx, item, from)
     }
 }

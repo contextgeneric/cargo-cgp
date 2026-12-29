@@ -9,54 +9,60 @@ help: import the component
 52 +         use crate::parts::private::WaverComponent;
    |
 
-error[E0425]: [CGP-E041] the component `GreeterComponent` is not in scope
+error[E0425]: cannot find type `GreeterComponent` in this scope
   --> src/main.rs:84:13
    |
 84 |             GreeterComponent: GreetHello,
-   |             ^^^^^^^^^^^^^^^^
+   |             ^^^^^^^^^^^^^^^^ not found in this scope
    |
-help: import the component
+help: consider importing this struct through its public re-export
    |
-76 +     use crate::parts::private::GreeterComponent;
+76 +     use crate::parts::GreeterComponent;
    |
 
-error[E0425]: [CGP-E041] the component `WaverComponent` is not in scope
+error[E0425]: cannot find type `WaverComponent` in this scope
   --> src/main.rs:85:13
    |
 85 |             WaverComponent: WaveHand,
-   |             ^^^^^^^^^^^^^^
+   |             ^^^^^^^^^^^^^^ not found in this scope
    |
-help: import the component
+note: struct `crate::parts::private::WaverComponent` exists but is inaccessible
+  --> src/main.rs:36:25
    |
-76 +     use crate::parts::private::WaverComponent;
-   |
+36 |         #[cgp_component(Waver)]
+   |                         ^^^^^ not accessible
 
-error[E0425]: [CGP-E041] the component `JumperComponent` is not in scope
+error[E0425]: cannot find type `JumperComponent` in this scope
   --> src/main.rs:86:13
    |
 86 |             JumperComponent: GreetHello,
-   |             ^^^^^^^^^^^^^^^
+   |             ^^^^^^^^^^^^^^^ not found in this scope
    |
-help: import the component
+help: you might be missing a type parameter
    |
-76 +     use crate::in_a_body::JumperComponent;
-   |
+86 |             JumperComponent<JumperComponent>: GreetHello,
+   |                            +++++++++++++++++
 
 error[E0425]: [CGP-E070] the header derives the component `WComponent` from the trait name `W`, but the component of `Welcomer` is `WelcomerComponent`
   --> src/main.rs:97:10
    |
 97 |     impl W {
    |          ^
-   |
-   = help: name the component in the attribute: `#[cgp_impl(new WelcomeByAnotherName: crate::parts::private::WelcomerComponent)]`
 
-error[E0425]: [CGP-E041] the component `WelcomerComponent` is not in module `crate::facade`
+error[E0425]: cannot find type `WelcomerComponent` in module `crate::facade`
    --> src/main.rs:102:25
     |
 102 |     impl crate::facade::Welcomer {
-    |                         ^^^^^^^^
+    |                         ^^^^^^^^ not found in `crate::facade`
     |
-    = note: the header names its provider trait through `crate::facade`, so the macro names the trait's component through that module too
-    = help: name the trait as `crate::parts::private::Welcomer`, through the module that defines its component, or re-export `WelcomerComponent` from `crate::facade` beside the trait
+help: consider importing this struct through its public re-export
+    |
+ 92 +     use crate::parts::WelcomerComponent;
+    |
+help: if you import `WelcomerComponent`, refer to it directly
+    |
+102 -     impl crate::facade::Welcomer {
+102 +     impl Welcomer {
+    |
 
 For more information about this error, try `rustc --explain E0425`.
