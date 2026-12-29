@@ -1,0 +1,63 @@
+error[E0277]: this type cannot be stored
+  --> src/main.rs:36:11
+   |
+36 |     store(1u8); store("a");
+   |     ----- ^^^         --- also required here
+   |     |     |
+   |     |     `u8` is not storable
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Storable` is not implemented for `u8`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:23:1
+   |
+23 | pub trait Storable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `store`
+  --> src/main.rs:25:13
+   |
+25 | fn store<T: Storable>(_value: T) {}
+   |             ^^^^^^^^ required by this bound in `store`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:41:14
+   |
+41 |     transmit(1u8); transmit("a");
+   |     -------- ^^^            --- also required here
+   |     |        |
+   |     |        not sendable
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `u8`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:28:1
+   |
+28 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:30:16
+   |
+30 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:45:23
+   |
+45 |     transmit(transmit("a"));
+   |              -------- ^^^ not sendable
+   |              |
+   |              required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `&str`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:28:1
+   |
+28 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:30:16
+   |
+30 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+For more information about this error, try `rustc --explain E0277`.

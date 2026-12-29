@@ -1,0 +1,52 @@
+//! A trait of the program whose own message names no type, unmet by two types on one line.
+//!
+//! `#[diagnostic::on_unimplemented]` replaces rustc's headline, so two errors about different types
+//! have the same one. What tells them apart is the label in the first function, and only a note in
+//! the other two. In the last function the two carets also overlap, since one call is the argument
+//! of the other. Every line has two mistakes, so every line must show two errors.
+//!
+//! CGP error class: none; plain Rust the tool passes through.
+
+//@rewrites-falsely: the second error of each line is merged into one about another type
+
+use cgp::prelude::*;
+
+#[cgp_component(Greeter)]
+pub trait CanGreet {
+    fn greet(&self);
+}
+
+#[diagnostic::on_unimplemented(
+    message = "this type cannot be stored",
+    label = "`{Self}` is not storable"
+)]
+pub trait Storable {}
+
+fn store<T: Storable>(_value: T) {}
+
+#[diagnostic::on_unimplemented(message = "this type cannot be sent", label = "not sendable")]
+pub trait Sendable {}
+
+fn transmit<T: Sendable>(_value: T) -> bool {
+    true
+}
+
+#[rustfmt::skip]
+fn label_names_the_type() {
+    store(1u8); store("a");
+}
+
+#[rustfmt::skip]
+fn only_a_note_names_the_type() {
+    transmit(1u8); transmit("a");
+}
+
+fn carets_overlap() {
+    transmit(transmit("a"));
+}
+
+fn main() {
+    label_names_the_type();
+    only_a_note_names_the_type();
+    carets_overlap();
+}

@@ -1,0 +1,14 @@
+error[E0277]: the trait bound `String: Shown` is not satisfied
+  --> src/main.rs:53:13
+   |
+53 |     Plain { GreeterComponent, WaverComponent }
+   |             ^^^^^^^^^^^^^^^^  -------------- also required here
+   |             |
+   |             the trait `Shown` is not implemented for `String`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Plain`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Plain` for provider `GreetBy<String>`
+               └─ [CGP-E117] the trait bound `String: Shown` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.
