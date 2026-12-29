@@ -1,0 +1,182 @@
+error[E0425]: cannot find type `CanVisitComponent` in this scope
+  --> src/main.rs:77:6
+   |
+77 | impl CanVisit {
+   |      ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `VisitorComponent` defined here
+  --> src/main.rs:61:17
+   |
+61 | #[cgp_component(Visitor)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+77 - impl CanVisit {
+77 + impl VisitorComponent {
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:77:6
+   |
+76 |   #[cgp_impl(new VisitApp)]
+   |  __________________________-
+77 | | impl CanVisit {
+   | |      ^^^^^^^-
+   | |______|______|
+   |        |      help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:62:11
+   |
+62 | pub trait CanVisit {
+   |           ^^^^^^^^
+
+error[E0277]: the trait bound `HandleName: IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, _)>` is not satisfied
+  --> src/main.rs:80:20
+   |
+80 |         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+   |             ------ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, _)>` is not implemented for `HandleName`
+  --> src/main.rs:24:16
+   |
+24 | #[cgp_impl(new HandleName)]
+   |                ^^^^^^^^^^
+help: the trait `IsProviderFor<HandlerComponent, __Context__, (Code, Input)>` is conditionally implemented for `HandleName`
+  --> src/main.rs:26:1
+   |
+24 |   #[cgp_impl(new HandleName)]
+   |   ---------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+25 |   #[use_type(HasErrorType.Error)]
+26 | / impl<Code, Input> Handler<Code, Input> {
+27 | |     type Output = String;
+28 | |
+29 | |     async fn handle(
+...  |
+37 | | }
+   | |_^
+   = note: required for `PipeHandlers<Cons<HandleName, Nil>>` to implement `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, _)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, _)>`
+   = note: required for `App` to implement `Handler<App, Prog<Cons<HandleName, Nil>>, _>`
+   = note: required for `App` to implement `CanHandle<Prog<Cons<HandleName, Nil>>, _>`
+
+error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in an async function that returns `Result`
+  --> src/main.rs:80:75
+   |
+78 |       async fn visit(&self, app: &App) -> Result<u8, String> {
+   |  ____________________________________________________________-
+79 | |         // MISTAKES: `App` has no `name`, and `find_input` gives an `Option`.
+80 | |         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+   | |                                                                           ^ use `.ok_or(...)?` to provide an error compatible with `Result<u8, String>`
+81 | |             .await?;
+...  |
+85 | |         Ok(count)
+86 | |     }
+   | |_____- this function returns a `Result`
+
+error[E0277]: the trait bound `HandleName: IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, u8)>` is not satisfied
+  --> src/main.rs:80:9
+   |
+80 |         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, u8)>` is not implemented for `HandleName`
+  --> src/main.rs:24:16
+   |
+24 | #[cgp_impl(new HandleName)]
+   |                ^^^^^^^^^^
+help: the trait `IsProviderFor<HandlerComponent, __Context__, (Code, Input)>` is conditionally implemented for `HandleName`
+  --> src/main.rs:26:1
+   |
+24 |   #[cgp_impl(new HandleName)]
+   |   ---------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+25 |   #[use_type(HasErrorType.Error)]
+26 | / impl<Code, Input> Handler<Code, Input> {
+27 | |     type Output = String;
+28 | |
+29 | |     async fn handle(
+...  |
+37 | | }
+   | |_^
+   = note: required for `PipeHandlers<Cons<HandleName, Nil>>` to implement `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, u8)>`
+   = note: 2 redundant requirements hidden
+   = note: required for `App` to implement `IsProviderFor<HandlerComponent, App, (Prog<Cons<HandleName, Nil>>, u8)>`
+   = note: required for `App` to implement `Handler<App, Prog<Cons<HandleName, Nil>>, u8>`
+note: required by a bound in `<__Context__ as CanHandle<Code, Input>>`
+  --> $CGP/crates/extra/cgp-handler/src/components/handler.rs:13:17
+   |
+13 |   #[cgp_component(Handler)]
+   |  _________________^
+14 | | #[prefix(@cgp.extra.handler in DefaultNamespace)]
+15 | | #[derive_delegate(UseDelegate<Code>)]
+16 | | #[derive_delegate(UseInputDelegate<Input>)]
+17 | | #[derive_dispatch]
+18 | | #[use_type(HasErrorType.Error)]
+19 | | pub trait CanHandle<Code, Input> {
+   | |________________________________^ required by this bound in `<__Context__ as CanHandle<Code, Input>>`
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+  --> src/main.rs:80:9
+   |
+80 | /         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+81 | |             .await?;
+   | |___________________^ the `?` operator cannot be applied to type `<impl Future<Output = Result<_, _>> as Future>::Output`
+   |
+   = help: the nightly-only, unstable trait `Try` is not implemented for `<impl Future<Output = Result<_, _>> as Future>::Output`
+
+error[E0277]: the `?` operator can only be used in an async function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> src/main.rs:80:9
+   |
+78 |        async fn visit(&self, app: &App) -> Result<u8, String> {
+   |  _____________________________________________________________-
+79 | |          // MISTAKES: `App` has no `name`, and `find_input` gives an `Option`.
+80 | |/         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+81 | ||             .await?;
+   | ||___________________^ cannot use the `?` operator in an async function that returns `<impl Future<Output = Result<_, _>> as Future>::Output`
+...  |
+85 | |          Ok(count)
+86 | |      }
+   | |______- this function should return `Result` or `Option` to accept `?`
+   |
+
+error[E0308]: `?` operator has incompatible types
+  --> src/main.rs:84:25
+   |
+84 |         let count: u8 = read_count()?;
+   |                         ^^^^^^^^^^^^^ expected `u8`, found `String`
+   |
+   = note: `?` operator cannot convert from `String` to `u8`
+
+error[E0186]: method `visit` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:78:5
+   |
+63 |     async fn visit(&self, app: &App) -> Result<u8, String>;
+   |     ------------------------------------------------------- `&self` used in trait
+...
+78 |     async fn visit(&self, app: &App) -> Result<u8, String> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:76:1
+   |
+76 | #[cgp_impl(new VisitApp)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `VisitApp` type and use it in the type definition
+   |
+76 | #[cgp_impl(new VisitApp<__Context__>)]
+   |                        +++++++++++++
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0277, E0308, E0425.
+For more information about an error, try `rustc --explain E0107`.

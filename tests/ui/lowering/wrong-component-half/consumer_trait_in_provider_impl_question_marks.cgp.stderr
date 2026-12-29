@@ -1,0 +1,47 @@
+error[E0107]: [CGP-E032] `CanVisit` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Visitor`
+  --> src/main.rs:77:6
+   |
+77 | impl CanVisit {
+   |      ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Visitor` (not `impl CanVisit`)
+
+error[E0277]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:80:20
+   |
+80 |         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Prog<Product![HandleName]>, u8>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@cgp.extra.handler.HandlerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Handler<Prog<Product![HandleName]>, u8>` with context `App` for provider `PipeHandlers<Product![HandleName]>`
+                 └─ [CGP-E102] provider trait impl `Handler<Prog<Product![HandleName]>, u8>` with context `App` for provider `HandleName`
+                   └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
+
+error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in an async function that returns `Result`
+  --> src/main.rs:80:75
+   |
+78 |       async fn visit(&self, app: &App) -> Result<u8, String> {
+   |  ____________________________________________________________-
+79 | |         // MISTAKES: `App` has no `name`, and `find_input` gives an `Option`.
+80 | |         app.handle(PhantomData::<Prog<Product![HandleName]>>, find_input()?)
+   | |                                                                           ^ use `.ok_or(...)?` to provide an error compatible with `Result<u8, String>`
+81 | |             .await?;
+...  |
+85 | |         Ok(count)
+86 | |     }
+   | |_____- this function returns a `Result`
+
+error[E0308]: `?` operator has incompatible types
+  --> src/main.rs:84:25
+   |
+84 |         let count: u8 = read_count()?;
+   |                         ^^^^^^^^^^^^^ expected `u8`, found `String`
+   |
+   = note: `?` operator cannot convert from `String` to `u8`
+
+Some errors have detailed explanations: E0107, E0277, E0308.
+For more information about an error, try `rustc --explain E0107`.

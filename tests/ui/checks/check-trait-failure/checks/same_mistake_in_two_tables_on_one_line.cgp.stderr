@@ -1,0 +1,39 @@
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:59:21
+   |
+59 |     App { NotAKey: [u8, u16], GreeterComponent } #[check_trait(Second)] App { NotAKey: [u8, u16], WaverComponent }
+   |                     ^^                                                                  -- also required here
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: the trait bound `String: Shown` is not satisfied
+  --> src/main.rs:59:31
+   |
+59 |     App { NotAKey: [u8, u16], GreeterComponent } #[check_trait(Second)] App { NotAKey: [u8, u16], WaverComponent }
+   |                               ^^^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `String`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetBy<String>`
+               └─ [CGP-E117] the trait bound `String: Shown` is not satisfied
+
+error[E0277]: the trait bound `String: Shown` is not satisfied
+  --> src/main.rs:59:99
+   |
+59 |     App { NotAKey: [u8, u16], GreeterComponent } #[check_trait(Second)] App { NotAKey: [u8, u16], WaverComponent }
+   |                                                                                                   ^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `String`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanWave` for context `App`
+             └─ [CGP-E102] provider trait impl `Waver` with context `App` for provider `WaveBy<String>`
+               └─ [CGP-E117] the trait bound `String: Shown` is not satisfied
+
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:62:21
+   |
+62 |     App { NotAKey: [u8, u16] }
+   |                     ^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+For more information about this error, try `rustc --explain E0277`.
