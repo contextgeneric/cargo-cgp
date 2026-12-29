@@ -144,6 +144,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
   under `crates/text/`, `crates/model/`, or `crates/domain/`, or `cargo-cgp-expand`.
 - Give a new crate one subject, private modules, and a `lib.rs` that lists each name it publishes.
+  Add its row to the knowledge base's [list of
+  crates](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/crates.md).
 - Add no environment variable, Cargo feature, `cfg`, or flag that exists only for a test.
 - Keep tests out of `src/`; every test lives in the crate's `tests/` directory.
 - Add a one-line `///` to every public item, and keep inline docs current.
