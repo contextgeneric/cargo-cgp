@@ -253,7 +253,6 @@ dependencies = [
  "cargo-cgp-rustc-diag",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
- "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-strip-paths",
  "cargo-cgp-text-pass",

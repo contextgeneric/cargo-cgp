@@ -53,11 +53,9 @@ pub mod emitter_core_types {
         /// ledger in `cargo-cgp-dedup`.
         pub dedup: DedupLedger,
         /// The primary spans of every CGP wiring failure this emitter has recognized this
-        /// compilation, written by the tails and read by the `?`-cascade stage
-        /// ([`QuestionMarkCascade`](crate::QuestionMarkCascade)) to drop a
-        /// downstream `?`-operator cascade on the same expression as it arrives, and by the flush
-        /// ([`settle_pending`](cargo_cgp_buffer::settle_pending)) to drop one that arrived before
-        /// its failure.
+        /// compilation, written by the tails and read by the flush
+        /// ([`settle_pending`](cargo_cgp_buffer::settle_pending)) to drop the `?`-operator errors
+        /// that follow from them.
         pub cgp_spans: Vec<Span>,
         /// The crate facts that the post-processing and the flush read, decided once the compiler
         /// can answer.
@@ -112,8 +110,8 @@ impl<InnerEmitter> emitter_core_types_types::EmitterCore<InnerEmitter> {
         self.output().buffer.push(entry);
     }
 
-    /// Record the primary spans of a recognized CGP wiring failure, so a later `?`-operator
-    /// cascade on the same expression can be suppressed. Called for every diagnostic that the tool
+    /// Record the primary spans of a recognized CGP wiring failure, so the flush can drop a
+    /// `?`-operator cascade on the same expression. Called for every diagnostic that the tool
     /// rewrote, apart from a `?`-operator error, before de-duplication, so even a re-report that is
     /// itself dropped still anchors its cascade.
     pub fn record_cgp_spans(&mut self, diag: &DiagInner) {
