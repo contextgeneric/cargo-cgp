@@ -1,0 +1,100 @@
+error[E0277]: [CGP-E001] the trait bound `&u8: Shown` is not satisfied
+   --> src/main.rs:124:30
+    |
+124 | check_components! { Static { WaverComponent } }
+    |                              ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `Static`
+              └─ [CGP-E102] provider trait impl `Waver` with context `Static` for provider `WaveStatic<u8>`
+                └─ [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+   --> src/main.rs:125:31
+    |
+125 | check_components! { Wrapped { WaverComponent } }
+    |                               ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `Wrapped`
+              └─ [CGP-E102] provider trait impl `Waver` with context `Wrapped` for provider `WaveWrap<u8>`
+                └─ [CGP-E117] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+   --> src/main.rs:126:33
+    |
+126 | check_components! { EveryWrap { WaverComponent } }
+    |                                 ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `EveryWrap`
+              └─ [CGP-E102] provider trait impl `Waver` with context `EveryWrap` for provider `WaveEveryWrap<u8>`
+                └─ [CGP-E117] the trait bound `Wrap<'_, u8>: Shown` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `&u8: Shown` is not satisfied
+   --> src/main.rs:127:29
+    |
+127 | check_components! { Every { WaverComponent } }
+    |                             ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `Every`
+              └─ [CGP-E102] provider trait impl `Waver` with context `Every` for provider `WaveEvery<u8>`
+                └─ [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `u8: ShownWith<'_>` is not satisfied
+   --> src/main.rs:128:28
+    |
+128 | check_components! { With { WaverComponent } }
+    |                            ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `u8: ShownWith<'_>` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `With`
+              └─ [CGP-E102] provider trait impl `Waver` with context `With` for provider `WaveWith<u8>`
+                └─ [CGP-E117] the trait bound `u8: ShownWith<'_>` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `Box<dyn Fn(u8) -> u8>: Shown` is not satisfied
+   --> src/main.rs:129:31
+    |
+129 | check_components! { Dynamic { WaverComponent } }
+    |                               ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `Box<dyn Fn(u8) -> u8>: Shown` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `Dynamic`
+              └─ [CGP-E102] provider trait impl `Waver` with context `Dynamic` for provider `WaveDynamic<u8>`
+                └─ [CGP-E117] the trait bound `Box<dyn Fn(u8) -> u8>: Shown` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `u8: Exportable` is not satisfied
+   --> src/main.rs:130:32
+    |
+130 | check_components! { Exported { WaverComponent } }
+    |                                ^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `u8: Exportable` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanWave` for context `Exported`
+              └─ [CGP-E102] provider trait impl `Waver` with context `Exported` for provider `WaveExported<u8>`
+                └─ [CGP-E117] the trait bound `u8: Exportable` is not satisfied
+
+error[E0277]: [CGP-E001] the trait bound `&u8: Shown` is not satisfied
+   --> src/main.rs:131:28
+    |
+131 | check_components! { Pair { WaverComponent, NodderComponent } }
+    |                            ^^^^^^^^^^^^^^  --------------- also required here
+    |
+    = note: root cause: [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+            this is required through the dependency chain:
+              ├─ [CGP-E101] consumer trait impl `CanWave` for context `Pair`
+              │ └─ [CGP-E102] provider trait impl `Waver` with context `Pair` for provider `WaveStatic<u8>`
+              │   └─ [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+              └─ [CGP-E101] consumer trait impl `CanNod` for context `Pair`
+                └─ [CGP-E102] provider trait impl `Nodder` with context `Pair` for provider `NodStatic<u8>`
+                  └─ [CGP-E117] the trait bound `&u8: Shown` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.
