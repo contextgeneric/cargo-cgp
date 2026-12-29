@@ -1,6 +1,6 @@
 //! `CanListWiringEntries` on the compiler's context, over programs that wire several tables.
 
-use cargo_cgp_facts::{CanListWiringEntries as _, WiringEntry};
+use cargo_cgp_facts::{CanListWiringEntries as _, CanRecognizeTableLookup as _, WiringEntry};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_wiring_entries::support::{ReaderCx, with_subject};
@@ -158,5 +158,26 @@ fn the_local_entries_leave_out_other_crates() {
                 "PromoteComputer<u8>: GreeterComponent",
             ],
         );
+    });
+}
+
+// Property: the trait of the entries is known by its definition, so a trait of the same name that
+//   the program declares is not taken for it, and neither is another trait of CGP.
+#[test]
+fn the_trait_of_the_entries_is_known_by_its_definition() {
+    let items = "pub mod own { pub trait DelegateComponent {} }";
+    with_subject(items, "Subject = u8", |cx, _, _| {
+        for (name, count) in [("DelegateComponent", 2), ("IsProviderFor", 1)] {
+            let traits: Vec<_> = cx
+                .tcx
+                .all_traits_including_private()
+                .filter(|&trait_did| cx.tcx.item_name(trait_did).as_str() == name)
+                .collect();
+            assert_eq!(traits.len(), count, "`{name}`");
+            for trait_did in traits {
+                let expected = name == "DelegateComponent" && !trait_did.is_local();
+                assert_eq!(cx.is_table_lookup(trait_did), expected, "{trait_did:?}");
+            }
+        }
     });
 }

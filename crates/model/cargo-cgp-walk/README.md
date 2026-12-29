@@ -77,9 +77,8 @@ to the same requirement could go further.
 
 These are the questions:
 
-- **CGP's own traits:** `CanRecognizeTableLookup` asks whether a trait looks an entry up in a type's
-  wiring, `CanRecognizeProviderCheck` whether it only checks that a provider can be used, and
-  `CanRecognizeFieldAccess` whether it reads a field.
+- **CGP's own traits:** `CanRecognizeProviderCheck` asks whether a trait only checks that a provider
+  can be used, and `CanRecognizeFieldAccess` whether it reads a field.
 - **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
   requirement on it is followed there.
 - **Requirements on other types:** `CanRecognizeImplSubject` asks whether the impl behind a

@@ -55,10 +55,9 @@ pub use known_loops::{
 };
 pub use label::{CanLabelObligation, ObligationLabeler, ObligationLabelerComponent};
 pub use machinery::{
-    CanFindFieldRead, CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup,
-    FieldAccessRecognizer, FieldAccessRecognizerComponent, FieldReadFinder,
-    FieldReadFinderComponent, ProviderCheckRecognizer, ProviderCheckRecognizerComponent,
-    TableLookupRecognizer, TableLookupRecognizerComponent,
+    CanFindFieldRead, CanRecognizeFieldAccess, CanRecognizeProviderCheck, FieldAccessRecognizer,
+    FieldAccessRecognizerComponent, FieldReadFinder, FieldReadFinderComponent,
+    ProviderCheckRecognizer, ProviderCheckRecognizerComponent,
 };
 pub use measure::{
     CanCheckOverflow, CanCompareObligations, CanMeasureObligation, ObligationComparer,

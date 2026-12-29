@@ -10,7 +10,7 @@ use cargo_cgp_facts::{
     HasTyType, HoldsCheckerComponent, ImplObligationReaderComponent, NamespaceRecognizerComponent,
     NilRecognizerComponent, ObligationBuilderComponent, ProjectionMismatch,
     ProviderContextReaderComponent, ProviderTraitFinderComponent, RedirectRecognizerComponent,
-    TraitRefReaderComponent, TyPrinterComponent,
+    TableLookupRecognizerComponent, TraitRefReaderComponent, TyPrinterComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::{
@@ -36,9 +36,10 @@ use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
     HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    RecognizeCheckTraits, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
+use cargo_cgp_rustc_wiring_entries::RecognizeDelegateComponent;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
     FieldHolderRecognizerComponent, FieldReadFinderComponent, FingerprintTypeProviderComponent,
@@ -47,8 +48,8 @@ use cargo_cgp_walk::{
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
     OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
+    ProviderCheckRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
+    TypeHeadReaderComponent, UseMaxDepth,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;

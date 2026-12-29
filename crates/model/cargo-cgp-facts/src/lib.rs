@@ -150,8 +150,9 @@ pub use types::{
 };
 pub use wiring_entry::{
     CanListWiringEntries, CanReadDelegate, CanReadJoinedDelegate, CanReadRedirect,
-    CanRecognizeRedirect, DelegateReader, DelegateReaderComponent, HasWiringEntryType,
-    JoinedDelegateReader, JoinedDelegateReaderComponent, RedirectReader, RedirectReaderComponent,
-    RedirectRecognizer, RedirectRecognizerComponent, WiringEntry, WiringEntryLister,
+    CanRecognizeRedirect, CanRecognizeTableLookup, DelegateReader, DelegateReaderComponent,
+    HasWiringEntryType, JoinedDelegateReader, JoinedDelegateReaderComponent, RedirectReader,
+    RedirectReaderComponent, RedirectRecognizer, RedirectRecognizerComponent,
+    TableLookupRecognizer, TableLookupRecognizerComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
 };

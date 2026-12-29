@@ -4,7 +4,7 @@ use cargo_cgp_walk::{
     CanBuildNodeKey as _, CanCompareObligations as _, CanEraseLifetimes as _,
     CanFindFieldRead as _, CanFingerprint as _, CanMeasureObligation as _, CanReadTypeHead as _,
     CanRecognizeFieldAccess as _, CanRecognizeFieldHolder as _, CanRecognizeOpenType as _,
-    CanRecognizeProviderCheck as _, CanRecognizeTableLookup as _, CanRecognizeTypeError as _,
+    CanRecognizeProviderCheck as _, CanRecognizeTypeError as _,
 };
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -47,9 +47,6 @@ fn check_recognized(names: &[&str], recognize: impl Fn(ReaderCx<'_>, DefId) -> b
 //   name is taken for it.
 #[test]
 fn a_trait_of_the_machinery_is_known_by_its_definition() {
-    check_recognized(&["DelegateComponent"], |cx, trait_did| {
-        cx.is_table_lookup(trait_did)
-    });
     check_recognized(&["CanUseComponent", "IsProviderFor"], |cx, trait_did| {
         cx.is_provider_check(trait_did)
     });

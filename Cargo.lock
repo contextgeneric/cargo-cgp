@@ -1479,6 +1479,7 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-rustc-wiring-entries",
  "cargo-cgp-walk",
  "cargo-cgp-wiring-overflow",
  "cargo-cgp-wording-wiring",

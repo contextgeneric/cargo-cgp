@@ -4,7 +4,7 @@ use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanResolveProjection as _, ComponentKeyReaderComponent,
     DataTraitRecognizerComponent, DispatchWalkReaderComponent, HoldsCheckerComponent,
     ImplObligationReaderComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
-    TraitRefReaderComponent,
+    TableLookupRecognizerComponent, TraitRefReaderComponent,
 };
 use cargo_cgp_rustc_components::ReadProviderBlanket;
 use cargo_cgp_rustc_data_traits::RecognizeByFieldCrates;
@@ -18,15 +18,15 @@ pub use cargo_cgp_rustc_testing::trait_named;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
     HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    RecognizeCheckTraits, RecognizeHasField, TrimUnknownTail,
 };
+use cargo_cgp_rustc_wiring_entries::RecognizeDelegateComponent;
 use cargo_cgp_walk::{
     FieldAccessRecognizerComponent, FieldHolderRecognizerComponent, FieldReadFinderComponent,
     FingerprintTypeProviderComponent, LifetimeEraserComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationMeasurerComponent, OpenLookupTrimmerComponent, OpenTypeRecognizerComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TypeErrorRecognizerComponent,
-    TypeHeadReaderComponent,
+    ProviderCheckRecognizerComponent, TypeErrorRecognizerComponent, TypeHeadReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;

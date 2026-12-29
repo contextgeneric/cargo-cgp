@@ -42,6 +42,7 @@ cargo-cgp-rustc-misdirected-impls = { workspace = true }
 cargo-cgp-rustc-namespaces = { workspace = true }
 # The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
+cargo-cgp-rustc-wiring-entries = { workspace = true }
 cargo-cgp-wording-wiring = { workspace = true }
 
 [lints]

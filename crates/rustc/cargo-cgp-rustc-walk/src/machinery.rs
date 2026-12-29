@@ -2,33 +2,17 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasObligationType};
 use cargo_cgp_item_names::{
-    CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, DELEGATE_COMPONENT_TRAIT,
-    HAS_FIELD_MUT_TRAIT, HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT,
+    CAN_USE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE, CGP_FIELD_CRATE, HAS_FIELD_MUT_TRAIT,
+    HAS_FIELD_TRAIT, IS_PROVIDER_FOR_TRAIT,
 };
 use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_walk::{
     FieldAccessRecognizer, FieldAccessRecognizerComponent, FieldReadFinder,
     FieldReadFinderComponent, ProviderCheckRecognizer, ProviderCheckRecognizerComponent,
-    TableLookupRecognizer, TableLookupRecognizerComponent,
 };
 use cgp::prelude::*;
 use rustc_middle::ty;
 use rustc_span::def_id::DefId;
-
-/// Recognizes `DelegateComponent` by its definition.
-#[cgp_impl(new RecognizeDelegateComponent)]
-#[uses(HasTcx<'tcx>)]
-#[use_type(HasDefIdType.{DefId = DefId})]
-impl<'tcx> TableLookupRecognizer {
-    fn is_table_lookup(&self, trait_did: DefId) -> bool {
-        is_cgp_item(
-            self.tcx(),
-            trait_did,
-            DELEGATE_COMPONENT_TRAIT,
-            CGP_COMPONENT_CRATE,
-        )
-    }
-}
 
 /// Recognizes the two checks by their definitions.
 #[cgp_impl(new RecognizeCheckTraits)]

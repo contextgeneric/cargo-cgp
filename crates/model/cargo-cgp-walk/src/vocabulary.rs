@@ -25,11 +25,11 @@ use cgp::prelude::*;
 pub mod judge_obligation {
     use cargo_cgp_facts::{
         BoundParts, CanReadBoundParts, CanReadComponentKey, CanReadDispatchWalk,
-        CanReadProviderContext, CanReadTraitRef, CanRecognizeDataTrait, HasBoundPartsType,
-        HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+        CanReadProviderContext, CanReadTraitRef, CanRecognizeDataTrait, CanRecognizeTableLookup,
+        HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
     };
 
-    use crate::{CanRecognizeFieldAccess, CanRecognizeProviderCheck, CanRecognizeTableLookup};
+    use crate::{CanRecognizeFieldAccess, CanRecognizeProviderCheck};
 
     /// The trait that `pred` asks for, and the type that it is on.
     pub fn asked_parts(&self, pred: Obligation) -> BoundParts {

@@ -6,7 +6,7 @@ use cargo_cgp_rustc_solver::{AskSolverForOverflow, CheckProjectionsOfImpl, ReadI
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
     HashObligation, NodeKey, ReadAdtHead, ReadFieldSupertrait, ReadHolderKind,
-    RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
+    RecognizeCheckTraits, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
@@ -17,8 +17,8 @@ use cargo_cgp_walk::{
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
     OpenTypeRecognizerComponent, OverflowCheckerComponent, ProjectionMismatchFinderComponent,
-    ProviderCheckRecognizerComponent, TableLookupRecognizerComponent, TraitRendererComponent,
-    TypeErrorRecognizerComponent, TypeHeadReaderComponent, UseMaxDepth,
+    ProviderCheckRecognizerComponent, TraitRendererComponent, TypeErrorRecognizerComponent,
+    TypeHeadReaderComponent, UseMaxDepth,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
@@ -27,7 +27,6 @@ use crate::RustcCx;
 
 delegate_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        TableLookupRecognizerComponent: RecognizeDelegateComponent,
         ProviderCheckRecognizerComponent: RecognizeCheckTraits,
         FieldAccessRecognizerComponent: RecognizeHasField,
         FieldReadFinderComponent: ReadFieldSupertrait,
@@ -57,7 +56,6 @@ delegate_components! {
 
 check_components! {
     <'a, 'tcx> RustcCx<'a, 'tcx> {
-        TableLookupRecognizerComponent,
         ProviderCheckRecognizerComponent,
         FieldAccessRecognizerComponent,
         FieldReadFinderComponent,

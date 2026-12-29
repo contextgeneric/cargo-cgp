@@ -2,10 +2,12 @@
 
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, DelegateReaderComponent, JoinedDelegateReaderComponent,
-    TyTypeProviderComponent, WiringEntryListerComponent,
+    TableLookupRecognizerComponent, TyTypeProviderComponent, WiringEntryListerComponent,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
-use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding};
+use cargo_cgp_rustc_wiring_entries::{
+    ListEntriesFromImpls, ReadDelegateItem, RecognizeDelegateComponent, ResolveForwarding,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -19,6 +21,7 @@ pub struct ReaderCx<'tcx> {
 
 delegate_components! {
     <'tcx> ReaderCx<'tcx> {
+        TableLookupRecognizerComponent: RecognizeDelegateComponent,
         TyTypeProviderComponent: UseType<Ty<'tcx>>,
         DefIdTypeProviderComponent: UseType<DefId>,
         DelegateReaderComponent: ReadDelegateItem,

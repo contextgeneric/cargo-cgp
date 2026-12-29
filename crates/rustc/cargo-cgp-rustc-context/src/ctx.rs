@@ -29,9 +29,10 @@ use cargo_cgp_facts::{
     ProjectionResolverComponent, ProviderContextReaderComponent, ProviderTraitFinderComponent,
     RedirectReaderComponent, RedirectRecognizerComponent, ScopeNamerComponent,
     SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
-    TypeParamNamerComponent, WiringEntryListerComponent,
+    TableLookupRecognizerComponent, TraitNamerComponent, TraitParamListerComponent,
+    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
+    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
@@ -62,7 +63,9 @@ use cargo_cgp_rustc_solver::{
 };
 use cargo_cgp_rustc_spine::{DecodeSymbolFromTy, RecognizeNilByDefId, SplitPathCons};
 use cargo_cgp_rustc_wired_types::RecognizeLocalAdt;
-use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ReadDelegateItem, ResolveForwarding};
+use cargo_cgp_rustc_wiring_entries::{
+    ListEntriesFromImpls, ReadDelegateItem, RecognizeDelegateComponent, ResolveForwarding,
+};
 use cargo_cgp_walk::HasResolveCache;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -146,6 +149,7 @@ delegate_components! {
         JoinedDelegateReaderComponent: ResolveForwarding,
         RedirectReaderComponent: RenderRedirectPath,
         RedirectRecognizerComponent: RecognizeRedirectLookup,
+        TableLookupRecognizerComponent: RecognizeDelegateComponent,
         TyPrinterComponent: PrintErasedTy,
         OwnNameTyPrinterComponent: PrintTyTrimmed,
         TraitNamerComponent: NameTraitByPath,
@@ -211,6 +215,7 @@ check_components! {
         JoinedDelegateReaderComponent,
         RedirectReaderComponent,
         RedirectRecognizerComponent,
+        TableLookupRecognizerComponent,
         TyPrinterComponent,
         OwnNameTyPrinterComponent,
         TraitNamerComponent,
