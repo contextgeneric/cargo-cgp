@@ -7,7 +7,7 @@ use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanPrintTyWithLifetimes, CanReadByteRange, HasDefIdType,
     HasLocalImplType, HasSpanType, LocalImpl,
 };
-use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
+use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text, own_name_of_trait};
 use cgp::prelude::*;
 
 use crate::{
@@ -34,11 +34,6 @@ pub fn named_conflict_in_text(text: &str) -> NamedConflict<'_> {
         check_trait: conflicting_trait_in_text(text),
         checked: conflicting_type_in_text(text),
     }
-}
-
-/// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
-fn own_name_of_trait(trait_ref: &str) -> Option<&str> {
-    trait_ref.split('<').next()?.rsplit("::").next()
 }
 
 /// How well a check fits a [`NamedConflict`], the better the greater. An earlier field counts more.

@@ -12,12 +12,17 @@ pub fn overflow_requirement_in_text(text: &str) -> Option<&str> {
     text.strip_prefix("overflow evaluating the requirement `")
 }
 
-/// The trait's own name in an overflow's requirement, `Context: Trait<…>`, without the trait's
-/// module or its arguments, or `None` for a requirement that is no trait bound.
+/// The trait's own name in a bound that the compiler prints, `Context: Trait<…>`, without the
+/// trait's module or its arguments, or `None` for a requirement that is no trait bound.
 pub fn required_trait_name(requirement: &str) -> Option<&str> {
     let (_, trait_ref) = requirement.split_once(": ")?;
-    let path = trait_ref.split('<').next()?;
-    path.rsplit("::").next()
+    own_name_of_trait(trait_ref)
+}
+
+/// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
+/// The compiler prints the module where two traits have one name.
+pub fn own_name_of_trait(trait_ref: &str) -> Option<&str> {
+    trait_ref.split('<').next()?.rsplit("::").next()
 }
 
 /// The name an `E0425` ``cannot find type `Name` in this scope`` message names, or `None` for any

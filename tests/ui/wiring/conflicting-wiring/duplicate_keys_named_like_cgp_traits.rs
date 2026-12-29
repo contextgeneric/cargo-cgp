@@ -8,8 +8,8 @@
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 
-//@quality: hidden
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E010
 
 use cgp::prelude::*;
 

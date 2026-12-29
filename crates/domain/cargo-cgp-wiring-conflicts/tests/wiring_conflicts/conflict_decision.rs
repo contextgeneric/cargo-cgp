@@ -93,7 +93,10 @@ fn path(path: &str) -> WiringKey {
 }
 
 // Property: a message on `IsProviderFor` or on `DelegateComponent` is about that trait, and any
-//   other message is about neither. One that names both is about `IsProviderFor`.
+//   other message is about neither.
+// Concern: a context, a key, or a namespace's key can have a name that starts like one of the two,
+//   and an error taken for one on `IsProviderFor` is dropped.
+// Handled: the trait that the message names is compared, by its whole name.
 #[test]
 fn the_message_tells_the_trait_of_a_conflict() {
     for (message, expected) in [
@@ -113,8 +116,31 @@ fn the_message_tells_the_trait_of_a_conflict() {
             ConflictTrait::Delegate,
         ),
         (
+            "conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type \
+             `IsProviderForApp`",
+            ConflictTrait::Delegate,
+        ),
+        (
+            "conflicting implementations of trait `DelegateComponent<IsProviderForKey>` for type \
+             `App`",
+            ConflictTrait::Delegate,
+        ),
+        (
             "conflicting implementations of trait `AppNamespace<_>` for type `GreeterComponent`",
             ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `AppNamespace<_>` for type `DelegateComponentKey`",
+            ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `IsProviderForNamespace<_>` for type `Key`",
+            ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `cgp::prelude::IsProviderFor<Key, _>` for type \
+             `App`",
+            ConflictTrait::IsProviderFor,
         ),
     ] {
         assert_eq!(conflict_trait_of(message), expected, "{message}");

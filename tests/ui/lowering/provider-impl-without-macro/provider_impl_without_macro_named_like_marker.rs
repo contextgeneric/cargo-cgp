@@ -7,7 +7,7 @@
 //!
 //! CGP error class: provider impl without its macro (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/provider-impl-without-macro.md).
 
-//@quality: hidden
+//@quality: acceptable
 //@codes: CGP-E039
 
 use cgp::prelude::*;

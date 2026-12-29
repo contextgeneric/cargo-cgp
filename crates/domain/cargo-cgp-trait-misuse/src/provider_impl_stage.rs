@@ -6,7 +6,7 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::HasSpanType;
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
 use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
-use cargo_cgp_signals::unmet_bound_in_text;
+use cargo_cgp_signals::{required_trait_name, unmet_bound_in_text};
 use cargo_cgp_stage::{
     CanReadDiagnostic, HasDiagnosticType, HasFactCx, HasReshapeType, ReshapeClass, Stage,
     StageComponent,
@@ -84,8 +84,8 @@ pub fn follows_from_missing_macro(
     })
 }
 
-/// The provider-trait impl written without `#[cgp_provider]` that `diag` reports: an `E0277` whose
-/// message names `IsProviderFor`, confirmed structurally by [`ClassifyProviderImplWithoutMacro`].
+/// The provider-trait impl written without `#[cgp_provider]` that `diag` reports: an `E0277` on
+/// a bound of `IsProviderFor`, confirmed structurally by [`ClassifyProviderImplWithoutMacro`].
 /// The second value is what the message says that the impl lacks.
 #[cgp_fn]
 #[uses(CanReadDiagnostic)]
@@ -106,7 +106,7 @@ where
         return None;
     }
     let bound = unmet_bound_in_text(Self::main_message(diag)?)?;
-    if !bound.contains(IS_PROVIDER_FOR_TRAIT) {
+    if required_trait_name(bound) != Some(IS_PROVIDER_FOR_TRAIT) {
         return None;
     }
     let caret = Self::primary_span(diag)?;
