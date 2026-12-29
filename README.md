@@ -224,8 +224,8 @@ nightly that carries `rustc-dev`, so the first command needs the `nightly-2026-1
 suite, which expects a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
 `../cgp-crates`, where one of its auxiliary crates finds an error backend. The snapshots are made
 without incremental compilation, because rustc lays out a few of its errors differently with it, so
-`cargo test` runs with it turned off. The next command turns it on for the fixtures on log fields
-and on the headers of providers, since a user's check compiles incrementally by default. The one
+`cargo test` runs with it turned off. The next command turns it on for the fixtures on log fields,
+provider headers, and repeated errors, since a user's check is incremental by default. The one
 after it runs the suite again with rustc's own thread count, three times over, to check that the
 output does not depend on the threads. The last command needs a stable toolchain. It tests the text,
 model, and domain crates and `cargo-cgp-expand` there, because they link no compiler internals and
