@@ -35,13 +35,13 @@ pub fn classify_orphan_conflict(&self, caret: Span) -> Option<OrphanConflict> {
     let caret_range = Self::byte_range(caret);
 
     // The offending impl is the one the caret sits on, matched by source range (the macro re-spans
-    // its generated impl onto the invocation, whose range the coherence caret shares). When the
-    // caret lands on none of them, as for a `#[default_impl]`, whose caret is the `#[cgp_impl]`
-    // attribute and whose impl is spanned on its key, a lone candidate is still unambiguous, so
-    // fall back to it; more than one leaves the choice ambiguous and declines. The fallback needs a
-    // caret a CGP macro generated: an `E0117` names no machinery parameter, so a plain Rust orphan
-    // beside a registration reaches this scan too, its caret on an impl the program or its own
-    // macro wrote.
+    // its generated impl onto the invocation, whose range the coherence caret shares). The caret of
+    // a `#[default_impl]` is the `#[cgp_impl]` attribute. The impl for a path stands there too, but
+    // the one for a type or a component's key stands on that key, so the caret lands on none. A
+    // lone candidate is still unambiguous then, so fall back to it; more than one leaves the choice
+    // ambiguous and declines. The fallback needs a caret a CGP macro generated: an `E0117` names no
+    // machinery parameter, so a plain Rust orphan beside a registration reaches this scan too, its
+    // caret on an impl the program or its own macro wrote.
     let orphan: &OrphanCandidate = candidates
         .iter()
         .filter(|candidate| candidate.range.overlaps_or_adjacent(caret_range))
