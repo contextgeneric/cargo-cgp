@@ -28,9 +28,10 @@ changes, never when the tool's message for it improves. The class directories un
 mirror the error catalog:
 
 - [`ui/checks/`](ui/checks): failures a check trait surfaces, one directory per class
-  (`check-trait-failure/`, `higher-order-provider-layer/`, `ordinary-trait-bound/`,
-  `unregistered-namespace-path/`, `verbose-cascade/`). The largest, `check-trait-failure/`, keeps
-  concept sub-directories such as `fields/`, `providers/`, and `missing-wiring/`.
+  (`check-trait-failure/`, `check-tables/`, `enum-dispatch/`, `higher-order-provider-layer/`,
+  `ordinary-trait-bound/`, `unregistered-namespace-path/`, `verbose-cascade/`). The largest,
+  `check-trait-failure/`, keeps concept sub-directories such as `fields/`, `providers/`, and
+  `missing-wiring/`.
 - [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency): an unmet dependency
   reached by calling a method rather than through a check, whose cause plain `cargo check` hides.
 - [`ui/lowering/`](ui/lowering): failures in what a macro lowered the user's input into, among
@@ -42,8 +43,9 @@ mirror the error catalog:
   takes the wrong arguments, and a module type that a program uses without an open import or without
   its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
-  violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
-  value, or provider that names nothing, or the wrong kind of item).
+  violations, cycles, and unconstrained generics, with `dispatch-overlap/` (an impl beside that of
+  a dispatch macro) and `unresolved-wiring-name/` (a wiring key, value, or provider that names
+  nothing, or the wrong kind of item).
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes that the catalog does not cover, one directory per
@@ -155,7 +157,7 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/ok/cross_crate_dispatch_enum.rs`](ui/ok/cross_crate_dispatch_enum.rs) and
   [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs). The first one
   alone backs
-  [`ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs),
+  [`ui/wiring/dispatch-overlap/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/dispatch-overlap/auto_dispatch_impl_of_foreign_trait.rs),
   which implements its `HasShape` for an extensible enum.
 - `cgp-test-component-library` (a user library over `cgp-test-crate-a`: a component in its own
   `direct` module, and `cgp-test-crate-a` re-exported whole as `core`). It backs
