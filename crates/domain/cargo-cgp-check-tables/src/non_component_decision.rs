@@ -16,7 +16,8 @@ use crate::{CanFindCheckImpls, CheckImpl, CheckOfNonComponent, HasCheckImplType}
 /// the diagnostic to the later stages.
 ///
 /// The mistake names the type and not the text at `caret`, since the caret of an entry with a list
-/// of parameters is on one of them.
+/// of parameters is on one of them. It names the type as the compiler prints it, so two entries of
+/// one table whose types share a name give two mistakes that differ.
 ///
 /// Postcondition: every check at `caret` on the context that the mistake names is of its type, and
 /// a check macro of CGP's wrote each. An entry that lists another key too, which can fail for a
@@ -65,7 +66,7 @@ pub fn classify_check_of_non_component(
     }
     let mistake = CheckOfNonComponent {
         context: self.print_ty_by_own_name(first.context),
-        key: self.print_ty_by_own_name(first.component),
+        key: self.print_ty_with_lifetimes(first.component),
     };
     Some((first.check_trait, mistake))
 }

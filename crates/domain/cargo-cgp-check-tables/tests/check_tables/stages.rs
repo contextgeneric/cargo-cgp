@@ -345,7 +345,7 @@ fn a_check_of_no_component_is_reported() {
     let (header, span) = reshaped(claim).expect("the stage reshapes the error");
     assert_eq!(
         header,
-        "[CGP-E062] the check of `ShowerComponent` on `App` names no component"
+        "[CGP-E062] the check of `shop::ShowerComponent` on `App` names no component"
     );
     assert_eq!(span, SpanPolicy::Primary);
     let claim = emitter.run_stage(Some(()), &failed_check());

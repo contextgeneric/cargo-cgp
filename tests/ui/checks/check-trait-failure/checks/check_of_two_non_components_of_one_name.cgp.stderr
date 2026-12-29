@@ -1,8 +1,16 @@
-error[E0277]: [CGP-E062] the check of `Area` on `App` names no component
+error[E0277]: [CGP-E062] the check of `shapes::Area` on `App` names no component
   --> src/main.rs:27:9
    |
 27 |         shapes::Area,
    |         ^^^^^^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `regions::Area` on `App` names no component
+  --> src/main.rs:28:9
+   |
+28 |         regions::Area,
+   |         ^^^^^^^^^^^^^
    |
    = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
 

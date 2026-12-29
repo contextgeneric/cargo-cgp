@@ -23,13 +23,17 @@ fn mistake_in(
 ) -> Option<(&'static str, CheckOfNonComponent)> {
     let mistake = CheckOfNonComponent {
         context: context.to_owned(),
-        key: "NotAKey".to_owned(),
+        key: "shop::NotAKey".to_owned(),
     };
     Some((check_trait, mistake))
 }
 
 // Property: a mistake is read exactly when the caret is on a check, a check macro of CGP's wrote
-//   it, and no component has its key. The parameter that the entry names changes nothing.
+//   it, and no component has its key. The parameter that the entry names changes nothing. The
+//   mistake names the type as the compiler prints it.
+// Concern: two types of one name in one table would read alike, and the error on the second one
+//   would be dropped as a repeat.
+// Handled: the compiler prints the path of a type that shares its name.
 #[test]
 fn a_mistake_is_read_only_with_each_of_its_signs() {
     for signs in 0..16_u32 {
