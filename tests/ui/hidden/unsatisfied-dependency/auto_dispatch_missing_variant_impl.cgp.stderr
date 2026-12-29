@@ -1,7 +1,7 @@
 error[E0599]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea`
-  --> src/main.rs:43:35
+  --> src/main.rs:42:35
    |
-43 |     let _ = Shape::Circle(Circle).area();
+42 |     let _ = Shape::Circle(Circle).area();
    |                                   ^^^^
    |
    = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`

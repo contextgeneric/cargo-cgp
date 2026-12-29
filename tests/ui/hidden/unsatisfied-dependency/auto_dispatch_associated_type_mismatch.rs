@@ -7,8 +7,7 @@
 //! `u32`, but `&str` is required``. Its help says that dispatch takes `Unit` from the first
 //! variant, so `Square`'s impl of `HasUnit` must give `&str`.
 //!
-//! Error class: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md, with the headline under
-//! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/error_codes/e0599.md.
+//! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
 //@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E116

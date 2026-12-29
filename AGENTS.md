@@ -71,7 +71,7 @@ on a message first ask [the question above](#what-the-tool-is-for):
   as [Improving error messages](#improving-error-messages-against-real-world-cgp-code) says.
 - **Writing a `cargo-cgp` document in the knowledge base:**
   [cargo-cgp/writing-guide.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/writing-guide.md).
-- **Writing an error class or code entry:**
+- **Writing an error class, or a rule on rustc's codes:**
   [cgp/errors/writing-guide.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/writing-guide.md).
 
 ## Orient before any task
