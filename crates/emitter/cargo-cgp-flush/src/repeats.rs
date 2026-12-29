@@ -17,7 +17,7 @@
 use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use cargo_cgp_rustc_diag::{
-    adds_no_child_text, main_message_text, message_signature, primary_labels,
+    adds_no_child_text, adds_no_help_text, main_message_text, message_signature, primary_labels,
 };
 use rustc_errors::{DiagInner, DiagMessage};
 use rustc_span::Span;
@@ -83,8 +83,10 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
 
 /// Whether `earlier` and `later` state one mistake. Their messages are one plain string. For the
 /// headline of an error class, their notes and helps have the same texts too. For any other, the
-/// labels at their primary carets agree, and so do the carets, or one has no note or help that the
-/// other lacks. A caret inside a macro counts as another one in each call of the macro.
+/// labels at their primary carets agree, and one has no note or help that the other lacks. At one
+/// caret, the helps alone count. The notes say which generated item led to the mistake, and a help
+/// names the type that lacks a trait. A caret inside a macro counts as another one in each call of
+/// the macro.
 fn says_the_same(earlier: &DiagInner, later: &DiagInner) -> bool {
     let Some(message) = main_message_text(earlier) else {
         return false;
@@ -95,10 +97,13 @@ fn says_the_same(earlier: &DiagInner, later: &DiagInner) -> bool {
     if carries_class_code(message) {
         return message_signature(earlier) == message_signature(later);
     }
+    let adds_nothing = if place(earlier) == place(later) {
+        adds_no_help_text
+    } else {
+        adds_no_child_text
+    };
     primary_labels(earlier) == primary_labels(later)
-        && (place(earlier) == place(later)
-            || adds_no_child_text(earlier, later)
-            || adds_no_child_text(later, earlier))
+        && (adds_nothing(earlier, later) || adds_nothing(later, earlier))
 }
 
 /// Whether `later` says more than `earlier`: it has a note or help that `earlier` lacks, and lacks

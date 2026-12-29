@@ -22,8 +22,9 @@ pub use children::{
     retain_suggestions, strip_method_probe_advice, subdiag,
 };
 pub use readers::{
-    adds_no_child_text, diag_kind, diag_mentions, is_no_matching_item, is_question_mark_cascade,
-    main_message_text, mentions_wiring, message_signature, primary_labels,
+    adds_no_child_text, adds_no_help_text, diag_kind, diag_mentions, is_no_matching_item,
+    is_question_mark_cascade, main_message_text, mentions_wiring, message_signature,
+    primary_labels,
 };
 pub use reshape::apply_reshape;
 pub use spans::{diagnostic_spans, merged_span};

@@ -4,7 +4,7 @@ use cargo_cgp_missing_field::context_has_hasfield_impls;
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_signals::{is_no_method_text, is_question_mark_cascade_text, mentions_wiring_text};
 use rustc_errors::codes::{E0271, E0599};
-use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style};
+use rustc_errors::{DiagInner, DiagMessage, MultiSpan, Style, Subdiag, Sublevel};
 
 /// The text of the diagnostic's main message, when it is a plain string.
 pub fn main_message_text(diag: &DiagInner) -> Option<&str> {
@@ -59,11 +59,22 @@ pub fn primary_labels(diag: &DiagInner) -> Vec<DiagMessage> {
 /// Whether the text of every note and help of `diag` is also that of a note or help of `other`.
 /// The places that they point at are left out.
 pub fn adds_no_child_text(diag: &DiagInner, other: &DiagInner) -> bool {
-    diag.children.iter().all(|child| {
-        other.children.iter().any(|candidate| {
-            let texts = child.messages.iter().map(|(text, _)| text);
-            texts.eq(candidate.messages.iter().map(|(text, _)| text))
-        })
+    diag.children.iter().all(|child| has_text_of(other, child))
+}
+
+/// Whether the text of every help of `diag` is also that of a note or help of `other`. The notes of
+/// `diag` do not count, which say how the compiler came to the requirement that is not met.
+pub fn adds_no_help_text(diag: &DiagInner, other: &DiagInner) -> bool {
+    let is_help = |child: &&Subdiag| matches!(child.level, Sublevel::Help | Sublevel::OnceHelp);
+    let mut helps = diag.children.iter().filter(is_help);
+    helps.all(|help| has_text_of(other, help))
+}
+
+/// Whether a note or help of `diag` has the text of `child`.
+fn has_text_of(diag: &DiagInner, child: &Subdiag) -> bool {
+    diag.children.iter().any(|candidate| {
+        let texts = child.messages.iter().map(|(text, _)| text);
+        texts.eq(candidate.messages.iter().map(|(text, _)| text))
     })
 }
 

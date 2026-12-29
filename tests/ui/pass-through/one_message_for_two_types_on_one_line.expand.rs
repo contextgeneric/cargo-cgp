@@ -5,8 +5,9 @@
 //! types have the same one. What tells them apart is the label in the first function, and only a
 //! note in the others. In `carets_overlap`, one call is the argument of the other. In
 //! `carets_in_one_macro`, the two calls of a macro stand on two lines, and rustc puts both carets
-//! at one place in the macro's body. Each function has two mistakes, so each must show two
-//! errors.
+//! at one place in the macro's body. In `one_caret`, a single argument fails two bounds of the
+//! function, on its own type and on an associated type of it. Each function has two mistakes, so
+//! each must show two errors.
 //!
 //! CGP error class: none; plain Rust the tool passes through.
 extern crate std;
@@ -117,9 +118,26 @@ fn carets_in_one_macro() {
     transmit([1u8]);
     transmit(["a"]);
 }
+pub struct Crate;
+pub struct Parcel;
+pub trait Holds {
+    type Item;
+}
+impl Holds for Crate {
+    type Item = Parcel;
+}
+fn transmit_all<T>(_value: T)
+where
+    T: Holds + Sendable,
+    T::Item: Sendable,
+{}
+fn one_caret() {
+    transmit_all(Crate);
+}
 fn main() {
     carets_in_one_macro();
     label_names_the_type();
     only_a_note_names_the_type();
     carets_overlap();
+    one_caret();
 }
