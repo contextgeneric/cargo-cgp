@@ -31,7 +31,7 @@ use crate::named_traits::NamedTraits;
 ///
 /// `None` when no context is found, or when no component that is re-checked fails resolvably. An
 /// error on a plain trait, for which rustc points at the context's definition too, names no
-/// component.
+/// component. `NamedTraits` says what counts as a call and as a span here.
 #[cgp_impl(new UseSite)]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, CanMergeCauses)]
 #[use_type(

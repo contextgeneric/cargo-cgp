@@ -8,7 +8,7 @@ use rustc_span::{BytePos, Span};
 
 use crate::rustc_use_site_anchors::support::{starts, with_program};
 
-/// `App` lacks the field that `Greets` and `Shows` read, and has what `Waves` needs.
+/// `App` lacks the field that `Greets`, `Shows`, and `Guides` read, and has what `Waves` needs.
 const WIRED: &str = "
     #[cgp_component(Greeter)]
     pub trait CanGreet { fn greet(&self); }
@@ -18,6 +18,8 @@ const WIRED: &str = "
     pub trait CanShow<T> { fn show(&self, value: &T); }
     #[cgp_component(Loader)]
     pub trait CanLoad<T> { fn load(&self) -> T; }
+    #[cgp_component(Guider)]
+    pub trait CanGuide { fn guide<Other: CanGreet>(&self, guest: &Other); }
     #[cgp_fn]
     pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
     pub struct Greets;
@@ -29,11 +31,16 @@ const WIRED: &str = "
     impl<T> Shower<T> { fn show(&self, _value: &T, #[implicit] name: &str) { let _ = name; } }
     #[cgp_impl(new Loads)]
     impl<T: Default> Loader<T> { fn load(&self, #[implicit] name: &str) -> T { let _ = name; T::default() } }
+    #[cgp_impl(new Guides)]
+    impl Guider {
+        fn guide<Other: CanGreet>(&self, _guest: &Other, #[implicit] name: &str) { let _ = name; }
+    }
     #[derive(HasField)]
     pub struct App {}
     delegate_components! {
         App {
             open ShowerComponent;
+            GuiderComponent: Guides,
             GreeterComponent: Greets,
             WaverComponent: Waves,
             LoaderComponent: Loads,
@@ -52,6 +59,7 @@ const WIRED: &str = "
         holder.app.clone();
         holder.app.print_name();
         holder.app.print_twice();
+        holder.app.guide(&holder.app);
     }
     #[cgp_fn]
     #[uses(PrintName)]
@@ -164,6 +172,34 @@ fn a_named_blanket_trait_is_required_of_the_value_at_the_caret() {
         let consumer = program.place("pub trait CanGreet");
         let found = program.read::<UseSiteBlanketTrait>(program.place("&app"), &[consumer]);
         assert_eq!(found, None, "a consumer trait is the other anchor's");
+    });
+}
+
+// Property: where a place is on a bound that the called method itself has, the trait of that bound
+//   stands for the failure, and the trait of the method does not, also with a place on it.
+// Concern: the argument that fails such a bound was taken for the receiver of the call.
+// Reaches: the caret is the argument, as in rustc's message. `App` is the receiver and the
+//   argument, and fails both traits, so either one could be named.
+#[test]
+fn a_bound_of_the_called_method_is_about_its_argument() {
+    with_program(WIRED, |program| {
+        let tcx = program.cx.tcx;
+        let call = program.place("guide(&holder.app)");
+        let argument = argument_of(call, "holder.app");
+        let bound = program.place("CanGreet>(&self, guest");
+        let bound = bound.with_hi(bound.lo() + BytePos(8));
+        let [greet, guide] =
+            ["CanGreet", "CanGuide"].map(|name| tcx.def_span(trait_named(tcx, name)));
+        let app = program.place("pub struct App");
+        for (places, expected) in [
+            (&[app, greet, guide, bound][..], "App: CanGreet"),
+            (&[app, greet, guide], "App: CanGuide"),
+        ] {
+            let by_component = program.read::<UseSite>(argument, places);
+            assert_eq!(starts(&by_component), [expected], "{places:?}");
+            let by_consumer = program.read::<UseSiteConsumer>(argument, places);
+            assert_eq!(starts(&by_consumer), [expected], "{places:?}");
+        }
     });
 }
 

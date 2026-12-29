@@ -143,7 +143,7 @@ fn resolve_from_named_trait<'tcx>(
     };
     let from_definitions = with_called(context_candidates_from_spans(tcx, &input.spans));
     let from_expressions = with_called(contexts_at_spans(tcx, input.primary_spans));
-    for trait_did in local_traits_from_spans(tcx, &input.spans, kind) {
+    for trait_did in local_traits_from_spans(tcx, &named.places, kind) {
         let (first, second) = if builder_step_marker(tcx, trait_did).is_some() {
             (&from_expressions, &from_definitions)
         } else {

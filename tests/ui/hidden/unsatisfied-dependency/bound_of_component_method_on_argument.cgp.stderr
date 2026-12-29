@@ -1,102 +1,26 @@
-error[E0277]: [CGP-E002] the provider trait `Greeter` with context `Guest` is not implemented for provider `GreetByName`
+error[E0277]: [CGP-E001] missing field `name` on `Guest`
   --> src/main.rs:67:16
    |
 67 |     host.visit(guest);
-   |          ----- ^^^^^ unsatisfied trait bound
-   |          |
-   |          required by a bound introduced by this call
+   |                ^^^^^
    |
-help: the trait `IsProviderFor<GreeterComponent, Guest>` is not implemented for `GreetByName`
-  --> src/main.rs:20:16
-   |
-20 | #[cgp_impl(new GreetByName)]
-   |                ^^^^^^^^^^^
-help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetByName`
-  --> src/main.rs:21:1
-   |
-20 |   #[cgp_impl(new GreetByName)]
-   |   ----------------------------
-   |   |
-   |   unsatisfied requirement introduced here: `_: HasField<Symbol!("name")>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("name")>>::Value: AsRef<str>`
-21 | / impl Greeter {
-22 | |     fn greet(&self, #[implicit] name: &str) {
-23 | |         println!("Hello, {name}!");
-24 | |     }
-25 | | }
-   | |_^
-note: required for the provider `Guest` to implement the provider trait `Greeter` for the context `Guest`
-  --> src/main.rs:58:1
-   |
-58 | / delegate_components! {
-59 | |     Guest {
-   | |     ^^^^^
-60 | |         GreeterComponent: GreetByName,
-61 | |     }
-62 | | }
-   | |_^
-note: required for `Guest` to implement `Greeter<Guest>`
-  --> src/main.rs:15:1
-   |
-15 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-note: required for `Guest` to implement `CanGreet`
-  --> src/main.rs:15:1
-   |
-15 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-16 | pub trait CanGreet {
-   |           ^^^^^^^^
-note: required by a bound in `CanVisit::visit`
-  --> src/main.rs:29:21
-   |
-28 | pub trait CanVisit {
-29 |     fn visit<Other: CanGreet>(&self, guest: &Other);
-   |                     ^^^^^^^^ required by this bound in `CanVisit::visit`
-   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E110] missing field `name` on `Guest`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Guest`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Guest` for provider `GreetByName`
+               └─ [CGP-E110] missing field `name` on `Guest`
+   = help: add the field `name` to `Guest`
 
-error[E0277]: the trait bound `Stranger: CanGreet` is not satisfied
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Stranger`
   --> src/main.rs:68:20
    |
 68 |     host.visit_any(stranger);
-   |          --------- ^^^^^^^^ unsatisfied trait bound
-   |          |
-   |          required by a bound introduced by this call
+   |                    ^^^^^^^^
    |
-help: the trait `Greeter<Stranger>` is not implemented for `Stranger`
-  --> src/main.rs:64:1
-   |
-64 | pub struct Stranger;
-   | ^^^^^^^^^^^^^^^^^^^
-help: the following other types implement trait `Greeter<__Context__>`
-  --> src/main.rs:15:1
-   |
-15 |   #[cgp_component(Greeter)]
-   |   ^^^^^^^^^^^^^^^^^^^^^^^^^
-   |   |
-   |   `RedirectLookup<__Components__, __Path__>`
-   |   `UseContext`
-...
-21 | / impl Greeter {
-22 | |     fn greet(&self, #[implicit] name: &str) {
-23 | |         println!("Hello, {name}!");
-24 | |     }
-25 | | }
-   | |_^ `GreetByName`
-note: required for `Stranger` to implement `CanGreet`
-  --> src/main.rs:15:1
-   |
-15 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^
-16 | pub trait CanGreet {
-   |           ^^^^^^^^
-note: required by a bound in `CanVisit::visit_any`
-  --> src/main.rs:31:38
-   |
-28 | pub trait CanVisit {
-...
-31 |     fn visit_any(&self, guest: &impl CanGreet);
-   |                                      ^^^^^^^^ required by this bound in `CanVisit::visit_any`
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Stranger`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Stranger`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Stranger`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Stranger`
 
 For more information about this error, try `rustc --explain E0277`.

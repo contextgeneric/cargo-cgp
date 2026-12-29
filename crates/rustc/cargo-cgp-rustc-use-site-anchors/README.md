@@ -52,6 +52,10 @@ All three guess, since the places do not say which requirement the code needs. T
 that does not hold and that something at the failure names. The first condition alone is not enough,
 since a context can wire a component that fails and that nothing uses.
 
+A method can also ask for a trait itself, as `fn visit<Other: CanGreet>(&self, guest: &Other)` does.
+Where the error notes that bound, the argument is what fails. The three then read `CanGreet`, and
+leave out the trait that has `visit`.
+
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
 `cargo-cgp-rustc-testing`, which holds what the tests of the tool share and is not published. This
