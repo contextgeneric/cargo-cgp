@@ -1,0 +1,62 @@
+error[E0425]: [CGP-E041] the component `WaverComponent` is not in scope
+  --> src/main.rs:58:17
+   |
+58 |                 WaverComponent: super::WaveHand,
+   |                 ^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+52 +         use crate::parts::private::WaverComponent;
+   |
+
+error[E0425]: [CGP-E041] the component `GreeterComponent` is not in scope
+  --> src/main.rs:84:13
+   |
+84 |             GreeterComponent: GreetHello,
+   |             ^^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+76 +     use crate::parts::private::GreeterComponent;
+   |
+
+error[E0425]: [CGP-E041] the component `WaverComponent` is not in scope
+  --> src/main.rs:85:13
+   |
+85 |             WaverComponent: WaveHand,
+   |             ^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+76 +     use crate::parts::private::WaverComponent;
+   |
+
+error[E0425]: [CGP-E041] the component `JumperComponent` is not in scope
+  --> src/main.rs:86:13
+   |
+86 |             JumperComponent: GreetHello,
+   |             ^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+76 +     use crate::in_a_body::JumperComponent;
+   |
+
+error[E0425]: [CGP-E070] the header derives the component `WComponent` from the trait name `W`, but the component of `Welcomer` is `WelcomerComponent`
+  --> src/main.rs:97:10
+   |
+97 |     impl W {
+   |          ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new WelcomeByAnotherName: crate::parts::private::WelcomerComponent)]`
+
+error[E0425]: [CGP-E041] the component `WelcomerComponent` is not in module `crate::facade`
+   --> src/main.rs:102:25
+    |
+102 |     impl crate::facade::Welcomer {
+    |                         ^^^^^^^^
+    |
+    = note: the header names its provider trait through `crate::facade`, so the macro names the trait's component through that module too
+    = help: name the trait as `crate::parts::private::Welcomer`, through the module that defines its component, or re-export `WelcomerComponent` from `crate::facade` beside the trait
+
+For more information about this error, try `rustc --explain E0425`.
