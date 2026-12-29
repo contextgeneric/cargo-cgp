@@ -130,14 +130,16 @@ fn a_bound_below_no_step_is_an_ordinary_one() {
     }
 }
 
-/// An enum's payload `Pen` is dispatched to the provider that the context wires for it. `App` wires
-/// it by `open`, `Joined` by a namespace, and `Bundled` through an aggregate provider. `Direct`
-/// implements the consumer trait itself, `Looped` wires `Pen` back to itself, and `Ink` wires
-/// nothing. `HasUnit` is dispatched by the other macro, also for `Pens`, whose variant holds `Pen`
-/// behind an associated type, and `HasPlain` by none.
-const ITEMS: &str = "use cgp::core::component::UseContext;\n\
+/// An enum's payload `Pen` is dispatched to the provider that the context wires for it. `App`
+/// wires it by `open`, `Joined` by a namespace, and `Bundled` through an aggregate provider.
+/// `Direct` implements the consumer trait itself, `Looped` wires `Pen` back to itself, `Tabled`
+/// wires a `UseDelegate` table, and `Ink` wires nothing. `HasUnit` is dispatched by the other
+/// macro, also for `Pens`, whose variant holds `Pen` behind an associated type, and `HasPlain` by
+/// none.
+const ITEMS: &str = "use cgp::core::component::{UseContext, UseDelegate};\n\
                      #[cgp_component(Summarizer)]\n\
                      #[derive_dispatch]\n\
+                     #[derive_delegate(UseDelegate<T>)]\n\
                      #[prefix(@shop in ShopNs)]\n\
                      pub trait CanSummarize<T> { type Summary; fn summarize(&self, #[dispatch] value: &T) -> Self::Summary; }\n\
                      cgp_namespace! { new ShopNs {} }\n\
@@ -154,6 +156,8 @@ const ITEMS: &str = "use cgp::core::component::UseContext;\n\
                      delegate_components! { Bundled { open SummarizerComponent; @SummarizerComponent.Pen: Bundle } }\n\
                      pub struct Looped;\n\
                      delegate_components! { Looped { open SummarizerComponent; @SummarizerComponent.Pen: UseContext } }\n\
+                     pub struct Tabled;\n\
+                     delegate_components! { Tabled { SummarizerComponent: UseDelegate<new PenTable { Pen: SummarizePen }> } }\n\
                      pub struct Direct;\n\
                      impl CanSummarize<Pen> for Direct { type Summary = u32; fn summarize(&self, _value: &Pen) -> u32 { 1 } }\n\
                      #[cgp_auto_dispatch]\n\
@@ -212,7 +216,7 @@ fn owner(
 }
 
 // Property: the provider that the context wires for the payload gives the type, through `open`, a
-//   namespace, and an aggregate provider.
+//   namespace, an aggregate provider, and a `UseDelegate` table.
 #[test]
 fn a_wired_provider_gives_the_type() {
     let provider = owner(
@@ -220,7 +224,7 @@ fn a_wired_provider_gives_the_type() {
         DispatchMismatchOwner::Provider,
         "Summarizer",
     );
-    for context in ["App", "Joined", "Bundled"] {
+    for context in ["App", "Joined", "Bundled", "Tabled"] {
         assert_eq!(
             summarizer_of("UseContext", context),
             provider,
@@ -253,8 +257,9 @@ fn a_search_without_an_entry_finds_nothing() {
     assert_eq!(summarizer_of("UseContext", "Ink"), None);
 }
 
-// Concern: a payload that is wired back to the context has a search without an end.
-// Handled: the search follows a fixed number of hops, and then finds nothing.
+// Concern: a payload that is wired back to the context has a search without an end, which could
+//   also name `UseContext`, the provider that it is wired to.
+// Handled: the search ends without an owner where it is at the bound that it started from.
 #[test]
 fn a_search_through_a_cycle_ends() {
     assert_eq!(summarizer_of("UseContext", "Looped"), None);

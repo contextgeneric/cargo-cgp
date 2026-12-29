@@ -31,7 +31,7 @@ pub trait CanRecognizeUseContext {
 ///   variants lead to, since the program does not write the enum's impl.
 /// - **A provider trait, under `#[derive_dispatch]`:** the provider that the bound is on gives it.
 ///   `UseContext` names no implementation, so there the owner is what the context's wiring reaches:
-///   a provider that the program defines, or the context by its own impl of the consumer trait.
+///   the provider that is wired, or the context by its own impl of the consumer trait.
 ///
 /// Any other trait has its type from the enum, as a payload has the `Error` that it imports when it
 /// is its own context. So its bound has no owner.

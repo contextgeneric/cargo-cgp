@@ -1,4 +1,4 @@
-error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `UseContext` is `String`, but `u8` is required
+error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `Promote<PrintLabel>` is `String`, but `u8` is required
   --> src/main.rs:58:9
    |
 58 |         ComputerComponent: ((), Money),
@@ -9,6 +9,7 @@ error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `UseContext` 
              └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
                └─ [CGP-E102] provider trait impl `Computer<(), Money>` with context `App` for provider `UseDispatch`
                  └─ [CGP-E105] the dispatch of `compute` to the variant `Note`
-                   └─ [CGP-E116] associated type `Output` of `Computer` on `UseContext` is `String`, but `u8` is required
+                   └─ [CGP-E116] associated type `Output` of `Computer` on `Promote<PrintLabel>` is `String`, but `u8` is required
+   = help: dispatch takes `Output` from the first variant, so make `Promote<PrintLabel>` give `u8`
 
 For more information about this error, try `rustc --explain E0271`.

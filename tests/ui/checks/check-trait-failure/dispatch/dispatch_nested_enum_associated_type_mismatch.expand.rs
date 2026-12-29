@@ -4,8 +4,8 @@
 //!
 //! The dispatch of `Shape` takes `Summary` from `Dot`, whose provider gives `u32`. The payload
 //! `Group` takes it from its own first variant, whose provider `SummarizeLine` gives `u64`. The
-//! tool names the mismatch on `UseContext`, which the program does not write, and gives no `help`.
-//! Nothing names `SummarizeLine`.
+//! tool names the mismatch on `UseDispatch`, which the context wires for `Group`, and asks to make
+//! that give `u32`. Nothing names `SummarizeLine`, whose type has to change.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

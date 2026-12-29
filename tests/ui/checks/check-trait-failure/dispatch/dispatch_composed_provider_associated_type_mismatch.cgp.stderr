@@ -1,4 +1,4 @@
-error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `MeasureNote` is `String`, but `u8` is required
+error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `ComposeHandlers<MeasureNote, PrintLength>` is `String`, but `u8` is required
   --> src/main.rs:67:9
    |
 67 |         ComputerComponent: ((), Money),
@@ -9,7 +9,7 @@ error[E0271]: [CGP-E005] associated type `Output` of `Computer` on `MeasureNote`
              └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
                └─ [CGP-E102] provider trait impl `Computer<(), Money>` with context `App` for provider `UseDispatch`
                  └─ [CGP-E105] the dispatch of `compute` to the variant `Note`
-                   └─ [CGP-E116] associated type `Output` of `Computer` on `MeasureNote` is `String`, but `u8` is required
-   = help: dispatch takes `Output` from the first variant, so make `MeasureNote` give `u8`
+                   └─ [CGP-E116] associated type `Output` of `Computer` on `ComposeHandlers<MeasureNote, PrintLength>` is `String`, but `u8` is required
+   = help: dispatch takes `Output` from the first variant, so make `ComposeHandlers<MeasureNote, PrintLength>` give `u8`
 
 For more information about this error, try `rustc --explain E0271`.
