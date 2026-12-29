@@ -11,6 +11,7 @@ use crate::config::{DRIVER_BIN, DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION
 use crate::effect::{
     CanLocateSelf, CanReadEnv, CanRunProcess, CanTellUser, OutputMode, ProcessRequest,
 };
+use crate::install::{cargo_install_args, install_root_of};
 use crate::launch::{CanLocateDriver, CanRunPreflight, DriverOrigin, driver_file_name};
 use crate::report::{INSTALL_RUSTUP_HELP, status, warning};
 use crate::toolchain::CanReadPinnedToolchain;
@@ -105,18 +106,9 @@ pub fn install_driver(&self, toolchain: &str) -> Result<(), Error> {
 }
 
 /// The `cargo install` arguments that install the driver at `version`, into `root` when one is
-/// given, and over a driver of the same version when `replace` says so. `--locked` builds the
-/// published lockfile, the dependency versions the release was tested with, instead of
-/// re-resolving to the newest compatible ones.
+/// given, and over a driver of the same version when `replace` says so.
 pub fn driver_install_args(version: &str, root: Option<&Path>, replace: bool) -> Vec<OsString> {
-    let mut args: Vec<OsString> = ["install", DRIVER_CRATE, "--version", version, "--locked"]
-        .into_iter()
-        .map(OsString::from)
-        .collect();
-    if let Some(root) = root {
-        args.push("--root".into());
-        args.push(root.into());
-    }
+    let mut args = cargo_install_args(DRIVER_CRATE, version, root);
     if replace {
         args.push("--force".into());
     }
@@ -143,23 +135,21 @@ pub fn has_refused_driver(&self, root: Option<&Path>, toolchain: &str) -> bool {
     driver.origin != DriverOrigin::Missing && self.run_preflight(&driver, toolchain).is_err()
 }
 
-/// The `--root` for `cargo install` so the driver lands *next to* the front-end, since the
-/// sibling lookup expects them together. `cargo install` places binaries in `<root>/bin`,
-/// so when the front-end sits in a `bin` directory (the usual `~/.cargo/bin/cargo-cgp`) the
-/// root is that directory's parent. When it sits elsewhere, we return `None` and let cargo
-/// use its default root, warning the user, rather than guessing a wrong location.
+/// The root that places the driver *next to* the front-end, since the sibling lookup expects them
+/// together. When no root does, as [`install_root_of`] decides, we return `None` and let cargo use
+/// its default root, warning the user, rather than guessing a wrong location.
 #[cgp_fn(CanChooseInstallRoot)]
 #[uses(CanLocateSelf, CanTellUser)]
 pub fn install_root(&self) -> Option<PathBuf> {
     let current = self.current_exe().ok()?;
     let dir = current.parent()?;
-    if dir.file_name().is_some_and(|name| name == "bin") {
-        return dir.parent().map(PathBuf::from);
+    let root = install_root_of(dir);
+    if root.is_none() {
+        self.print_message(&warning(&format!(
+            "cargo-cgp is not in a `bin` directory ({}); installing the driver to cargo's \
+             default location instead of beside it",
+            dir.display()
+        )));
     }
-    self.print_message(&warning(&format!(
-        "cargo-cgp is not in a `bin` directory ({}); installing the driver to cargo's \
-         default location instead of beside it",
-        dir.display()
-    )));
-    None
+    root.map(PathBuf::from)
 }

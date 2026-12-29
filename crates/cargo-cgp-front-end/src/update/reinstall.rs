@@ -1,5 +1,6 @@
 //! Reinstalling the front-end and handing off to its new `setup`.
 
+use std::ffi::OsString;
 use std::io;
 use std::path::Path;
 
@@ -7,6 +8,7 @@ use cgp::prelude::*;
 
 use crate::config::FRONTEND_CRATE;
 use crate::effect::{CanRunProcess, OutputMode, ProcessRequest};
+use crate::install::cargo_install_args;
 
 /// Reinstall the front-end from crates.io at exactly `version`. The version is named because a
 /// bare `cargo install` picks the newest *stable* release, which is the wrong target for a
@@ -35,12 +37,9 @@ pub fn reinstall_frontend(&self, version: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// The `cargo install` arguments that install the front-end at `version`. `--locked` builds the
-/// published lockfile, as `setup` does for the driver.
-pub fn frontend_install_args(version: &str) -> Vec<String> {
-    ["install", FRONTEND_CRATE, "--version", version, "--locked"]
-        .map(str::to_owned)
-        .to_vec()
+/// The `cargo install` arguments that install the front-end at `version`.
+pub fn frontend_install_args(version: &str) -> Vec<OsString> {
+    cargo_install_args(FRONTEND_CRATE, version, None)
 }
 
 /// Run the freshly installed front-end's `setup`. `exe` is the path the front-end was installed

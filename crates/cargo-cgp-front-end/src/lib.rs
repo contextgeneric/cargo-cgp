@@ -9,6 +9,7 @@ mod effect;
 mod exit;
 mod expand;
 mod help;
+mod install;
 mod launch;
 mod report;
 mod run;
