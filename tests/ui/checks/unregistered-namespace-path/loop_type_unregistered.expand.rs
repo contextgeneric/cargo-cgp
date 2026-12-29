@@ -7,6 +7,8 @@
 //! loop. `Item` is registered in none of them, so each table lacks an entry for it. The program
 //! never wrote a bound on `DefaultImpls1` or on `ListedTypes`, which the loops bring in.
 //!
+//! `AppWithLoop` has the loop in its own table, so there the context itself lacks the wiring.
+//!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 extern crate std;
 #[prelude_import]
@@ -262,6 +264,49 @@ impl<
 where
     ShowJoined: IsProviderFor<ShowerComponent, __Context__, __Params__>,
 {}
+pub struct AppWithLoop;
+impl DelegateComponent<ShowerComponent> for AppWithLoop {
+    type Delegate = RedirectLookup<AppWithLoop, Path!(@ShowerComponent)>;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<ShowerComponent, __Context__, __Params__> for AppWithLoop
+where
+    RedirectLookup<
+        AppWithLoop,
+        Path!(@ShowerComponent),
+    >: IsProviderFor<ShowerComponent, __Context__, __Params__>,
+{}
+impl<
+    __Wildcard__,
+    T,
+    Provider,
+> DelegateComponent<PathCons<ShowerComponent, PathCons<T, __Wildcard__>>> for AppWithLoop
+where
+    T: DefaultImpls1<ShowerComponent, AppWithLoop, Delegate = Provider>,
+{
+    type Delegate = Provider;
+}
+impl<
+    __Wildcard__,
+    T,
+    Provider,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<
+    PathCons<ShowerComponent, PathCons<T, __Wildcard__>>,
+    __Context__,
+    __Params__,
+> for AppWithLoop
+where
+    T: DefaultImpls1<ShowerComponent, AppWithLoop, Delegate = Provider>,
+    Provider: IsProviderFor<
+        PathCons<ShowerComponent, PathCons<T, __Wildcard__>>,
+        __Context__,
+        __Params__,
+    >,
+{}
 trait __CheckAppWithDefaults<
     __Component__,
     __Params__: ?Sized,
@@ -280,4 +325,10 @@ trait __CheckAppWithJoin<
 >: CanUseComponent<__Component__, __Params__> {}
 impl __CheckAppWithJoin<ShowerComponent, u8> for AppWithJoin {}
 impl __CheckAppWithJoin<ShowerComponent, Item> for AppWithJoin {}
+trait __CheckAppWithLoop<
+    __Component__,
+    __Params__: ?Sized,
+>: CanUseComponent<__Component__, __Params__> {}
+impl __CheckAppWithLoop<ShowerComponent, u8> for AppWithLoop {}
+impl __CheckAppWithLoop<ShowerComponent, Item> for AppWithLoop {}
 fn main() {}

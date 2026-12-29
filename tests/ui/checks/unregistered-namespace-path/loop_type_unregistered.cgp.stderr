@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
-   --> src/main.rs:106:31
+   --> src/main.rs:120:31
     |
-106 |         ShowerComponent: [u8, Item],
+120 |         ShowerComponent: [u8, Item],
     |                               ^^^^
     |
     = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
@@ -12,9 +12,9 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
 
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
-   --> src/main.rs:112:31
+   --> src/main.rs:126:31
     |
-112 |         ShowerComponent: [u8, Item],
+126 |         ShowerComponent: [u8, Item],
     |                               ^^^^
     |
     = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
@@ -25,9 +25,9 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
 
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
-   --> src/main.rs:118:31
+   --> src/main.rs:132:31
     |
-118 |         ShowerComponent: [u8, Item],
+132 |         ShowerComponent: [u8, Item],
     |                               ^^^^
     |
     = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
@@ -36,5 +36,18 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithJoin` for provider `ShowJoined`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowJoined`
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
+
+error[E0277]: [CGP-E001] missing wiring for `@ShowerComponent.Item` on `AppWithLoop`
+   --> src/main.rs:138:31
+    |
+138 |         ShowerComponent: [u8, Item],
+    |                               ^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `@ShowerComponent.Item` on `AppWithLoop`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanShow<Item>` for context `AppWithLoop`
+              └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `AppWithLoop`
+                └─ [CGP-E113] missing wiring for `@ShowerComponent.Item` on `AppWithLoop`
+    = help: wire `@ShowerComponent.Item` to a provider in the wiring of `AppWithLoop`
 
 For more information about this error, try `rustc --explain E0277`.

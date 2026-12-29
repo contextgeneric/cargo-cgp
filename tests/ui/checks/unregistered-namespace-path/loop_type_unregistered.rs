@@ -6,10 +6,12 @@
 //! loop. `Item` is registered in none of them, so each table lacks an entry for it. The program
 //! never wrote a bound on `DefaultImpls1` or on `ListedTypes`, which the loops bring in.
 //!
+//! `AppWithLoop` has the loop in its own table, so there the context itself lacks the wiring.
+//!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E114
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E113 CGP-E114
 
 use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
@@ -101,6 +103,18 @@ delegate_components! {
     }
 }
 
+pub struct AppWithLoop;
+
+delegate_components! {
+    AppWithLoop {
+        open ShowerComponent;
+
+        for <T, Provider> in DefaultImpls1<ShowerComponent> {
+            @ShowerComponent.T: Provider,
+        }
+    }
+}
+
 check_components! {
     AppWithDefaults {
         ShowerComponent: [u8, Item],
@@ -115,6 +129,12 @@ check_components! {
 
 check_components! {
     AppWithJoin {
+        ShowerComponent: [u8, Item],
+    }
+}
+
+check_components! {
+    AppWithLoop {
         ShowerComponent: [u8, Item],
     }
 }
