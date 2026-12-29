@@ -25,6 +25,8 @@ impl ExpansionDir {
     /// directory is created exclusively, so a name another process already holds is skipped rather
     /// than reused.
     pub fn create_in(parent: &Path) -> io::Result<Self> {
+        // Only a Unix directory gets a mode, so elsewhere nothing changes the builder.
+        #[cfg_attr(not(unix), expect(unused_mut))]
         let mut builder = DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);

@@ -3,7 +3,9 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use cargo_cgp_front_end::{CanJoinDylibPath, CanReportError as _, DYLIB_PATH_VAR};
+use cargo_cgp_front_end::CanJoinDylibPath;
+#[cfg(unix)]
+use cargo_cgp_front_end::{CanReportError as _, DYLIB_PATH_VAR};
 
 use crate::front_end::support::OsFrontEnd;
 
