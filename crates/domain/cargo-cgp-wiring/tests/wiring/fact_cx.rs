@@ -35,8 +35,10 @@ pub enum TestTy {
 pub enum TestBound {
     /// A lookup of the key in a namespace, for the table.
     Lookup(TestTy, TestTy),
-    /// A lookup in a wiring table.
-    TableLookup,
+    /// A lookup of an ordinary type in a namespace, as a loop over it makes one.
+    TypeLookup,
+    /// A lookup of the key in the wiring table, in the order of a lookup in a namespace.
+    TableLookup(TestTy, TestTy),
     /// A bound on another trait.
     Ordinary,
 }
@@ -242,7 +244,14 @@ impl NamespaceLookupReader {
     fn namespace_lookup(&self, bound: TraitRef) -> Option<NamespaceLookup> {
         match bound {
             TestBound::Lookup(key, table) => Some(NamespaceLookup { key, table }),
-            TestBound::TableLookup | TestBound::Ordinary => None,
+            TestBound::TypeLookup | TestBound::TableLookup(..) | TestBound::Ordinary => None,
+        }
+    }
+
+    fn table_lookup(&self, bound: TraitRef) -> Option<NamespaceLookup> {
+        match bound {
+            TestBound::TableLookup(key, table) => Some(NamespaceLookup { key, table }),
+            TestBound::Lookup(..) | TestBound::TypeLookup | TestBound::Ordinary => None,
         }
     }
 

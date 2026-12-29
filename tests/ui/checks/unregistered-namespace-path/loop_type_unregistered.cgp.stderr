@@ -1,28 +1,30 @@
-error[E0277]: [CGP-E001] the trait bound `Item: DefaultImpls1<ShowerComponent, ShowDefaults>` is not satisfied
+error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
    --> src/main.rs:106:31
     |
 106 |         ShowerComponent: [u8, Item],
     |                               ^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Item: DefaultImpls1<ShowerComponent, ShowDefaults>` is not satisfied
+    = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanShow<Item>` for context `AppWithDefaults`
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithDefaults` for provider `ShowDefaults`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowDefaults`
-                  └─ [CGP-E117] the trait bound `Item: DefaultImpls1<ShowerComponent, ShowDefaults>` is not satisfied
+                  └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
+    = help: add an entry for `@ShowerComponent.Item` to `ShowDefaults`
 
-error[E0277]: [CGP-E001] the trait bound `Item: ListedTypes<ShowListed>` is not satisfied
+error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
    --> src/main.rs:112:31
     |
 112 |         ShowerComponent: [u8, Item],
     |                               ^^^^
     |
-    = note: root cause: [CGP-E117] the trait bound `Item: ListedTypes<ShowListed>` is not satisfied
+    = note: root cause: [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanShow<Item>` for context `AppWithList`
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithList` for provider `ShowListed`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowListed`
-                  └─ [CGP-E117] the trait bound `Item: ListedTypes<ShowListed>` is not satisfied
+                  └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
+    = help: add an entry for `@ShowerComponent.Item` to `ShowListed`
 
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
    --> src/main.rs:118:31

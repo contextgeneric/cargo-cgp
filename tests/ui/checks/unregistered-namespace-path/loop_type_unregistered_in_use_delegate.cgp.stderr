@@ -1,12 +1,14 @@
-error[E0277]: the trait bound `Item: DefaultImpls1<ShowerComponent, ShowTable>` is not satisfied
+error[E0277]: [CGP-E001] missing entry for `Item` in provider `ShowTable`
   --> src/main.rs:50:31
    |
 50 |         ShowerComponent: [u8, Item],
-   |                               ^^^^ unsatisfied trait bound
+   |                               ^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E114] missing entry for `Item` in provider `ShowTable`
+           this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanShow<Item>` for context `App`
              └─ [CGP-E102] provider trait impl `Shower<Item>` with context `App` for provider `UseDelegate<ShowTable>`
-               └─ [CGP-E117] the trait bound `Item: DefaultImpls1<ShowerComponent, ShowTable>` is not satisfied
+               └─ [CGP-E114] missing entry for `Item` in provider `ShowTable`
+   = help: add an entry for `Item` to `ShowTable`
 
 For more information about this error, try `rustc --explain E0277`.

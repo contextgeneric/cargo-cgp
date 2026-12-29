@@ -9,10 +9,11 @@ use crate::wiring::fact_cx::{APP, DRAWER, OTHER, TestBound, TestFactCx, entry};
 const LOOKED_UP: TestTy = Path(&[DRAWER, Named("Thin")]);
 
 /// What can stand above a lookup, each with whether it is a lookup itself.
-const PARENTS: [(Option<TestBound>, bool); 4] = [
+const PARENTS: [(Option<TestBound>, bool); 5] = [
     (None, false),
     (Some(TestBound::Ordinary), false),
-    (Some(TestBound::TableLookup), true),
+    (Some(TestBound::TableLookup(LOOKED_UP, OTHER)), true),
+    (Some(TestBound::TypeLookup), true),
     (Some(TestBound::Lookup(LOOKED_UP, OTHER)), true),
 ];
 
@@ -36,6 +37,37 @@ fn a_lookup_is_a_missing_entry_only_below_the_lookup_of_another_table() {
             assert_eq!(decide(OTHER), expected, "{parent:?}");
             assert_eq!(decide(APP), None, "{parent:?}");
         }
+    }
+}
+
+// Property: a lookup of an ordinary type is an entry that a table lacks exactly when the lookup of
+//   that table stands above it, and the table is not the context's. The entry is for the key of the
+//   table's lookup, whatever kind it has.
+// Concern: a provider can bound the type by the namespace itself, and an entry does not meet that.
+// Handled: the provider's requirement stands above such a bound, and is no lookup of a table.
+#[test]
+fn a_type_that_a_loop_does_not_take_in_is_missing_from_its_table() {
+    let cx = TestFactCx { entries: vec![] };
+    let decide = |parent| cx.unmet_namespace_lookup(TestBound::TypeLookup, APP, parent);
+    for (key, printed) in [
+        (LOOKED_UP, "PathCons<DrawerComponent, Thin>"),
+        (Named("Thin"), "Thin"),
+    ] {
+        let cause = MissingDispatchEntry {
+            key: printed.to_owned(),
+            table: "Other".to_owned(),
+        };
+        let found = decide(Some(TestBound::TableLookup(key, OTHER)));
+        assert_eq!(found, Some(WiringLeaf::MissingDispatchEntry(cause)));
+        assert_eq!(decide(Some(TestBound::TableLookup(key, APP))), None);
+    }
+    for parent in [
+        None,
+        Some(TestBound::Ordinary),
+        Some(TestBound::TypeLookup),
+        Some(TestBound::Lookup(LOOKED_UP, OTHER)),
+    ] {
+        assert_eq!(decide(parent), None, "{parent:?}");
     }
 }
 
