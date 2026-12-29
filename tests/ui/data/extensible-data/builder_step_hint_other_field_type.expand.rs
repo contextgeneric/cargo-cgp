@@ -100,12 +100,12 @@ impl HasFieldsRef for App {
 }
 impl FromFields for App {
     fn from_fields(
-        Cons(config, Cons(backup, Cons(database, Nil))): Self::Fields,
+        Cons(__field_0__, Cons(__field_1__, Cons(__field_2__, Nil))): Self::Fields,
     ) -> Self {
         Self {
-            config: config.value,
-            backup: backup.value,
-            database: database.value,
+            config: __field_0__.value,
+            backup: __field_1__.value,
+            database: __field_2__.value,
         }
     }
 }
@@ -324,8 +324,8 @@ impl HasFieldsRef for Report {
         Self: '__a;
 }
 impl FromFields for Report {
-    fn from_fields(Cons(config, Nil): Self::Fields) -> Self {
-        Self { config: config.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { config: __field_0__.value }
     }
 }
 impl ToFields for Report {

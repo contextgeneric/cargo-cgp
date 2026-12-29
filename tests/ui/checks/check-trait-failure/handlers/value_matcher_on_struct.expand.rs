@@ -42,8 +42,8 @@ impl HasFieldsRef for Scene {
         Self: '__a;
 }
 impl FromFields for Scene {
-    fn from_fields(Cons(width, Nil): Self::Fields) -> Self {
-        Self { width: width.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { width: __field_0__.value }
     }
 }
 impl ToFields for Scene {

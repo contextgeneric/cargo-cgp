@@ -8,36 +8,36 @@ error[E0277]: the trait bound `ComposeHandlers<Call<Echo>, Call<Stdout>>: IsProv
    |
    = help: the trait `IsProviderFor<HandlerComponent, App, (Pipe<Cons<Echo, Cons<cgp_test_foreign_pipeline::Stdout, Nil>>>, _)>` is not implemented for `ComposeHandlers<Call<Echo>, Call<cgp_test_foreign_pipeline::Stdout>>`
 help: `ComposeHandlers<ProviderA, ProviderB>` implements trait `IsProviderFor<Component, Context, Params>`
-  --> $CGP/crates/extra/cgp-handler/src/providers/compose.rs:17:1
+  --> $CGP/crates/extra/cgp-handler/src/providers/compose.rs:16:1
    |
-17 | / impl<Context, Code, Input, ProviderA, ProviderB> Computer<Context, Code, Input>
-18 | |     for ComposeHandlers<ProviderA, ProviderB>
-19 | | where
-20 | |     ProviderA: Computer<Context, Code, Input>,
-21 | |     ProviderB: Computer<Context, Code, ProviderA::Output>,
+16 | / impl<Context, Code, Input, ProviderA, ProviderB> Computer<Context, Code, Input>
+17 | |     for ComposeHandlers<ProviderA, ProviderB>
+18 | | where
+19 | |     ProviderA: Computer<Context, Code, Input>,
+20 | |     ProviderB: Computer<Context, Code, ProviderA::Output>,
    | |__________________________________________________________^ `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
 ...
-32 | / impl<Context, Code, Input, ProviderA, ProviderB> TryComputer<Context, Code, Input>
-33 | |     for ComposeHandlers<ProviderA, ProviderB>
-34 | | where
-35 | |     Context: HasErrorType,
-36 | |     ProviderA: TryComputer<Context, Code, Input>,
-37 | |     ProviderB: TryComputer<Context, Code, ProviderA::Output>,
+31 | / impl<Context, Code, Input, ProviderA, ProviderB> TryComputer<Context, Code, Input>
+32 | |     for ComposeHandlers<ProviderA, ProviderB>
+33 | | where
+34 | |     Context: HasErrorType,
+35 | |     ProviderA: TryComputer<Context, Code, Input>,
+36 | |     ProviderB: TryComputer<Context, Code, ProviderA::Output>,
    | |_____________________________________________________________^ `IsProviderFor<TryComputerComponent, Context, (Code, Input)>`
 ...
-52 | / impl<Context, Code, Input, ProviderA, ProviderB> AsyncComputer<Context, Code, Input>
-53 | |     for ComposeHandlers<ProviderA, ProviderB>
-54 | | where
-55 | |     ProviderA: AsyncComputer<Context, Code, Input>,
-56 | |     ProviderB: AsyncComputer<Context, Code, ProviderA::Output>,
+51 | / impl<Context, Code, Input, ProviderA, ProviderB> AsyncComputer<Context, Code, Input>
+52 | |     for ComposeHandlers<ProviderA, ProviderB>
+53 | | where
+54 | |     ProviderA: AsyncComputer<Context, Code, Input>,
+55 | |     ProviderB: AsyncComputer<Context, Code, ProviderA::Output>,
    | |_______________________________________________________________^ `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
 ...
-71 | / impl<Context, Code, Input, ProviderA, ProviderB> Handler<Context, Code, Input>
-72 | |     for ComposeHandlers<ProviderA, ProviderB>
-73 | | where
-74 | |     Context: HasErrorType,
-75 | |     ProviderA: Handler<Context, Code, Input>,
-76 | |     ProviderB: Handler<Context, Code, ProviderA::Output>,
+70 | / impl<Context, Code, Input, ProviderA, ProviderB> Handler<Context, Code, Input>
+71 | |     for ComposeHandlers<ProviderA, ProviderB>
+72 | | where
+73 | |     Context: HasErrorType,
+74 | |     ProviderA: Handler<Context, Code, Input>,
+75 | |     ProviderB: Handler<Context, Code, ProviderA::Output>,
    | |_________________________________________________________^ `IsProviderFor<HandlerComponent, Context, (Code, Input)>`
    = note: required for `PipeHandlers<Cons<Call<Echo>, Cons<Call<cgp_test_foreign_pipeline::Stdout>, Nil>>>` to implement `IsProviderFor<HandlerComponent, App, (Pipe<Cons<Echo, _>>, _)>`
    = note: 4 redundant requirements hidden
@@ -53,36 +53,36 @@ error[E0277]: the trait bound `ComposeHandlers<Call<Echo>, Call<Stdout>>: IsProv
    |
    = help: the trait `IsProviderFor<HandlerComponent, App, (Pipe<Cons<Echo, Cons<cgp_test_foreign_pipeline::Stdout, Nil>>>, Vec<_>)>` is not implemented for `ComposeHandlers<Call<Echo>, Call<cgp_test_foreign_pipeline::Stdout>>`
 help: `ComposeHandlers<ProviderA, ProviderB>` implements trait `IsProviderFor<Component, Context, Params>`
-  --> $CGP/crates/extra/cgp-handler/src/providers/compose.rs:17:1
+  --> $CGP/crates/extra/cgp-handler/src/providers/compose.rs:16:1
    |
-17 | / impl<Context, Code, Input, ProviderA, ProviderB> Computer<Context, Code, Input>
-18 | |     for ComposeHandlers<ProviderA, ProviderB>
-19 | | where
-20 | |     ProviderA: Computer<Context, Code, Input>,
-21 | |     ProviderB: Computer<Context, Code, ProviderA::Output>,
+16 | / impl<Context, Code, Input, ProviderA, ProviderB> Computer<Context, Code, Input>
+17 | |     for ComposeHandlers<ProviderA, ProviderB>
+18 | | where
+19 | |     ProviderA: Computer<Context, Code, Input>,
+20 | |     ProviderB: Computer<Context, Code, ProviderA::Output>,
    | |__________________________________________________________^ `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
 ...
-32 | / impl<Context, Code, Input, ProviderA, ProviderB> TryComputer<Context, Code, Input>
-33 | |     for ComposeHandlers<ProviderA, ProviderB>
-34 | | where
-35 | |     Context: HasErrorType,
-36 | |     ProviderA: TryComputer<Context, Code, Input>,
-37 | |     ProviderB: TryComputer<Context, Code, ProviderA::Output>,
+31 | / impl<Context, Code, Input, ProviderA, ProviderB> TryComputer<Context, Code, Input>
+32 | |     for ComposeHandlers<ProviderA, ProviderB>
+33 | | where
+34 | |     Context: HasErrorType,
+35 | |     ProviderA: TryComputer<Context, Code, Input>,
+36 | |     ProviderB: TryComputer<Context, Code, ProviderA::Output>,
    | |_____________________________________________________________^ `IsProviderFor<TryComputerComponent, Context, (Code, Input)>`
 ...
-52 | / impl<Context, Code, Input, ProviderA, ProviderB> AsyncComputer<Context, Code, Input>
-53 | |     for ComposeHandlers<ProviderA, ProviderB>
-54 | | where
-55 | |     ProviderA: AsyncComputer<Context, Code, Input>,
-56 | |     ProviderB: AsyncComputer<Context, Code, ProviderA::Output>,
+51 | / impl<Context, Code, Input, ProviderA, ProviderB> AsyncComputer<Context, Code, Input>
+52 | |     for ComposeHandlers<ProviderA, ProviderB>
+53 | | where
+54 | |     ProviderA: AsyncComputer<Context, Code, Input>,
+55 | |     ProviderB: AsyncComputer<Context, Code, ProviderA::Output>,
    | |_______________________________________________________________^ `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
 ...
-71 | / impl<Context, Code, Input, ProviderA, ProviderB> Handler<Context, Code, Input>
-72 | |     for ComposeHandlers<ProviderA, ProviderB>
-73 | | where
-74 | |     Context: HasErrorType,
-75 | |     ProviderA: Handler<Context, Code, Input>,
-76 | |     ProviderB: Handler<Context, Code, ProviderA::Output>,
+70 | / impl<Context, Code, Input, ProviderA, ProviderB> Handler<Context, Code, Input>
+71 | |     for ComposeHandlers<ProviderA, ProviderB>
+72 | | where
+73 | |     Context: HasErrorType,
+74 | |     ProviderA: Handler<Context, Code, Input>,
+75 | |     ProviderB: Handler<Context, Code, ProviderA::Output>,
    | |_________________________________________________________^ `IsProviderFor<HandlerComponent, Context, (Code, Input)>`
    = note: required for `PipeHandlers<Cons<Call<Echo>, Cons<Call<cgp_test_foreign_pipeline::Stdout>, Nil>>>` to implement `IsProviderFor<HandlerComponent, App, (Pipe<Cons<Echo, _>>, _)>`
    = note: 4 redundant requirements hidden

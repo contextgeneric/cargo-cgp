@@ -7,10 +7,10 @@ error[E0599]: the method `serve` exists for struct `App`, but its trait bounds w
 51 |     App.serve(8080);
    |         ^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
    |
-  ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:7:1
+  ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:8:1
    |
- 7 | pub struct RedirectLookup<Key, Components>(pub PhantomData<(Key, Components)>);
-   | ------------------------------------------ doesn't satisfy `_: IsProviderFor<LogFilterComponent, App, LevelInfo>`
+ 8 | pub struct RedirectLookup<Components, Path>(pub PhantomData<(Components, Path)>);
+   | ------------------------------------------- doesn't satisfy `_: IsProviderFor<LogFilterComponent, App, LevelInfo>`
    |
 note: trait bound `RedirectLookup<App, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<4, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<6, cgp::macro_prelude::Chars<..>>, PathCons<LogFilterComponent, Nil>>>>>>: IsProviderFor<LogFilterComponent, App, LevelInfo>` was not satisfied
   --> src/main.rs:42:1

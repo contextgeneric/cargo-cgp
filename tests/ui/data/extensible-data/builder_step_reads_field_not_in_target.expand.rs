@@ -77,11 +77,13 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(port, Cons(url, Cons(name, Nil))): Self::Fields) -> Self {
+    fn from_fields(
+        Cons(__field_0__, Cons(__field_1__, Cons(__field_2__, Nil))): Self::Fields,
+    ) -> Self {
         Self {
-            port: port.value,
-            url: url.value,
-            name: name.value,
+            port: __field_0__.value,
+            url: __field_1__.value,
+            name: __field_2__.value,
         }
     }
 }

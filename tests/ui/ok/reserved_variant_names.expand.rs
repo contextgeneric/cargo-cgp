@@ -27,49 +27,49 @@ impl HasFieldsRef for Token {
         Self: '__a;
 }
 impl FromFields for Token {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Value(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Value(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Remainder(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Remainder(__field_0__)
                     }
-                    Either::Right(rest) => {
-                        match rest {
-                            Either::Left(field) => {
-                                let field = field.value;
-                                Self::Extractor(field)
+                    Either::Right(__rest__) => {
+                        match __rest__ {
+                            Either::Left(__field__) => {
+                                let __field_0__ = __field__.value;
+                                Self::Extractor(__field_0__)
                             }
-                            Either::Right(rest) => {
-                                match rest {
-                                    Either::Left(field) => {
-                                        let field = field.value;
-                                        Self::ExtractorRef(field)
+                            Either::Right(__rest__) => {
+                                match __rest__ {
+                                    Either::Left(__field__) => {
+                                        let __field_0__ = __field__.value;
+                                        Self::ExtractorRef(__field_0__)
                                     }
-                                    Either::Right(rest) => {
-                                        match rest {
-                                            Either::Left(field) => {
-                                                let field = field.value;
-                                                Self::ExtractorMut(field)
+                                    Either::Right(__rest__) => {
+                                        match __rest__ {
+                                            Either::Left(__field__) => {
+                                                let __field_0__ = __field__.value;
+                                                Self::ExtractorMut(__field_0__)
                                             }
-                                            Either::Right(rest) => {
-                                                match rest {
-                                                    Either::Left(field) => {
-                                                        let field = field.value;
-                                                        Self::Fields(field)
+                                            Either::Right(__rest__) => {
+                                                match __rest__ {
+                                                    Either::Left(__field__) => {
+                                                        let __field_0__ = __field__.value;
+                                                        Self::Fields(__field_0__)
                                                     }
-                                                    Either::Right(rest) => {
-                                                        match rest {
-                                                            Either::Left(field) => {
-                                                                let field = field.value;
-                                                                Self::FieldsRef(field)
+                                                    Either::Right(__rest__) => {
+                                                        match __rest__ {
+                                                            Either::Left(__field__) => {
+                                                                let __field_0__ = __field__.value;
+                                                                Self::FieldsRef(__field_0__)
                                                             }
-                                                            Either::Right(rest) => match rest {}
+                                                            Either::Right(__rest__) => match __rest__ {}
                                                         }
                                                     }
                                                 }
@@ -88,54 +88,58 @@ impl FromFields for Token {
 impl ToFields for Token {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Value(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Remainder(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Value(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
             }
-            Self::Extractor(field) => {
+            Self::Remainder(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+            }
+            Self::Extractor(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(field))),
+                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
                 )
             }
-            Self::ExtractorRef(field) => {
+            Self::ExtractorRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(::core::convert::Into::into(__field_0__)),
+                        ),
                     ),
                 )
             }
-            Self::ExtractorMut(field) => {
+            Self::ExtractorMut(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(field)),
+                                Either::Left(::core::convert::Into::into(__field_0__)),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Fields(field) => {
+            Self::Fields(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(field)),
+                                    Either::Left(::core::convert::Into::into(__field_0__)),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::FieldsRef(field) => {
+            Self::FieldsRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(field)),
+                                        Either::Left(::core::convert::Into::into(__field_0__)),
                                     ),
                                 ),
                             ),
@@ -152,54 +156,58 @@ impl ToFieldsRef for Token {
         Self: '__a,
     {
         match self {
-            Self::Value(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Remainder(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Value(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
             }
-            Self::Extractor(field) => {
+            Self::Remainder(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+            }
+            Self::Extractor(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(field))),
+                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
                 )
             }
-            Self::ExtractorRef(field) => {
+            Self::ExtractorRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(::core::convert::Into::into(__field_0__)),
+                        ),
                     ),
                 )
             }
-            Self::ExtractorMut(field) => {
+            Self::ExtractorMut(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(field)),
+                                Either::Left(::core::convert::Into::into(__field_0__)),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Fields(field) => {
+            Self::Fields(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(field)),
+                                    Either::Left(::core::convert::Into::into(__field_0__)),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::FieldsRef(field) => {
+            Self::FieldsRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(field)),
+                                        Either::Left(::core::convert::Into::into(__field_0__)),
                                     ),
                                 ),
                             ),

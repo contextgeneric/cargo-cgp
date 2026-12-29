@@ -13,7 +13,7 @@ error[E0277]: the trait bound `PathCons<Symbol<3, Chars<..>>, _>: DefaultNamespa
              ErrorRaiserComponent
              ErrorRaiserWithContextComponent
              ErrorTypeProviderComponent
-           and 10 others
+           and 14 others
 note: required for `GreetByLabel<Labels>` to implement `IsProviderFor<GreeterComponent, App>`
   --> src/main.rs:23:1
    |

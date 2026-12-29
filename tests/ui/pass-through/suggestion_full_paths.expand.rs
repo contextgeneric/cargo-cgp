@@ -36,8 +36,8 @@ impl HasFieldsRef for Point {
         Self: '__a;
 }
 impl FromFields for Point {
-    fn from_fields(Cons(x, Nil): Self::Fields) -> Self {
-        Self { x: x.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { x: __field_0__.value }
     }
 }
 impl ToFields for Point {

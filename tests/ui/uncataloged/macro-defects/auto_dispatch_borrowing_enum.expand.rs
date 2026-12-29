@@ -104,19 +104,19 @@ impl<'a> HasFieldsRef for Tag<'a> {
         Self: '__a;
 }
 impl<'a> FromFields for Tag<'a> {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Name(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Name(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Code(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Code(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -125,9 +125,11 @@ impl<'a> FromFields for Tag<'a> {
 impl<'a> ToFields for Tag<'a> {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Name(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Code(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Name(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Code(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -138,9 +140,11 @@ impl<'a> ToFieldsRef for Tag<'a> {
         Self: '__a,
     {
         match self {
-            Self::Name(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Code(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Name(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Code(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

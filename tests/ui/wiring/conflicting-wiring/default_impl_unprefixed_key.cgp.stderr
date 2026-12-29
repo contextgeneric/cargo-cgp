@@ -1,8 +1,8 @@
 error[E0119]: [CGP-E013] conflicting wiring: `DefaultNamespace` wires component `GreeterComponent` directly, but it is redirected to `@app.GreeterComponent`
   --> src/main.rs:35:16
    |
-28 | #[cgp_component(Greeter)]
-   | ----------------------- first implementation here
+29 | #[prefix(@app in DefaultNamespace)]
+   |           --- first implementation here
 ...
 35 | #[default_impl(GreeterComponent in DefaultNamespace)]
    |                ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`

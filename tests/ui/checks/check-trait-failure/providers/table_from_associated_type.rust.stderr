@@ -14,11 +14,11 @@ help: the trait `DelegateComponent<u8>` is not implemented for `Greetings`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
-             `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
-             `MatchFirstWithFieldHandlersInputsMut<Provider>` implements `DelegateComponent<(&'a mut Input, Args)>`
-             `MatchFirstWithFieldHandlersInputsRef<Provider>` implements `DelegateComponent<(&'a Input, Args)>`
-             `MatchWithFieldHandlersInputs<Provider>` implements `DelegateComponent<Input>`
-           and 51 others
+             `DebugError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+             `DebugError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DiscardDetail` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DisplayError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+           and 60 others
 note: required for `Greet` to implement `IsProviderFor<GreeterComponent, App>`
   --> src/main.rs:31:1
    |

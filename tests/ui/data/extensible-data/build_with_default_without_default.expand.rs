@@ -43,8 +43,8 @@ impl HasFieldsRef for Host {
         Self: '__a;
 }
 impl FromFields for Host {
-    fn from_fields(Cons(host, Nil): Self::Fields) -> Self {
-        Self { host: host.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { host: __field_0__.value }
     }
 }
 impl ToFields for Host {
@@ -166,10 +166,10 @@ impl HasFieldsRef for Server {
         Self: '__a;
 }
 impl FromFields for Server {
-    fn from_fields(Cons(host, Cons(port, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            host: host.value,
-            port: port.value,
+            host: __field_0__.value,
+            port: __field_1__.value,
         }
     }
 }

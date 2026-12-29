@@ -19,8 +19,8 @@ impl HasFieldsRef for Never {
     type FieldsRef<'__a> = Void where Self: '__a;
 }
 impl FromFields for Never {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {}
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {}
     }
 }
 impl ToFields for Never {

@@ -1,12 +1,9 @@
 error[E0119]: [CGP-E014] conflicting wiring: `AppNamespace` redirects component `GreeterComponent` twice, to `@app.GreeterComponent` and to `@other.GreeterComponent`
-  --> src/main.rs:18:1
+  --> src/main.rs:20:11
    |
-18 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^
-   | |
-   | first implementation here
-   | conflicting implementation for `GreeterComponent`
-   |
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+19 | #[prefix(@app in AppNamespace)]
+   |           --- first implementation here
+20 | #[prefix(@other in AppNamespace)]
+   |           ^^^^^ conflicting implementation for `GreeterComponent`
 
 For more information about this error, try `rustc --explain E0119`.

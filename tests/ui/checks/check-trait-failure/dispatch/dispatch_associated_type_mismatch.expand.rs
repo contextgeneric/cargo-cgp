@@ -263,19 +263,19 @@ impl HasFieldsRef for Item {
         Self: '__a;
 }
 impl FromFields for Item {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Book(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Book(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Pen(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Pen(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -284,9 +284,11 @@ impl FromFields for Item {
 impl ToFields for Item {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Book(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Pen(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Book(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Pen(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -297,9 +299,11 @@ impl ToFieldsRef for Item {
         Self: '__a,
     {
         match self {
-            Self::Book(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Pen(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Book(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Pen(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

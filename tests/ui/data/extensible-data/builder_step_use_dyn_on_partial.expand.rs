@@ -182,10 +182,10 @@ impl HasFieldsRef for Service {
         Self: '__a;
 }
 impl FromFields for Service {
-    fn from_fields(Cons(greeter, Cons(banner, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            greeter: greeter.value,
-            banner: banner.value,
+            greeter: __field_0__.value,
+            banner: __field_1__.value,
         }
     }
 }

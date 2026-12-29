@@ -65,10 +65,10 @@ impl HasFieldsRef for Page {
         Self: '__a;
 }
 impl FromFields for Page {
-    fn from_fields(Cons(title, Cons(body, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            title: title.value,
-            body: body.value,
+            title: __field_0__.value,
+            body: __field_1__.value,
         }
     }
 }

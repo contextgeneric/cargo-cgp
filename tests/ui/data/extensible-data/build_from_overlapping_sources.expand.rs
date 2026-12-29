@@ -59,10 +59,10 @@ impl HasFieldsRef for FooBar {
         Self: '__a;
 }
 impl FromFields for FooBar {
-    fn from_fields(Cons(foo, Cons(bar, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
         }
     }
 }
@@ -243,10 +243,10 @@ impl HasFieldsRef for BarBaz {
         Self: '__a;
 }
 impl FromFields for BarBaz {
-    fn from_fields(Cons(bar, Cons(baz, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            bar: bar.value,
-            baz: baz.value,
+            bar: __field_0__.value,
+            baz: __field_1__.value,
         }
     }
 }
@@ -445,11 +445,13 @@ impl HasFieldsRef for FooBarBaz {
         Self: '__a;
 }
 impl FromFields for FooBarBaz {
-    fn from_fields(Cons(foo, Cons(bar, Cons(baz, Nil))): Self::Fields) -> Self {
+    fn from_fields(
+        Cons(__field_0__, Cons(__field_1__, Cons(__field_2__, Nil))): Self::Fields,
+    ) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
-            baz: baz.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
+            baz: __field_2__.value,
         }
     }
 }

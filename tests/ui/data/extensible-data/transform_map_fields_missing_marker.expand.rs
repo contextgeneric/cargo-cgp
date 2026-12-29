@@ -67,10 +67,10 @@ impl HasFieldsRef for Config {
         Self: '__a;
 }
 impl FromFields for Config {
-    fn from_fields(Cons(port, Cons(verbose, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            port: port.value,
-            verbose: verbose.value,
+            port: __field_0__.value,
+            verbose: __field_1__.value,
         }
     }
 }

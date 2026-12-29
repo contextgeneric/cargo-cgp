@@ -50,8 +50,8 @@ impl HasFieldsRef for Pair {
     type FieldsRef<'__a> = Struct!(&'__a u32, &'__a u64) where Self: '__a;
 }
 impl FromFields for Pair {
-    fn from_fields(Cons(field_1, Cons(field_0, Nil)): Self::Fields) -> Self {
-        Self(field_1.value, field_0.value)
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self(__field_0__.value, __field_1__.value)
     }
 }
 impl ToFields for Pair {

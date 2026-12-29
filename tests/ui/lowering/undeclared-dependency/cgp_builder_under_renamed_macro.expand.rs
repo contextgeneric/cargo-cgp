@@ -78,12 +78,12 @@ impl HasFieldsRef for App {
 }
 impl FromFields for App {
     fn from_fields(
-        Cons(config, Cons(database, Cons(cache, Nil))): Self::Fields,
+        Cons(__field_0__, Cons(__field_1__, Cons(__field_2__, Nil))): Self::Fields,
     ) -> Self {
         Self {
-            config: config.value,
-            database: database.value,
-            cache: cache.value,
+            config: __field_0__.value,
+            database: __field_1__.value,
+            cache: __field_2__.value,
         }
     }
 }

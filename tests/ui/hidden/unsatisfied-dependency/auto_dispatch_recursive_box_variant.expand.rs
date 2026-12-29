@@ -96,19 +96,19 @@ impl HasFieldsRef for Expr {
         Self: '__a;
 }
 impl FromFields for Expr {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Lit(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Lit(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Neg(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Neg(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -117,9 +117,11 @@ impl FromFields for Expr {
 impl ToFields for Expr {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Lit(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Neg(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Lit(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Neg(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -130,9 +132,11 @@ impl ToFieldsRef for Expr {
         Self: '__a,
     {
         match self {
-            Self::Lit(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Neg(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Lit(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Neg(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

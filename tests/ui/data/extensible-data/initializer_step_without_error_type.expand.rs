@@ -47,8 +47,8 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(config, Nil): Self::Fields) -> Self {
-        Self { config: config.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { config: __field_0__.value }
     }
 }
 impl ToFields for App {
