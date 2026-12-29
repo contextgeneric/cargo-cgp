@@ -3,7 +3,7 @@
 //! `[CGP-E074]` must read as for any plain code, with the context of the signature in its `help`,
 //! as `Slot::<App>`, and must not blame `matches!`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E074

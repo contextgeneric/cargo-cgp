@@ -2,7 +2,7 @@
 //! `Shape` without opening it. rustc's `E0308` has `Shop` in both types, where a header without the
 //! name gives `__Context__`. `[CGP-E073]` must read the same for either.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E073

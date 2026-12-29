@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
-//! Two macros of the program write a whole `#[cgp_fn]` that names the module type `Slot` without
-//! its context: one has the name in its own text, and one takes it as an argument. CGP's macros run
-//! on the definitions after these macros, so their calls have no part in the mistake. Each
-//! `[CGP-E074]` must propose `Slot::<Self>`, and must not blame the macro.
+//! Plain code names a variant of a module's `Slot` inside `matches!`. No `#[use_type]` opens the
+//! type here, so the macro's call has no part in the mistake: the same pattern fails outside of it.
+//! `[CGP-E074]` must read as for any plain code, with the context of the signature in its `help`,
+//! as `Slot::<App>`, and must not blame `matches!`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -121,42 +121,22 @@ mod slot_types {
     }
 }
 pub use slot_types::*;
-macro_rules! leaving {
-    ($leave:ident) => {
-        #[cgp_fn] #[use_type(HasUnitType.Unit)] pub fn $leave (& self) { let _slot =
-        Slot::Outside; }
-    };
+pub struct App;
+impl DelegateComponent<UnitTypeProviderComponent> for App {
+    type Delegate = UseType<u64>;
 }
-///The trait for the `leave` operation.
-pub trait Leave: HasUnitType {
-    ///The `leave` operation.
-    fn leave(&self);
-}
-impl<__Context__> Leave for __Context__
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__> for App
 where
-    Self: HasUnitType,
-{
-    fn leave(&self) {
-        let _slot = Slot::Outside;
-    }
-}
-macro_rules! leaving_type {
-    ($slot:ident) => {
-        #[cgp_fn] #[use_type(HasUnitType.Unit)] pub fn leave_type(& self) { let _slot =
-        $slot ::Outside; }
-    };
-}
-///The trait for the `leave_type` operation.
-pub trait LeaveType: HasUnitType {
-    ///The `leave_type` operation.
-    fn leave_type(&self);
-}
-impl<__Context__> LeaveType for __Context__
-where
-    Self: HasUnitType,
-{
-    fn leave_type(&self) {
-        let _slot = Slot::Outside;
+    UseType<u64>: IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__>,
+{}
+pub fn is_inside(slot: &Slot<App>) -> bool {
+    #[allow(non_exhaustive_omitted_patterns)]
+    match slot {
+        Slot::Inside { .. } => true,
+        _ => false,
     }
 }
 fn main() {}

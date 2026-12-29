@@ -3,7 +3,7 @@
 //! `[CGP-E073]` of its own, which must name `Label` in one and `Color` in the other, each with the
 //! `help` that opens it.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E073

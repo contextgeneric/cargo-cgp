@@ -5,7 +5,7 @@
 //! `help` must write the context that the signature gives, as `Amount::<App>`, and leave a gap for
 //! it in `three`, whose signature gives none.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E074

@@ -3,7 +3,7 @@
 //! argument of the component. A plain `open Label` in its `#[use_type]` would open the type of
 //! `App`, so the `help` of `[CGP-E073]` must open it with an `in Item`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

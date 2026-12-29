@@ -4,7 +4,7 @@
 //! puts into a module of its own. `[CGP-E073]` must say that `Label` is not open there, and the
 //! `help` must open it. The path of that module, which the program does not write, must not appear.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E073

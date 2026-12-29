@@ -2,7 +2,7 @@
 //! opens neither. `[CGP-E073]` must name both. `#[use_type]` takes each name once, so the `help`
 //! must rename the second import, as `open Tagged<u32> as Tagged2`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E073

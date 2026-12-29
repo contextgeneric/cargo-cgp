@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
-//! A `#[cgp_fn]` passes on two fields of the types `Tagged<u8>` and `Tagged<u32>` in one value, and
-//! opens neither. `[CGP-E073]` must name both. `#[use_type]` takes each name once, so the `help`
-//! must rename the second import, as `open Tagged<u32> as Tagged2`.
+//! Plain code names a module type without its context under the name that an import gives it, and
+//! by a path with several parts. Each `[CGP-E074]` must name the type `Slot`, and its `help` must
+//! write the context after the name that the code uses, as `Place::<App>` and `super::Slot::<App>`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -94,70 +94,53 @@ for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {}
-mod tags {
+mod slot_types {
     use super::HasUnitType;
     #[doc(hidden)]
-    pub mod tags_types {
+    pub mod slot_types_types {
         #[allow(unused_imports)]
         use super::*;
-        pub struct Tagged<Unit, Value> {
-            pub unit: Unit,
-            pub value: Value,
-        }
-        pub struct Row<Unit> {
-            pub small: tags_types::Tagged<Unit, u8>,
-            pub large: tags_types::Tagged<Unit, u32>,
+        pub enum Slot<Unit> {
+            Inside { unit: Unit },
+            Outside,
         }
     }
-    pub type Tagged<Context, Value> = tags_types::Tagged<
-        <Context as HasUnitType>::Unit,
-        Value,
-    >;
-    pub type Row<Context> = tags_types::Row<<Context as HasUnitType>::Unit>;
-    ///The trait for the `tags` module.
-    pub trait Tags: HasUnitType {
-        ///The `Tagged` type.
-        type Tagged<Value>;
-        ///The `Row` type.
-        type Row;
+    pub type Slot<Context> = slot_types_types::Slot<<Context as HasUnitType>::Unit>;
+    ///The trait for the `slot_types` module.
+    pub trait HasSlotTypes: HasUnitType {
+        ///The `Slot` type.
+        type Slot;
     }
-    impl<__Context__> Tags for __Context__
+    impl<__Context__> HasSlotTypes for __Context__
     where
         Self: HasUnitType,
     {
-        ///The `Tagged` type.
-        type Tagged<Value> = Tagged<Self, Value>;
-        ///The `Row` type.
-        type Row = Row<Self>;
+        ///The `Slot` type.
+        type Slot = Slot<Self>;
     }
 }
-pub use tags::*;
-pub struct Pair<First, Second> {
-    pub first: First,
-    pub second: Second,
+pub use slot_types::*;
+pub struct App;
+impl DelegateComponent<UnitTypeProviderComponent> for App {
+    type Delegate = UseType<u64>;
 }
-pub trait CanTakePair: Tags + Sized {
-    fn take_pair(
-        &self,
-        pair: Pair<<Self as Tags>::Tagged<u8>, <Self as Tags>::Tagged<u32>>,
-    );
-}
-///The trait for the `take_row` operation.
-pub trait TakeRow: Tags {
-    ///The `take_row` operation.
-    fn take_row(&self, row: <Self as Tags>::Row);
-}
-impl<__Context__> TakeRow for __Context__
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__> for App
 where
-    Self: CanTakePair,
-    Self: Tags<Row = Row<Self>>,
-{
-    fn take_row(&self, row: <Self as Tags>::Row) {
-        let pair = Pair {
-            first: row.small,
-            second: row.large,
-        };
-        self.take_pair(pair)
+    UseType<u64>: IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__>,
+{}
+pub mod renamed {
+    use super::{App, Slot as Place};
+    pub fn is_outside(place: &Place<App>) -> bool {
+        if let Place::Outside = place { true } else { false }
+    }
+}
+pub mod by_path {
+    use super::App;
+    pub fn is_outside(slot: &super::Slot<App>) -> bool {
+        if let super::Slot::Outside = slot { true } else { false }
     }
 }
 fn main() {}

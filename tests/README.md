@@ -36,12 +36,12 @@ mirror the error catalog:
   reached by calling a method rather than through a check, whose cause plain `cargo check` hides.
 - [`ui/lowering/`](ui/lowering): failures in what a macro lowered the user's input into, among
   them `undeclared-dependency/` (a trait, inner provider, or abstract type a definition uses
-  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
-  half of a component, such as a consumer trait where its provider trait belongs), and
+  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong half
+  of a component, such as a consumer trait where its provider trait belongs), and
   `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused, lacks an
-  outlives bound, or names `Self` in a signature without `Self: Sized`, an open import whose pin
-  takes the wrong arguments, and a module type that a program uses without an open import or without
-  its context).
+  outlives bound, or names `Self` in a signature without `Self: Sized`, and an open import whose
+  pin takes the wrong arguments), and `module-type-uses/` (a module type that a program uses
+  without an open import or without its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, with `dispatch-overlap/` (an impl beside that of
   a dispatch macro) and `unresolved-wiring-name/` (a wiring key, value, or provider that names
@@ -191,7 +191,7 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
   [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
   Its public module `badges` holds a `#[cgp_module]` whose one type holds the other, for
-  [`ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs).
+  [`ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)

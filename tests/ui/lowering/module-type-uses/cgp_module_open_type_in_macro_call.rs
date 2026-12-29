@@ -4,7 +4,7 @@
 //! of a macro's call, so the variant stays without its context. Each `[CGP-E074]` must say so in a
 //! note that names the macro, and the `help` must write the context, as `Slot::<Self>`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E074

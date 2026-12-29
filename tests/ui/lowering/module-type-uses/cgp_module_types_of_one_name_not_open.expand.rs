@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
-//! A function of a `#[cgp_module]` names a variant of the module's own `Slot` inside `matches!`.
-//! The module's macro writes the context into its own types in a body without an import, and it
-//! does not read the tokens of a macro's call either. `[CGP-E074]` must say so in a note, and the
-//! `help` must write the context, as `Slot::<Self>`.
+//! A `#[cgp_fn]` passes on two fields of the types `Tagged<u8>` and `Tagged<u32>` in one value, and
+//! opens neither. `[CGP-E073]` must name both. `#[use_type]` takes each name once, so the `help`
+//! must rename the second import, as `open Tagged<u32> as Tagged2`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -95,39 +94,70 @@ for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<__Context__, UnitTypeProviderComponent, Type = __Type__>,
 {}
-mod slot_types {
+mod tags {
     use super::HasUnitType;
     #[doc(hidden)]
-    pub mod slot_types_types {
+    pub mod tags_types {
         #[allow(unused_imports)]
         use super::*;
-        pub enum Slot<Unit> {
-            Inside { unit: Unit },
-            Outside,
+        pub struct Tagged<Unit, Value> {
+            pub unit: Unit,
+            pub value: Value,
+        }
+        pub struct Row<Unit> {
+            pub small: tags_types::Tagged<Unit, u8>,
+            pub large: tags_types::Tagged<Unit, u32>,
         }
     }
-    pub type Slot<Context> = slot_types_types::Slot<<Context as HasUnitType>::Unit>;
-    ///The trait for the `slot_types` module.
-    pub trait HasSlotTypes: HasUnitType {
-        ///The `Slot` type.
-        type Slot;
-        ///The `is_inside` operation.
-        fn is_inside(slot: &Self::Slot) -> bool;
+    pub type Tagged<Context, Value> = tags_types::Tagged<
+        <Context as HasUnitType>::Unit,
+        Value,
+    >;
+    pub type Row<Context> = tags_types::Row<<Context as HasUnitType>::Unit>;
+    ///The trait for the `tags` module.
+    pub trait Tags: HasUnitType {
+        ///The `Tagged` type.
+        type Tagged<Value>;
+        ///The `Row` type.
+        type Row;
     }
-    impl<__Context__> HasSlotTypes for __Context__
+    impl<__Context__> Tags for __Context__
     where
         Self: HasUnitType,
     {
-        ///The `Slot` type.
-        type Slot = Slot<Self>;
-        fn is_inside(slot: &Self::Slot) -> bool {
-            #[allow(non_exhaustive_omitted_patterns)]
-            match slot {
-                Slot::Inside { .. } => true,
-                _ => false,
-            }
-        }
+        ///The `Tagged` type.
+        type Tagged<Value> = Tagged<Self, Value>;
+        ///The `Row` type.
+        type Row = Row<Self>;
     }
 }
-pub use slot_types::*;
+pub use tags::*;
+pub struct Pair<First, Second> {
+    pub first: First,
+    pub second: Second,
+}
+pub trait CanTakePair: Tags + Sized {
+    fn take_pair(
+        &self,
+        pair: Pair<<Self as Tags>::Tagged<u8>, <Self as Tags>::Tagged<u32>>,
+    );
+}
+///The trait for the `take_row` operation.
+pub trait TakeRow: Tags {
+    ///The `take_row` operation.
+    fn take_row(&self, row: <Self as Tags>::Row);
+}
+impl<__Context__> TakeRow for __Context__
+where
+    Self: CanTakePair,
+    Self: Tags<Row = Row<Self>>,
+{
+    fn take_row(&self, row: <Self as Tags>::Row) {
+        let pair = Pair {
+            first: row.small,
+            second: row.large,
+        };
+        self.take_pair(pair)
+    }
+}
 fn main() {}

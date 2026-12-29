@@ -3,7 +3,7 @@
 //! enum behind it and finds the associated type, the other way round than for a call.
 //! `[CGP-E073]` must say that `Label` is not open there, and the `help` must open it.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E073

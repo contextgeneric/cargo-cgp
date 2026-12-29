@@ -3,7 +3,7 @@
 //! on the definitions after these macros, so their calls have no part in the mistake. Each
 //! `[CGP-E074]` must propose `Slot::<Self>`, and must not blame the macro.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E074

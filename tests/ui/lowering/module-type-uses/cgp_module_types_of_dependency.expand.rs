@@ -4,7 +4,7 @@
 //! without its context. The messages must read as for a module of the program: `[CGP-E073]` with
 //! `open Badge`, and `[CGP-E074]` with `Badge::<App>`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

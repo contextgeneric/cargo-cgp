@@ -2,7 +2,7 @@
 //! by a path with several parts. Each `[CGP-E074]` must name the type `Slot`, and its `help` must
 //! write the context after the name that the code uses, as `Place::<App>` and `super::Slot::<App>`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 
 //@quality: acceptable
 //@codes: CGP-E074

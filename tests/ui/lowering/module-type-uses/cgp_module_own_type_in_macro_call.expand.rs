@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
-//! Plain code names a variant of a module's `Slot` inside `matches!`. No `#[use_type]` opens the
-//! type here, so the macro's call has no part in the mistake: the same pattern fails outside of it.
-//! `[CGP-E074]` must read as for any plain code, with the context of the signature in its `help`,
-//! as `Slot::<App>`, and must not blame `matches!`.
+//! A function of a `#[cgp_module]` names a variant of the module's own `Slot` inside `matches!`.
+//! The module's macro writes the context into its own types in a body without an import, and it
+//! does not read the tokens of a macro's call either. `[CGP-E074]` must say so in a note, and the
+//! `help` must write the context, as `Slot::<Self>`.
 //!
-//! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//! CGP error class: module type use (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-uses.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -111,6 +111,8 @@ mod slot_types {
     pub trait HasSlotTypes: HasUnitType {
         ///The `Slot` type.
         type Slot;
+        ///The `is_inside` operation.
+        fn is_inside(slot: &Self::Slot) -> bool;
     }
     impl<__Context__> HasSlotTypes for __Context__
     where
@@ -118,25 +120,14 @@ mod slot_types {
     {
         ///The `Slot` type.
         type Slot = Slot<Self>;
+        fn is_inside(slot: &Self::Slot) -> bool {
+            #[allow(non_exhaustive_omitted_patterns)]
+            match slot {
+                Slot::Inside { .. } => true,
+                _ => false,
+            }
+        }
     }
 }
 pub use slot_types::*;
-pub struct App;
-impl DelegateComponent<UnitTypeProviderComponent> for App {
-    type Delegate = UseType<u64>;
-}
-impl<
-    __Context__,
-    __Params__: ?Sized,
-> IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__> for App
-where
-    UseType<u64>: IsProviderFor<UnitTypeProviderComponent, __Context__, __Params__>,
-{}
-pub fn is_inside(slot: &Slot<App>) -> bool {
-    #[allow(non_exhaustive_omitted_patterns)]
-    match slot {
-        Slot::Inside { .. } => true,
-        _ => false,
-    }
-}
 fn main() {}
