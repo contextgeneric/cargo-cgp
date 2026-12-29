@@ -23,7 +23,7 @@ use cgp_error_anyhow::UseAnyhowError;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Where the healthy machine has the front end.
 pub const FRONT_END: &str = "/home/u/.cargo/bin/cargo-cgp";
-/// Where the healthy machine has the driver, beside the front end.
+/// Where the healthy machine has the driver, beside the front end, as a Unix system writes it.
 pub const DRIVER: &str = "/home/u/.cargo/bin/cargo-cgp-driver";
 /// The compiler of the pinned toolchain on the healthy machine, which also built its driver.
 pub const RUSTC: &str = "rustc 1.99.0-nightly (1111111 2026-12-17)";
@@ -116,9 +116,15 @@ pub fn sysroot_query(toolchain: &str) -> String {
     format!("rustup run {toolchain} rustc --print sysroot")
 }
 
+/// Where the healthy machine has the driver, with the separator and the suffix of a program that
+/// this platform has.
+fn driver() -> PathBuf {
+    Path::new(DRIVER).with_file_name(format!("cargo-cgp-driver{}", env::consts::EXE_SUFFIX))
+}
+
 /// The front end's question to the driver for its identity.
 pub fn driver_query() -> String {
-    format!("{DRIVER} --version")
+    format!("{} --version", driver().display())
 }
 
 /// The record of a driver of `version` that the compiler `rustc` built.
@@ -198,7 +204,7 @@ impl MockFrontEnd {
         let healthy = Self {
             envs: BTreeMap::new(),
             exe: Some(FRONT_END.into()),
-            files: vec![DRIVER.into()],
+            files: vec![driver()],
             index: Ok(index_of(&[VERSION])),
             expansion: Some("struct App;\n".to_owned()),
             has_temp_dir: true,
