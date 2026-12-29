@@ -1,13 +1,14 @@
-error[E0277]: [CGP-E001] missing wiring for `ReportShowerComponent` on `App`
+error[E0277]: [CGP-E001] missing field `name` on `App`
   --> src/main.rs:63:14
    |
 63 |     app.show(&1_u8)
    |              ^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ReportShowerComponent` on `App`
+   = note: root cause: [CGP-E110] missing field `name` on `App`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanShowReport<u8>` for context `App`
-             └─ [CGP-E113] missing wiring for `ReportShowerComponent` on `App`
-   = help: wire `ReportShowerComponent` to a provider in the wiring of `App`
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowName`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
 
 For more information about this error, try `rustc --explain E0277`.

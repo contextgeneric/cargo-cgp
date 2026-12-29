@@ -8,8 +8,8 @@
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
 
 use cgp::prelude::*;
 

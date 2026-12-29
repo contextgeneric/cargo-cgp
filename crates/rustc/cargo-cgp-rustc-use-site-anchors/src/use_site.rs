@@ -24,9 +24,10 @@ use crate::named_traits::NamedTraits;
 /// other diagnostic whose obligation is not recoverable from a check impl. There is no check impl
 /// to anchor on, so the context type is recovered from a diagnostic span that lands on a local
 /// struct/enum definition. Of the components which that context wires through its
-/// `DelegateComponent` impls, the anchor re-checks each one that the failing code names: the called
-/// method is the component's, or a span is on one of its two traits. One with parameters that its
-/// entry does not give is left out. Each one that cannot be used contributes its dependency tree.
+/// `DelegateComponent` impls, the anchor re-checks each one that the failing code names. That is
+/// the one whose method the code calls, or without such a call each one with a span on one of its
+/// two traits. One with parameters that its entry does not give is left out. Each one that cannot
+/// be used contributes its dependency tree.
 ///
 /// `None` when no context is found, or when no component that is re-checked fails resolvably. An
 /// error on a plain trait, for which rustc points at the context's definition too, names no
@@ -45,6 +46,7 @@ impl<'tcx> AnchorResolver {
         // The spans can land on several types of the program, so try each candidate and keep the
         // first that actually wires a failing component.
         for context in context_candidates_from_spans(tcx, &input.spans) {
+            let called = named.called_on(tcx, context);
             let mut causes: Vec<Causes> = Vec::new();
             let mut consumers: Vec<String> = Vec::new();
             let mut growing: Option<String> = None;
@@ -57,11 +59,12 @@ impl<'tcx> AnchorResolver {
                 let Some((consumer_did, provider_did)) = marker_to_consumer(tcx, marker) else {
                     continue;
                 };
-                // The consumer has the methods that a call names, and a note can point at either.
-                if !named.is_called(tcx, consumer_did)
-                    && !named.is_noted(tcx, consumer_did)
-                    && !named.is_noted(tcx, provider_did)
-                {
+                let is_named = if called.is_empty() {
+                    named.is_noted(tcx, consumer_did) || named.is_noted(tcx, provider_did)
+                } else {
+                    called.contains(&consumer_did)
+                };
+                if !is_named {
                     continue;
                 }
                 let Some(top) = consumer_obligation(tcx, context, consumer_did, params) else {

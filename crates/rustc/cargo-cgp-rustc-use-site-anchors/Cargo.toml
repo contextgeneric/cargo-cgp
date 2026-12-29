@@ -22,6 +22,7 @@ cargo-cgp-rustc-call-seeds = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-method-calls = { workspace = true }
+cargo-cgp-rustc-method-traits = { workspace = true }
 cargo-cgp-rustc-seeds = { workspace = true }
 cargo-cgp-rustc-solver = { workspace = true }
 cargo-cgp-rustc-spine = { workspace = true }

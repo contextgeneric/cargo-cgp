@@ -27,3 +27,32 @@ pub trait CanFindCallTraits {
     /// crates, such as the cast `CanUpcast`, is left out too.
     fn call_traits(&self, method: &str) -> Vec<(DefId, DefId, CallTrait)>;
 }
+
+/// The traits that a call can mean, of the `candidates` that have its method.
+///
+/// `fits` tells whether the method takes as many arguments as the call gives, and `is_wired`
+/// whether the context has wiring for the trait's component. Neither is certain to hold for the
+/// right trait, since the call or the wiring can be the mistake. So each one only chooses among
+/// several.
+///
+/// Postcondition: the result has the candidates in their order. If `fits` holds for one of them,
+/// it holds for each in the result. If `is_wired` holds for one of those that are left, it holds
+/// for each in the result.
+pub fn narrow_candidates<Candidate>(
+    candidates: Vec<Candidate>,
+    fits: impl Fn(&Candidate) -> bool,
+    is_wired: impl Fn(&Candidate) -> bool,
+) -> Vec<Candidate> {
+    keep_if_any(keep_if_any(candidates, fits), is_wired)
+}
+
+/// The `candidates` for which `accepts` holds, or all of them where it holds for none.
+fn keep_if_any<Candidate>(
+    mut candidates: Vec<Candidate>,
+    accepts: impl Fn(&Candidate) -> bool,
+) -> Vec<Candidate> {
+    if candidates.iter().any(&accepts) {
+        candidates.retain(accepts);
+    }
+    candidates
+}

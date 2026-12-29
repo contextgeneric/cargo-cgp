@@ -59,9 +59,10 @@ const WIRED: &str = "
 ";
 
 // Property: a place on the context's definition stands for each component that the context wires,
-//   that fails, and that the failing code names: the method at the caret is the component's own,
-//   or a place is on one of its two traits. A component whose entry leaves a type open is left
-//   out. Of several lookups that grow, the first is kept.
+//   that fails, and that the failing code names. That is the one whose method is called at the
+//   caret, whatever the notes point at. Without a call of such a method, it is each one with a
+//   place on one of its two traits. A component whose entry leaves a type open is left out. Of
+//   several lookups that grow, the first is kept.
 // Concern: rustc points at the definition of the context for every trait that it lacks, such as
 //   `Clone`. A component that fails and that nothing uses was then taken for the cause.
 // Handled: a component that nothing at the failure names is not asked about.
@@ -89,11 +90,7 @@ fn a_context_stands_for_each_failing_component_that_the_code_names() {
                 &[greeter, shower[0], shower[1]],
             ),
             // A call whose notes name another component.
-            (
-                program.place("greet();"),
-                &["CanShow"],
-                &[greeter, shower[0], shower[1]],
-            ),
+            (program.place("greet();"), &["CanShow"], &[greeter]),
         ] {
             let mut places = vec![program.place("pub struct App")];
             places.extend(

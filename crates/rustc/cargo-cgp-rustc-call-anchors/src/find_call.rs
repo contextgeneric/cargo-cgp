@@ -10,7 +10,7 @@ use cargo_cgp_rustc_dispatch_walks::is_auto_dispatch_trait;
 use cargo_cgp_rustc_fields::deref_target;
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_method_calls::method_calls_at;
-use cargo_cgp_rustc_method_traits::{is_trait_in_scope, traits_with_method};
+use cargo_cgp_rustc_method_traits::{is_trait_in_scope, traits_meant_among};
 use cargo_cgp_rustc_solver::holds;
 use cargo_cgp_rustc_walk::{ResolveLeaves, class_for};
 use cargo_cgp_rustc_wired_types::{carries_wiring, is_context_adt};
@@ -26,17 +26,25 @@ use crate::UnboundedReceiver;
 /// The call-site anchor: resolves a use-site failure by re-reading the failing *call expression*
 /// through a CGP consumer trait or a blanket trait, whose class [`class_for`] gives. A receiver
 /// typed by a type parameter fails for the bound that its item lacks, as [`UnboundedReceiver`]
-/// says. `None` when no method call sits at the primary spans, the receiver's type is not
-/// syntactically recoverable, or is no context without type parameters, the obligation of each
-/// trait holds, or no placeholder-free root cause is found. The tool tries it after the check,
+/// says. Of several traits with the method, [`traits_meant`] chooses, and the anchor declines where
+/// none of its traits gives a cause. A trait that it leaves out is not tried.
+///
+/// `None` when no method call sits at the primary spans, the receiver's type is not syntactically
+/// recoverable, or is no context without type parameters, the obligation of each trait holds, or no
+/// placeholder-free root cause is found. The tool tries it after the check,
 /// impl, and wrapper anchors, and before the use-site ones.
+///
+/// [`traits_meant`]: cargo_cgp_rustc_method_traits::traits_meant
 ///
 /// See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/call-site.md`.
 #[cgp_impl(new CallSite)]
-#[uses(ResolveCallSiteThrough<'tcx>)]
+#[uses(HasTcx<'tcx>, ResolveCallSiteThrough<'tcx>)]
 impl<'tcx> AnchorResolver {
     fn resolve_anchor(&self, input: &AnchorInput<'_>) -> Option<Resolved> {
-        self.resolve_call_site_through(input.primary_spans, |_, _, _| true)
+        let tcx = self.tcx();
+        self.resolve_call_site_through(input.primary_spans, |call, _, trait_did| {
+            is_trait_in_scope(tcx, call, trait_did)
+        })
     }
 }
 
@@ -82,9 +90,9 @@ impl HasAnchorRule for DispatchCall {
     };
 }
 
-/// What [`CallSite`] resolves, through the traits that `admits` accepts for the method call and the
-/// type of its receiver that it is given. A receiver typed by a type parameter does not ask
-/// `admits`.
+/// What [`CallSite`] resolves, through the traits that the call means among those that `admits`
+/// accepts for the method call and the type of its receiver that it is given. A receiver typed by
+/// a type parameter does not ask `admits`.
 #[cgp_fn]
 #[uses(HasTcx<'tcx>, ResolveLeaves<'tcx>, UnboundedReceiver<'tcx>)]
 fn resolve_call_site_through<'tcx>(
@@ -107,10 +115,8 @@ fn resolve_call_site_through<'tcx>(
         if !is_context_adt(tcx, context) || context.has_param() {
             continue;
         }
-        for (trait_did, method_did, _) in traits_with_method(tcx, call.method) {
-            if !admits(call.hir_id, context, trait_did) {
-                continue;
-            }
+        let admits = |trait_did| admits(call.hir_id, context, trait_did);
+        for (trait_did, method_did, _) in traits_meant_among(tcx, &call, context, admits) {
             let Some(top) = seed_from_call(
                 tcx,
                 context,

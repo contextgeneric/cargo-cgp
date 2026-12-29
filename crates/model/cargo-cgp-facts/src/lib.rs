@@ -55,7 +55,9 @@ pub use builder_step::{
     HasBuilderStepMarkerType,
 };
 pub use byte_range::{ByteRangeReader, ByteRangeReaderComponent, CanReadByteRange};
-pub use call_trait::{CallTrait, CallTraitFinder, CallTraitFinderComponent, CanFindCallTraits};
+pub use call_trait::{
+    CallTrait, CallTraitFinder, CallTraitFinderComponent, CanFindCallTraits, narrow_candidates,
+};
 pub use component::{
     AbstractTypeReader, AbstractTypeReaderComponent, CanFindConsumerTrait, CanFindKeyedTrait,
     CanFindProviderTrait, CanReadAbstractType, CanReadComponentKey, CanReadComponentParams,
