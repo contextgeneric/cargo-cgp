@@ -24,7 +24,7 @@ use crate::{fresh_impl_ref, match_impl};
 ///
 /// Postcondition: the header of no other impl that unifies is more special than that of the result.
 /// Where several such impls are left, one with a concrete `Self` comes before a blanket one, and
-/// then the first in the order of definition.
+/// otherwise the order of definition decides.
 pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>) -> Option<DefId> {
     let (blanket, concrete): (Vec<DefId>, Vec<DefId>) = tcx
         .all_impls(obligation.def_id())
@@ -34,7 +34,8 @@ pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>)
         let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
         match_impl(&ObligationCtxt::new(&infcx), obligation, impl_did).is_some()
     });
-    // One pass is enough: what is more special than the chosen one is so than each one before it.
+    // One pass is enough. An impl that lost to an earlier choice loses to a later one too, since
+    // each choice is an instance of the one that it replaces.
     matching.reduce(|chosen, other| {
         let replaces = is_instance(tcx, other, chosen) && !is_instance(tcx, chosen, other);
         if replaces { other } else { chosen }

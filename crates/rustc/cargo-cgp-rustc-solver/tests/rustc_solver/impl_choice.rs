@@ -40,21 +40,27 @@ fn header(tcx: TyCtxt<'_>, impl_did: DefId) -> String {
     source_map.span_to_snippet(tcx.def_span(impl_did)).unwrap()
 }
 
-/// Check, for each order of `impls`, the header of the impl that is chosen for `IsKept` over the
-/// two types of the tuple `types`. `expected` has the headers in their order in the program.
-fn check_choice(impls: &[&str], types: &str, expected: impl Fn(&[&str]) -> Option<String>) {
+/// Give `check` the headers of `impls` in each order of the program, with the header of the impl
+/// that is chosen there for `IsKept` over the two types of the tuple `types`.
+fn in_each_order(impls: &[&str], types: &str, check: impl Fn(&[&str], Option<String>) + Sync) {
     for order in orders(impls.len()) {
         let written: Vec<&str> = order.iter().map(|&index| impls[index]).collect();
         let bodies = written.iter().map(|header| format!("{header} {{}}\n"));
         let program = format!("{TYPES}{}", bodies.collect::<String>());
-        let expected = expected(&written);
         with_subject(&program, &format!("Subject = ({types})"), |cx, tuple, _| {
             let kept = obligation(cx, "IsKept", tuple.tuple_fields());
             let found = matched_impl(cx.tcx, ty::Binder::dummy(kept));
-            let found = found.map(|impl_did| header(cx.tcx, impl_did));
-            assert_eq!(found, expected, "`{types}` with {written:?}");
+            check(&written, found.map(|impl_did| header(cx.tcx, impl_did)));
         });
     }
+}
+
+/// Check, for each order of `impls`, the header of the impl that is chosen for `IsKept` over the
+/// two types of the tuple `types`. `expected` has the headers in their order in the program.
+fn check_choice(impls: &[&str], types: &str, expected: impl Fn(&[&str]) -> Option<String> + Sync) {
+    in_each_order(impls, types, |written, found| {
+        assert_eq!(found, expected(written), "`{types}` with {written:?}");
+    });
 }
 
 // Property: of the impls whose headers unify with the requirement, the one is chosen whose header
@@ -119,4 +125,20 @@ fn headers_that_cannot_be_compared_keep_an_order() {
         "impl<T> IsKept<T> for Store",
     ];
     check_choice(&blanket, "Store, Local", |_| Some(blanket[1].to_owned()));
+}
+
+// Property: an impl is never chosen beside one with a more special header, also where a third impl
+//   can be compared with neither.
+#[test]
+fn a_third_impl_does_not_bring_a_general_one_back() {
+    let general = "impl<T: Copy, U: Copy> IsKept<(Other, T, U)> for Store";
+    let impls = [
+        "impl<T: Copy> IsKept<(T, Local, Local)> for Store",
+        general,
+        "impl<T: Copy> IsKept<(Other, T, Local)> for Store",
+    ];
+    in_each_order(&impls, "Store, (Other, Local, Local)", |written, found| {
+        let found = found.expect("an impl matches");
+        assert_ne!(found, general, "{written:?}");
+    });
 }
