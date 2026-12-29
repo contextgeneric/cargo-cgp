@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
+  --> src/main.rs:73:9
+   |
+73 |         RequestHandlerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestHandler` with context `App` for provider `RespondWithPage`
+               └─ [CGP-E117] the trait bound `Json<Page<App>>: IntoResponse` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.
