@@ -2,19 +2,15 @@
 //!
 //! One omitted wiring entry (a single generic key covering every element type) is reached at two
 //! instantiations, so it surfaces as two distinct missing-delegate root causes. Each
-//! `check_components!` entry reaches one of the two. The call sits on a field access, which the
-//! call-site anchor does not type. The use-site anchor therefore reads it and walks every wired
-//! component, which reaches both. No two of those three cause sets are equal, so grouping failures
-//! by an *identical* cause set left one mistake reported as three blocks, and the use-site block
-//! fared worst, because its two top-level roots were exactly the consumers the check blocks had
-//! already drawn, so its chain was fully elided against them and it degenerated to a bare
-//! `root causes:` list with no dependency chain at all, on the one diagnostic sitting on code the
-//! programmer wrote.
+//! `check_components!` entry reaches one of the two, and the call of `report_both` reaches both. No
+//! two of those three cause sets are equal, so a grouping by an *identical* cause set would report
+//! one mistake as three blocks. The block at the call would be the worst of them: its roots are the
+//! ones that the check blocks have drawn, so its own chain would be cut short against theirs, on
+//! the one diagnostic at code that the programmer wrote.
 //!
-//! Pins the shared-cause grouping that replaced it: the three failures form one group because each
-//! shares a cause with the union block, so a single `[CGP-E001]` block names both affected
-//! consumers, points at all three sites (the first as its caret), lists both causes, and renders
-//! both chains.
+//! Pins the grouping by a shared cause: each of the three failures shares a cause with another, so
+//! a single `[CGP-E001]` block names the affected consumers, points at all three sites (the first
+//! as its caret), lists both causes, and renders the chains.
 //!
 //! Reproduces the [check-trait failure] class.
 //!
@@ -72,6 +68,19 @@ impl SecondReporter {
     }
 }
 
+#[cgp_component(BothReporter)]
+pub trait CanReportBoth {
+    fn report_both(&self) -> String;
+}
+
+#[cgp_impl(new ReportBoth)]
+#[uses(CanEncode<Element<u32>>, CanEncode<Element<u64>>)]
+impl BothReporter {
+    fn report_both(&self) -> String {
+        self.encode(&Element(1u32)) + &self.encode(&Element(2u64))
+    }
+}
+
 pub struct App;
 
 delegate_components! {
@@ -82,6 +91,8 @@ delegate_components! {
             ReportFirst,
         SecondReporterComponent:
             ReportSecond,
+        BothReporterComponent:
+            ReportBoth,
 
         // The one entry covering every element type is missing, which is the whole mistake:
         //
@@ -109,5 +120,5 @@ pub struct Holder {
 fn main() {
     let holder = Holder { app: App };
 
-    let _ = holder.app.report_first();
+    let _ = holder.app.report_both();
 }
