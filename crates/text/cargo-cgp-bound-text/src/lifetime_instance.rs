@@ -68,7 +68,7 @@ fn lifetimes_bound_inside(text: &str) -> Vec<&str> {
 /// `text` in the parts around its lifetimes, and the lifetimes, such as `'b`, in their order. A
 /// reference without one gives [`ANONYMOUS`]. The quotes of a character, as `'b'` in the name of a
 /// field, make no lifetime.
-fn split_lifetimes(text: &str) -> (Vec<&str>, Vec<&str>) {
+pub fn split_lifetimes(text: &str) -> (Vec<&str>, Vec<&str>) {
     let (mut parts, mut lifetimes) = (Vec::new(), Vec::new());
     let mut start = 0;
     let mut searched = 0;

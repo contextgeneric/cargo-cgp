@@ -124,6 +124,38 @@ fn an_ordinary_bound_header_writes_an_empty_sum_as_the_leaf_does() {
     );
 }
 
+// Property: rustc's header is kept for each bound that states the leaf, with the lifetimes and the
+//   path that rustc writes, and the note drops the lead that it states. The object lifetime alone
+//   gives way to the leaf's wording (the doc of `bound_leaf`).
+#[test]
+fn an_ordinary_bound_header_keeps_the_lifetimes_that_the_leaf_lacks() {
+    for (bound, summary, header) in [
+        ("&'static u8: Shown", "&u8: Shown", None),
+        ("for<'x> Wrap<'x>: Shown", "Wrap<'_>: Shown", None),
+        ("u8: serde::Serialize", "u8: Serialize", None),
+        (
+            "Box<(dyn Shown + 'static)>: Clone",
+            "Box<dyn Shown>: Clone",
+            Some("the trait bound `Box<dyn Shown>: Clone` is not satisfied"),
+        ),
+    ] {
+        let leaf = Leaf::Bound(Bound {
+            summary: summary.to_owned(),
+            fix: None,
+        });
+        let cause = one_path(leaf.clone(), vec![consumer("CanGreet", "App")]);
+        let resolved = cgp_resolved("App", &["CanGreet"], vec![cause]);
+        let plan = plan_resolved(
+            DiagKind::Check,
+            Some(&format!("the trait bound `{bound}` is not satisfied")),
+            &resolved,
+            &empty_names(),
+        );
+        assert_eq!(plan.header.as_deref(), header, "{bound}");
+        assert_eq!(plan.note.header_leaf, Some(leaf), "{bound}");
+    }
+}
+
 // Property: a rustc header naming a bound that is not the recovered leaf is replaced, with the
 //   consumer class sentence as the internal headline and the cause as the displayed one (the class
 //   code is chosen by the anchor, not rustc's headline).

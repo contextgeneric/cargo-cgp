@@ -1,5 +1,6 @@
 //! The headline a resolved failure's class calls for: its type-mismatch or bound-text decision.
 
+use cargo_cgp_bound_text::{has_object_lifetime, is_bound_of_erased};
 use cargo_cgp_bounds::Bound;
 use cargo_cgp_cause::CanDescribeCause;
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT, NIL_TYPE, VOID_TYPE};
@@ -167,16 +168,20 @@ pub fn bound_text_header(
     // rustc opened the diagnostic on a bound that restates a genuine recovered leaf: an
     // ordinary bound such as `f64: Eq` the solver descended to *is* the root cause, so
     // keep rustc's header, which already names that cause. (The matching note then drops
-    // its `root cause:` lead so it does not repeat the header.) Where the leaf writes the
-    // bound as the program did and rustc does not (`Product![]` for CGP's `Nil`), the
+    // its `root cause:` lead so it does not repeat the header.) Where rustc writes what the
+    // program does not (`Nil` for CGP's empty list, or the `'static` of a trait object), the
     // header takes the leaf's wording in rustc's sentence instead.
     if let Some(leaf) = bound_leaf(resolved, parsed.bound) {
         return match leaf {
-            Leaf::Bound(Bound { summary, .. }) if summary != parsed.bound => Header {
-                text: Some(self.describe_cause(leaf)),
-                states_leaf: Some(leaf.clone()),
-                declined: None,
-            },
+            Leaf::Bound(Bound { summary, .. })
+                if as_rustc_prints(summary) != *summary || has_object_lifetime(parsed.bound) =>
+            {
+                Header {
+                    text: Some(self.describe_cause(leaf)),
+                    states_leaf: Some(leaf.clone()),
+                    declined: None,
+                }
+            }
             _ => Header::keep(),
         };
     }
@@ -191,13 +196,19 @@ pub fn bound_text_header(
 /// The recovered [`Leaf::Bound`] root cause that `bound` states, if any: `bound` is the whole
 /// `Self: Trait<…>` restatement rustc's main message opened with. When there is one, rustc's header
 /// already names the genuine root cause; when there is none, the header is a mid-chain symptom the
-/// solver stopped on. The leaf writes a CGP empty list as `Product![]` or `Sum![]` where rustc
-/// prints `Nil` or `Void`, the one difference between the two printings, so the comparison reads
-/// the leaf back in rustc's form.
+/// solver stopped on. The two printings differ in these ways, which the comparison leaves out:
+///
+/// - The leaf writes a CGP empty list as `Product![]` or `Sum![]` where rustc prints `Nil` or
+///   `Void`.
+/// - The leaf has none of the lifetimes, which the walk erased.
+/// - A trait with a message of its own can name itself there by a path, as `serde`'s do.
 pub fn bound_leaf<'a>(resolved: &'a Resolved, bound: &str) -> Option<&'a Leaf> {
-    resolved.causes.iter().map(|cause| &cause.leaf).find(|leaf| {
-        matches!(leaf, Leaf::Bound(Bound { summary, .. }) if as_rustc_prints(summary) == bound)
-    })
+    let states = |leaf: &Leaf| {
+        matches!(leaf, Leaf::Bound(Bound { summary, .. })
+            if is_bound_of_erased(bound, &as_rustc_prints(summary)))
+    };
+    let mut leaves = resolved.causes.iter().map(|cause| &cause.leaf);
+    leaves.find(|leaf| states(leaf))
 }
 
 /// A bound as rustc prints it: the leaf's `Product![]` and `Sum![]` back to `Nil` and `Void`.

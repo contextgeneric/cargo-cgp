@@ -1,11 +1,10 @@
-error[E0277]: [CGP-E001] the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied
+error[E0277]: the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied
   --> src/main.rs:50:9
    |
 50 |         metric::MeasurerComponent,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E117] the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied
-           this is required through the dependency chain:
+   = note: this is required through the dependency chain:
              [CGP-E101] consumer trait impl `metric::CanMeasure` for context `App`
              └─ [CGP-E102] provider trait impl `metric::Measurer` with context `App` for provider `UseDyn<Symbol!("measurer")>`
                └─ [CGP-E117] the trait bound `dyn imperial::DynMeasurer<App>: metric::DynMeasurer<App>` is not satisfied

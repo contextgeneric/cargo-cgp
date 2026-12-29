@@ -177,6 +177,7 @@ dependencies = [
 name = "cargo-cgp-diagnosis-plan"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",

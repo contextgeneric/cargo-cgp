@@ -12,7 +12,9 @@ those that only repeat it. An error names its unmet bound with the types of one 
 mistake is about a bound with parameters. This crate compares the two:
 
 ```rust
-use cargo_cgp_bound_text::{is_instance_of_bound, is_instance_of_type, is_instance_over_lifetimes};
+use cargo_cgp_bound_text::{
+    is_bound_of_erased, is_instance_of_bound, is_instance_of_type, is_instance_over_lifetimes,
+};
 
 let params = ["T".to_owned(), "C".to_owned()];
 let general = "ShowAs<T>: IsProviderFor<ShowerComponent, C, T>";
@@ -35,6 +37,9 @@ assert!(is_instance_of_type("App<u8>", "App<T>", &params));
 
 // A bound can also be one case of a bound over every lifetime.
 assert!(is_instance_over_lifetimes("App: CanBorrow<'static>", "for<'b> App: CanBorrow<'b>"));
+
+// The tool prints a cause without its lifetimes, and still finds it in the compiler's message.
+assert!(is_bound_of_erased("&'static u8: Shown", "&u8: Shown"));
 ```
 
 An error that is left out by mistake would hide a real problem. In a form of type that the

@@ -7,8 +7,8 @@
 //!
 //! CGP error class: unsatisfied ordinary trait bound (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/ordinary-trait-bound.md).
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
+//@quality: acceptable
+//@codes: CGP-E101 CGP-E102 CGP-E117
 
 use cgp::prelude::*;
 
