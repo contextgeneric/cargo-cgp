@@ -1,4 +1,4 @@
-//! Writing the front-end's output to stdout, whose reader may have closed the pipe.
+//! Writing the front-end's output to a stream whose reader may have closed the pipe.
 
 use std::io::{self, Write};
 

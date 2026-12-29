@@ -1,4 +1,4 @@
-//! Tests for the answers the binary prints itself, on a stdout whose reader has closed the pipe.
+//! Tests for what the binary prints itself, on a stream whose reader has closed the pipe.
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -12,6 +12,22 @@ impl Drop for WorkDir {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
+}
+
+// Property: a message that nobody reads is dropped, so the front end ends with the exit code of its
+//   error, 1, and not with the 101 of a panic, as under `cargo cgp check 2>&1 | head -1`.
+// Reaches: `bogus` is no subcommand, so the front end reports an error on stderr, whose read end is
+//   closed before it starts.
+#[test]
+fn a_closed_stderr_keeps_the_exit_code() {
+    let (reader, writer) = io::pipe().expect("creating a pipe");
+    drop(reader);
+    let status = Command::new(env!("CARGO_BIN_EXE_cargo-cgp"))
+        .arg("bogus")
+        .stderr(writer)
+        .status()
+        .expect("running the front-end");
+    assert_eq!(status.code(), Some(1));
 }
 
 /// A stdout whose reader is gone ends each of the front-end's answers quietly and successfully, as
