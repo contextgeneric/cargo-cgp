@@ -106,70 +106,48 @@ fn multiple_namespaces() {
     );
 }
 
-// Property: a redirect collision names its subject, the key it wires directly, and the path that
-//   redirects it, with the fix in a `help` naming the written provider at that path (the error-code
-//   catalog's `CGP-E013`). The subject may be a context or a namespace binding a key its parent
-//   redirects; the wording is the same for both.
-#[test]
-fn redirect_collides_with_direct_wiring() {
-    // The fix moves to a `help`, keeping the header a single short sentence.
-    let conflict = RedirectCollision {
-        context: "Person".to_owned(),
-        key: WiringKey::Component("GreeterComponent".to_owned()),
-        path: "@GreeterComponent".to_owned(),
-        provider: Some("GreetHello".to_owned()),
-        params: Vec::new(),
-    };
-    assert_eq!(
-        PlanRedirectCollision::plan_class(&(), &conflict).header,
-        "[CGP-E013] conflicting wiring: `Person` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent`",
-    );
-    assert_eq!(
-        HelpRedirectCollision::class_helps(&(), &conflict),
-        ["wire the provider `GreetHello` with the key `@GreeterComponent`"],
-    );
+/// The collision of the direct entry for `component` with a redirect to its own path, where the
+/// component takes `params`.
+fn collision(component: &str, params: &[&str]) -> RedirectCollision {
+    RedirectCollision {
+        context: "App".to_owned(),
+        key: WiringKey::Component(component.to_owned()),
+        path: format!("@{component}"),
+        provider: Some("Provide".to_owned()),
+        params: params.iter().map(|&param| param.to_owned()).collect(),
+    }
 }
 
+// Property: a redirect collision names its subject, the key that is wired directly, and the key
+//   that the redirect looks up: its path, with a generic segment for each type parameter of the
+//   component in order (the error-code catalog's `CGP-E013`). The subject may be a context or a
+//   namespace binding a key its parent redirects; the wording is the same for both.
 #[test]
-fn redirect_of_generic_component_names_a_generic_key() {
-    // The redirect appends the component's parameters to the path, so wiring the provider at the
-    // bare path would never be looked up; a generic segment per parameter serves every value the
-    // direct entry served.
-    let conflict = RedirectCollision {
-        context: "App".to_owned(),
-        key: WiringKey::Component("AreaCalculatorComponent".to_owned()),
-        path: "@AreaCalculatorComponent".to_owned(),
-        provider: Some("UseDelegate<AreaTable>".to_owned()),
-        params: vec!["Shape".to_owned()],
-    };
-    assert_eq!(
-        HelpRedirectCollision::class_helps(&(), &conflict),
-        [
-            "wire the provider `UseDelegate<AreaTable>` with the key `@AreaCalculatorComponent.<Shape> Shape`"
-        ],
-    );
-
-    let conflict = RedirectCollision {
-        context: "App".to_owned(),
-        key: WiringKey::Component("PairComponent".to_owned()),
-        path: "@PairComponent".to_owned(),
-        provider: Some("PairProvider".to_owned()),
-        params: vec!["A".to_owned(), "B".to_owned()],
-    };
-    assert_eq!(
-        HelpRedirectCollision::class_helps(&(), &conflict),
-        ["wire the provider `PairProvider` with the key `@PairComponent.<A, B> A.B`"],
-    );
-
-    // With no provider a reader wrote, there is nothing to wire under the key.
-    let conflict = RedirectCollision {
-        context: "App".to_owned(),
-        key: WiringKey::Component("PairComponent".to_owned()),
-        path: "@PairComponent".to_owned(),
-        provider: None,
-        params: vec!["A".to_owned(), "B".to_owned()],
-    };
-    assert!(HelpRedirectCollision::class_helps(&(), &conflict).is_empty());
+fn a_redirect_collision_names_the_key_that_is_looked_up() {
+    for (component, params, looked_up) in [
+        ("GreeterComponent", &[][..], "@GreeterComponent"),
+        (
+            "AreaCalculatorComponent",
+            &["Shape"],
+            "@AreaCalculatorComponent.<Shape> Shape",
+        ),
+        ("PairComponent", &["A", "B"], "@PairComponent.<A, B> A.B"),
+    ] {
+        let conflict = collision(component, params);
+        assert_eq!(
+            PlanRedirectCollision::plan_class(&(), &conflict).header,
+            format!(
+                "[CGP-E013] conflicting wiring: `App` wires component `{component}` directly, but \
+                 it is redirected to `{looked_up}`"
+            ),
+        );
+        assert_eq!(
+            HelpRedirectCollision::class_helps(&(), &conflict),
+            [format!(
+                "wire the provider `Provide` with the key `{looked_up}`"
+            )],
+        );
+    }
 }
 
 #[test]

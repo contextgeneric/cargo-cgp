@@ -45,6 +45,17 @@ fn source_phrase(key: &WiringKey) -> String {
     }
 }
 
+/// The key that the redirect of `conflict` looks up: its path, with a generic segment for each type
+/// parameter of the component, in their order.
+fn redirected_key(conflict: &RedirectCollision) -> String {
+    let RedirectCollision { path, params, .. } = conflict;
+    if params.is_empty() {
+        path.clone()
+    } else {
+        format!("{path}.<{}> {}", params.join(", "), params.join("."))
+    }
+}
+
 /// A recognized duplicate-key wiring conflict, in the five shapes the decision tells apart. Every
 /// shape carries the `context` it is wired on; the wording (and the `[CGP-E0xx]` code) differs by
 /// how the two entries relate.
@@ -211,19 +222,21 @@ impl ClassPlanner<MultipleNamespaces> {
     }
 }
 
-/// Plans a key that one entry redirects and another wires (`[CGP-E013]`).
+/// Plans a key that one entry redirects and another wires (`[CGP-E013]`). A redirect looks a
+/// component up with its type parameters appended to the path. So for a generic component, the
+/// header names the key with a generic segment for each, as
+/// `@AreaCalculatorComponent.<Shape> Shape`.
 #[cgp_impl(new PlanRedirectCollision)]
 #[default_impl(RedirectCollision in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<RedirectCollision> {
     fn plan_class(&self, conflict: &RedirectCollision) -> ClassPlan {
-        let RedirectCollision {
-            context, key, path, ..
-        } = conflict;
+        let RedirectCollision { context, key, .. } = conflict;
         ClassPlan {
             header: format!(
                 "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it \
-                 is redirected to `{path}`",
+                 is redirected to `{}`",
                 key_noun(key),
+                redirected_key(conflict),
             ),
             notes: Vec::new(),
         }
@@ -244,22 +257,12 @@ impl ClassPlanner<RedirectCollision> {
 #[default_impl(RedirectCollision in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<RedirectCollision> {
     fn class_helps(&self, conflict: &RedirectCollision) -> Vec<String> {
-        let RedirectCollision {
-            path,
-            provider,
-            params,
-            ..
-        } = conflict;
-        let Some(provider) = provider.as_ref() else {
+        let Some(provider) = conflict.provider.as_ref() else {
             return Vec::new();
         };
-        let key = if params.is_empty() {
-            path.clone()
-        } else {
-            format!("{path}.<{}> {}", params.join(", "), params.join("."))
-        };
         vec![format!(
-            "wire the provider `{provider}` with the key `{key}`"
+            "wire the provider `{provider}` with the key `{}`",
+            redirected_key(conflict),
         )]
     }
 }
