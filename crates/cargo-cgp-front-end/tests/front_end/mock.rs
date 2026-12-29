@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::{self, ErrorKind};
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::{env, fs, process};
 
@@ -34,7 +34,8 @@ pub const RUSTC: &str = "rustc 1.99.0-nightly (1111111 2026-12-17)";
 pub enum Event {
     /// It ran a program.
     Ran {
-        /// The program and its arguments, joined by spaces.
+        /// The program and its arguments, joined by spaces, with `/` as the separator in each path
+        /// on every platform.
         line: String,
         /// The variables that the program got beside the front end's own.
         envs: BTreeMap<String, String>,
@@ -116,15 +117,14 @@ pub fn sysroot_query(toolchain: &str) -> String {
     format!("rustup run {toolchain} rustc --print sysroot")
 }
 
-/// Where the healthy machine has the driver, with the separator and the suffix of a program that
-/// this platform has.
-fn driver() -> PathBuf {
-    Path::new(DRIVER).with_file_name(format!("cargo-cgp-driver{}", env::consts::EXE_SUFFIX))
+/// Where the healthy machine has the driver, with the suffix that a program has on this platform.
+fn driver() -> String {
+    format!("{DRIVER}{}", env::consts::EXE_SUFFIX)
 }
 
 /// The front end's question to the driver for its identity.
 pub fn driver_query() -> String {
-    format!("{} --version", driver().display())
+    format!("{} --version", driver())
 }
 
 /// The record of a driver of `version` that the compiler `rustc` built.
@@ -204,7 +204,7 @@ impl MockFrontEnd {
         let healthy = Self {
             envs: BTreeMap::new(),
             exe: Some(FRONT_END.into()),
-            files: vec![driver()],
+            files: vec![driver().into()],
             index: Ok(index_of(&[VERSION])),
             expansion: Some("struct App;\n".to_owned()),
             has_temp_dir: true,
@@ -372,7 +372,8 @@ impl CanRunProcess for MockFrontEnd {
             .chain(&request.args)
             .map(|word| word.to_string_lossy())
             .collect::<Vec<_>>()
-            .join(" ");
+            .join(" ")
+            .replace(MAIN_SEPARATOR, "/");
         self.log(Event::Ran {
             line: line.clone(),
             envs: request
