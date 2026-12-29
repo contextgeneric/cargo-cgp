@@ -6,7 +6,5 @@ error[E0119]: [CGP-E013] conflicting wiring: `App` wires component `ErrorTypePro
 32 |
 33 |         ErrorTypeProviderComponent: UseType<String>,
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
-   |
-   = help: wire the provider `UseType<String>` with the key `@cgp.core.error.ErrorTypeProviderComponent`
 
 For more information about this error, try `rustc --explain E0119`.

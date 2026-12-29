@@ -14,8 +14,8 @@ overlap, two namespaces on one type, and a key wired directly that the wiring al
 also holds the registration of a foreign key in a foreign namespace, which the orphan rule rejects:
 
 ```rust
-use cargo_cgp_plan::{CanHelpClass, CanPlanClass, ClassHelperComponent, ClassPlannerComponent};
-use cargo_cgp_wiring_conflicts::{HelpRedirectCollision, PlanRedirectCollision, RedirectCollision};
+use cargo_cgp_plan::{CanPlanClass, ClassPlannerComponent};
+use cargo_cgp_wiring_conflicts::{PlanRedirectCollision, RedirectCollision};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
@@ -25,7 +25,6 @@ struct App;
 delegate_components! {
     App {
         ClassPlannerComponent: PlanRedirectCollision,
-        ClassHelperComponent: HelpRedirectCollision,
     }
 }
 
@@ -33,7 +32,6 @@ let mistake = RedirectCollision {
     context: "Person".to_owned(),
     key: WiringKey::Component("GreeterComponent".to_owned()),
     path: "@GreeterComponent".to_owned(),
-    provider: Some("GreetHello".to_owned()),
     params: Vec::new(),
 };
 let plan = App.plan_class(&mistake);
@@ -43,15 +41,10 @@ assert_eq!(
     "[CGP-E013] conflicting wiring: `Person` wires component `GreeterComponent` directly, but it is \
      redirected to `@GreeterComponent`",
 );
-assert_eq!(
-    App.class_helps(&mistake),
-    ["wire the provider `GreetHello` with the key `@GreeterComponent`"],
-);
 ```
 
-Of the entries that collide, only a redirected key has a help, and only when the program names its
-provider. The compiler already marks both entries of each collision. Each class of mistake is a plain
-struct, and a context chooses the provider that words it.
+None of the collisions has a help, since the compiler already marks both entries. Each class of
+mistake is a plain struct, and a context chooses the provider that words it.
 
 The crate also decides which of these mistakes a compiler error is about. `WiringConflictStage`
 takes the errors on conflicting impls, and `OrphanConflictStage` those of the orphan rule. Each

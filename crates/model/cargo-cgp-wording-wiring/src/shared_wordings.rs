@@ -60,7 +60,8 @@ use cargo_cgp_wiring::{
     MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring, ReconcileMissingWiring,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, RedirectCollision,
+    WiringConflict,
 };
 use cargo_cgp_wiring_names::UnresolvedWiringName;
 use cgp::core::component::{DefaultImpls1, UseDispatch};
@@ -310,6 +311,7 @@ delegate_components! {
             DuplicateWiring,
             OverlappingWiring,
             MultipleNamespaces,
+            RedirectCollision,
             DuplicateRedirect,
         ]: NoClassHelp,
         @[ClassPlannerComponent, ClassHelperComponent].[

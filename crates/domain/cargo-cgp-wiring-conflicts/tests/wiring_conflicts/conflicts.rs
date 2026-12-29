@@ -1,15 +1,14 @@
 //! Tests for the duplicate-key wiring-conflict wording.
 //!
-//! The provider of each shape's header words its rustc-free model, here over hand-built conflicts,
-//! as does the one of the redirect collision's help. The decision fills the same models in from the
-//! facts of a program. Each shape carries its own `[CGP-E0xx]` code, and an `@`-path renders in
-//! bare notation (no `Path!(…)` wrapper).
+//! The provider of each shape's header words its rustc-free model, here over hand-built conflicts.
+//! The decision fills the same models in from the facts of a program. Each shape carries its own
+//! `[CGP-E0xx]` code, and an `@`-path renders in bare notation (no `Path!(…)` wrapper).
 
-use cargo_cgp_plan::{ClassHelper as _, ClassPlanner as _};
+use cargo_cgp_plan::ClassPlanner as _;
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
-    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
-    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision,
 };
 use cargo_cgp_wiring_key::WiringKey;
 
@@ -113,7 +112,6 @@ fn collision(component: &str, params: &[&str]) -> RedirectCollision {
         context: "App".to_owned(),
         key: WiringKey::Component(component.to_owned()),
         path: format!("@{component}"),
-        provider: Some("Provide".to_owned()),
         params: params.iter().map(|&param| param.to_owned()).collect(),
     }
 }
@@ -141,25 +139,7 @@ fn a_redirect_collision_names_the_key_that_is_looked_up() {
                  it is redirected to `{looked_up}`"
             ),
         );
-        assert_eq!(
-            HelpRedirectCollision::class_helps(&(), &conflict),
-            [format!(
-                "wire the provider `Provide` with the key `{looked_up}`"
-            )],
-        );
     }
-}
-
-#[test]
-fn redirect_without_a_written_provider_has_no_help() {
-    let conflict = RedirectCollision {
-        context: "App".to_owned(),
-        key: WiringKey::Component("GreeterComponent".to_owned()),
-        path: "@GreeterComponent".to_owned(),
-        provider: None,
-        params: Vec::new(),
-    };
-    assert!(HelpRedirectCollision::class_helps(&(), &conflict).is_empty());
 }
 
 #[test]

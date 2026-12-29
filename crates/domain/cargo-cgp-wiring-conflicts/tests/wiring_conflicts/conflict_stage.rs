@@ -12,10 +12,9 @@ use cargo_cgp_stage::{
 };
 use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
-    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
-    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
-    WiringConflictStage,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision, WiringConflict, WiringConflictStage,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -73,7 +72,7 @@ delegate_components! {
         @ClassPlannerComponent.MultipleNamespaces: PlanMultipleNamespaces,
         @ClassHelperComponent.MultipleNamespaces: NoClassHelp,
         @ClassPlannerComponent.RedirectCollision: PlanRedirectCollision,
-        @ClassHelperComponent.RedirectCollision: HelpRedirectCollision,
+        @ClassHelperComponent.RedirectCollision: NoClassHelp,
         @ClassPlannerComponent.DuplicateRedirect: PlanDuplicateRedirect,
         @ClassHelperComponent.DuplicateRedirect: NoClassHelp,
         @ClassPlannerComponent.WiringConflict: UseDispatch,

@@ -3,7 +3,7 @@
 //! context's parameter.
 //!
 //! `Kiosk<T>` opens `GreeterComponent` and wires it to `GreetWith<T>`. The tool reports
-//! `[CGP-E013]` without its `help`, since the provider names a generic parameter.
+//! `[CGP-E013]`, whatever the provider names.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;

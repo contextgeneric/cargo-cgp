@@ -1,7 +1,7 @@
 //! Deciding how two conflicting entries relate, by what each maps the key to.
 
 use cargo_cgp_facts::{
-    CanDescribeKey, CanPrintTy, CanReadComponentParams, CanReadDelegate, CanReadJoinedDelegate,
+    CanDescribeKey, CanReadComponentParams, CanReadDelegate, CanReadJoinedDelegate,
     CanReadRedirect, CanRecognizeParam, HasTyType,
 };
 use cargo_cgp_wiring_key::WiringKey;
@@ -17,9 +17,8 @@ use crate::{
 pub enum EntryTarget {
     /// A redirect to this path.
     Redirect(String),
-    /// A provider, or `None` when it is not one that the program names: it holds a parameter of the
-    /// impl, or the entry has nothing for the key.
-    Provider(Option<String>),
+    /// A provider, or nothing for the key.
+    Provider,
 }
 
 /// What the entry `side` maps `key` to. An entry for every key may map each to another type. Any
@@ -29,8 +28,7 @@ pub enum EntryTarget {
     CanRecognizeParam,
     CanReadJoinedDelegate,
     CanReadDelegate,
-    CanReadRedirect,
-    CanPrintTy
+    CanReadRedirect
 )]
 #[use_type(HasTyType.Ty, HasConflictSideType.{open ConflictSide})]
 pub fn entry_target(&self, side: &ConflictSide, key: Ty) -> EntryTarget {
@@ -39,15 +37,8 @@ pub fn entry_target(&self, side: &ConflictSide, key: Ty) -> EntryTarget {
     } else {
         self.delegate_of(side.impl_did)
     };
-    let Some(delegate) = delegate else {
-        return EntryTarget::Provider(None);
-    };
-    match self.redirect_path(delegate) {
-        Some(path) => EntryTarget::Redirect(path),
-        None => {
-            EntryTarget::Provider((!self.holds_param(delegate)).then(|| self.print_ty(delegate)))
-        }
-    }
+    let path = delegate.and_then(|delegate| self.redirect_path(delegate));
+    path.map_or(EntryTarget::Provider, EntryTarget::Redirect)
 }
 
 /// The conflict of two entries for one key of which one or both redirect it, on `subject`, the
@@ -57,9 +48,8 @@ pub fn entry_target(&self, side: &ConflictSide, key: Ty) -> EntryTarget {
 /// Two entries are for one key when their keys read alike, or when one of them covers every key.
 ///
 /// Postcondition: the conflict names the key as the entry that writes one does, and the later of
-/// two that do. Two redirects are named in the order of the entries. A single one gives the other
-/// entry's provider and the type parameters of the component, which the redirect appends to the
-/// path.
+/// two that do. Two redirects are named in the order of the entries. A single one gives the type
+/// parameters of the component, which the redirect appends to the path.
 #[cgp_fn(CanRelateRedirects)]
 #[uses(
     CanReadEntryTarget,
@@ -101,17 +91,16 @@ pub fn relate_redirects(
                 second_path,
             }))
         }
-        (EntryTarget::Redirect(path), EntryTarget::Provider(provider))
-        | (EntryTarget::Provider(provider), EntryTarget::Redirect(path)) => {
+        (EntryTarget::Redirect(path), EntryTarget::Provider)
+        | (EntryTarget::Provider, EntryTarget::Redirect(path)) => {
             Some(WiringConflict::RedirectCollision(RedirectCollision {
                 context,
                 key: key_of(named)?,
                 path,
-                provider,
                 params: self.component_params(named.key),
             }))
         }
-        (EntryTarget::Provider(_), EntryTarget::Provider(_)) => None,
+        (EntryTarget::Provider, EntryTarget::Provider) => None,
     }
 }
 
