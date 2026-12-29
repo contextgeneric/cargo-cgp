@@ -8,8 +8,9 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_testing::{definition_of, last_place_of};
 use cargo_cgp_undeclared_traits::{
     CanFindImplParam as _, CanListTraitFunctions as _, CanPrintTraitBound as _,
-    CanReadCallScope as _, CanReadFixedArguments as _, CanReadReceiverType as _,
-    CanRecognizeBlanketTrait as _, CanRecognizeHeldType as _, ReceiverType,
+    CanReadCallScope as _, CanReadFixedArguments as _, CanReadHeaderArguments as _,
+    CanReadReceiverType as _, CanRecognizeBlanketTrait as _, CanRecognizeHeldType as _,
+    ReceiverType,
 };
 use rustc_hir::def_id::DefId;
 
@@ -179,6 +180,30 @@ fn a_type_holds_what_stands_in_it() {
             assert!(!cx.holds_type(first, ty));
             assert!(!cx.holds_type(ty, cx.tcx.types.i128));
         }
+    });
+}
+
+// Property: the arguments of a header are the types after the first one, which is the context in
+//   the impl of a provider. A lifetime is left out, and a parameter of the impl reads as itself.
+#[test]
+fn the_arguments_of_a_header_come_after_the_context() {
+    let items = "
+        #[cgp_component(Greeter)]
+        pub trait CanGreet { fn greet(&self); }
+        #[cgp_component(Pairer)]
+        pub trait CanPair<'a, A, B> { fn pair(&self, first: &'a A, second: B); }
+        #[cgp_impl(new GreetHello)]
+        impl Greeter { fn greet(&self) {} }
+        #[cgp_impl(new PairList)]
+        impl<'a, T: 'a> Pairer<'a, u8, Vec<T>> { fn pair(&self, _: &'a u8, _: Vec<T>) {} }";
+    with_items(items, |cx, _| {
+        let of = |trait_name, provider| {
+            let found = cx.header_arguments(impl_of(cx, trait_name, provider));
+            let texts = found.iter().map(ToString::to_string);
+            texts.collect::<Vec<_>>()
+        };
+        assert_eq!(of("Greeter", "GreetHello"), [""; 0]);
+        assert_eq!(of("Pairer", "PairList"), ["u8", "std::vec::Vec<T>"]);
     });
 }
 

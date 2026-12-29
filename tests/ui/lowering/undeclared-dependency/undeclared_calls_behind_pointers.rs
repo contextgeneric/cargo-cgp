@@ -19,6 +19,11 @@ pub trait CanGreet {
     fn greet(&self) -> u32;
 }
 
+#[cgp_component(Welcomer)]
+pub trait CanWelcome {
+    fn welcome(&self) -> u32;
+}
+
 #[cgp_fn]
 #[uses(Clone)]
 pub fn greet_shared(&self) -> u32 {
@@ -30,10 +35,10 @@ pub fn greet_boxed(self: Box<Self>) -> u32 {
     self.greet()
 }
 
-#[cgp_impl(new GreetThroughPointers)]
+#[cgp_impl(new WelcomeThroughPointers)]
 #[uses(Clone)]
-impl Greeter {
-    fn greet(&self) -> u32 {
+impl Welcomer {
+    fn welcome(&self) -> u32 {
         let shared: Rc<Box<Self>> = Rc::new(Box::new(self.clone()));
         (&shared).greet()
     }

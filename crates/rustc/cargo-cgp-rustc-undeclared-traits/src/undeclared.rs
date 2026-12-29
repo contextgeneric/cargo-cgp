@@ -14,10 +14,10 @@ use cargo_cgp_rustc_method_traits::{is_trait_in_scope, trait_items_named};
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
     CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent,
+    HasTraitFunctionType, HeaderArgumentReader, HeaderArgumentReaderComponent, HeldTypeRecognizer,
+    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::{Expr, ExprKind, HirId};
@@ -151,6 +151,22 @@ impl<'tcx> FixedArgumentReader {
             usize::from(skip_receiver),
             params,
         )
+    }
+}
+
+/// Reads the arguments of the impl's trait reference.
+#[cgp_impl(new ReadTraitRefArguments)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> HeaderArgumentReader {
+    fn header_arguments(&self, impl_did: DefId) -> Vec<Ty> {
+        let trait_ref = self
+            .tcx()
+            .impl_trait_ref(impl_did)
+            .instantiate_identity()
+            .skip_norm_wip();
+        // The arguments begin with `Self`.
+        trait_ref.args.types().skip(2).collect()
     }
 }
 

@@ -27,9 +27,11 @@ pub struct UndeclaredTrait {
     /// The trait's parameters the call does not give away, named in `bound` for the reader to
     /// replace.
     pub unresolved: Vec<String>,
-    /// Whether the name that `bound` has for the trait stands for it where the definition is. An
-    /// attribute with another name would not compile.
-    pub is_in_scope: bool,
+    /// Whether declaring `bound` would mend the call. The name that it has for the trait has to
+    /// stand for it where the definition is, since an attribute with another name would not
+    /// compile. It also must not be what the provider itself serves. A context that wires the
+    /// provider would then lead back to it.
+    pub is_advisable: bool,
 }
 
 /// Plans a trait that a CGP body uses without declaring it (`[CGP-E030]`). The header names what is
@@ -62,12 +64,16 @@ impl ClassPlanner<UndeclaredTrait> {
 /// Helps with a trait that a body uses without declaring it: the `#[uses(…)]` that makes it a bound
 /// on the generated context, so the call can resolve. A parameter that the call does not give away
 /// stays named, and the help says to replace it. There is no help when the bound cannot be written,
-/// or names a trait that is not in scope.
+/// or when declaring it would not mend the call.
 #[cgp_impl(new HelpUndeclaredTrait)]
 #[default_impl(UndeclaredTrait in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<UndeclaredTrait> {
     fn class_helps(&self, undeclared: &UndeclaredTrait) -> Vec<String> {
-        let Some(bound) = undeclared.bound.as_ref().filter(|_| undeclared.is_in_scope) else {
+        let Some(bound) = undeclared
+            .bound
+            .as_ref()
+            .filter(|_| undeclared.is_advisable)
+        else {
             return Vec::new();
         };
         let declare = format!("declare it as a dependency with `#[uses({bound})]`");

@@ -6,16 +6,17 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     BodyCall, CanCheckNameInScope, CanFindCallTraits, CanFindProviderTrait, CanListBodyCalls,
     CanListBoundedTypes, CanListTraitParams, CanLocateDefinition, CanNameInScope, CanNameItem,
-    CanNameTypeParam, CanReadByteRange, CanReadComponentKey, CanRecognizeMacroImpl,
-    CanRecognizeMisusedDependency, CanRecognizeParam, GeneratedContext, HasBodyCallTypes,
-    HasDefIdType, HasSpanType, HasTyType, TraitParam, WrittenType,
+    CanNameTypeParam, CanReadByteRange, CanReadComponentKey, CanReadImplHeader,
+    CanRecognizeMacroImpl, CanRecognizeMisusedDependency, CanRecognizeParam, GeneratedContext,
+    HasBodyCallTypes, HasDefIdType, HasImplHeaderType, HasSpanType, HasTyType, ImplHeader,
+    TraitParam, WrittenType,
 };
 use cgp::prelude::*;
 
 use crate::{
     CanListTraitFunctions, CanPrintTraitBound, CanReadCallScope, CanReadFixedArguments,
-    CanReadReceiverType, CanRecognizeBlanketTrait, HasReceiverType, HasTraitFunctionType,
-    ReceiverType, TraitFunction, UndeclaredTrait,
+    CanReadHeaderArguments, CanReadReceiverType, CanRecognizeBlanketTrait, HasReceiverType,
+    HasTraitFunctionType, ReceiverType, TraitFunction, UndeclaredTrait,
 };
 
 /// The trait that the call at `caret` needs and that its impl does not declare, or `None` when the
@@ -27,6 +28,10 @@ use crate::{
 /// traits](CandidateTraits) are then tried in order, and the first that the impl does not bound the
 /// context by is the answer. A bound on another type, as in `where Friend: CanGreet`, declares
 /// nothing for the context.
+///
+/// The trait is not advised when the call needs what the impl itself provides: its own component,
+/// for the types of its header. With the bound, the context of the call would lead back to the
+/// provider. A call that leaves an argument open can be for another type, so it does not count.
 ///
 /// `Claim::Drop` when the search first reaches a consumer trait that the impl declares under its
 /// provider trait. `[CGP-E037]` reports that mistake, and the call fails because of it.
@@ -40,6 +45,8 @@ use crate::{
     CanNameInScope,
     CanCheckNameInScope,
     CanNameItem,
+    FixedTypeArguments,
+    IsServedByImpl,
     WriteUsesBound
 )]
 #[use_type(
@@ -72,7 +79,15 @@ pub fn classify_undeclared_trait(
             continue;
         }
         let name = self.name_in_scope(trait_did, impl_did);
-        let (bound, unresolved) = self.write_uses_bound(&call, candidate, context, name.as_deref());
+        let fixed = self.fixed_type_arguments(&call, candidate, context);
+        let is_own = provider.is_some_and(|provider| {
+            let fixed = fixed.as_deref().unwrap_or_default();
+            self.is_served_by_impl(impl_did, provider, fixed)
+        });
+        let (bound, unresolved) = match &fixed {
+            Some(fixed) => self.write_uses_bound(trait_did, fixed, name.as_deref()),
+            None => (None, Vec::new()),
+        };
         // Without a name of the module's, the bound has the trait's public one, which the blocks
         // around the definition can bring into scope.
         let is_in_scope = name.is_some()
@@ -83,7 +98,7 @@ pub fn classify_undeclared_trait(
             trait_name: name.unwrap_or_else(|| self.item_name(trait_did)),
             bound,
             unresolved,
-            is_in_scope,
+            is_advisable: is_in_scope && !is_own,
         }));
     }
     None
@@ -283,49 +298,70 @@ pub fn qualified_call_traits(&self, name: &str) -> Vec<TraitFunction> {
     found
 }
 
-/// The bound that `#[uses(…)]` declares for the trait of `candidate` on `context`, by the `name`
-/// that the module has for the trait, with the arguments that `call` fixes, and the names of the
-/// parameters that stay in it for the reader to replace. Such a parameter is open, or its argument
-/// holds a generic parameter. `#[uses]` can name one of the impl, and not one of a method, and the
-/// two are not told apart here.
+/// The arguments that `call` fixes of the trait of `candidate`, called on `context`: one for each
+/// of its parameters, and `None` for one that stays open.
 ///
 /// A call by a path, as `Self::format(self, 1)`, writes the receiver of a method as its first
 /// argument, and a method call does not.
 ///
-/// `(None, [])` when the trait takes a lifetime or a constant, which no help writes.
+/// The whole answer is `None` when the trait takes a lifetime or a constant, which is not read.
 #[cgp_fn]
-#[uses(
-    CanListTraitParams,
-    CanReadFixedArguments,
-    CanRecognizeParam,
-    CanPrintTraitBound
-)]
+#[uses(CanListTraitParams, CanReadFixedArguments)]
 #[use_type(
     HasTyType.Ty,
     HasBodyCallTypes.{open BodyCall},
     HasTraitFunctionType.{open TraitFunction},
 )]
-pub fn write_uses_bound(
+pub fn fixed_type_arguments(
     &self,
     call: &BodyCall,
     candidate: &TraitFunction,
     context: Ty,
-    name: Option<&str>,
-) -> (Option<String>, Vec<String>) {
+) -> Option<Vec<Option<Ty>>> {
     let params: Vec<TraitParam> = self.trait_params(candidate.trait_did);
     if params.iter().any(|param| !param.is_type) {
-        return (None, Vec::new());
+        return None;
     }
     let skips_receiver = candidate.has_receiver && call.qualifier.is_none();
-    let fixed = self.fixed_arguments(call.call, candidate.function, &[context], skips_receiver);
+    Some(self.fixed_arguments(call.call, candidate.function, &[context], skips_receiver))
+}
+
+/// Whether the impl `impl_did` is of `provider`, a provider trait, for the arguments `fixed` that a
+/// call gives its consumer trait. An argument that is `None`, which the call leaves open, agrees
+/// with none.
+#[cgp_fn]
+#[uses(CanReadImplHeader, CanReadHeaderArguments)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty, HasImplHeaderType.{open ImplHeader})]
+pub fn is_served_by_impl(&self, impl_did: DefId, provider: DefId, fixed: &[Option<Ty>]) -> bool {
+    let header: ImplHeader = self.impl_header(impl_did);
+    let served = self.header_arguments(impl_did);
+    header.trait_did == provider && fixed.iter().copied().eq(served.into_iter().map(Some))
+}
+
+/// The bound that `#[uses(…)]` declares for the trait `trait_did`, by the `name` that the module
+/// has for it, with the arguments `fixed` that a call fixes, and the names of the parameters that
+/// stay in it for the reader to replace. Such a parameter is open, or its argument holds a generic
+/// parameter. `#[uses]` can name one of the impl, and not one of a method, and the two are not told
+/// apart here.
+///
+/// Precondition: the trait takes types alone, and `fixed` has one item for each.
+#[cgp_fn]
+#[uses(CanListTraitParams, CanRecognizeParam, CanPrintTraitBound)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub fn write_uses_bound(
+    &self,
+    trait_did: DefId,
+    fixed: &[Option<Ty>],
+    name: Option<&str>,
+) -> (Option<String>, Vec<String>) {
     let arguments: Vec<Option<Ty>> = fixed
-        .into_iter()
+        .iter()
         .map(|argument| argument.filter(|&ty| !self.holds_param(ty)))
         .collect();
-    let unresolved = std::iter::zip(params, &arguments)
+    let unresolved = std::iter::zip(self.trait_params(trait_did), &arguments)
         .filter(|(_, argument)| argument.is_none())
         .map(|(param, _)| param.name)
         .collect();
-    let bound = self.print_trait_bound(candidate.trait_did, name, &arguments);
+    let bound = self.print_trait_bound(trait_did, name, &arguments);
     (Some(bound), unresolved)
 }

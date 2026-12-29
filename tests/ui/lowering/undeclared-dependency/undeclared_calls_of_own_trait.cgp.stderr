@@ -3,32 +3,24 @@ error[E0599]: [CGP-E030] the trait `CanRun` is used but not declared as a depend
    |
 39 |         self.start();
    |              ^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(CanRun)]`
 
 error[E0599]: [CGP-E030] the trait `CanRun` is used but not declared as a dependency
   --> src/main.rs:49:15
    |
 49 |         Self::start(self);
    |               ^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(CanRun)]`
 
 error[E0599]: [CGP-E030] the trait `CanShow<u8>` is used but not declared as a dependency
   --> src/main.rs:59:14
    |
 59 |         self.show_line(value);
    |              ^^^^^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(CanShow<u8>)]`
 
 error[E0599]: [CGP-E030] the trait `CanShow` is used but not declared as a dependency
   --> src/main.rs:69:14
    |
 69 |         self.show_line(value);
    |              ^^^^^^^^^
-   |
-   = help: declare it as a dependency with `#[uses(CanShow<T>)]`, with the type the call uses in place of `T`
 
 error[E0599]: [CGP-E030] the trait `CanShow<str>` is used but not declared as a dependency
   --> src/main.rs:77:14

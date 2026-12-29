@@ -14,12 +14,13 @@ mod undeclared_trait_stage;
 pub use call_facts::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
     CallScopeReaderComponent, CanFindImplParam, CanListTraitFunctions, CanPrintTraitBound,
-    CanReadCallScope, CanReadFixedArguments, CanReadReceiverType, CanRecognizeBlanketTrait,
-    CanRecognizeHeldType, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent,
+    CanReadCallScope, CanReadFixedArguments, CanReadHeaderArguments, CanReadReceiverType,
+    CanRecognizeBlanketTrait, CanRecognizeHeldType, FixedArgumentReader,
+    FixedArgumentReaderComponent, HasReceiverType, HasTraitFunctionType, HeaderArgumentReader,
+    HeaderArgumentReaderComponent, HeldTypeRecognizer, HeldTypeRecognizerComponent,
+    ImplParamFinder, ImplParamFinderComponent, ReceiverType, ReceiverTypeReader,
+    ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction,
+    TraitFunctionLister, TraitFunctionListerComponent,
 };
 pub use code::{INNER_PROVIDER_NOT_IMPORTED, UNDECLARED_TRAIT};
 pub use missing_use_provider::{
@@ -32,6 +33,6 @@ pub use missing_use_provider_stage::MissingUseProviderStage;
 pub use undeclared_trait::{HelpUndeclaredTrait, PlanUndeclaredTrait, UndeclaredTrait};
 pub use undeclared_trait_decision::{
     CallOnContext, CandidateTraits, ClassifyUndeclaredTrait, DeclaredAs, DeclaredReceiver,
-    IsNamedContext, QualifiedCallTraits, WriteUsesBound,
+    FixedTypeArguments, IsNamedContext, IsServedByImpl, QualifiedCallTraits, WriteUsesBound,
 };
 pub use undeclared_trait_stage::{FailingReceiver, UndeclaredTraitStage, bounded_receiver_in_text};

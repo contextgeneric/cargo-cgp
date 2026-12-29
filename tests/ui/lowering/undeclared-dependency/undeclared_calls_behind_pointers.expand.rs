@@ -80,6 +80,74 @@ where
     >>::Delegate: IsProviderFor<GreeterComponent, __Context__, ()>
         + Greeter<__Context__>,
 {}
+pub trait CanWelcome {
+    fn welcome(&self) -> u32;
+}
+impl<__Context__> CanWelcome for __Context__
+where
+    __Context__: Welcomer<__Context__>,
+{
+    fn welcome(&self) -> u32 {
+        <__Context__ as Welcomer<__Context__>>::welcome(self)
+    }
+}
+///Provider trait for [`CanWelcome`]. A provider imports this trait's component key, [`WelcomerComponent`], beside it.
+pub trait Welcomer<__Context__>: IsProviderFor<WelcomerComponent, __Context__, ()> {
+    fn welcome(__context__: &__Context__) -> u32;
+}
+impl<__Provider__, __Context__> Welcomer<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<WelcomerComponent>
+        + IsProviderFor<WelcomerComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        WelcomerComponent,
+    >>::Delegate: Welcomer<__Context__>,
+{
+    fn welcome(__context__: &__Context__) -> u32 {
+        <<__Provider__ as DelegateComponent<
+            WelcomerComponent,
+        >>::Delegate as Welcomer<__Context__>>::welcome(__context__)
+    }
+}
+///Component marker for [`CanWelcome`].
+pub struct WelcomerComponent;
+impl<__Context__> Welcomer<__Context__> for UseContext
+where
+    __Context__: CanWelcome,
+{
+    fn welcome(__context__: &__Context__) -> u32 {
+        <__Context__ as CanWelcome>::welcome(__context__)
+    }
+}
+impl<__Context__> IsProviderFor<WelcomerComponent, __Context__, ()> for UseContext
+where
+    __Context__: CanWelcome,
+{}
+impl<__Context__, __Components__, __Path__> Welcomer<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<__Path__>>::Delegate: Welcomer<__Context__>,
+{
+    fn welcome(__context__: &__Context__) -> u32 {
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Welcomer<__Context__>>::welcome(__context__)
+    }
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<WelcomerComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<WelcomerComponent, __Context__, ()>
+        + Welcomer<__Context__>,
+{}
 ///The trait for the `greet_shared` operation.
 pub trait GreetShared {
     ///The `greet_shared` operation.
@@ -103,20 +171,20 @@ impl<__Context__> GreetBoxed for __Context__ {
         self.greet()
     }
 }
-impl<__Context__> Greeter<__Context__> for GreetThroughPointers
+impl<__Context__> Welcomer<__Context__> for WelcomeThroughPointers
 where
     __Context__: Clone,
 {
-    fn greet(__context__: &__Context__) -> u32 {
+    fn welcome(__context__: &__Context__) -> u32 {
         let shared: Rc<Box<__Context__>> = Rc::new(Box::new(__context__.clone()));
         (&shared).greet()
     }
 }
-impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()>
-for GreetThroughPointers
+impl<__Context__> IsProviderFor<WelcomerComponent, __Context__, ()>
+for WelcomeThroughPointers
 where
     __Context__: Clone,
 {}
-///Provider `GreetThroughPointers` for [`Greeter`].
-pub struct GreetThroughPointers;
+///Provider `WelcomeThroughPointers` for [`Welcomer`].
+pub struct WelcomeThroughPointers;
 fn main() {}

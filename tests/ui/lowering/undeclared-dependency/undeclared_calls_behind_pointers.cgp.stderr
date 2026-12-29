@@ -1,23 +1,23 @@
 error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:25:28
+  --> src/main.rs:30:28
    |
-25 |     Arc::new(self.clone()).greet()
+30 |     Arc::new(self.clone()).greet()
    |                            ^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanGreet)]`
 
 error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:30:10
+  --> src/main.rs:35:10
    |
-30 |     self.greet()
+35 |     self.greet()
    |          ^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanGreet)]`
 
 error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
-  --> src/main.rs:38:19
+  --> src/main.rs:43:19
    |
-38 |         (&shared).greet()
+43 |         (&shared).greet()
    |                   ^^^^^
    |
    = help: declare it as a dependency with `#[uses(CanGreet)]`
