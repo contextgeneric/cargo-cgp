@@ -71,9 +71,9 @@ pub fn adds_no_child_text(diag: &DiagInner, other: &DiagInner) -> bool {
 /// emits when the `?` in `expr?` is applied to a value whose type it could not resolve because an
 /// earlier trait bound on that same expression failed ([`is_question_mark_cascade_text`]). On its
 /// own this is not enough to suppress (a genuine `?` misuse reads the same), so the emitter pairs
-/// it with a span check: the cascade is dropped only when it sits on an expression where a CGP
-/// wiring failure was already reported, where it merely restates that failure in `Try` terms while
-/// dumping the unresolved projected type.
+/// it with a span check: the cascade is dropped only when it stands around a CGP wiring failure,
+/// where it merely restates that failure in `Try` terms while dumping the unresolved projected
+/// type.
 pub fn is_question_mark_cascade(diag: &DiagInner) -> bool {
     main_message_text(diag).is_some_and(is_question_mark_cascade_text)
 }

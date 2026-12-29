@@ -11,4 +11,6 @@ extern crate rustc_span;
 
 mod buffer;
 
-pub use buffer::{BufEntry, PendingEntry, PendingKind, ResolvedEntry, settle_pending};
+pub use buffer::{
+    BufEntry, PendingEntry, PendingKind, ResolvedEntry, follows_from, settle_pending,
+};
