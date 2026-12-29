@@ -1,4 +1,4 @@
-//! Parsing rustc's "the trait bound `…` is not satisfied" header.
+//! Parsing rustc's "the trait bound `…` is not satisfied" header, and its notes on required impls.
 
 use cargo_cgp_syntax::{last_segment, split_generics};
 
@@ -52,4 +52,12 @@ pub fn parse_trait_bound(message: &str) -> Option<ParsedTraitBound<'_>> {
         args,
         tail,
     })
+}
+
+/// The type and the trait of a ``required for `App` to implement `HasName` `` note, which names a
+/// bound that fails since another one does, or `None` for any other message.
+pub fn required_impl_in_text(text: &str) -> Option<(&str, &str)> {
+    text.strip_prefix("required for `")?
+        .strip_suffix('`')?
+        .split_once("` to implement `")
 }

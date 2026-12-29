@@ -16,4 +16,6 @@ pub use phrasings::{
     is_no_method_text, is_question_mark_cascade_text, is_unbounded_type_param_item_text,
     mentions_wiring_text,
 };
-pub use trait_bound::{ParsedTraitBound, parse_trait_bound, unmet_bound_in_text};
+pub use trait_bound::{
+    ParsedTraitBound, parse_trait_bound, required_impl_in_text, unmet_bound_in_text,
+};
