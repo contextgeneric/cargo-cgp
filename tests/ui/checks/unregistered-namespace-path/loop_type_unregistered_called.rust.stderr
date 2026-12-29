@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `RedirectLookup<ShowDefaults, _>: IsProviderFor<_, App, Item>` is not satisfied
+  --> src/main.rs:51:14
+   |
+51 |     App.show(&Item);
+   |         ---- ^^^^^ the trait `IsProviderFor<ShowerComponent, App, Item>` is not implemented for `RedirectLookup<ShowDefaults, PathCons<ShowerComponent, Nil>>`
+   |         |
+   |         required by a bound introduced by this call
+   |
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 16 others
+note: required for `ShowDefaults` to implement `IsProviderFor<ShowerComponent, App, Item>`
+  --> src/main.rs:32:1
+   |
+32 | / delegate_components! {
+33 | |     ShowDefaults {
+   | |     ^^^^^^^^^^^^
+34 | |         open ShowerComponent;
+...  |
+40 | | }
+   | |_^
+   = note: 1 redundant requirement hidden
+   = note: required for `App` to implement `IsProviderFor<ShowerComponent, App, Item>`
+note: required for `App` to implement `Shower<App, Item>`
+  --> src/main.rs:15:1
+   |
+15 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+16 | | pub trait CanShow<T> {
+   | |____________________^
+note: required for `App` to implement `CanShow<Item>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanShow<T> {
+   |           ^^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
