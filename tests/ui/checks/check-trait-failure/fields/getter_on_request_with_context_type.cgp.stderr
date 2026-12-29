@@ -1,0 +1,29 @@
+error[E0277]: [CGP-E001] the trait bound `Login: HasCredential<App>` is not satisfied
+  --> src/main.rs:64:9
+   |
+64 |         RequestHandlerComponent: Login,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `Login: HasCredential<App>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Login>` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `App` for provider `HandleWithCredential`
+               └─ [CGP-E117] the trait bound `Login: HasCredential<App>` is not satisfied
+
+error[E0277]: [CGP-E001] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+  --> src/main.rs:70:9
+   |
+70 |         RequestHandlerComponent: Login,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Login>` for context `Bare`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `Bare` for provider `HandleWithCredential`
+               ├─ [CGP-E104] trait impl `HasCredential<Bare>` for `Login`
+               │ └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare`
+               │   └─ [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+               └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare` (*)
+   = help: wire `CredentialTypeProviderComponent` to a provider in the wiring of `Bare`
+
+For more information about this error, try `rustc --explain E0277`.

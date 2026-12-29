@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E003] `HasField` not derived for field `len` of `Vec<u8>`
+  --> src/main.rs:33:21
+   |
+33 |     app.count_items(list);
+   |                     ^^^^
+   |
+   = note: root cause: [CGP-E111] `HasField` not derived for field `len` of `Vec<u8>`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CountItems<Vec<u8>>` for `App`
+             └─ [CGP-E111] `HasField` not derived for field `len` of `Vec<u8>`
+   = help: add `#[derive(HasField)]` to `Vec<u8>`
+
+error[E0277]: [CGP-E003] missing field `title` on `Person`
+  --> src/main.rs:34:22
+   |
+34 |     app.greet_titled(guest);
+   |                      ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `title` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `GreetTitled<Person>` for `App`
+             └─ [CGP-E110] missing field `title` on `Person`
+   = help: add the field `title` to `Person`
+
+For more information about this error, try `rustc --explain E0277`.
