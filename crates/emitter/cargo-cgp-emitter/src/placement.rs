@@ -6,7 +6,7 @@ pub enum Placement<Failure> {
     /// Render the root-cause note of this resolved failure, and group it with the others that share
     /// a cause.
     Resolved(Failure),
-    /// Drop it when a CGP failure was recognized at a span overlapping its own.
+    /// Drop it when its span contains that of a recognized CGP failure.
     PendingCascade,
     /// Drop it when a resolved failure recorded one of these coded headlines.
     PendingDeclined {
