@@ -78,7 +78,9 @@ to the same requirement could go further.
 These are the questions:
 
 - **CGP's own traits:** `CanRecognizeProviderCheck` asks whether a trait only checks that a provider
-  can be used, and `CanRecognizeFieldAccess` whether it reads a field.
+  can be used, and `CanRecognizeFieldAccess` whether it reads a field. `CanFindFieldRead` asks for
+  the read of a field behind a change of it, by which a missing field is the cause for a provider
+  that changes it too.
 - **Contexts:** `CanRecognizeContext` asks whether a type can have wiring of its own, so that a
   requirement on it is followed there.
 - **Requirements on other types:** `CanRecognizeImplSubject` asks whether the impl behind a
