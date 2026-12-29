@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use cgp::prelude::*;
 
-use crate::config::{DRIVER_BIN, DRIVER_CRATE, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
+use crate::config::{DRIVER_BIN, DRIVER_CRATE, RUSTC_ENV, RUSTUP_TOOLCHAIN_ENV, TOOL_VERSION};
 use crate::effect::{
     CanLocateSelf, CanReadEnv, CanRunProcess, CanTellUser, OutputMode, ProcessRequest,
 };
@@ -78,7 +78,9 @@ pub fn install_toolchain(&self, toolchain: &str) -> Result<(), Error> {
 
 /// Build and install the driver under `toolchain`, at the front-end's own version, next to
 /// the front-end. `cargo install` does nothing and succeeds when that exact version is installed,
-/// whatever compiler built it, so a driver that the preflight refuses is replaced by force.
+/// whatever compiler built it, so a driver that the preflight refuses is replaced by force. It
+/// gets the plain `rustc`, which rustup turns into the toolchain's, in place of a compiler that the
+/// user's `RUSTC` names.
 ///
 /// Precondition: `toolchain` is installed, since the driver is judged under it.
 #[cgp_fn(CanInstallDriver)]
@@ -89,6 +91,7 @@ pub fn install_driver(&self, toolchain: &str) -> Result<(), Error> {
     let replace = self.has_refused_driver(root.as_deref(), toolchain);
     let request = ProcessRequest::new("cargo")
         .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
+        .env(RUSTC_ENV, "rustc")
         .args(driver_install_args(TOOL_VERSION, root.as_deref(), replace));
     let output = self
         .run_process(&request, OutputMode::PassThrough)

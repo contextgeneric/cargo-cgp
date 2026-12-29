@@ -25,7 +25,7 @@ pub const PINNED_TOOLCHAIN: &str = env!("CARGO_CGP_PINNED_TOOLCHAIN");
 pub const RUSTUP_TOOLCHAIN_ENV: &str = "RUSTUP_TOOLCHAIN";
 
 /// The environment variable that names the compiler cargo runs. An unmanaged run takes its sysroot
-/// from that compiler, and a managed one sets it to the pinned toolchain's.
+/// from that compiler. A managed one and `setup` set it, so that the pinned toolchain's runs.
 pub const RUSTC_ENV: &str = "RUSTC";
 
 /// Escape hatch: an explicit path to the driver executable, bypassing the sibling lookup, for a

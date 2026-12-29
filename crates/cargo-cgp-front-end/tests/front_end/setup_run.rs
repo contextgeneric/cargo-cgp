@@ -47,10 +47,11 @@ fn without_driver() -> MockFrontEnd {
 
 // Property: `setup` installs the toolchain with the components that the driver links, and then the
 //   driver of its own version, built under that toolchain and placed beside the front end. A status
-//   line comes before each install, and one after both.
+//   line comes before each install, and one after both. A compiler that the user's `RUSTC` names
+//   does not build the driver, which only the pinned one can.
 #[test]
 fn setup_installs_the_toolchain_and_then_the_driver() {
-    let front_end = without_driver();
+    let front_end = without_driver().with_env("RUSTC", "/usr/bin/rustc");
     assert_eq!(front_end.dispatch_line("setup"), Ok(0));
     assert_eq!(
         front_end.events(),
@@ -61,7 +62,7 @@ fn setup_installs_the_toolchain_and_then_the_driver() {
             Event::LocatedSelf,
             ran(
                 &sibling_install(),
-                &[("RUSTUP_TOOLCHAIN", PINNED_TOOLCHAIN)],
+                &[("RUSTUP_TOOLCHAIN", PINNED_TOOLCHAIN), ("RUSTC", "rustc")],
                 OutputMode::PassThrough
             ),
             message("    Finished setup"),
@@ -165,7 +166,7 @@ fn setup_follows_the_toolchain_override() {
     )));
     assert!(events.contains(&ran(
         &format!("{} --force", sibling_install()),
-        &[("RUSTUP_TOOLCHAIN", "nightly-next")],
+        &[("RUSTUP_TOOLCHAIN", "nightly-next"), ("RUSTC", "rustc")],
         OutputMode::PassThrough
     )));
 }
