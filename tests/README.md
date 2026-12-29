@@ -5,7 +5,7 @@ compiled through the tool and compared against committed snapshots of its output
 Clippy's `tests/ui/`. The fixtures are the canonical reproductions of CGP's post-codegen error
 classes: `cgp`'s
 [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-links each class to the fixtures here that pin it.
+has a document for each class, and the class's fixtures are here, in a directory of its name.
 
 **[Website](https://contextgeneric.dev/docs/tooling/cargo-cgp/) · [Error codes](https://contextgeneric.dev/docs/tooling/cargo-cgp/error-codes) · [Reading the output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output)**
 
