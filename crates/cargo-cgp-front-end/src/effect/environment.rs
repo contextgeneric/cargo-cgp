@@ -20,6 +20,13 @@ impl EnvReader {
     }
 }
 
+/// The value of the variable `name`, or `None` when it is not set or is empty.
+#[cgp_fn(CanReadOverride)]
+#[uses(CanReadEnv)]
+pub fn override_var(&self, name: &str) -> Option<OsString> {
+    self.env_var(name).filter(|value| !value.is_empty())
+}
+
 /// The value of the variable `name` as text, or `default` when it is not set or is not valid
 /// Unicode.
 #[cgp_fn(CanReadEnvText)]

@@ -7,14 +7,16 @@ use std::io::{self, ErrorKind};
 use cgp::prelude::*;
 
 use crate::config::{PINNED_TOOLCHAIN, TOOLCHAIN_ENV};
-use crate::effect::{CanReadEnvText, CanRunProcess, OutputMode, ProcessRequest};
+use crate::effect::{CanReadOverride, CanRunProcess, OutputMode, ProcessRequest};
 
-/// The toolchain cargo-cgp manages: the [`TOOLCHAIN_ENV`] override if set, else the
+/// The toolchain cargo-cgp manages: the [`TOOLCHAIN_ENV`] override if set and not empty, else the
 /// [`PINNED_TOOLCHAIN`] baked in at build time.
 #[cgp_fn(CanReadPinnedToolchain)]
-#[uses(CanReadEnvText)]
+#[uses(CanReadOverride)]
 pub fn pinned_toolchain(&self) -> String {
-    self.env_text_or(TOOLCHAIN_ENV, PINNED_TOOLCHAIN)
+    self.override_var(TOOLCHAIN_ENV)
+        .and_then(|toolchain| toolchain.into_string().ok())
+        .unwrap_or_else(|| PINNED_TOOLCHAIN.to_owned())
 }
 
 /// The failures of a toolchain query, over the context's error.

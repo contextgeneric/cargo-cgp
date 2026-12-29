@@ -95,6 +95,21 @@ fn a_managed_check_follows_the_toolchain_override() {
     assert_eq!(toolchains, vec![Some("nightly-next".to_owned()); 3]);
 }
 
+// Property: an empty `CARGO_CGP_DRIVER` or `CARGO_CGP_TOOLCHAIN` counts as one that is not set, so
+//   a script can clear either by emptying it.
+#[test]
+fn an_empty_override_is_none() {
+    let front_end = MockFrontEnd::healthy()
+        .with_env("CARGO_CGP_DRIVER", "")
+        .with_env("CARGO_CGP_TOOLCHAIN", "");
+    assert_eq!(front_end.dispatch_line("check"), Ok(0));
+    assert_eq!(front_end.events(), {
+        let unset = MockFrontEnd::healthy();
+        assert_eq!(unset.dispatch_line("check"), Ok(0));
+        unset.events()
+    });
+}
+
 // Property: an unmanaged run neither asks rustup nor tries the driver, and forces no toolchain,
 //   also when `CARGO_CGP_TOOLCHAIN` is set. It takes the sysroot of the compiler that `RUSTC`
 //   names, or of `rustc`.
