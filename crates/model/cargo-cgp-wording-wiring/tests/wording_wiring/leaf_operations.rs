@@ -525,6 +525,7 @@ fn these_kinds_of_cause_get_no_help() {
         [
             "FieldTypeMismatch",
             "FieldsAreOptional",
+            "MissingDispatchEntry",
             "ProviderForOtherArguments",
             "VariantAlreadyExtracted",
             "VariantTypeMismatch",

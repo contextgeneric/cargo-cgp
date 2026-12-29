@@ -82,8 +82,8 @@ fn plans_a_missing_wiring_check_failure() {
     );
 }
 
-// Property: a check failing on a missing table entry plans the cause as headline, the note, and the
-//   entry `help` (the error-code catalog's `CGP-E114`).
+// Property: a check failing on a missing table entry plans the cause as headline and the note, and
+//   no `help`, which would repeat the headline (the error-code catalog's `CGP-E114`).
 #[test]
 fn plans_a_missing_dispatch_entry_check_failure() {
     let leaf = Leaf::MissingDispatchEntry(MissingDispatchEntry {
@@ -100,10 +100,7 @@ fn plans_a_missing_dispatch_entry_check_failure() {
         &empty_names(),
     );
 
-    assert_eq!(
-        plan.helps,
-        vec!["add an entry for `Tagged<Bytes>` to `SinkHandlers`".to_owned()]
-    );
+    assert!(plan.helps.is_empty(), "{:?}", plan.helps);
     assert_eq!(
         notes(&plan),
         vec![format!(

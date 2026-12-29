@@ -28,7 +28,7 @@ pub use describe::{
 };
 pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
 pub use group_cause::{GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring};
-pub use help::{HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring};
+pub use help::{HelpMissingRedirectWiring, HelpMissingWiring};
 pub use key_segment_fix::{
     KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
 };

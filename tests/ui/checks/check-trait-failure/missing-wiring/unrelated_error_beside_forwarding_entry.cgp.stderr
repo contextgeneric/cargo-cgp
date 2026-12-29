@@ -8,7 +8,6 @@ error[E0277]: [CGP-E001] missing entry for `GreeterComponent` in provider `Bundl
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanGreet` for context `Person`
              └─ [CGP-E114] missing entry for `GreeterComponent` in provider `Bundle`
-   = help: add an entry for `GreeterComponent` to `Bundle`
 
 error[E0277]: `Rc<{integer}>` cannot be sent between threads safely
   --> src/main.rs:49:16

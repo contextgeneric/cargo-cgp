@@ -10,7 +10,6 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithDefaults` for provider `ShowDefaults`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowDefaults`
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
-    = help: add an entry for `@ShowerComponent.Item` to `ShowDefaults`
 
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
    --> src/main.rs:112:31
@@ -24,7 +23,6 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithList` for provider `ShowListed`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowListed`
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowListed`
-    = help: add an entry for `@ShowerComponent.Item` to `ShowListed`
 
 error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
    --> src/main.rs:118:31
@@ -38,6 +36,5 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
               └─ [CGP-E102] provider trait impl `Shower<Item>` with context `AppWithJoin` for provider `ShowJoined`
                 └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowJoined`
                   └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowJoined`
-    = help: add an entry for `@ShowerComponent.Item` to `ShowJoined`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -9,6 +9,5 @@ error[E0277]: [CGP-E001] missing entry for `Item` in provider `ShowTable`
              [CGP-E101] consumer trait impl `CanShow<Item>` for context `App`
              └─ [CGP-E102] provider trait impl `Shower<Item>` with context `App` for provider `UseDelegate<ShowTable>`
                └─ [CGP-E114] missing entry for `Item` in provider `ShowTable`
-   = help: add an entry for `Item` to `ShowTable`
 
 For more information about this error, try `rustc --explain E0277`.

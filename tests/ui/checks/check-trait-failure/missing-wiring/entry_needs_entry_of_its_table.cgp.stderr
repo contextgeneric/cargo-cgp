@@ -9,6 +9,5 @@ error[E0599]: [CGP-E001] missing entry for `SpareComponent` in provider `Bundle<
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `Bundle<Polite>`
                └─ [CGP-E114] missing entry for `SpareComponent` in provider `Bundle<Polite>`
-   = help: add an entry for `SpareComponent` to `Bundle<Polite>`
 
 For more information about this error, try `rustc --explain E0599`.

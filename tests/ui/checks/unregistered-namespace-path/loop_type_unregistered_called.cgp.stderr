@@ -10,6 +10,5 @@ error[E0277]: [CGP-E001] missing entry for `@ShowerComponent.Item` in provider `
              └─ [CGP-E102] provider trait impl `Shower<Item>` with context `App` for provider `ShowDefaults`
                └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowDefaults`
                  └─ [CGP-E114] missing entry for `@ShowerComponent.Item` in provider `ShowDefaults`
-   = help: add an entry for `@ShowerComponent.Item` to `ShowDefaults`
 
 For more information about this error, try `rustc --explain E0277`.

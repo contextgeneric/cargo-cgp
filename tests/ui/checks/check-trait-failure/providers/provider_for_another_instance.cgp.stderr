@@ -36,6 +36,5 @@ error[E0277]: [CGP-E001] missing entry for `GreeterComponent` in provider `Names
              [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
              └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `Names<u8>`
                └─ [CGP-E114] missing entry for `GreeterComponent` in provider `Names<u8>`
-   = help: add an entry for `GreeterComponent` to `Names<u8>`
 
 For more information about this error, try `rustc --explain E0277`.

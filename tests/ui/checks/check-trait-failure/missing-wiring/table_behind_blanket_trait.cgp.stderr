@@ -10,6 +10,5 @@ error[E0277]: [CGP-E001] missing entry for `u8` in provider `Numbers`
              └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `Greet`
                └─ [CGP-E104] trait impl `HoldsNumbers` for `Numbers`
                  └─ [CGP-E114] missing entry for `u8` in provider `Numbers`
-   = help: add an entry for `u8` to `Numbers`
 
 For more information about this error, try `rustc --explain E0277`.
