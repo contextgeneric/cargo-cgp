@@ -1,7 +1,8 @@
 //! Assembling the argument list of a wrapped cargo command.
 
 use std::ffi::OsString;
-use std::path::Path;
+
+use crate::launch::build_dirs::{BuildDirs, build_dir_args};
 
 /// Split the user's forwarded arguments at their first `--`: the arguments cargo reads, and the
 /// ones after the separator, which cargo hands to rustc (`None` when there is no separator).
@@ -18,7 +19,7 @@ pub fn cargo_invocation(
     subcommand: &str,
     forwarded_args: &[String],
     tool_cargo_args: &[String],
-    target_dir: Option<&Path>,
+    build_dirs: Option<&BuildDirs>,
     tool_rustc_args: &[String],
 ) -> Vec<OsString> {
     let (cargo_args, rustc_args) = split_forwarded(forwarded_args);
@@ -26,9 +27,8 @@ pub fn cargo_invocation(
     let mut args: Vec<OsString> = vec![subcommand.into()];
     args.extend(cargo_args.iter().map(OsString::from));
     args.extend(tool_cargo_args.iter().map(OsString::from));
-    if let Some(target_dir) = target_dir {
-        args.push("--target-dir".into());
-        args.push(target_dir.into());
+    if let Some(build_dirs) = build_dirs {
+        args.extend(build_dir_args(build_dirs));
     }
 
     if rustc_args.is_some() || !tool_rustc_args.is_empty() {

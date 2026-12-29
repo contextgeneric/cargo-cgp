@@ -37,11 +37,11 @@ pub use help::{
     version_text,
 };
 pub use launch::{
-    CanFindSysroot, CanJoinDylibPath, CanJudgeToolchain, CanLocateDriver, DYLIB_PATH_VAR,
-    DriverLocation, DriverOrigin, FlagScan, PreflightFailure, cargo_invocation, cgp_target_dir,
-    evaluate, failure_message, format_stderr, forwarded_config, forwarded_manifest_path,
-    forwards_target_dir, judge_driver_answer, metadata_query_args, parse_target_directory,
-    scan_flag, split_forwarded, sysroot_command, workspace_wrapper_warning,
+    BuildDirs, CanFindSysroot, CanJoinDylibPath, CanJudgeToolchain, CanLocateDriver,
+    DYLIB_PATH_VAR, DriverLocation, DriverOrigin, FlagScan, PreflightFailure, cargo_invocation,
+    cgp_build_dirs, evaluate, failure_message, format_stderr, forwarded_config,
+    forwarded_manifest_path, forwards_target_dir, judge_driver_answer, metadata_query_args,
+    parse_build_dirs, scan_flag, split_forwarded, sysroot_command, workspace_wrapper_warning,
 };
 pub use report::{
     CanReportError, ErrorReporter, ErrorReporterComponent, INSTALL_RUSTUP_HELP, RUN_SETUP_HELP,

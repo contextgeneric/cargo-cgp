@@ -39,7 +39,9 @@ pub const TOOLCHAIN_ENV: &str = "CARGO_CGP_TOOLCHAIN";
 /// build into, so `target/cgp` beside the normal `target/debug`, or `<dir>/cgp` under a
 /// `CARGO_TARGET_DIR` or configured `build.target-dir`. A directory of its own keeps the check from
 /// waiting on the lock cargo holds on a target directory while it builds there, as the project's
-/// normal builds and Rust Analyzer do. Only an explicit `--target-dir` replaces it.
+/// normal builds and Rust Analyzer do. Cargo locks a configured `build.build-dir` in the same way,
+/// so the check gets the same subdirectory of that one. Only an explicit `--target-dir` replaces
+/// them.
 pub const CHECK_TARGET_SUBDIR: &str = "cgp";
 
 /// The fallback target directory, relative to the working directory, for when cargo cannot report

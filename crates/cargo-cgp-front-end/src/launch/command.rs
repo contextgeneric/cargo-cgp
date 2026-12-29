@@ -5,12 +5,12 @@ use cgp::prelude::*;
 
 use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
 use crate::effect::{CanReadEnv, CanReadEnvText, CanTellUser, ProcessRequest};
+use crate::launch::build_dirs::CanChooseBuildDirs;
 use crate::launch::driver_path::CanFindDriver;
 use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::invocation::cargo_invocation;
 use crate::launch::preflight::CanRunPreflight;
 use crate::launch::sysroot::CanFindSysroot;
-use crate::launch::target_dir::CanChooseTargetDir;
 use crate::launch::workspace_wrapper::workspace_wrapper_warning;
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -24,7 +24,7 @@ use crate::toolchain::CanReadPinnedToolchain;
     CanFindSysroot,
     CanReadPinnedToolchain,
     CanRunPreflight,
-    CanChooseTargetDir,
+    CanChooseBuildDirs,
     CanExtendDylibPath,
     CanReadEnv,
     CanReadEnvText,
@@ -73,15 +73,15 @@ pub fn wrapped_cargo(
         request = request.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
     }
 
-    // Build into an isolated target directory so the run never contends with the project's
-    // own builds (or Rust Analyzer's), unless the caller chose a directory. This comes after the
+    // Build into isolated directories so the run never contends with the project's
+    // own builds (or Rust Analyzer's), unless the caller chose one. This comes after the
     // toolchain is forced, because the directory query runs under the same toolchain.
-    let target_dir = self.default_target_dir(&request, forwarded_args);
+    let build_dirs = self.default_build_dirs(&request, forwarded_args);
     Ok(request.args(cargo_invocation(
         subcommand,
         forwarded_args,
         tool_cargo_args,
-        target_dir.as_deref(),
+        build_dirs.as_ref(),
         tool_rustc_args,
     )))
 }

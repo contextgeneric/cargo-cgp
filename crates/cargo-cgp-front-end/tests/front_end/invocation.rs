@@ -2,9 +2,8 @@
 //! ([`cargo_cgp_front_end::cargo_invocation`]).
 
 use std::ffi::OsString;
-use std::path::Path;
 
-use cargo_cgp_front_end::{cargo_invocation, split_forwarded};
+use cargo_cgp_front_end::{BuildDirs, cargo_invocation, split_forwarded};
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -16,13 +15,47 @@ fn strings(args: Vec<OsString>) -> Vec<String> {
         .collect()
 }
 
+/// A build in `target` alone.
+fn in_target(target: &str) -> BuildDirs {
+    BuildDirs {
+        target: target.into(),
+        build: None,
+    }
+}
+
+// Property: a build directory of its own follows the user's arguments as a `--config`, whose value
+//   TOML reads back as the path. A path with a brace, which cargo would read as a variable, is
+//   left out.
+#[test]
+fn a_build_directory_follows_as_quoted_configuration() {
+    for (build, config) in [
+        ("/b/cgp", Some(r#"build.build-dir="/b/cgp""#)),
+        (r"C:\b\cgp", Some(r#"build.build-dir="C:\\b\\cgp""#)),
+        (r#"/a "b"/cgp"#, Some(r#"build.build-dir="/a \"b\"/cgp""#)),
+        ("/{b}/cgp", None),
+    ] {
+        let dirs = BuildDirs {
+            target: "/t/cgp".into(),
+            build: Some(build.into()),
+        };
+        let user = args(&["--config", "net.offline=true"]);
+        let built = cargo_invocation("check", &user, &[], Some(&dirs), &[]);
+        let mut expected = args(&["check", "--config", "net.offline=true"]);
+        expected.extend(args(&["--target-dir", "/t/cgp"]));
+        if let Some(config) = config {
+            expected.extend(args(&["--config", config]));
+        }
+        assert_eq!(strings(built), expected, "{build}");
+    }
+}
+
 #[test]
 fn a_check_forwards_the_arguments_then_the_target_directory() {
     let built = cargo_invocation(
         "check",
         &args(&["--workspace"]),
         &[],
-        Some(Path::new("/proj/target/cgp")),
+        Some(&in_target("/proj/target/cgp")),
         &[],
     );
     assert_eq!(
@@ -37,7 +70,7 @@ fn an_expansion_puts_the_marker_flags_after_one_separator() {
         "rustc",
         &args(&["--lib"]),
         &args(&["--profile", "check"]),
-        Some(Path::new("/t/cgp")),
+        Some(&in_target("/t/cgp")),
         &args(&["--cgp-expand=/o/expansion.rs"]),
     );
     assert_eq!(
@@ -63,7 +96,7 @@ fn a_users_separator_is_kept_single_with_the_tools_flags_on_the_right_sides() {
         "rustc",
         &args(&["--lib", "--", "-Zfoo"]),
         &args(&["--profile", "check"]),
-        Some(Path::new("/t/cgp")),
+        Some(&in_target("/t/cgp")),
         &args(&["--cgp-expand=/o/expansion.rs"]),
     );
     assert_eq!(

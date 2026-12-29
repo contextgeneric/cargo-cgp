@@ -288,6 +288,23 @@ fn an_unknown_target_directory_falls_back_in_silence() {
     }
 }
 
+// Property: with a `build.build-dir` of the project's own, the check builds in a subdirectory of
+//   that one too, so that it does not wait for the lock of a build there.
+#[test]
+fn a_configured_build_directory_gets_a_subdirectory_too() {
+    let front_end = MockFrontEnd::healthy().with_program(
+        "cargo metadata",
+        prints(r#"{"target_directory":"/work/target","build_directory":"/fast/build"}"#),
+    );
+    assert_eq!(front_end.dispatch_line("check"), Ok(0));
+    assert_eq!(
+        front_end.programs().last().map(String::as_str),
+        Some(
+            "cargo check --target-dir /work/target/cgp --config build.build-dir=\"/fast/build/cgp\""
+        )
+    );
+}
+
 // Property: a target directory that the user chose is kept, and cargo is not asked for another.
 #[test]
 fn a_forwarded_target_directory_is_not_looked_up() {
