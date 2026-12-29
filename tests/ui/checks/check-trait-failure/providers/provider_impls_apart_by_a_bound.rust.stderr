@@ -1,0 +1,61 @@
+error[E0277]: the trait bound `Local: Copy` is not satisfied
+  --> src/main.rs:78:9
+   |
+78 |         ShowerComponent: Local,
+   |         ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Local`
+   |
+note: required for `ShowGeneralFirst` to implement `IsProviderFor<ShowerComponent, AppOne, Local>`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(ShowGeneralFirst)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | impl<Value: Copy> Shower<Value> {
+   |             ---- unsatisfied trait bound introduced here
+   = note: required for `AppOne` to implement `CanUseComponent<ShowerComponent, Local>`
+note: required by a bound in `__CheckAppOne`
+  --> src/main.rs:76:1
+   |
+76 | / check_components! {
+77 | |     AppOne {
+78 | |         ShowerComponent: Local,
+79 | |     }
+80 | | }
+   | |_^ required by this bound in `__CheckAppOne`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `Local` with `#[derive(Copy)]`
+   |
+20 + #[derive(Copy)]
+21 | pub struct Local;
+   |
+
+error[E0277]: the trait bound `Local: Copy` is not satisfied
+  --> src/main.rs:84:9
+   |
+84 |         ShowerComponent: Local,
+   |         ^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Local`
+   |
+note: required for `ShowLocalFirst` to implement `IsProviderFor<ShowerComponent, AppTwo, Local>`
+  --> src/main.rs:47:1
+   |
+47 | #[cgp_impl(ShowLocalFirst)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 | impl<Value: Copy> Shower<Value> {
+   |             ---- unsatisfied trait bound introduced here
+   = note: required for `AppTwo` to implement `CanUseComponent<ShowerComponent, Local>`
+note: required by a bound in `__CheckAppTwo`
+  --> src/main.rs:82:1
+   |
+82 | / check_components! {
+83 | |     AppTwo {
+84 | |         ShowerComponent: Local,
+85 | |     }
+86 | | }
+   | |_^ required by this bound in `__CheckAppTwo`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `Local` with `#[derive(Copy)]`
+   |
+20 + #[derive(Copy)]
+21 | pub struct Local;
+   |
+
+For more information about this error, try `rustc --explain E0277`.
