@@ -1,4 +1,4 @@
-//! Small text-splitting utilities shared by the wiring-message parsers and rewrites.
+//! Splitting the text of a path or a type at its segments and its arguments.
 
 /// The last `::`-separated segment of a path, so `cgp::prelude::IsProviderFor` becomes
 /// `IsProviderFor` and a component key matches the compiler's unqualified item name.

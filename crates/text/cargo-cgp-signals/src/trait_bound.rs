@@ -1,6 +1,18 @@
 //! Parsing rustc's "the trait bound `…` is not satisfied" header.
 
-use crate::text::{last_segment, split_generics};
+use cargo_cgp_syntax::{last_segment, split_generics};
+
+/// The bound that an `E0277` ``the trait bound `App: HasName` is not satisfied`` message is about,
+/// or `None` for any other message.
+pub fn unmet_bound_in_text(text: &str) -> Option<&str> {
+    bound_and_tail(text).map(|(bound, _)| bound)
+}
+
+/// The bound of the header in `text`, and what follows `is not satisfied`.
+fn bound_and_tail(text: &str) -> Option<(&str, &str)> {
+    text.strip_prefix("the trait bound `")?
+        .split_once("` is not satisfied")
+}
 
 /// The parsed pieces of a "the trait bound `S: Trait<…>` is not satisfied" message: the form
 /// rustc opens a trait-bound failure with. The plan of a resolved failure uses the parse on its own
@@ -23,8 +35,7 @@ pub struct ParsedTraitBound<'a> {
 /// Parse a "the trait bound `…` is not satisfied" message, or return `None` for any other
 /// message shape.
 pub fn parse_trait_bound(message: &str) -> Option<ParsedTraitBound<'_>> {
-    let rest = message.strip_prefix("the trait bound `")?;
-    let (bound, tail) = rest.split_once("` is not satisfied")?;
+    let (bound, tail) = bound_and_tail(message)?;
     // `Self: Trait<…>`: the first `: ` separates the self type from the trait, and neither a
     // path (`::`) nor a generic argument inside the self type contains a colon *followed by a
     // space*, so this split cannot land inside either.

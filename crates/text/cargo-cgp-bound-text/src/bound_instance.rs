@@ -1,6 +1,6 @@
 //! Recognizing the text of a bound or a type as an instance of one with parameters.
 
-use cargo_cgp_rewrite::{split_generics, split_top_level};
+use cargo_cgp_syntax::{split_generics, split_top_level};
 
 /// Whether `bound`, as in `ShowAs<u8>: IsProviderFor<ShowerComponent, App, u8>`, is an instance of
 /// `general`, as in `ShowAs<T>: IsProviderFor<ShowerComponent, C, T>`, where `params` are the names

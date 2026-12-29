@@ -7,12 +7,12 @@
 
 use cargo_cgp_item_names::{CAN_USE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
 use cargo_cgp_macro_names::is_reserved_name;
+use cargo_cgp_signals::parse_trait_bound;
+use cargo_cgp_syntax::{last_segment, split_generics, split_top_level};
 use cgp::prelude::*;
 
 use crate::code::PROVIDER_TRAIT_UNIMPLEMENTED;
 use crate::names::ComponentNameMap;
-use crate::parse::parse_trait_bound;
-use crate::text::{last_segment, split_generics, split_top_level};
 
 /// Rewrite one diagnostic message into its trait-named form, or return `None` to leave it
 /// unchanged. This is the entry point the emitter drives over every message; it tries each
