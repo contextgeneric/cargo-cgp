@@ -26,11 +26,9 @@ use crate::{fresh_impl_ref, match_impl};
 /// Where several such impls are left, one with a concrete `Self` comes before a blanket one, and
 /// then the first in the order of definition.
 pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>) -> Option<DefId> {
-    let (blanket, concrete): (Vec<DefId>, Vec<DefId>) =
-        tcx.all_impls(obligation.def_id()).partition(|&did| {
-            let self_ty = tcx.impl_trait_ref(did).skip_binder().self_ty();
-            matches!(self_ty.kind(), ty::Param(_))
-        });
+    let (blanket, concrete): (Vec<DefId>, Vec<DefId>) = tcx
+        .all_impls(obligation.def_id())
+        .partition(|&impl_did| is_blanket_impl(tcx, impl_did));
     let impls = concrete.into_iter().chain(blanket);
     let matching = impls.filter(|&impl_did| {
         let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
@@ -41,6 +39,12 @@ pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>)
         let replaces = is_instance(tcx, other, chosen) && !is_instance(tcx, chosen, other);
         if replaces { other } else { chosen }
     })
+}
+
+/// Whether the header of `impl_did` has a bare parameter as its `Self`, so that it takes any type.
+pub fn is_blanket_impl(tcx: TyCtxt<'_>, impl_did: DefId) -> bool {
+    let header = tcx.impl_trait_ref(impl_did).skip_binder();
+    matches!(header.self_ty().kind(), ty::Param(_))
 }
 
 /// Whether some choice of the parameters of the impl `general` makes its header that of the impl
