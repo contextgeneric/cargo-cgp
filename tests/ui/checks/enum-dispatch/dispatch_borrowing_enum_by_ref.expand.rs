@@ -6,7 +6,7 @@
 //! dispatches through `&self` only as `Borrowed<'static>`, and the check for every `'a` fails with
 //! two bare `E0477`s, for `Borrowed<'a>` and `Word<'a>`, that name no bound.
 //!
-//! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
+//! CGP error class: variant that dispatch cannot serve (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/enum-dispatch.md).
 //!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;

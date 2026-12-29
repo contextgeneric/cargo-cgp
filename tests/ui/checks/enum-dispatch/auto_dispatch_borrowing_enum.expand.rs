@@ -7,7 +7,7 @@
 //! The error's note names the macro's `'static` requirement. The tool keeps the error without
 //! naming the fix: a receiver borrowed for a lifetime the trait declares.
 //!
-//! CGP error class: none yet; a mistake a `cgp` macro mishandles.
+//! CGP error class: variant that dispatch cannot serve (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/enum-dispatch.md).
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 extern crate std;
 #[prelude_import]
