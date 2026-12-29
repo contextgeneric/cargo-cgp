@@ -24,16 +24,20 @@ fn dylib_path(entries: &[&str]) -> String {
 // Property: a managed run asks for the toolchain's compiler, its sysroot, and the driver's
 //   identity, in that order, and then starts cargo. The driver and cargo run under the pinned
 //   toolchain, with its sysroot and its libraries in front of the user's own. Cargo gets the driver
-//   as its wrapper, the user's arguments, and a target directory inside the project's own.
+//   as its wrapper, the toolchain's compiler in place of one that `RUSTC` names, the user's
+//   arguments, and a target directory inside the project's own.
 #[test]
 fn a_managed_check_runs_cargo_under_the_pinned_toolchain() {
-    let front_end = MockFrontEnd::healthy().with_env(DYLIB_PATH_VAR, "/usr/lib");
+    let front_end = MockFrontEnd::healthy()
+        .with_env(DYLIB_PATH_VAR, "/usr/lib")
+        .with_env("RUSTC", "/usr/bin/rustc");
     assert_eq!(front_end.dispatch_line("check --workspace"), Ok(0));
 
     let libraries = dylib_path(&["/sysroot/lib", "/usr/lib"]);
     let pinned = ("RUSTUP_TOOLCHAIN", PINNED_TOOLCHAIN);
     let sysroot = ("CARGO_CGP_SYSROOT", "/sysroot");
     let libraries = (DYLIB_PATH_VAR, libraries.as_str());
+    let rustc = format!("/sysroot/bin/rustc{}", std::env::consts::EXE_SUFFIX);
     assert_eq!(
         front_end.events(),
         [
@@ -56,6 +60,7 @@ fn a_managed_check_runs_cargo_under_the_pinned_toolchain() {
                     pinned,
                     sysroot,
                     libraries,
+                    ("RUSTC", &rustc),
                     ("RUSTC_WORKSPACE_WRAPPER", DRIVER)
                 ],
                 OutputMode::PassThrough

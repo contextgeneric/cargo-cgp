@@ -24,6 +24,10 @@ pub const PINNED_TOOLCHAIN: &str = env!("CARGO_CGP_PINNED_TOOLCHAIN");
 /// the compiler the driver embeds; it outranks a project's `rust-toolchain.toml`.
 pub const RUSTUP_TOOLCHAIN_ENV: &str = "RUSTUP_TOOLCHAIN";
 
+/// The environment variable that names the compiler cargo runs. An unmanaged run takes its sysroot
+/// from that compiler, and a managed one sets it to the pinned toolchain's.
+pub const RUSTC_ENV: &str = "RUSTC";
+
 /// Escape hatch: an explicit path to the driver executable, bypassing the sibling lookup, for a
 /// driver installed somewhere the lookup does not search.
 pub const DRIVER_ENV: &str = "CARGO_CGP_DRIVER";

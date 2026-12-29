@@ -1,9 +1,11 @@
 //! Building the request for the wrapped cargo that both diagnostic subcommands run.
 
+use std::env;
+
 use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
 use cgp::prelude::*;
 
-use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
+use crate::config::{DRIVER_BIN, RUSTC_ENV, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
 use crate::effect::{CanReadEnv, CanReadEnvText, CanTellUser, ProcessRequest};
 use crate::launch::build_dirs::CanChooseBuildDirs;
 use crate::launch::driver_path::CanFindDriver;
@@ -47,7 +49,7 @@ pub fn wrapped_cargo(
         let sysroot = self.run_preflight(&driver, &toolchain)?;
         (sysroot, Some(toolchain))
     } else {
-        let rustc = self.env_text_or("RUSTC", "rustc");
+        let rustc = self.env_text_or(RUSTC_ENV, "rustc");
         (self.sysroot(&rustc, None)?, None)
     };
 
@@ -68,9 +70,14 @@ pub fn wrapped_cargo(
         );
 
     // Force the pinned nightly so the whole build runs under the compiler the driver
-    // embeds, whatever the project pins. Skipped in unmanaged mode.
+    // embeds, whatever the project pins. Cargo would build the dependencies with a compiler that
+    // the user's `RUSTC` names, and the driver cannot read those, so that is forced too. Skipped
+    // in unmanaged mode.
     if let Some(toolchain) = &toolchain {
-        request = request.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
+        let rustc = format!("rustc{}", env::consts::EXE_SUFFIX);
+        request = request
+            .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
+            .env(RUSTC_ENV, sysroot.join("bin").join(rustc));
     }
 
     // Build into isolated directories so the run never contends with the project's
