@@ -1,7 +1,8 @@
 //! Why a required `HasField` bound is unmet.
 
 /// Why a required `HasField` bound is unmet: the distinction that tells a genuinely missing field
-/// apart from one some struct actually carries but has not derived. CGP's `HasField` follows
+/// apart from one some struct actually carries but has not derived, and from one that the program
+/// cannot add. CGP's `HasField` follows
 /// `Deref` (a blanket impl forwards to the target), so a field on a `Deref` target resolves when
 /// the target derives it; the failure diagnosed here is a field present on some struct that has no
 /// `HasField` impl for it. (A field present *with a mismatched type* keeps its `HasField` trait
@@ -21,5 +22,12 @@ pub enum FieldIssue {
     PresentViaDeref {
         /// The `Deref`-reachable struct that carries the field, e.g. `AppFields`.
         target: String,
+    },
+    /// The struct that should give the field is one of another crate, so the program can neither
+    /// add the field nor derive `HasField` for it. Whether the struct has a private field of the
+    /// name is left out, since it makes no difference to the program.
+    Foreign {
+        /// The struct of the other crate, e.g. `Vec<u8>`.
+        holder: String,
     },
 }

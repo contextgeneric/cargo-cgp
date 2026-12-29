@@ -3,12 +3,12 @@
 //! `count_items` reads `len`, which is a private field of `Vec`. `greet_titled` reads `title` from
 //! a struct of a library that derives `HasField` and has a field `name` alone. The program can
 //! change neither struct, so a `help` to derive `HasField` or to add the field asks for an edit
-//! that cannot be made. Each block should say that the type is of another crate.
+//! that cannot be made. Each block says instead that the type is of another crate.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: usability
-//@codes: CGP-E003 CGP-E104 CGP-E110 CGP-E111
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E104 CGP-E110
 //@aux-build: cgp-test-crate-a
 //@aux-build: cgp-test-crate-b
 

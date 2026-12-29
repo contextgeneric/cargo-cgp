@@ -16,6 +16,13 @@ fn a_field_has_the_sentence_and_the_code_of_its_issue() {
         dependency_tree_leaf(&field_leaf("name", "Person", FieldIssue::Present)),
         "[CGP-E111] `HasField` not derived for field `name` of `Person`"
     );
+    let foreign = FieldIssue::Foreign {
+        holder: "Vec<u8>".to_owned(),
+    };
+    assert_eq!(
+        dependency_tree_leaf(&field_leaf("len", "App", foreign)),
+        "[CGP-E110] the field `len` is not available on `Vec<u8>`, a type of another crate"
+    );
     assert_eq!(
         dependency_tree_leaf(&Leaf::FieldTypeMismatch(FieldTypeMismatch {
             name: "height".to_owned(),

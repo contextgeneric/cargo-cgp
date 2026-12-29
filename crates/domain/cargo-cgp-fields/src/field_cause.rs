@@ -24,9 +24,10 @@ use crate::{
 ///
 /// - With a `mismatch`, the cause is on the struct that declares the field, as
 ///   `field_type_mismatch` finds it.
-/// - Without one, the cause has the issue of [`field_issue`]. Only a field that is missing has
+/// - Without one, the cause has the issue of [`field_issue`]. Only a field that is missing has all
 ///   facts for its `help`s. Adding it is confirmed to help exactly when the struct declares its
-///   fields by name, and has an impl of `HasField` for another one.
+///   fields by name, and has an impl of `HasField` for another one. A struct of another crate has
+///   at most a similar field, where it has such an impl.
 ///
 /// Precondition: `bound` does not hold, or `mismatch` is the one on its `Value`. A field that a
 /// builder does not hold yet is another cause, so a caller asks for that one first. Beside it, that
@@ -71,6 +72,7 @@ pub fn field_cause(
     }
     let name = self.decode_symbol(tag)?;
     let issue = self.field_issue(owner, &name);
+    let derives = self.owner_has_impl_of(trait_did, owner);
     let fix = match issue {
         FieldIssue::Missing => {
             let ty = parent.and_then(|parent| self.required_field_type(parent, bound));
@@ -84,13 +86,20 @@ pub fn field_cause(
             });
             FieldFix {
                 // A struct without an impl for any field may lack the derive as well.
-                confirmed: self.has_named_fields(owner) && self.owner_has_impl_of(trait_did, owner),
+                confirmed: self.has_named_fields(owner) && derives,
                 ty: written,
                 similar: self.similar_field(owner, &name),
                 index_tag: self.tuple_index_tag(owner, &name),
             }
         }
-        FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => FieldFix::default(),
+        // The program can read another field of the struct only when the struct derives them.
+        FieldIssue::Foreign { .. } if derives => FieldFix {
+            similar: self.similar_field(owner, &name),
+            ..FieldFix::default()
+        },
+        FieldIssue::Foreign { .. } | FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => {
+            FieldFix::default()
+        }
     };
     Some(FieldLeaf::Field(Field {
         name,

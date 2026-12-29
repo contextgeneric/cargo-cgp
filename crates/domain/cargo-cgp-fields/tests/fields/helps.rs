@@ -218,6 +218,29 @@ fn a_near_miss_needs_no_confirmed_fix() {
     );
 }
 
+// Property: no `help` asks for a change of a struct of another crate, and a similar field of it is
+//   named.
+#[test]
+fn a_struct_of_another_crate_is_not_to_be_changed() {
+    let helps = |similar: Option<&str>| {
+        let field = Leaf::Field(Field {
+            name: "titel".to_owned(),
+            owner: "Person".to_owned(),
+            issue: FieldIssue::Foreign {
+                holder: "Person".to_owned(),
+            },
+            fix: FieldFix {
+                similar: similar.map(str::to_owned),
+                ..FieldFix::default()
+            },
+        });
+        fix_help_messages(&[app_cause(field)])
+    };
+    assert!(helps(None).is_empty());
+    let named = "a similar field exists on `Person`: `title`";
+    assert_eq!(helps(Some("title")), [named]);
+}
+
 // Property: a tuple-struct field written as a string tag gets the `Index` tag `help` alone, since a
 //   tuple struct cannot gain a named field (the error-code catalog's `CGP-E110`).
 #[test]

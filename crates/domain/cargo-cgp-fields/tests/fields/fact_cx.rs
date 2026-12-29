@@ -6,11 +6,11 @@ use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanPrintTy, ComponentKeyReader, ComponentKeyReaderComponent,
     DefIdTypeProviderComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent,
     HasBoundPartsType, HasDefIdType, HasFieldBoundType, HasObligationType, HasTraitRefType,
-    HasTyType, MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent,
-    OmittedLifetimeChecker, OmittedLifetimeCheckerComponent, OwnerImplFinder,
-    OwnerImplFinderComponent, ProjectionResolver, ProjectionResolverComponent,
-    ProviderContextReader, ProviderContextReaderComponent, SimilarFieldFinder,
-    SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
+    HasTyType, LocalTypeRecognizer, LocalTypeRecognizerComponent, MemberNamer,
+    MemberNamerComponent, ObligationTypeProviderComponent, OmittedLifetimeChecker,
+    OmittedLifetimeCheckerComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
+    ProjectionResolverComponent, ProviderContextReader, ProviderContextReaderComponent,
+    SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
     TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
     TyTypeProviderComponent,
 };
@@ -58,6 +58,8 @@ pub struct TestFactCx {
     pub fields: Vec<(&'static str, &'static str, TestTy)>,
     /// The types that dereference, each with what it dereferences to.
     pub derefs: Vec<(TestTy, TestTy)>,
+    /// The types that another crate defines.
+    pub foreign: Vec<TestTy>,
     /// The structs with an impl of `HasField` for some field.
     pub derived: Vec<&'static str>,
     /// The types that an impl requires: the trait of the impl, the field, and its type.
@@ -167,6 +169,14 @@ impl NamedFieldsRecognizer {
         ty: Ty,
     ) -> bool {
         fields.iter().any(|(owner, ..)| ty == TestTy::Named(owner))
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl LocalTypeRecognizer {
+    fn is_local_type(&self, #[implicit] foreign: &Vec<TestTy>, ty: Ty) -> bool {
+        !foreign.contains(&ty)
     }
 }
 
@@ -390,6 +400,7 @@ delegate_components! {
             MemberNamerComponent,
             TyPrinterComponent,
             OwnerImplFinderComponent,
+            LocalTypeRecognizerComponent,
             OmittedLifetimeCheckerComponent,
             SimilarFieldFinderComponent,
             ProjectionResolverComponent,
