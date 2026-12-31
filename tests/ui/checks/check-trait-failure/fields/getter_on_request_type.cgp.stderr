@@ -1,0 +1,28 @@
+error[E0277]: [CGP-E001] missing field `user` on `Login`
+  --> src/main.rs:52:13
+   |
+52 |             Login,
+   |             ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `user` on `Login`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Login>` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `App` for provider `HandleForUser`
+               └─ [CGP-E104] trait impl `HasUser` for `Login`
+                 └─ [CGP-E110] missing field `user` on `Login`
+   = help: add the field `user: String` to `Login`
+
+error[E0271]: [CGP-E004] field `user` on `Logout` has type `u64`, but `String` is required
+  --> src/main.rs:53:13
+   |
+53 |             Logout,
+   |             ^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Logout>` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Logout>` with context `App` for provider `HandleForUser`
+               └─ [CGP-E104] trait impl `HasUser` for `Logout`
+                 └─ [CGP-E112] field `user` on `Logout` has type `u64`, but `String` is required
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.

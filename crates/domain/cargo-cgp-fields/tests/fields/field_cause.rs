@@ -79,6 +79,68 @@ fn the_nearest_declaration_decides_the_issue() {
     check_issue(&["App"], &[], FieldIssue::Missing);
 }
 
+// Property: the postcondition of `field_issue` on a struct of another crate: it is named exactly
+//   when it is the holder, so one that lies on the way to a struct of the program, or behind it, is
+//   not. A type without named fields is no such struct.
+#[test]
+fn a_struct_of_another_crate_is_named_where_it_is_the_holder() {
+    let foreign = |holder: &str| FieldIssue::Foreign {
+        holder: holder.to_owned(),
+    };
+    let via = |target: &str| FieldIssue::PresentViaDeref {
+        target: target.to_owned(),
+    };
+    for (of_other_crate, declaring, expected) in [
+        ("App", vec!["App"], foreign("App")),
+        ("App", vec![], foreign("App")),
+        ("App", vec!["Inner"], via("Inner")),
+        ("Inner", vec!["Inner"], foreign("Inner")),
+        ("Inner", vec!["App", "Inner"], FieldIssue::Present),
+        ("Inner", vec![], FieldIssue::Missing),
+        ("Unit", vec![], FieldIssue::Missing),
+    ] {
+        let mut fields: Vec<_> = declaring
+            .iter()
+            .map(|&owner| (owner, "title", Named("String")))
+            .collect();
+        fields.extend(["App", "Inner"].map(|owner| (owner, "other", Named("u8"))));
+        let cx = TestFactCx {
+            fields,
+            foreign: vec![Named(of_other_crate)],
+            derefs: vec![(Named("App"), Named("Inner"))],
+            ..TestFactCx::default()
+        };
+        let owner = if of_other_crate == "Unit" {
+            "Unit"
+        } else {
+            "App"
+        };
+        let found = cx.field_issue(Named(owner), "title");
+        assert_eq!(found, expected, "{of_other_crate} with {declaring:?}");
+    }
+}
+
+// Property: a struct of another crate has a similar field for a `help` when it has an impl of
+//   `HasField`, and no other fact, since nothing can be added to it.
+#[test]
+fn a_struct_of_another_crate_can_only_be_read_otherwise() {
+    let mut cx = program();
+    cx.fields.push(("Plain", "first_name", Named("String")));
+    cx.foreign = vec![Named("App"), Named("Plain")];
+    cx.similar = vec![("frist_name", "first_name")];
+    cx.required = vec![("HasAge", Symbol("frist_name"), Named("String"))];
+    let similar = FieldFix {
+        similar: Some("first_name".to_owned()),
+        ..FieldFix::default()
+    };
+    for (owner, fix) in [("App", similar), ("Plain", FieldFix::default())] {
+        let cause = unmet(&cx, owner, "frist_name");
+        let holder = owner.to_owned();
+        assert_eq!(cause.issue, FieldIssue::Foreign { holder });
+        assert_eq!(cause.fix, fix, "`{owner}`");
+    }
+}
+
 // Concern: a chain of `Deref` targets can have no end, and a chain with one can be long.
 // Handled: the search follows 16 targets, so the sixteenth still counts and the next one does not.
 #[test]

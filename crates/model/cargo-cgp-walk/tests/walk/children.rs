@@ -5,7 +5,7 @@ use cargo_cgp_walk::{
 };
 
 use crate::walk::fact_cx::TestTy::{Named, Open, Pair};
-use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program};
+use crate::walk::fact_cx::{Impls, TestBound, TestFactCx, TestTy, bound, program, text};
 use crate::walk::shop::{APP, causes, field, paths, shop, shown, walk};
 
 const PLAIN: TestTy = Named("Plain");
@@ -336,8 +336,48 @@ fn outcome(step: NodeStep<TestFactCx>) -> Result<Vec<TestBound>, Vec<String>> {
     }
 }
 
-// Property: a requirement on another type leads on to the same trait, and to what belongs to the
-//   context. A provider for another context, a data trait, and any other bound are not followed. A
+// Property: a requirement on another type leads to each unmet clause of an impl that names the form
+//   of the type, and is the cause where such an impl leaves none. A look-up in a namespace is the
+//   cause itself, also where the entry comes from a loop over another one.
+// Property: an associated type of any trait that such an impl requires to be another one is a cause
+//   beside those clauses.
+#[test]
+fn an_impl_for_the_type_leads_to_every_clause() {
+    let node = bound("IsPriced", PLAIN, &[]);
+    let looked_up = bound("ShopNamespace", PLAIN, &[Named("Table")]);
+    let cx = TestFactCx {
+        for_types: vec![node, looked_up],
+        ..program(|_| None)
+    };
+    let follow = |at, bounds| outcome(cx.followable_children(at, None, APP, at, bounds));
+    let clauses = vec![
+        bound("Clone", Named("Spare"), &[]),
+        bound("HasBuilder", PLAIN, &[]),
+        bound("HasName", APP, &[]),
+        bound("HasField", Named("Kind"), &[Named("price")]),
+    ];
+    assert_eq!(follow(node, clauses.clone()), Ok(clauses.clone()));
+    let itself = |cause: &str| Err(vec![cause.to_owned()]);
+    assert_eq!(follow(node, Vec::new()), itself("IsPriced of Plain"));
+    let registered = vec![bound("DefaultImpls1", Named("Spare"), &[])];
+    let cause = itself("ShopNamespace<Table> of Plain");
+    assert_eq!(follow(looked_up, registered), cause);
+    let cx = TestFactCx {
+        mismatches: vec![(node, bound("HasUnit", Named("Spare"), &[]))],
+        ..cx
+    };
+    let NodeStep::<TestFactCx>::DescendBeside(children, own) =
+        cx.followable_children(node, None, APP, node, clauses.clone())
+    else {
+        panic!("the clauses and the mismatch are both followed");
+    };
+    assert_eq!(children, clauses);
+    assert_eq!(causes(&own), ["HasUnit of Spare is no u8"]);
+}
+
+// Property: a requirement on another type, met by a blanket impl alone, leads on to the same trait,
+//   to what belongs to the context, and to a field of the type itself. A provider for another
+//   context, a field of a third type, another data trait, and any other bound are not followed. A
 //   requirement that leads to none of the first kinds is itself the cause.
 #[test]
 fn a_requirement_on_another_type_leads_to_the_context_alone() {
@@ -346,9 +386,11 @@ fn a_requirement_on_another_type_leads_to_the_context_alone() {
         bound("IsPriced", Named("Kind"), &[]),
         bound("HasName", APP, &[]),
         provider(),
+        bound("HasField", PLAIN, &[Named("price")]),
         look_up(Named("Table"), "u8"),
     ];
     let left = [
+        bound("HasField", Named("Spare"), &[Named("price")]),
         bound("Shower", Named("ShowAll"), &[Named("()"), Named("u8")]),
         bound("HasBuilder", PLAIN, &[]),
         bound("Clone", PLAIN, &[]),
@@ -360,6 +402,58 @@ fn a_requirement_on_another_type_leads_to_the_context_alone() {
     assert_eq!(follow(mixed), Ok(followed.to_vec()));
     let cause = vec!["IsPriced of Plain".to_owned()];
     assert_eq!(follow(left.to_vec()), Err(cause));
+}
+
+// Property: a field of the type itself that is of another type is a cause, alone or beside what the
+//   requirement leads to. Any other associated type leaves the requirement as the cause.
+#[test]
+fn a_mistyped_field_of_the_type_itself_is_a_cause() {
+    let node = bound("IsPriced", PLAIN, &[]);
+    let price = |owner| bound("HasField", owner, &[Named("price")]);
+    let name = bound("HasName", APP, &[]);
+    let itself = "IsPriced of Plain";
+    for (required, expected) in [
+        (price(PLAIN), "HasField<price> of Plain is no u8"),
+        (price(Named("Spare")), itself),
+        (bound("HasUnit", PLAIN, &[]), itself),
+    ] {
+        let cx = TestFactCx {
+            mismatches: vec![(node, required)],
+            ..program(|_| None)
+        };
+        let follow = |bounds| cx.followable_children(node, None, APP, node, bounds);
+        assert_eq!(outcome(follow(Vec::new())), Err(vec![expected.to_owned()]));
+        let beside = match follow(vec![name]) {
+            NodeStep::<TestFactCx>::DescendBeside(children, own) => {
+                assert_eq!(children, [name]);
+                causes(&own).concat()
+            }
+            other => {
+                assert_eq!(outcome(other), Ok(vec![name]));
+                itself.to_owned()
+            }
+        };
+        assert_eq!(beside, expected);
+    }
+}
+
+// Property: a type that can have no field, as an enum, keeps the requirement as the cause, whether
+//   a field of it is missing or of another type.
+#[test]
+fn a_type_without_fields_keeps_its_requirement() {
+    for owner in [Named("Kind"), Named("u8")] {
+        let node = bound("IsPriced", owner, &[]);
+        let price = bound("HasField", owner, &[Named("price")]);
+        let cause = vec![format!("{} of {}", node.trait_name, text(owner))];
+        for (mismatches, bounds) in [(vec![], vec![price]), (vec![(node, price)], vec![])] {
+            let cx = TestFactCx {
+                mismatches,
+                ..program(|_| None)
+            };
+            let step = cx.followable_children(node, None, APP, node, bounds);
+            assert_eq!(outcome(step), Err(cause.clone()));
+        }
+    }
 }
 
 // Property: an impl is of no use to a type exactly when it asks that type itself for a data trait

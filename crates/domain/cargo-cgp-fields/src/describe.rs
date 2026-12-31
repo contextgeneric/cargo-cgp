@@ -10,22 +10,27 @@ use crate::code::{
 };
 use crate::{CopiedFieldNotCopy, Field, FieldIssue, FieldTypeMismatch, UnderivedFields};
 
-/// Words a field that is missing or underived.
+/// Words a field that is missing or underived, or that a struct of another crate does not give.
 #[cgp_impl(new DescribeField)]
 impl CauseDescriber<Field> {
     fn describe_cause(&self, cause: &Field) -> String {
         let Field { name, owner, .. } = cause;
-        match cause.issue {
+        match &cause.issue {
             FieldIssue::Missing => format!("missing field `{name}` on `{owner}`"),
             FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => {
                 format!("`HasField` not derived for field `{name}` of `{owner}`")
+            }
+            FieldIssue::Foreign { holder } => {
+                format!(
+                    "the field `{name}` is not available on `{holder}`, a type of another crate"
+                )
             }
         }
     }
 
     fn cause_code(&self, cause: &Field) -> &'static str {
         match cause.issue {
-            FieldIssue::Missing => DEP_MISSING_FIELD,
+            FieldIssue::Missing | FieldIssue::Foreign { .. } => DEP_MISSING_FIELD,
             FieldIssue::Present | FieldIssue::PresentViaDeref { .. } => DEP_UNIMPLEMENTED_ACCESSOR,
         }
     }

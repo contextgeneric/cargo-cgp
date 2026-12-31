@@ -41,6 +41,7 @@ pub mod node_step_types {
     HasDefIdType.DefId,
     HasTyType.Ty,
     HasBoundPartsType.{open BoundParts},
+    HasProjectionMismatchType.{open ProjectionMismatch},
     HasLeafType.Leaf,
     HasChainTypes.{open ChainNode},
     HasFingerprintType.Fingerprint,
@@ -62,6 +63,10 @@ pub mod node_step_types {
     CanCheckDerive,
     CanReadMisdirectedImpl,
     CanFindProjectionMismatch,
+    CanRecognizeNamespace,
+    CanRecognizeFieldAccess,
+    CanRecognizeFieldHolder,
+    CanRecognizeImplSubject,
     CanFindOwnCause,
     CanExplainFailedCheck
 )]
@@ -70,13 +75,15 @@ pub mod select_node_children {
     use cargo_cgp_facts::{
         BoundParts, CanCheckDerive, CanCheckHolds, CanNameDataDerive, CanReadDispatchStep,
         CanReadDispatchWalk, CanReadImplObligations, CanReadTraitRef, CanRecognizeDataTrait,
-        HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
+        CanRecognizeNamespace, HasBoundPartsType, HasDefIdType, HasObligationType,
+        HasProjectionMismatchType, HasTraitRefType, HasTyType, ProjectionMismatch,
     };
     use cargo_cgp_leaf_case::{CanExplainFailedCheck, CanFindOwnCause};
 
     use crate::{
         CanCheckOverflow, CanEndPath, CanFindMissingWiring, CanFindProjectionMismatch,
-        CanJudgeObligation, CanReadMisdirectedImpl, HasFingerprintType, HasNodeStepType,
+        CanJudgeObligation, CanReadMisdirectedImpl, CanRecognizeFieldAccess,
+        CanRecognizeFieldHolder, CanRecognizeImplSubject, HasFingerprintType, HasNodeStepType,
         HasSubResultType, NodeStep, SubResult,
     };
 
@@ -249,19 +256,33 @@ pub mod select_node_children {
             .collect()
     }
 
-    /// What a node that is not descendable does with its `unmet` clauses: it follows the ones
-    /// below, or ends as a terminal leaf.
+    /// What a node that is not descendable does with its `unmet` clauses: it follows all or some of
+    /// them, or ends as a terminal leaf.
     ///
-    /// A foreign-type bound is normally the terminal root cause, and the descent must not wander
-    /// into whatever `std` blanket impl happens to satisfy it. Three exceptions are followed: a
-    /// CGP getter or blanket trait on a non-context type whose blanket impl depends on the
-    /// *context* (so the real cause surfaces and de-duplicates), a same-trait recursion over a
-    /// type-level list (a record's `Cons<..>: HandleMapEntry<..>` whose tail is another
-    /// `Cons<.., Nil>: …`), and the first step of a dispatch walk, which leads an enum of
-    /// extensible data to the variant whose payload lacks the trait. A foreign `f64: FnPtr` step is
-    /// none of these, so the bound stays the leaf, and so is a blanket impl that only reaches
-    /// another context's provider: a dispatch payload missing its own impl of the dispatched trait
-    /// is the cause, not the enum-matching blanket its type cannot use.
+    /// All of them are followed where the impl names the form of the type, as the one for `Json<T>`
+    /// does (`is_met_by_impl_for_type`). It says what such a type needs, so what it lacks is the
+    /// cause, and so is an associated type that the impl requires to be another one than it is. An
+    /// entry of a namespace says nothing of the kind: it is an impl for its key, and a look-up that
+    /// fails there lacks an entry.
+    ///
+    /// A blanket impl takes any type, and `std` has some that only happen to match, as
+    /// `impl<F: FnPtr> Eq for F` does for `f64: Eq`. There the bound itself is normally the cause.
+    /// Only these clauses of a blanket impl are followed:
+    ///
+    /// - a CGP getter or blanket trait on a non-context type whose blanket impl depends on the
+    ///   *context*, so the real cause surfaces and de-duplicates;
+    /// - a field that the type itself should have, as the getter `Request: HasUser` reads one, and
+    ///   the type of such a field (`own_field_mismatch`). `HasField` is CGP's own trait, so no impl
+    ///   of `std` leads there;
+    /// - a same-trait recursion over a type-level list, as a record's
+    ///   `Cons<..>: HandleMapEntry<..>` whose tail is another `Cons<.., Nil>: …`;
+    /// - the first step of a dispatch walk, which leads an enum of extensible data to the variant
+    ///   whose payload lacks the trait.
+    ///
+    /// A foreign `f64: FnPtr` step is none of these, so the bound stays the leaf, and so is a
+    /// blanket impl that only reaches another context's provider: a dispatch payload missing its
+    /// own impl of the dispatched trait is the cause, not the enum-matching blanket its type cannot
+    /// use.
     pub fn followable_children(
         &self,
         erased: Obligation,
@@ -270,23 +291,51 @@ pub mod select_node_children {
         self_fp: Fingerprint,
         unmet: Vec<Obligation>,
     ) -> NodeStep {
-        let this_trait = self.asked_parts(erased).trait_did;
+        let BoundParts {
+            trait_did: this_trait,
+            owner,
+        } = self.asked_parts(erased);
+        let for_type = !self.is_namespace(this_trait) && self.is_met_by_impl_for_type(erased);
+        let has_fields = self.can_have_fields(owner);
         let followable: Vec<_> = unmet
             .into_iter()
             .filter(|nested| {
-                self.asked_parts(*nested).trait_did == this_trait
+                for_type
+                    || self.asked_parts(*nested).trait_did == this_trait
                     || self.is_step_at_variant(*nested)
+                    || (has_fields
+                        && self.is_has_field(*nested)
+                        && self.asked_parts(*nested).owner == owner)
                     || (self.is_context_side(*nested, context)
                         && !self.is_other_context_provider(*nested, context))
             })
             .collect();
-        if followable.is_empty() {
-            let leaf_ref = self.trait_ref_of(erased);
-            return NodeStep::Terminal(
-                self.terminal_result(erased, leaf_ref, parent, context, self_fp),
-            );
+        let leaf_ref = self.trait_ref_of(erased);
+        let mismatch = if for_type {
+            self.projection_mismatch(erased)
+        } else {
+            self.own_field_mismatch(erased)
         }
-        NodeStep::Descend(followable)
+        .map(|mismatch| self.projection_result(erased, leaf_ref, context, mismatch, self_fp));
+        match (followable.is_empty(), mismatch) {
+            (true, None) => {
+                NodeStep::Terminal(self.terminal_result(erased, leaf_ref, parent, context, self_fp))
+            }
+            (true, Some(result)) => NodeStep::Complete(result),
+            (false, None) => NodeStep::Descend(followable),
+            (false, Some(result)) => NodeStep::DescendBeside(followable, result),
+        }
+    }
+
+    /// The field of the type of `erased` that the impl for it requires to be of another type than
+    /// it is. An associated type that is no field of that type is none, and stays with the bound.
+    pub fn own_field_mismatch(&self, erased: Obligation) -> Option<ProjectionMismatch> {
+        let owner = self.asked_parts(erased).owner;
+        let mismatch = self.projection_mismatch(erased)?;
+        (self.is_field_access(mismatch.trait_did)
+            && mismatch.owner == owner
+            && self.can_have_fields(owner))
+        .then_some(mismatch)
     }
 
     /// Whether `pred` is a step of a dispatch walk at a variant that is known. The variants are not

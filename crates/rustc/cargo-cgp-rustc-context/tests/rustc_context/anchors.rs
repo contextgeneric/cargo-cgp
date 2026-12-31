@@ -130,8 +130,8 @@ fn every_but(shut: &[AnchorKind]) -> Vec<usize> {
         .collect()
 }
 
-// Property: a method call (`E0599`) reaches every entry but four: the dispatch-call anchor, which
-// reads only a method the probe did not find, and the three anchors that read a bound.
+// Property: a method call (`E0599`) reaches every entry but three: the dispatch-call anchor, which
+// reads only a method the probe did not find, and the two anchors that read a bound alone.
 #[test]
 fn the_bound_anchors_stay_shut_for_a_method_call() {
     assert_eq!(
@@ -139,7 +139,6 @@ fn the_bound_anchors_stay_shut_for_a_method_call() {
         every_but(&[
             AnchorKind::DispatchCall,
             AnchorKind::BoundCall,
-            AnchorKind::UseSiteBlanketTrait,
             AnchorKind::ForwardingEntry,
         ]),
         "a method call leaves the anchors for a bound and the dispatch call shut",

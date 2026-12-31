@@ -1,38 +1,20 @@
 #![feature(prelude_import)]
-//! Every consumer a use-site failure names gets its chain, sharing one root cause.
+//! A method called on a field access, where the context wires a second component that fails.
 //!
-//! `App` wires two independent components (`CanGreet` and `CanBidFarewell`), whose providers each
-//! read the same `name` field through `HasName`, and `App` does not have that field. Calling either
-//! method fails as a use-site `E0599`. The call sits on a field access, which the call-site anchor
-//! does not type. The use-site anchor reads it instead and walks *every* component the context
-//! wires, so both fail and both are named in the `[CGP-E001]` header.
+//! `App` lacks the field `name`, which the provider of `CanGreet` reads, and the field `parting`,
+//! which the provider of `CanBidFarewell` reads. The program calls `greet` alone. Wiring is lazy,
+//! so the second component is no error until something needs it.
 //!
-//! Pins that both then appear in the note. The anchor unions the two walks' causes, which name one
-//! shared leaf, and `Causes::union` folds them into a single cause holding *both* routes, where
-//! de-duplicating by leaf and discarding the duplicate's paths would leave the header promising two
-//! failing consumers and the note accounting for one. The two chains converge on the shared
-//! `HasName` hop, so the second `(*)`-truncates there. The note draws the two chains as the
-//! branches of one root branch. The check-entry counterpart of this shape is `parallel_consumers`.
+//! The call-site anchor does not type a field access. The use-site anchor reads the error instead,
+//! and takes the context from the note at the definition of `App`. The method's name still says
+//! which component the call needs, so the block names the field `name` and the chain of `CanGreet`,
+//! and neither `parting` nor `CanBidFarewell`.
 //!
-//! CGP error class:
-//! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md
+//! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::prelude::*;
-pub trait HasName {
-    fn name(&self) -> &str;
-}
-impl<__Context__> HasName for __Context__
-where
-    __Context__: HasField<Symbol!("name"), Value = String>,
-{
-    fn name(&self) -> &str {
-        ::core::convert::AsRef::as_ref(
-            HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("name")>),
-        )
-    }
-}
 pub trait CanGreet {
     fn greet(&self) -> String;
 }
@@ -103,17 +85,23 @@ where
 {}
 impl<__Context__> Greeter<__Context__> for GreetWithName
 where
-    __Context__: HasName,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn greet(__context__: &__Context__) -> String {
+        let name: &str = ::core::convert::AsRef::as_ref(
+            HasField::get_field(
+                __context__,
+                ::core::marker::PhantomData::<Symbol!("name")>,
+            ),
+        );
         ::alloc::__export::must_use({
-            ::alloc::fmt::format(format_args!("Hello, {0}!", __context__.name()))
+            ::alloc::fmt::format(format_args!("Hello, {0}!", name))
         })
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for GreetWithName
 where
-    __Context__: HasName,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `GreetWithName` for [`Greeter`].
 pub struct GreetWithName;
@@ -185,22 +173,29 @@ where
     >>::Delegate: IsProviderFor<FarewellComponent, __Context__, ()>
         + Farewell<__Context__>,
 {}
-impl<__Context__> Farewell<__Context__> for FarewellWithName
+impl<__Context__> Farewell<__Context__> for FarewellWithParting
 where
-    __Context__: HasName,
+    __Context__: HasField<Symbol!("parting"), Value: ::core::convert::AsRef<str>>,
 {
     fn farewell(__context__: &__Context__) -> String {
+        let parting: &str = ::core::convert::AsRef::as_ref(
+            HasField::get_field(
+                __context__,
+                ::core::marker::PhantomData::<Symbol!("parting")>,
+            ),
+        );
         ::alloc::__export::must_use({
-            ::alloc::fmt::format(format_args!("Goodbye, {0}!", __context__.name()))
+            ::alloc::fmt::format(format_args!("Goodbye, and {0}!", parting))
         })
     }
 }
-impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for FarewellWithName
+impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()>
+for FarewellWithParting
 where
-    __Context__: HasName,
+    __Context__: HasField<Symbol!("parting"), Value: ::core::convert::AsRef<str>>,
 {}
-///Provider `FarewellWithName` for [`Farewell`].
-pub struct FarewellWithName;
+///Provider `FarewellWithParting` for [`Farewell`].
+pub struct FarewellWithParting;
 pub struct App {
     pub age: u8,
 }
@@ -232,14 +227,14 @@ where
     GreetWithName: IsProviderFor<GreeterComponent, __Context__, __Params__>,
 {}
 impl DelegateComponent<FarewellComponent> for App {
-    type Delegate = FarewellWithName;
+    type Delegate = FarewellWithParting;
 }
 impl<
     __Context__,
     __Params__: ?Sized,
 > IsProviderFor<FarewellComponent, __Context__, __Params__> for App
 where
-    FarewellWithName: IsProviderFor<FarewellComponent, __Context__, __Params__>,
+    FarewellWithParting: IsProviderFor<FarewellComponent, __Context__, __Params__>,
 {}
 pub struct Holder {
     pub app: App,

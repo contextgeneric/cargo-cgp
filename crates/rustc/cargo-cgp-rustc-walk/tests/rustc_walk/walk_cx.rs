@@ -7,10 +7,10 @@ use cargo_cgp_facts::{
     BoundPartsReaderComponent, ComponentKeyReaderComponent, DataDeriveNamerComponent,
     DataTraitRecognizerComponent, DeriveCheckerComponent, DispatchStepReaderComponent,
     DispatchWalkReaderComponent, HasObligationType, HasProjectionMismatchType, HasTraitRefType,
-    HasTyType, HoldsCheckerComponent, ImplObligationReaderComponent, NilRecognizerComponent,
-    ObligationBuilderComponent, ProjectionMismatch, ProviderContextReaderComponent,
-    ProviderTraitFinderComponent, RedirectRecognizerComponent, TraitRefReaderComponent,
-    TyPrinterComponent,
+    HasTyType, HoldsCheckerComponent, ImplObligationReaderComponent, NamespaceRecognizerComponent,
+    NilRecognizerComponent, ObligationBuilderComponent, ProjectionMismatch,
+    ProviderContextReaderComponent, ProviderTraitFinderComponent, RedirectRecognizerComponent,
+    TraitRefReaderComponent, TyPrinterComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_leaf_case::{
@@ -26,20 +26,23 @@ use cargo_cgp_rustc_handle::{BindBound, ReadBoundParts, ReadContextArgument, Rus
 use cargo_cgp_rustc_keys::{PrintErasedTy, RecognizeRedirectLookup};
 use cargo_cgp_rustc_labels::{LabelByTrait, RenderTraitGenerics};
 use cargo_cgp_rustc_misdirected_impls::ReadMisdirectedClauses;
+use cargo_cgp_rustc_namespaces::RecognizeNamespaceByImpls;
 use cargo_cgp_rustc_partial::ReadPresenceMarkers;
 use cargo_cgp_rustc_solver::{
-    AskSolver, AskSolverForOverflow, CheckProjectionsOfImpl, MatchImplHeader, SkipObligationBinder,
+    AskSolver, AskSolverForOverflow, CheckProjectionsOfImpl, MatchImplHeader, ReadImplSubject,
+    SkipObligationBinder,
 };
 use cargo_cgp_rustc_spine::RecognizeNilByDefId;
 use cargo_cgp_rustc_walk::{
     CompareParts, CountParts, EraseRegions, FindErrorType, FindPlaceholder, HashNode,
-    HashObligation, NodeKey, ReadAdtHead, RecognizeCheckTraits, RecognizeDelegateComponent,
-    RecognizeHasField, TrimUnknownTail,
+    HashObligation, NodeKey, ReadAdtHead, ReadHolderKind, RecognizeCheckTraits,
+    RecognizeDelegateComponent, RecognizeHasField, TrimUnknownTail,
 };
 use cargo_cgp_rustc_wired_types::RecognizeContextAdt;
 use cargo_cgp_walk::{
     ContextRecognizerComponent, DepthCapGetterComponent, FieldAccessRecognizerComponent,
-    FingerprintTypeProviderComponent, HasNodeKeyType, HasSubResultType, LifetimeEraserComponent,
+    FieldHolderRecognizerComponent, FingerprintTypeProviderComponent, HasNodeKeyType,
+    HasSubResultType, ImplSubjectRecognizerComponent, LifetimeEraserComponent,
     MisdirectedImplReaderComponent, NodeKeeper, NodeKeeperComponent, NodeKeyBuilderComponent,
     NodeKeyTypeProviderComponent, ObligationComparerComponent, ObligationFingerprinterComponent,
     ObligationLabelerComponent, ObligationMeasurerComponent, OpenLookupTrimmerComponent,
@@ -79,11 +82,14 @@ delegate_components! {
         DispatchWalkReaderComponent: ReadWalkName,
         FailedCheckExplainerComponent: NameRequirement,
         FieldAccessRecognizerComponent: RecognizeHasField,
+        FieldHolderRecognizerComponent: ReadHolderKind,
         HoldsCheckerComponent: AskSolver,
         ImplObligationReaderComponent: MatchImplHeader,
+        ImplSubjectRecognizerComponent: ReadImplSubject,
         LeafCaseClassifierComponent: NameRequirement,
         LifetimeEraserComponent: EraseRegions,
         MisdirectedImplReaderComponent: ReadMisdirectedClauses,
+        NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
         NilRecognizerComponent: RecognizeNilByDefId,
         NodeKeeperComponent: KeepNothing,
         NodeKeyBuilderComponent: HashNode,

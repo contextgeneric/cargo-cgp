@@ -4,7 +4,7 @@ use cargo_cgp_facts::{HasTraitRefType, HasTyType};
 use cargo_cgp_fields::{RequiredFieldTypeReader, RequiredFieldTypeReaderComponent};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_misdirected_impls::misdirected_impl_clauses;
-use cargo_cgp_rustc_solver::{impls_concrete_first, match_impl};
+use cargo_cgp_rustc_solver::{match_impl, matched_impl};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
@@ -29,21 +29,18 @@ pub fn required_field_type<'tcx>(
     if let Some(clauses) = misdirected_impl_clauses(tcx, parent) {
         return required_type_in(tcx, clauses, leaf);
     }
-    for impl_did in impls_concrete_first(tcx, parent.def_id) {
-        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        let ocx = ObligationCtxt::new(&infcx);
-        // `parent` carries no bound variables (checked above), so its binder is a dummy.
-        let Some(impl_args) = match_impl(&ocx, ty::Binder::dummy(parent), impl_did) else {
-            continue;
-        };
-        let clauses = tcx
-            .clauses_of(impl_did)
-            .instantiate(tcx, impl_args)
-            .into_iter()
-            .map(|(clause, _)| infcx.deeply_resolve_ignoring_regions(clause.skip_norm_wip()));
-        return required_type_in(tcx, clauses, leaf);
-    }
-    None
+    // `parent` carries no bound variables (checked above), so its binder is a dummy.
+    let parent = ty::Binder::dummy(parent);
+    let impl_did = matched_impl(tcx, parent)?;
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let impl_args = match_impl(&ocx, parent, impl_did)?;
+    let clauses = tcx
+        .clauses_of(impl_did)
+        .instantiate(tcx, impl_args)
+        .into_iter()
+        .map(|(clause, _)| infcx.deeply_resolve_ignoring_regions(clause.skip_norm_wip()));
+    required_type_in(tcx, clauses, leaf)
 }
 
 /// Matches the impl and reads its clauses, as [`required_field_type`] does.

@@ -1,0 +1,17 @@
+error[E0271]: [CGP-E005] associated type `Item` of `Iterator` on `std::vec::IntoIter<u16>` is `u16`, but `u8` is required
+  --> src/main.rs:65:9
+   |
+65 |         RequestHandlerComponent: Rows<IntoIter<u16>, Receipt>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E117] the trait bound `Receipt: Serialize` is not satisfied
+             - [CGP-E116] associated type `Item` of `Iterator` on `std::vec::IntoIter<u16>` is `u16`, but `u8` is required
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Rows<std::vec::IntoIter<u16>, Receipt>>` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestHandler<Rows<std::vec::IntoIter<u16>, Receipt>>` with context `App` for provider `RespondWithRequest`
+               └─ [CGP-E104] trait impl `IntoResponse` for `Rows<std::vec::IntoIter<u16>, Receipt>`
+                 ├─ [CGP-E117] the trait bound `Receipt: Serialize` is not satisfied
+                 └─ [CGP-E116] associated type `Item` of `Iterator` on `std::vec::IntoIter<u16>` is `u16`, but `u8` is required
+
+For more information about this error, try `rustc --explain E0271`.

@@ -14,9 +14,12 @@ categories   = { workspace = true }
 [dependencies]
 cgp = { workspace = true }
 cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
 cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-method-calls = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
 
 [dev-dependencies]
 # The compilation that a test of a reader runs.

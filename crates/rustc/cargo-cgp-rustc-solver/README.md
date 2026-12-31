@@ -39,8 +39,9 @@ with_subject(program, "Subject = u8", |tcx, byte, _| {
 });
 ```
 
-An impl for the type itself is read before one for a type parameter, as the wiring of a provider
-needs. `projected_type` gives the type that an associated type stands for, and
+Several impls can match one type, when a bound of one of them fails for it. `matched_impl` then
+chooses the one with the most special header, such as one for the type itself before one for a type
+parameter. `projected_type` gives the type that an associated type stands for, and
 `projection_mismatch` finds one that is another type than the impl requires. `has_instance` tells
 whether a type with parameters, such as `Vec<T>`, is a given type for some choice of them.
 

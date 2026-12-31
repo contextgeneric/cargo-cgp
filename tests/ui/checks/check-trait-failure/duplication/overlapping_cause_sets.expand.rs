@@ -3,19 +3,15 @@
 //!
 //! One omitted wiring entry (a single generic key covering every element type) is reached at two
 //! instantiations, so it surfaces as two distinct missing-delegate root causes. Each
-//! `check_components!` entry reaches one of the two. The call sits on a field access, which the
-//! call-site anchor does not type. The use-site anchor therefore reads it and walks every wired
-//! component, which reaches both. No two of those three cause sets are equal, so grouping failures
-//! by an *identical* cause set left one mistake reported as three blocks, and the use-site block
-//! fared worst, because its two top-level roots were exactly the consumers the check blocks had
-//! already drawn, so its chain was fully elided against them and it degenerated to a bare
-//! `root causes:` list with no dependency chain at all, on the one diagnostic sitting on code the
-//! programmer wrote.
+//! `check_components!` entry reaches one of the two, and the call of `report_both` reaches both. No
+//! two of those three cause sets are equal, so a grouping by an *identical* cause set would report
+//! one mistake as three blocks. The block at the call would be the worst of them: its roots are the
+//! ones that the check blocks have drawn, so its own chain would be cut short against theirs, on
+//! the one diagnostic at code that the programmer wrote.
 //!
-//! Pins the shared-cause grouping that replaced it: the three failures form one group because each
-//! shares a cause with the union block, so a single `[CGP-E001]` block names both affected
-//! consumers, points at all three sites (the first as its caret), lists both causes, and renders
-//! both chains.
+//! Pins the grouping by a shared cause: each of the three failures shares a cause with another, so
+//! a single `[CGP-E001]` block names the affected consumers, points at all three sites (the first
+//! as its caret), lists both causes, and renders the chains.
 //!
 //! Reproduces the [check-trait failure] class.
 //!
@@ -290,6 +286,90 @@ where
 {}
 ///Provider `ReportSecond` for [`SecondReporter`].
 pub struct ReportSecond;
+pub trait CanReportBoth {
+    fn report_both(&self) -> String;
+}
+impl<__Context__> CanReportBoth for __Context__
+where
+    __Context__: BothReporter<__Context__>,
+{
+    fn report_both(&self) -> String {
+        <__Context__ as BothReporter<__Context__>>::report_both(self)
+    }
+}
+///Provider trait for [`CanReportBoth`]. A provider imports this trait's component key, [`BothReporterComponent`], beside it.
+pub trait BothReporter<
+    __Context__,
+>: IsProviderFor<BothReporterComponent, __Context__, ()> {
+    fn report_both(__context__: &__Context__) -> String;
+}
+impl<__Provider__, __Context__> BothReporter<__Context__> for __Provider__
+where
+    __Provider__: DelegateComponent<BothReporterComponent>
+        + IsProviderFor<BothReporterComponent, __Context__, ()>,
+    <__Provider__ as DelegateComponent<
+        BothReporterComponent,
+    >>::Delegate: BothReporter<__Context__>,
+{
+    fn report_both(__context__: &__Context__) -> String {
+        <<__Provider__ as DelegateComponent<
+            BothReporterComponent,
+        >>::Delegate as BothReporter<__Context__>>::report_both(__context__)
+    }
+}
+///Component marker for [`CanReportBoth`].
+pub struct BothReporterComponent;
+impl<__Context__> BothReporter<__Context__> for UseContext
+where
+    __Context__: CanReportBoth,
+{
+    fn report_both(__context__: &__Context__) -> String {
+        <__Context__ as CanReportBoth>::report_both(__context__)
+    }
+}
+impl<__Context__> IsProviderFor<BothReporterComponent, __Context__, ()> for UseContext
+where
+    __Context__: CanReportBoth,
+{}
+impl<__Context__, __Components__, __Path__> BothReporter<__Context__>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<__Path__>>::Delegate: BothReporter<__Context__>,
+{
+    fn report_both(__context__: &__Context__) -> String {
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as BothReporter<__Context__>>::report_both(__context__)
+    }
+}
+impl<
+    __Context__,
+    __Components__,
+    __Path__,
+> IsProviderFor<BothReporterComponent, __Context__, ()>
+for RedirectLookup<__Components__, __Path__>
+where
+    __Components__: DelegateComponent<__Path__>,
+    <__Components__ as DelegateComponent<
+        __Path__,
+    >>::Delegate: IsProviderFor<BothReporterComponent, __Context__, ()>
+        + BothReporter<__Context__>,
+{}
+impl<__Context__> BothReporter<__Context__> for ReportBoth
+where
+    __Context__: CanEncode<Element<u32>> + CanEncode<Element<u64>>,
+{
+    fn report_both(__context__: &__Context__) -> String {
+        __context__.encode(&Element(1u32)) + &__context__.encode(&Element(2u64))
+    }
+}
+impl<__Context__> IsProviderFor<BothReporterComponent, __Context__, ()> for ReportBoth
+where
+    __Context__: CanEncode<Element<u32>> + CanEncode<Element<u64>>,
+{}
+///Provider `ReportBoth` for [`BothReporter`].
+pub struct ReportBoth;
 pub struct App;
 impl DelegateComponent<EncoderComponent> for App {
     type Delegate = RedirectLookup<App, Path!(@EncoderComponent)>;
@@ -323,6 +403,16 @@ impl<
 > IsProviderFor<SecondReporterComponent, __Context__, __Params__> for App
 where
     ReportSecond: IsProviderFor<SecondReporterComponent, __Context__, __Params__>,
+{}
+impl DelegateComponent<BothReporterComponent> for App {
+    type Delegate = ReportBoth;
+}
+impl<
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<BothReporterComponent, __Context__, __Params__> for App
+where
+    ReportBoth: IsProviderFor<BothReporterComponent, __Context__, __Params__>,
 {}
 impl<
     __Wildcard__,
@@ -377,5 +467,5 @@ pub struct Holder {
 }
 fn main() {
     let holder = Holder { app: App };
-    let _ = holder.app.report_first();
+    let _ = holder.app.report_both();
 }

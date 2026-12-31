@@ -1,9 +1,9 @@
 //! Deciding why a field that is required is not there.
 
-use cargo_cgp_facts::{CanPrintTy, HasTyType};
+use cargo_cgp_facts::{CanPrintTy, CanRecognizeLocalType, HasTyType};
 use cgp::prelude::*;
 
-use crate::{CanFindDeclaredField, CanReadDerefTarget, FieldIssue};
+use crate::{CanFindDeclaredField, CanReadDerefTarget, CanRecognizeNamedFields, FieldIssue};
 
 /// How many `Deref` targets the search for a field follows, so that two types that each dereference
 /// to the other cannot make it loop.
@@ -21,23 +21,38 @@ pub fn deref_chain(&self, owner: Ty) -> Vec<Ty> {
 
 /// Why `owner` does not give the field `name` through `HasField`.
 ///
-/// Postcondition:
+/// Postcondition: the holder is the first type that declares the field, among `owner` and those
+/// that it reaches by dereferencing up to 16 times, or `owner` where none does. The issue is
 ///
-/// - [`Present`](FieldIssue::Present) exactly when `owner` declares the field itself;
-/// - otherwise [`PresentViaDeref`](FieldIssue::PresentViaDeref) with the first type that declares
-///   it, among those that `owner` reaches by dereferencing up to 16 times;
-/// - otherwise [`Missing`](FieldIssue::Missing).
+/// - [`Foreign`](FieldIssue::Foreign) exactly when the holder is a struct with named fields that
+///   another crate defines;
+/// - otherwise [`Missing`](FieldIssue::Missing) when no type declares the field;
+/// - otherwise [`Present`](FieldIssue::Present) when the holder is `owner`, and
+///   [`PresentViaDeref`](FieldIssue::PresentViaDeref) when it is another type.
 ///
 /// Precondition: that of [`CanPrintTy`].
 #[cgp_fn(CanFindFieldIssue)]
-#[uses(CanFindDeclaredField, CanListDerefChain, CanPrintTy)]
+#[uses(
+    CanFindDeclaredField,
+    CanListDerefChain,
+    CanRecognizeNamedFields,
+    CanRecognizeLocalType,
+    CanPrintTy
+)]
 #[use_type(HasTyType.Ty)]
 pub fn field_issue(&self, owner: Ty, name: &str) -> FieldIssue {
     let chain = self.deref_chain(owner);
-    match chain.iter().position(|ty| self.declares_field(*ty, name)) {
+    let declaring = chain.iter().position(|ty| self.declares_field(*ty, name));
+    let holder = chain[declaring.unwrap_or(0)];
+    if self.has_named_fields(holder) && !self.is_local_type(holder) {
+        return FieldIssue::Foreign {
+            holder: self.print_ty(holder),
+        };
+    }
+    match declaring {
         Some(0) => FieldIssue::Present,
-        Some(at) => FieldIssue::PresentViaDeref {
-            target: self.print_ty(chain[at]),
+        Some(_) => FieldIssue::PresentViaDeref {
+            target: self.print_ty(holder),
         },
         None => FieldIssue::Missing,
     }

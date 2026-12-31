@@ -1,0 +1,26 @@
+error[E0277]: [CGP-E001] missing field `name` on `Guest`
+  --> src/main.rs:67:16
+   |
+67 |     host.visit(guest);
+   |                ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `Guest`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Guest`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Guest` for provider `GreetByName`
+               └─ [CGP-E110] missing field `name` on `Guest`
+   = help: add the field `name` to `Guest`
+
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Stranger`
+  --> src/main.rs:68:20
+   |
+68 |     host.visit_any(stranger);
+   |                    ^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Stranger`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Stranger`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Stranger`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Stranger`
+
+For more information about this error, try `rustc --explain E0277`.

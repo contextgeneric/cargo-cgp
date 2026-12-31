@@ -2,8 +2,9 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasObligationType, HasTyType};
 use cargo_cgp_walk::{
-    ObligationComparer, ObligationComparerComponent, ObligationMeasurer,
-    ObligationMeasurerComponent, TypeHeadReader, TypeHeadReaderComponent,
+    FieldHolderRecognizer, FieldHolderRecognizerComponent, ObligationComparer,
+    ObligationComparerComponent, ObligationMeasurer, ObligationMeasurerComponent, TypeHeadReader,
+    TypeHeadReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_data_structures::fx::FxHashMap;
@@ -18,6 +19,16 @@ use rustc_span::def_id::DefId;
 impl<'tcx> TypeHeadReader {
     fn type_head(&self, ty: Ty) -> Option<DefId> {
         ty.ty_adt_def().map(|adt| adt.did())
+    }
+}
+
+/// Reads the kind of the declaration, behind any number of references.
+#[cgp_impl(new ReadHolderKind)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> FieldHolderRecognizer {
+    fn can_have_fields(&self, ty: Ty) -> bool {
+        let declared = ty.peel_refs().ty_adt_def();
+        declared.is_some_and(|adt| adt.is_struct())
     }
 }
 

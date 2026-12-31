@@ -1,0 +1,81 @@
+error[E0277]: the trait bound `GreetName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:44:9
+   |
+44 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetName`
+  --> src/main.rs:24:16
+   |
+24 | #[cgp_impl(new GreetName)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetName`
+  --> src/main.rs:25:1
+   |
+24 |   #[cgp_impl(new GreetName)]
+   |   --------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+25 | / impl Greeter {
+26 | |     fn greet(&self, #[implicit] name: &str) -> String {
+27 | |         name.to_owned()
+28 | |     }
+29 | | }
+   | |_^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:42:1
+   |
+42 | / check_components! {
+43 | |     App {
+44 | |         GreeterComponent,
+45 | |     }
+46 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `App` doesn't implement `std::fmt::Display`
+  --> src/main.rs:51:10
+   |
+51 |     show(&app);
+   |     ---- ^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `App`
+  --> src/main.rs:32:1
+   |
+32 | pub struct App {
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `show`
+  --> src/main.rs:48:12
+   |
+48 | fn show<T: Display>(_value: &T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+error[E0599]: the method `clone` exists for struct `Vec<App>`, but its trait bounds were not satisfied
+   --> src/main.rs:52:23
+    |
+ 32 | pub struct App {
+    | -------------- doesn't satisfy `App: Clone`
+...
+ 52 |     let _ = vec![app].clone();
+    |                       ^^^^^ method cannot be called on `Vec<App>` due to unsatisfied trait bounds
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:449:1
+    |
+449 | pub struct Vec<T, #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global> {
+    | ------------------------------------------------------------------------------------------------ doesn't satisfy `Vec<App>: Clone`
+    |
+    = note: the following trait bounds were not satisfied:
+            `App: Clone`
+            which is required by `Vec<App>: Clone`
+help: consider annotating `App` with `#[derive(Clone)]`
+    |
+ 32 + #[derive(Clone)]
+ 33 | pub struct App {
+    |
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

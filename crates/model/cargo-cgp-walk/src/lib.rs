@@ -6,9 +6,11 @@ mod children;
 mod context;
 mod depth_cap;
 mod dispatch_step;
+mod field_holder;
 mod first_round;
 mod growth;
 mod identity;
+mod impl_subject;
 mod known_loops;
 mod label;
 mod machinery;
@@ -33,6 +35,9 @@ pub use children::{CanSelectChildren, HasNodeStepType, NodeStep};
 pub use context::{CanRecognizeContext, ContextRecognizer, ContextRecognizerComponent};
 pub use depth_cap::{DepthCapGetter, DepthCapGetterComponent, HasDepthCap, MAX_DEPTH, UseMaxDepth};
 pub use dispatch_step::CanNameDispatchStep;
+pub use field_holder::{
+    CanRecognizeFieldHolder, FieldHolderRecognizer, FieldHolderRecognizerComponent,
+};
 pub use first_round::first_round_causes;
 pub use growth::{CanFollowGrowth, GROWING_ROUNDS, GROWTH_WINDOW, MAX_GROWTH, MAX_SIZE};
 pub use identity::{
@@ -40,6 +45,9 @@ pub use identity::{
     FingerprintTypeProviderComponent, HasFingerprintType, HasNodeKeyType, LifetimeEraser,
     LifetimeEraserComponent, NodeKeyBuilder, NodeKeyBuilderComponent, NodeKeyTypeProvider,
     NodeKeyTypeProviderComponent, ObligationFingerprinter, ObligationFingerprinterComponent,
+};
+pub use impl_subject::{
+    CanRecognizeImplSubject, ImplSubjectRecognizer, ImplSubjectRecognizerComponent,
 };
 pub use known_loops::{
     IRREGULAR_REPEATS, KnownLoop, KnownLoops, LoopEnd, Stage, WHOLE_ROUNDS, loop_at_end,

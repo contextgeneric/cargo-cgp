@@ -1,0 +1,23 @@
+error[E0277]: [CGP-E003] the field `len` is not available on `Vec<u8>`, a type of another crate
+  --> src/main.rs:33:21
+   |
+33 |     app.count_items(list);
+   |                     ^^^^
+   |
+   = note: root cause: [CGP-E110] the field `len` is not available on `Vec<u8>`, a type of another crate
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `CountItems<Vec<u8>>` for `App`
+             └─ [CGP-E110] the field `len` is not available on `Vec<u8>`, a type of another crate
+
+error[E0277]: [CGP-E003] the field `title` is not available on `Person`, a type of another crate
+  --> src/main.rs:34:22
+   |
+34 |     app.greet_titled(guest);
+   |                      ^^^^^
+   |
+   = note: root cause: [CGP-E110] the field `title` is not available on `Person`, a type of another crate
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `GreetTitled<Person>` for `App`
+             └─ [CGP-E110] the field `title` is not available on `Person`, a type of another crate
+
+For more information about this error, try `rustc --explain E0277`.

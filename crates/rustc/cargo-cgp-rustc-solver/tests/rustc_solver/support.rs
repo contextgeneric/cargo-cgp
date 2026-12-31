@@ -8,11 +8,11 @@ use cargo_cgp_facts::{
 use cargo_cgp_rustc_handle::{ReadBoundParts, ReadContextArgument, RustcFactTypes};
 use cargo_cgp_rustc_solver::{
     AskSolver, AskSolverUnder, CheckProjectionsOfImpl, MatchImplHeader, NormalizeProjection,
-    SkipObligationBinder,
+    ReadImplSubject, SkipObligationBinder,
 };
 use cargo_cgp_rustc_testing::bound_on;
 pub use cargo_cgp_rustc_testing::trait_named;
-use cargo_cgp_walk::ProjectionMismatchFinderComponent;
+use cargo_cgp_walk::{ImplSubjectRecognizerComponent, ProjectionMismatchFinderComponent};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 use rustc_span::def_id::DefId;
@@ -35,6 +35,7 @@ delegate_components! {
         HoldsUnderCheckerComponent: AskSolverUnder,
         ProjectionResolverComponent: NormalizeProjection,
         ImplObligationReaderComponent: MatchImplHeader,
+        ImplSubjectRecognizerComponent: ReadImplSubject,
         TraitRefReaderComponent: SkipObligationBinder,
         ProjectionMismatchFinderComponent: CheckProjectionsOfImpl,
     }

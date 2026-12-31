@@ -23,5 +23,7 @@ pub use identity::{EraseRegions, HashNode, HashObligation};
 pub use machinery::{RecognizeCheckTraits, RecognizeDelegateComponent, RecognizeHasField};
 pub use node_key::{NodeKey, pred_fingerprint};
 pub use open_lookup::{TrimUnknownTail, trim_open_lookup};
-pub use type_shape::{CompareParts, CountParts, ReadAdtHead, is_held_in, written_size};
+pub use type_shape::{
+    CompareParts, CountParts, ReadAdtHead, ReadHolderKind, is_held_in, written_size,
+};
 pub use unsettled::{FindErrorType, FindPlaceholder};

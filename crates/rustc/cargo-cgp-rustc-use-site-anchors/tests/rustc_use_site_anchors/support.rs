@@ -8,6 +8,7 @@ use cargo_cgp_rustc_testing::{place_of, with_resolved_tcx};
 use cargo_cgp_rustc_walk::ResolveLeaves;
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
+use rustc_errors::ErrCode;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
 use rustc_span::Span;
@@ -82,8 +83,21 @@ impl<'tcx> Program<'tcx, '_> {
     where
         Anchor: AnchorResolver<StartCx<'tcx>>,
     {
+        self.read_code::<Anchor>(None, primary, notes)
+    }
+
+    /// What [`read`](Self::read) gives, for an error with the code `code`.
+    pub fn read_code<Anchor>(
+        &self,
+        code: Option<ErrCode>,
+        primary: Span,
+        notes: &[Span],
+    ) -> Option<Resolved>
+    where
+        Anchor: AnchorResolver<StartCx<'tcx>>,
+    {
         let input = AnchorInput {
-            code: None,
+            code,
             primary_span: primary,
             primary_spans: &[primary],
             spans: [&[primary], notes].concat(),

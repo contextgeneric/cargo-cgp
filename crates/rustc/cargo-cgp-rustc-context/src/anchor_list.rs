@@ -36,7 +36,8 @@ pub type Anchors = Product![
     // the use-site anchors, which take the context from the spans and guess the obligation.
     CallSite,
     // A use-site failure whose call the call-site anchor cannot type, such as a call on a field
-    // access: the context comes from the diagnostic's spans.
+    // access: the context comes from the diagnostic's spans, and the component from the called
+    // method or from a span on one of its traits.
     UseSite,
     // A namespace-joined context's wiring lives in the namespace, not its own `DelegateComponent`
     // impls, so the re-check above finds nothing; the consumer trait the diagnostic names leads
@@ -60,7 +61,8 @@ pub type Anchors = Product![
     // associated type the bound's impl constrains.
     BoundCall,
     // A `#[cgp_fn]` / `#[blanket_trait]` blanket trait the diagnostic names in its spans, required
-    // through a `where` bound or supertrait rather than a direct call.
+    // through a `where` bound or supertrait, or by a direct call that the call-site anchor cannot
+    // type.
     UseSiteBlanketTrait,
     // A `Key -> Table` wiring entry whose table lacks the key: the compiler reports the entry's own
     // forwarding bound, and the consumer the entry wires names the cause.

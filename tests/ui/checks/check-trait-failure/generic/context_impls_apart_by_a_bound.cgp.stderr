@@ -1,0 +1,20 @@
+error[E0277]: [CGP-E001] the trait bound `Meter: Printable` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+70 |         StopperComponent,
+   |         ---------------- also required here
+   |
+   = note: root cause: [CGP-E117] the trait bound `Meter: Printable` is not satisfied
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanGreet` for context `App<Local, Meter>`
+             │ └─ [CGP-E102] provider trait impl `Greeter` with context `App<Local, Meter>` for provider `GreetRendered`
+             │   └─ [CGP-E104] trait impl `RenderOne` for `App<Local, Meter>`
+             │     └─ [CGP-E117] the trait bound `Meter: Printable` is not satisfied
+             └─ [CGP-E101] consumer trait impl `CanStop` for context `App<Local, Meter>`
+               └─ [CGP-E102] provider trait impl `Stopper` with context `App<Local, Meter>` for provider `StopRendered`
+                 └─ [CGP-E104] trait impl `RenderTwo` for `App<Local, Meter>`
+                   └─ [CGP-E117] the trait bound `Meter: Printable` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

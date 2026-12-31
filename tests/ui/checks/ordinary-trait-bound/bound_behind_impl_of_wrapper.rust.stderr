@@ -1,0 +1,44 @@
+error[E0277]: the trait bound `Receipt: Serialize` is not satisfied
+  --> src/main.rs:58:9
+   |
+58 |         RequestHandlerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Serialize` is not implemented for `Receipt`
+  --> src/main.rs:46:1
+   |
+46 | pub struct Receipt;
+   | ^^^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:14:1
+   |
+14 | pub trait Serialize {
+   | ^^^^^^^^^^^^^^^^^^^
+note: required for `Json<Receipt>` to implement `IntoResponse`
+  --> src/main.rs:24:23
+   |
+24 | impl<Body: Serialize> IntoResponse for Json<Body> {
+   |            ---------  ^^^^^^^^^^^^     ^^^^^^^^^^
+   |            |
+   |            unsatisfied trait bound introduced here
+note: required for `RespondWith<Receipt>` to implement `IsProviderFor<RequestHandlerComponent, App>`
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new RespondWith<Body>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+38 |     Json<Body>: IntoResponse,
+   |                 ------------ unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<RequestHandlerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:56:1
+   |
+56 | / check_components! {
+57 | |     App {
+58 | |         RequestHandlerComponent,
+59 | |     }
+60 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
