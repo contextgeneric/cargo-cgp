@@ -1,9 +1,8 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_facts::{
-    ComponentParamsReader, ComponentParamsReaderComponent, DefIdTypeProviderComponent,
-    HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, KeyDescriber,
-    KeyDescriberComponent, NilRecognizer, NilRecognizerComponent, PathSplitter,
+    DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType,
+    KeyDescriber, KeyDescriberComponent, NilRecognizer, NilRecognizerComponent, PathSplitter,
     PathSplitterComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
     TyTypeProviderComponent, TypeNamer, TypeNamerComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
@@ -11,7 +10,6 @@ use cargo_cgp_facts::{
 use cargo_cgp_wiring::{
     HasNamespaceLookupType, NamespaceLookup, NamespaceLookupReader, NamespaceLookupReaderComponent,
     PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
-    SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -78,7 +76,7 @@ pub struct TestFactCx {
     pub entries: Vec<WiringEntry<TestFactCx>>,
 }
 
-/// The component of the tests that takes parameters, `Style` and `Shape`.
+/// The component of the tests that registers no path.
 pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 
 /// Two components that register a path in `DefaultNamespace`.
@@ -146,30 +144,6 @@ impl PathRenderer {
         match path {
             TestTy::Path(segments) => spell_path(segments),
             _ => None,
-        }
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy})]
-impl ComponentParamsReader {
-    fn component_params(&self, key: Ty) -> Vec<String> {
-        if key == DRAWER {
-            vec!["Style".to_owned(), "Shape".to_owned()]
-        } else {
-            Vec::new()
-        }
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy})]
-impl SegmentComparer {
-    fn compare_segments(&self, wired: Ty, missing: Ty) -> WiredSegment {
-        match wired {
-            TestTy::Param(_) => WiredSegment::Generic,
-            _ if wired == missing => WiredSegment::Same,
-            _ => WiredSegment::Other,
         }
     }
 }
@@ -253,7 +227,6 @@ delegate_components! {
             WiringEntryListerComponent,
             KeyDescriberComponent,
             PathSplitterComponent,
-            ComponentParamsReaderComponent,
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,

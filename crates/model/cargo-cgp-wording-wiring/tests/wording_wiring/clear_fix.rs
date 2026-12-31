@@ -19,7 +19,7 @@ use cargo_cgp_providers::{
     WiringWithoutProviderFor,
 };
 use cargo_cgp_wiring::{
-    KeySegment, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
     NilPayloadFix, RoutingHint,
 };
 
@@ -131,10 +131,6 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
             },
             MissingRedirectWiringFix {
                 similar: some("@ComputerComponent.Nil"),
-                segment: Some(KeySegment {
-                    param: owned("Code"),
-                    key: owned("@ComputerComponent.<Code> Code.Nil"),
-                }),
                 nil_payload: NilPayloadFix {
                     nil_key: true,
                     variant: some("Empty"),

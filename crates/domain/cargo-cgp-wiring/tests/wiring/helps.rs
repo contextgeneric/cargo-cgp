@@ -1,7 +1,7 @@
 //! The `help`s of the causes in a context's wiring, merged for each owner.
 
 use cargo_cgp_wiring::{
-    KeySegment, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
     NilPayloadFix, RoutingHint,
 };
 
@@ -79,10 +79,6 @@ fn a_near_miss_of_a_path_is_named_as_a_similar_key() {
         context: "App".to_owned(),
         fix: MissingRedirectWiringFix {
             similar: Some("@ComputerComponent.Shape".to_owned()),
-            segment: Some(KeySegment {
-                param: "Code".to_owned(),
-                key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
-            }),
             ..MissingRedirectWiringFix::default()
         },
     });

@@ -38,7 +38,6 @@ where
         };
         let (mine, theirs) = (&mut cause.fix, &other.fix);
         keep_agreed(&mut mine.similar, &theirs.similar);
-        keep_agreed(&mut mine.segment, &theirs.segment);
         keep_agreed(&mut mine.nil_payload.variant, &theirs.nil_payload.variant);
     }
 }

@@ -20,8 +20,7 @@ use cargo_cgp_providers::{
     Adapter, CoreProviderHint, NotAProviderFix, ProvidedComponent, ProviderForOtherArguments,
 };
 use cargo_cgp_wiring::{
-    KeySegment, MissingDispatchEntry, MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix,
-    RoutingHint,
+    MissingDispatchEntry, MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, RoutingHint,
 };
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
@@ -199,10 +198,6 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
     };
     let redirect = MissingRedirectWiringFix {
         similar: some("@ComputerComponent.Nil"),
-        segment: Some(KeySegment {
-            param: owned("Code"),
-            key: owned("@ComputerComponent.<Code> Code.Nil"),
-        }),
         nil_payload: NilPayloadFix {
             nil_key: true,
             variant: some("Empty"),
@@ -271,10 +266,6 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             [
                 MissingRedirectWiringFix {
                     similar: None,
-                    ..redirect.clone()
-                },
-                MissingRedirectWiringFix {
-                    segment: None,
                     ..redirect.clone()
                 },
                 // The path ends in `Nil` on every route to one cause.

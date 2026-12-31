@@ -4,9 +4,9 @@ use cargo_cgp_facts::{CanNameType, CanPrintTy, CanRecognizeNil, HasTyType};
 use cgp::prelude::*;
 
 use crate::{
-    CanDecideMissingRoute, CanDecideMissingSegment, CanFindSimilarWiredKey, CanListPathSegments,
-    CanRenderPath, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
-    MissingWiring, MissingWiringFix, NilPayloadFix,
+    CanDecideMissingRoute, CanFindSimilarWiredKey, CanListPathSegments, CanRenderPath,
+    MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
+    MissingWiringFix, NilPayloadFix,
 };
 
 /// The cause that the context `context` has no entry for `component`, the key of a component.
@@ -34,16 +34,14 @@ pub fn missing_component(&self, context: Ty, component: Ty) -> MissingWiring {
 /// The cause that no entry of the context `context` ends the redirect path `path`, which a lookup
 /// in the context's own table read.
 ///
-/// Postcondition: the cause has the near miss of the path among the keys of the context, and the
-/// generic key in its place where the near miss lacks a parameter's segment. A path without a
-/// spelling has neither. The cause also says whether the last segment of the path is `Nil`, the
-/// payload that a dispatch step looks up for a variant without a field. The variant itself is named
-/// later, by the walk that passes the step.
+/// Postcondition: the cause has the near miss of the path among the keys of the context, whatever
+/// the two differ in. A path without a spelling has none. The cause also says whether the last
+/// segment of the path is `Nil`, the payload that a dispatch step looks up for a variant without a
+/// field. The variant itself is named later, by the walk that passes the step.
 #[cgp_fn(CanNameMissingPath)]
 #[uses(
     CanRenderPath,
     CanFindSimilarWiredKey,
-    CanDecideMissingSegment,
     CanPrintTy,
     CanListPathSegments,
     CanRecognizeNil
@@ -52,16 +50,12 @@ pub fn missing_component(&self, context: Ty, component: Ty) -> MissingWiring {
 pub fn missing_path(&self, context: Ty, path: Ty) -> MissingRedirectWiring {
     let spelled = self.render_path(path);
     let similar = spelled.and_then(|spelled| self.similar_wired_key(context, &spelled));
-    let segment = similar
-        .as_deref()
-        .and_then(|near| self.near_miss_segment(context, path, near));
     let segments = self.path_segments(path);
     MissingRedirectWiring {
         path: self.print_ty(path),
         context: self.print_ty(context),
         fix: MissingRedirectWiringFix {
             similar,
-            segment,
             nil_payload: NilPayloadFix {
                 nil_key: segments.last().is_some_and(|last| self.is_nil(*last)),
                 variant: None,

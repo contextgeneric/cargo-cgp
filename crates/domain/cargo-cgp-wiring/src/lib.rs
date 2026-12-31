@@ -9,12 +9,10 @@ mod fix;
 mod group_cause;
 mod groups;
 mod help;
-mod key_segment_fix;
 mod leaf_cases;
 mod leaves;
 mod missing_entry;
 mod missing_route;
-mod missing_segment;
 mod namespace_lookup;
 mod path;
 mod reconcile;
@@ -29,18 +27,12 @@ pub use describe::{
 pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
 pub use group_cause::{GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring};
 pub use help::{HelpMissingRedirectWiring, HelpMissingWiring};
-pub use key_segment_fix::{
-    KeySegment, KeySegmentFacts, WiredSegment, concrete_position, key_segment_fix,
-};
 pub use leaf_cases::ClassifyNamespaceLookup;
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
 pub use missing_entry::{CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath};
 pub use missing_route::{
     CanDecideMissingRoute, CanFindRegisteredPath, RegisteredPathFinder,
     RegisteredPathFinderComponent,
-};
-pub use missing_segment::{
-    CanCompareSegments, CanDecideMissingSegment, SegmentComparer, SegmentComparerComponent,
 };
 pub use namespace_lookup::{
     CanDecideNamespaceLookup, CanReadNamespaceLookup, HasNamespaceLookupType, NamespaceLookup,

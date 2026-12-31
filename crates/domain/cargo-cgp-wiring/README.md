@@ -46,12 +46,11 @@ assert_eq!(
 );
 ```
 
-It also finds what a suggested fix names: a similar key that the program wrote, the statement that
-would route a lookup to entries that nothing reaches, and the form of a key that lacks a segment for
-one of its parameters. For that, it asks a context about the program, through the traits of
-[`cargo-cgp-facts`](https://crates.io/crates/cargo-cgp-facts) and a few of its own. The compiler
-side of `cargo-cgp` answers there, so this crate never sees a compiler type. Each kind of cause is a
-plain struct, and a context chooses the provider that words it.
+It also finds what a suggested fix names: a similar key that the program wrote, and the statement
+that would route a lookup to entries that nothing reaches. For that, it asks a context about the
+program, through the traits of [`cargo-cgp-facts`](https://crates.io/crates/cargo-cgp-facts) and a
+few of its own. The compiler side of `cargo-cgp` answers there, so this crate never sees a compiler
+type. Each kind of cause is a plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifyNamespaceLookup` is the case for an
 entry that a table which joins a namespace lacks, as

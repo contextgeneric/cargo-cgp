@@ -8,7 +8,6 @@ use cargo_cgp_facts::{
 };
 use cargo_cgp_wiring::{
     PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
-    SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -50,18 +49,6 @@ impl PathSplitter {
 impl PathRenderer {
     fn render_path(&self, path: Ty) -> Option<String> {
         spelled(path)
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasTyType.{Ty = TestTy})]
-impl SegmentComparer {
-    fn compare_segments(&self, wired: Ty, missing: Ty) -> WiredSegment {
-        if wired == missing {
-            WiredSegment::Same
-        } else {
-            WiredSegment::Other
-        }
     }
 }
 

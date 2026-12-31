@@ -1,7 +1,7 @@
 //! The facts that causes in a context's wiring or a provider's table carry for their `help`s alone,
 //! which are not part of a cause's identity.
 
-use crate::{KeySegment, RoutingHint};
+use crate::RoutingHint;
 
 /// What a `help` names for a [`MissingWiring`](crate::MissingWiring). It is carried for the `help`
 /// and is not part of the leaf's identity.
@@ -22,10 +22,6 @@ pub struct MissingRedirectWiringFix {
     /// A key the context wires that is a likely slip of the missing path (`similar_key` in
     /// `cargo-cgp-similar`), such as `@App.GreeterComponent` for `@app.GreeterComponent`.
     pub similar: Option<String>,
-    /// The generic key the near miss should be written as, when it lacks a segment for one of its
-    /// component's parameters ([`key_segment_fix`](fn@crate::key_segment_fix)), for a
-    /// `help` in place of the near miss's.
-    pub segment: Option<KeySegment>,
     /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path.
     pub nil_payload: NilPayloadFix,
 }

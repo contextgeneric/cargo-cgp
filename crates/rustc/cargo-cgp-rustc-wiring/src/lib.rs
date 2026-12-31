@@ -8,12 +8,12 @@
 extern crate rustc_driver as _;
 extern crate rustc_middle;
 
-mod key_segment;
 mod namespace_lookup;
+mod path;
 mod readers;
 mod routing;
 
-pub use key_segment::{CompareWithoutLifetimes, SpellPathCons};
 pub use namespace_lookup::ReadLookupOfBound;
+pub use path::SpellPathCons;
 pub use readers::WiringReaders;
 pub use routing::SearchRegistrations;

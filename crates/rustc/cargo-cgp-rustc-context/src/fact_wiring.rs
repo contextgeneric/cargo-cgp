@@ -55,7 +55,6 @@ use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_wiring::{
     NamespaceLookupReaderComponent, PathRendererComponent, RegisteredPathFinderComponent,
-    SegmentComparerComponent,
 };
 use cgp::prelude::*;
 
@@ -139,7 +138,6 @@ check_components! {
         MisdirectedImplFinderComponent,
         UnmetLookupReaderComponent,
         PathRendererComponent,
-        SegmentComparerComponent,
         RegisteredPathFinderComponent,
         NamespaceLookupReaderComponent,
         BoundPrinterComponent,
