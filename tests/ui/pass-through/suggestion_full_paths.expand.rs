@@ -42,7 +42,13 @@ impl FromFields for Point {
 }
 impl ToFields for Point {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.x), Nil)
+        Cons(
+            Field {
+                value: self.x,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Point {
@@ -50,7 +56,13 @@ impl ToFieldsRef for Point {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.x), Nil)
+        Cons(
+            Field {
+                value: &self.x,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Point`].

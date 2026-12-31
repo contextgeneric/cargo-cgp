@@ -49,7 +49,13 @@ impl FromFields for Host {
 }
 impl ToFields for Host {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.host), Nil)
+        Cons(
+            Field {
+                value: self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Host {
@@ -57,7 +63,13 @@ impl ToFieldsRef for Host {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.host), Nil)
+        Cons(
+            Field {
+                value: &self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Host`].
@@ -176,8 +188,17 @@ impl FromFields for Server {
 impl ToFields for Server {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.host),
-            Cons(::core::convert::Into::into(self.port), Nil),
+            Field {
+                value: self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -187,8 +208,17 @@ impl ToFieldsRef for Server {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.host),
-            Cons(::core::convert::Into::into(&self.port), Nil),
+            Field {
+                value: &self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

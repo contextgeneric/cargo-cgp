@@ -69,8 +69,17 @@ impl FromFields for FooBar {
 impl ToFields for FooBar {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
-            Cons(::core::convert::Into::into(self.bar), Nil),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -80,8 +89,17 @@ impl ToFieldsRef for FooBar {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
-            Cons(::core::convert::Into::into(&self.bar), Nil),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -253,8 +271,17 @@ impl FromFields for BarBaz {
 impl ToFields for BarBaz {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.bar),
-            Cons(::core::convert::Into::into(self.baz), Nil),
+            Field {
+                value: self.bar,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.baz,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -264,8 +291,17 @@ impl ToFieldsRef for BarBaz {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.bar),
-            Cons(::core::convert::Into::into(&self.baz), Nil),
+            Field {
+                value: &self.bar,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.baz,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -458,10 +494,22 @@ impl FromFields for FooBarBaz {
 impl ToFields for FooBarBaz {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(self.bar),
-                Cons(::core::convert::Into::into(self.baz), Nil),
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: self.baz,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }
@@ -472,10 +520,22 @@ impl ToFieldsRef for FooBarBaz {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(&self.bar),
-                Cons(::core::convert::Into::into(&self.baz), Nil),
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: &self.baz,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }

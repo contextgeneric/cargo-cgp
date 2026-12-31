@@ -93,10 +93,22 @@ impl FromFields for App {
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.config),
+            Field {
+                value: self.config,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(self.database),
-                Cons(::core::convert::Into::into(self.cache), Nil),
+                Field {
+                    value: self.database,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: self.cache,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }
@@ -107,10 +119,22 @@ impl ToFieldsRef for App {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.config),
+            Field {
+                value: &self.config,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(&self.database),
-                Cons(::core::convert::Into::into(&self.cache), Nil),
+                Field {
+                    value: &self.database,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: &self.cache,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }

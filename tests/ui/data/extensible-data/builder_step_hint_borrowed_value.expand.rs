@@ -68,8 +68,17 @@ impl<'a> FromFields for Page<'a> {
 impl<'a> ToFields for Page<'a> {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.title),
-            Cons(::core::convert::Into::into(self.label), Nil),
+            Field {
+                value: self.title,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.label,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -79,8 +88,17 @@ impl<'a> ToFieldsRef for Page<'a> {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.title),
-            Cons(::core::convert::Into::into(&self.label), Nil),
+            Field {
+                value: &self.title,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.label,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

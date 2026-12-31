@@ -51,9 +51,19 @@ impl FromFields for Mode {
 impl ToFields for Mode {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Off => Either::Left(::core::convert::Into::into(Nil)),
+            Self::Off => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
             Self::On(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -64,9 +74,19 @@ impl ToFieldsRef for Mode {
         Self: '__a,
     {
         match self {
-            Self::Off => Either::Left(::core::convert::Into::into(Nil)),
+            Self::Off => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
             Self::On(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }

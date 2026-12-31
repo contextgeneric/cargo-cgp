@@ -112,12 +112,27 @@ impl FromFields for Page {
 impl ToFields for Page {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.title),
+            Field {
+                value: self.title,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(self.body),
+                Field {
+                    value: self.body,
+                    phantom: ::core::marker::PhantomData,
+                },
                 Cons(
-                    ::core::convert::Into::into(self.notes),
-                    Cons(::core::convert::Into::into(self.size), Nil),
+                    Field {
+                        value: self.notes,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Cons(
+                        Field {
+                            value: self.size,
+                            phantom: ::core::marker::PhantomData,
+                        },
+                        Nil,
+                    ),
                 ),
             ),
         )
@@ -129,12 +144,27 @@ impl ToFieldsRef for Page {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.title),
+            Field {
+                value: &self.title,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(&self.body),
+                Field {
+                    value: &self.body,
+                    phantom: ::core::marker::PhantomData,
+                },
                 Cons(
-                    ::core::convert::Into::into(&self.notes),
-                    Cons(::core::convert::Into::into(&self.size), Nil),
+                    Field {
+                        value: &self.notes,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Cons(
+                        Field {
+                            value: &self.size,
+                            phantom: ::core::marker::PhantomData,
+                        },
+                        Nil,
+                    ),
                 ),
             ),
         )

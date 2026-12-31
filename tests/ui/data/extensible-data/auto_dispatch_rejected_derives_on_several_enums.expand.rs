@@ -135,18 +135,29 @@ impl ToFields for Slab {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Circle(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Edge(__field_0__, __field_1__) => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(__field_0__),
-                                Cons(::core::convert::Into::into(__field_1__), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
         }
@@ -159,18 +170,29 @@ impl ToFieldsRef for Slab {
     {
         match self {
             Self::Circle(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Edge(__field_0__, __field_1__) => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(__field_0__),
-                                Cons(::core::convert::Into::into(__field_1__), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
         }

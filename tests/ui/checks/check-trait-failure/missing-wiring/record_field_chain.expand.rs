@@ -179,7 +179,13 @@ impl FromFields for Inner {
 }
 impl ToFields for Inner {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.value), Nil)
+        Cons(
+            Field {
+                value: self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Inner {
@@ -187,7 +193,13 @@ impl ToFieldsRef for Inner {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.value), Nil)
+        Cons(
+            Field {
+                value: &self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Outer {
@@ -213,8 +225,17 @@ impl FromFields for Outer {
 impl ToFields for Outer {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.id),
-            Cons(::core::convert::Into::into(self.inner), Nil),
+            Field {
+                value: self.id,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.inner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -224,8 +245,17 @@ impl ToFieldsRef for Outer {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.id),
-            Cons(::core::convert::Into::into(&self.inner), Nil),
+            Field {
+                value: &self.id,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.inner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

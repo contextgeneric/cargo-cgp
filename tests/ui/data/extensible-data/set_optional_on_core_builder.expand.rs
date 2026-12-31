@@ -70,8 +70,17 @@ impl FromFields for Context {
 impl ToFields for Context {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
-            Cons(::core::convert::Into::into(self.bar), Nil),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -81,8 +90,17 @@ impl ToFieldsRef for Context {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
-            Cons(::core::convert::Into::into(&self.bar), Nil),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

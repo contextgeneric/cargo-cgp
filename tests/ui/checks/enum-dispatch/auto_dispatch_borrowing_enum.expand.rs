@@ -126,10 +126,18 @@ impl<'a> ToFields for Tag<'a> {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Name(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Code(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -141,10 +149,18 @@ impl<'a> ToFieldsRef for Tag<'a> {
     {
         match self {
             Self::Name(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Code(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }

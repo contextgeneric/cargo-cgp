@@ -192,8 +192,17 @@ impl FromFields for Service {
 impl ToFields for Service {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.greeter),
-            Cons(::core::convert::Into::into(self.banner), Nil),
+            Field {
+                value: self.greeter,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.banner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -203,8 +212,17 @@ impl ToFieldsRef for Service {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.greeter),
-            Cons(::core::convert::Into::into(&self.banner), Nil),
+            Field {
+                value: &self.greeter,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.banner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

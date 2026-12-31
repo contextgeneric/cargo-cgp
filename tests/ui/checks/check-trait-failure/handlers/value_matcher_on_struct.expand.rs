@@ -49,7 +49,13 @@ impl FromFields for Scene {
 }
 impl ToFields for Scene {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.width), Nil)
+        Cons(
+            Field {
+                value: self.width,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Scene {
@@ -57,7 +63,13 @@ impl ToFieldsRef for Scene {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.width), Nil)
+        Cons(
+            Field {
+                value: &self.width,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Scene`].

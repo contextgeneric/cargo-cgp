@@ -46,7 +46,13 @@ impl FromFields for Person {
 }
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.name), Nil)
+        Cons(
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Person {
@@ -54,7 +60,13 @@ impl ToFieldsRef for Person {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.name), Nil)
+        Cons(
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Person`].
