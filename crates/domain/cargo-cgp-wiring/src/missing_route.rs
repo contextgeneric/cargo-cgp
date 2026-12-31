@@ -25,9 +25,9 @@ pub trait CanFindRegisteredPath {
 /// The namespace join or the `open` statement that `table` lacks for the component whose key is
 /// `component`, when it wires entries for the component that no lookup reaches.
 ///
-/// Postcondition: that of [`routing_hint()`], over the paths among the keys of `table`, whether one
-/// of its entries covers every key, and the path that the component registers. `None` when
-/// `component` is no struct, as every component's key is one.
+/// Postcondition: that of [`routing_hint()`], over the paths and the components among the keys of
+/// `table`, whether one of its entries covers every key, and the path that the component registers.
+/// `None` when `component` is no struct, as every component's key is one.
 ///
 /// Precondition: `table` has no entry for the component, and that of [`CanDescribeKey`], which
 /// prints the keys.
@@ -43,11 +43,15 @@ pub fn missing_route(&self, table: Ty, component: Ty) -> Option<RoutingHint> {
     let marker_path = format!("@{}", self.type_name(component)?);
     let mut paths = Vec::new();
     let mut joins_nothing = true;
+    let mut binds_registered_key = false;
     let entries: Vec<WiringEntry> = self.wiring_entries(table);
     for entry in &entries {
         match self.describe_key(entry.key, entry.impl_did) {
             Some(WiringKey::Path(path)) => paths.push(path),
             Some(WiringKey::Blanket(_)) => joins_nothing = false,
+            Some(WiringKey::Component(_)) => {
+                binds_registered_key |= self.registered_path(entry.key).is_some();
+            }
             _ => {}
         }
     }
@@ -58,5 +62,6 @@ pub fn missing_route(&self, table: Ty, component: Ty) -> Option<RoutingHint> {
             .is_some_and(|registered| wires_under(&registered)),
         under_marker: wires_under(&marker_path),
         joins_nothing,
+        binds_registered_key,
     })
 }

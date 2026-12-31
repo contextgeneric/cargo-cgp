@@ -81,10 +81,10 @@ pub struct TestFactCx {
 /// The component of the tests that takes parameters, `Style` and `Shape`.
 pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 
-/// The component of the tests that registers a path in `DefaultNamespace`.
+/// Two components that register a path in `DefaultNamespace`.
 pub const LOGGER: TestTy = TestTy::Named("LoggerComponent");
-/// The path that [`LOGGER`] registers.
-pub const LOGGER_PATH: &str = "@app.log.LoggerComponent";
+/// The other one, see [`LOGGER`].
+pub const FILTER: TestTy = TestTy::Named("FilterComponent");
 /// CGP's own namespace.
 pub const DEFAULT_NAMESPACE: &str = "DefaultNamespace";
 /// A table with arguments of its own, which a loop reads and no join does.
@@ -191,7 +191,11 @@ impl TypeNamer {
 #[use_type(HasTyType.{Ty = TestTy})]
 impl RegisteredPathFinder {
     fn registered_path(&self, key: Ty) -> Option<String> {
-        (key == LOGGER).then(|| LOGGER_PATH.to_owned())
+        match key {
+            LOGGER => Some("@app.log.LoggerComponent".to_owned()),
+            FILTER => Some("@app.log.filter.FilterComponent".to_owned()),
+            _ => None,
+        }
     }
 }
 

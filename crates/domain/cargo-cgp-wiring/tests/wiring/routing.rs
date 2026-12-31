@@ -10,9 +10,10 @@ const BOOLS: [bool; 2] = [false, true];
 
 /// The hint the postcondition gives, written apart from the code.
 fn expected_hint(facts: RoutingFacts) -> Option<RoutingHint> {
+    let can_join = !facts.binds_registered_key;
     match (
         facts.joins_nothing,
-        facts.under_registered_path,
+        facts.under_registered_path && can_join,
         facts.under_marker,
     ) {
         (true, true, _) => Some(RoutingHint::JoinNamespace),
@@ -27,16 +28,19 @@ fn routing_hint_follows_the_postcondition_for_every_fact_combination() {
     for under_registered_path in BOOLS {
         for under_marker in BOOLS {
             for joins_nothing in BOOLS {
-                let facts = RoutingFacts {
-                    under_registered_path,
-                    under_marker,
-                    joins_nothing,
-                };
-                assert_eq!(
-                    routing_hint(facts),
-                    expected_hint(facts),
-                    "hint for {facts:?}"
-                );
+                for binds_registered_key in BOOLS {
+                    let facts = RoutingFacts {
+                        under_registered_path,
+                        under_marker,
+                        joins_nothing,
+                        binds_registered_key,
+                    };
+                    assert_eq!(
+                        routing_hint(facts),
+                        expected_hint(facts),
+                        "hint for {facts:?}"
+                    );
+                }
             }
         }
     }

@@ -22,6 +22,19 @@ const SHOP: &str = "use cgp::core::component::DefaultImpls1;\n\
                         @app.log.LoggerComponent: Any,\n\
                         @EncoderComponent.String: Any,\n\
                     } }\n\
+                    #[cgp_component(LogFilter)]\n\
+                    #[prefix(@app.filter in DefaultNamespace)]\n\
+                    pub trait CanFilterText { fn filter_text(&self); }\n\
+                    pub struct ByKey;\n\
+                    delegate_components! { ByKey {\n\
+                        LogFilterComponent: Any,\n\
+                        @app.log.LoggerComponent: Any,\n\
+                    } }\n\
+                    pub struct Opened;\n\
+                    delegate_components! { Opened {\n\
+                        open LogFilterComponent;\n\
+                        @app.log.LoggerComponent: Any,\n\
+                    } }\n\
                     pub struct Elsewhere;\n\
                     delegate_components! { Elsewhere {\n\
                         EncoderComponent: Any,\n\
@@ -86,6 +99,14 @@ fn check_route(table: &str, component: &str, expected: Option<RoutingHint>) {
 fn entries_under_the_registered_path_lack_the_namespace() {
     check_route("Paths", "LoggerComponent", Some(RoutingHint::JoinNamespace));
     check_route("InShop", "LoggerComponent", None);
+}
+
+// Property: the entry of a registered component by its key, or its `open` statement, leaves out the
+//   join, which would conflict with it.
+#[test]
+fn a_registered_component_wired_by_key_leaves_out_the_join() {
+    check_route("ByKey", "LoggerComponent", None);
+    check_route("Opened", "LoggerComponent", None);
 }
 
 // Property: a namespace that routes the component leaves nothing to add, whether it is
