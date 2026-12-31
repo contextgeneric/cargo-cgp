@@ -4,9 +4,6 @@ error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
 29 |         GreeterComponet: GreetHello,
    |         ^^^^^^^^^^^^^^^
    |
-help: a component with a similar name exists
-   |
-29 |         GreeterComponent: GreetHello,
-   |                       +
+   = help: a component with a similar name exists: `GreeterComponent`
 
 For more information about this error, try `rustc --explain E0425`.
