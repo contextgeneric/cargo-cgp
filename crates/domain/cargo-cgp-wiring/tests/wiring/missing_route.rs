@@ -8,8 +8,8 @@ use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
 use crate::wiring::fact_cx::TestTy::{self, Named, Param, Path, Primitive};
 use crate::wiring::fact_cx::{
-    APP, DEFAULT_NAMESPACE, DRAWER, LOGGER, LOOPED_TABLE, OTHER, ROUTING_NAMESPACE, TestFactCx,
-    UNSPELLED, blanket_entry, entry,
+    APP, DEFAULT_NAMESPACE, DRAWER, FILTER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx, UNSPELLED,
+    blanket_entry, entry,
 };
 
 /// A key under the path that `LoggerComponent` registers, and one under `DrawerComponent`'s own.
@@ -26,16 +26,9 @@ fn join(name: &'static str) -> WiringEntry<TestFactCx> {
     blanket_entry(APP, Param("Key"), name)
 }
 
-/// The statement that has the namespace `namespace` inherit `DefaultNamespace`.
-fn inherit(namespace: &str) -> Option<RoutingHint> {
-    Some(RoutingHint::InheritNamespace {
-        namespace: namespace.to_owned(),
-    })
-}
-
-// Property: entries under the path that a component registers lack the join beside no entry for
-//   every key, and the inheritance beside the join of a namespace that does not route the
-//   component. They lack nothing beside one that does, or beside a loop over another table.
+// Property: entries under the path that a component registers need the join where the table has no
+//   other entry. Beside an entry for every key, they get no statement. A context can join only one
+//   namespace, so beside a join no statement of the context reaches the entries.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     let route_beside = |joined: Option<&'static str>| {
@@ -43,19 +36,29 @@ fn entries_under_the_registered_path_lack_the_namespace() {
         route(entries.collect(), LOGGER)
     };
     assert_eq!(route_beside(None), Some(RoutingHint::JoinNamespace));
-    assert_eq!(route_beside(Some("ShopNs")), inherit("ShopNs"));
-    for joined in [ROUTING_NAMESPACE, LOOPED_TABLE] {
+    for joined in ["ShopNs", DEFAULT_NAMESPACE, LOOPED_TABLE] {
         assert_eq!(route_beside(Some(joined)), None, "beside `{joined}`");
     }
 }
 
-// Concern: what a join maps a component to can be unknown, as for a key that holds a type
-//   parameter, and `DefaultNamespace` cannot inherit itself.
-// Handled: the join of `DefaultNamespace` routes each component, whatever it maps the key to.
+// Property: an entry by the key of a component that registers a path takes the join away from the
+//   entries under another component's path. An entry by any other key leaves the join in place.
+// Concern: `DefaultNamespace` redirects each registered component, so the join would conflict with
+//   an entry that wires one by its key.
 #[test]
-fn the_default_namespace_always_routes() {
-    let entries = vec![entry(APP, REGISTERED), join(DEFAULT_NAMESPACE)];
-    assert_eq!(route(entries, LOGGER), None);
+fn a_key_that_registers_a_path_leaves_out_the_join() {
+    let route_beside = |key| route(vec![entry(APP, REGISTERED), entry(APP, key)], LOGGER);
+    assert_eq!(route_beside(FILTER), None);
+    let opened = vec![
+        entry(APP, REGISTERED),
+        entry(APP, FILTER),
+        entry(APP, Path(&[LOGGER, Named("Thin")])),
+    ];
+    assert_eq!(route(opened, LOGGER), Some(RoutingHint::Open));
+    for key in [DRAWER, Named("Thin"), Path(&[FILTER, Named("Thin")])] {
+        let join = Some(RoutingHint::JoinNamespace);
+        assert_eq!(route_beside(key), join, "beside {key:?}");
+    }
 }
 
 // Property: entries under a component's own key lack `open`, beside no entry for every key alone.
@@ -65,25 +68,15 @@ fn entries_under_the_key_lack_open() {
         route(vec![entry(APP, OPENED)], DRAWER),
         Some(RoutingHint::Open)
     );
-    for joined in ["ShopNs", DEFAULT_NAMESPACE, ROUTING_NAMESPACE, LOOPED_TABLE] {
+    for joined in ["ShopNs", DEFAULT_NAMESPACE, LOOPED_TABLE] {
         let entries = vec![entry(APP, OPENED), join(joined)];
         assert_eq!(route(entries, DRAWER), None, "beside `{joined}`");
     }
 }
 
-// Property (assumed from the code): of several entries for every key, the last decides.
-#[test]
-fn the_last_entry_for_every_key_decides() {
-    let entries = |first, last| vec![entry(APP, REGISTERED), join(first), join(last)];
-    assert_eq!(route(entries("ShopNs", LOOPED_TABLE), LOGGER), None);
-    assert_eq!(
-        route(entries(LOOPED_TABLE, "ShopNs"), LOGGER),
-        inherit("ShopNs")
-    );
-}
-
-// Property: an entry counts only as a path of the asked table under one of the component's. A key
-//   that is a component's or a type's, or has no wording, counts for nothing.
+// Property: the component lacks a statement only for a path of the asked table under one of its
+//   own. An entry of another table, one under another component's path, one by a component's or a
+//   type's key, and one without a wording give none.
 #[test]
 fn other_entries_lack_no_statement() {
     for other in [

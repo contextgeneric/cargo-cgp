@@ -166,9 +166,10 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
     }
 }
 
-// Property: a key close to a component's name is that component misspelled, with an edit exactly
-//   where the component is in scope. It is left when a type of its name is declared, which it then
-//   lacks the import of.
+// Property: a key close to a component's name is that component misspelled. The edit is offered
+//   exactly when the component is in scope and no other entry of the same type has its key. The key
+//   is left when a type of its name is declared, which it then lacks the import of.
+// Concern: beside an entry with the right key, the edit would wire the component twice.
 #[test]
 fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
     let at = At(10, "GreeterComponet");
@@ -176,30 +177,55 @@ fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
         key: "GreeterComponet".to_owned(),
         component: "GreeterComponent".to_owned(),
     });
-    for (in_scope, declared, expected) in [
-        (true, false, Some((&misspelled, true))),
-        (false, false, Some((&misspelled, false))),
-        (true, true, None),
+    for (in_scope, other, offers_edit) in [
+        (true, OtherEntry::None, true),
+        (true, OtherEntry::ForSome, true),
+        (true, OtherEntry::ForSame, false),
+        (false, OtherEntry::None, false),
+        (false, OtherEntry::ForSome, false),
+        (false, OtherEntry::ForSame, false),
     ] {
-        let mut cx = NamesCx {
+        for declared in [false, true] {
+            let mut cx = NamesCx {
+                slots: vec![(at, as_key())],
+                other_entries: vec![("Person", GREETER.marker, other)],
+                ..program(&[GREETER])
+            };
+            if in_scope {
+                cx.scope.push((GREETER.marker, true));
+            }
+            if declared {
+                cx.declared.push("GreeterComponet");
+            }
+            let plan = plan(&cx, &[at]);
+            let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+            let expected = (!declared).then_some((&misspelled, offers_edit));
+            let case = format!("in scope {in_scope}, {other:?}, declared {declared}");
+            assert_eq!(found, expected, "{case}");
+            let unprovable = if declared || other == OtherEntry::ForSame {
+                vec![]
+            } else {
+                requirements("Person")
+            };
+            assert_eq!(plan.overflow_requirements, unprovable, "{case}");
+        }
+    }
+}
+
+// Property: of two components with the name that a key misspells, the edit writes the one in scope,
+//   so only an entry with the key of that one takes the edit away.
+#[test]
+fn an_edit_depends_on_the_component_in_scope() {
+    let at = At(10, "GreeterComponet");
+    for (wired, offers_edit) in [(GREETER.marker, true), (TWIN.marker, false)] {
+        let cx = NamesCx {
             slots: vec![(at, as_key())],
-            ..program(&[GREETER])
+            other_entries: vec![("Person", wired, OtherEntry::ForSame)],
+            scope: vec![(TWIN.marker, true)],
+            ..program(&[GREETER, TWIN])
         };
-        if in_scope {
-            cx.scope.push((GREETER.marker, true));
-        }
-        if declared {
-            cx.declared.push("GreeterComponet");
-        }
         let plan = plan(&cx, &[at]);
-        let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
-        assert_eq!(found, expected, "in scope {in_scope}, declared {declared}");
-        let unprovable = if declared {
-            vec![]
-        } else {
-            requirements("Person")
-        };
-        assert_eq!(plan.overflow_requirements, unprovable);
+        assert_eq!(mistake(&plan.actions[0]).1, offers_edit, "beside `{wired}`");
     }
 }
 

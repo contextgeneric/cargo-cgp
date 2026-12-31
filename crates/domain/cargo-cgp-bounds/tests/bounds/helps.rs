@@ -43,8 +43,11 @@ fn dispatched_mismatch(owner: &str, dispatch: Option<DispatchMismatchOwner>) -> 
 
 // Property: an associated type that a dispatched variant gives differently gets the `help` that
 //   dispatch takes the type from the first variant, naming the variant's provider or the payload's
-//   impl, and an associated type outside a dispatch gets none (the error-code catalog's
-//   `CGP-E116`).
+//   impl. One outside a dispatch gets none, also where a component gives the type (the error-code
+//   catalog's `CGP-E116`).
+// Concern: a help to wire the component by its key would conflict with a namespace that redirects
+//   the key.
+// Handled: the headline states both types, and no help names an entry.
 #[test]
 fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
     assert_eq!(
@@ -66,6 +69,17 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
             .to_owned()]
     );
     assert!(fix_help_messages(&[app_cause(dispatched_mismatch("Feed", None))]).is_empty());
+    let abstract_type = Leaf::AssocTypeMismatch(AssocTypeMismatch {
+        assoc: "Name".to_owned(),
+        trait_name: "HasNameType".to_owned(),
+        owner: "App".to_owned(),
+        expected: "u32".to_owned(),
+        expected_normalized: None,
+        actual: "String".to_owned(),
+        component: Some("NameTypeProviderComponent".to_owned()),
+        dispatch: None,
+    });
+    assert!(fix_help_messages(&[app_cause(abstract_type)]).is_empty());
     // A requirement that projects through the wiring is named by the type it reduces to, since the
     // `help` prescribes an edit.
     let projected = Leaf::AssocTypeMismatch(AssocTypeMismatch {

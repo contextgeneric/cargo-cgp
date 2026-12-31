@@ -1,15 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    ComponentParamsReaderComponent, JoinedDelegateReaderComponent, KeyDescriberComponent,
-    PathSplitterComponent, TypeNamerComponent, WiringEntryListerComponent,
+    KeyDescriberComponent, PathSplitterComponent, TypeNamerComponent, WiringEntryListerComponent,
 };
-use cargo_cgp_rustc_components::ReadProviderGenerics;
 use cargo_cgp_rustc_handle::{NameTypeByDefinition, RustcFactTypes};
 use cargo_cgp_rustc_keys::DescribeKeyByShortestPath;
 use cargo_cgp_rustc_spine::SplitPathCons;
 use cargo_cgp_rustc_wiring::WiringReaders;
-use cargo_cgp_rustc_wiring_entries::{ListEntriesFromImpls, ResolveForwarding};
+use cargo_cgp_rustc_wiring_entries::ListEntriesFromImpls;
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -27,8 +25,6 @@ delegate_components! {
 
         @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
         @cargo_cgp.wiring: WiringReaders,
-        ComponentParamsReaderComponent: ReadProviderGenerics,
-        JoinedDelegateReaderComponent: ResolveForwarding,
         KeyDescriberComponent: DescribeKeyByShortestPath,
         PathSplitterComponent: SplitPathCons,
         TypeNamerComponent: NameTypeByDefinition,

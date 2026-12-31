@@ -1,35 +1,23 @@
 //! The statement a context's wiring lacks when no lookup reaches the entries it wires for a
 //! component, decided over facts of the compiler.
 //!
-//! The specification is `routing_hint`'s postcondition. The domain is two booleans and four
-//! kinds of join, so the property is checked over every combination.
+//! The specification is `routing_hint`'s postcondition. The domain is a boolean for each fact, so
+//! the property is checked over every combination.
 
-use cargo_cgp_wiring::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
+use cargo_cgp_wiring::{RoutingFacts, RoutingHint, is_under_path, routing_hint};
 
 const BOOLS: [bool; 2] = [false, true];
 
-/// The joins the facts can hold.
-fn all_joins() -> Vec<JoinedNamespace> {
-    vec![
-        JoinedNamespace::Nothing,
-        JoinedNamespace::Routing,
-        JoinedNamespace::NotRouting("AppNamespace".to_owned()),
-        JoinedNamespace::OtherBlanket,
-    ]
-}
-
 /// The hint the postcondition gives, written apart from the code.
-fn expected_hint(facts: &RoutingFacts) -> Option<RoutingHint> {
+fn expected_hint(facts: RoutingFacts) -> Option<RoutingHint> {
+    let can_join = !facts.binds_registered_key;
     match (
-        &facts.joined,
-        facts.under_registered_path,
+        facts.joins_nothing,
+        facts.under_registered_path && can_join,
         facts.under_marker,
     ) {
-        (JoinedNamespace::Nothing, true, _) => Some(RoutingHint::JoinNamespace),
-        (JoinedNamespace::NotRouting(namespace), true, _) => Some(RoutingHint::InheritNamespace {
-            namespace: namespace.clone(),
-        }),
-        (JoinedNamespace::Nothing, false, true) => Some(RoutingHint::Open),
+        (true, true, _) => Some(RoutingHint::JoinNamespace),
+        (true, false, true) => Some(RoutingHint::Open),
         _ => None,
     }
 }
@@ -39,17 +27,20 @@ fn expected_hint(facts: &RoutingFacts) -> Option<RoutingHint> {
 fn routing_hint_follows_the_postcondition_for_every_fact_combination() {
     for under_registered_path in BOOLS {
         for under_marker in BOOLS {
-            for joined in all_joins() {
-                let facts = RoutingFacts {
-                    under_registered_path,
-                    joined,
-                    under_marker,
-                };
-                assert_eq!(
-                    routing_hint(facts.clone()),
-                    expected_hint(&facts),
-                    "hint for {facts:?}"
-                );
+            for joins_nothing in BOOLS {
+                for binds_registered_key in BOOLS {
+                    let facts = RoutingFacts {
+                        under_registered_path,
+                        under_marker,
+                        joins_nothing,
+                        binds_registered_key,
+                    };
+                    assert_eq!(
+                        routing_hint(facts),
+                        expected_hint(facts),
+                        "hint for {facts:?}"
+                    );
+                }
             }
         }
     }

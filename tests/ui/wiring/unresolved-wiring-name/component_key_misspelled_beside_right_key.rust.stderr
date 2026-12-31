@@ -1,0 +1,37 @@
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:29:9
+   |
+29 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+29 |         GreeterComponent: GreetHello,
+   |                       +
+help: you might be missing a type parameter
+   |
+29 |         GreeterComponet<GreeterComponet>: GreetHello,
+   |                        +++++++++++++++++
+
+error[E0425]: cannot find type `GreeterComponet` in this scope
+  --> src/main.rs:29:9
+   |
+29 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+29 |         GreeterComponent: GreetHello,
+   |                       +
+
+For more information about this error, try `rustc --explain E0425`.

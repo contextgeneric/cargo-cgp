@@ -7,12 +7,11 @@ use cargo_cgp_facts::{
     ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
     ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
     HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    HasWiringEntryType, JoinedDelegateReaderComponent, KeyDescriberComponent,
-    NilRecognizerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
-    OwnerImplFinderComponent, PathSplitterComponent, TraitNamer, TraitNamerComponent,
-    TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer, TyRendererComponent,
-    TyTypeProviderComponent, TypeNamerComponent, WiringEntry, WiringEntryLister,
-    WiringEntryListerComponent,
+    HasWiringEntryType, KeyDescriberComponent, NilRecognizerComponent,
+    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
+    PathSplitterComponent, TraitNamer, TraitNamerComponent, TraitRefTypeProviderComponent,
+    TyPrinterComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
+    TypeNamerComponent, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
@@ -548,7 +547,6 @@ delegate_components! {
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
-            JoinedDelegateReaderComponent,
         ]: AnswerFromLists,
     }
 }

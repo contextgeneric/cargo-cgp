@@ -1,7 +1,7 @@
 //! The cause that a missing entry is, with what its `help`s state, over a program given as a list.
 
 use cargo_cgp_wiring::{
-    CanNameMissingComponent as _, CanNameMissingEntry as _, CanNameMissingPath as _, KeySegment,
+    CanNameMissingComponent as _, CanNameMissingEntry as _, CanNameMissingPath as _,
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
     MissingWiringFix, NilPayloadFix, RoutingHint,
 };
@@ -74,18 +74,13 @@ fn unwired(path: &str, fix: MissingRedirectWiringFix) -> MissingRedirectWiring {
     }
 }
 
-// Property: a missing path has its near miss, and the generic key where the near miss lacks a
-//   parameter's segment.
+// Property: a missing path has its near miss, also where the two differ in a whole segment.
 #[test]
-fn a_missing_path_has_its_near_miss_and_the_lacking_segment() {
+fn a_missing_path_has_its_near_miss() {
     let entries = vec![entry(APP, Path(&[DRAWER, CIRCLE]))];
     let cx = TestFactCx { entries };
     let fix = MissingRedirectWiringFix {
         similar: Some("@DrawerComponent.Circle".to_owned()),
-        segment: Some(KeySegment {
-            param: "Style".to_owned(),
-            key: "@DrawerComponent.<Style> Style.Circle".to_owned(),
-        }),
         nil_payload: NilPayloadFix::default(),
     };
     assert_eq!(

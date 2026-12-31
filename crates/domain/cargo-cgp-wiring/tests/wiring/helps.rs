@@ -1,7 +1,7 @@
 //! The `help`s of the causes in a context's wiring, merged for each owner.
 
 use cargo_cgp_wiring::{
-    KeySegment, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
     NilPayloadFix, RoutingHint,
 };
 
@@ -61,43 +61,31 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
                 .to_owned(),
         ]
     );
-    let inherited = RoutingHint::InheritNamespace {
-        namespace: "AppNamespace".to_owned(),
-    };
-    assert_eq!(
-        fix_help_messages(&[app_cause(wiring("LogFilterComponent", inherited))])[0],
-        "make `AppNamespace` inherit `DefaultNamespace`, as \
-         `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }`"
-    );
     assert_eq!(
         fix_help_messages(&[app_cause(wiring("ErrorRaiserComponent", RoutingHint::Open))])[0],
         "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries"
     );
 }
 
-// Property: a near miss that lacks a parameter's segment gets the help naming the parameter and the
-//   generic key in place of the near-miss help, before the wiring help (the error-code catalog's
-//   `CGP-E113`).
+// Property: a missing path with a near miss names it as the similar key, whatever the two differ
+//   in, before the wiring help (the error-code catalog's `CGP-E113`).
+// Concern: a near miss without a parameter's segment could be written with a generic one, which can
+//   overlap another entry.
+// Handled: the help only names the key.
 #[test]
-fn a_near_miss_without_a_segment_names_the_generic_key() {
+fn a_near_miss_of_a_path_is_named_as_a_similar_key() {
     let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@ComputerComponent.Area.Shape".to_owned(),
         context: "App".to_owned(),
         fix: MissingRedirectWiringFix {
             similar: Some("@ComputerComponent.Shape".to_owned()),
-            segment: Some(KeySegment {
-                param: "Code".to_owned(),
-                key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
-            }),
             ..MissingRedirectWiringFix::default()
         },
     });
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
         vec![
-            "the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of \
-             `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape`"
-                .to_owned(),
+            "a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`".to_owned(),
             "wire `@ComputerComponent.Area.Shape` to a provider in the wiring of `App`".to_owned(),
         ]
     );

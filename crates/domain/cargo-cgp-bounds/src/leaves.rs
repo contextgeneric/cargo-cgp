@@ -69,9 +69,8 @@ pub struct AssocTypeMismatch {
     /// The component marker a context wires to choose this type (`ErrorTypeProviderComponent`),
     /// present only when the trait is a CGP abstract-type component: a consumer trait with one
     /// associated type whose provider carries the `UseType` blanket `#[cgp_type]` generates. It
-    /// selects the `abstract type` wording over the plain `associated type` one, and supplies
-    /// the wiring `help`; `None` for an ordinary trait's associated type, which has no such
-    /// fix.
+    /// selects the `abstract type` wording over the plain `associated type` one; `None` for an
+    /// ordinary trait's associated type.
     pub component: Option<String>,
     /// What gives the type when the projection sits below a dispatch walk's step, for the `help`
     /// that every variant takes the first variant's type. It is not part of the leaf's identity.

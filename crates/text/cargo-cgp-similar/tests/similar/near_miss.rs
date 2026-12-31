@@ -28,6 +28,44 @@ fn a_distant_or_identical_name_is_not_a_near_miss() {
     assert_eq!(similar_name("name", ["name"]), None);
 }
 
+// Property: for all targets of one or two characters, a candidate is a near miss exactly when it
+//   differs from the target and has its letters, in another case or in the reverse order
+//   (`similar_name`'s doc).
+// Concern: one edit makes any name of one letter out of another, so `x` was similar to `z`.
+#[test]
+fn a_short_name_is_near_only_its_own_letters() {
+    let names = short_names(&['a', 'b', 'A'], 3);
+    for target in names.iter().filter(|name| name.len() <= 2) {
+        for candidate in &names {
+            let reversed: String = candidate.chars().rev().collect();
+            let recased = candidate.to_lowercase() == target.to_lowercase();
+            let has_its_letters = candidate != target && (recased || reversed == *target);
+            assert_eq!(
+                similar_name(target, [candidate.as_str()]).is_some(),
+                has_its_letters,
+                "`{candidate}` for a missing `{target}`"
+            );
+        }
+    }
+    assert_eq!(similar_name("z", ["x", "y"]), None);
+    assert_eq!(similar_name("id", ["io"]), None);
+    assert_eq!(similar_name("id", ["io", "di"]), Some("di"));
+}
+
+/// Every name of one to `longest` letters over `letters`.
+fn short_names(letters: &[char], longest: usize) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut of_length = vec![String::new()];
+    for _ in 0..longest {
+        of_length = of_length
+            .iter()
+            .flat_map(|name| letters.iter().map(move |letter| format!("{name}{letter}")))
+            .collect();
+        names.extend(of_length.iter().cloned());
+    }
+    names
+}
+
 // Property: among candidates within the limit, the one closest to the target is returned
 //   (`similar_name`'s doc).
 #[test]

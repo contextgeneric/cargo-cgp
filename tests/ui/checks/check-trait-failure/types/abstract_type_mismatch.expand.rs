@@ -16,11 +16,10 @@
 //! trait-clause dependency holds, finds the unmet projection it carries, normalizes
 //! `<Rectangle as HasScalarType>::Scalar` to read the type the context actually supplies (`u32`),
 //! and rewrites the main message into the `[CGP-E005]` abstract-type form over the dependency
-//! chain. Because the trait is a `#[cgp_type]` component (recognized structurally, by its provider
-//! carrying the `UseType` blanket), a `help` names the wiring entry to change. Where rustc's raw
-//! output aims `expected this to be `f64`` at the `#[cgp_type]` attribute and never states the type
-//! the context supplies at all, the reshaped message names both sides and the fix. The `E0271` Rust
-//! code is kept.
+//! chain. The trait is a `#[cgp_type]` component (recognized structurally, by its provider carrying
+//! the `UseType` blanket), so the message says "abstract type". Where rustc's raw output aims
+//! `expected this to be `f64`` at the `#[cgp_type]` attribute and never states the type the context
+//! supplies at all, the reshaped message names both sides. The `E0271` Rust code is kept.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

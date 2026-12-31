@@ -7,7 +7,7 @@ use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait};
 use cargo_cgp_fields::FieldFix;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{Adapter, CoreProviderHint, ProvidedComponent};
-use cargo_cgp_wiring::{KeySegment, RoutingHint};
+use cargo_cgp_wiring::RoutingHint;
 
 use super::*;
 
@@ -426,23 +426,18 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         })
     };
     // The path holds a reference, so it gets no wiring `help` of its own.
-    let redirect = |segment: Option<KeySegment>, variant: Option<&str>| {
+    let redirect = |variant: Option<&str>| {
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ComputerComponent.&Area.Shape".to_owned(),
             context: "App".to_owned(),
             fix: MissingRedirectWiringFix {
                 similar: Some("@ComputerComponent.Shape".to_owned()),
-                segment,
                 nil_payload: NilPayloadFix {
                     nil_key: true,
                     variant: variant.map(str::to_owned),
                 },
             },
         })
-    };
-    let segment = KeySegment {
-        param: "Code".to_owned(),
-        key: "@ComputerComponent.<Code> Code.Shape".to_owned(),
     };
     let similar = "a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`";
     let bound = |hint: Option<BoundHint>| {
@@ -456,17 +451,13 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         dyn_trait: "DynGreeter<App>".to_owned(),
         consumer: "CanGreet".to_owned(),
     };
-    let cases: [([Leaf; 2], &[&str]); 7] = [
+    let cases: [([Leaf; 2], &[&str]); 6] = [
         (
             [wiring(Some(RoutingHint::JoinNamespace)), wiring(None)],
             &["wire `GreeterComponent` to a provider in the wiring of `App`"],
         ),
         (
-            [redirect(Some(segment), None), redirect(None, None)],
-            &[similar],
-        ),
-        (
-            [redirect(None, Some("Empty")), redirect(None, Some("Unit"))],
+            [redirect(Some("Empty")), redirect(Some("Unit"))],
             &[similar],
         ),
         (

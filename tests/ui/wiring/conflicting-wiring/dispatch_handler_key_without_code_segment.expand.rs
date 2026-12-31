@@ -5,8 +5,8 @@
 //! for the input `Shape` belongs at `@ComputerComponent.<Code> Code.Shape`. `App` writes
 //! `@ComputerComponent.Shape`, which overlaps `@ComputerComponent.<Code> Code.Square` where `Code`
 //! is `Shape`. rustc reports `E0119`, which the tool keeps without a code. The check reports the
-//! missing `@ComputerComponent.Area.Shape`. Its help says that the short key lacks a segment for
-//! `Code`, and names the generic key `@ComputerComponent.<Code> Code.Shape`.
+//! missing `@ComputerComponent.Area.Shape`. Its help names the short key as a similar one, which
+//! shows the segment that it lacks.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;

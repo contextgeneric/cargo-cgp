@@ -50,9 +50,9 @@ with_subject(program, "Subject = GreeterComponent", |tcx, key, _| {
 });
 ```
 
-The other providers read which namespace a table joins, recognize a requirement that looks a key up
-in a table or a namespace, compare one segment of a path with another, and spell a path. A fact that other
-decisions ask as well, such as the entries of a table, has its provider in another crate.
+The other providers recognize a requirement that looks a key up in a table or a namespace, and spell
+a path. A fact that other decisions ask as well, such as the entries of a table, has its provider in
+another crate.
 
 `WiringReaders` holds the answers to the questions that `cargo-cgp-wiring` defines. A context that
 joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.wiring: WiringReaders`.
