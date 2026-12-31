@@ -1,34 +1,20 @@
 //! The statement a context's wiring lacks when no lookup reaches the entries it wires for a
 //! component, decided over plain facts.
 
-/// What a context joins, as a missing component's routing hint reads it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum JoinedNamespace {
-    /// The context joins no namespace.
-    Nothing,
-    /// The context joins a namespace that routes the component, such as `DefaultNamespace` or one
-    /// that inherits it.
-    Routing,
-    /// The context joins this namespace, which does not route the component, e.g. `AppNamespace`.
-    NotRouting(String),
-    /// The context's wiring holds a blanket entry that is no namespace join, such as a bare-key
-    /// `for` loop over `DefaultImpls1<Component>`, which a namespace join would overlap.
-    OtherBlanket,
-}
-
 /// What is known of a component that a context does not wire, and the entries the
 /// context wires instead.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoutingFacts {
     /// Whether the context wires a path entry under the path the component registers in
     /// `DefaultNamespace`, such as `@cgp.core.log.filter` for `LogFilterComponent`, as
     /// [`is_under_path`] tells.
     pub under_registered_path: bool,
-    /// What the context joins.
-    pub joined: JoinedNamespace,
     /// Whether the context wires a path entry under the component's own marker, such as
     /// `@ErrorRaiserComponent.String`.
     pub under_marker: bool,
+    /// Whether the context's wiring has no entry for every key. The join of a namespace is one, and
+    /// so is a bare-key `for` loop over a table such as `DefaultImpls1<Component>`.
+    pub joins_nothing: bool,
 }
 
 /// The statement a context's wiring lacks when no lookup reaches the entries it wires for a
@@ -44,12 +30,11 @@ pub enum RoutingHint {
 /// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
 /// the entries it wires for the component.
 ///
-/// Postcondition: when the context joins nothing, entries under the registered path give
-/// `JoinNamespace`, and otherwise entries under the marker give `Open`; otherwise `None`. A join
-/// beside another one, or beside another blanket entry, would overlap it, and `open` on a
-/// registered component conflicts with a namespace's blanket join.
+/// Postcondition: `None` beside an entry for every key, which a join would overlap, and which can
+/// be a join that `open` conflicts with. Otherwise, `JoinNamespace` for entries under the
+/// registered path, then `Open` for entries under the marker, and else `None`.
 pub fn routing_hint(facts: RoutingFacts) -> Option<RoutingHint> {
-    if facts.joined != JoinedNamespace::Nothing {
+    if !facts.joins_nothing {
         return None;
     }
     if facts.under_registered_path {

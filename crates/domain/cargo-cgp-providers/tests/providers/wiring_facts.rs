@@ -2,14 +2,13 @@
 //! hold those causes, so a program here has no namespace and no registered path.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, JoinedDelegateReader, JoinedDelegateReaderComponent, KeyDescriber,
-    KeyDescriberComponent, NilRecognizer, NilRecognizerComponent, PathSplitter,
-    PathSplitterComponent, TyPrinter, TyPrinterComponent, TypeNamer, TypeNamerComponent,
+    HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, NilRecognizer,
+    NilRecognizerComponent, PathSplitter, PathSplitterComponent, TyPrinter, TyPrinterComponent,
+    TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring::{
-    NamespaceJoinReader, NamespaceJoinReaderComponent, PathRenderer, PathRendererComponent,
-    RegisteredPathFinder, RegisteredPathFinderComponent, SegmentComparer, SegmentComparerComponent,
-    WiredSegment,
+    PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
+    SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -87,26 +86,6 @@ impl TyPrinter {
 impl NilRecognizer {
     fn is_nil(&self, ty: Ty) -> bool {
         ty == TestTy::Named("Nil")
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
-impl NamespaceJoinReader {
-    fn joined_namespace(&self, _join_did: DefId, _join_key: Ty) -> Option<DefId> {
-        None
-    }
-
-    fn is_default_namespace(&self, _namespace: DefId) -> bool {
-        false
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
-impl JoinedDelegateReader {
-    fn joined_delegate(&self, _join_did: DefId, _join_key: Ty, _key: Ty) -> Option<Ty> {
-        None
     }
 }
 

@@ -8,8 +8,8 @@ use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
 use crate::wiring::fact_cx::TestTy::{self, Named, Param, Path, Primitive};
 use crate::wiring::fact_cx::{
-    APP, DEFAULT_NAMESPACE, DRAWER, LOGGER, LOOPED_TABLE, OTHER, ROUTING_NAMESPACE, TestFactCx,
-    UNSPELLED, blanket_entry, entry,
+    APP, DEFAULT_NAMESPACE, DRAWER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx, UNSPELLED,
+    blanket_entry, entry,
 };
 
 /// A key under the path that `LoggerComponent` registers, and one under `DrawerComponent`'s own.
@@ -36,18 +36,9 @@ fn entries_under_the_registered_path_lack_the_namespace() {
         route(entries.collect(), LOGGER)
     };
     assert_eq!(route_beside(None), Some(RoutingHint::JoinNamespace));
-    for joined in ["ShopNs", ROUTING_NAMESPACE, LOOPED_TABLE] {
+    for joined in ["ShopNs", DEFAULT_NAMESPACE, LOOPED_TABLE] {
         assert_eq!(route_beside(Some(joined)), None, "beside `{joined}`");
     }
-}
-
-// Concern: what a join maps a component to can be unknown, as for a key that holds a type
-//   parameter, and `DefaultNamespace` cannot inherit itself.
-// Handled: the join of `DefaultNamespace` routes each component, whatever it maps the key to.
-#[test]
-fn the_default_namespace_always_routes() {
-    let entries = vec![entry(APP, REGISTERED), join(DEFAULT_NAMESPACE)];
-    assert_eq!(route(entries, LOGGER), None);
 }
 
 // Property: entries under a component's own key lack `open`, beside no entry for every key alone.
@@ -57,7 +48,7 @@ fn entries_under_the_key_lack_open() {
         route(vec![entry(APP, OPENED)], DRAWER),
         Some(RoutingHint::Open)
     );
-    for joined in ["ShopNs", DEFAULT_NAMESPACE, ROUTING_NAMESPACE, LOOPED_TABLE] {
+    for joined in ["ShopNs", DEFAULT_NAMESPACE, LOOPED_TABLE] {
         let entries = vec![entry(APP, OPENED), join(joined)];
         assert_eq!(route(entries, DRAWER), None, "beside `{joined}`");
     }

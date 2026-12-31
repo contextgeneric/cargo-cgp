@@ -2,17 +2,16 @@
 
 use cargo_cgp_facts::{
     ComponentParamsReader, ComponentParamsReaderComponent, DefIdTypeProviderComponent,
-    HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, JoinedDelegateReader,
-    JoinedDelegateReaderComponent, KeyDescriber, KeyDescriberComponent, NilRecognizer,
-    NilRecognizerComponent, PathSplitter, PathSplitterComponent, TraitRefTypeProviderComponent,
-    TyPrinter, TyPrinterComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
-    WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+    HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, KeyDescriber,
+    KeyDescriberComponent, NilRecognizer, NilRecognizerComponent, PathSplitter,
+    PathSplitterComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyTypeProviderComponent, TypeNamer, TypeNamerComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_wiring::{
-    HasNamespaceLookupType, NamespaceJoinReader, NamespaceJoinReaderComponent, NamespaceLookup,
-    NamespaceLookupReader, NamespaceLookupReaderComponent, PathRenderer, PathRendererComponent,
-    RegisteredPathFinder, RegisteredPathFinderComponent, SegmentComparer, SegmentComparerComponent,
-    WiredSegment,
+    HasNamespaceLookupType, NamespaceLookup, NamespaceLookupReader, NamespaceLookupReaderComponent,
+    PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
+    SegmentComparer, SegmentComparerComponent, WiredSegment,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -86,10 +85,8 @@ pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 pub const LOGGER: TestTy = TestTy::Named("LoggerComponent");
 /// The path that [`LOGGER`] registers.
 pub const LOGGER_PATH: &str = "@app.log.LoggerComponent";
-/// CGP's own namespace, which has an entry for no component that a test asks about.
+/// CGP's own namespace.
 pub const DEFAULT_NAMESPACE: &str = "DefaultNamespace";
-/// A namespace that maps every component to a provider.
-pub const ROUTING_NAMESPACE: &str = "ChildNs";
 /// A table with arguments of its own, which a loop reads and no join does.
 pub const LOOPED_TABLE: &str = "DefaultImpls1";
 
@@ -191,26 +188,6 @@ impl TypeNamer {
 }
 
 #[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
-impl NamespaceJoinReader {
-    fn joined_namespace(&self, join_did: DefId, _join_key: Ty) -> Option<DefId> {
-        (join_did != LOOPED_TABLE).then_some(join_did)
-    }
-
-    fn is_default_namespace(&self, namespace: DefId) -> bool {
-        namespace == DEFAULT_NAMESPACE
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
-#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
-impl JoinedDelegateReader {
-    fn joined_delegate(&self, join_did: DefId, _join_key: Ty, _key: Ty) -> Option<Ty> {
-        (join_did == ROUTING_NAMESPACE).then_some(TestTy::Named("Provider"))
-    }
-}
-
-#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl RegisteredPathFinder {
     fn registered_path(&self, key: Ty) -> Option<String> {
@@ -274,7 +251,6 @@ delegate_components! {
             PathSplitterComponent,
             ComponentParamsReaderComponent,
             TypeNamerComponent,
-            JoinedDelegateReaderComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
         ]: AnswerFromLists,

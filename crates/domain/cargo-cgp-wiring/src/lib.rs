@@ -36,8 +36,7 @@ pub use leaf_cases::ClassifyNamespaceLookup;
 pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
 pub use missing_entry::{CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath};
 pub use missing_route::{
-    CanDecideMissingRoute, CanFindRegisteredPath, CanReadJoinForComponent, CanReadNamespaceJoin,
-    NamespaceJoinReader, NamespaceJoinReaderComponent, RegisteredPathFinder,
+    CanDecideMissingRoute, CanFindRegisteredPath, RegisteredPathFinder,
     RegisteredPathFinderComponent,
 };
 pub use missing_segment::{
@@ -49,5 +48,5 @@ pub use namespace_lookup::{
 };
 pub use path::{CanListPathSegments, CanRenderPath, PathRenderer, PathRendererComponent};
 pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
-pub use routing_hint::{JoinedNamespace, RoutingFacts, RoutingHint, is_under_path, routing_hint};
+pub use routing_hint::{RoutingFacts, RoutingHint, is_under_path, routing_hint};
 pub use similar_wired_key::CanFindSimilarWiredKey;
