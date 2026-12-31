@@ -128,12 +128,11 @@ pub trait HasTitle {
     type Title;
     fn title(&self) -> Self::Title;
 }
-impl<__Context__, Title> HasTitle for __Context__
+impl<__Context__, __Type__> HasTitle for __Context__
 where
-    Title:,
-    __Context__: HasField<Symbol!("title"), Value = Title>,
+    __Context__: HasField<Symbol!("title"), Value = __Type__>,
 {
-    type Title = Title;
+    type Title = __Type__;
     fn title(&self) -> Self::Title {
         copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("title")>),
