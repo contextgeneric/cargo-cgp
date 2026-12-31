@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E001] missing field `z` on `Point`
+  --> src/main.rs:39:9
+   |
+39 |         LenCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `z` on `Point`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateLen` for context `Point`
+             └─ [CGP-E102] provider trait impl `LenCalculator` with context `Point` for provider `LenFromZ`
+               └─ [CGP-E104] trait impl `ValueGetter<Point, Symbol!("z")>` for `CopyField`
+                 └─ [CGP-E104] trait impl `FieldGetter<Point, Symbol!("z")>` for `UseContext`
+                   └─ [CGP-E110] missing field `z` on `Point`
+   = help: a similar field exists on `Point`: `x`
+   = help: add the field `z` to `Point`
+
+For more information about this error, try `rustc --explain E0277`.

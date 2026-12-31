@@ -1,0 +1,38 @@
+error[E0277]: the trait bound `Point: CanUseComponent<LenCalculatorComponent>` is not satisfied
+  --> src/main.rs:39:9
+   |
+39 |         LenCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `cgp::macro_prelude::HasField<Symbol<1, cgp::macro_prelude::Chars<..>>>` is not implemented for `Point`
+  --> src/main.rs:26:1
+   |
+26 | pub struct Point {
+   | ^^^^^^^^^^^^^^^^
+help: `Point` implements trait `cgp::macro_prelude::HasField<Tag>`
+  --> src/main.rs:27:9
+   |
+27 |     pub x: f64,
+   |         ^ `cgp::macro_prelude::HasField<Symbol<1, cgp::macro_prelude::Chars<..>>>`
+28 |     pub y: f64,
+   |         ^ `cgp::macro_prelude::HasField<Symbol<1, cgp::macro_prelude::Chars<..>>>`
+   = note: required for `UseContext` to implement `FieldGetter<Point, Symbol<1, cgp::macro_prelude::Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Point, Symbol<1, cgp::macro_prelude::Chars<..>>>`
+note: required for `LenFromZ` to implement `IsProviderFor<LenCalculatorComponent, Point>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_impl(new LenFromZ)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Point` to implement `CanUseComponent<LenCalculatorComponent>`
+note: required by a bound in `__CheckPoint`
+  --> src/main.rs:37:1
+   |
+37 | / check_components! {
+38 | |     Point {
+39 | |         LenCalculatorComponent,
+40 | |     }
+41 | | }
+   | |_^ required by this bound in `__CheckPoint`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
