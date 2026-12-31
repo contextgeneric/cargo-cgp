@@ -24,16 +24,20 @@ fn dylib_path(entries: &[&str]) -> String {
 // Property: a managed run asks for the toolchain's compiler, its sysroot, and the driver's
 //   identity, in that order, and then starts cargo. The driver and cargo run under the pinned
 //   toolchain, with its sysroot and its libraries in front of the user's own. Cargo gets the driver
-//   as its wrapper, the user's arguments, and a target directory inside the project's own.
+//   as its wrapper, the toolchain's compiler in place of one that `RUSTC` names, the user's
+//   arguments, and a target directory inside the project's own.
 #[test]
 fn a_managed_check_runs_cargo_under_the_pinned_toolchain() {
-    let front_end = MockFrontEnd::healthy().with_env(DYLIB_PATH_VAR, "/usr/lib");
+    let front_end = MockFrontEnd::healthy()
+        .with_env(DYLIB_PATH_VAR, "/usr/lib")
+        .with_env("RUSTC", "/usr/bin/rustc");
     assert_eq!(front_end.dispatch_line("check --workspace"), Ok(0));
 
     let libraries = dylib_path(&["/sysroot/lib", "/usr/lib"]);
     let pinned = ("RUSTUP_TOOLCHAIN", PINNED_TOOLCHAIN);
     let sysroot = ("CARGO_CGP_SYSROOT", "/sysroot");
     let libraries = (DYLIB_PATH_VAR, libraries.as_str());
+    let rustc = format!("/sysroot/bin/rustc{}", std::env::consts::EXE_SUFFIX);
     assert_eq!(
         front_end.events(),
         [
@@ -56,6 +60,7 @@ fn a_managed_check_runs_cargo_under_the_pinned_toolchain() {
                     pinned,
                     sysroot,
                     libraries,
+                    ("RUSTC", &rustc),
                     ("RUSTC_WORKSPACE_WRAPPER", DRIVER)
                 ],
                 OutputMode::PassThrough
@@ -88,6 +93,21 @@ fn a_managed_check_follows_the_toolchain_override() {
         })
         .collect();
     assert_eq!(toolchains, vec![Some("nightly-next".to_owned()); 3]);
+}
+
+// Property: an empty `CARGO_CGP_DRIVER` or `CARGO_CGP_TOOLCHAIN` counts as one that is not set, so
+//   a script can clear either by emptying it.
+#[test]
+fn an_empty_override_is_none() {
+    let front_end = MockFrontEnd::healthy()
+        .with_env("CARGO_CGP_DRIVER", "")
+        .with_env("CARGO_CGP_TOOLCHAIN", "");
+    assert_eq!(front_end.dispatch_line("check"), Ok(0));
+    assert_eq!(front_end.events(), {
+        let unset = MockFrontEnd::healthy();
+        assert_eq!(unset.dispatch_line("check"), Ok(0));
+        unset.events()
+    });
 }
 
 // Property: an unmanaged run neither asks rustup nor tries the driver, and forces no toolchain,
@@ -224,6 +244,33 @@ fn the_front_ends_own_path_is_needed_only_without_an_override() {
     assert_eq!(wrapper_of_cargo(&front_end), "/opt/driver");
 }
 
+// Property: a driver from `CARGO_CGP_DRIVER` that does not match stops the run with the reason
+//   alone. `setup` installs another driver, and the variable would still win.
+#[test]
+fn a_refused_driver_from_the_override_does_not_name_setup() {
+    for (run, expected) in [
+        (NOT_FOUND, "No such file or directory".to_owned()),
+        (
+            prints(driver_record("0.0.1", RUSTC)),
+            format!(
+                "is version 0.0.1, but this cargo-cgp is {VERSION} (the two are out of lockstep)"
+            ),
+        ),
+    ] {
+        let front_end = MockFrontEnd::healthy()
+            .with_env("CARGO_CGP_DRIVER", "/opt/driver")
+            .with_program("/opt/driver --version", run);
+        let report = front_end
+            .dispatch_line("check")
+            .expect_err("the driver does not match");
+        assert!(report.ends_with(&expected), "{report}");
+        assert!(
+            report.contains("the cargo-cgp-driver at /opt/driver (from CARGO_CGP_DRIVER)"),
+            "{report}"
+        );
+    }
+}
+
 // Property: a driver that is only on `PATH` is the one that is checked and that cargo runs.
 #[test]
 fn a_driver_on_path_serves_when_none_is_beside_the_front_end() {
@@ -286,6 +333,23 @@ fn an_unknown_target_directory_falls_back_in_silence() {
             "{run:?}"
         );
     }
+}
+
+// Property: with a `build.build-dir` of the project's own, the check builds in a subdirectory of
+//   that one too, so that it does not wait for the lock of a build there.
+#[test]
+fn a_configured_build_directory_gets_a_subdirectory_too() {
+    let front_end = MockFrontEnd::healthy().with_program(
+        "cargo metadata",
+        prints(r#"{"target_directory":"/work/target","build_directory":"/fast/build"}"#),
+    );
+    assert_eq!(front_end.dispatch_line("check"), Ok(0));
+    assert_eq!(
+        front_end.programs().last().map(String::as_str),
+        Some(
+            "cargo check --target-dir /work/target/cgp --config build.build-dir=\"/fast/build/cgp\""
+        )
+    );
 }
 
 // Property: a target directory that the user chose is kept, and cargo is not asked for another.

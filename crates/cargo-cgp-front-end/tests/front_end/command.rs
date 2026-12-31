@@ -1,24 +1,39 @@
 //! Tests for the wrapped-launch helpers that are pure enough to pin directly.
 
-use std::path::PathBuf;
-
 use cargo_cgp_front_end::{
-    cgp_target_dir, forwarded_manifest_path, metadata_query_args, parse_target_directory,
+    BuildDirs, cgp_build_dirs, forwarded_manifest_path, metadata_query_args, parse_build_dirs,
 };
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
 }
 
+fn dirs(target: &str, build: Option<&str>) -> BuildDirs {
+    BuildDirs {
+        target: target.into(),
+        build: build.map(Into::into),
+    }
+}
+
+// Property: the build directory is read only where it is another one than the target directory. A
+//   cargo older than `build.build-dir` leaves the field out.
 #[test]
-fn reads_the_target_directory_from_cargo_metadata() {
-    let json = r#"{"packages":[],"target_directory":"/work/proj/target","version":1}"#;
-    assert_eq!(
-        parse_target_directory(json),
-        Some(PathBuf::from("/work/proj/target"))
-    );
-    assert_eq!(parse_target_directory("not json"), None);
-    assert_eq!(parse_target_directory(r#"{"packages":[]}"#), None);
+fn reads_the_build_directories_from_cargo_metadata() {
+    for (json, expected) in [
+        (r#"{"target_directory":"/t","version":1}"#, dirs("/t", None)),
+        (
+            r#"{"target_directory":"/t","build_directory":"/t"}"#,
+            dirs("/t", None),
+        ),
+        (
+            r#"{"target_directory":"/t","build_directory":"/b"}"#,
+            dirs("/t", Some("/b")),
+        ),
+    ] {
+        assert_eq!(parse_build_dirs(json), Some(expected), "{json}");
+    }
+    assert_eq!(parse_build_dirs("not json"), None);
+    assert_eq!(parse_build_dirs(r#"{"packages":[]}"#), None);
 }
 
 #[test]
@@ -65,10 +80,11 @@ fn the_metadata_query_ignores_arguments_after_a_separator() {
 }
 
 #[test]
-fn the_build_goes_to_the_cgp_subdirectory_or_the_relative_fallback() {
+fn the_build_goes_to_the_cgp_subdirectories_or_the_relative_fallback() {
+    assert_eq!(cgp_build_dirs(Some(dirs("/t", None))), dirs("/t/cgp", None));
     assert_eq!(
-        cgp_target_dir(Some(PathBuf::from("/build"))),
-        PathBuf::from("/build/cgp")
+        cgp_build_dirs(Some(dirs("/t", Some("/b")))),
+        dirs("/t/cgp", Some("/b/cgp"))
     );
-    assert_eq!(cgp_target_dir(None), PathBuf::from("target/cgp"));
+    assert_eq!(cgp_build_dirs(None), dirs("target/cgp", None));
 }

@@ -10,7 +10,7 @@ const CGP_GIT: &str = "https://github.com/contextgeneric/cgp";
 
 /// Write the worker crate's `Cargo.toml`: a `cgp` path dependency plus a path
 /// dependency on each auxiliary crate the current fixture declared (see
-/// [`crate::aux`]). The `[patch]` table points `cgp`'s Git source at the same
+/// [`crate::auxiliary`]). The `[patch]` table points `cgp`'s Git source at the same
 /// checkout, so a crate from `cgp-crates`, which names `cgp` by Git, builds against
 /// it rather than a second `cgp`. A fixture without such a crate leaves the patch
 /// unused, and cargo's `-q` keeps the resulting warning out of its output. The empty

@@ -38,8 +38,9 @@ fn a_failure_is_reported_whether_or_not_an_expansion_came_back() {
 }
 
 #[test]
-fn detects_a_forwarded_release_flag() {
+fn detects_a_forwarded_release_flag_in_either_form() {
     assert!(forwards_profile(&args(&["--lib", "--release"])));
+    assert!(forwards_profile(&args(&["--lib", "-r"])));
 }
 
 #[test]

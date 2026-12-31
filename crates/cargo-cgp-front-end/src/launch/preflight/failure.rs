@@ -2,7 +2,7 @@
 
 use cgp::prelude::*;
 
-use crate::launch::driver_path::DriverLocation;
+use crate::launch::driver_path::{DriverLocation, DriverOrigin};
 use crate::launch::sysroot::format_stderr;
 use crate::report::{INSTALL_RUSTUP_HELP, RUN_SETUP_HELP};
 use crate::toolchain::{HasToolchainErrorType, ToolchainError};
@@ -69,7 +69,12 @@ pub fn failure_message(
     driver: &DriverLocation,
     frontend_version: &str,
 ) -> String {
-    let setup = format!("\n\n{RUN_SETUP_HELP}");
+    let run_setup = format!("\n\n{RUN_SETUP_HELP}");
+    // `setup` installs a driver, but one from the override would still be the one that runs.
+    let setup = match driver.origin {
+        DriverOrigin::Override => "",
+        _ => run_setup.as_str(),
+    };
     let driver = driver.describe();
 
     match failure {
@@ -78,7 +83,7 @@ pub fn failure_message(
              `{toolchain}` through rustup\n\n{INSTALL_RUSTUP_HELP}"
         ),
         PreflightFailure::ToolchainUnavailable { stderr } => format!(
-            "toolchain `{toolchain}` is not available{}{setup}",
+            "toolchain `{toolchain}` is not available{}{run_setup}",
             format_stderr(stderr.as_bytes())
         ),
         PreflightFailure::DriverDidNotStart { error } => {

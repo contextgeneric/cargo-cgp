@@ -42,6 +42,9 @@ cargo install --locked cargo-cgp
 cargo cgp setup
 ```
 
+The crate is published so that `cargo cgp setup` can install it. Its library serves the driver's own
+binary and tests alone, so it may change in any release.
+
 The [`cargo-cgp` documentation](https://contextgeneric.dev/docs/tooling/cargo-cgp/) on the
 [CGP website](https://contextgeneric.dev/) covers
 [installation](https://contextgeneric.dev/docs/tooling/cargo-cgp/installation) and

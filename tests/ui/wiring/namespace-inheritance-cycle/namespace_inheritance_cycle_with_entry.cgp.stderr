@@ -1,0 +1,9 @@
+error[E0119]: [CGP-E011] conflicting wiring: `NamespaceA` wires component `GreeterComponent`, which `NamespaceB` already covers
+  --> src/main.rs:29:9
+   |
+28 |     new NamespaceA: NamespaceB {
+   |                     ---------- first implementation here
+29 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
+
+For more information about this error, try `rustc --explain E0119`.

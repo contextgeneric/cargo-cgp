@@ -14,8 +14,8 @@
 //! `` `HasField` not derived for field `name` of `Person` ``. The fix is to add
 //! `#[derive(HasField)]`, not to add a field. This is the check doing its job, not a macro defect.
 //!
-//! See cgp-knowledge-base/cgp/errors/checks/check-trait-failure.md (the "when the derive is missing
-//! entirely" variant).
+//! See cgp-knowledge-base/cgp/errors/checks/check-trait-failure.md (its section on a
+//! missing derive).
 
 //@quality: acceptable
 //@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E111

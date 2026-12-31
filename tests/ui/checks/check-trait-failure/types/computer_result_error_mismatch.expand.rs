@@ -6,8 +6,7 @@
 //! and the call fails with `E0271`. The note names both `Result` types and points
 //! at the function's return type, so the mismatch is stated plainly.
 //!
-//! Error class: an associated-type mismatch,
-//! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/error_codes/e0271.md.
+//! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

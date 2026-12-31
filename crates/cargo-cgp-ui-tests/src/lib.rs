@@ -6,7 +6,7 @@
 // Every public item carries a doc line, which the crate's clippy and doc runs hold.
 #![warn(missing_docs)]
 
-pub mod aux;
+pub mod auxiliary;
 pub mod blocks;
 pub mod cgp_code;
 pub mod directives;

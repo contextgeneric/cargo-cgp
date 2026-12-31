@@ -1,16 +1,18 @@
 //! Building the request for the wrapped cargo that both diagnostic subcommands run.
 
+use std::env;
+
 use cargo_cgp_handshake::{NO_MANAGE_ENV, SYSROOT_ENV};
 use cgp::prelude::*;
 
-use crate::config::{DRIVER_BIN, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
+use crate::config::{DRIVER_BIN, RUSTC_ENV, RUSTUP_TOOLCHAIN_ENV, WORKSPACE_WRAPPER_ENV};
 use crate::effect::{CanReadEnv, CanReadEnvText, CanTellUser, ProcessRequest};
+use crate::launch::build_dirs::CanChooseBuildDirs;
 use crate::launch::driver_path::CanFindDriver;
 use crate::launch::dylib::{CanExtendDylibPath, DYLIB_PATH_VAR};
 use crate::launch::invocation::cargo_invocation;
 use crate::launch::preflight::CanRunPreflight;
 use crate::launch::sysroot::CanFindSysroot;
-use crate::launch::target_dir::CanChooseTargetDir;
 use crate::launch::workspace_wrapper::workspace_wrapper_warning;
 use crate::toolchain::CanReadPinnedToolchain;
 
@@ -24,7 +26,7 @@ use crate::toolchain::CanReadPinnedToolchain;
     CanFindSysroot,
     CanReadPinnedToolchain,
     CanRunPreflight,
-    CanChooseTargetDir,
+    CanChooseBuildDirs,
     CanExtendDylibPath,
     CanReadEnv,
     CanReadEnvText,
@@ -47,7 +49,7 @@ pub fn wrapped_cargo(
         let sysroot = self.run_preflight(&driver, &toolchain)?;
         (sysroot, Some(toolchain))
     } else {
-        let rustc = self.env_text_or("RUSTC", "rustc");
+        let rustc = self.env_text_or(RUSTC_ENV, "rustc");
         (self.sysroot(&rustc, None)?, None)
     };
 
@@ -68,20 +70,25 @@ pub fn wrapped_cargo(
         );
 
     // Force the pinned nightly so the whole build runs under the compiler the driver
-    // embeds, whatever the project pins. Skipped in unmanaged mode.
+    // embeds, whatever the project pins. Cargo would build the dependencies with a compiler that
+    // the user's `RUSTC` names, and the driver cannot read those, so that is forced too. Skipped
+    // in unmanaged mode.
     if let Some(toolchain) = &toolchain {
-        request = request.env(RUSTUP_TOOLCHAIN_ENV, toolchain);
+        let rustc = format!("rustc{}", env::consts::EXE_SUFFIX);
+        request = request
+            .env(RUSTUP_TOOLCHAIN_ENV, toolchain)
+            .env(RUSTC_ENV, sysroot.join("bin").join(rustc));
     }
 
-    // Build into an isolated target directory so the run never contends with the project's
-    // own builds (or Rust Analyzer's), unless the caller chose a directory. This comes after the
+    // Build into isolated directories so the run never contends with the project's
+    // own builds (or Rust Analyzer's), unless the caller chose one. This comes after the
     // toolchain is forced, because the directory query runs under the same toolchain.
-    let target_dir = self.default_target_dir(&request, forwarded_args);
+    let build_dirs = self.default_build_dirs(&request, forwarded_args);
     Ok(request.args(cargo_invocation(
         subcommand,
         forwarded_args,
         tool_cargo_args,
-        target_dir.as_deref(),
+        build_dirs.as_ref(),
         tool_rustc_args,
     )))
 }

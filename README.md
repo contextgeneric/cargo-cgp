@@ -114,9 +114,10 @@ code. An error the tool does not recognize passes through as `rustc` wrote it. T
 [reading guide](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output) walks through the rewritten
 output in more detail.
 
-The check turns on the next-generation trait solver, which surfaces CGP dependency errors the default
-solver hides, so its errors can differ from those of plain `cargo check`. The tool does not add a way to
-build, run, or test, so keep using plain cargo for those.
+The check runs on a pinned nightly compiler, whose next-generation trait solver reports CGP
+dependency errors that stable Rust hides, so its errors can differ from those of your project's own
+`cargo check`. The tool does not add a way to build, run, or test, so keep using plain cargo for
+those.
 
 ## Installing
 
@@ -208,28 +209,34 @@ Run the checks from the repository root:
 
 ```sh
 cargo build
-cargo +nightly-2026-12-18 fmt --all -- --check
+cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace --document-private-items
 CARGO_INCREMENTAL=0 cargo test
 CARGO_INCREMENTAL=1 cargo test -p cargo-cgp-ui-tests --test ui -- log-fields/ provider_header implicit_conflicting
 CARGO_INCREMENTAL=0 cargo test -p cargo-cgp-ui-tests --test ui -- --threads default --iterations 3
-cargo +stable test -p cargo-cgp-expand \
-  $(printf -- '-p %s ' $(basename -a crates/{text,model,domain}/*))
+cargo +stable test --locked $(printf -- '-p %s ' $(basename -a crates/{text,model,domain}/*)) \
+  -p cargo-cgp-expand -p cargo-cgp -p cargo-cgp-front-end -p cargo-cgp-handshake
 ```
 
 The driver and the crates under `crates/rustc/` and `crates/emitter/` build only with the pinned
-nightly that carries `rustc-dev`, so the first command needs the `nightly-2026-12-18` toolchain from
-`rust-toolchain.toml`, and CI installs that exact channel. `cargo test` includes the UI snapshot
+nightly that carries `rustc-dev`. `rust-toolchain.toml` names it, so rustup selects it for every
+command here but the last, and CI installs that exact channel. `cargo test` includes the UI snapshot
 suite, which expects a sibling `cgp` checkout at `../cgp` and a sibling `cgp-crates` checkout at
 `../cgp-crates`, where one of its auxiliary crates finds an error backend. The snapshots are made
 without incremental compilation, because rustc lays out a few of its errors differently with it, so
 `cargo test` runs with it turned off. The next command turns it on for the fixtures on log fields,
 provider headers, and repeated errors, since a user's check is incremental by default. The one
 after it runs the suite again with rustc's own thread count, three times over, to check that the
-output does not depend on the threads. The last command needs a stable toolchain. It tests the text,
-model, and domain crates and `cargo-cgp-expand` there, because they link no compiler internals and
-promise to build on any toolchain.
+output does not depend on the threads.
+
+The last command needs a stable toolchain. It tests the crates that link no compiler internals: the
+text, model, and domain crates, `cargo-cgp-expand`, and the three crates of the front end, which
+users build with their own Rust. They promise to build on Rust 1.96 and newer, so CI runs the
+command on 1.96 too, and tests the front end on macOS and Windows as well.
+
+No CI job builds the Nix package. After a change to `Cargo.lock` or `flake.nix`, run `nix build` as
+well: it fails when a Git source has moved without its hash in the flake.
 
 ## Learn more
 

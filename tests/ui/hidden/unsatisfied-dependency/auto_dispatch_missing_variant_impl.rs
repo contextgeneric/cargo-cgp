@@ -10,8 +10,7 @@
 //! ``[CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea` ``, which
 //! the `[CGP-E130]` leaf states. Its help implements `HasArea` for `Square`.
 //!
-//! Error class: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md, with the headline under
-//! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/error_codes/e0599.md.
+//! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
 //@quality: acceptable
 //@codes: CGP-E003 CGP-E104 CGP-E105 CGP-E130

@@ -17,7 +17,7 @@
 //! `conflicting implementations of trait \`DefaultNamespace<_>\`` is all the reader gets.
 //!
 //! See cgp-knowledge-base/cgp/errors/wiring/conflicting-wiring.md,
-//! cgp-knowledge-base/cgp/reference/attributes/default_impl.md (Known issues), and
+//! cgp-knowledge-base/cgp/reference/attributes/default_impl.md (Syntax), and
 //! cgp-knowledge-base/cargo-cgp/error-code.md (CGP-E013).
 
 //@quality: acceptable

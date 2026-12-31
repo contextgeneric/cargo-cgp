@@ -8,7 +8,7 @@
 //! plain `cargo check` prints it.
 //!
 //! CGP error class: none; a macro's own rejection, documented with the macro in
-//! cgp-knowledge-base/cgp/implementation/entrypoints/cgp_auto_getter.md.
+//! cgp-knowledge-base/cgp/reference/macros/cgp_auto_getter.md.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

@@ -7,7 +7,7 @@ use std::{env, io};
 use cgp::prelude::*;
 
 use crate::config::DRIVER_ENV;
-use crate::effect::{CanFindFile, CanLocateSelf, CanReadEnv};
+use crate::effect::{CanFindFile, CanLocateSelf, CanReadEnv, CanReadOverride};
 
 /// Where the front-end found the driver it runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,15 +50,20 @@ impl DriverLocation {
     }
 }
 
-/// Resolve the `cargo-cgp-driver` executable: the [`DRIVER_ENV`] override, else a sibling of the
-/// running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
+/// The file name of the driver on this platform, `driver_bin` with the suffix of an executable.
+pub fn driver_file_name(driver_bin: &str) -> String {
+    format!("{driver_bin}{}", env::consts::EXE_SUFFIX)
+}
+
+/// Resolve the `cargo-cgp-driver` executable: the [`DRIVER_ENV`] override unless it is empty, else
+/// a sibling of the running front-end, else `PATH`; `driver_bin` gets the platform suffix here. See
 /// `cgp-knowledge-base/cargo-cgp/implementation/executable-structure.md`.
 #[cgp_fn(CanFindDriver)]
 #[handle_error]
-#[uses(CanReadEnv, CanLocateSelf, CanLocateDriver)]
+#[uses(CanReadEnv, CanReadOverride, CanLocateSelf, CanLocateDriver)]
 pub fn driver_path(&self, driver_bin: &str) -> Result<DriverLocation, Error> {
-    let file_name = format!("{driver_bin}{}", env::consts::EXE_SUFFIX);
-    if let Some(explicit) = self.env_var(DRIVER_ENV) {
+    let file_name = driver_file_name(driver_bin);
+    if let Some(explicit) = self.override_var(DRIVER_ENV) {
         return Ok(self.locate_driver(Some(explicit), None, None, &file_name));
     }
 

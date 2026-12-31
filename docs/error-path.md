@@ -14,8 +14,7 @@ driver in `RUSTC_WORKSPACE_WRAPPER`. Cargo then calls the driver for each crate 
 and the plain `rustc` for the dependencies.
 
 The driver runs the real compiler inside its own process. Its
-[`run.rs`](../crates/cargo-cgp-driver/src/run.rs) adds two flags, one for the next-generation trait
-solver and one that keeps long types whole. Its
+[`run.rs`](../crates/cargo-cgp-driver/src/run.rs) adds a flag that keeps long types whole. Its
 [`callbacks.rs`](../crates/cargo-cgp-driver/src/callbacks.rs) replaces the compiler's emitter, which
 receives every error, with one of the tool's. From here on, everything happens inside the compiler,
 where the tool can still ask questions about the program.
@@ -119,4 +118,6 @@ These pages lead on from here:
   mistake.
 - The knowledge base's
   [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md)
-  lists every crate, with a link to the document on each part.
+  has the groups of crates and the order between them, and its
+  [list of crates](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/crates.md)
+  says what each one holds.

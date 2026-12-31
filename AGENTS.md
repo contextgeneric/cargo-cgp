@@ -71,26 +71,23 @@ on a message first ask [the question above](#what-the-tool-is-for):
   as [Improving error messages](#improving-error-messages-against-real-world-cgp-code) says.
 - **Writing a `cargo-cgp` document in the knowledge base:**
   [cargo-cgp/writing-guide.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/writing-guide.md).
-- **Writing an error class or code entry:**
+- **Writing an error class, or a rule on rustc's codes:**
   [cgp/errors/writing-guide.md](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/writing-guide.md).
 
 ## Orient before any task
 
-Read how the tool works and what CGP's errors are before changing either:
+Read how the tool works, and then only what the task needs:
 
 - Invoke the `/cgp` skill when a task touches CGP constructs or their diagnostics.
-- Read the [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-  for CGP's error classes, and the tool's
-  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md)
-  for the codes that it adds to them.
-- Read [usage](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/usage.md)
-  for what the tool does, and
-  [troubleshooting](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/reference/troubleshooting.md)
-  when a run of it fails.
 - Read the [architecture](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/architecture.md),
   then the documents that
   [the table of tasks](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/README.md#which-documents-a-task-needs)
   names for the task.
+- Look up a `CGP-E` code by its heading in the
+  [error codes](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/error-code.md),
+  and a class of error in the
+  [table by code](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md#the-classes-by-code)
+  of the error catalog, instead of reading either whole.
 - Treat the Rust compiler and Clippy checkouts under `../external/` as read-only ground truth; cite
   them, never edit them, and never depend on them.
 - Read the `cgp` source to understand CGP behavior; never modify it.
@@ -147,6 +144,8 @@ Small modules, pure functions, and thin binaries keep most of the code testable 
 - Keep logic out of the `rustc_private` linkage, in a rustc-free crate: one of the small crates
   under `crates/text/`, `crates/model/`, or `crates/domain/`, or `cargo-cgp-expand`.
 - Give a new crate one subject, private modules, and a `lib.rs` that lists each name it publishes.
+  Add its row to the knowledge base's [list of
+  crates](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/crates.md).
 - Add no environment variable, Cargo feature, `cfg`, or flag that exists only for a test.
 - Keep tests out of `src/`; every test lives in the crate's `tests/` directory.
 - Add a one-line `///` to every public item, and keep inline docs current.

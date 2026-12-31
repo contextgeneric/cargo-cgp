@@ -2,6 +2,8 @@
 //! ([`sparse_index_path`]), version extraction ([`parse_versions`]), and the
 //! channel-preserving update selection ([`CanSelectUpdate`]).
 
+use std::path::Path;
+
 use cargo_cgp_front_end::{
     CanReportError as _, CanSelectUpdate, frontend_install_args, parse_versions, sparse_index_path,
 };
@@ -113,9 +115,17 @@ fn invalid_current_version_errors() {
 }
 
 #[test]
-fn reinstalls_the_front_end_locked_at_the_chosen_version() {
+fn reinstalls_the_front_end_locked_at_the_chosen_version_in_its_root() {
     assert_eq!(
-        frontend_install_args("0.2.0"),
-        ["install", "cargo-cgp", "--version", "0.2.0", "--locked"]
+        frontend_install_args("0.2.0", Path::new("/opt/tools")),
+        [
+            "install",
+            "cargo-cgp",
+            "--version",
+            "0.2.0",
+            "--locked",
+            "--root",
+            "/opt/tools"
+        ]
     );
 }

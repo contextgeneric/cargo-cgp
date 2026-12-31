@@ -1,5 +1,5 @@
 //! Thin entrypoint for the rustc wrapper. All logic lives in the library's
-//! [`cargo_cgp_driver::run::run`]; this wrapper only returns its exit code, which
+//! [`cargo_cgp_driver::run`]; this wrapper only returns its exit code, which
 //! `Termination` turns into the process status.
 //!
 //! The `rustc_private` feature gate is required here as well as in the library: the binary crate
@@ -11,5 +11,5 @@
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    cargo_cgp_driver::run::run()
+    cargo_cgp_driver::run()
 }

@@ -24,6 +24,10 @@ pub const PINNED_TOOLCHAIN: &str = env!("CARGO_CGP_PINNED_TOOLCHAIN");
 /// the compiler the driver embeds; it outranks a project's `rust-toolchain.toml`.
 pub const RUSTUP_TOOLCHAIN_ENV: &str = "RUSTUP_TOOLCHAIN";
 
+/// The environment variable that names the compiler cargo runs. An unmanaged run takes its sysroot
+/// from that compiler. A managed one and `setup` set it, so that the pinned toolchain's runs.
+pub const RUSTC_ENV: &str = "RUSTC";
+
 /// Escape hatch: an explicit path to the driver executable, bypassing the sibling lookup, for a
 /// driver installed somewhere the lookup does not search.
 pub const DRIVER_ENV: &str = "CARGO_CGP_DRIVER";
@@ -39,7 +43,9 @@ pub const TOOLCHAIN_ENV: &str = "CARGO_CGP_TOOLCHAIN";
 /// build into, so `target/cgp` beside the normal `target/debug`, or `<dir>/cgp` under a
 /// `CARGO_TARGET_DIR` or configured `build.target-dir`. A directory of its own keeps the check from
 /// waiting on the lock cargo holds on a target directory while it builds there, as the project's
-/// normal builds and Rust Analyzer do. Only an explicit `--target-dir` replaces it.
+/// normal builds and Rust Analyzer do. Cargo locks a configured `build.build-dir` in the same way,
+/// so the check gets the same subdirectory of that one. Only an explicit `--target-dir` replaces
+/// them.
 pub const CHECK_TARGET_SUBDIR: &str = "cgp";
 
 /// The fallback target directory, relative to the working directory, for when cargo cannot report

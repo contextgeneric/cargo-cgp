@@ -10,7 +10,7 @@ use crate::stdout::write_output;
 #[cgp_component(UserTeller)]
 pub trait CanTellUser {
     /// Print `text`, a status line, a warning, or another message about the run, and a newline on
-    /// stderr.
+    /// stderr. A message that cannot be written is dropped.
     fn print_message(&self, text: &str);
 
     /// Print `text`, an answer that the user asked for, on stdout as it stands. A reader that
@@ -22,7 +22,8 @@ pub trait CanTellUser {
 #[cgp_impl(new PrintToOsStreams)]
 impl UserTeller {
     fn print_message(&self, text: &str) {
-        eprintln!("{text}");
+        // `eprintln!` would panic when the message cannot be written, and there is nobody to tell.
+        let _ = write_output(&mut io::stderr(), &format!("{text}\n"));
     }
 
     fn print_answer(&self, text: &str) -> io::Result<()> {

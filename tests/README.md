@@ -5,7 +5,7 @@ compiled through the tool and compared against committed snapshots of its output
 Clippy's `tests/ui/`. The fixtures are the canonical reproductions of CGP's post-codegen error
 classes: `cgp`'s
 [error catalog](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/README.md)
-links each class to the fixtures here that pin it.
+has a document for each class, and the class's fixtures are here, in a directory of its name.
 
 **[Website](https://contextgeneric.dev/docs/tooling/cargo-cgp/) · [Error codes](https://contextgeneric.dev/docs/tooling/cargo-cgp/error-codes) · [Reading the output](https://contextgeneric.dev/docs/tooling/cargo-cgp/reading-output)**
 
@@ -28,22 +28,24 @@ changes, never when the tool's message for it improves. The class directories un
 mirror the error catalog:
 
 - [`ui/checks/`](ui/checks): failures a check trait surfaces, one directory per class
-  (`check-trait-failure/`, `higher-order-provider-layer/`, `ordinary-trait-bound/`,
-  `unregistered-namespace-path/`, `verbose-cascade/`). The largest, `check-trait-failure/`, keeps
-  concept sub-directories such as `fields/`, `providers/`, and `missing-wiring/`.
+  (`check-trait-failure/`, `check-tables/`, `enum-dispatch/`, `higher-order-provider-layer/`,
+  `ordinary-trait-bound/`, `unregistered-namespace-path/`, `verbose-cascade/`). The largest,
+  `check-trait-failure/`, keeps concept sub-directories such as `fields/`, `providers/`, and
+  `missing-wiring/`.
 - [`ui/hidden/unsatisfied-dependency/`](ui/hidden/unsatisfied-dependency): an unmet dependency
   reached by calling a method rather than through a check, whose cause plain `cargo check` hides.
 - [`ui/lowering/`](ui/lowering): failures in what a macro lowered the user's input into, among
   them `undeclared-dependency/` (a trait, inner provider, or abstract type a definition uses
-  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong
-  half of a component, such as a consumer trait where its provider trait belongs), and
+  without declaring it), `wrong-component-half/` (a construct that names or sits on the wrong half
+  of a component, such as a consumer trait where its provider trait belongs), and
   `module-type-parameters/` (a `#[cgp_module]` type that leaves a parameter unused, lacks an
-  outlives bound, or names `Self` in a signature without `Self: Sized`, an open import whose pin
-  takes the wrong arguments, and a module type that a program uses without an open import or without
-  its context).
+  outlives bound, or names `Self` in a signature without `Self: Sized`, and an open import whose
+  pin takes the wrong arguments), and `module-type-uses/` (a module type that a program uses
+  without an open import or without its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
-  violations, cycles, and unconstrained generics, and `unresolved-wiring-name/` (a wiring key,
-  value, or provider that names nothing, or the wrong kind of item).
+  violations, cycles, and unconstrained generics, with `dispatch-overlap/` (an impl beside that of
+  a dispatch macro) and `unresolved-wiring-name/` (a wiring key, value, or provider that names
+  nothing, or the wrong kind of item).
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes that the catalog does not cover, one directory per
@@ -155,7 +157,7 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/ok/cross_crate_dispatch_enum.rs`](ui/ok/cross_crate_dispatch_enum.rs) and
   [`ui/ok/cross_crate_dispatch_payloads.rs`](ui/ok/cross_crate_dispatch_payloads.rs). The first one
   alone backs
-  [`ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/conflicting-wiring/auto_dispatch_impl_of_foreign_trait.rs),
+  [`ui/wiring/dispatch-overlap/auto_dispatch_impl_of_foreign_trait.rs`](ui/wiring/dispatch-overlap/auto_dispatch_impl_of_foreign_trait.rs),
   which implements its `HasShape` for an extensible enum.
 - `cgp-test-component-library` (a user library over `cgp-test-crate-a`: a component in its own
   `direct` module, and `cgp-test-crate-a` re-exported whole as `core`). It backs
@@ -189,7 +191,7 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs`](ui/lowering/undeclared-dependency/supertrait_missing_uses_reexported_names.rs), and
   [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
   Its public module `badges` holds a `#[cgp_module]` whose one type holds the other, for
-  [`ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-parameters/cgp_module_types_of_dependency.rs).
+  [`ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)
@@ -215,14 +217,14 @@ declare several. The auxiliary crates and the fixtures they back:
   `#[handle_error]` call: `error_backend_path_without_namespace`,
   `error_backend_wired_by_key_without_context`, and `user_error_raised_through_generic_source`.
 
-One class compiles clean under the tool: two namespaces that inherit from each other, pinned by
+One mistake compiles clean under the tool: two namespaces that inherit from each other, while no
+context uses them, pinned by
 [`namespace_inheritance_cycle`](ui/wiring/namespace-inheritance-cycle/namespace_inheritance_cycle.rs).
-Stable `rustc` rejects it with an `E0275` overflow, but on the pinned nightly both the default
-solver and the next-generation solver accept it, so both snapshots are empty. It is a *missing*
-error rather than a suppressed cause, and a documented limitation of checking with the next solver
-(see
+Stable `rustc` rejects it with an `E0275` overflow, but the pinned nightly uses the next-generation
+trait solver, which accepts it, so both snapshots are empty. It is a *missing* error rather than a
+suppressed cause, and a documented limitation of checking with that solver (see
 [The injected flags](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/driver/flags.md#choosing-the-trait-solver)).
-Its exit-status check fails if a later nightly makes the two compilers disagree.
+Its exit-status check fails if a later nightly makes the two commands disagree.
 
 ## Running
 
