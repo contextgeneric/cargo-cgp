@@ -57,8 +57,17 @@ impl FromFields for Pair {
 impl ToFields for Pair {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.0),
-            Cons(::core::convert::Into::into(self.1), Nil),
+            Field {
+                value: self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -68,8 +77,17 @@ impl ToFieldsRef for Pair {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.0),
-            Cons(::core::convert::Into::into(&self.1), Nil),
+            Field {
+                value: &self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

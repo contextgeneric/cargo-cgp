@@ -51,9 +51,19 @@ impl ToFields for Status {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Active(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
-            Self::Closed => Either::Right(Either::Left(::core::convert::Into::into(Nil))),
+            Self::Closed => {
+                Either::Right(
+                    Either::Left(Field {
+                        value: Nil,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
+            }
         }
     }
 }
@@ -64,9 +74,19 @@ impl ToFieldsRef for Status {
     {
         match self {
             Self::Active(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
-            Self::Closed => Either::Right(Either::Left(::core::convert::Into::into(Nil))),
+            Self::Closed => {
+                Either::Right(
+                    Either::Left(Field {
+                        value: Nil,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
+            }
         }
     }
 }

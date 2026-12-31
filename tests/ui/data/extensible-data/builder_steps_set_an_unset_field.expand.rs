@@ -67,7 +67,13 @@ impl FromFields for Storage {
 }
 impl ToFields for Storage {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.config), Nil)
+        Cons(
+            Field {
+                value: self.config,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Storage {
@@ -75,7 +81,13 @@ impl ToFieldsRef for Storage {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.config), Nil)
+        Cons(
+            Field {
+                value: &self.config,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Storage`].
@@ -201,8 +213,17 @@ impl FromFields for App {
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.config),
-            Cons(::core::convert::Into::into(self.database), Nil),
+            Field {
+                value: self.config,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.database,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -212,8 +233,17 @@ impl ToFieldsRef for App {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.config),
-            Cons(::core::convert::Into::into(&self.database), Nil),
+            Field {
+                value: &self.config,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.database,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

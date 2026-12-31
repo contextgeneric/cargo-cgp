@@ -34,8 +34,17 @@ impl FromFields for Person {
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.name),
-            Cons(::core::convert::Into::into(self.age), Nil),
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -45,8 +54,17 @@ impl ToFieldsRef for Person {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.name),
-            Cons(::core::convert::Into::into(&self.age), Nil),
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -65,8 +83,17 @@ impl FromFields for Pair {
 impl ToFields for Pair {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.0),
-            Cons(::core::convert::Into::into(self.1), Nil),
+            Field {
+                value: self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -76,8 +103,17 @@ impl ToFieldsRef for Pair {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.0),
-            Cons(::core::convert::Into::into(&self.1), Nil),
+            Field {
+                value: &self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -137,30 +173,51 @@ impl FromFields for Shape {
 impl ToFields for Shape {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
+            Self::Empty => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
             Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(__field_0__),
-                                Cons(::core::convert::Into::into(__field_1__), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
             Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Left(
-                            ::core::convert::Into::into(
+                        Either::Left(Field {
+                            value: Cons(
+                                Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
                                 Cons(
-                                    ::core::convert::Into::into(__field_0__),
-                                    Cons(::core::convert::Into::into(__field_1__), Nil),
+                                    Field {
+                                        value: __field_1__,
+                                        phantom: ::core::marker::PhantomData,
+                                    },
+                                    Nil,
                                 ),
                             ),
-                        ),
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
@@ -168,7 +225,10 @@ impl ToFields for Shape {
                 Either::Right(
                     Either::Right(
                         Either::Right(
-                            Either::Left(::core::convert::Into::into(__field_0__)),
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
                         ),
                     ),
                 )
@@ -182,30 +242,51 @@ impl ToFieldsRef for Shape {
         Self: '__a,
     {
         match self {
-            Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
+            Self::Empty => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
             Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(__field_0__),
-                                Cons(::core::convert::Into::into(__field_1__), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
             Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Left(
-                            ::core::convert::Into::into(
+                        Either::Left(Field {
+                            value: Cons(
+                                Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
                                 Cons(
-                                    ::core::convert::Into::into(__field_0__),
-                                    Cons(::core::convert::Into::into(__field_1__), Nil),
+                                    Field {
+                                        value: __field_1__,
+                                        phantom: ::core::marker::PhantomData,
+                                    },
+                                    Nil,
                                 ),
                             ),
-                        ),
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
@@ -213,7 +294,10 @@ impl ToFieldsRef for Shape {
                 Either::Right(
                     Either::Right(
                         Either::Right(
-                            Either::Left(::core::convert::Into::into(__field_0__)),
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
                         ),
                     ),
                 )

@@ -77,8 +77,17 @@ impl FromFields for Config {
 impl ToFields for Config {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.port),
-            Cons(::core::convert::Into::into(self.verbose), Nil),
+            Field {
+                value: self.port,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.verbose,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -88,8 +97,17 @@ impl ToFieldsRef for Config {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.port),
-            Cons(::core::convert::Into::into(&self.verbose), Nil),
+            Field {
+                value: &self.port,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.verbose,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

@@ -89,21 +89,37 @@ impl ToFields for Token {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Value(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Remainder(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
             Self::Extractor(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    ),
                 )
             }
             Self::ExtractorRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
-                            Either::Left(::core::convert::Into::into(__field_0__)),
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
                         ),
                     ),
                 )
@@ -113,7 +129,10 @@ impl ToFields for Token {
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(__field_0__)),
+                                Either::Left(Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                }),
                             ),
                         ),
                     ),
@@ -125,7 +144,10 @@ impl ToFields for Token {
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(__field_0__)),
+                                    Either::Left(Field {
+                                        value: __field_0__,
+                                        phantom: ::core::marker::PhantomData,
+                                    }),
                                 ),
                             ),
                         ),
@@ -139,7 +161,10 @@ impl ToFields for Token {
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(__field_0__)),
+                                        Either::Left(Field {
+                                            value: __field_0__,
+                                            phantom: ::core::marker::PhantomData,
+                                        }),
                                     ),
                                 ),
                             ),
@@ -157,21 +182,37 @@ impl ToFieldsRef for Token {
     {
         match self {
             Self::Value(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Remainder(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
             Self::Extractor(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    ),
                 )
             }
             Self::ExtractorRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
-                            Either::Left(::core::convert::Into::into(__field_0__)),
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
                         ),
                     ),
                 )
@@ -181,7 +222,10 @@ impl ToFieldsRef for Token {
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(__field_0__)),
+                                Either::Left(Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                }),
                             ),
                         ),
                     ),
@@ -193,7 +237,10 @@ impl ToFieldsRef for Token {
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(__field_0__)),
+                                    Either::Left(Field {
+                                        value: __field_0__,
+                                        phantom: ::core::marker::PhantomData,
+                                    }),
                                 ),
                             ),
                         ),
@@ -207,7 +254,10 @@ impl ToFieldsRef for Token {
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(__field_0__)),
+                                        Either::Left(Field {
+                                            value: __field_0__,
+                                            phantom: ::core::marker::PhantomData,
+                                        }),
                                     ),
                                 ),
                             ),

@@ -79,10 +79,18 @@ impl ToFields for FooBar {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Foo(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Bar(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -94,10 +102,18 @@ impl ToFieldsRef for FooBar {
     {
         match self {
             Self::Foo(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Bar(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -386,14 +402,27 @@ impl ToFields for FooBarBaz {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Foo(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Bar(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
             Self::Baz(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    ),
                 )
             }
         }
@@ -406,14 +435,27 @@ impl ToFieldsRef for FooBarBaz {
     {
         match self {
             Self::Foo(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Bar(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
             Self::Baz(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__))),
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    ),
                 )
             }
         }
@@ -792,7 +834,10 @@ impl ToFields for Baz {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Baz(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
         }
     }
@@ -804,7 +849,10 @@ impl ToFieldsRef for Baz {
     {
         match self {
             Self::Baz(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
         }
     }

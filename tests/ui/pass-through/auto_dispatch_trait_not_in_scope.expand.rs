@@ -41,7 +41,10 @@ mod shapes {
         fn to_fields(self) -> <Self as HasFields>::Fields {
             match self {
                 Self::Circle(__field_0__) => {
-                    Either::Left(::core::convert::Into::into(__field_0__))
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    })
                 }
             }
         }
@@ -53,7 +56,10 @@ mod shapes {
         {
             match self {
                 Self::Circle(__field_0__) => {
-                    Either::Left(::core::convert::Into::into(__field_0__))
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    })
                 }
             }
         }

@@ -108,7 +108,10 @@ impl ToFields for Nil {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Circle(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
         }
     }
@@ -120,7 +123,10 @@ impl ToFieldsRef for Nil {
     {
         match self {
             Self::Circle(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
         }
     }
@@ -382,10 +388,18 @@ pub mod shapes {
         fn to_fields(self) -> <Self as HasFields>::Fields {
             match self {
                 Self::Circle(__field_0__) => {
-                    Either::Left(::core::convert::Into::into(__field_0__))
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    })
                 }
                 Self::Other(__field_0__) => {
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    )
                 }
             }
         }
@@ -397,10 +411,18 @@ pub mod shapes {
         {
             match self {
                 Self::Circle(__field_0__) => {
-                    Either::Left(::core::convert::Into::into(__field_0__))
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    })
                 }
                 Self::Other(__field_0__) => {
-                    Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                    Either::Right(
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
+                    )
                 }
             }
         }

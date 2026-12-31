@@ -48,7 +48,13 @@ impl FromFields for Person {
 }
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.name), Nil)
+        Cons(
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Person {
@@ -56,7 +62,13 @@ impl ToFieldsRef for Person {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.name), Nil)
+        Cons(
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Person`].
@@ -146,7 +158,13 @@ impl FromFields for Label {
 }
 impl ToFields for Label {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.0), Nil)
+        Cons(
+            Field {
+                value: self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Label {
@@ -154,7 +172,13 @@ impl ToFieldsRef for Label {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.0), Nil)
+        Cons(
+            Field {
+                value: &self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Label`].

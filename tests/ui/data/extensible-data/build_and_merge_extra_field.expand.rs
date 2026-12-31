@@ -49,7 +49,13 @@ impl FromFields for Db {
 }
 impl ToFields for Db {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.db_path), Nil)
+        Cons(
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Db {
@@ -57,7 +63,13 @@ impl ToFieldsRef for Db {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.db_path), Nil)
+        Cons(
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Db`].
@@ -196,8 +208,17 @@ impl FromFields for App {
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.db_path),
-            Cons(::core::convert::Into::into(self.url), Nil),
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.url,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -207,8 +228,17 @@ impl ToFieldsRef for App {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.db_path),
-            Cons(::core::convert::Into::into(&self.url), Nil),
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.url,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -409,8 +439,17 @@ impl FromFields for Http {
 impl ToFields for Http {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.url),
-            Cons(::core::convert::Into::into(self.timeout), Nil),
+            Field {
+                value: self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.timeout,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -420,8 +459,17 @@ impl ToFieldsRef for Http {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.url),
-            Cons(::core::convert::Into::into(&self.timeout), Nil),
+            Field {
+                value: &self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.timeout,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

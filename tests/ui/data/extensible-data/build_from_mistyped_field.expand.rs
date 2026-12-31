@@ -70,8 +70,17 @@ impl FromFields for Person {
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.name),
-            Cons(::core::convert::Into::into(self.age), Nil),
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -81,8 +90,17 @@ impl ToFieldsRef for Person {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.name),
-            Cons(::core::convert::Into::into(&self.age), Nil),
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -232,7 +250,13 @@ impl FromFields for Half {
 }
 impl ToFields for Half {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.name), Nil)
+        Cons(
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Half {
@@ -240,7 +264,13 @@ impl ToFieldsRef for Half {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.name), Nil)
+        Cons(
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Half`].

@@ -200,10 +200,18 @@ impl<'a> ToFields for Borrowed<'a> {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Word(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Count(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -215,10 +223,18 @@ impl<'a> ToFieldsRef for Borrowed<'a> {
     {
         match self {
             Self::Word(__field_0__) => {
-                Either::Left(::core::convert::Into::into(__field_0__))
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
             Self::Count(__field_0__) => {
-                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }

@@ -213,7 +213,13 @@ impl FromFields for Inner {
 }
 impl ToFields for Inner {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.value), Nil)
+        Cons(
+            Field {
+                value: self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Inner {
@@ -221,7 +227,13 @@ impl ToFieldsRef for Inner {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.value), Nil)
+        Cons(
+            Field {
+                value: &self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Mid {
@@ -242,7 +254,13 @@ impl FromFields for Mid {
 }
 impl ToFields for Mid {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.inners), Nil)
+        Cons(
+            Field {
+                value: self.inners,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Mid {
@@ -250,7 +268,13 @@ impl ToFieldsRef for Mid {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.inners), Nil)
+        Cons(
+            Field {
+                value: &self.inners,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Outer {
@@ -271,7 +295,13 @@ impl FromFields for Outer {
 }
 impl ToFields for Outer {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.mids), Nil)
+        Cons(
+            Field {
+                value: self.mids,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Outer {
@@ -279,7 +309,13 @@ impl ToFieldsRef for Outer {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.mids), Nil)
+        Cons(
+            Field {
+                value: &self.mids,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct App;

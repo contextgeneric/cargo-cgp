@@ -52,7 +52,13 @@ impl FromFields for App {
 }
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.cache), Nil)
+        Cons(
+            Field {
+                value: self.cache,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for App {
@@ -60,7 +66,13 @@ impl ToFieldsRef for App {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.cache), Nil)
+        Cons(
+            Field {
+                value: &self.cache,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`App`].
