@@ -1,0 +1,156 @@
+error[E0277]: the trait bound `Cents: From<Dollars>` is not satisfied
+  --> src/main.rs:95:9
+   |
+95 |         AmountStorerComponent: Dollars,
+   |         ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `From<Dollars>` is not implemented for `Cents`
+  --> src/main.rs:17:1
+   |
+17 | pub struct Cents(pub u64);
+   | ^^^^^^^^^^^^^^^^
+   = note: required for `Dollars` to implement `Into<Cents>`
+note: required for `StoreAsCents` to implement `IsProviderFor<AmountStorerComponent, Checked, Dollars>`
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new StoreAsCents)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 | #[uses(CanStoreCents)]
+39 | impl<Amount: Into<Cents>> AmountStorer<Amount> {
+   |              ----------- unsatisfied trait bound introduced here
+   = note: required for `Checked` to implement `CanUseComponent<AmountStorerComponent, Dollars>`
+note: required by a bound in `__CheckChecked`
+  --> src/main.rs:93:1
+   |
+93 | / check_components! {
+94 | |     Checked {
+95 | |         AmountStorerComponent: Dollars,
+96 | |     }
+97 | | }
+   | |_^ required by this bound in `__CheckChecked`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Cents: From<Dollars>` is not satisfied
+   --> src/main.rs:101:9
+    |
+101 |         AmountStorerComponent: Dollars,
+    |         ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `From<Dollars>` is not implemented for `Cents`
+   --> src/main.rs:17:1
+    |
+ 17 | pub struct Cents(pub u64);
+    | ^^^^^^^^^^^^^^^^
+    = note: required for `Dollars` to implement `Into<Cents>`
+note: required for `StoreAsCents` to implement `IsProviderFor<AmountStorerComponent, Ledger, Dollars>`
+   --> src/main.rs:37:1
+    |
+ 37 | #[cgp_impl(new StoreAsCents)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 38 | #[uses(CanStoreCents)]
+ 39 | impl<Amount: Into<Cents>> AmountStorer<Amount> {
+    |              ----------- unsatisfied trait bound introduced here
+    = note: required for `Ledger` to implement `CanUseComponent<AmountStorerComponent, Dollars>`
+note: required by a bound in `__CheckLedger`
+   --> src/main.rs:99:1
+    |
+ 99 | / check_components! {
+100 | |     Ledger {
+101 | |         AmountStorerComponent: Dollars,
+102 | |     }
+103 | | }
+    | |_^ required by this bound in `__CheckLedger`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Cents: From<Dollars>` is not satisfied
+   --> src/main.rs:106:18
+    |
+106 |     called.store(Dollars(1));
+    |            ----- ^^^^^^^^^^ unsatisfied trait bound
+    |            |
+    |            required by a bound introduced by this call
+    |
+help: the trait `From<Dollars>` is not implemented for `Cents`
+   --> src/main.rs:17:1
+    |
+ 17 | pub struct Cents(pub u64);
+    | ^^^^^^^^^^^^^^^^
+    = note: required for `Dollars` to implement `Into<Cents>`
+note: required for `StoreAsCents` to implement `IsProviderFor<AmountStorerComponent, Called, Dollars>`
+   --> src/main.rs:37:1
+    |
+ 37 | #[cgp_impl(new StoreAsCents)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 38 | #[uses(CanStoreCents)]
+ 39 | impl<Amount: Into<Cents>> AmountStorer<Amount> {
+    |              ----------- unsatisfied trait bound introduced here
+    = note: 1 redundant requirement hidden
+    = note: required for `Called` to implement `IsProviderFor<AmountStorerComponent, Called, Dollars>`
+note: required for `Called` to implement `AmountStorer<Called, Dollars>`
+   --> src/main.rs:27:1
+    |
+ 27 |   #[cgp_component(AmountStorer)]
+    |  _^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 28 | | pub trait CanStore<Amount> {
+    | |__________________________^
+note: required for `Called` to implement `CanStore<Dollars>`
+   --> src/main.rs:27:1
+    |
+ 27 | #[cgp_component(AmountStorer)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 28 | pub trait CanStore<Amount> {
+    |           ^^^^^^^^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `charge_fee` exists for reference `&Biller`, but its trait bounds were not satisfied
+   --> src/main.rs:110:12
+    |
+ 17 | pub struct Cents(pub u64);
+    | ---------------- doesn't satisfy `Cents: From<Dollars>`
+...
+ 62 | pub struct Biller;
+    | ----------------- doesn't satisfy `Biller: CanChargeFee`
+...
+110 |     biller.charge_fee();
+    |            ^^^^^^^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `FeeCharger`
+   --> src/main.rs:47:5
+    |
+ 46 | pub trait CanChargeFee {
+ 47 |     fn charge_fee(&self);
+    |     ^^^^^^^^^^^^^^^^^^^^^
+ 48 | }
+    |
+note: trait bound `&Biller: FeeCharger<&Biller>` was not satisfied
+   --> src/main.rs:45:1
+    |
+ 45 | #[cgp_component(FeeCharger)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 46 | pub trait CanChargeFee {
+    |           ^^^^^^^^^^^^
+    = note: the following trait bounds were not satisfied:
+            `Cents: From<Dollars>`
+            which is required by `Biller: CanChargeFee`
+note: the trait `From` must be implemented
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/convert/mod.rs:588:1
+    |
+588 | pub const trait From<T>: Sized {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanChargeFee` defines an item `charge_fee`, perhaps you need to implement it
+   --> src/main.rs:46:1
+    |
+ 46 | pub trait CanChargeFee {
+    | ^^^^^^^^^^^^^^^^^^^^^^
+ 47 |     fn charge_fee(&self);
+    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use associated function syntax instead
+    |
+110 -     biller.charge_fee();
+110 +     Biller::charge_fee();
+    |
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

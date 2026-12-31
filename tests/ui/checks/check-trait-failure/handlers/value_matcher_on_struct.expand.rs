@@ -1,7 +1,8 @@
 #![feature(prelude_import)]
 //! `MatchWithValueHandlers` applied to a struct.
 //!
-//! A `[CGP-E117]` leaf on `HasFieldHandlers<…>`; nothing says the matchers need an enum.
+//! The headline names a bound of CGP's own on the struct's shape, and the chain ends at
+//! `Scene: HasFieldHandlers<…>`. Nothing says that the matchers need an enum.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //!

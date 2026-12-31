@@ -1,0 +1,25 @@
+error[E0271]: type mismatch resolving `<UseContext as Computer<App, (), Note>>::Output == u8`
+  --> src/main.rs:67:9
+   |
+67 |         ComputerComponent: ((), Money),
+   |         ^^^^^^^^^^^^^^^^^ expected `u8`, found `String`
+   |
+   = note: required for `Either<Field<Symbol<4, Chars<..>>, Note>, Void>` to implement `__CgpDispatchWalk__Computer__compute<App, (), UseContext, _, u8>`
+   = note: 1 redundant requirement hidden
+   = note: required for `Either<Field<Symbol<4, Chars<..>>, Coin>, _>` to implement `__CgpDispatchWalk__Computer__compute<App, (), UseContext, _, u8>`
+   = note: required for `UseDispatch` to implement `IsProviderFor<ComputerComponent, App, ((), Money)>`
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<ComputerComponent, Nil>>` to implement `IsProviderFor<ComputerComponent, App, ((), Money)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, ((), Money)>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:65:1
+   |
+65 | / check_components! {
+66 | |     App {
+67 | |         ComputerComponent: ((), Money),
+68 | |     }
+69 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

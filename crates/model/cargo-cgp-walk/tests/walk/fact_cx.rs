@@ -388,6 +388,17 @@ impl FieldAccessRecognizer {
 }
 
 #[cgp_impl(AnswerFromProgram)]
+#[use_type(HasObligationType.{Obligation = TestBound})]
+impl FieldReadFinder {
+    fn field_read(&self, change: Obligation) -> Option<Obligation> {
+        (change.trait_name == "HasFieldMut").then_some(TestBound {
+            trait_name: "HasField",
+            ..change
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl NamespaceRecognizer {
     fn is_namespace(&self, trait_did: DefId) -> bool {
@@ -732,6 +743,7 @@ delegate_components! {
             TableLookupRecognizerComponent,
             ProviderCheckRecognizerComponent,
             FieldAccessRecognizerComponent,
+            FieldReadFinderComponent,
             FieldHolderRecognizerComponent,
             NamespaceRecognizerComponent,
             ImplSubjectRecognizerComponent,

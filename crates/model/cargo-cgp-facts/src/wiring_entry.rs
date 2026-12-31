@@ -95,3 +95,12 @@ pub trait CanReadRedirect {
     /// its shortest paths.
     fn redirect_path(&self, delegate: Ty) -> Option<String>;
 }
+
+/// Telling the trait of a table's entries from any other.
+#[cgp_component(TableLookupRecognizer)]
+#[use_type(HasDefIdType.DefId)]
+pub trait CanRecognizeTableLookup {
+    /// Whether `trait_did` is CGP's `DelegateComponent`, which a type implements for each key that
+    /// its wiring has an entry for. A requirement of it that fails is an entry that is missing.
+    fn is_table_lookup(&self, trait_did: DefId) -> bool;
+}

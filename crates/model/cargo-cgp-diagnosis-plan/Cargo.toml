@@ -12,6 +12,7 @@ keywords     = { workspace = true }
 categories   = { workspace = true }
 
 [dependencies]
+cargo-cgp-bound-text = { workspace = true }
 cargo-cgp-bounds = { workspace = true }
 cargo-cgp-cause = { workspace = true }
 cargo-cgp-coded-header = { workspace = true }

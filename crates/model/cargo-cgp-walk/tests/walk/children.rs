@@ -243,6 +243,42 @@ fn a_failed_check_is_the_cause_where_nothing_else_fails() {
     assert_eq!(causes(&walk(&cx, provider())), ["HasName of App"]);
 }
 
+// Property: for all clauses that change a field, the walk goes into the read of the field in place
+//   of the clause exactly when the read does not hold, on the context and on another type alike. A
+//   clause that reads the same field beside it is the same one, and any other clause stays.
+// Concern: the blanket impl for `DerefMut` fits every type, so a type without the field seems to
+//   lack `DerefMut`. A context that gives the field through `Deref` does lack it.
+// Handled: the walk asks for the read, and leaves the clause alone where it holds.
+#[test]
+fn a_change_of_a_missing_field_is_a_read_of_it() {
+    let change = |owner| bound("HasFieldMut", owner, &[Named("name")]);
+    let read = |owner| bound("HasField", owner, &[Named("name")]);
+    let other = bound("HasSize", APP, &[]);
+    for owner in [APP, PLAIN] {
+        for (holding, failing, expected) in [
+            (vec![], vec![change(owner)], vec![read(owner)]),
+            (vec![read(owner)], vec![change(owner)], vec![change(owner)]),
+            (
+                vec![],
+                vec![change(owner), other, read(owner)],
+                vec![read(owner), other],
+            ),
+            (vec![], vec![read(owner), change(owner)], vec![read(owner)]),
+            (vec![], vec![other], vec![other]),
+        ] {
+            let cx = TestFactCx {
+                holding,
+                ..program(|_| None)
+            };
+            assert_eq!(cx.unmet_clauses(&failing), expected, "{failing:?}");
+        }
+    }
+    let cx = program(|node| {
+        (node == provider()).then(|| vec![bound("HasFieldMut", APP, &[Named("name")])])
+    });
+    assert_eq!(causes(&walk(&cx, provider())), ["HasField<name> of App"]);
+}
+
 // Property: a requirement that is a cause itself ends the path there, before what its impl lacks
 //   is followed, also where no derive would apply.
 #[test]

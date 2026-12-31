@@ -1,7 +1,7 @@
 error[E0277]: the trait bound `WaverComponent: BaseNamespace<App>` is not satisfied
-   --> src/main.rs:115:9
+   --> src/main.rs:116:9
     |
-115 |         GreeterComponent,
+116 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
     = note: this is required through the dependency chain:
@@ -10,9 +10,9 @@ error[E0277]: the trait bound `WaverComponent: BaseNamespace<App>` is not satisf
                 └─ [CGP-E117] the trait bound `WaverComponent: BaseNamespace<App>` is not satisfied
 
 error[E0277]: the trait bound `@app.Label: BaseNamespace<Shop>` is not satisfied
-   --> src/main.rs:121:9
+   --> src/main.rs:122:9
     |
-121 |         GreeterComponent,
+122 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
     = note: this is required through the dependency chain:
@@ -20,22 +20,21 @@ error[E0277]: the trait bound `@app.Label: BaseNamespace<Shop>` is not satisfied
               └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetByPath`
                 └─ [CGP-E117] the trait bound `@app.Label: BaseNamespace<Shop>` is not satisfied
 
-error[E0277]: [CGP-E001] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
-   --> src/main.rs:127:9
+error[E0277]: the trait bound `WaverComponent: BaseNamespace<Mall>` is not satisfied
+   --> src/main.rs:128:9
     |
-127 |         GreeterComponent,
-    |         ^^^^^^^^^^^^^^^^
+128 |         GreeterComponent,
+    |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
-    = note: root cause: [CGP-E117] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
-            this is required through the dependency chain:
+    = note: this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanGreet` for context `Mall`
               └─ [CGP-E102] provider trait impl `Greeter` with context `Mall` for provider `GreetByInherited`
                 └─ [CGP-E117] the trait bound `WaverComponent: ShopNamespace<Mall>` is not satisfied
 
 error[E0277]: the trait bound `@app.Label: BaseNamespace<Labels>` is not satisfied
-   --> src/main.rs:133:9
+   --> src/main.rs:134:9
     |
-133 |         GreeterComponent,
+134 |         GreeterComponent,
     |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
     |
     = note: this is required through the dependency chain:

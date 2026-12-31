@@ -1,6 +1,6 @@
-//! Tests for parsing rustc's trait-bound header.
+//! Tests for parsing rustc's trait-bound header, and its notes on required impls.
 
-use cargo_cgp_signals::{parse_trait_bound, unmet_bound_in_text};
+use cargo_cgp_signals::{parse_trait_bound, required_impl_in_text, unmet_bound_in_text};
 
 // Property: for all trait-bound headers, `parse_trait_bound` gives the subject, the whole bound,
 // the trait's last segment, and the raw generic arguments; any other message gives `None`.
@@ -47,5 +47,22 @@ fn reads_the_bound_that_does_not_hold() {
         ("", None),
     ] {
         assert_eq!(unmet_bound_in_text(text), expected, "{text}");
+    }
+}
+
+// Property: the type and the trait of rustc's note on a bound behind another one are read whole,
+//   and those of any other message are none.
+#[test]
+fn reads_the_impl_that_needs_the_bound() {
+    for (text, expected) in [
+        (
+            "required for `Bag<App>` to implement `TagFor<u32>`",
+            Some(("Bag<App>", "TagFor<u32>")),
+        ),
+        ("required for `App` to implement `HasName` here", None),
+        ("required by a bound in `HasName`", None),
+        ("the trait bound `App: HasName` is not satisfied", None),
+    ] {
+        assert_eq!(required_impl_in_text(text), expected, "{text}");
     }
 }

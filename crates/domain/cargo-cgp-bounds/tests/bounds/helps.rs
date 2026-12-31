@@ -85,6 +85,27 @@ fn a_dispatched_variant_type_mismatch_names_what_gives_the_type() {
     );
 }
 
+// Property: a payload that is wired to `UseDispatch`, with or without an inner provider of its own,
+//   gets no `help`. A provider whose name only starts like it keeps its own.
+// Concern: no program can make `UseDispatch` give another type, since that comes from the payload's
+//   own first variant.
+// Handled: the owner's name decides, and the message still names it.
+#[test]
+fn a_payload_that_is_dispatched_again_has_no_help() {
+    for (owner, count) in [
+        ("UseDispatch", 0),
+        ("UseDispatch<SummarizeAll>", 0),
+        ("UseDispatchLog", 1),
+    ] {
+        let leaf = dispatched_mismatch(owner, Some(DispatchMismatchOwner::Provider));
+        assert_eq!(
+            fix_help_messages(&[app_cause(leaf)]).len(),
+            count,
+            "{owner}"
+        );
+    }
+}
+
 fn dyn_bound(hint: BoundHint) -> Leaf {
     Leaf::Bound(Bound {
         summary: "dyn CanGreet: DynGreeter<App>".to_owned(),

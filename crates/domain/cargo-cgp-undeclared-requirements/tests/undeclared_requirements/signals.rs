@@ -1,10 +1,9 @@
 //! The rustc phrasings about an associated type that its trait does not declare, about a bound on
-//! the generated context, about a bound that fails since another one does, and about a type that is
-//! not well-formed.
+//! the generated context, and about a type that is not well-formed.
 
 use cargo_cgp_undeclared_requirements::{
     ill_formed_type_in_text, names_context_bound_text, names_ill_formed_context_type_text,
-    required_impl_in_text, unresolved_assoc_type_in_text,
+    unresolved_assoc_type_in_text,
 };
 
 // Property: `unresolved_assoc_type_in_text` returns the associated type and the trait of rustc's
@@ -47,23 +46,6 @@ fn a_bound_on_the_context_counts_with_and_without_a_binder() {
     }
     let outside = "the bound of `HasName` on __Context__: HasName";
     assert!(!names_context_bound_text(outside));
-}
-
-// Property: the type and the trait of rustc's note on a bound behind another one are read whole,
-//   and those of any other message are none.
-#[test]
-fn reads_the_impl_that_needs_the_bound() {
-    for (text, expected) in [
-        (
-            "required for `Bag<App>` to implement `TagFor<u32>`",
-            Some(("Bag<App>", "TagFor<u32>")),
-        ),
-        ("required for `App` to implement `HasName` here", None),
-        ("required by a bound in `HasName`", None),
-        ("the trait bound `App: HasName` is not satisfied", None),
-    ] {
-        assert_eq!(required_impl_in_text(text), expected, "{text}");
-    }
 }
 
 // Property: the type of rustc's two texts on one that is not well-formed is read whole, and that of

@@ -14,6 +14,18 @@ pub fn main_message_text(diag: &DiagInner) -> Option<&str> {
     }
 }
 
+/// The texts of the notes and helps of `diag`, in their order, without those that are no plain
+/// string.
+pub fn child_texts(diag: &DiagInner) -> Vec<&str> {
+    let messages = diag.children.iter().flat_map(|child| &child.messages);
+    messages
+        .filter_map(|(message, _)| match message {
+            DiagMessage::Str(text) => Some(text.as_ref()),
+            _ => None,
+        })
+        .collect()
+}
+
 /// Map a diagnostic's `rustc` error code to the rustc-free [`DiagKind`] the diagnosis planner
 /// keys on: `E0271` is a field-type mismatch, `E0599` a consumer-method call, and everything else
 /// (chiefly `E0277`) a plain check/bound failure.
@@ -37,13 +49,7 @@ pub fn message_signature(diag: &DiagInner) -> String {
             parts.push(text);
         }
     }
-    for child in &diag.children {
-        for (message, _) in &child.messages {
-            if let DiagMessage::Str(text) = message {
-                parts.push(text);
-            }
-        }
-    }
+    parts.extend(child_texts(diag));
     parts.join("\u{1f}")
 }
 

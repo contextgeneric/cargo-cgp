@@ -499,7 +499,9 @@ cargo-cgp-expand = { version = "=0.2.0", path = "crates/cargo-cgp-expand" }
 # broke a long type across lines; `prettyplease` prints the result, as `cargo-expand` does.
 syn = { version = "2.0.119", features = ["full", "visit-mut", "parsing", "printing", "clone-impls"] }
 quote = { version = "1.0.47" }
-proc-macro2 = { version = "1.0.107" }
+# The feature gives a token its place in the text, by which an expansion keeps the text that `syn`
+# does not know.
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 prettyplease = { version = "0.2.37" }
 # Renders the transitive dependency chain of a resolved check failure as a `cargo tree`-style
 # tree in the replacement diagnostic. Tiny and dependency-free, so it does not weigh down the

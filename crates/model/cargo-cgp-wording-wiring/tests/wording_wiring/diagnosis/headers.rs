@@ -124,6 +124,85 @@ fn an_ordinary_bound_header_writes_an_empty_sum_as_the_leaf_does() {
     );
 }
 
+// Property: rustc's header is kept for each bound that states the leaf, with the lifetimes and the
+//   path that rustc writes, and the note drops the lead that it states. The object lifetime alone
+//   gives way to the leaf's wording (the doc of `bound_leaf`).
+#[test]
+fn an_ordinary_bound_header_keeps_the_lifetimes_that_the_leaf_lacks() {
+    for (bound, summary, header) in [
+        ("&'static u8: Shown", "&u8: Shown", None),
+        ("for<'x> Wrap<'x>: Shown", "Wrap<'_>: Shown", None),
+        ("u8: serde::Serialize", "u8: Serialize", None),
+        (
+            "Box<(dyn Shown + 'static)>: Clone",
+            "Box<dyn Shown>: Clone",
+            Some("the trait bound `Box<dyn Shown>: Clone` is not satisfied"),
+        ),
+    ] {
+        let leaf = Leaf::Bound(Bound {
+            summary: summary.to_owned(),
+            fix: None,
+        });
+        let cause = one_path(leaf.clone(), vec![consumer("CanGreet", "App")]);
+        let resolved = cgp_resolved("App", &["CanGreet"], vec![cause]);
+        let plan = plan_resolved(
+            DiagKind::Check,
+            Some(&format!("the trait bound `{bound}` is not satisfied")),
+            &resolved,
+            &empty_names(),
+        );
+        assert_eq!(plan.header.as_deref(), header, "{bound}");
+        assert_eq!(plan.note.header_leaf, Some(leaf), "{bound}");
+    }
+}
+
+// Property: rustc's header is kept, and the note drops its lead, exactly when the only cause is an
+//   ordinary bound that one of rustc's notes says to be required above the header's bound (the doc
+//   of `bound_above_headline`).
+// Concern: a header above the cause, or one on another cause, would hide what is missing.
+// Handled: only a note leads from the header to the cause, and several causes keep their count.
+#[test]
+fn a_header_below_the_only_bound_is_kept() {
+    let into = || {
+        Leaf::Bound(Bound {
+            summary: "Dollars: Into<Cents>".to_owned(),
+            fix: None,
+        })
+    };
+    let wiring = || {
+        Leaf::MissingWiring(MissingWiring {
+            component: "CentsStorerComponent".to_owned(),
+            owner: "App".to_owned(),
+            fix: MissingWiringFix::default(),
+        })
+    };
+    let to_cause = "required for `Dollars` to implement `Into<Cents>`";
+    let to_other = "required for `Dollars` to implement `Into<Euros>`";
+    let to_provider = "required for `Store` to implement `IsProviderFor<StorerComponent, App>`";
+    for (notes, leaves, kept) in [
+        (vec![to_cause, to_provider], vec![into()], true),
+        (vec![to_provider], vec![into()], false),
+        (vec![to_other, to_provider], vec![into()], false),
+        (vec![to_cause, to_provider], vec![into(), wiring()], false),
+        (vec![to_cause, to_provider], vec![wiring()], false),
+    ] {
+        let causes = leaves
+            .into_iter()
+            .map(|leaf| one_path(leaf, vec![consumer("CanStore", "App")]))
+            .collect();
+        let resolved = cgp_resolved("App", &["CanStore"], causes);
+        let names = empty_names();
+        let plan = NamesCx { names: &names }.plan_resolved(
+            DiagKind::Check,
+            Some("the trait bound `Cents: From<Dollars>` is not satisfied"),
+            &notes,
+            &resolved,
+        );
+        assert_eq!(plan.header.is_none(), kept, "{notes:?}");
+        assert_eq!(plan.note.header_leaf, kept.then(into), "{notes:?}");
+    }
+}
+
 // Property: a rustc header naming a bound that is not the recovered leaf is replaced, with the
 //   consumer class sentence as the internal headline and the cause as the displayed one (the class
 //   code is chosen by the anchor, not rustc's headline).

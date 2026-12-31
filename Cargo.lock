@@ -75,6 +75,7 @@ dependencies = [
  "cargo-cgp-cause",
  "cargo-cgp-claim",
  "cargo-cgp-facts",
+ "cargo-cgp-item-names",
  "cargo-cgp-leaf-case",
  "cargo-cgp-partial",
  "cargo-cgp-phrase",
@@ -177,6 +178,7 @@ dependencies = [
 name = "cargo-cgp-diagnosis-plan"
 version = "0.2.0"
 dependencies = [
+ "cargo-cgp-bound-text",
  "cargo-cgp-bounds",
  "cargo-cgp-cause",
  "cargo-cgp-coded-header",
@@ -1478,6 +1480,7 @@ dependencies = [
  "cargo-cgp-rustc-spine",
  "cargo-cgp-rustc-testing",
  "cargo-cgp-rustc-wired-types",
+ "cargo-cgp-rustc-wiring-entries",
  "cargo-cgp-walk",
  "cargo-cgp-wiring-overflow",
  "cargo-cgp-wording-wiring",

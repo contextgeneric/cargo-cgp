@@ -16,9 +16,10 @@ use cargo_cgp_facts::{
     ImplObligationReaderComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
     NilRecognizer, NilRecognizerComponent, ObligationBuilder, ObligationBuilderComponent,
     ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
-    ProjectionResolverComponent, ProviderContextReader, ProviderContextReaderComponent, TraitNamer,
-    TraitNamerComponent, TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent,
-    TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
+    ProjectionResolverComponent, ProviderContextReader, ProviderContextReaderComponent,
+    TableLookupRecognizer, TableLookupRecognizerComponent, TraitNamer, TraitNamerComponent,
+    TraitRefReader, TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinter,
+    TyPrinterComponent, TyTypeProviderComponent,
 };
 use cgp::prelude::*;
 
@@ -71,6 +72,8 @@ pub struct TestFactCx {
     pub components: Vec<(&'static str, Option<&'static str>)>,
     /// The obligations that an impl is for, each with the bounds of the impl.
     pub impl_bounds: Vec<(TestBound, Vec<TestBound>)>,
+    /// The trait of the entries of a table, where the program has one.
+    pub lookups: Vec<&'static str>,
     /// The types that the program defines.
     pub local: Vec<&'static str>,
     /// The impls that are written for a type: the trait and the type.
@@ -213,6 +216,14 @@ impl ImplObligationReader {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TableLookupRecognizer {
+    fn is_table_lookup(&self, #[implicit] lookups: &Vec<&'static str>, trait_did: DefId) -> bool {
+        lookups.contains(&trait_did)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl LocalTypeRecognizer {
     fn is_local_type(&self, #[implicit] local: &Vec<&'static str>, ty: Ty) -> bool {
@@ -230,7 +241,14 @@ impl OwnerImplFinder {
         owner: Ty,
     ) -> bool {
         let mut impls = impls.iter();
-        impls.any(|(found, ty)| *found == trait_did && owner == TestTy::Named(ty))
+        impls.any(|&(found, ty)| {
+            let own = match owner {
+                TestTy::Named(name) => name == ty,
+                TestTy::UseContext => ty == "UseContext",
+                TestTy::Variants(..) => false,
+            };
+            found == trait_did && own
+        })
     }
 }
 
@@ -362,6 +380,7 @@ delegate_components! {
             TraitRefReaderComponent,
             ImplObligationReaderComponent,
             LocalTypeRecognizerComponent,
+            TableLookupRecognizerComponent,
             OwnerImplFinderComponent,
             DispatchStepReaderComponent,
             ProjectionResolverComponent,

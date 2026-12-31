@@ -20,6 +20,7 @@ fn program() -> TestFactCx {
         auto_dispatched: vec!["HasUnit"],
         components: vec![("Summarizer", Some("CanSummarize"))],
         local: vec!["App", "SummarizePen", "Bundle"],
+        lookups: vec!["Table"],
         ..TestFactCx::default()
     }
 }
@@ -124,21 +125,72 @@ fn a_search_ends_at_a_context_with_an_impl_of_the_consumer_trait() {
 }
 
 // Property: an impl of the provider trait for the context, one of the consumer trait for another
-//   type, one of another trait, and one for a type that the program does not define end no search.
+//   type, and one of another trait end no search.
 #[test]
 fn an_impl_that_gives_no_type_is_passed() {
-    let foreign = Named("Vec");
     for (passed, own) in [
         (summarizer(APP), ("Summarizer", "App")),
         (bound(PEN, "CanSummarize"), ("CanSummarize", "SummarizePen")),
         (summarizer(PEN), ("CanSummarize", "SummarizePen")),
-        (summarizer(foreign), ("Summarizer", "Vec")),
     ] {
         let mut cx = routed(&[passed, summarizer(Named("Bundle"))]);
         cx.impls = vec![own, ("Summarizer", "Bundle")];
         let expected = owner(Named("Bundle"), Provider, "Summarizer");
         assert_eq!(searched(&cx), expected, "past {passed:?}");
     }
+}
+
+/// A program where the impl behind `UseContext` asks for `Library`, a provider of another crate,
+/// whose impl asks for `bounds`.
+fn wired_to_library(bounds: Vec<TestBound>) -> TestFactCx {
+    let library = summarizer(Named("Library"));
+    let mut cx = routed(&[library]);
+    cx.impls = vec![("Summarizer", "Library"), ("Summarizer", "SummarizePen")];
+    cx.impl_bounds.push((library, bounds));
+    cx
+}
+
+// Property: a provider of another crate ends the search, whether it holds a provider of the same
+//   component, as a combinator does, asks for another component, as an adapter does, or asks for
+//   nothing.
+#[test]
+fn a_provider_of_another_crate_gives_the_type() {
+    for bounds in [
+        vec![summarizer(PEN), summarizer(Named("Bundle"))],
+        vec![provides(PEN, "Producer", APP)],
+        vec![],
+    ] {
+        let cx = wired_to_library(bounds.clone());
+        let expected = owner(Named("Library"), Provider, "Summarizer");
+        assert_eq!(searched(&cx), expected, "{bounds:?}");
+    }
+}
+
+// Property: a provider of another crate that looks the next one up in a table is passed, wherever
+//   that bound stands. One of the program is not.
+#[test]
+fn a_provider_that_looks_the_next_one_up_is_passed() {
+    let table = bound(APP, "Table");
+    for bounds in [[table, summarizer(PEN)], [summarizer(PEN), table]] {
+        let mut cx = wired_to_library(bounds.to_vec());
+        let expected = owner(PEN, Provider, "Summarizer");
+        assert_eq!(searched(&cx), expected, "{bounds:?}");
+        cx.local.push("Library");
+        let expected = owner(Named("Library"), Provider, "Summarizer");
+        assert_eq!(searched(&cx), expected, "{bounds:?}");
+    }
+}
+
+// Concern: `UseContext` has an impl of its own that looks nothing up, so a search that comes back
+//   to it could name it.
+// Handled: the search ends without an owner where it is at the bound that it started from.
+#[test]
+fn a_search_that_comes_back_to_its_start_finds_nothing() {
+    let mut cx = routed(&[bound(APP, "CanSummarize"), summarizer(APP)]);
+    cx.impls = vec![("Summarizer", "UseContext")];
+    let back = (summarizer(APP), vec![summarizer(UseContext)]);
+    cx.impl_bounds.push(back);
+    assert_eq!(searched(&cx), None);
 }
 
 // Property: a hop goes to the first bound on the component's traits that is another than the

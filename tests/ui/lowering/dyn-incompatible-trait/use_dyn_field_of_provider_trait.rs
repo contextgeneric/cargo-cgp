@@ -11,7 +11,7 @@
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md.
 
 //@quality: local
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E117
+//@codes: CGP-E101 CGP-E102 CGP-E117
 
 use std::sync::Arc;
 

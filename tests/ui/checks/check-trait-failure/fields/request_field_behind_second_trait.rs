@@ -2,14 +2,15 @@
 //!
 //! `Login` lacks the field `user`, which `HasUser` reads. The provider asks for `HasOwner`, whose
 //! impl for any type requires `HasUser` in turn. `Logout` has a field `user` of the type `u64`, and
-//! the function `hello` reads it as a `&str`, which needs `u64: AsRef<str>`. Both messages end at
-//! the bound of the provider, and do not name the field.
+//! the function `hello` reads it as a `&str`, which needs `u64: AsRef<str>`. The headlines name
+//! these two needs in the compiler's words, and both chains end at the bound of the provider. So
+//! nothing calls `user` a missing field of `Login`, or names the field of `Logout`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E103 CGP-E117
+//@quality: usability
+//@codes: CGP-E101 CGP-E102 CGP-E103 CGP-E117
 
 use cgp::prelude::*;
 

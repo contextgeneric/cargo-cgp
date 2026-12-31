@@ -3,11 +3,11 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md`.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, HasWiringEntryType, WiringEntry, WiringEntryLister,
-    WiringEntryListerComponent,
+    HasDefIdType, HasTyType, HasWiringEntryType, TableLookupRecognizer,
+    TableLookupRecognizerComponent, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT};
-use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, find_cgp_trait, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::fast_reject::DeepRejectCtxt;
 use rustc_middle::ty::{Ty, TyCtxt};
@@ -84,5 +84,20 @@ impl<'tcx> WiringEntryLister {
 
     fn local_wiring_entries(&self) -> Vec<WiringEntry> {
         local_wiring_entries(self.tcx()).collect()
+    }
+}
+
+/// Recognizes `DelegateComponent` by its definition.
+#[cgp_impl(new RecognizeDelegateComponent)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId})]
+impl<'tcx> TableLookupRecognizer {
+    fn is_table_lookup(&self, trait_did: DefId) -> bool {
+        is_cgp_item(
+            self.tcx(),
+            trait_did,
+            DELEGATE_COMPONENT_TRAIT,
+            CGP_COMPONENT_CRATE,
+        )
     }
 }

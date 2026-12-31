@@ -69,7 +69,8 @@ let resolved = Resolved {
 };
 
 let message = "the trait bound `Rectangle: CanUseComponent<AreaCalculatorComponent>` is not satisfied";
-let plan = app.plan_resolved(DiagKind::Check, Some(message), &resolved);
+// The third argument has the texts of rustc's notes, of which this example needs none.
+let plan = app.plan_resolved(DiagKind::Check, Some(message), &[], &resolved);
 
 assert_eq!(
     plan.header.as_deref(),

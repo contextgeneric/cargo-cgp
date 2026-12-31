@@ -1,6 +1,5 @@
 //! The rustc phrasings of an associated type that its trait does not declare, of a bound on the
-//! generated context, of a bound that fails since another one does, and of a type that is not
-//! well-formed.
+//! generated context, and of a type that is not well-formed.
 //!
 //! A match on the first only makes a diagnostic a candidate.
 //! [`ClassifyUseTypeMisspelling`](crate::ClassifyUseTypeMisspelling) still has to confirm the
@@ -27,14 +26,6 @@ pub fn names_context_bound_text(text: &str) -> bool {
             .strip_prefix(CGP_IMPL_CONTEXT_PARAM)
             .is_some_and(|rest| rest.starts_with(": "))
     })
-}
-
-/// The type and the trait of a ``required for `App` to implement `HasName` `` note, which names a
-/// bound that fails since another one does, or `None` for any other message.
-pub fn required_impl_in_text(text: &str) -> Option<(&str, &str)> {
-    text.strip_prefix("required for `")?
-        .strip_suffix('`')?
-        .split_once("` to implement `")
 }
 
 /// The type of a ``the type `Option<App>` is not well-formed`` message, or of the label

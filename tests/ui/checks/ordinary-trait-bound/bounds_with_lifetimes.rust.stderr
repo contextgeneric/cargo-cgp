@@ -1,0 +1,254 @@
+error[E0277]: the trait bound `&'static u8: Shown` is not satisfied
+   --> src/main.rs:124:30
+    |
+124 | check_components! { Static { WaverComponent } }
+    |                              ^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `&'static u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveStatic<u8>` to implement `IsProviderFor<WaverComponent, Static>`
+   --> src/main.rs:36:1
+    |
+ 36 | #[cgp_impl(new WaveStatic<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 39 |     &'static Value: Shown,
+    |                     ----- unsatisfied trait bound introduced here
+    = note: required for `Static` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckStatic`
+   --> src/main.rs:124:1
+    |
+124 | check_components! { Static { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckStatic`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Wrap<'static, u8>: Shown` is not satisfied
+   --> src/main.rs:125:31
+    |
+125 | check_components! { Wrapped { WaverComponent } }
+    |                               ^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `Shown` is not implemented for `Wrap<'static, u8>`
+   --> src/main.rs:24:1
+    |
+ 24 | pub struct Wrap<'a, Value>(pub &'a Value);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveWrap<u8>` to implement `IsProviderFor<WaverComponent, Wrapped>`
+   --> src/main.rs:44:1
+    |
+ 44 | #[cgp_impl(new WaveWrap<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 47 |     Wrap<'static, Value>: Shown,
+    |                           ----- unsatisfied trait bound introduced here
+    = note: required for `Wrapped` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckWrapped`
+   --> src/main.rs:125:1
+    |
+125 | check_components! { Wrapped { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckWrapped`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'x> Wrap<'x, u8>: Shown` is not satisfied
+   --> src/main.rs:126:33
+    |
+126 | check_components! { EveryWrap { WaverComponent } }
+    |                                 ^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `for<'x> Shown` is not implemented for `Wrap<'x, u8>`
+   --> src/main.rs:24:1
+    |
+ 24 | pub struct Wrap<'a, Value>(pub &'a Value);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveEveryWrap<u8>` to implement `IsProviderFor<WaverComponent, EveryWrap>`
+   --> src/main.rs:52:1
+    |
+ 52 | #[cgp_impl(new WaveEveryWrap<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 55 |     for<'x> Wrap<'x, Value>: Shown,
+    |                              ----- unsatisfied trait bound introduced here
+    = note: required for `EveryWrap` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckEveryWrap`
+   --> src/main.rs:126:1
+    |
+126 | check_components! { EveryWrap { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckEveryWrap`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `for<'x> &'x u8: Shown` is not satisfied
+   --> src/main.rs:127:29
+    |
+127 | check_components! { Every { WaverComponent } }
+    |                             ^^^^^^^^^^^^^^ the trait `for<'x> Shown` is not implemented for `&'x u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveEvery<u8>` to implement `IsProviderFor<WaverComponent, Every>`
+   --> src/main.rs:60:1
+    |
+ 60 | #[cgp_impl(new WaveEvery<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 63 |     for<'x> &'x Value: Shown,
+    |                        ----- unsatisfied trait bound introduced here
+    = note: required for `Every` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckEvery`
+   --> src/main.rs:127:1
+    |
+127 | check_components! { Every { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckEvery`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `u8: ShownWith<'static>` is not satisfied
+   --> src/main.rs:128:28
+    |
+128 | check_components! { With { WaverComponent } }
+    |                            ^^^^^^^^^^^^^^ the trait `ShownWith<'static>` is not implemented for `u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:17:1
+    |
+ 17 | pub trait ShownWith<'a> {}
+    | ^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `WaveWith<u8>` to implement `IsProviderFor<WaverComponent, With>`
+   --> src/main.rs:68:1
+    |
+ 68 | #[cgp_impl(new WaveWith<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 71 |     Value: ShownWith<'static>,
+    |            ------------------ unsatisfied trait bound introduced here
+    = note: required for `With` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckWith`
+   --> src/main.rs:128:1
+    |
+128 | check_components! { With { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckWith`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Box<(dyn Fn(u8) -> u8 + 'static)>: Shown` is not satisfied
+   --> src/main.rs:129:31
+    |
+129 | check_components! { Dynamic { WaverComponent } }
+    |                               ^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `Box<(dyn Fn(u8) -> u8 + 'static)>`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveDynamic<u8>` to implement `IsProviderFor<WaverComponent, Dynamic>`
+   --> src/main.rs:76:1
+    |
+ 76 | #[cgp_impl(new WaveDynamic<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 79 |     Box<dyn Fn(Value) -> u8>: Shown,
+    |                               ----- unsatisfied trait bound introduced here
+    = note: required for `Dynamic` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckDynamic`
+   --> src/main.rs:129:1
+    |
+129 | check_components! { Dynamic { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckDynamic`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `u8: export::Exportable` is not satisfied
+   --> src/main.rs:130:32
+    |
+130 | check_components! { Exported { WaverComponent } }
+    |                                ^^^^^^^^^^^^^^ the trait `Exportable` is not implemented for `u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:22:1
+    |
+ 22 | pub trait Exportable {}
+    | ^^^^^^^^^^^^^^^^^^^^
+note: required for `WaveExported<u8>` to implement `IsProviderFor<WaverComponent, Exported>`
+   --> src/main.rs:84:1
+    |
+ 84 | #[cgp_impl(new WaveExported<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 87 |     Value: Exportable,
+    |            ---------- unsatisfied trait bound introduced here
+    = note: required for `Exported` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckExported`
+   --> src/main.rs:130:1
+    |
+130 | check_components! { Exported { WaverComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckExported`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `&'static u8: Shown` is not satisfied
+   --> src/main.rs:131:28
+    |
+131 | check_components! { Pair { WaverComponent, NodderComponent } }
+    |                            ^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `&'static u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `WaveStatic<u8>` to implement `IsProviderFor<WaverComponent, Pair>`
+   --> src/main.rs:36:1
+    |
+ 36 | #[cgp_impl(new WaveStatic<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 39 |     &'static Value: Shown,
+    |                     ----- unsatisfied trait bound introduced here
+    = note: required for `Pair` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckPair`
+   --> src/main.rs:131:1
+    |
+131 | check_components! { Pair { WaverComponent, NodderComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckPair`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `&'static u8: Shown` is not satisfied
+   --> src/main.rs:131:44
+    |
+131 | check_components! { Pair { WaverComponent, NodderComponent } }
+    |                                            ^^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `&'static u8`
+    |
+help: this trait has no implementations, consider adding one
+   --> src/main.rs:15:1
+    |
+ 15 | pub trait Shown {}
+    | ^^^^^^^^^^^^^^^
+note: required for `NodStatic<u8>` to implement `IsProviderFor<NodderComponent, Pair>`
+   --> src/main.rs:92:1
+    |
+ 92 | #[cgp_impl(new NodStatic<Value>)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+ 95 |     &'static Value: Shown,
+    |                     ----- unsatisfied trait bound introduced here
+    = note: required for `Pair` to implement `CanUseComponent<NodderComponent>`
+note: required by a bound in `__CheckPair`
+   --> src/main.rs:131:1
+    |
+131 | check_components! { Pair { WaverComponent, NodderComponent } }
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckPair`
+    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

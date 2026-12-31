@@ -51,7 +51,7 @@ fn plan_with_and_without_helps(resolved: &Resolved) -> DiagnosisPlan {
         helps: Vec::new(),
         ..shipped.clone()
     };
-    let plan = silent.plan_resolved(DiagKind::Check, Some(message), resolved);
+    let plan = silent.plan_resolved(DiagKind::Check, Some(message), &[], resolved);
     assert_eq!(plan, without_helps, "{resolved:?}");
     assert_eq!(
         silent.render_note(&plan.note, &mut HashSet::new()),

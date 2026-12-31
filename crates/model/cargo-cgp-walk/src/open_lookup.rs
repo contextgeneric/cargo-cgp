@@ -16,6 +16,6 @@ pub trait CanTrimOpenLookup {
     /// The shorter path would then name an entry as missing that is there.
     ///
     /// Precondition: `lookup` is a look-up in a table, as
-    /// [`CanRecognizeTableLookup`](crate::CanRecognizeTableLookup) tells it.
+    /// [`CanRecognizeTableLookup`](cargo_cgp_facts::CanRecognizeTableLookup) tells it.
     fn trim_open_lookup(&self, lookup: Obligation) -> Obligation;
 }

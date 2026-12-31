@@ -17,7 +17,7 @@ use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
 use cargo_cgp_rustc_diag::{
-    diag_kind, diagnostic_spans, drop_associated_syntax_advice, is_no_matching_item,
+    child_texts, diag_kind, diagnostic_spans, drop_associated_syntax_advice, is_no_matching_item,
     is_question_mark_cascade, main_message_text, mentions_wiring, rewrite_messages,
     strip_method_probe_advice, subdiag,
 };
@@ -218,7 +218,7 @@ pub fn transform_resolved(
         kind if at_call && kind != DiagKind::TypeMismatch => DiagKind::MethodNotFound,
         kind => kind,
     };
-    let plan = self.plan_resolved(kind, main_message_text(diag), resolved);
+    let plan = self.plan_resolved(kind, main_message_text(diag), &child_texts(diag), resolved);
     let coalesces = plan.coalesces();
 
     if let Some(header) = plan.header {
