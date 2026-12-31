@@ -26,9 +26,9 @@ fn join(name: &'static str) -> WiringEntry<TestFactCx> {
     blanket_entry(APP, Param("Key"), name)
 }
 
-// Property: entries under the path that a component registers need the join exactly where the table
-//   has no entry for every key. A context can join only one namespace, so beside a join no
-//   statement of the context reaches the entries.
+// Property: entries under the path that a component registers need the join where the table has no
+//   other entry, and no statement beside an entry for every key. A context can join only one
+//   namespace, so beside a join no statement of the context reaches the entries.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     let route_beside = |joined: Option<&'static str>| {
@@ -74,8 +74,9 @@ fn entries_under_the_key_lack_open() {
     }
 }
 
-// Property: an entry counts only as a path of the asked table under one of the component's. A key
-//   that is a component's or a type's, or has no wording, counts for nothing.
+// Property: the component lacks a statement only for a path of the asked table under one of its
+//   own. An entry of another table, one under another component's path, one by a component's or a
+//   type's key, and one without a wording give none.
 #[test]
 fn other_entries_lack_no_statement() {
     for other in [
