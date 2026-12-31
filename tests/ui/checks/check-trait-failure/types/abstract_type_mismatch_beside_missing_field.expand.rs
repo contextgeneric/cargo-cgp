@@ -2,8 +2,8 @@
 //! A provider that needs an abstract type to be another one, and a field that the context lacks.
 //!
 //! `LoadFromPath` works with `String` errors, while `App` wires its error type to `u32`. It also
-//! reads `path`, which `App` does not declare. The tool lists both as root causes, each with its
-//! help.
+//! reads `path`, which `App` does not declare. The tool lists both as root causes, with a help to
+//! add the field.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

@@ -222,10 +222,9 @@ fn plans_a_field_type_mismatch() {
 }
 
 /// An abstract-type mismatch is the `HasField` mismatch's sibling: the same `E0271` projection
-/// failure on a CGP abstract type instead of a field value, so it takes the `[CGP-E005]` header and
-/// carries the wiring fix in a `help`.
-// Property: an abstract-type mismatch takes the `CGP-E005` header and carries the `UseType` wiring
-//   `help` (the error-code catalog's `CGP-E005`).
+/// failure on a CGP abstract type instead of a field value, so it takes the `[CGP-E005]` header.
+// Property: an abstract-type mismatch takes the `CGP-E005` header, which states both types, and
+//   carries no `help` (the error-code catalog's `CGP-E005`).
 #[test]
 fn plans_an_abstract_type_mismatch() {
     let leaf = Leaf::AssocTypeMismatch(AssocTypeMismatch {
@@ -254,12 +253,7 @@ fn plans_an_abstract_type_mismatch() {
             "[CGP-E005] abstract type `Error` of `HasErrorType` on `App` is `String`, but `AppError` is required"
         )
     );
-    assert_eq!(
-        plan.helps,
-        vec![
-            "wire `ErrorTypeProviderComponent` to `UseType<AppError>` in the wiring for `App`, or change the provider to work with `String`"
-        ]
-    );
+    assert!(plan.helps.is_empty());
     // The `[CGP-E005]` header states the leaf, so the note carries the chain alone.
     assert_eq!(
         notes(&plan),

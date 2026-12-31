@@ -13,6 +13,5 @@ error[E0277]: [CGP-E001] the consumer trait `CanLoad` is not implemented for con
                ├─ [CGP-E110] missing field `path` on `App`
                └─ [CGP-E116] abstract type `Error` of `HasErrorType` on `App` is `u32`, but `String` is required
    = help: add the field `path` to `App`
-   = help: wire `ErrorTypeProviderComponent` to `UseType<String>` in the wiring for `App`, or change the provider to work with `u32`
 
 For more information about this error, try `rustc --explain E0277`.
