@@ -61,14 +61,6 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
                 .to_owned(),
         ]
     );
-    let inherited = RoutingHint::InheritNamespace {
-        namespace: "AppNamespace".to_owned(),
-    };
-    assert_eq!(
-        fix_help_messages(&[app_cause(wiring("LogFilterComponent", inherited))])[0],
-        "make `AppNamespace` inherit `DefaultNamespace`, as \
-         `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }`"
-    );
     assert_eq!(
         fix_help_messages(&[app_cause(wiring("ErrorRaiserComponent", RoutingHint::Open))])[0],
         "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries"

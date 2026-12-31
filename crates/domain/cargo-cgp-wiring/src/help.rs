@@ -54,17 +54,13 @@ impl CauseHelper<MissingRedirectWiring> {
 }
 
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
-/// wires for the component: the namespace join, the inheritance, or the `open` statement that would
-/// route the lookup to them.
+/// wires for the component: the namespace join or the `open` statement that would route the
+/// lookup to them.
 fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
     match hint {
         RoutingHint::JoinNamespace => {
             format!("add `namespace DefaultNamespace;` to the wiring of `{context}`")
         }
-        RoutingHint::InheritNamespace { namespace } => format!(
-            "make `{namespace}` inherit `DefaultNamespace`, as \
-             `cgp_namespace! {{ new {namespace}: DefaultNamespace {{ … }} }}`"
-        ),
         RoutingHint::Open => {
             format!("add `open {component};` to the wiring of `{context}`, before its entries")
         }

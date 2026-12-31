@@ -13,7 +13,6 @@ error[E0599]: [CGP-E003] missing wiring for `LogFilterComponent` and `LoggerWith
              │ └─ [CGP-E113] missing wiring for `LogFilterComponent` on `App`
              └─ [CGP-E101] consumer trait impl `CanLogWithContext<LevelInfo, LogEvent<'_>>` for context `App`
                └─ [CGP-E113] missing wiring for `LoggerWithContextComponent` on `App`
-   = help: make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }`
    = help: wire `LogFilterComponent` and `LoggerWithContextComponent` to providers in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0599`.

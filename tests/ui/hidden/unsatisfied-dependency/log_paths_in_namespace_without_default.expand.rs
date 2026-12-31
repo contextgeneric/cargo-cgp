@@ -4,8 +4,8 @@
 //! `App` joins `AppNamespace`, which declares no parent. `App` also wires `@cgp.core.log.logger`
 //! and `@cgp.core.log.filter`, and no lookup reaches these entries. Calling `serve` fails, and the
 //! tool reports the missing `LogFilterComponent` and `LoggerWithContextComponent`. A second
-//! `namespace` line would fail, since a context joins one namespace. So the help says to make
-//! `AppNamespace` inherit `DefaultNamespace`, and names the `cgp_namespace!` form.
+//! `namespace` line would fail, since a context joins one namespace. So no help says to add one,
+//! and the only help names the two components to wire.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

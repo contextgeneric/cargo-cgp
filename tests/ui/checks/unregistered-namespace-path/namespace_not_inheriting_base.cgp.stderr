@@ -9,7 +9,6 @@ error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `App`
              [CGP-E101] consumer trait impl `CanGreet` for context `App`
              └─ [CGP-E113] missing wiring for `GreeterComponent` on `App`
    = help: a similar key exists in the wiring of `App`: `@app.GreeterComponent`
-   = help: make `AppNamespace` inherit `DefaultNamespace`, as `cgp_namespace! { new AppNamespace: DefaultNamespace { … } }`
    = help: wire `GreeterComponent` to a provider in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

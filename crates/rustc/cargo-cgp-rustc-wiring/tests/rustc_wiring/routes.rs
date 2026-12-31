@@ -56,15 +56,15 @@ const SHOP: &str = "use cgp::core::component::DefaultImpls1;\n\
                         @app.log.LoggerComponent: Any,\n\
                     } }\n\
                     delegate_components! { JoinFirst<u16> {\n\
-                        for <Key, Value> in DefaultImpls1<EncoderComponent> { Key: Value }\n\
+                        @app.log.LoggerComponent: Any,\n\
                     } }\n\
                     pub struct JoinLast<T>(pub PhantomData<T>);\n\
+                    delegate_components! { JoinLast<u16> {\n\
+                        @app.log.LoggerComponent: Any,\n\
+                    } }\n\
                     delegate_components! { JoinLast<u8> {\n\
                         for <Key, Value> in DefaultImpls1<EncoderComponent> { Key: Value }\n\
                         @app.log.LoggerComponent: Any,\n\
-                    } }\n\
-                    delegate_components! { JoinLast<u16> {\n\
-                        namespace ShopNs;\n\
                     } }";
 
 /// Check the statement that the wiring of `table` lacks for `component`.
@@ -80,19 +80,12 @@ fn check_route(table: &str, component: &str, expected: Option<RoutingHint>) {
     });
 }
 
-/// The statement that has `ShopNs` inherit `DefaultNamespace`.
-fn inherit_shop() -> Option<RoutingHint> {
-    Some(RoutingHint::InheritNamespace {
-        namespace: "ShopNs".to_owned(),
-    })
-}
-
-// Property: entries under the path that a component registers lack the join, or the inheritance
-//   where the table joins a namespace that does not route the component.
+// Property: entries under the path that a component registers lack the join, unless the table
+//   joins a namespace, which it can do once.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     check_route("Paths", "LoggerComponent", Some(RoutingHint::JoinNamespace));
-    check_route("InShop", "LoggerComponent", inherit_shop());
+    check_route("InShop", "LoggerComponent", None);
 }
 
 // Property: a namespace that routes the component leaves nothing to add, whether it is
@@ -128,12 +121,15 @@ fn a_table_without_entries_for_the_component_needs_no_statement() {
 }
 
 // Property: only the entries of the instance decide. A join or a loop on another instance of the
-//   struct changes nothing, whichever of the two the program writes first.
+//   struct changes nothing, whichever of the two the program writes first. The instance without
+//   either shows it, since a join on it would leave out its statement.
 #[test]
 fn the_blanket_entry_of_the_instance_decides() {
-    check_route("JoinFirst<u8>", "LoggerComponent", inherit_shop());
-    check_route("JoinLast<u8>", "LoggerComponent", None);
-    for without_paths in ["JoinFirst<u16>", "JoinLast<u16>"] {
-        check_route(without_paths, "LoggerComponent", None);
+    for joined in ["JoinFirst<u8>", "JoinLast<u8>"] {
+        check_route(joined, "LoggerComponent", None);
+    }
+    for beside_joined in ["JoinFirst<u16>", "JoinLast<u16>"] {
+        let expected = Some(RoutingHint::JoinNamespace);
+        check_route(beside_joined, "LoggerComponent", expected);
     }
 }

@@ -68,9 +68,8 @@ pub fn join_for_component(
     }
 }
 
-/// The namespace join, the inheritance, or the `open` statement that `table` lacks for the
-/// component whose key is `component`, when it wires entries for the component that no lookup
-/// reaches.
+/// The namespace join or the `open` statement that `table` lacks for the component whose key is
+/// `component`, when it wires entries for the component that no lookup reaches.
 ///
 /// Postcondition: that of [`routing_hint()`], over the paths among the keys of `table`, the last of
 /// its entries that cover every key, and the path that the component registers. `None` when

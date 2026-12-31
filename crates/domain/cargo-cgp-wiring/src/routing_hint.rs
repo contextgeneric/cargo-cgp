@@ -37,11 +37,6 @@ pub struct RoutingFacts {
 pub enum RoutingHint {
     /// Join `DefaultNamespace`, through which the component reaches its registered path.
     JoinNamespace,
-    /// Make the joined namespace inherit `DefaultNamespace`, since a context joins one namespace.
-    InheritNamespace {
-        /// The namespace the context joins, e.g. `AppNamespace`.
-        namespace: String,
-    },
     /// Open the component, whose redirect reaches the entries under its marker.
     Open,
 }
@@ -49,23 +44,18 @@ pub enum RoutingHint {
 /// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
 /// the entries it wires for the component.
 ///
-/// Postcondition: entries under the registered path give `JoinNamespace` when the context joins
-/// nothing and `InheritNamespace` when its namespace does not route the component; otherwise,
-/// entries under the marker give `Open` when the context joins nothing; otherwise `None`. `Open`
-/// requires that the context join nothing, since `open` on a registered component conflicts with a
-/// namespace's blanket join. Another blanket entry gives `None`, since a join beside it would
-/// overlap it.
+/// Postcondition: when the context joins nothing, entries under the registered path give
+/// `JoinNamespace`, and otherwise entries under the marker give `Open`; otherwise `None`. A join
+/// beside another one, or beside another blanket entry, would overlap it, and `open` on a
+/// registered component conflicts with a namespace's blanket join.
 pub fn routing_hint(facts: RoutingFacts) -> Option<RoutingHint> {
-    if facts.under_registered_path {
-        match facts.joined {
-            JoinedNamespace::Nothing => return Some(RoutingHint::JoinNamespace),
-            JoinedNamespace::NotRouting(namespace) => {
-                return Some(RoutingHint::InheritNamespace { namespace });
-            }
-            JoinedNamespace::Routing | JoinedNamespace::OtherBlanket => {}
-        }
+    if facts.joined != JoinedNamespace::Nothing {
+        return None;
     }
-    (facts.under_marker && facts.joined == JoinedNamespace::Nothing).then_some(RoutingHint::Open)
+    if facts.under_registered_path {
+        return Some(RoutingHint::JoinNamespace);
+    }
+    facts.under_marker.then_some(RoutingHint::Open)
 }
 
 /// Whether the wiring key `entry` lies on the path `path`, both written as `@`-paths: one's

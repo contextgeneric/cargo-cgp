@@ -26,16 +26,9 @@ fn join(name: &'static str) -> WiringEntry<TestFactCx> {
     blanket_entry(APP, Param("Key"), name)
 }
 
-/// The statement that has the namespace `namespace` inherit `DefaultNamespace`.
-fn inherit(namespace: &str) -> Option<RoutingHint> {
-    Some(RoutingHint::InheritNamespace {
-        namespace: namespace.to_owned(),
-    })
-}
-
 // Property: entries under the path that a component registers lack the join beside no entry for
-//   every key, and the inheritance beside the join of a namespace that does not route the
-//   component. They lack nothing beside one that does, or beside a loop over another table.
+//   every key alone. A context joins one namespace, so beside a join they lack no statement of the
+//   context's own.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     let route_beside = |joined: Option<&'static str>| {
@@ -43,8 +36,7 @@ fn entries_under_the_registered_path_lack_the_namespace() {
         route(entries.collect(), LOGGER)
     };
     assert_eq!(route_beside(None), Some(RoutingHint::JoinNamespace));
-    assert_eq!(route_beside(Some("ShopNs")), inherit("ShopNs"));
-    for joined in [ROUTING_NAMESPACE, LOOPED_TABLE] {
+    for joined in ["ShopNs", ROUTING_NAMESPACE, LOOPED_TABLE] {
         assert_eq!(route_beside(Some(joined)), None, "beside `{joined}`");
     }
 }
@@ -69,17 +61,6 @@ fn entries_under_the_key_lack_open() {
         let entries = vec![entry(APP, OPENED), join(joined)];
         assert_eq!(route(entries, DRAWER), None, "beside `{joined}`");
     }
-}
-
-// Property (assumed from the code): of several entries for every key, the last decides.
-#[test]
-fn the_last_entry_for_every_key_decides() {
-    let entries = |first, last| vec![entry(APP, REGISTERED), join(first), join(last)];
-    assert_eq!(route(entries("ShopNs", LOOPED_TABLE), LOGGER), None);
-    assert_eq!(
-        route(entries(LOOPED_TABLE, "ShopNs"), LOGGER),
-        inherit("ShopNs")
-    );
 }
 
 // Property: an entry counts only as a path of the asked table under one of the component's. A key

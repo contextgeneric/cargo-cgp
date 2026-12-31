@@ -26,9 +26,6 @@ fn expected_hint(facts: &RoutingFacts) -> Option<RoutingHint> {
         facts.under_marker,
     ) {
         (JoinedNamespace::Nothing, true, _) => Some(RoutingHint::JoinNamespace),
-        (JoinedNamespace::NotRouting(namespace), true, _) => Some(RoutingHint::InheritNamespace {
-            namespace: namespace.clone(),
-        }),
         (JoinedNamespace::Nothing, false, true) => Some(RoutingHint::Open),
         _ => None,
     }
