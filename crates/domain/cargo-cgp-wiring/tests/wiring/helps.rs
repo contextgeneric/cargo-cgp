@@ -67,11 +67,13 @@ fn a_routing_hint_names_the_route_the_wiring_lacks() {
     );
 }
 
-// Property: a near miss that lacks a parameter's segment gets the help naming the parameter and the
-//   generic key in place of the near-miss help, before the wiring help (the error-code catalog's
-//   `CGP-E113`).
+// Property: a missing path with a near miss names it as the similar key, whatever the two differ
+//   in, before the wiring help (the error-code catalog's `CGP-E113`).
+// Concern: a near miss without a parameter's segment could be written with a generic one, which can
+//   overlap another entry.
+// Handled: the help only names the key.
 #[test]
-fn a_near_miss_without_a_segment_names_the_generic_key() {
+fn a_near_miss_of_a_path_is_named_as_a_similar_key() {
     let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@ComputerComponent.Area.Shape".to_owned(),
         context: "App".to_owned(),
@@ -87,9 +89,7 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
     assert_eq!(
         fix_help_messages(&[app_cause(leaf)]),
         vec![
-            "the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of \
-             `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape`"
-                .to_owned(),
+            "a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`".to_owned(),
             "wire `@ComputerComponent.Area.Shape` to a provider in the wiring of `App`".to_owned(),
         ]
     );

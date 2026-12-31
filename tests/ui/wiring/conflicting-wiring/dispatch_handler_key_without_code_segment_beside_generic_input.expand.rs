@@ -3,11 +3,11 @@
 //! concrete `Code`.
 //!
 //! `App` writes `@ComputerComponent.Shape`, which lacks the segment for `CanCompute`'s `Code`
-//! parameter, and also `@ComputerComponent.Draw.<Input> Input`. A generic key
-//! `@ComputerComponent.<Code> Code.Shape` would overlap that second entry where `Code` is `Draw`,
-//! so the help leaves it out. rustc reports `E0119` for the short key, and the tool reports the
-//! second entry's overlap with the per-type entries as `[CGP-E011]`. The check reports the missing
-//! `@ComputerComponent.Area.Shape`, with a near-miss help that names the short key.
+//! parameter, and also `@ComputerComponent.Draw.<Input> Input`, which overlaps the entries for
+//! `Square` and `Circle` where `Code` is `Draw`. rustc reports `E0119` for the short key, and the
+//! tool reports the second entry's overlap with the per-type entries as `[CGP-E011]`. The check
+//! reports the missing `@ComputerComponent.Area.Shape`, with a near-miss help that names the short
+//! key.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;

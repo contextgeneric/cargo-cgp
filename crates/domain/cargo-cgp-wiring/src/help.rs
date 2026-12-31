@@ -6,7 +6,7 @@ use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
 use crate::groups::wire_help;
-use crate::{KeySegment, MissingRedirectWiring, MissingWiring, RoutingHint};
+use crate::{MissingRedirectWiring, MissingWiring, RoutingHint};
 
 /// Helps with a component that the context does not wire.
 #[cgp_impl(new HelpMissingWiring)]
@@ -34,12 +34,7 @@ impl CauseHelper<MissingRedirectWiring> {
     fn cause_helps(&self, cause: &MissingRedirectWiring) -> Vec<Help> {
         let MissingRedirectWiring { path, context, fix } = cause;
         let mut helps = Vec::new();
-        match (&fix.similar, &fix.segment) {
-            (Some(near), Some(segment)) => {
-                helps.push(Help::Whole(key_segment_help(near, segment)));
-            }
-            _ => helps.extend(similar_key_fix(context, fix.similar.as_deref())),
-        }
+        helps.extend(similar_key_fix(context, fix.similar.as_deref()));
         if let Some(variant) = &fix.nil_payload.variant {
             helps.push(Help::Whole(format!(
                 "the variant `{variant}` has no fields, so it dispatches its payload as `Nil`, \
@@ -65,24 +60,6 @@ fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
             format!("add `open {component};` to the wiring of `{context}`, before its entries")
         }
     }
-}
-
-/// The `help` for a near miss `near` that lacks a segment for one of its component's parameters:
-/// the parameter, and the generic key to write in its place.
-///
-/// Precondition: `near`'s first segment names the component, as it does for every near miss that
-/// [`key_segment_fix`](fn@crate::key_segment_fix) gives a key, since the near miss keeps
-/// the missing path's first segment.
-fn key_segment_help(near: &str, segment: &KeySegment) -> String {
-    let component = near
-        .trim_start_matches('@')
-        .split('.')
-        .next()
-        .unwrap_or_default();
-    format!(
-        "the key `{near}` lacks a segment for the parameter `{}` of `{component}`; write it as `{}`",
-        segment.param, segment.key
-    )
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.

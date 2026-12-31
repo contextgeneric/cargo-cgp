@@ -1,10 +1,9 @@
 //! An entry without the segment for `Style`, where another table keys the same shape under a
 //! concrete `Style`.
 //!
-//! `App` and `Canvas<u8>` each wire `@DrawerComponent.Circle`, which lacks the segment. A generic
-//! key `@DrawerComponent.<Style> Style.Circle` would overlap an entry
-//! `@DrawerComponent.Bold.Circle` of the same table. `Other` and `Canvas<u16>` wire that entry,
-//! which touches neither `App` nor `Canvas<u8>`, so the `help` for each writes the generic key.
+//! `App` and `Canvas<u8>` each wire `@DrawerComponent.Circle`, which lacks the segment, and the
+//! `help` for each names that key as a similar one in its own wiring. `Other` and `Canvas<u16>`
+//! wire `@DrawerComponent.Bold.Circle`, and stay out of both messages.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 

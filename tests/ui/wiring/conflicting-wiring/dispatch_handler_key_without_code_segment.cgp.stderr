@@ -18,7 +18,7 @@ error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Area.Shape` on `
              [CGP-E101] consumer trait impl `CanCompute<Area, Shape>` for context `App`
              └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
                └─ [CGP-E113] missing wiring for `@ComputerComponent.Area.Shape` on `App`
-   = help: the key `@ComputerComponent.Shape` lacks a segment for the parameter `Code` of `ComputerComponent`; write it as `@ComputerComponent.<Code> Code.Shape`
+   = help: a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`
    = help: wire `@ComputerComponent.Area.Shape` to a provider in the wiring of `App`
 
 Some errors have detailed explanations: E0119, E0277.
