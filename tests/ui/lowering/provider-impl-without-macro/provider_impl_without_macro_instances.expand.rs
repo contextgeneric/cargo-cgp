@@ -21,7 +21,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -49,7 +49,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -63,7 +63,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -87,7 +89,7 @@ where
     __Context__: Shower<__Context__, Value, Style>,
 {
     fn show(&self, value: Value, style: Style) {
-        __Context__::show(self, value, style)
+        <__Context__ as Shower<__Context__, Value, Style>>::show(self, value, style)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -108,9 +110,13 @@ where
     >>::Delegate: Shower<__Context__, Value, Style>,
 {
     fn show(__context__: &__Context__, value: Value, style: Style) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShowerComponent,
-        >>::Delegate::show(__context__, value, style)
+        >>::Delegate as Shower<
+            __Context__,
+            Value,
+            Style,
+        >>::show(__context__, value, style)
     }
 }
 ///Component marker for [`CanShow`].
@@ -120,7 +126,7 @@ where
     __Context__: CanShow<Value, Style>,
 {
     fn show(__context__: &__Context__, value: Value, style: Style) {
-        __Context__::show(__context__, value, style)
+        <__Context__ as CanShow<Value, Style>>::show(__context__, value, style)
     }
 }
 impl<
@@ -148,9 +154,13 @@ where
     >>::Delegate: Shower<__Context__, Value, Style>,
 {
     fn show(__context__: &__Context__, value: Value, style: Style) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value.Style)>>::Output,
-        >>::Delegate::show(__context__, value, style)
+        >>::Delegate as Shower<
+            __Context__,
+            Value,
+            Style,
+        >>::show(__context__, value, style)
     }
 }
 impl<

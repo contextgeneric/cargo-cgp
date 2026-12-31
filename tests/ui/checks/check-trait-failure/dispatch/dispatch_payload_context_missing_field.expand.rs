@@ -20,7 +20,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn area(&self) -> f64 {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__>>::area(self)
     }
 }
 ///Provider trait for [`HasArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 ///Component marker for [`HasArea`].
@@ -104,7 +104,7 @@ where
     __Context__: HasArea,
 {
     fn area(__context__: &__Context__) -> f64 {
-        __Context__::area(__context__)
+        <__Context__ as HasArea>::area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()> for UseContext
@@ -120,7 +120,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 impl<
@@ -324,18 +326,18 @@ impl FromVariant<Symbol!("Rectangle")> for Shape {
     type Value = Rectangle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Rectangle")>,
-        value: <Self as FromVariant<Symbol!("Rectangle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Rectangle")>>::Value,
     ) -> Self {
-        Self::Rectangle(value)
+        Self::Rectangle(__value__)
     }
 }
 impl FromVariant<Symbol!("Square")> for Shape {
     type Value = Square;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-        value: <Self as FromVariant<Symbol!("Square")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Square")>>::Value,
     ) -> Self {
-        Self::Square(value)
+        Self::Square(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -359,14 +361,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Rectangle(value) => __PartialShape::Rectangle(value),
-            Self::Square(value) => __PartialShape::Square(value),
+            Self::Rectangle(__value__) => __PartialShape::Rectangle(__value__),
+            Self::Square(__value__) => __PartialShape::Square(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Rectangle(value) => Self::Rectangle(value),
-            __PartialShape::Square(value) => Self::Square(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Rectangle(__value__) => Self::Rectangle(__value__),
+            __PartialShape::Square(__value__) => Self::Square(__value__),
         }
     }
 }
@@ -378,8 +380,8 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Rectangle(value) => __PartialRefShape::Rectangle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
+            Self::Rectangle(__value__) => __PartialRefShape::Rectangle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
         }
     }
 }
@@ -391,8 +393,8 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Rectangle(value) => __PartialRefShape::Rectangle(value),
-            Self::Square(value) => __PartialRefShape::Square(value),
+            Self::Rectangle(__value__) => __PartialRefShape::Rectangle(__value__),
+            Self::Square(__value__) => __PartialRefShape::Square(__value__),
         }
     }
 }
@@ -414,13 +416,15 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Rectangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Rectangle")>>::Value,
         <Self as ExtractField<Symbol!("Rectangle")>>::Remainder,
     > {
         match self {
-            __PartialShape::Rectangle(value) => Ok(value),
-            __PartialShape::Square(value) => Err(__PartialShape::Square(value)),
+            __PartialShape::Rectangle(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Square(__value__))
+            }
         }
     }
 }
@@ -431,13 +435,15 @@ for __PartialShape<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialShape::Rectangle(value) => Err(__PartialShape::Rectangle(value)),
-            __PartialShape::Square(value) => Ok(value),
+            __PartialShape::Rectangle(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Rectangle(__value__))
+            }
+            __PartialShape::Square(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -448,13 +454,17 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Rectangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Rectangle")>>::Value,
         <Self as ExtractField<Symbol!("Rectangle")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Rectangle(value) => Ok(value),
-            __PartialRefShape::Square(value) => Err(__PartialRefShape::Square(value)),
+            __PartialRefShape::Rectangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefShape::Square(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Square(__value__))
+            }
         }
     }
 }
@@ -465,15 +475,15 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Rectangle(value) => {
-                Err(__PartialRefShape::Rectangle(value))
+            __PartialRefShape::Rectangle(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Rectangle(__value__))
             }
-            __PartialRefShape::Square(value) => Ok(value),
+            __PartialRefShape::Square(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

@@ -22,7 +22,7 @@ where
     __Context__: Encoder<__Context__, T>,
 {
     fn encode(&self, value: &T) -> String {
-        __Context__::encode(self, value)
+        <__Context__ as Encoder<__Context__, T>>::encode(self, value)
     }
 }
 ///Provider trait for [`CanEncode`]. A provider imports this trait's component key, [`EncoderComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Encoder<__Context__, T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EncoderComponent,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 ///Component marker for [`CanEncode`].
@@ -117,7 +117,7 @@ where
     __Context__: CanEncode<T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        __Context__::encode(__context__, value)
+        <__Context__ as CanEncode<T>>::encode(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<EncoderComponent, __Context__, (T)> for UseContext
@@ -134,9 +134,9 @@ where
     >>::Delegate: Encoder<__Context__, T>,
 {
     fn encode(__context__: &__Context__, value: &T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 impl<
@@ -192,7 +192,7 @@ where
     __Context__: Tagger<__Context__, T>,
 {
     fn tag(&self) -> T {
-        __Context__::tag(self)
+        <__Context__ as Tagger<__Context__, T>>::tag(self)
     }
 }
 ///Provider trait for [`CanTag`]. A provider imports this trait's component key, [`TaggerComponent`], beside it.
@@ -208,7 +208,9 @@ where
     >>::Delegate: Tagger<__Context__, T>,
 {
     fn tag(__context__: &__Context__) -> T {
-        <__Provider__ as DelegateComponent<TaggerComponent>>::Delegate::tag(__context__)
+        <<__Provider__ as DelegateComponent<
+            TaggerComponent,
+        >>::Delegate as Tagger<__Context__, T>>::tag(__context__)
     }
 }
 ///Component marker for [`CanTag`].
@@ -218,7 +220,7 @@ where
     __Context__: CanTag<T>,
 {
     fn tag(__context__: &__Context__) -> T {
-        __Context__::tag(__context__)
+        <__Context__ as CanTag<T>>::tag(__context__)
     }
 }
 impl<__Context__, T> IsProviderFor<TaggerComponent, __Context__, (T)> for UseContext
@@ -235,9 +237,9 @@ where
     >>::Delegate: Tagger<__Context__, T>,
 {
     fn tag(__context__: &__Context__) -> T {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::tag(__context__)
+        >>::Delegate as Tagger<__Context__, T>>::tag(__context__)
     }
 }
 impl<
@@ -309,9 +311,9 @@ impl FromVariant<Symbol!("Text")> for Msg {
     type Value = Text;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Text")>,
-        value: <Self as FromVariant<Symbol!("Text")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Text")>>::Value,
     ) -> Self {
-        Self::Text(value)
+        Self::Text(__value__)
     }
 }
 impl FromVariant<Symbol!("Empty")> for Msg {
@@ -344,13 +346,13 @@ impl HasExtractor for Msg {
     type Extractor = __PartialMsg<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Text(value) => __PartialMsg::Text(value),
+            Self::Text(__value__) => __PartialMsg::Text(__value__),
             Self::Empty { .. } => __PartialMsg::Empty(Nil),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialMsg::Text(value) => Self::Text(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialMsg::Text(__value__) => Self::Text(__value__),
             __PartialMsg::Empty(_) => Self::Empty {},
         }
     }
@@ -363,7 +365,7 @@ impl HasExtractorRef for Msg {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Text(value) => __PartialRefMsg::Text(value),
+            Self::Text(__value__) => __PartialRefMsg::Text(__value__),
             Self::Empty { .. } => __PartialRefMsg::Empty(&Nil),
         }
     }
@@ -376,7 +378,7 @@ impl HasExtractorMut for Msg {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Text(value) => __PartialRefMsg::Text(value),
+            Self::Text(__value__) => __PartialRefMsg::Text(__value__),
             Self::Empty { .. } => __PartialRefMsg::Empty(Box::leak(Box::new(Nil))),
         }
     }
@@ -398,13 +400,15 @@ impl<__F1__: MapType> ExtractField<Symbol!("Text")> for __PartialMsg<IsPresent, 
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Text")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Text")>>::Value,
         <Self as ExtractField<Symbol!("Text")>>::Remainder,
     > {
         match self {
-            __PartialMsg::Text(value) => Ok(value),
-            __PartialMsg::Empty(value) => Err(__PartialMsg::Empty(value)),
+            __PartialMsg::Text(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialMsg::Empty(__value__) => {
+                ::core::result::Result::Err(__PartialMsg::Empty(__value__))
+            }
         }
     }
 }
@@ -415,13 +419,15 @@ for __PartialMsg<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Empty")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Empty")>>::Value,
         <Self as ExtractField<Symbol!("Empty")>>::Remainder,
     > {
         match self {
-            __PartialMsg::Text(value) => Err(__PartialMsg::Text(value)),
-            __PartialMsg::Empty(value) => Ok(value),
+            __PartialMsg::Text(__value__) => {
+                ::core::result::Result::Err(__PartialMsg::Text(__value__))
+            }
+            __PartialMsg::Empty(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -432,13 +438,15 @@ for __PartialRefMsg<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Text")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Text")>>::Value,
         <Self as ExtractField<Symbol!("Text")>>::Remainder,
     > {
         match self {
-            __PartialRefMsg::Text(value) => Ok(value),
-            __PartialRefMsg::Empty(value) => Err(__PartialRefMsg::Empty(value)),
+            __PartialRefMsg::Text(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefMsg::Empty(__value__) => {
+                ::core::result::Result::Err(__PartialRefMsg::Empty(__value__))
+            }
         }
     }
 }
@@ -449,13 +457,15 @@ for __PartialRefMsg<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Empty")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Empty")>>::Value,
         <Self as ExtractField<Symbol!("Empty")>>::Remainder,
     > {
         match self {
-            __PartialRefMsg::Text(value) => Err(__PartialRefMsg::Text(value)),
-            __PartialRefMsg::Empty(value) => Ok(value),
+            __PartialRefMsg::Text(__value__) => {
+                ::core::result::Result::Err(__PartialRefMsg::Text(__value__))
+            }
+            __PartialRefMsg::Empty(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

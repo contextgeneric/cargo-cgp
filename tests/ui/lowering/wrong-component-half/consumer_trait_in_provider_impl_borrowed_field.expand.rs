@@ -23,7 +23,7 @@ where
     __Context__: Connector<__Context__>,
 {
     fn connect(&self) -> String {
-        __Context__::connect(self)
+        <__Context__ as Connector<__Context__>>::connect(self)
     }
 }
 ///Provider trait for [`CanConnect`]. A provider imports this trait's component key, [`ConnectorComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: Connector<__Context__>,
 {
     fn connect(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ConnectorComponent,
-        >>::Delegate::connect(__context__)
+        >>::Delegate as Connector<__Context__>>::connect(__context__)
     }
 }
 ///Component marker for [`CanConnect`].
@@ -51,7 +51,7 @@ where
     __Context__: CanConnect,
 {
     fn connect(__context__: &__Context__) -> String {
-        __Context__::connect(__context__)
+        <__Context__ as CanConnect>::connect(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ConnectorComponent, __Context__, ()> for UseContext
@@ -65,7 +65,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Connector<__Context__>,
 {
     fn connect(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::connect(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Connector<__Context__>>::connect(__context__)
     }
 }
 impl<

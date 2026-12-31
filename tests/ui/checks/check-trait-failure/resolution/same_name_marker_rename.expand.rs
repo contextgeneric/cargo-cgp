@@ -22,7 +22,7 @@ pub mod shapes_a {
         __Context__: MeasurerA<__Context__>,
     {
         fn measure(&self) -> f64 {
-            __Context__::measure(self)
+            <__Context__ as MeasurerA<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasureA`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -38,9 +38,9 @@ pub mod shapes_a {
         >>::Delegate: MeasurerA<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerA<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasureA`].
@@ -50,7 +50,7 @@ pub mod shapes_a {
         __Context__: CanMeasureA,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasureA>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -66,9 +66,9 @@ pub mod shapes_a {
         >>::Delegate: MeasurerA<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerA<__Context__>>::measure(__context__)
         }
     }
     impl<
@@ -125,7 +125,7 @@ pub mod shapes_b {
         __Context__: MeasurerB<__Context__>,
     {
         fn measure(&self) -> f64 {
-            __Context__::measure(self)
+            <__Context__ as MeasurerB<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasureB`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -141,9 +141,9 @@ pub mod shapes_b {
         >>::Delegate: MeasurerB<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerB<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasureB`].
@@ -153,7 +153,7 @@ pub mod shapes_b {
         __Context__: CanMeasureB,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasureB>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -169,9 +169,9 @@ pub mod shapes_b {
         >>::Delegate: MeasurerB<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerB<__Context__>>::measure(__context__)
         }
     }
     impl<

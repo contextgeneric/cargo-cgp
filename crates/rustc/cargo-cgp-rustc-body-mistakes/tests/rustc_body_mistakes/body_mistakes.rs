@@ -467,6 +467,18 @@ const LOGGING: &str = "
     #[handle_log]
     #[use_type(HasUserType.{User = u8})]
     pub fn pinned(&self, user: &User) { /*l*/log_info!(user = user; \"pinned\"); }
+    #[doc(hidden)]
+    pub mod private { pub struct Account; }
+    impl core::fmt::Display for private::Account {
+        fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
+    }
+    impl LogValue for private::Account {
+        fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
+    }
+    #[cgp_fn]
+    #[handle_log]
+    #[use_type(HasUserType.{User = private::Account})]
+    pub fn from_hidden(&self, user: &User) { /*s*/log_info!(user = user; \"from_hidden\"); }
     #[cgp_fn]
     #[handle_log]
     pub fn open<I: Iterator<Item: LogValue>>(&self, item: &I::Item) { /*m*/log_info!(item = item; \"open\"); }
@@ -484,13 +496,13 @@ const LOGGING: &str = "
     impl core::fmt::Display for shop::Plain {
         fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
     }
-    impl<U> core::fmt::Display for shop::__Held<U> {
+    impl<U> core::fmt::Display for shop::shop_types::Held<U> {
         fn fmt(&self, _: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { Ok(()) }
     }
     impl LogValue for shop::Plain {
         fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
     }
-    impl<U> LogValue for shop::__Held<U> {
+    impl<U> LogValue for shop::shop_types::Held<U> {
         fn log_value(&self) -> cgp::core::log::LogPrimitive<'_> { cgp::core::log::LogPrimitive::Absent }
     }
     pub struct Pair<A, B>(pub A, pub B);
@@ -582,8 +594,10 @@ fn fields(list: &[(&str, Option<&str>)]) -> FoundFields {
 //   writes for a parameter or for the part of one that a pattern takes, without references, and
 //   with none for a value that cannot be read, as what a closure's pattern or that of an enum
 //   takes. An associated type reads as the type that it stands for, also inside another type, and
-//   stays where the bounds leave it open, and where it stands for the hidden struct of a
+//   stays where the bounds leave it open, and where it stands for the inner struct of a
 //   `#[cgp_module]`. A field with a shorthand is left out, and the others keep their keys.
+// Concern: the module around that struct is hidden, and a program can hide a module of its own.
+// Handled: only a module with the name that the macro gives counts.
 #[test]
 fn a_log_call_has_its_fields_and_their_keys() {
     with_items(LOGGING, |cx, source| {
@@ -620,6 +634,12 @@ fn a_log_call_has_its_fields_and_their_keys() {
                 ]),
             ),
             ("/*l*/", "pinned", false, fields(&[("user", Some("u8"))])),
+            (
+                "/*s*/",
+                "from_hidden",
+                false,
+                fields(&[("user", Some("Account"))]),
+            ),
             (
                 "/*n*/",
                 "own",

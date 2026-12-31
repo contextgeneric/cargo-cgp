@@ -76,25 +76,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -102,18 +102,22 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod tags {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Tagged<Currency, T, V> {
-        pub currency: Currency,
-        pub tag: T,
-        pub value: V,
+    pub mod tags_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Tagged<Currency, T, V> {
+            pub currency: Currency,
+            pub tag: T,
+            pub value: V,
+        }
     }
-    pub type Tagged<Context, T, V> = __Tagged<
+    pub type Tagged<Context, T, V> = tags_types::Tagged<
         <Context as HasCurrencyType>::Currency,
         T,
         V,

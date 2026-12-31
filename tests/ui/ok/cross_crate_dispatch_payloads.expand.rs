@@ -72,18 +72,18 @@ impl FromVariant<Symbol!("Square")> for Tile {
     type Value = Square;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-        value: <Self as FromVariant<Symbol!("Square")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Square")>>::Value,
     ) -> Self {
-        Self::Square(value)
+        Self::Square(__value__)
     }
 }
 impl FromVariant<Symbol!("Circle")> for Tile {
     type Value = Circle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-        value: <Self as FromVariant<Symbol!("Circle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Circle")>>::Value,
     ) -> Self {
-        Self::Circle(value)
+        Self::Circle(__value__)
     }
 }
 ///The partial extractor for [`Tile`].
@@ -107,14 +107,14 @@ impl HasExtractor for Tile {
     type Extractor = __PartialTile<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Square(value) => __PartialTile::Square(value),
-            Self::Circle(value) => __PartialTile::Circle(value),
+            Self::Square(__value__) => __PartialTile::Square(__value__),
+            Self::Circle(__value__) => __PartialTile::Circle(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialTile::Square(value) => Self::Square(value),
-            __PartialTile::Circle(value) => Self::Circle(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialTile::Square(__value__) => Self::Square(__value__),
+            __PartialTile::Circle(__value__) => Self::Circle(__value__),
         }
     }
 }
@@ -126,8 +126,8 @@ impl HasExtractorRef for Tile {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Square(value) => __PartialRefTile::Square(value),
-            Self::Circle(value) => __PartialRefTile::Circle(value),
+            Self::Square(__value__) => __PartialRefTile::Square(__value__),
+            Self::Circle(__value__) => __PartialRefTile::Circle(__value__),
         }
     }
 }
@@ -139,8 +139,8 @@ impl HasExtractorMut for Tile {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Square(value) => __PartialRefTile::Square(value),
-            Self::Circle(value) => __PartialRefTile::Circle(value),
+            Self::Square(__value__) => __PartialRefTile::Square(__value__),
+            Self::Circle(__value__) => __PartialRefTile::Circle(__value__),
         }
     }
 }
@@ -162,13 +162,15 @@ for __PartialTile<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialTile::Square(value) => Ok(value),
-            __PartialTile::Circle(value) => Err(__PartialTile::Circle(value)),
+            __PartialTile::Square(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialTile::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialTile::Circle(__value__))
+            }
         }
     }
 }
@@ -179,13 +181,15 @@ for __PartialTile<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialTile::Square(value) => Err(__PartialTile::Square(value)),
-            __PartialTile::Circle(value) => Ok(value),
+            __PartialTile::Square(__value__) => {
+                ::core::result::Result::Err(__PartialTile::Square(__value__))
+            }
+            __PartialTile::Circle(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -196,13 +200,15 @@ for __PartialRefTile<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Square")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Square")>>::Value,
         <Self as ExtractField<Symbol!("Square")>>::Remainder,
     > {
         match self {
-            __PartialRefTile::Square(value) => Ok(value),
-            __PartialRefTile::Circle(value) => Err(__PartialRefTile::Circle(value)),
+            __PartialRefTile::Square(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefTile::Circle(__value__) => {
+                ::core::result::Result::Err(__PartialRefTile::Circle(__value__))
+            }
         }
     }
 }
@@ -213,13 +219,15 @@ for __PartialRefTile<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Circle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Circle")>>::Value,
         <Self as ExtractField<Symbol!("Circle")>>::Remainder,
     > {
         match self {
-            __PartialRefTile::Square(value) => Err(__PartialRefTile::Square(value)),
-            __PartialRefTile::Circle(value) => Ok(value),
+            __PartialRefTile::Square(__value__) => {
+                ::core::result::Result::Err(__PartialRefTile::Square(__value__))
+            }
+            __PartialRefTile::Circle(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

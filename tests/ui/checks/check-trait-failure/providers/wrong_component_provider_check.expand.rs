@@ -18,7 +18,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -34,9 +34,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -46,7 +46,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -60,7 +60,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -113,7 +115,7 @@ where
     __Context__: Farewell<__Context__>,
 {
     fn farewell(&self) {
-        __Context__::farewell(self)
+        <__Context__ as Farewell<__Context__>>::farewell(self)
     }
 }
 ///Provider trait for [`CanFarewell`]. A provider imports this trait's component key, [`FarewellComponent`], beside it.
@@ -129,9 +131,9 @@ where
     >>::Delegate: Farewell<__Context__>,
 {
     fn farewell(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FarewellComponent,
-        >>::Delegate::farewell(__context__)
+        >>::Delegate as Farewell<__Context__>>::farewell(__context__)
     }
 }
 ///Component marker for [`CanFarewell`].
@@ -141,7 +143,7 @@ where
     __Context__: CanFarewell,
 {
     fn farewell(__context__: &__Context__) {
-        __Context__::farewell(__context__)
+        <__Context__ as CanFarewell>::farewell(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for UseContext
@@ -155,7 +157,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Farewell<__Context__>,
 {
     fn farewell(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::farewell(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Farewell<__Context__>>::farewell(__context__)
     }
 }
 impl<

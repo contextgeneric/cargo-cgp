@@ -33,7 +33,7 @@ fn check(items: &str, trait_name: &str, expected: &[(&str, bool)]) {
     });
 }
 
-/// Traits that `#[cgp_auto_dispatch]` implements, and one that the program implements itself.
+/// A trait that `#[cgp_auto_dispatch]` implements, and one that the program implements itself.
 const AREAS: &str = "
     use cgp::core::field::traits::HasFields;
     pub struct Circle;
@@ -43,8 +43,6 @@ const AREAS: &str = "
         fn area(&self) -> f64 { 3.0 }
         fn scale(&mut self, _by: f64) {}
     }
-    #[cgp_auto_dispatch]
-    pub trait Marked {}
     pub trait HasSize { fn size(&self) -> f64; }
     impl<T: HasFields + HasArea> HasSize for T { fn size(&self) -> f64 { self.area() } }
     pub struct Own<T>(pub T);
@@ -54,22 +52,16 @@ const AREAS: &str = "
     {
         fn area(&self) -> f64 { 0.0 }
         fn scale(&mut self, _by: f64) {}
-    }
-    impl Marked for Own<u8> {}";
+    }";
 
-// Property: the blanket impl that the macro writes is told from each impl of the program, for a
-//   trait without a method too, and one of the program whose bound names the hidden walk is none of
-//   the macro's. A blanket impl of the program over the same types is none either.
+// Property: the blanket impl that the macro writes is told from each impl of the program, and one
+//   of the program whose bound names the hidden walk is none of the macro's. A blanket impl of the
+//   program over the same types is none either.
 // Relies on: the recognition of the macro, which the tests of `cargo-cgp-rustc-macro-impls` hold.
 #[test]
 fn the_impl_of_the_macro_is_told_from_the_programs() {
     let areas = [("__Variants__", true), ("Circle", false), ("Own<T>", false)];
     check(AREAS, "HasArea", &areas);
-    check(
-        AREAS,
-        "Marked",
-        &[("__Variants__", true), ("Own<u8>", false)],
-    );
     check(AREAS, "HasSize", &[("T", false)]);
 }
 

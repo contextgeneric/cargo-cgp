@@ -20,7 +20,7 @@ pub mod traits {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) -> bool {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -36,9 +36,9 @@ pub mod traits {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> bool {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -48,7 +48,7 @@ pub mod traits {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) -> bool {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -62,7 +62,9 @@ pub mod traits {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> bool {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -86,7 +88,7 @@ pub mod traits {
         __Context__: Shower<__Context__, Value>,
     {
         fn show(&self, value: Value) -> bool {
-            __Context__::show(self, value)
+            <__Context__ as Shower<__Context__, Value>>::show(self, value)
         }
     }
     ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -105,9 +107,9 @@ pub mod traits {
         >>::Delegate: Shower<__Context__, Value>,
     {
         fn show(__context__: &__Context__, value: Value) -> bool {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 ShowerComponent,
-            >>::Delegate::show(__context__, value)
+            >>::Delegate as Shower<__Context__, Value>>::show(__context__, value)
         }
     }
     ///Component marker for [`CanShow`].
@@ -117,7 +119,7 @@ pub mod traits {
         __Context__: CanShow<Value>,
     {
         fn show(__context__: &__Context__, value: Value) -> bool {
-            __Context__::show(__context__, value)
+            <__Context__ as CanShow<Value>>::show(__context__, value)
         }
     }
     impl<__Context__, Value> IsProviderFor<ShowerComponent, __Context__, (Value)>
@@ -137,9 +139,9 @@ pub mod traits {
         >>::Delegate: Shower<__Context__, Value>,
     {
         fn show(__context__: &__Context__, value: Value) -> bool {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-            >>::Delegate::show(__context__, value)
+            >>::Delegate as Shower<__Context__, Value>>::show(__context__, value)
         }
     }
     impl<

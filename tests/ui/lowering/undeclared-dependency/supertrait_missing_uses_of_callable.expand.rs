@@ -36,7 +36,7 @@ where
     __Context__: Runner<__Context__>,
 {
     fn run(&self) {
-        __Context__::run(self)
+        <__Context__ as Runner<__Context__>>::run(self)
     }
 }
 ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -54,7 +54,9 @@ where
     <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate::run(__context__)
+        <<__Provider__ as DelegateComponent<
+            RunnerComponent,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 ///Component marker for [`CanRun`].
@@ -65,7 +67,7 @@ where
     __Context__: CanRun,
 {
     fn run(__context__: &__Context__) {
-        __Context__::run(__context__)
+        <__Context__ as CanRun>::run(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -81,7 +83,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 impl<

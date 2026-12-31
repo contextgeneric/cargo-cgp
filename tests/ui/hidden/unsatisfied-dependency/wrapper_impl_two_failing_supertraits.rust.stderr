@@ -17,7 +17,6 @@ help: the trait `IsProviderFor<FarewellSayerComponent, __Context__>` is conditio
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<5, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<5, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<5, Chars<..>>>>::Value: 'static`
 36 | / impl FarewellSayer {
 37 | |     fn say_farewell(&self, #[implicit] title: &str) -> String {
 38 | |         format!("Goodbye, {title}!")
@@ -73,7 +72,6 @@ help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally 
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 29 | / impl Greeter {
 30 | |     fn greet(&self, #[implicit] name: &str) -> String {
 31 | |         format!("Hello, {name}!")

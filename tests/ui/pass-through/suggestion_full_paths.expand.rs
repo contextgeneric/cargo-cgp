@@ -85,9 +85,9 @@ for __PartialPoint<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("x")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.x, __PartialPoint { x: value })
+        (self.x, __PartialPoint { x: __value__ })
     }
 }
 impl HasField<Symbol!("x")> for __PartialPoint<IsPresent> {

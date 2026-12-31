@@ -6,12 +6,12 @@ error[E0207]: [CGP-E019] the entry for `@app.T` in the wiring of `App` binds `U`
    |
    = help: remove `U` from the entry's generic parameters
 
-error[E0207]: [CGP-E019] the entry for `@app.T` in the wiring of `Shop` binds `U` and `Provider`, but its key does not use them
-  --> src/main.rs:52:17
+error[E0207]: [CGP-E019] the entry for `@app.T` in the wiring of `Shop` binds `U`, but its key does not use it
+  --> src/main.rs:53:14
    |
-52 |         for <T, Provider> in TableA {
-   |                 ^^^^^^^^
+53 |             <U> @app.T: First,
+   |              ^
    |
-   = help: remove `U` and `Provider` from the entry's generic parameters
+   = help: remove `U` from the entry's generic parameters
 
 For more information about this error, try `rustc --explain E0207`.

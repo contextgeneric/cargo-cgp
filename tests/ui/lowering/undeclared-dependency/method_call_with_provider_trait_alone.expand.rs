@@ -23,7 +23,7 @@ pub mod parts {
         __Context__: Adder<__Context__>,
     {
         fn add_to(&self, more: u32) -> u32 {
-            __Context__::add_to(self, more)
+            <__Context__ as Adder<__Context__>>::add_to(self, more)
         }
     }
     ///Provider trait for [`CanAdd`]. A provider imports this trait's component key, [`AdderComponent`], beside it.
@@ -39,9 +39,9 @@ pub mod parts {
         >>::Delegate: Adder<__Context__>,
     {
         fn add_to(__context__: &__Context__, more: u32) -> u32 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AdderComponent,
-            >>::Delegate::add_to(__context__, more)
+            >>::Delegate as Adder<__Context__>>::add_to(__context__, more)
         }
     }
     ///Component marker for [`CanAdd`].
@@ -51,7 +51,7 @@ pub mod parts {
         __Context__: CanAdd,
     {
         fn add_to(__context__: &__Context__, more: u32) -> u32 {
-            __Context__::add_to(__context__, more)
+            <__Context__ as CanAdd>::add_to(__context__, more)
         }
     }
     impl<__Context__> IsProviderFor<AdderComponent, __Context__, ()> for UseContext
@@ -65,9 +65,9 @@ pub mod parts {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Adder<__Context__>,
     {
         fn add_to(__context__: &__Context__, more: u32) -> u32 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::add_to(__context__, more)
+            >>::Delegate as Adder<__Context__>>::add_to(__context__, more)
         }
     }
     impl<

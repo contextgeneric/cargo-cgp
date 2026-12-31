@@ -20,7 +20,7 @@ pub mod traits {
         __Context__: TagGetter<__Context__, Tag>,
     {
         fn tag(&self) -> Tag {
-            __Context__::tag(self)
+            <__Context__ as TagGetter<__Context__, Tag>>::tag(self)
         }
     }
     ///Provider trait for [`HasTag`]. A provider imports this trait's component key, [`TagGetterComponent`], beside it.
@@ -39,9 +39,9 @@ pub mod traits {
         >>::Delegate: TagGetter<__Context__, Tag>,
     {
         fn tag(__context__: &__Context__) -> Tag {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 TagGetterComponent,
-            >>::Delegate::tag(__context__)
+            >>::Delegate as TagGetter<__Context__, Tag>>::tag(__context__)
         }
     }
     ///Component marker for [`HasTag`].
@@ -51,7 +51,7 @@ pub mod traits {
         __Context__: HasTag<Tag>,
     {
         fn tag(__context__: &__Context__) -> Tag {
-            __Context__::tag(__context__)
+            <__Context__ as HasTag<Tag>>::tag(__context__)
         }
     }
     impl<__Context__, Tag> IsProviderFor<TagGetterComponent, __Context__, (Tag)>
@@ -69,9 +69,9 @@ pub mod traits {
         >>::Delegate: TagGetter<__Context__, Tag>,
     {
         fn tag(__context__: &__Context__) -> Tag {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Tag)>>::Output,
-            >>::Delegate::tag(__context__)
+            >>::Delegate as TagGetter<__Context__, Tag>>::tag(__context__)
         }
     }
     impl<
@@ -154,26 +154,34 @@ pub mod traits {
         >>::Delegate: IsProviderFor<ItemTypeProviderComponent, __Context__, ()>
             + ItemTypeProvider<__Context__>,
     {}
-    impl<Item, __Context__> ItemTypeProvider<__Context__> for UseType<Item> {
-        type Item = Item;
+    impl<__Type__, __Context__> ItemTypeProvider<__Context__> for UseType<__Type__> {
+        type Item = __Type__;
     }
-    impl<Item, __Context__> IsProviderFor<ItemTypeProviderComponent, __Context__, ()>
-    for UseType<Item> {}
-    impl<__Provider__, Item, __Context__> ItemTypeProvider<__Context__>
+    impl<__Type__, __Context__> IsProviderFor<ItemTypeProviderComponent, __Context__, ()>
+    for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> ItemTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, ItemTypeProviderComponent, Type = Item>,
+        __Provider__: TypeProvider<
+            __Context__,
+            ItemTypeProviderComponent,
+            Type = __Type__,
+        >,
     {
-        type Item = Item;
+        type Item = __Type__;
     }
     impl<
         __Provider__,
-        Item,
+        __Type__,
         __Context__,
     > IsProviderFor<ItemTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, ItemTypeProviderComponent, Type = Item>,
+        __Provider__: TypeProvider<
+            __Context__,
+            ItemTypeProviderComponent,
+            Type = __Type__,
+        >,
     {}
     pub trait CanGreet: HasTag<u8> + HasItemType {
         fn greet(&self) -> bool;
@@ -184,7 +192,7 @@ pub mod traits {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) -> bool {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -204,9 +212,9 @@ pub mod traits {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> bool {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -217,7 +225,7 @@ pub mod traits {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) -> bool {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -233,7 +241,9 @@ pub mod traits {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> bool {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -259,7 +269,7 @@ pub mod traits {
         __Context__: Taker<__Context__>,
     {
         fn take(&self, item: &<Self as HasItemType>::Item) -> bool {
-            __Context__::take(self, item)
+            <__Context__ as Taker<__Context__>>::take(self, item)
         }
     }
     ///Provider trait for [`CanTake`]. A provider imports this trait's component key, [`TakerComponent`], beside it.
@@ -285,9 +295,9 @@ pub mod traits {
             __context__: &__Context__,
             item: &<__Context__ as HasItemType>::Item,
         ) -> bool {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 TakerComponent,
-            >>::Delegate::take(__context__, item)
+            >>::Delegate as Taker<__Context__>>::take(__context__, item)
         }
     }
     ///Component marker for [`CanTake`].
@@ -301,7 +311,7 @@ pub mod traits {
             __context__: &__Context__,
             item: &<__Context__ as HasItemType>::Item,
         ) -> bool {
-            __Context__::take(__context__, item)
+            <__Context__ as CanTake>::take(__context__, item)
         }
     }
     impl<__Context__> IsProviderFor<TakerComponent, __Context__, ()> for UseContext
@@ -320,9 +330,9 @@ pub mod traits {
             __context__: &__Context__,
             item: &<__Context__ as HasItemType>::Item,
         ) -> bool {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::take(__context__, item)
+            >>::Delegate as Taker<__Context__>>::take(__context__, item)
         }
     }
     impl<

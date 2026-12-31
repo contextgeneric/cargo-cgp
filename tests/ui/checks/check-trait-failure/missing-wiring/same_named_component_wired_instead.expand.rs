@@ -19,7 +19,7 @@ pub mod metric {
         __Context__: Measurer<__Context__>,
     {
         fn measure(&self) -> f64 {
-            __Context__::measure(self)
+            <__Context__ as Measurer<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasure`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -35,9 +35,9 @@ pub mod metric {
         >>::Delegate: Measurer<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as Measurer<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasure`].
@@ -47,7 +47,7 @@ pub mod metric {
         __Context__: CanMeasure,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasure>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -61,9 +61,9 @@ pub mod metric {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Measurer<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as Measurer<__Context__>>::measure(__context__)
         }
     }
     impl<
@@ -90,7 +90,7 @@ pub mod imperial {
         __Context__: Measurer<__Context__>,
     {
         fn measure(&self) -> u32 {
-            __Context__::measure(self)
+            <__Context__ as Measurer<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasure`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -106,9 +106,9 @@ pub mod imperial {
         >>::Delegate: Measurer<__Context__>,
     {
         fn measure(__context__: &__Context__) -> u32 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as Measurer<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasure`].
@@ -118,7 +118,7 @@ pub mod imperial {
         __Context__: CanMeasure,
     {
         fn measure(__context__: &__Context__) -> u32 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasure>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -132,9 +132,9 @@ pub mod imperial {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Measurer<__Context__>,
     {
         fn measure(__context__: &__Context__) -> u32 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as Measurer<__Context__>>::measure(__context__)
         }
     }
     impl<

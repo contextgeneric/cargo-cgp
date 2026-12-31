@@ -20,7 +20,7 @@ where
     __Context__: Keeper<'a, __Context__, K>,
 {
     fn keep(&self, value: &'a K) {
-        __Context__::keep(self, value)
+        <__Context__ as Keeper<'a, __Context__, K>>::keep(self, value)
     }
 }
 ///Provider trait for [`CanKeep`]. A provider imports this trait's component key, [`KeeperComponent`], beside it.
@@ -44,9 +44,9 @@ where
     >>::Delegate: Keeper<'a, __Context__, K>,
 {
     fn keep(__context__: &__Context__, value: &'a K) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeeperComponent,
-        >>::Delegate::keep(__context__, value)
+        >>::Delegate as Keeper<'a, __Context__, K>>::keep(__context__, value)
     }
 }
 ///Component marker for [`CanKeep`].
@@ -57,7 +57,7 @@ where
     __Context__: CanKeep<'a, K>,
 {
     fn keep(__context__: &__Context__, value: &'a K) {
-        __Context__::keep(__context__, value)
+        <__Context__ as CanKeep<'a, K>>::keep(__context__, value)
     }
 }
 impl<'a, __Context__, K: 'a> IsProviderFor<KeeperComponent, __Context__, (Life<'a>, K)>
@@ -77,9 +77,9 @@ where
     >>::Delegate: Keeper<'a, __Context__, K>,
 {
     fn keep(__context__: &__Context__, value: &'a K) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@K)>>::Output,
-        >>::Delegate::keep(__context__, value)
+        >>::Delegate as Keeper<'a, __Context__, K>>::keep(__context__, value)
     }
 }
 impl<

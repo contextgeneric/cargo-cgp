@@ -16,9 +16,9 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 233 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+           and 222 others
 note: required by a bound in `Greeter`
   --> src/main.rs:19:1
    |
@@ -61,9 +61,9 @@ error[E0277]: the trait bound `(u8, u8): IsProviderFor<GreeterComponent, Context
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 233 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+           and 222 others
 note: required by a bound in `Greeter`
   --> src/main.rs:19:1
    |
@@ -84,9 +84,9 @@ error[E0277]: the trait bound `u32: IsProviderFor<GreeterComponent, Context>` is
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 233 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+           and 222 others
 note: required by a bound in `Greeter`
   --> src/main.rs:19:1
    |
@@ -112,9 +112,9 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 233 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+           and 222 others
 note: required by a bound in `Greeter`
   --> src/main.rs:19:1
    |
@@ -140,9 +140,9 @@ help: the trait `IsProviderFor<OwnKey, ()>` is not implemented for `Unrelated`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
-             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerRefComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 233 others
+             `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
+           and 222 others
 note: required by a bound in `Marked`
   --> src/main.rs:62:19
    |

@@ -75,25 +75,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -101,7 +101,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 pub mod ledger {
@@ -110,11 +110,17 @@ pub mod ledger {
     mod amounts {
         use super::HasCurrencyType;
         #[doc(hidden)]
-        pub struct __Amount<Currency> {
-            pub currency: Currency,
-            pub cents: u64,
+        pub mod amounts_types {
+            #[allow(unused_imports)]
+            use super::*;
+            pub struct Amount<Currency> {
+                pub currency: Currency,
+                pub cents: u64,
+            }
         }
-        pub type Amount<Context> = __Amount<<Context as HasCurrencyType>::Currency>;
+        pub type Amount<Context> = amounts_types::Amount<
+            <Context as HasCurrencyType>::Currency,
+        >;
         ///The trait for the `amounts` module.
         pub trait Amounts: HasCurrencyType {
             ///The `Amount` type.

@@ -2,9 +2,9 @@
 //! `#[cgp_module]`.
 //!
 //! The tool words the first two as in a `#[cgp_fn]`, and `Item`, a type of the module, as any other
-//! type. `Price` holds an abstract type, so the module writes a hidden struct for it. The error
-//! names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a bound
-//! of `Rate` by `Debug` is enough for `?price`.
+//! type. `Price` holds an abstract type, so the macro puts its struct into a hidden module. The
+//! error names `Price` as an abstract type, and its help bounds that type in `#[uses]`, although a
+//! bound of `Rate` by `Debug` is enough for `?price`.
 //!
 //! CGP error class: none yet; a log field whose value is not a `LogValue`.
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md

@@ -22,10 +22,10 @@ where
     __Context__: DimensionsGetter<__Context__>,
 {
     fn width(&self) -> &f64 {
-        __Context__::width(self)
+        <__Context__ as DimensionsGetter<__Context__>>::width(self)
     }
     fn height(&self) -> &f64 {
-        __Context__::height(self)
+        <__Context__ as DimensionsGetter<__Context__>>::height(self)
     }
 }
 ///Provider trait for [`HasDimensions`]. A provider imports this trait's component key, [`DimensionsGetterComponent`], beside it.
@@ -44,14 +44,14 @@ where
     >>::Delegate: DimensionsGetter<__Context__>,
 {
     fn width(__context__: &__Context__) -> &f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DimensionsGetterComponent,
-        >>::Delegate::width(__context__)
+        >>::Delegate as DimensionsGetter<__Context__>>::width(__context__)
     }
     fn height(__context__: &__Context__) -> &f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DimensionsGetterComponent,
-        >>::Delegate::height(__context__)
+        >>::Delegate as DimensionsGetter<__Context__>>::height(__context__)
     }
 }
 ///Component marker for [`HasDimensions`].
@@ -61,10 +61,10 @@ where
     __Context__: HasDimensions,
 {
     fn width(__context__: &__Context__) -> &f64 {
-        __Context__::width(__context__)
+        <__Context__ as HasDimensions>::width(__context__)
     }
     fn height(__context__: &__Context__) -> &f64 {
-        __Context__::height(__context__)
+        <__Context__ as HasDimensions>::height(__context__)
     }
 }
 impl<__Context__> IsProviderFor<DimensionsGetterComponent, __Context__, ()>
@@ -81,10 +81,14 @@ where
     >>::Delegate: DimensionsGetter<__Context__>,
 {
     fn width(__context__: &__Context__) -> &f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::width(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as DimensionsGetter<__Context__>>::width(__context__)
     }
     fn height(__context__: &__Context__) -> &f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::height(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as DimensionsGetter<__Context__>>::height(__context__)
     }
 }
 impl<

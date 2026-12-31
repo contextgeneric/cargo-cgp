@@ -93,9 +93,9 @@ for __PartialScene<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("width")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.width, __PartialScene { width: value })
+        (self.width, __PartialScene { width: __value__ })
     }
 }
 impl HasField<Symbol!("width")> for __PartialScene<IsPresent> {

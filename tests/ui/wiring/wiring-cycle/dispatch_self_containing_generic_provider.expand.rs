@@ -22,7 +22,7 @@ where
     __Context__: Evaluator<__Context__, T>,
 {
     fn evaluate(&self, value: &T) -> i64 {
-        __Context__::evaluate(self, value)
+        <__Context__ as Evaluator<__Context__, T>>::evaluate(self, value)
     }
 }
 ///Provider trait for [`CanEvaluate`]. A provider imports this trait's component key, [`EvaluatorComponent`], beside it.
@@ -41,9 +41,9 @@ where
     >>::Delegate: Evaluator<__Context__, T>,
 {
     fn evaluate(__context__: &__Context__, value: &T) -> i64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EvaluatorComponent,
-        >>::Delegate::evaluate(__context__, value)
+        >>::Delegate as Evaluator<__Context__, T>>::evaluate(__context__, value)
     }
 }
 ///Component marker for [`CanEvaluate`].
@@ -120,7 +120,7 @@ where
     __Context__: CanEvaluate<T>,
 {
     fn evaluate(__context__: &__Context__, value: &T) -> i64 {
-        __Context__::evaluate(__context__, value)
+        <__Context__ as CanEvaluate<T>>::evaluate(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<EvaluatorComponent, __Context__, (T)> for UseContext
@@ -137,9 +137,9 @@ where
     >>::Delegate: Evaluator<__Context__, T>,
 {
     fn evaluate(__context__: &__Context__, value: &T) -> i64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::evaluate(__context__, value)
+        >>::Delegate as Evaluator<__Context__, T>>::evaluate(__context__, value)
     }
 }
 impl<
@@ -245,18 +245,18 @@ impl FromVariant<Symbol!("Literal")> for Expr {
     type Value = Literal;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-        value: <Self as FromVariant<Symbol!("Literal")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Literal")>>::Value,
     ) -> Self {
-        Self::Literal(value)
+        Self::Literal(__value__)
     }
 }
 impl FromVariant<Symbol!("Negate")> for Expr {
     type Value = Box<Expr>;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Negate")>,
-        value: <Self as FromVariant<Symbol!("Negate")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Negate")>>::Value,
     ) -> Self {
-        Self::Negate(value)
+        Self::Negate(__value__)
     }
 }
 ///The partial extractor for [`Expr`].
@@ -280,14 +280,14 @@ impl HasExtractor for Expr {
     type Extractor = __PartialExpr<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Literal(value) => __PartialExpr::Literal(value),
-            Self::Negate(value) => __PartialExpr::Negate(value),
+            Self::Literal(__value__) => __PartialExpr::Literal(__value__),
+            Self::Negate(__value__) => __PartialExpr::Negate(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialExpr::Literal(value) => Self::Literal(value),
-            __PartialExpr::Negate(value) => Self::Negate(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialExpr::Literal(__value__) => Self::Literal(__value__),
+            __PartialExpr::Negate(__value__) => Self::Negate(__value__),
         }
     }
 }
@@ -299,8 +299,8 @@ impl HasExtractorRef for Expr {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Literal(value) => __PartialRefExpr::Literal(value),
-            Self::Negate(value) => __PartialRefExpr::Negate(value),
+            Self::Literal(__value__) => __PartialRefExpr::Literal(__value__),
+            Self::Negate(__value__) => __PartialRefExpr::Negate(__value__),
         }
     }
 }
@@ -312,8 +312,8 @@ impl HasExtractorMut for Expr {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Literal(value) => __PartialRefExpr::Literal(value),
-            Self::Negate(value) => __PartialRefExpr::Negate(value),
+            Self::Literal(__value__) => __PartialRefExpr::Literal(__value__),
+            Self::Negate(__value__) => __PartialRefExpr::Negate(__value__),
         }
     }
 }
@@ -335,13 +335,15 @@ for __PartialExpr<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Literal")>>::Value,
         <Self as ExtractField<Symbol!("Literal")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Literal(value) => Ok(value),
-            __PartialExpr::Negate(value) => Err(__PartialExpr::Negate(value)),
+            __PartialExpr::Literal(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialExpr::Negate(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Negate(__value__))
+            }
         }
     }
 }
@@ -352,13 +354,15 @@ for __PartialExpr<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Negate")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Negate")>>::Value,
         <Self as ExtractField<Symbol!("Negate")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Literal(value) => Err(__PartialExpr::Literal(value)),
-            __PartialExpr::Negate(value) => Ok(value),
+            __PartialExpr::Literal(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Literal(__value__))
+            }
+            __PartialExpr::Negate(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -369,13 +373,15 @@ for __PartialRefExpr<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Literal")>>::Value,
         <Self as ExtractField<Symbol!("Literal")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Literal(value) => Ok(value),
-            __PartialRefExpr::Negate(value) => Err(__PartialRefExpr::Negate(value)),
+            __PartialRefExpr::Literal(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefExpr::Negate(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Negate(__value__))
+            }
         }
     }
 }
@@ -386,13 +392,15 @@ for __PartialRefExpr<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Negate")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Negate")>>::Value,
         <Self as ExtractField<Symbol!("Negate")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Literal(value) => Err(__PartialRefExpr::Literal(value)),
-            __PartialRefExpr::Negate(value) => Ok(value),
+            __PartialRefExpr::Literal(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Literal(__value__))
+            }
+            __PartialRefExpr::Negate(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

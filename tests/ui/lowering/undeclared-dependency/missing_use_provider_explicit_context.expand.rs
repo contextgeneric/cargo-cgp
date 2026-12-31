@@ -36,7 +36,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn area(&self) -> f64 {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -54,9 +54,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -66,7 +66,7 @@ where
     __Context__: CanCalculateArea,
 {
     fn area(__context__: &__Context__) -> f64 {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea>::area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()> for UseContext
@@ -82,7 +82,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 impl<
@@ -106,7 +108,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> u64 {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -122,9 +124,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -134,7 +136,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> u64 {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -148,7 +150,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<

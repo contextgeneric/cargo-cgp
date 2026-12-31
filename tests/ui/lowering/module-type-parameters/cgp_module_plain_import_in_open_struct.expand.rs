@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_fn]` imports the module type `Label` plain and puts it into the open struct `Shape`,
 //! whose field has the type. The plain import keeps `Label` opaque, so rustc's `E0308` expects the
-//! hidden enum `__Label` and finds the associated type, the other way round than for a call.
+//! enum behind it and finds the associated type, the other way round than for a call.
 //! `[CGP-E073]` must say that `Label` is not open there, and the `help` must open it.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
@@ -74,40 +74,43 @@ where
     >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
         + NameTypeProvider<__Context__>,
 {}
-impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-    type Name = Name;
+impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+    type Name = __Type__;
 }
-impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-for UseType<Name> {}
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 impl<
     __Provider__,
-    Name,
+    __Type__,
     __Context__,
 > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {}
 mod shape_types {
     use super::HasNameType;
     #[doc(hidden)]
-    pub enum __Label<Name> {
-        Named(Name),
-        Blank,
+    pub mod shape_types_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub enum Label<Name> {
+            Named(Name),
+            Blank,
+        }
+        pub struct Shape<Name> {
+            pub label: shape_types_types::Label<Name>,
+        }
     }
-    pub type Label<Context> = __Label<<Context as HasNameType>::Name>;
-    #[doc(hidden)]
-    pub struct __Shape<Name> {
-        pub label: __Label<Name>,
-    }
-    pub type Shape<Context> = __Shape<<Context as HasNameType>::Name>;
+    pub type Label<Context> = shape_types_types::Label<<Context as HasNameType>::Name>;
+    pub type Shape<Context> = shape_types_types::Shape<<Context as HasNameType>::Name>;
     ///The trait for the `shape_types` module.
     pub trait HasShapeTypes: HasNameType {
         ///The `Label` type.

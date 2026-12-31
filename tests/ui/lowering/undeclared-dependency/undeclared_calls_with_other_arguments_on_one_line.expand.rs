@@ -18,7 +18,7 @@ where
     __Context__: Pairer<__Context__, A>,
 {
     fn pair(&self, first: A) -> u32 {
-        __Context__::pair(self, first)
+        <__Context__ as Pairer<__Context__, A>>::pair(self, first)
     }
 }
 ///Provider trait for [`CanPair`]. A provider imports this trait's component key, [`PairerComponent`], beside it.
@@ -34,9 +34,9 @@ where
     >>::Delegate: Pairer<__Context__, A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PairerComponent,
-        >>::Delegate::pair(__context__, first)
+        >>::Delegate as Pairer<__Context__, A>>::pair(__context__, first)
     }
 }
 ///Component marker for [`CanPair`].
@@ -46,7 +46,7 @@ where
     __Context__: CanPair<A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        __Context__::pair(__context__, first)
+        <__Context__ as CanPair<A>>::pair(__context__, first)
     }
 }
 impl<__Context__, A> IsProviderFor<PairerComponent, __Context__, (A)> for UseContext
@@ -63,9 +63,9 @@ where
     >>::Delegate: Pairer<__Context__, A>,
 {
     fn pair(__context__: &__Context__, first: A) -> u32 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@A)>>::Output,
-        >>::Delegate::pair(__context__, first)
+        >>::Delegate as Pairer<__Context__, A>>::pair(__context__, first)
     }
 }
 impl<

@@ -17,7 +17,7 @@ help: the following other types implement trait `ScalarTypeProvider<__Context__>
    | |
    | `RedirectLookup<__Components__, __Path__>`
    | `UseContext`
-   | `UseType<Scalar>`
+   | `UseType<__Type__>`
    | `WithProvider<__Provider__>`
 note: required for `NoScalar` to implement `HasScalarType`
   --> src/main.rs:17:1

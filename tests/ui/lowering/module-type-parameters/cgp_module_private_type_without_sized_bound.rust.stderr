@@ -4,11 +4,11 @@ error[E0277]: the size for values of type `Self` cannot be known at compilation 
 14 | #[cgp_module]
    | ^^^^^^^^^^^^^ doesn't have a size known at compile-time
    |
-note: required by an implicit `Sized` bound in `__Holder`
+note: required by an implicit `Sized` bound in `holders_types::Holder`
   --> src/main.rs:18:12
    |
 18 |     struct Holder {
-   |            ^^^^^^ required by the implicit `Sized` requirement on this type parameter in `__Holder`
+   |            ^^^^^^ required by the implicit `Sized` requirement on this type parameter in `Holder`
    = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider further restricting `Self`
    |

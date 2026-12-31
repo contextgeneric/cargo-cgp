@@ -137,12 +137,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.database,
             __PartialStorage {
-                database: value,
+                database: __value__,
                 logger: self.logger,
             },
         )
@@ -159,13 +159,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("logger")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.logger,
             __PartialStorage {
                 database: self.database,
-                logger: value,
+                logger: __value__,
             },
         )
     }
@@ -285,9 +285,14 @@ for __PartialApp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.database, __PartialApp { database: value })
+        (
+            self.database,
+            __PartialApp {
+                database: __value__,
+            },
+        )
     }
 }
 impl HasField<Symbol!("database")> for __PartialApp<IsPresent> {

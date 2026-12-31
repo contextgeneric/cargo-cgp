@@ -79,7 +79,7 @@ pub trait HasEmitterCore {
 
 // The methods of `EmitterCore`, on the item the module generates for it, since a module takes no
 // impl block.
-impl<InnerEmitter> __EmitterCore<InnerEmitter> {
+impl<InnerEmitter> emitter_core_types_types::EmitterCore<InnerEmitter> {
     /// The core around `inner`, which renders against `source_map`, with nothing buffered or
     /// recorded. A note on a panic in the emitter names `bug_report_url`.
     pub fn new(

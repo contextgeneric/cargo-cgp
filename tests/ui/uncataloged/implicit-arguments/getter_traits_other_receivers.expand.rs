@@ -75,25 +75,25 @@ where
     >>::Delegate: IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
         + RequestTypeProvider<__Context__>,
 {}
-impl<Request, __Context__> RequestTypeProvider<__Context__> for UseType<Request> {
-    type Request = Request;
+impl<__Type__, __Context__> RequestTypeProvider<__Context__> for UseType<__Type__> {
+    type Request = __Type__;
 }
-impl<Request, __Context__> IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
-for UseType<Request> {}
-impl<__Provider__, Request, __Context__> RequestTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> RequestTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         RequestTypeProviderComponent,
-        Type = Request,
+        Type = __Type__,
     >,
 {
-    type Request = Request;
+    type Request = __Type__;
 }
 impl<
     __Provider__,
-    Request,
+    __Type__,
     __Context__,
 > IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -101,7 +101,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         RequestTypeProviderComponent,
-        Type = Request,
+        Type = __Type__,
     >,
 {}
 pub trait HasBuffer {

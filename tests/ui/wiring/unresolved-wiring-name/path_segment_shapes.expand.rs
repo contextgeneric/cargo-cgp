@@ -24,7 +24,7 @@ pub mod parts {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -40,9 +40,9 @@ pub mod parts {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -52,7 +52,7 @@ pub mod parts {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -66,7 +66,9 @@ pub mod parts {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -96,7 +98,7 @@ pub mod parts {
         __Context__: Farewell<__Context__>,
     {
         fn leave(&self) {
-            __Context__::leave(self)
+            <__Context__ as Farewell<__Context__>>::leave(self)
         }
     }
     ///Provider trait for [`CanLeave`]. A provider imports this trait's component key, [`FarewellComponent`], beside it.
@@ -112,9 +114,9 @@ pub mod parts {
         >>::Delegate: Farewell<__Context__>,
     {
         fn leave(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 FarewellComponent,
-            >>::Delegate::leave(__context__)
+            >>::Delegate as Farewell<__Context__>>::leave(__context__)
         }
     }
     ///Component marker for [`CanLeave`].
@@ -124,7 +126,7 @@ pub mod parts {
         __Context__: CanLeave,
     {
         fn leave(__context__: &__Context__) {
-            __Context__::leave(__context__)
+            <__Context__ as CanLeave>::leave(__context__)
         }
     }
     impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for UseContext
@@ -138,7 +140,9 @@ pub mod parts {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Farewell<__Context__>,
     {
         fn leave(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::leave(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Farewell<__Context__>>::leave(__context__)
         }
     }
     impl<
@@ -162,7 +166,7 @@ pub mod parts {
         __Context__: Waver<__Context__>,
     {
         fn wave(&self) {
-            __Context__::wave(self)
+            <__Context__ as Waver<__Context__>>::wave(self)
         }
     }
     ///Provider trait for [`CanWave`]. A provider imports this trait's component key, [`WaverComponent`], beside it.
@@ -178,9 +182,9 @@ pub mod parts {
         >>::Delegate: Waver<__Context__>,
     {
         fn wave(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 WaverComponent,
-            >>::Delegate::wave(__context__)
+            >>::Delegate as Waver<__Context__>>::wave(__context__)
         }
     }
     ///Component marker for [`CanWave`].
@@ -190,7 +194,7 @@ pub mod parts {
         __Context__: CanWave,
     {
         fn wave(__context__: &__Context__) {
-            __Context__::wave(__context__)
+            <__Context__ as CanWave>::wave(__context__)
         }
     }
     impl<__Context__> IsProviderFor<WaverComponent, __Context__, ()> for UseContext
@@ -204,7 +208,9 @@ pub mod parts {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Waver<__Context__>,
     {
         fn wave(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::wave(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Waver<__Context__>>::wave(__context__)
         }
     }
     impl<
@@ -231,7 +237,7 @@ pub mod other {
         __Context__: Farewell<__Context__>,
     {
         fn part(&self) {
-            __Context__::part(self)
+            <__Context__ as Farewell<__Context__>>::part(self)
         }
     }
     ///Provider trait for [`CanPart`]. A provider imports this trait's component key, [`FarewellComponent`], beside it.
@@ -247,9 +253,9 @@ pub mod other {
         >>::Delegate: Farewell<__Context__>,
     {
         fn part(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 FarewellComponent,
-            >>::Delegate::part(__context__)
+            >>::Delegate as Farewell<__Context__>>::part(__context__)
         }
     }
     ///Component marker for [`CanPart`].
@@ -259,7 +265,7 @@ pub mod other {
         __Context__: CanPart,
     {
         fn part(__context__: &__Context__) {
-            __Context__::part(__context__)
+            <__Context__ as CanPart>::part(__context__)
         }
     }
     impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for UseContext
@@ -273,7 +279,9 @@ pub mod other {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Farewell<__Context__>,
     {
         fn part(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::part(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Farewell<__Context__>>::part(__context__)
         }
     }
     impl<

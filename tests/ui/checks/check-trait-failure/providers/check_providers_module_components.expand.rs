@@ -21,7 +21,7 @@ pub mod greeting {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) -> String {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -37,9 +37,9 @@ pub mod greeting {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -49,7 +49,7 @@ pub mod greeting {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) -> String {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -63,7 +63,9 @@ pub mod greeting {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -87,7 +89,7 @@ pub mod greeting {
         __Context__: Farewell<__Context__>,
     {
         fn bye(&self) -> String {
-            __Context__::bye(self)
+            <__Context__ as Farewell<__Context__>>::bye(self)
         }
     }
     ///Provider trait for [`CanSayBye`]. A provider imports this trait's component key, [`FarewellComponent`], beside it.
@@ -103,9 +105,9 @@ pub mod greeting {
         >>::Delegate: Farewell<__Context__>,
     {
         fn bye(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 FarewellComponent,
-            >>::Delegate::bye(__context__)
+            >>::Delegate as Farewell<__Context__>>::bye(__context__)
         }
     }
     ///Component marker for [`CanSayBye`].
@@ -115,7 +117,7 @@ pub mod greeting {
         __Context__: CanSayBye,
     {
         fn bye(__context__: &__Context__) -> String {
-            __Context__::bye(__context__)
+            <__Context__ as CanSayBye>::bye(__context__)
         }
     }
     impl<__Context__> IsProviderFor<FarewellComponent, __Context__, ()> for UseContext
@@ -129,7 +131,9 @@ pub mod greeting {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Farewell<__Context__>,
     {
         fn bye(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::bye(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Farewell<__Context__>>::bye(__context__)
         }
     }
     impl<
@@ -152,7 +156,7 @@ pub mod legacy {
 }
 impl<__Context__> greeting::Greeter<__Context__> for GreetAndBye
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn greet(__context__: &__Context__) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -169,16 +173,13 @@ where
 impl<__Context__> IsProviderFor<greeting::GreeterComponent, __Context__, ()>
 for GreetAndBye
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `GreetAndBye` for [`Greeter`](greeting::Greeter).
 pub struct GreetAndBye;
 impl<__Context__> greeting::Farewell<__Context__> for GreetAndBye
 where
-    __Context__: HasField<
-        Symbol!("title"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("title"), Value: ::core::convert::AsRef<str>>,
 {
     fn bye(__context__: &__Context__) -> String {
         let title: &str = ::core::convert::AsRef::as_ref(
@@ -195,10 +196,7 @@ where
 impl<__Context__> IsProviderFor<greeting::FarewellComponent, __Context__, ()>
 for GreetAndBye
 where
-    __Context__: HasField<
-        Symbol!("title"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("title"), Value: ::core::convert::AsRef<str>>,
 {}
 pub struct App;
 trait __CheckApp<

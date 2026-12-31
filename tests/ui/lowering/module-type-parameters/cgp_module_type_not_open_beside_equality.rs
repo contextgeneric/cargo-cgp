@@ -1,9 +1,11 @@
 //! A `#[cgp_fn]` fixes the abstract type `Name` to `String` and does not open the module type
-//! `Label`. The hidden enum reads `__Label<String>` then, which names no context, and the same text
-//! comes from a value of another context. The tool cannot tell the two apart, so rustc's `E0308`
-//! stays, with its constraint on `__Label`. The fix is `HasShapeTypes.{open Shape, open Label}`.
+//! `Label`. The enum behind it reads `Label<String>` then, which names no context, and the same
+//! text comes from a value of another context. The tool cannot tell the two apart, so rustc's
+//! `E0308` stays, with its constraint on that enum. The fix is
+//! `HasShapeTypes.{open Shape, open Label}`.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
+//!
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: local

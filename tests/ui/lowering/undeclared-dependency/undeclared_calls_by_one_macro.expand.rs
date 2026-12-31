@@ -41,7 +41,7 @@ where
     __Context__: Greeter<__Context__, Value>,
 {
     fn greet(&self, value: &Value) -> u64 {
-        __Context__::greet(self, value)
+        <__Context__ as Greeter<__Context__, Value>>::greet(self, value)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -60,9 +60,9 @@ where
     >>::Delegate: Greeter<__Context__, Value>,
 {
     fn greet(__context__: &__Context__, value: &Value) -> u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__, value)
+        >>::Delegate as Greeter<__Context__, Value>>::greet(__context__, value)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -72,7 +72,7 @@ where
     __Context__: CanGreet<Value>,
 {
     fn greet(__context__: &__Context__, value: &Value) -> u64 {
-        __Context__::greet(__context__, value)
+        <__Context__ as CanGreet<Value>>::greet(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<GreeterComponent, __Context__, (Value)>
@@ -90,9 +90,9 @@ where
     >>::Delegate: Greeter<__Context__, Value>,
 {
     fn greet(__context__: &__Context__, value: &Value) -> u64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::greet(__context__, value)
+        >>::Delegate as Greeter<__Context__, Value>>::greet(__context__, value)
     }
 }
 impl<

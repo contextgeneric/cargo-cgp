@@ -21,7 +21,7 @@ where
     __Context__: Namer<__Context__>,
 {
     fn spoken_name(&self) -> String {
-        __Context__::spoken_name(self)
+        <__Context__ as Namer<__Context__>>::spoken_name(self)
     }
 }
 ///Provider trait for [`HasSpokenName`]. A provider imports this trait's component key, [`NamerComponent`], beside it.
@@ -35,9 +35,9 @@ where
     <__Provider__ as DelegateComponent<NamerComponent>>::Delegate: Namer<__Context__>,
 {
     fn spoken_name(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NamerComponent,
-        >>::Delegate::spoken_name(__context__)
+        >>::Delegate as Namer<__Context__>>::spoken_name(__context__)
     }
 }
 ///Component marker for [`HasSpokenName`].
@@ -47,7 +47,7 @@ where
     __Context__: HasSpokenName,
 {
     fn spoken_name(__context__: &__Context__) -> String {
-        __Context__::spoken_name(__context__)
+        <__Context__ as HasSpokenName>::spoken_name(__context__)
     }
 }
 impl<__Context__> IsProviderFor<NamerComponent, __Context__, ()> for UseContext
@@ -61,9 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Namer<__Context__>,
 {
     fn spoken_name(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::spoken_name(__context__)
+        >>::Delegate as Namer<__Context__>>::spoken_name(__context__)
     }
 }
 impl<
@@ -94,7 +94,7 @@ where
     __Context__: Signer<__Context__>,
 {
     fn sign(&self) -> String {
-        __Context__::sign(self)
+        <__Context__ as Signer<__Context__>>::sign(self)
     }
 }
 ///Provider trait for [`CanSign`]. A provider imports this trait's component key, [`SignerComponent`], beside it.
@@ -108,7 +108,9 @@ where
     <__Provider__ as DelegateComponent<SignerComponent>>::Delegate: Signer<__Context__>,
 {
     fn sign(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<SignerComponent>>::Delegate::sign(__context__)
+        <<__Provider__ as DelegateComponent<
+            SignerComponent,
+        >>::Delegate as Signer<__Context__>>::sign(__context__)
     }
 }
 ///Component marker for [`CanSign`].
@@ -118,7 +120,7 @@ where
     __Context__: CanSign,
 {
     fn sign(__context__: &__Context__) -> String {
-        __Context__::sign(__context__)
+        <__Context__ as CanSign>::sign(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SignerComponent, __Context__, ()> for UseContext
@@ -132,7 +134,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Signer<__Context__>,
 {
     fn sign(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::sign(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Signer<__Context__>>::sign(__context__)
     }
 }
 impl<

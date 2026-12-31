@@ -22,7 +22,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -50,7 +50,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -64,7 +64,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -88,7 +90,7 @@ where
     __Context__: TwiceGreeter<__Context__>,
 {
     fn greet_twice(&self) {
-        __Context__::greet_twice(self)
+        <__Context__ as TwiceGreeter<__Context__>>::greet_twice(self)
     }
 }
 ///Provider trait for [`CanGreetTwice`]. A provider imports this trait's component key, [`TwiceGreeterComponent`], beside it.
@@ -106,9 +108,9 @@ where
     >>::Delegate: TwiceGreeter<__Context__>,
 {
     fn greet_twice(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TwiceGreeterComponent,
-        >>::Delegate::greet_twice(__context__)
+        >>::Delegate as TwiceGreeter<__Context__>>::greet_twice(__context__)
     }
 }
 ///Component marker for [`CanGreetTwice`].
@@ -118,7 +120,7 @@ where
     __Context__: CanGreetTwice,
 {
     fn greet_twice(__context__: &__Context__) {
-        __Context__::greet_twice(__context__)
+        <__Context__ as CanGreetTwice>::greet_twice(__context__)
     }
 }
 impl<__Context__> IsProviderFor<TwiceGreeterComponent, __Context__, ()> for UseContext
@@ -132,9 +134,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: TwiceGreeter<__Context__>,
 {
     fn greet_twice(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::greet_twice(__context__)
+        >>::Delegate as TwiceGreeter<__Context__>>::greet_twice(__context__)
     }
 }
 impl<

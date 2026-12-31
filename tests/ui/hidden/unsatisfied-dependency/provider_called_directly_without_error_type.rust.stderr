@@ -17,7 +17,7 @@ help: the following other types implement trait `ErrorTypeProvider<__Context__>`
    | |
    | `RedirectLookup<__Components__, __Path__>`
    | `UseContext`
-   | `UseType<Error>`
+   | `UseType<__Type__>`
    | `WithProvider<__Provider__>`
    = note: required for `App` to implement `HasErrorType`
    = note: required for `Promote<Add>` to implement `IsProviderFor<TryComputerComponent, App, (_, (u64, u64))>`
@@ -53,7 +53,7 @@ help: the following other types implement trait `ErrorTypeProvider<__Context__>`
    | |
    | `RedirectLookup<__Components__, __Path__>`
    | `UseContext`
-   | `UseType<Error>`
+   | `UseType<__Type__>`
    | `WithProvider<__Provider__>`
    = note: required for `App` to implement `HasErrorType`
    = note: required for `Add` to implement `TryComputer<App, (), (u64, u64)>`

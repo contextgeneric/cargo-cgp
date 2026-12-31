@@ -34,7 +34,7 @@ where
         mode: Mode,
         raw: &str,
     ) -> Result<u16, <Self as HasErrorType>::Error> {
-        __Context__::parse_port(self, mode, raw)
+        <__Context__ as PortParser<__Context__, Mode>>::parse_port(self, mode, raw)
     }
 }
 ///Provider trait for [`CanParsePort`]. A provider imports this trait's component key, [`PortParserComponent`], beside it.
@@ -65,9 +65,12 @@ where
         mode: Mode,
         raw: &str,
     ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PortParserComponent,
-        >>::Delegate::parse_port(__context__, mode, raw)
+        >>::Delegate as PortParser<
+            __Context__,
+            Mode,
+        >>::parse_port(__context__, mode, raw)
     }
 }
 ///Component marker for [`CanParsePort`].
@@ -82,7 +85,7 @@ where
         mode: Mode,
         raw: &str,
     ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
-        __Context__::parse_port(__context__, mode, raw)
+        <__Context__ as CanParsePort<Mode>>::parse_port(__context__, mode, raw)
     }
 }
 impl<__Context__, Mode> IsProviderFor<PortParserComponent, __Context__, (Mode)>
@@ -106,9 +109,12 @@ where
         mode: Mode,
         raw: &str,
     ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Mode)>>::Output,
-        >>::Delegate::parse_port(__context__, mode, raw)
+        >>::Delegate as PortParser<
+            __Context__,
+            Mode,
+        >>::parse_port(__context__, mode, raw)
     }
 }
 impl<

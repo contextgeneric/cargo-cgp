@@ -77,26 +77,26 @@ where
     >>::Delegate: IsProviderFor<UserTypeProviderComponent, __Context__, ()>
         + UserTypeProvider<__Context__>,
 {}
-impl<User, __Context__> UserTypeProvider<__Context__> for UseType<User> {
-    type User = User;
+impl<__Type__, __Context__> UserTypeProvider<__Context__> for UseType<__Type__> {
+    type User = __Type__;
 }
-impl<User, __Context__> IsProviderFor<UserTypeProviderComponent, __Context__, ()>
-for UseType<User> {}
-impl<__Provider__, User, __Context__> UserTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<UserTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> UserTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = User>,
+    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = __Type__>,
 {
-    type User = User;
+    type User = __Type__;
 }
 impl<
     __Provider__,
-    User,
+    __Type__,
     __Context__,
 > IsProviderFor<UserTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = User>,
+    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = __Type__>,
 {}
 ///The trait for the `greet_user` operation.
 pub trait GreetUser: HasUserType {

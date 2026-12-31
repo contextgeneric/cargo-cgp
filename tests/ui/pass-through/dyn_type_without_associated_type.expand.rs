@@ -22,7 +22,7 @@ where
 {
     type Output = <__Context__ as TemplateRenderer<__Context__>>::Output;
     fn render(&self, template: &str) -> Self::Output {
-        __Context__::render(self, template)
+        <__Context__ as TemplateRenderer<__Context__>>::render(self, template)
     }
 }
 ///Provider trait for [`CanRenderTemplate`]. A provider imports this trait's component key, [`TemplateRendererComponent`], beside it.
@@ -44,9 +44,9 @@ where
         TemplateRendererComponent,
     >>::Delegate as TemplateRenderer<__Context__>>::Output;
     fn render(__context__: &__Context__, template: &str) -> Self::Output {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TemplateRendererComponent,
-        >>::Delegate::render(__context__, template)
+        >>::Delegate as TemplateRenderer<__Context__>>::render(__context__, template)
     }
 }
 ///Component marker for [`CanRenderTemplate`].
@@ -71,7 +71,7 @@ where
 {
     type Output = <__Context__ as CanRenderTemplate>::Output;
     fn render(__context__: &__Context__, template: &str) -> Self::Output {
-        __Context__::render(__context__, template)
+        <__Context__ as CanRenderTemplate>::render(__context__, template)
     }
 }
 impl<__Context__> IsProviderFor<TemplateRendererComponent, __Context__, ()>
@@ -91,9 +91,9 @@ where
         __Path__,
     >>::Delegate as TemplateRenderer<__Context__>>::Output;
     fn render(__context__: &__Context__, template: &str) -> Self::Output {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::render(__context__, template)
+        >>::Delegate as TemplateRenderer<__Context__>>::render(__context__, template)
     }
 }
 impl<

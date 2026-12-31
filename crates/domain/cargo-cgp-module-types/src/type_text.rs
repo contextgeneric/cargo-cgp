@@ -14,8 +14,8 @@ pub enum Mention<'a> {
         /// The arguments of the associated type, `<u32>`, or an empty text.
         args: &'a str,
     },
-    /// The hidden item, as `__Tagged<<C as HasUnitType>::Unit, u8, u32>`.
-    Hidden {
+    /// The inner item, as `tags_types::Tagged<<C as HasUnitType>::Unit, u8, u32>`.
+    Inner {
         /// The arguments of the item with their brackets, or an empty text.
         args: &'a str,
     },
@@ -46,7 +46,7 @@ pub fn read_type<'a>(text: &'a str, types: &[ModuleType]) -> ReadType<'a> {
         let starts_name = !text[..at].ends_with(is_name_char);
         let found = types.iter().enumerate().find_map(|(index, ty)| {
             let (mention, len) = projection_at(&text[at..], ty)
-                .or_else(|| starts_name.then(|| hidden_at(&text[at..], ty)).flatten())?;
+                .or_else(|| starts_name.then(|| inner_at(&text[at..], ty)).flatten())?;
             Some((index, mention, len))
         });
         match found {
@@ -89,14 +89,14 @@ fn projection_at<'a>(text: &'a str, ty: &ModuleType) -> Option<(Mention<'a>, usi
     ))
 }
 
-/// The hidden item of `ty` that `text` begins with, and its length.
-fn hidden_at<'a>(text: &'a str, ty: &ModuleType) -> Option<(Mention<'a>, usize)> {
-    let rest = text.strip_prefix(ty.hidden_path.as_str())?;
+/// The inner item of `ty` that `text` begins with, and its length.
+fn inner_at<'a>(text: &'a str, ty: &ModuleType) -> Option<(Mention<'a>, usize)> {
+    let rest = text.strip_prefix(ty.inner_path.as_str())?;
     if rest.starts_with(is_name_char) || rest.starts_with("::") {
         return None;
     }
     let args = arguments_at(rest);
-    Some((Mention::Hidden { args }, ty.hidden_path.len() + args.len()))
+    Some((Mention::Inner { args }, ty.inner_path.len() + args.len()))
 }
 
 /// The two sides of the ` as ` in `inner` that stands in no brackets.

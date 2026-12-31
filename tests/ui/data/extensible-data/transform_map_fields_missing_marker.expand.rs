@@ -138,12 +138,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialConfig {
-                port: value,
+                port: __value__,
                 verbose: self.verbose,
             },
         )
@@ -160,13 +160,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("verbose")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.verbose,
             __PartialConfig {
                 port: self.port,
-                verbose: value,
+                verbose: __value__,
             },
         )
     }

@@ -28,7 +28,7 @@ pub mod a {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -44,9 +44,9 @@ pub mod a {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -56,7 +56,7 @@ pub mod a {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -70,7 +70,9 @@ pub mod a {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -103,7 +105,7 @@ pub mod b {
         __Context__: Welcomer<__Context__>,
     {
         fn greet(&self) {
-            __Context__::greet(self)
+            <__Context__ as Welcomer<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`WelcomerComponent`], beside it.
@@ -119,9 +121,9 @@ pub mod b {
         >>::Delegate: Welcomer<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 WelcomerComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Welcomer<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -131,7 +133,7 @@ pub mod b {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<WelcomerComponent, __Context__, ()> for UseContext
@@ -145,7 +147,9 @@ pub mod b {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Welcomer<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Welcomer<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -179,7 +183,7 @@ pub mod c {
         __Context__: Greeter<__Context__>,
     {
         fn hail(&self) {
-            __Context__::hail(self)
+            <__Context__ as Greeter<__Context__>>::hail(self)
         }
     }
     ///Provider trait for [`CanHail`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -195,9 +199,9 @@ pub mod c {
         >>::Delegate: Greeter<__Context__>,
     {
         fn hail(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::hail(__context__)
+            >>::Delegate as Greeter<__Context__>>::hail(__context__)
         }
     }
     ///Component marker for [`CanHail`].
@@ -207,7 +211,7 @@ pub mod c {
         __Context__: CanHail,
     {
         fn hail(__context__: &__Context__) {
-            __Context__::hail(__context__)
+            <__Context__ as CanHail>::hail(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -221,7 +225,9 @@ pub mod c {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn hail(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::hail(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::hail(__context__)
         }
     }
     impl<

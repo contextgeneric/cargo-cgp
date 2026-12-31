@@ -19,7 +19,7 @@ where
     __Context__: HostReader<__Context__, Request>,
 {
     fn host_name(&self, request: &Request) -> String {
-        __Context__::host_name(self, request)
+        <__Context__ as HostReader<__Context__, Request>>::host_name(self, request)
     }
 }
 ///Provider trait for [`CanReadHost`]. A provider imports this trait's component key, [`HostReaderComponent`], beside it.
@@ -39,9 +39,12 @@ where
     >>::Delegate: HostReader<__Context__, Request>,
 {
     fn host_name(__context__: &__Context__, request: &Request) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HostReaderComponent,
-        >>::Delegate::host_name(__context__, request)
+        >>::Delegate as HostReader<
+            __Context__,
+            Request,
+        >>::host_name(__context__, request)
     }
 }
 ///Component marker for [`CanReadHost`].
@@ -51,7 +54,7 @@ where
     __Context__: CanReadHost<Request>,
 {
     fn host_name(__context__: &__Context__, request: &Request) -> String {
-        __Context__::host_name(__context__, request)
+        <__Context__ as CanReadHost<Request>>::host_name(__context__, request)
     }
 }
 impl<__Context__, Request> IsProviderFor<HostReaderComponent, __Context__, (Request)>
@@ -69,9 +72,12 @@ where
     >>::Delegate: HostReader<__Context__, Request>,
 {
     fn host_name(__context__: &__Context__, request: &Request) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Request)>>::Output,
-        >>::Delegate::host_name(__context__, request)
+        >>::Delegate as HostReader<
+            __Context__,
+            Request,
+        >>::host_name(__context__, request)
     }
 }
 impl<

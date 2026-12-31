@@ -67,9 +67,9 @@ impl FromVariant<Symbol!("Active")> for Status {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Active")>,
-        value: <Self as FromVariant<Symbol!("Active")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Active")>>::Value,
     ) -> Self {
-        Self::Active(value)
+        Self::Active(__value__)
     }
 }
 impl FromVariant<Symbol!("Closed")> for Status {
@@ -107,13 +107,13 @@ impl HasExtractor for Status {
     type Extractor = __PartialStatus<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Active(value) => __PartialStatus::Active(value),
+            Self::Active(__value__) => __PartialStatus::Active(__value__),
             Self::Closed { .. } => __PartialStatus::Closed(Nil),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialStatus::Active(value) => Self::Active(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialStatus::Active(__value__) => Self::Active(__value__),
             __PartialStatus::Closed(_) => Self::Closed {},
         }
     }
@@ -126,7 +126,7 @@ impl HasExtractorRef for Status {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Active(value) => __PartialRefStatus::Active(value),
+            Self::Active(__value__) => __PartialRefStatus::Active(__value__),
             Self::Closed { .. } => __PartialRefStatus::Closed(&Nil),
         }
     }
@@ -139,7 +139,7 @@ impl HasExtractorMut for Status {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Active(value) => __PartialRefStatus::Active(value),
+            Self::Active(__value__) => __PartialRefStatus::Active(__value__),
             Self::Closed { .. } => __PartialRefStatus::Closed(Box::leak(Box::new(Nil))),
         }
     }
@@ -162,13 +162,15 @@ for __PartialStatus<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Active")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Active")>>::Value,
         <Self as ExtractField<Symbol!("Active")>>::Remainder,
     > {
         match self {
-            __PartialStatus::Active(value) => Ok(value),
-            __PartialStatus::Closed(value) => Err(__PartialStatus::Closed(value)),
+            __PartialStatus::Active(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialStatus::Closed(__value__) => {
+                ::core::result::Result::Err(__PartialStatus::Closed(__value__))
+            }
         }
     }
 }
@@ -179,13 +181,15 @@ for __PartialStatus<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Closed")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Closed")>>::Value,
         <Self as ExtractField<Symbol!("Closed")>>::Remainder,
     > {
         match self {
-            __PartialStatus::Active(value) => Err(__PartialStatus::Active(value)),
-            __PartialStatus::Closed(value) => Ok(value),
+            __PartialStatus::Active(__value__) => {
+                ::core::result::Result::Err(__PartialStatus::Active(__value__))
+            }
+            __PartialStatus::Closed(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -196,13 +200,17 @@ for __PartialRefStatus<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Active")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Active")>>::Value,
         <Self as ExtractField<Symbol!("Active")>>::Remainder,
     > {
         match self {
-            __PartialRefStatus::Active(value) => Ok(value),
-            __PartialRefStatus::Closed(value) => Err(__PartialRefStatus::Closed(value)),
+            __PartialRefStatus::Active(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefStatus::Closed(__value__) => {
+                ::core::result::Result::Err(__PartialRefStatus::Closed(__value__))
+            }
         }
     }
 }
@@ -213,13 +221,17 @@ for __PartialRefStatus<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Closed")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Closed")>>::Value,
         <Self as ExtractField<Symbol!("Closed")>>::Remainder,
     > {
         match self {
-            __PartialRefStatus::Active(value) => Err(__PartialRefStatus::Active(value)),
-            __PartialRefStatus::Closed(value) => Ok(value),
+            __PartialRefStatus::Active(__value__) => {
+                ::core::result::Result::Err(__PartialRefStatus::Active(__value__))
+            }
+            __PartialRefStatus::Closed(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

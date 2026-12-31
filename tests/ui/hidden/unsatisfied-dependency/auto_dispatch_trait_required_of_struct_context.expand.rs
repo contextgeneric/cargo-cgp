@@ -85,7 +85,7 @@ where
     __Context__: AreaReporter<__Context__>,
 {
     fn report_area(&self) -> String {
-        __Context__::report_area(self)
+        <__Context__ as AreaReporter<__Context__>>::report_area(self)
     }
 }
 ///Provider trait for [`CanReportArea`]. A provider imports this trait's component key, [`AreaReporterComponent`], beside it.
@@ -103,9 +103,9 @@ where
     >>::Delegate: AreaReporter<__Context__>,
 {
     fn report_area(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaReporterComponent,
-        >>::Delegate::report_area(__context__)
+        >>::Delegate as AreaReporter<__Context__>>::report_area(__context__)
     }
 }
 ///Component marker for [`CanReportArea`].
@@ -115,7 +115,7 @@ where
     __Context__: CanReportArea,
 {
     fn report_area(__context__: &__Context__) -> String {
-        __Context__::report_area(__context__)
+        <__Context__ as CanReportArea>::report_area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaReporterComponent, __Context__, ()> for UseContext
@@ -129,9 +129,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: AreaReporter<__Context__>,
 {
     fn report_area(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::report_area(__context__)
+        >>::Delegate as AreaReporter<__Context__>>::report_area(__context__)
     }
 }
 impl<

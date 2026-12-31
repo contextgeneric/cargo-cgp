@@ -76,25 +76,25 @@ where
     >>::Delegate: IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
         + RequestTypeProvider<__Context__>,
 {}
-impl<Request, __Context__> RequestTypeProvider<__Context__> for UseType<Request> {
-    type Request = Request;
+impl<__Type__, __Context__> RequestTypeProvider<__Context__> for UseType<__Type__> {
+    type Request = __Type__;
 }
-impl<Request, __Context__> IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
-for UseType<Request> {}
-impl<__Provider__, Request, __Context__> RequestTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> RequestTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         RequestTypeProviderComponent,
-        Type = Request,
+        Type = __Type__,
     >,
 {
-    type Request = Request;
+    type Request = __Type__;
 }
 impl<
     __Provider__,
-    Request,
+    __Type__,
     __Context__,
 > IsProviderFor<RequestTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -102,7 +102,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         RequestTypeProviderComponent,
-        Type = Request,
+        Type = __Type__,
     >,
 {}
 pub struct Tag;
@@ -114,7 +114,7 @@ where
     __Context__: ItemGetter<__Context__, Item>,
 {
     fn item(&self) -> Item {
-        __Context__::item(self)
+        <__Context__ as ItemGetter<__Context__, Item>>::item(self)
     }
 }
 ///Provider trait for [`HasItem`]. A provider imports this trait's component key, [`ItemGetterComponent`], beside it.
@@ -133,9 +133,9 @@ where
     >>::Delegate: ItemGetter<__Context__, Item>,
 {
     fn item(__context__: &__Context__) -> Item {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ItemGetterComponent,
-        >>::Delegate::item(__context__)
+        >>::Delegate as ItemGetter<__Context__, Item>>::item(__context__)
     }
 }
 ///Component marker for [`HasItem`].
@@ -145,7 +145,7 @@ where
     __Context__: HasItem<Item>,
 {
     fn item(__context__: &__Context__) -> Item {
-        __Context__::item(__context__)
+        <__Context__ as HasItem<Item>>::item(__context__)
     }
 }
 impl<__Context__, Item> IsProviderFor<ItemGetterComponent, __Context__, (Item)>
@@ -163,9 +163,9 @@ where
     >>::Delegate: ItemGetter<__Context__, Item>,
 {
     fn item(__context__: &__Context__) -> Item {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Item)>>::Output,
-        >>::Delegate::item(__context__)
+        >>::Delegate as ItemGetter<__Context__, Item>>::item(__context__)
     }
 }
 impl<
@@ -248,7 +248,7 @@ where
 {
     type Title = <__Context__ as TitleGetter<__Context__>>::Title;
     fn title(&self) -> Self::Title {
-        __Context__::title(self)
+        <__Context__ as TitleGetter<__Context__>>::title(self)
     }
 }
 ///Provider trait for [`HasTitle`]. A provider imports this trait's component key, [`TitleGetterComponent`], beside it.
@@ -270,9 +270,9 @@ where
         TitleGetterComponent,
     >>::Delegate as TitleGetter<__Context__>>::Title;
     fn title(__context__: &__Context__) -> Self::Title {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TitleGetterComponent,
-        >>::Delegate::title(__context__)
+        >>::Delegate as TitleGetter<__Context__>>::title(__context__)
     }
 }
 ///Component marker for [`HasTitle`].
@@ -283,7 +283,7 @@ where
 {
     type Title = <__Context__ as HasTitle>::Title;
     fn title(__context__: &__Context__) -> Self::Title {
-        __Context__::title(__context__)
+        <__Context__ as HasTitle>::title(__context__)
     }
 }
 impl<__Context__> IsProviderFor<TitleGetterComponent, __Context__, ()> for UseContext
@@ -300,7 +300,9 @@ where
         __Path__,
     >>::Delegate as TitleGetter<__Context__>>::Title;
     fn title(__context__: &__Context__) -> Self::Title {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::title(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as TitleGetter<__Context__>>::title(__context__)
     }
 }
 impl<
@@ -389,7 +391,7 @@ where
     __Context__: RequestGetter<__Context__>,
 {
     fn request(&mut self) -> <Self as HasRequestType>::Request {
-        __Context__::request(self)
+        <__Context__ as RequestGetter<__Context__>>::request(self)
     }
 }
 ///Provider trait for [`HasRequest`]. A provider imports this trait's component key, [`RequestGetterComponent`], beside it.
@@ -415,9 +417,9 @@ where
     fn request(
         __context__: &mut __Context__,
     ) -> <__Context__ as HasRequestType>::Request {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RequestGetterComponent,
-        >>::Delegate::request(__context__)
+        >>::Delegate as RequestGetter<__Context__>>::request(__context__)
     }
 }
 ///Component marker for [`HasRequest`].
@@ -430,7 +432,7 @@ where
     fn request(
         __context__: &mut __Context__,
     ) -> <__Context__ as HasRequestType>::Request {
-        __Context__::request(__context__)
+        <__Context__ as HasRequest>::request(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RequestGetterComponent, __Context__, ()> for UseContext
@@ -450,7 +452,9 @@ where
     fn request(
         __context__: &mut __Context__,
     ) -> <__Context__ as HasRequestType>::Request {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::request(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as RequestGetter<__Context__>>::request(__context__)
     }
 }
 impl<
@@ -554,7 +558,7 @@ where
     __Context__: BufferGetter<__Context__>,
 {
     fn buffer(&mut self) -> Vec<u8> {
-        __Context__::buffer(self)
+        <__Context__ as BufferGetter<__Context__>>::buffer(self)
     }
 }
 ///Provider trait for [`HasBuffer`]. A provider imports this trait's component key, [`BufferGetterComponent`], beside it.
@@ -572,9 +576,9 @@ where
     >>::Delegate: BufferGetter<__Context__>,
 {
     fn buffer(__context__: &mut __Context__) -> Vec<u8> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             BufferGetterComponent,
-        >>::Delegate::buffer(__context__)
+        >>::Delegate as BufferGetter<__Context__>>::buffer(__context__)
     }
 }
 ///Component marker for [`HasBuffer`].
@@ -584,7 +588,7 @@ where
     __Context__: HasBuffer,
 {
     fn buffer(__context__: &mut __Context__) -> Vec<u8> {
-        __Context__::buffer(__context__)
+        <__Context__ as HasBuffer>::buffer(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BufferGetterComponent, __Context__, ()> for UseContext
@@ -598,7 +602,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: BufferGetter<__Context__>,
 {
     fn buffer(__context__: &mut __Context__) -> Vec<u8> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::buffer(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as BufferGetter<__Context__>>::buffer(__context__)
     }
 }
 impl<
@@ -682,7 +688,7 @@ where
         request: &<Self as HasRequestType>::Request,
         _tag: PhantomData<Tag>,
     ) -> String {
-        __Context__::user_name(request, _tag)
+        <__Context__ as UserNameGetter<__Context__>>::user_name(request, _tag)
     }
 }
 ///Provider trait for [`HasUserName`]. A provider imports this trait's component key, [`UserNameGetterComponent`], beside it.
@@ -710,9 +716,9 @@ where
         request: &<__Context__ as HasRequestType>::Request,
         _tag: PhantomData<Tag>,
     ) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             UserNameGetterComponent,
-        >>::Delegate::user_name(request, _tag)
+        >>::Delegate as UserNameGetter<__Context__>>::user_name(request, _tag)
     }
 }
 ///Component marker for [`HasUserName`].
@@ -726,7 +732,7 @@ where
         request: &<__Context__ as HasRequestType>::Request,
         _tag: PhantomData<Tag>,
     ) -> String {
-        __Context__::user_name(request, _tag)
+        <__Context__ as HasUserName>::user_name(request, _tag)
     }
 }
 impl<__Context__> IsProviderFor<UserNameGetterComponent, __Context__, ()> for UseContext
@@ -747,9 +753,9 @@ where
         request: &<__Context__ as HasRequestType>::Request,
         _tag: PhantomData<Tag>,
     ) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::user_name(request, _tag)
+        >>::Delegate as UserNameGetter<__Context__>>::user_name(request, _tag)
     }
 }
 impl<

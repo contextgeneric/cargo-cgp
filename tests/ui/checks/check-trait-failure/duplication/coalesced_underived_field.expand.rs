@@ -44,7 +44,7 @@ where
     __Context__: Foo<__Context__>,
 {
     fn foo(&self) {
-        __Context__::foo(self)
+        <__Context__ as Foo<__Context__>>::foo(self)
     }
 }
 ///Provider trait for [`CanFoo`]. A provider imports this trait's component key, [`FooComponent`], beside it.
@@ -58,7 +58,9 @@ where
     <__Provider__ as DelegateComponent<FooComponent>>::Delegate: Foo<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<FooComponent>>::Delegate::foo(__context__)
+        <<__Provider__ as DelegateComponent<
+            FooComponent,
+        >>::Delegate as Foo<__Context__>>::foo(__context__)
     }
 }
 ///Component marker for [`CanFoo`].
@@ -68,7 +70,7 @@ where
     __Context__: CanFoo,
 {
     fn foo(__context__: &__Context__) {
-        __Context__::foo(__context__)
+        <__Context__ as CanFoo>::foo(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FooComponent, __Context__, ()> for UseContext
@@ -82,7 +84,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Foo<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::foo(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Foo<__Context__>>::foo(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<FooComponent, __Context__, ()>
@@ -101,7 +105,7 @@ where
     __Context__: Bar<__Context__>,
 {
     fn bar(&self) {
-        __Context__::bar(self)
+        <__Context__ as Bar<__Context__>>::bar(self)
     }
 }
 ///Provider trait for [`CanBar`]. A provider imports this trait's component key, [`BarComponent`], beside it.
@@ -115,7 +119,9 @@ where
     <__Provider__ as DelegateComponent<BarComponent>>::Delegate: Bar<__Context__>,
 {
     fn bar(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<BarComponent>>::Delegate::bar(__context__)
+        <<__Provider__ as DelegateComponent<
+            BarComponent,
+        >>::Delegate as Bar<__Context__>>::bar(__context__)
     }
 }
 ///Component marker for [`CanBar`].
@@ -125,7 +131,7 @@ where
     __Context__: CanBar,
 {
     fn bar(__context__: &__Context__) {
-        __Context__::bar(__context__)
+        <__Context__ as CanBar>::bar(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BarComponent, __Context__, ()> for UseContext
@@ -139,7 +145,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Bar<__Context__>,
 {
     fn bar(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::bar(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Bar<__Context__>>::bar(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<BarComponent, __Context__, ()>
@@ -158,7 +166,7 @@ where
     __Context__: Baz<__Context__>,
 {
     fn baz(&self) {
-        __Context__::baz(self)
+        <__Context__ as Baz<__Context__>>::baz(self)
     }
 }
 ///Provider trait for [`CanBaz`]. A provider imports this trait's component key, [`BazComponent`], beside it.
@@ -172,7 +180,9 @@ where
     <__Provider__ as DelegateComponent<BazComponent>>::Delegate: Baz<__Context__>,
 {
     fn baz(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<BazComponent>>::Delegate::baz(__context__)
+        <<__Provider__ as DelegateComponent<
+            BazComponent,
+        >>::Delegate as Baz<__Context__>>::baz(__context__)
     }
 }
 ///Component marker for [`CanBaz`].
@@ -182,7 +192,7 @@ where
     __Context__: CanBaz,
 {
     fn baz(__context__: &__Context__) {
-        __Context__::baz(__context__)
+        <__Context__ as CanBaz>::baz(__context__)
     }
 }
 impl<__Context__> IsProviderFor<BazComponent, __Context__, ()> for UseContext
@@ -196,7 +206,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Baz<__Context__>,
 {
     fn baz(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::baz(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Baz<__Context__>>::baz(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<BazComponent, __Context__, ()>

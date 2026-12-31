@@ -73,46 +73,48 @@ where
     >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
         + NameTypeProvider<__Context__>,
 {}
-impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-    type Name = Name;
+impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+    type Name = __Type__;
 }
-impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-for UseType<Name> {}
-impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {
-    type Name = Name;
+    type Name = __Type__;
 }
 impl<
     __Provider__,
-    Name,
+    __Type__,
     __Context__,
 > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+    __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = __Type__>,
 {}
 mod shape_types {
     use super::HasNameType;
     #[doc(hidden)]
-    pub enum __Label<Name> {
-        Named(Name),
-        Blank,
+    pub mod shape_types_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub enum Label<Name> {
+            Named(Name),
+            Blank,
+        }
+        pub struct Color<Name> {
+            pub name: Name,
+        }
+        pub struct Shape<Name> {
+            pub label: shape_types_types::Label<Name>,
+            pub color: shape_types_types::Color<Name>,
+        }
     }
-    pub type Label<Context> = __Label<<Context as HasNameType>::Name>;
-    #[doc(hidden)]
-    pub struct __Color<Name> {
-        pub name: Name,
-    }
-    pub type Color<Context> = __Color<<Context as HasNameType>::Name>;
-    #[doc(hidden)]
-    pub struct __Shape<Name> {
-        pub label: __Label<Name>,
-        pub color: __Color<Name>,
-    }
-    pub type Shape<Context> = __Shape<<Context as HasNameType>::Name>;
+    pub type Label<Context> = shape_types_types::Label<<Context as HasNameType>::Name>;
+    pub type Color<Context> = shape_types_types::Color<<Context as HasNameType>::Name>;
+    pub type Shape<Context> = shape_types_types::Shape<<Context as HasNameType>::Name>;
     ///The trait for the `shape_types` module.
     pub trait HasShapeTypes: HasNameType {
         ///The `Label` type.
@@ -160,7 +162,7 @@ where
     __Context__: ShapeChecker<__Context__>,
 {
     fn has_blank_label(&self, shape: <Self as HasShapeTypes>::Shape) -> bool {
-        __Context__::has_blank_label(self, shape)
+        <__Context__ as ShapeChecker<__Context__>>::has_blank_label(self, shape)
     }
 }
 ///Provider trait for [`CanCheckShape`]. A provider imports this trait's component key, [`ShapeCheckerComponent`], beside it.
@@ -188,9 +190,9 @@ where
         __context__: &__Context__,
         shape: <__Context__ as HasShapeTypes>::Shape,
     ) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShapeCheckerComponent,
-        >>::Delegate::has_blank_label(__context__, shape)
+        >>::Delegate as ShapeChecker<__Context__>>::has_blank_label(__context__, shape)
     }
 }
 ///Component marker for [`CanCheckShape`].
@@ -204,7 +206,7 @@ where
         __context__: &__Context__,
         shape: <__Context__ as HasShapeTypes>::Shape,
     ) -> bool {
-        __Context__::has_blank_label(__context__, shape)
+        <__Context__ as CanCheckShape>::has_blank_label(__context__, shape)
     }
 }
 impl<__Context__> IsProviderFor<ShapeCheckerComponent, __Context__, ()> for UseContext
@@ -223,9 +225,9 @@ where
         __context__: &__Context__,
         shape: <__Context__ as HasShapeTypes>::Shape,
     ) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::has_blank_label(__context__, shape)
+        >>::Delegate as ShapeChecker<__Context__>>::has_blank_label(__context__, shape)
     }
 }
 impl<
@@ -247,8 +249,11 @@ where
     Shop: IsBlank,
     Shop: HasShapeTypes<Shape = Shape<Shop>>,
 {
-    fn has_blank_label(__shop__: &Shop, shape: <Shop as HasShapeTypes>::Shape) -> bool {
-        __shop__.is_blank(shape.label)
+    fn has_blank_label(
+        __context__: &Shop,
+        shape: <Shop as HasShapeTypes>::Shape,
+    ) -> bool {
+        __context__.is_blank(shape.label)
     }
 }
 impl<Shop> IsProviderFor<ShapeCheckerComponent, Shop, ()> for CheckLabel

@@ -16,40 +16,32 @@ use cgp::prelude::*;
 pub async fn read_port(raw: &str) -> Result<u16, core::num::ParseIntError> {
     raw.parse()
 }
+#[allow(async_fn_in_trait)]
 pub trait CanParsePort: HasErrorType {
-    fn parse_port(
-        &self,
-        raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <Self as HasErrorType>::Error>,
-    >;
+    async fn parse_port(&self, raw: &str) -> Result<u16, <Self as HasErrorType>::Error>;
 }
+#[allow(async_fn_in_trait)]
 impl<__Context__> CanParsePort for __Context__
 where
     __Context__: HasErrorType,
     __Context__: PortParser<__Context__>,
 {
-    fn parse_port(
-        &self,
-        raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <Self as HasErrorType>::Error>,
-    > {
-        __Context__::parse_port(self, raw)
+    async fn parse_port(&self, raw: &str) -> Result<u16, <Self as HasErrorType>::Error> {
+        <__Context__ as PortParser<__Context__>>::parse_port(self, raw).await
     }
 }
+#[allow(async_fn_in_trait)]
 ///Provider trait for [`CanParsePort`]. A provider imports this trait's component key, [`PortParserComponent`], beside it.
 pub trait PortParser<__Context__>: IsProviderFor<PortParserComponent, __Context__, ()>
 where
     __Context__: HasErrorType,
 {
-    fn parse_port(
+    async fn parse_port(
         __context__: &__Context__,
         raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <__Context__ as HasErrorType>::Error>,
-    >;
+    ) -> Result<u16, <__Context__ as HasErrorType>::Error>;
 }
+#[allow(async_fn_in_trait)]
 impl<__Provider__, __Context__> PortParser<__Context__> for __Provider__
 where
     __Context__: HasErrorType,
@@ -59,31 +51,29 @@ where
         PortParserComponent,
     >>::Delegate: PortParser<__Context__>,
 {
-    fn parse_port(
+    async fn parse_port(
         __context__: &__Context__,
         raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <__Context__ as HasErrorType>::Error>,
-    > {
-        <__Provider__ as DelegateComponent<
+    ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
+        <<__Provider__ as DelegateComponent<
             PortParserComponent,
-        >>::Delegate::parse_port(__context__, raw)
+        >>::Delegate as PortParser<__Context__>>::parse_port(__context__, raw)
+            .await
     }
 }
 ///Component marker for [`CanParsePort`].
 pub struct PortParserComponent;
+#[allow(async_fn_in_trait)]
 impl<__Context__> PortParser<__Context__> for UseContext
 where
     __Context__: HasErrorType,
     __Context__: CanParsePort,
 {
-    fn parse_port(
+    async fn parse_port(
         __context__: &__Context__,
         raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <__Context__ as HasErrorType>::Error>,
-    > {
-        __Context__::parse_port(__context__, raw)
+    ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
+        <__Context__ as CanParsePort>::parse_port(__context__, raw).await
     }
 }
 impl<__Context__> IsProviderFor<PortParserComponent, __Context__, ()> for UseContext
@@ -91,6 +81,7 @@ where
     __Context__: HasErrorType,
     __Context__: CanParsePort,
 {}
+#[allow(async_fn_in_trait)]
 impl<__Context__, __Components__, __Path__> PortParser<__Context__>
 for RedirectLookup<__Components__, __Path__>
 where
@@ -98,15 +89,14 @@ where
     __Components__: DelegateComponent<__Path__>,
     <__Components__ as DelegateComponent<__Path__>>::Delegate: PortParser<__Context__>,
 {
-    fn parse_port(
+    async fn parse_port(
         __context__: &__Context__,
         raw: &str,
-    ) -> impl ::core::future::Future<
-        Output = Result<u16, <__Context__ as HasErrorType>::Error>,
-    > {
-        <__Components__ as DelegateComponent<
+    ) -> Result<u16, <__Context__ as HasErrorType>::Error> {
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::parse_port(__context__, raw)
+        >>::Delegate as PortParser<__Context__>>::parse_port(__context__, raw)
+            .await
     }
 }
 impl<

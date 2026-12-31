@@ -5,7 +5,7 @@ error[E0596]: cannot borrow data in a `&` reference as mutable
    | ---------------------------- in this attribute macro expansion
 ...
 29 |         self.record()
-   |         ^^^^ `__app__` is a `&` reference, so it cannot be borrowed as mutable
+   |         ^^^^ `__context__` is a `&` reference, so it cannot be borrowed as mutable
    |
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider changing this to be a mutable reference in the `impl` method and the `trait` definition

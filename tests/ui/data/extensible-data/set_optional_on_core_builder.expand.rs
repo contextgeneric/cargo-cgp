@@ -131,12 +131,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialContext {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
             },
         )
@@ -153,13 +153,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialContext {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
             },
         )
     }

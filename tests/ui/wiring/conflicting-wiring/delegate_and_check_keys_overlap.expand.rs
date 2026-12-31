@@ -19,7 +19,7 @@ where
     __Context__: Keyed<__Context__, I>,
 {
     fn key(&self, value: I) {
-        __Context__::key(self, value)
+        <__Context__ as Keyed<__Context__, I>>::key(self, value)
     }
 }
 ///Provider trait for [`CanKey`]. A provider imports this trait's component key, [`KeyedComponent`], beside it.
@@ -35,9 +35,9 @@ where
     >>::Delegate: Keyed<__Context__, I>,
 {
     fn key(__context__: &__Context__, value: I) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             KeyedComponent<I>,
-        >>::Delegate::key(__context__, value)
+        >>::Delegate as Keyed<__Context__, I>>::key(__context__, value)
     }
 }
 ///Component marker for [`CanKey`].
@@ -47,7 +47,7 @@ where
     __Context__: CanKey<I>,
 {
     fn key(__context__: &__Context__, value: I) {
-        __Context__::key(__context__, value)
+        <__Context__ as CanKey<I>>::key(__context__, value)
     }
 }
 impl<__Context__, I> IsProviderFor<KeyedComponent<I>, __Context__, (I)> for UseContext
@@ -64,9 +64,9 @@ where
     >>::Delegate: Keyed<__Context__, I>,
 {
     fn key(__context__: &__Context__, value: I) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@I)>>::Output,
-        >>::Delegate::key(__context__, value)
+        >>::Delegate as Keyed<__Context__, I>>::key(__context__, value)
     }
 }
 impl<

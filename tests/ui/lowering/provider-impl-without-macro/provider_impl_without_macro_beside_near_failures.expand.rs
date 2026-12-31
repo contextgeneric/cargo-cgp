@@ -21,7 +21,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -49,7 +49,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -63,7 +63,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -87,7 +89,7 @@ where
     __Context__: Runner<__Context__>,
 {
     fn run(&self) {
-        __Context__::run(self)
+        <__Context__ as Runner<__Context__>>::run(self)
     }
 }
 ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -101,7 +103,9 @@ where
     <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<RunnerComponent>>::Delegate::run(__context__)
+        <<__Provider__ as DelegateComponent<
+            RunnerComponent,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 ///Component marker for [`CanRun`].
@@ -111,7 +115,7 @@ where
     __Context__: CanRun,
 {
     fn run(__context__: &__Context__) {
-        __Context__::run(__context__)
+        <__Context__ as CanRun>::run(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -125,7 +129,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
 {
     fn run(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run(__context__)
     }
 }
 impl<
@@ -148,7 +154,7 @@ where
     __Context__: Shower<__Context__, Value>,
 {
     fn show(&self, value: Value) {
-        __Context__::show(self, value)
+        <__Context__ as Shower<__Context__, Value>>::show(self, value)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -167,9 +173,9 @@ where
     >>::Delegate: Shower<__Context__, Value>,
 {
     fn show(__context__: &__Context__, value: Value) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShowerComponent,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, Value>>::show(__context__, value)
     }
 }
 ///Component marker for [`CanShow`].
@@ -179,7 +185,7 @@ where
     __Context__: CanShow<Value>,
 {
     fn show(__context__: &__Context__, value: Value) {
-        __Context__::show(__context__, value)
+        <__Context__ as CanShow<Value>>::show(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<ShowerComponent, __Context__, (Value)>
@@ -197,9 +203,9 @@ where
     >>::Delegate: Shower<__Context__, Value>,
 {
     fn show(__context__: &__Context__, value: Value) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, Value>>::show(__context__, value)
     }
 }
 impl<

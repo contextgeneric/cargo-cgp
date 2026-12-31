@@ -20,7 +20,7 @@ where
     __Context__: Shower<__Context__, T>,
 {
     fn show(&self, value: T) -> String {
-        __Context__::show(self, value)
+        <__Context__ as Shower<__Context__, T>>::show(self, value)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -36,9 +36,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__, value: T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShowerComponent,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, T>>::show(__context__, value)
     }
 }
 ///Component marker for [`CanShow`].
@@ -48,7 +48,7 @@ where
     __Context__: CanShow<T>,
 {
     fn show(__context__: &__Context__, value: T) -> String {
-        __Context__::show(__context__, value)
+        <__Context__ as CanShow<T>>::show(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<ShowerComponent, __Context__, (T)> for UseContext
@@ -65,9 +65,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__, value: T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, T>>::show(__context__, value)
     }
 }
 impl<
@@ -93,7 +93,7 @@ where
     __Context__: Pricer<__Context__, T>,
 {
     fn price(&self, value: T) -> u64 {
-        __Context__::price(self, value)
+        <__Context__ as Pricer<__Context__, T>>::price(self, value)
     }
 }
 ///Provider trait for [`CanPrice`]. A provider imports this trait's component key, [`PricerComponent`], beside it.
@@ -109,9 +109,9 @@ where
     >>::Delegate: Pricer<__Context__, T>,
 {
     fn price(__context__: &__Context__, value: T) -> u64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PricerComponent,
-        >>::Delegate::price(__context__, value)
+        >>::Delegate as Pricer<__Context__, T>>::price(__context__, value)
     }
 }
 ///Component marker for [`CanPrice`].
@@ -121,7 +121,7 @@ where
     __Context__: CanPrice<T>,
 {
     fn price(__context__: &__Context__, value: T) -> u64 {
-        __Context__::price(__context__, value)
+        <__Context__ as CanPrice<T>>::price(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<PricerComponent, __Context__, (T)> for UseContext
@@ -138,9 +138,9 @@ where
     >>::Delegate: Pricer<__Context__, T>,
 {
     fn price(__context__: &__Context__, value: T) -> u64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::price(__context__, value)
+        >>::Delegate as Pricer<__Context__, T>>::price(__context__, value)
     }
 }
 impl<

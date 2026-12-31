@@ -31,7 +31,7 @@ where
     __Context__: UserLogger<__Context__>,
 {
     fn log_user(&self, user: &User) {
-        __Context__::log_user(self, user)
+        <__Context__ as UserLogger<__Context__>>::log_user(self, user)
     }
 }
 ///Provider trait for [`CanLogUser`]. A provider imports this trait's component key, [`UserLoggerComponent`], beside it.
@@ -47,9 +47,9 @@ where
     >>::Delegate: UserLogger<__Context__>,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             UserLoggerComponent,
-        >>::Delegate::log_user(__context__, user)
+        >>::Delegate as UserLogger<__Context__>>::log_user(__context__, user)
     }
 }
 ///Component marker for [`CanLogUser`].
@@ -59,7 +59,7 @@ where
     __Context__: CanLogUser,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        __Context__::log_user(__context__, user)
+        <__Context__ as CanLogUser>::log_user(__context__, user)
     }
 }
 impl<__Context__> IsProviderFor<UserLoggerComponent, __Context__, ()> for UseContext
@@ -73,9 +73,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: UserLogger<__Context__>,
 {
     fn log_user(__context__: &__Context__, user: &User) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::log_user(__context__, user)
+        >>::Delegate as UserLogger<__Context__>>::log_user(__context__, user)
     }
 }
 impl<
@@ -140,7 +140,7 @@ where
     Mall: CanFilterLog<LevelInfo>
         + for<'__log> CanLogWithContext<LevelInfo, LogEvent<'__log>>,
 {
-    fn log_user(__mall__: &Mall, user: &User) {
+    fn log_user(__context__: &Mall, user: &User) {
         {
             static __CGP_LOG_SITE: LogSite = LogSite::new(
                 "ui",
@@ -157,7 +157,7 @@ where
                     LevelInfo,
                     LogEvent<'_>,
                 >>::log_with_context(
-                    ::core::borrow::Borrow::<Mall>::borrow(&__mall__),
+                    ::core::borrow::Borrow::<Mall>::borrow(&__context__),
                     LevelInfo,
                     LogEvent {
                         site: &__CGP_LOG_SITE,

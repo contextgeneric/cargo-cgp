@@ -8,8 +8,8 @@ use cargo_cgp_module_types::{compared_types_in_text, is_context_of_alias_text};
 fn the_types_of_a_mismatch_are_read_off_its_note() {
     for (text, types) in [
         (
-            "expected associated type `<C as T>::Label`\n              found enum `__Label<u8>`",
-            Some(("<C as T>::Label", "__Label<u8>")),
+            "expected associated type `<C as T>::Label`\n              found enum `shapes_types::Label<u8>`",
+            Some(("<C as T>::Label", "shapes_types::Label<u8>")),
         ),
         (
             "        expected enum `Option<_>`\nfound associated type `<C as T>::Label` (`a::B`)",

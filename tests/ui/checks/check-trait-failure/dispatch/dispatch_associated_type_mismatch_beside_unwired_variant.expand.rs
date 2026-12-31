@@ -21,7 +21,7 @@ where
 {
     type Output = <__Context__ as Encoder<__Context__, T>>::Output;
     fn encode(&self, value: &T) -> Self::Output {
-        __Context__::encode(self, value)
+        <__Context__ as Encoder<__Context__, T>>::encode(self, value)
     }
 }
 ///Provider trait for [`CanEncode`]. A provider imports this trait's component key, [`EncoderComponent`], beside it.
@@ -41,9 +41,9 @@ where
         EncoderComponent,
     >>::Delegate as Encoder<__Context__, T>>::Output;
     fn encode(__context__: &__Context__, value: &T) -> Self::Output {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EncoderComponent,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 ///Component marker for [`CanEncode`].
@@ -154,7 +154,7 @@ where
 {
     type Output = <__Context__ as CanEncode<T>>::Output;
     fn encode(__context__: &__Context__, value: &T) -> Self::Output {
-        __Context__::encode(__context__, value)
+        <__Context__ as CanEncode<T>>::encode(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<EncoderComponent, __Context__, (T)> for UseContext
@@ -174,9 +174,9 @@ where
         <__Path__ as ConcatPath<Path!(@T)>>::Output,
     >>::Delegate as Encoder<__Context__, T>>::Output;
     fn encode(__context__: &__Context__, value: &T) -> Self::Output {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, T>>::encode(__context__, value)
     }
 }
 impl<
@@ -323,27 +323,27 @@ impl FromVariant<Symbol!("Foo")> for FooBarBaz {
     type Value = Foo;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-        value: <Self as FromVariant<Symbol!("Foo")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Foo")>>::Value,
     ) -> Self {
-        Self::Foo(value)
+        Self::Foo(__value__)
     }
 }
 impl FromVariant<Symbol!("Bar")> for FooBarBaz {
     type Value = Bar;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Bar")>,
-        value: <Self as FromVariant<Symbol!("Bar")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Bar")>>::Value,
     ) -> Self {
-        Self::Bar(value)
+        Self::Bar(__value__)
     }
 }
 impl FromVariant<Symbol!("Baz")> for FooBarBaz {
     type Value = Baz;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Baz")>,
-        value: <Self as FromVariant<Symbol!("Baz")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Baz")>>::Value,
     ) -> Self {
-        Self::Baz(value)
+        Self::Baz(__value__)
     }
 }
 ///The partial extractor for [`FooBarBaz`].
@@ -381,16 +381,16 @@ impl HasExtractor for FooBarBaz {
     type Extractor = __PartialFooBarBaz<IsPresent, IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Foo(value) => __PartialFooBarBaz::Foo(value),
-            Self::Bar(value) => __PartialFooBarBaz::Bar(value),
-            Self::Baz(value) => __PartialFooBarBaz::Baz(value),
+            Self::Foo(__value__) => __PartialFooBarBaz::Foo(__value__),
+            Self::Bar(__value__) => __PartialFooBarBaz::Bar(__value__),
+            Self::Baz(__value__) => __PartialFooBarBaz::Baz(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialFooBarBaz::Foo(value) => Self::Foo(value),
-            __PartialFooBarBaz::Bar(value) => Self::Bar(value),
-            __PartialFooBarBaz::Baz(value) => Self::Baz(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialFooBarBaz::Foo(__value__) => Self::Foo(__value__),
+            __PartialFooBarBaz::Bar(__value__) => Self::Bar(__value__),
+            __PartialFooBarBaz::Baz(__value__) => Self::Baz(__value__),
         }
     }
 }
@@ -408,9 +408,9 @@ impl HasExtractorRef for FooBarBaz {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefFooBarBaz::Foo(value),
-            Self::Bar(value) => __PartialRefFooBarBaz::Bar(value),
-            Self::Baz(value) => __PartialRefFooBarBaz::Baz(value),
+            Self::Foo(__value__) => __PartialRefFooBarBaz::Foo(__value__),
+            Self::Bar(__value__) => __PartialRefFooBarBaz::Bar(__value__),
+            Self::Baz(__value__) => __PartialRefFooBarBaz::Baz(__value__),
         }
     }
 }
@@ -428,9 +428,9 @@ impl HasExtractorMut for FooBarBaz {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefFooBarBaz::Foo(value),
-            Self::Bar(value) => __PartialRefFooBarBaz::Bar(value),
-            Self::Baz(value) => __PartialRefFooBarBaz::Baz(value),
+            Self::Foo(__value__) => __PartialRefFooBarBaz::Foo(__value__),
+            Self::Bar(__value__) => __PartialRefFooBarBaz::Bar(__value__),
+            Self::Baz(__value__) => __PartialRefFooBarBaz::Baz(__value__),
         }
     }
 }
@@ -452,14 +452,18 @@ for __PartialFooBarBaz<IsPresent, __F1__, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialFooBarBaz::Foo(value) => Ok(value),
-            __PartialFooBarBaz::Bar(value) => Err(__PartialFooBarBaz::Bar(value)),
-            __PartialFooBarBaz::Baz(value) => Err(__PartialFooBarBaz::Baz(value)),
+            __PartialFooBarBaz::Foo(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialFooBarBaz::Bar(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Bar(__value__))
+            }
+            __PartialFooBarBaz::Baz(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Baz(__value__))
+            }
         }
     }
 }
@@ -470,14 +474,18 @@ for __PartialFooBarBaz<__F0__, IsPresent, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Bar")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Bar")>>::Value,
         <Self as ExtractField<Symbol!("Bar")>>::Remainder,
     > {
         match self {
-            __PartialFooBarBaz::Foo(value) => Err(__PartialFooBarBaz::Foo(value)),
-            __PartialFooBarBaz::Bar(value) => Ok(value),
-            __PartialFooBarBaz::Baz(value) => Err(__PartialFooBarBaz::Baz(value)),
+            __PartialFooBarBaz::Foo(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Foo(__value__))
+            }
+            __PartialFooBarBaz::Bar(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialFooBarBaz::Baz(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Baz(__value__))
+            }
         }
     }
 }
@@ -488,14 +496,18 @@ for __PartialFooBarBaz<__F0__, __F1__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Baz")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Baz")>>::Value,
         <Self as ExtractField<Symbol!("Baz")>>::Remainder,
     > {
         match self {
-            __PartialFooBarBaz::Foo(value) => Err(__PartialFooBarBaz::Foo(value)),
-            __PartialFooBarBaz::Bar(value) => Err(__PartialFooBarBaz::Bar(value)),
-            __PartialFooBarBaz::Baz(value) => Ok(value),
+            __PartialFooBarBaz::Foo(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Foo(__value__))
+            }
+            __PartialFooBarBaz::Bar(__value__) => {
+                ::core::result::Result::Err(__PartialFooBarBaz::Bar(__value__))
+            }
+            __PartialFooBarBaz::Baz(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -511,14 +523,20 @@ for __PartialRefFooBarBaz<'__a__, __R__, IsPresent, __F1__, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialRefFooBarBaz::Foo(value) => Ok(value),
-            __PartialRefFooBarBaz::Bar(value) => Err(__PartialRefFooBarBaz::Bar(value)),
-            __PartialRefFooBarBaz::Baz(value) => Err(__PartialRefFooBarBaz::Baz(value)),
+            __PartialRefFooBarBaz::Foo(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefFooBarBaz::Bar(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Bar(__value__))
+            }
+            __PartialRefFooBarBaz::Baz(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Baz(__value__))
+            }
         }
     }
 }
@@ -534,14 +552,20 @@ for __PartialRefFooBarBaz<'__a__, __R__, __F0__, IsPresent, __F2__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Bar")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Bar")>>::Value,
         <Self as ExtractField<Symbol!("Bar")>>::Remainder,
     > {
         match self {
-            __PartialRefFooBarBaz::Foo(value) => Err(__PartialRefFooBarBaz::Foo(value)),
-            __PartialRefFooBarBaz::Bar(value) => Ok(value),
-            __PartialRefFooBarBaz::Baz(value) => Err(__PartialRefFooBarBaz::Baz(value)),
+            __PartialRefFooBarBaz::Foo(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Foo(__value__))
+            }
+            __PartialRefFooBarBaz::Bar(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefFooBarBaz::Baz(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Baz(__value__))
+            }
         }
     }
 }
@@ -557,14 +581,20 @@ for __PartialRefFooBarBaz<'__a__, __R__, __F0__, __F1__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Baz")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Baz")>>::Value,
         <Self as ExtractField<Symbol!("Baz")>>::Remainder,
     > {
         match self {
-            __PartialRefFooBarBaz::Foo(value) => Err(__PartialRefFooBarBaz::Foo(value)),
-            __PartialRefFooBarBaz::Bar(value) => Err(__PartialRefFooBarBaz::Bar(value)),
-            __PartialRefFooBarBaz::Baz(value) => Ok(value),
+            __PartialRefFooBarBaz::Foo(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Foo(__value__))
+            }
+            __PartialRefFooBarBaz::Bar(__value__) => {
+                ::core::result::Result::Err(__PartialRefFooBarBaz::Bar(__value__))
+            }
+            __PartialRefFooBarBaz::Baz(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }

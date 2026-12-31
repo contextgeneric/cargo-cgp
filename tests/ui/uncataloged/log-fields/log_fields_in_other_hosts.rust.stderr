@@ -73,13 +73,13 @@ help: the trait `LogValue` is not implemented for `Item`
    = note: required because it appears within the type `&Item`
    = note: required for the cast from `&&Item` to `&dyn LogValue`
 
-error[E0277]: the trait bound `__Price<<__Context__ as HasRateType>::Rate>: LogValue` is not satisfied
+error[E0277]: the trait bound `ports_types::Price<<__Context__ as HasRateType>::Rate>: LogValue` is not satisfied
   --> src/main.rs:64:17
    |
 64 |         log_info!(price = price; "price");
    |                 ^ unsatisfied trait bound
    |
-help: the trait `LogValue` is not implemented for `__Price<<__Context__ as HasRateType>::Rate>`
+help: the trait `LogValue` is not implemented for `ports_types::Price<<__Context__ as HasRateType>::Rate>`
   --> src/main.rs:55:5
    |
 55 |     pub struct Price {
@@ -94,8 +94,8 @@ help: the trait `LogValue` is not implemented for `__Price<<__Context__ as HasRa
              Arguments<'_>
              Box<T>
            and 33 others
-   = note: required for `&__Price<<__Context__ as HasRateType>::Rate>` to implement `LogValue`
-   = note: required because it appears within the type `&__Price<<__Context__ as HasRateType>::Rate>`
-   = note: required for the cast from `&&__Price<<__Context__ as HasRateType>::Rate>` to `&dyn LogValue`
+   = note: required for `&ports_types::Price<<__Context__ as HasRateType>::Rate>` to implement `LogValue`
+   = note: required because it appears within the type `&ports_types::Price<<__Context__ as HasRateType>::Rate>`
+   = note: required for the cast from `&&ports_types::Price<<__Context__ as HasRateType>::Rate>` to `&dyn LogValue`
 
 For more information about this error, try `rustc --explain E0277`.

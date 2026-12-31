@@ -17,7 +17,6 @@ help: the trait `Greeter<__Context__>` is conditionally implemented for `GreetNa
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 26 | / impl Greeter {
 27 | |     fn greet(&self, #[implicit] name: &str) -> Mark {
 28 | |         println!("Hello, {name}!");
@@ -66,7 +65,6 @@ help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally 
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: 'static`
 26 | / impl Greeter {
 27 | |     fn greet(&self, #[implicit] name: &str) -> Mark {
 28 | |         println!("Hello, {name}!");

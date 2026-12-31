@@ -34,7 +34,7 @@ where
     __Context__: Loader<__Context__>,
 {
     fn load(&self) -> Result<String, <Self as HasErrorType>::Error> {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__>>::load(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -56,7 +56,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -69,7 +71,7 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad>::load(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -87,7 +89,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::load(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 impl<
@@ -112,7 +116,7 @@ where
     __Context__: Saver<__Context__>,
 {
     fn save(&self) -> Result<(), <Self as HasErrorType>::Error> {
-        __Context__::save(self)
+        <__Context__ as Saver<__Context__>>::save(self)
     }
 }
 ///Provider trait for [`CanSave`]. A provider imports this trait's component key, [`SaverComponent`], beside it.
@@ -134,7 +138,9 @@ where
     fn save(
         __context__: &__Context__,
     ) -> Result<(), <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<SaverComponent>>::Delegate::save(__context__)
+        <<__Provider__ as DelegateComponent<
+            SaverComponent,
+        >>::Delegate as Saver<__Context__>>::save(__context__)
     }
 }
 ///Component marker for [`CanSave`].
@@ -147,7 +153,7 @@ where
     fn save(
         __context__: &__Context__,
     ) -> Result<(), <__Context__ as HasErrorType>::Error> {
-        __Context__::save(__context__)
+        <__Context__ as CanSave>::save(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SaverComponent, __Context__, ()> for UseContext
@@ -165,7 +171,9 @@ where
     fn save(
         __context__: &__Context__,
     ) -> Result<(), <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::save(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Saver<__Context__>>::save(__context__)
     }
 }
 impl<

@@ -136,12 +136,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("title")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.title,
             __PartialPage {
-                title: value,
+                title: __value__,
                 body: self.body,
             },
         )
@@ -158,13 +158,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("body")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.body,
             __PartialPage {
                 title: self.title,
-                body: value,
+                body: __value__,
             },
         )
     }

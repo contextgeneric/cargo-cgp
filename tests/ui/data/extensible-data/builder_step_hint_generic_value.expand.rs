@@ -199,12 +199,12 @@ for __PartialPage<__M1__, __F1__, __F2__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("title")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.title,
             __PartialPage {
-                title: value,
+                title: __value__,
                 body: self.body,
                 notes: self.notes,
                 size: self.size,
@@ -226,13 +226,13 @@ for __PartialPage<__F0__, __M1__, __F2__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("body")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.body,
             __PartialPage {
                 title: self.title,
-                body: value,
+                body: __value__,
                 notes: self.notes,
                 size: self.size,
             },
@@ -253,14 +253,14 @@ for __PartialPage<__F0__, __F1__, __M1__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("notes")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.notes,
             __PartialPage {
                 title: self.title,
                 body: self.body,
-                notes: value,
+                notes: __value__,
                 size: self.size,
             },
         )
@@ -280,7 +280,7 @@ for __PartialPage<__F0__, __F1__, __F2__, __M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("size")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.size,
@@ -288,7 +288,7 @@ for __PartialPage<__F0__, __F1__, __F2__, __M1__> {
                 title: self.title,
                 body: self.body,
                 notes: self.notes,
-                size: value,
+                size: __value__,
             },
         )
     }

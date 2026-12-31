@@ -95,9 +95,9 @@ for __PartialApp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("cache")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.cache, __PartialApp { cache: value })
+        (self.cache, __PartialApp { cache: __value__ })
     }
 }
 impl HasField<Symbol!("cache")> for __PartialApp<IsPresent> {
@@ -130,7 +130,7 @@ where
     __Context__: Auditor<__Context__>,
 {
     fn audit(&self) -> usize {
-        __Context__::audit(self)
+        <__Context__ as Auditor<__Context__>>::audit(self)
     }
 }
 ///Provider trait for [`CanAudit`]. A provider imports this trait's component key, [`AuditorComponent`], beside it.
@@ -146,9 +146,9 @@ where
     >>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__) -> usize {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AuditorComponent,
-        >>::Delegate::audit(__context__)
+        >>::Delegate as Auditor<__Context__>>::audit(__context__)
     }
 }
 ///Component marker for [`CanAudit`].
@@ -158,7 +158,7 @@ where
     __Context__: CanAudit,
 {
     fn audit(__context__: &__Context__) -> usize {
-        __Context__::audit(__context__)
+        <__Context__ as CanAudit>::audit(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AuditorComponent, __Context__, ()> for UseContext
@@ -172,7 +172,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Auditor<__Context__>,
 {
     fn audit(__context__: &__Context__) -> usize {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::audit(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Auditor<__Context__>>::audit(__context__)
     }
 }
 impl<

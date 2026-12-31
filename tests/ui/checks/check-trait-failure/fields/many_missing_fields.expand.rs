@@ -22,7 +22,7 @@ where
     __Context__: Summer<__Context__>,
 {
     fn sum(&self) -> u64 {
-        __Context__::sum(self)
+        <__Context__ as Summer<__Context__>>::sum(self)
     }
 }
 ///Provider trait for [`CanSum`]. A provider imports this trait's component key, [`SummerComponent`], beside it.
@@ -36,7 +36,9 @@ where
     <__Provider__ as DelegateComponent<SummerComponent>>::Delegate: Summer<__Context__>,
 {
     fn sum(__context__: &__Context__) -> u64 {
-        <__Provider__ as DelegateComponent<SummerComponent>>::Delegate::sum(__context__)
+        <<__Provider__ as DelegateComponent<
+            SummerComponent,
+        >>::Delegate as Summer<__Context__>>::sum(__context__)
     }
 }
 ///Component marker for [`CanSum`].
@@ -46,7 +48,7 @@ where
     __Context__: CanSum,
 {
     fn sum(__context__: &__Context__) -> u64 {
-        __Context__::sum(__context__)
+        <__Context__ as CanSum>::sum(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SummerComponent, __Context__, ()> for UseContext
@@ -60,7 +62,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Summer<__Context__>,
 {
     fn sum(__context__: &__Context__) -> u64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::sum(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Summer<__Context__>>::sum(__context__)
     }
 }
 impl<

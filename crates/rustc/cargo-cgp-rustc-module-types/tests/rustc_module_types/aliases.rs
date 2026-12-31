@@ -22,7 +22,7 @@ fn check(items: &str, expected: &[(&str, Option<(&str, usize)>)]) {
 }
 
 // Property: the alias of a module's type is recognized, for a public type, a private one, and a
-//   type alias of the module. No other item of the module is one: the hidden item, the trait, and a
+//   type alias of the module. No other item of the module is one: the inner item, the trait, and a
 //   type that holds no abstract type.
 #[test]
 fn each_type_that_takes_the_context_has_an_alias() {
@@ -44,7 +44,7 @@ fn each_type_that_takes_the_context_has_an_alias() {
             ("slot_types::Units", Some(("Units", 0))),
             ("slot_types::Hidden", Some(("Hidden", 0))),
             ("slot_types::Marker", None),
-            ("slot_types::__Slot", None),
+            ("slot_types::slot_types_types::Slot", None),
             ("slot_types::HasSlotTypes", None),
         ],
     );
@@ -82,7 +82,7 @@ fn the_parameters_after_the_context_are_counted() {
 }
 
 // Concern: an alias that the program writes itself can have the very form of a module's, with a
-//   parameter `Context` and the hidden item behind it.
+//   parameter `Context` and the inner item behind it.
 // Handled: the macro did not write it.
 #[test]
 fn an_alias_of_the_programs_own_is_no_module_type() {
@@ -93,7 +93,7 @@ fn an_alias_of_the_programs_own_is_no_module_type() {
             use super::HasUnitType;
             pub struct Slot { pub unit: Unit }
         }
-        pub type Place<Context> = slot_types::__Slot<<Context as HasUnitType>::Unit>;
+        pub type Place<Context> = slot_types::slot_types_types::Slot<<Context as HasUnitType>::Unit>;
         pub type Renamed<Context> = slot_types::Slot<Context>;
         pub type Units<Context> = Vec<<Context as HasUnitType>::Unit>;
         macro_rules! aliased { ($name:ident) => {

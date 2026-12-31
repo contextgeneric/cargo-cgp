@@ -2,12 +2,12 @@ error[E0308]: mismatched types
   --> src/main.rs:57:23
    |
 57 |         self.is_blank(shape.label)
-   |              -------- ^^^^^^^^^^^ expected associated type, found `__Label<<Shop as HasNameType>::Name>`
+   |              -------- ^^^^^^^^^^^ expected associated type, found `Label<<Shop as HasNameType>::Name>`
    |              |
    |              arguments to this method are incorrect
    |
    = note: expected associated type `<Shop as shape_types::HasShapeTypes>::Label`
-                         found enum `__Label<<Shop as HasNameType>::Name>`
+                         found enum `shape_types::shape_types_types::Label<<Shop as HasNameType>::Name>`
 note: method defined here
   --> src/main.rs:39:8
    |
@@ -15,9 +15,9 @@ note: method defined here
 38 | #[use_type(HasShapeTypes.{open Label})]
 39 | pub fn is_blank(&self, label: Label) -> bool {
    |        ^^^^^^^^        ------------
-help: consider constraining the associated type `<Shop as shape_types::HasShapeTypes>::Label` to `__Label<<Shop as HasNameType>::Name>`
+help: consider constraining the associated type `<Shop as shape_types::HasShapeTypes>::Label` to `shape_types::shape_types_types::Label<<Shop as HasNameType>::Name>`
    |
-52 | #[cgp_impl(new CheckLabel)]<Label = __Label<<Shop as HasNameType>::Name>>
-   |                            ++++++++++++++++++++++++++++++++++++++++++++++
+52 | #[cgp_impl(new CheckLabel)]<Label = shape_types::shape_types_types::Label<<Shop as HasNameType>::Name>>
+   |                            ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 For more information about this error, try `rustc --explain E0308`.

@@ -10,10 +10,14 @@ use std::prelude::rust_2024::*;
 use cgp::prelude::*;
 mod boxes {
     #[doc(hidden)]
-    pub struct __Boxed<T> {
-        pub item: T,
+    pub mod boxes_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Boxed<T> {
+            pub item: T,
+        }
     }
-    pub type Boxed<Context, T> = __Boxed<T>;
+    pub type Boxed<Context, T> = boxes_types::Boxed<T>;
     ///The trait for the `boxes` module.
     pub trait Boxes<T> {
         ///The `Boxed` type.

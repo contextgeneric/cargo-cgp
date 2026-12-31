@@ -34,13 +34,13 @@ where
     __Context__: NamesGetter<__Context__>,
 {
     fn first(&self) -> String {
-        __Context__::first(self)
+        <__Context__ as NamesGetter<__Context__>>::first(self)
     }
     fn age(&self) -> u8 {
-        __Context__::age(self)
+        <__Context__ as NamesGetter<__Context__>>::age(self)
     }
     fn last(&self) -> Option<String> {
-        __Context__::last(self)
+        <__Context__ as NamesGetter<__Context__>>::last(self)
     }
 }
 ///Provider trait for [`HasNames`]. A provider imports this trait's component key, [`NamesGetterComponent`], beside it.
@@ -60,19 +60,19 @@ where
     >>::Delegate: NamesGetter<__Context__>,
 {
     fn first(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NamesGetterComponent,
-        >>::Delegate::first(__context__)
+        >>::Delegate as NamesGetter<__Context__>>::first(__context__)
     }
     fn age(__context__: &__Context__) -> u8 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NamesGetterComponent,
-        >>::Delegate::age(__context__)
+        >>::Delegate as NamesGetter<__Context__>>::age(__context__)
     }
     fn last(__context__: &__Context__) -> Option<String> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NamesGetterComponent,
-        >>::Delegate::last(__context__)
+        >>::Delegate as NamesGetter<__Context__>>::last(__context__)
     }
 }
 ///Component marker for [`HasNames`].
@@ -82,13 +82,13 @@ where
     __Context__: HasNames,
 {
     fn first(__context__: &__Context__) -> String {
-        __Context__::first(__context__)
+        <__Context__ as HasNames>::first(__context__)
     }
     fn age(__context__: &__Context__) -> u8 {
-        __Context__::age(__context__)
+        <__Context__ as HasNames>::age(__context__)
     }
     fn last(__context__: &__Context__) -> Option<String> {
-        __Context__::last(__context__)
+        <__Context__ as HasNames>::last(__context__)
     }
 }
 impl<__Context__> IsProviderFor<NamesGetterComponent, __Context__, ()> for UseContext
@@ -102,13 +102,19 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: NamesGetter<__Context__>,
 {
     fn first(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::first(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as NamesGetter<__Context__>>::first(__context__)
     }
     fn age(__context__: &__Context__) -> u8 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::age(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as NamesGetter<__Context__>>::age(__context__)
     }
     fn last(__context__: &__Context__) -> Option<String> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::last(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as NamesGetter<__Context__>>::last(__context__)
     }
 }
 impl<

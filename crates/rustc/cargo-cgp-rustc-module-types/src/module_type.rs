@@ -1,7 +1,7 @@
 //! Reading the types of a `#[cgp_module]` from the compiler.
 
 use cargo_cgp_facts::HasDefIdType;
-use cargo_cgp_item_names::{CGP_MODULE_MACRO, MODULE_TYPE_HIDDEN_PREFIX};
+use cargo_cgp_item_names::{CGP_MODULE_MACRO, INNER_MODULE_ENDING};
 use cargo_cgp_module_types::{
     ModuleAlias, ModuleAliasReader, ModuleAliasReaderComponent, ModuleType, ModuleTypeLister,
     ModuleTypeListerComponent,
@@ -14,17 +14,15 @@ use rustc_middle::ty::{GenericParamDefKind, TyCtxt};
 use rustc_span::def_id::{DefId, LocalModId};
 
 /// Whether `#[cgp_module]` wrote `item`, the trait of a module or the alias of one of its types.
-/// The macro keeps the program's own tokens for a hidden item, so that one does not count.
+/// The macro keeps the program's own tokens for an inner item, so that one does not count.
 fn is_written_by_cgp_module(tcx: TyCtxt<'_>, item: DefId) -> bool {
     is_from_macro_of_cgp(tcx, tcx.def_span(item), |name| name == CGP_MODULE_MACRO)
 }
 
-/// The struct or enum that `module` declares under `name`.
-fn data_type_in(tcx: TyCtxt<'_>, module: DefId, name: &str) -> Option<DefId> {
-    let is_named = |&item: &DefId| {
-        matches!(tcx.def_kind(item), DefKind::Struct | DefKind::Enum)
-            && tcx.item_name(item).as_str() == name
-    };
+/// The item of a kind in `kinds` that `module` declares under `name`.
+fn item_in(tcx: TyCtxt<'_>, module: DefId, kinds: &[DefKind], name: &str) -> Option<DefId> {
+    let is_named =
+        |&item: &DefId| kinds.contains(&tcx.def_kind(item)) && tcx.item_name(item).as_str() == name;
     match module.as_local() {
         Some(local) => tcx
             .hir_get_module(LocalModId::new_unchecked(local))
@@ -43,8 +41,7 @@ fn data_type_in(tcx: TyCtxt<'_>, module: DefId, name: &str) -> Option<DefId> {
 }
 
 /// Lists the types from the traits that the macro wrote. Each associated type of such a trait is a
-/// type of its module, and the hidden item stands in the module too, under the name with the
-/// macro's prefix.
+/// type of its module, and the inner item of that name stands in the module inside it.
 #[cgp_impl(new ScanModuleTraits)]
 #[uses(HasTcx<'tcx>)]
 impl<'tcx> ModuleTypeLister {
@@ -53,6 +50,13 @@ impl<'tcx> ModuleTypeLister {
         let of_module = |&trait_did: &DefId| is_written_by_cgp_module(tcx, trait_did);
         let mut types = Vec::new();
         for trait_did in tcx.all_traits_including_private().filter(of_module) {
+            let module = tcx.parent(trait_did);
+            let module_name = tcx.item_name(module).to_string();
+            let inner_name = format!("{module_name}{INNER_MODULE_ENDING}");
+            // A module whose types all stand without parameters has no inner one.
+            let Some(inner_module) = item_in(tcx, module, &[DefKind::Mod], &inner_name) else {
+                continue;
+            };
             let items = tcx.associated_items(trait_did).in_definition_order();
             // The type that a function's `impl Trait` stands for is an associated type without a
             // name.
@@ -60,13 +64,13 @@ impl<'tcx> ModuleTypeLister {
                 .filter(|item| item.is_type())
                 .filter_map(|item| item.opt_name())
             {
-                let hidden = format!("{MODULE_TYPE_HIDDEN_PREFIX}{name}");
-                if let Some(hidden) = data_type_in(tcx, tcx.parent(trait_did), &hidden) {
+                let kinds = [DefKind::Struct, DefKind::Enum];
+                if let Some(item) = item_in(tcx, inner_module, &kinds, name.as_str()) {
                     types.push(ModuleType {
                         name: name.to_string(),
-                        module_name: tcx.item_name(tcx.parent(trait_did)).to_string(),
+                        module_name: module_name.clone(),
                         trait_path: tcx.def_path_str(trait_did),
-                        hidden_path: tcx.def_path_str(hidden),
+                        inner_path: tcx.def_path_str(item),
                     });
                 }
             }

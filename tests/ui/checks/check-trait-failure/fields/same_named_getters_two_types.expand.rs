@@ -48,7 +48,7 @@ where
     __Context__: HeightDescriber<__Context__>,
 {
     fn describe_height(&self) -> String {
-        __Context__::describe_height(self)
+        <__Context__ as HeightDescriber<__Context__>>::describe_height(self)
     }
 }
 ///Provider trait for [`CanDescribeHeight`]. A provider imports this trait's component key, [`HeightDescriberComponent`], beside it.
@@ -66,9 +66,9 @@ where
     >>::Delegate: HeightDescriber<__Context__>,
 {
     fn describe_height(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HeightDescriberComponent,
-        >>::Delegate::describe_height(__context__)
+        >>::Delegate as HeightDescriber<__Context__>>::describe_height(__context__)
     }
 }
 ///Component marker for [`CanDescribeHeight`].
@@ -78,7 +78,7 @@ where
     __Context__: CanDescribeHeight,
 {
     fn describe_height(__context__: &__Context__) -> String {
-        __Context__::describe_height(__context__)
+        <__Context__ as CanDescribeHeight>::describe_height(__context__)
     }
 }
 impl<__Context__> IsProviderFor<HeightDescriberComponent, __Context__, ()> for UseContext
@@ -94,9 +94,9 @@ where
     >>::Delegate: HeightDescriber<__Context__>,
 {
     fn describe_height(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::describe_height(__context__)
+        >>::Delegate as HeightDescriber<__Context__>>::describe_height(__context__)
     }
 }
 impl<

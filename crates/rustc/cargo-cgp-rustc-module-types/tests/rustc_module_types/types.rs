@@ -4,8 +4,8 @@ use cargo_cgp_module_types::{CanListModuleTypes as _, ModuleType};
 
 use crate::rustc_module_types::support::with_items;
 
-/// The type `name`, by the paths of its trait and of its hidden item.
-fn module_type(name: &str, trait_path: &str, hidden_path: &str) -> ModuleType {
+/// The type `name`, by the paths of its trait and of its inner item.
+fn module_type(name: &str, trait_path: &str, inner_path: &str) -> ModuleType {
     let module_name = trait_path
         .rsplit("::")
         .nth(1)
@@ -14,7 +14,7 @@ fn module_type(name: &str, trait_path: &str, hidden_path: &str) -> ModuleType {
         name: name.to_owned(),
         module_name: module_name.to_owned(),
         trait_path: trait_path.to_owned(),
-        hidden_path: hidden_path.to_owned(),
+        inner_path: inner_path.to_owned(),
     }
 }
 
@@ -30,7 +30,7 @@ fn check(items: &str, expected: &[ModuleType]) {
 }
 
 // Property: each public struct and enum of a module that holds an abstract type is listed, with the
-//   paths of the module's trait and of the hidden item. The trait's name can come from the
+//   paths of the module's trait and of the inner item. The trait's name can come from the
 //   attribute or from the module.
 #[test]
 fn the_public_structs_and_enums_of_a_module_are_listed() {
@@ -51,20 +51,32 @@ fn the_public_structs_and_enums_of_a_module_are_listed() {
     check(
         items,
         &[
-            module_type("Slot", "slot_types::HasSlotTypes", "slot_types::__Slot"),
-            module_type("Row", "slot_types::HasSlotTypes", "slot_types::__Row"),
-            module_type("Amount", "transfers::Transfers", "transfers::__Amount"),
+            module_type(
+                "Slot",
+                "slot_types::HasSlotTypes",
+                "slot_types::slot_types_types::Slot",
+            ),
+            module_type(
+                "Row",
+                "slot_types::HasSlotTypes",
+                "slot_types::slot_types_types::Row",
+            ),
+            module_type(
+                "Amount",
+                "transfers::Transfers",
+                "transfers::transfers_types::Amount",
+            ),
         ],
     );
 }
 
-// Property: a type of a module without a hidden item of its own is left out: one that holds no
+// Property: a type of a module without an inner item of its own is left out: one that holds no
 //   abstract type, a private one, and a type alias.
 // Concern: a function that returns `impl Trait`, or an `async` one, gives the trait an associated
 //   type of the compiler's own, which has no name.
 // Handled: only an associated type with a name is read.
 #[test]
-fn a_type_without_a_public_hidden_item_is_left_out() {
+fn a_type_without_a_public_inner_item_is_left_out() {
     let items = "
         #[cgp_module(HasSlotTypes)]
         #[use_type(HasUnitType.Unit)]
@@ -96,14 +108,32 @@ fn the_paths_of_a_generic_type_have_no_arguments() {
     check(
         items,
         &[
-            module_type("Tag", "tags::Tags", "tags::__Tag"),
-            module_type("Tagged", "tags::Tags", "tags::__Tagged"),
+            module_type("Tag", "tags::Tags", "tags::tags_types::Tag"),
+            module_type("Tagged", "tags::Tags", "tags::tags_types::Tagged"),
         ],
     );
 }
 
+// Concern: the compiler prints a raw name with its `r#`, which no longer name can hold.
+// Handled: the inner module is looked up by the name alone.
+#[test]
+fn a_module_with_a_raw_name_is_read() {
+    let items = "
+        #[cgp_module(HasSlotTypes)]
+        #[use_type(HasUnitType.Unit)]
+        pub mod r#type { use super::HasUnitType; pub struct Slot(pub Unit); }";
+    with_items(items, |cx| {
+        let paths: Vec<String> = cx
+            .module_types()
+            .into_iter()
+            .map(|ty| ty.inner_path)
+            .collect();
+        assert_eq!(paths, ["r#type::type_types::Slot"]);
+    });
+}
+
 // Concern: two modules can declare a type of one name, and even a trait of one name.
-// Handled: the paths tell them apart, and each trait gets the hidden item of its own module.
+// Handled: the paths tell them apart, and each trait gets the inner item of its own module.
 #[test]
 fn types_that_share_a_name_are_told_apart() {
     let module = |outer: &str| {
@@ -124,7 +154,7 @@ fn types_that_share_a_name_are_told_apart() {
         module_type(
             "Slot",
             &format!("{outer}::slot_types::HasSlotTypes"),
-            &format!("{outer}::slot_types::__Slot"),
+            &format!("{outer}::slot_types::slot_types_types::Slot"),
         )
     });
     check(&(module("shop") + &module("mall")), &expected);
@@ -133,7 +163,7 @@ fn types_that_share_a_name_are_told_apart() {
 // Property: a module is known by the definition of its macro. One under a renaming import counts,
 //   and so does one that a macro of the program writes.
 // Concern: a trait that the program writes itself can have an associated type beside a struct of
-//   its name with two underscores.
+//   its name in a module called as the inner one.
 // Handled: no macro of CGP wrote the trait, so its type is left out.
 #[test]
 fn a_module_is_known_by_its_macro() {
@@ -151,17 +181,21 @@ fn a_module_is_known_by_its_macro() {
         }
 
         pub mod by_hand {
-            pub struct __Third;
+            pub mod by_hand_types { pub struct Third; }
             pub trait HasThird { type Third; }
         }";
     check(
         items,
         &[
-            module_type("First", "first_types::HasFirst", "first_types::__First"),
+            module_type(
+                "First",
+                "first_types::HasFirst",
+                "first_types::first_types_types::First",
+            ),
             module_type(
                 "Second",
                 "second_types::HasSecond",
-                "second_types::__Second",
+                "second_types::second_types_types::Second",
             ),
         ],
     );

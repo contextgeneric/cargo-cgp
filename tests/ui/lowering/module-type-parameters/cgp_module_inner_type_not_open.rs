@@ -1,8 +1,8 @@
 //! A `#[cgp_fn]` opens the module type `Shape` and passes its field, a `Label` of the same module,
 //! to a function that takes a `Label`. The function does not open `Label`, so rustc's `E0308` sets
-//! the associated type `HasShapeTypes::Label` against the hidden enum `__Label` behind it.
-//! `[CGP-E073]` must say that `Label` is not open there, and the `help` must open it. `__Label`, a
-//! name that the program does not write, must not appear.
+//! the associated type `HasShapeTypes::Label` against the enum behind it, which the macro
+//! puts into a module of its own. `[CGP-E073]` must say that `Label` is not open there, and the
+//! `help` must open it. The path of that module, which the program does not write, must not appear.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
 

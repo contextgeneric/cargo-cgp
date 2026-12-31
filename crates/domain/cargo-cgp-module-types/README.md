@@ -9,13 +9,13 @@ them.**
 
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and
 `#[cgp_module]` gives a group of functions the types that they share. A struct `Label` of such a
-module becomes three items: a hidden `__Label<Name>`, an alias `Label<Context>` of it, and an
-associated type `Label` of the module's trait. When a body uses the type in a wrong way, the
-compiler's error names these items, and the program has only `Label`. This crate decides which
-mistake such an error is about, and says it in the program's own terms.
+module `shapes` becomes three items: an inner `shapes_types::Label<Name>`, an alias `Label<Context>`
+of it, and an associated type `Label` of the module's trait. When a body uses the type in a wrong
+way, the compiler's error names these items, and the program has only `Label`. This crate decides
+which mistake such an error is about, and says it in the program's own terms.
 
 A function that uses `Label` without opening it is one of them. The compiler then compares the
-associated type with the hidden item, as if they were two types, and the decision needs no more than
+associated type with the inner item, as if they were two types, and the decision needs no more than
 its text, the contexts of the function, and a list of the program's module types:
 
 ```rust
@@ -37,7 +37,7 @@ impl ModuleTypeLister {
             name: "Label".to_owned(),
             module_name: "shapes".to_owned(),
             trait_path: "shapes::HasShapeTypes".to_owned(),
-            hidden_path: "shapes::__Label".to_owned(),
+            inner_path: "shapes::shapes_types::Label".to_owned(),
         }]
     }
 }
@@ -64,7 +64,7 @@ delegate_components! {
 let mistake = Program.classify_module_type_not_open(
     "the call of is_blank",
     "&<__Context__ as shapes::HasShapeTypes>::Label",
-    "&shapes::__Label<<__Context__ as HasName>::Name>",
+    "&shapes::shapes_types::Label<<__Context__ as HasName>::Name>",
 );
 assert_eq!(
     HelpModuleTypeNotOpen::class_helps(&(), &mistake.expect("the two are one type")),

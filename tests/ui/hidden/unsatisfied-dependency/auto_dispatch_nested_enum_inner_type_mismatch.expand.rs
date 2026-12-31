@@ -174,18 +174,18 @@ impl FromVariant<Symbol!("Line")> for Group {
     type Value = Line;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-        value: <Self as FromVariant<Symbol!("Line")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Line")>>::Value,
     ) -> Self {
-        Self::Line(value)
+        Self::Line(__value__)
     }
 }
 impl FromVariant<Symbol!("Dot")> for Group {
     type Value = Dot;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-        value: <Self as FromVariant<Symbol!("Dot")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Dot")>>::Value,
     ) -> Self {
-        Self::Dot(value)
+        Self::Dot(__value__)
     }
 }
 ///The partial extractor for [`Group`].
@@ -209,14 +209,14 @@ impl HasExtractor for Group {
     type Extractor = __PartialGroup<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Line(value) => __PartialGroup::Line(value),
-            Self::Dot(value) => __PartialGroup::Dot(value),
+            Self::Line(__value__) => __PartialGroup::Line(__value__),
+            Self::Dot(__value__) => __PartialGroup::Dot(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialGroup::Line(value) => Self::Line(value),
-            __PartialGroup::Dot(value) => Self::Dot(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialGroup::Line(__value__) => Self::Line(__value__),
+            __PartialGroup::Dot(__value__) => Self::Dot(__value__),
         }
     }
 }
@@ -228,8 +228,8 @@ impl HasExtractorRef for Group {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefGroup::Line(value),
-            Self::Dot(value) => __PartialRefGroup::Dot(value),
+            Self::Line(__value__) => __PartialRefGroup::Line(__value__),
+            Self::Dot(__value__) => __PartialRefGroup::Dot(__value__),
         }
     }
 }
@@ -241,8 +241,8 @@ impl HasExtractorMut for Group {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefGroup::Line(value),
-            Self::Dot(value) => __PartialRefGroup::Dot(value),
+            Self::Line(__value__) => __PartialRefGroup::Line(__value__),
+            Self::Dot(__value__) => __PartialRefGroup::Dot(__value__),
         }
     }
 }
@@ -264,13 +264,15 @@ for __PartialGroup<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialGroup::Line(value) => Ok(value),
-            __PartialGroup::Dot(value) => Err(__PartialGroup::Dot(value)),
+            __PartialGroup::Line(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialGroup::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialGroup::Dot(__value__))
+            }
         }
     }
 }
@@ -281,13 +283,15 @@ for __PartialGroup<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialGroup::Line(value) => Err(__PartialGroup::Line(value)),
-            __PartialGroup::Dot(value) => Ok(value),
+            __PartialGroup::Line(__value__) => {
+                ::core::result::Result::Err(__PartialGroup::Line(__value__))
+            }
+            __PartialGroup::Dot(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -298,13 +302,15 @@ for __PartialRefGroup<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialRefGroup::Line(value) => Ok(value),
-            __PartialRefGroup::Dot(value) => Err(__PartialRefGroup::Dot(value)),
+            __PartialRefGroup::Line(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefGroup::Dot(__value__) => {
+                ::core::result::Result::Err(__PartialRefGroup::Dot(__value__))
+            }
         }
     }
 }
@@ -315,13 +321,15 @@ for __PartialRefGroup<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Dot")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Dot")>>::Value,
         <Self as ExtractField<Symbol!("Dot")>>::Remainder,
     > {
         match self {
-            __PartialRefGroup::Line(value) => Err(__PartialRefGroup::Line(value)),
-            __PartialRefGroup::Dot(value) => Ok(value),
+            __PartialRefGroup::Line(__value__) => {
+                ::core::result::Result::Err(__PartialRefGroup::Line(__value__))
+            }
+            __PartialRefGroup::Dot(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -420,18 +428,18 @@ impl FromVariant<Symbol!("Line")> for Shape {
     type Value = Line;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-        value: <Self as FromVariant<Symbol!("Line")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Line")>>::Value,
     ) -> Self {
-        Self::Line(value)
+        Self::Line(__value__)
     }
 }
 impl FromVariant<Symbol!("Group")> for Shape {
     type Value = Group;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-        value: <Self as FromVariant<Symbol!("Group")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Group")>>::Value,
     ) -> Self {
-        Self::Group(value)
+        Self::Group(__value__)
     }
 }
 ///The partial extractor for [`Shape`].
@@ -455,14 +463,14 @@ impl HasExtractor for Shape {
     type Extractor = __PartialShape<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Line(value) => __PartialShape::Line(value),
-            Self::Group(value) => __PartialShape::Group(value),
+            Self::Line(__value__) => __PartialShape::Line(__value__),
+            Self::Group(__value__) => __PartialShape::Group(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialShape::Line(value) => Self::Line(value),
-            __PartialShape::Group(value) => Self::Group(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialShape::Line(__value__) => Self::Line(__value__),
+            __PartialShape::Group(__value__) => Self::Group(__value__),
         }
     }
 }
@@ -474,8 +482,8 @@ impl HasExtractorRef for Shape {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefShape::Line(value),
-            Self::Group(value) => __PartialRefShape::Group(value),
+            Self::Line(__value__) => __PartialRefShape::Line(__value__),
+            Self::Group(__value__) => __PartialRefShape::Group(__value__),
         }
     }
 }
@@ -487,8 +495,8 @@ impl HasExtractorMut for Shape {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Line(value) => __PartialRefShape::Line(value),
-            Self::Group(value) => __PartialRefShape::Group(value),
+            Self::Line(__value__) => __PartialRefShape::Line(__value__),
+            Self::Group(__value__) => __PartialRefShape::Group(__value__),
         }
     }
 }
@@ -510,13 +518,15 @@ for __PartialShape<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialShape::Line(value) => Ok(value),
-            __PartialShape::Group(value) => Err(__PartialShape::Group(value)),
+            __PartialShape::Line(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialShape::Group(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Group(__value__))
+            }
         }
     }
 }
@@ -527,13 +537,15 @@ for __PartialShape<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Group")>>::Value,
         <Self as ExtractField<Symbol!("Group")>>::Remainder,
     > {
         match self {
-            __PartialShape::Line(value) => Err(__PartialShape::Line(value)),
-            __PartialShape::Group(value) => Ok(value),
+            __PartialShape::Line(__value__) => {
+                ::core::result::Result::Err(__PartialShape::Line(__value__))
+            }
+            __PartialShape::Group(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -544,13 +556,15 @@ for __PartialRefShape<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Line")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Line")>>::Value,
         <Self as ExtractField<Symbol!("Line")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Line(value) => Ok(value),
-            __PartialRefShape::Group(value) => Err(__PartialRefShape::Group(value)),
+            __PartialRefShape::Line(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefShape::Group(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Group(__value__))
+            }
         }
     }
 }
@@ -561,13 +575,15 @@ for __PartialRefShape<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Group")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Group")>>::Value,
         <Self as ExtractField<Symbol!("Group")>>::Remainder,
     > {
         match self {
-            __PartialRefShape::Line(value) => Err(__PartialRefShape::Line(value)),
-            __PartialRefShape::Group(value) => Ok(value),
+            __PartialRefShape::Line(__value__) => {
+                ::core::result::Result::Err(__PartialRefShape::Line(__value__))
+            }
+            __PartialRefShape::Group(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

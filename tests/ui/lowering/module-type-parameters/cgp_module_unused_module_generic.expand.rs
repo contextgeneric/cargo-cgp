@@ -1,6 +1,7 @@
 #![feature(prelude_import)]
 //! A `#[cgp_module]` with `#[generics(T)]` whose type leaves `T` unused. Every type of a generic
-//! module takes every module generic, so the hidden item `__Tag<Currency, T>` fails with `E0392`.
+//! module takes every module generic, so the struct `Tag<Currency, T>` that the macro writes fails
+//! with `E0392`.
 //! The fix is a `PhantomData<T>` field, or a module of its own for the type.
 //!
 //! CGP error class: module type parameter mismatch (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/module-type-parameters.md).
@@ -73,25 +74,25 @@ where
     >>::Delegate: IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
         + CurrencyTypeProvider<__Context__>,
 {}
-impl<Currency, __Context__> CurrencyTypeProvider<__Context__> for UseType<Currency> {
-    type Currency = Currency;
+impl<__Type__, __Context__> CurrencyTypeProvider<__Context__> for UseType<__Type__> {
+    type Currency = __Type__;
 }
-impl<Currency, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
-for UseType<Currency> {}
-impl<__Provider__, Currency, __Context__> CurrencyTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CurrencyTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {
-    type Currency = Currency;
+    type Currency = __Type__;
 }
 impl<
     __Provider__,
-    Currency,
+    __Type__,
     __Context__,
 > IsProviderFor<CurrencyTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -99,16 +100,23 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CurrencyTypeProviderComponent,
-        Type = Currency,
+        Type = __Type__,
     >,
 {}
 mod tags {
     use super::HasCurrencyType;
     #[doc(hidden)]
-    pub struct __Tag<Currency, T> {
-        pub currency: Currency,
+    pub mod tags_types {
+        #[allow(unused_imports)]
+        use super::*;
+        pub struct Tag<Currency, T> {
+            pub currency: Currency,
+        }
     }
-    pub type Tag<Context, T> = __Tag<<Context as HasCurrencyType>::Currency, T>;
+    pub type Tag<Context, T> = tags_types::Tag<
+        <Context as HasCurrencyType>::Currency,
+        T,
+    >;
     ///The trait for the `tags` module.
     pub trait Tags<T>: HasCurrencyType {
         ///The `Tag` type.

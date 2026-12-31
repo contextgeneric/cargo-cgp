@@ -2,13 +2,13 @@ error[E0308]: mismatched types
   --> src/main.rs:38:19
    |
 38 |     mall.is_blank(label)
-   |          -------- ^^^^^ expected associated type, found `__Label<<Shop as HasNameType>::Name>`
+   |          -------- ^^^^^ expected associated type, found `Label<<Shop as HasNameType>::Name>`
    |          |
    |          arguments to this method are incorrect
    |
    = note: expected associated type `<Mall as shape_types::HasShapeTypes>::Label`
-                         found enum `__Label<<Shop as HasNameType>::Name>`
-   = help: consider constraining the associated type `<Mall as shape_types::HasShapeTypes>::Label` to `__Label<<Shop as HasNameType>::Name>` or calling a method that returns `<Mall as shape_types::HasShapeTypes>::Label`
+                         found enum `shape_types::shape_types_types::Label<<Shop as HasNameType>::Name>`
+   = help: consider constraining the associated type `<Mall as shape_types::HasShapeTypes>::Label` to `shape_types::shape_types_types::Label<<Shop as HasNameType>::Name>` or calling a method that returns `<Mall as shape_types::HasShapeTypes>::Label`
    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
 note: method defined here
   --> src/main.rs:30:8

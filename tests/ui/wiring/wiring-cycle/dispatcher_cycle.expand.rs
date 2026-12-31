@@ -86,18 +86,18 @@ impl FromVariant<Symbol!("Plus")> for Expr {
     type Value = Plus<Expr>;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Plus")>,
-        value: <Self as FromVariant<Symbol!("Plus")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Plus")>>::Value,
     ) -> Self {
-        Self::Plus(value)
+        Self::Plus(__value__)
     }
 }
 impl FromVariant<Symbol!("Literal")> for Expr {
     type Value = Literal;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-        value: <Self as FromVariant<Symbol!("Literal")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Literal")>>::Value,
     ) -> Self {
-        Self::Literal(value)
+        Self::Literal(__value__)
     }
 }
 ///The partial extractor for [`Expr`].
@@ -121,14 +121,14 @@ impl HasExtractor for Expr {
     type Extractor = __PartialExpr<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Plus(value) => __PartialExpr::Plus(value),
-            Self::Literal(value) => __PartialExpr::Literal(value),
+            Self::Plus(__value__) => __PartialExpr::Plus(__value__),
+            Self::Literal(__value__) => __PartialExpr::Literal(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialExpr::Plus(value) => Self::Plus(value),
-            __PartialExpr::Literal(value) => Self::Literal(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialExpr::Plus(__value__) => Self::Plus(__value__),
+            __PartialExpr::Literal(__value__) => Self::Literal(__value__),
         }
     }
 }
@@ -140,8 +140,8 @@ impl HasExtractorRef for Expr {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Plus(value) => __PartialRefExpr::Plus(value),
-            Self::Literal(value) => __PartialRefExpr::Literal(value),
+            Self::Plus(__value__) => __PartialRefExpr::Plus(__value__),
+            Self::Literal(__value__) => __PartialRefExpr::Literal(__value__),
         }
     }
 }
@@ -153,8 +153,8 @@ impl HasExtractorMut for Expr {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Plus(value) => __PartialRefExpr::Plus(value),
-            Self::Literal(value) => __PartialRefExpr::Literal(value),
+            Self::Plus(__value__) => __PartialRefExpr::Plus(__value__),
+            Self::Literal(__value__) => __PartialRefExpr::Literal(__value__),
         }
     }
 }
@@ -176,13 +176,15 @@ for __PartialExpr<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Plus")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Plus")>>::Value,
         <Self as ExtractField<Symbol!("Plus")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Plus(value) => Ok(value),
-            __PartialExpr::Literal(value) => Err(__PartialExpr::Literal(value)),
+            __PartialExpr::Plus(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialExpr::Literal(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Literal(__value__))
+            }
         }
     }
 }
@@ -193,13 +195,15 @@ for __PartialExpr<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Literal")>>::Value,
         <Self as ExtractField<Symbol!("Literal")>>::Remainder,
     > {
         match self {
-            __PartialExpr::Plus(value) => Err(__PartialExpr::Plus(value)),
-            __PartialExpr::Literal(value) => Ok(value),
+            __PartialExpr::Plus(__value__) => {
+                ::core::result::Result::Err(__PartialExpr::Plus(__value__))
+            }
+            __PartialExpr::Literal(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -210,13 +214,15 @@ for __PartialRefExpr<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Plus")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Plus")>>::Value,
         <Self as ExtractField<Symbol!("Plus")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Plus(value) => Ok(value),
-            __PartialRefExpr::Literal(value) => Err(__PartialRefExpr::Literal(value)),
+            __PartialRefExpr::Plus(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefExpr::Literal(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Literal(__value__))
+            }
         }
     }
 }
@@ -227,13 +233,15 @@ for __PartialRefExpr<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Literal")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Literal")>>::Value,
         <Self as ExtractField<Symbol!("Literal")>>::Remainder,
     > {
         match self {
-            __PartialRefExpr::Plus(value) => Err(__PartialRefExpr::Plus(value)),
-            __PartialRefExpr::Literal(value) => Ok(value),
+            __PartialRefExpr::Plus(__value__) => {
+                ::core::result::Result::Err(__PartialRefExpr::Plus(__value__))
+            }
+            __PartialRefExpr::Literal(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

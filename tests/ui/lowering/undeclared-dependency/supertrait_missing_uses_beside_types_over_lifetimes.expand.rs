@@ -24,7 +24,7 @@ where
     __Context__: Viewer<__Context__>,
 {
     fn view(&self) {
-        __Context__::view(self)
+        <__Context__ as Viewer<__Context__>>::view(self)
     }
 }
 ///Provider trait for [`CanView`]. A provider imports this trait's component key, [`ViewerComponent`], beside it.
@@ -42,7 +42,9 @@ where
     <__Provider__ as DelegateComponent<ViewerComponent>>::Delegate: Viewer<__Context__>,
 {
     fn view(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ViewerComponent>>::Delegate::view(__context__)
+        <<__Provider__ as DelegateComponent<
+            ViewerComponent,
+        >>::Delegate as Viewer<__Context__>>::view(__context__)
     }
 }
 ///Component marker for [`CanView`].
@@ -53,7 +55,7 @@ where
     __Context__: CanView,
 {
     fn view(__context__: &__Context__) {
-        __Context__::view(__context__)
+        <__Context__ as CanView>::view(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ViewerComponent, __Context__, ()> for UseContext
@@ -69,7 +71,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Viewer<__Context__>,
 {
     fn view(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::view(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Viewer<__Context__>>::view(__context__)
     }
 }
 impl<

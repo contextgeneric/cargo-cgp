@@ -34,7 +34,7 @@ pub mod log_call_types {
         ///
         /// Lifetimes are erased, also one of the function that stands inside the type of a
         /// parameter, as in `Option<&str>`. So the type meets the precondition of
-        /// [`is_log_value`](super::CanCheckLogValue::is_log_value).
+        /// [`is_log_value`](crate::CanCheckLogValue::is_log_value).
         pub ty: Option<Ty>,
         /// Whether the value is the variable or the constant that has the key for a name, a
         /// reference to it, or what it refers to.

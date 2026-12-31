@@ -20,7 +20,7 @@ pub mod traits {
         __Context__: Formatter<__Context__, Value>,
     {
         fn format(&self, value: Value) -> String {
-            __Context__::format(self, value)
+            <__Context__ as Formatter<__Context__, Value>>::format(self, value)
         }
     }
     ///Provider trait for [`CanFormat`]. A provider imports this trait's component key, [`FormatterComponent`], beside it.
@@ -39,9 +39,9 @@ pub mod traits {
         >>::Delegate: Formatter<__Context__, Value>,
     {
         fn format(__context__: &__Context__, value: Value) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 FormatterComponent,
-            >>::Delegate::format(__context__, value)
+            >>::Delegate as Formatter<__Context__, Value>>::format(__context__, value)
         }
     }
     ///Component marker for [`CanFormat`].
@@ -51,7 +51,7 @@ pub mod traits {
         __Context__: CanFormat<Value>,
     {
         fn format(__context__: &__Context__, value: Value) -> String {
-            __Context__::format(__context__, value)
+            <__Context__ as CanFormat<Value>>::format(__context__, value)
         }
     }
     impl<__Context__, Value> IsProviderFor<FormatterComponent, __Context__, (Value)>
@@ -71,9 +71,9 @@ pub mod traits {
         >>::Delegate: Formatter<__Context__, Value>,
     {
         fn format(__context__: &__Context__, value: Value) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-            >>::Delegate::format(__context__, value)
+            >>::Delegate as Formatter<__Context__, Value>>::format(__context__, value)
         }
     }
     impl<
@@ -158,26 +158,34 @@ pub mod traits {
         >>::Delegate: IsProviderFor<NameTypeProviderComponent, __Context__, ()>
             + NameTypeProvider<__Context__>,
     {}
-    impl<Name, __Context__> NameTypeProvider<__Context__> for UseType<Name> {
-        type Name = Name;
+    impl<__Type__, __Context__> NameTypeProvider<__Context__> for UseType<__Type__> {
+        type Name = __Type__;
     }
-    impl<Name, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
-    for UseType<Name> {}
-    impl<__Provider__, Name, __Context__> NameTypeProvider<__Context__>
+    impl<__Type__, __Context__> IsProviderFor<NameTypeProviderComponent, __Context__, ()>
+    for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> NameTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+        __Provider__: TypeProvider<
+            __Context__,
+            NameTypeProviderComponent,
+            Type = __Type__,
+        >,
     {
-        type Name = Name;
+        type Name = __Type__;
     }
     impl<
         __Provider__,
-        Name,
+        __Type__,
         __Context__,
     > IsProviderFor<NameTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
     where
-        __Provider__: TypeProvider<__Context__, NameTypeProviderComponent, Type = Name>,
+        __Provider__: TypeProvider<
+            __Context__,
+            NameTypeProviderComponent,
+            Type = __Type__,
+        >,
     {}
 }
 pub mod exports {

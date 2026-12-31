@@ -19,10 +19,10 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> u8 {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
     fn greet_again(&self) -> u8 {
-        __Context__::greet_again(self)
+        <__Context__ as Greeter<__Context__>>::greet_again(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -39,14 +39,14 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u8 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
     fn greet_again(__context__: &__Context__) -> u8 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet_again(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet_again(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -56,10 +56,10 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> u8 {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
     fn greet_again(__context__: &__Context__) -> u8 {
-        __Context__::greet_again(__context__)
+        <__Context__ as CanGreet>::greet_again(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -73,12 +73,14 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> u8 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
     fn greet_again(__context__: &__Context__) -> u8 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::greet_again(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet_again(__context__)
     }
 }
 impl<
@@ -95,10 +97,10 @@ where
         + Greeter<__Context__>,
 {}
 impl Greeter<Holder> for GreetHolder {
-    fn greet(__holder__: &Holder) -> u8 {
+    fn greet(__context__: &Holder) -> u8 {
         1
     }
-    fn greet_again(__holder__: &Holder) -> u8 {
+    fn greet_again(__context__: &Holder) -> u8 {
         2
     }
 }

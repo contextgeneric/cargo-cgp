@@ -77,25 +77,27 @@ mod own {
         >>::Delegate: IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
             + ErrorTypeProvider<__Context__>,
     {}
-    impl<Error, __Context__> ErrorTypeProvider<__Context__> for UseType<Error> {
-        type Error = Error;
+    impl<__Type__, __Context__> ErrorTypeProvider<__Context__> for UseType<__Type__> {
+        type Error = __Type__;
     }
-    impl<Error, __Context__> IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
-    for UseType<Error> {}
-    impl<__Provider__, Error, __Context__> ErrorTypeProvider<__Context__>
+    impl<
+        __Type__,
+        __Context__,
+    > IsProviderFor<ErrorTypeProviderComponent, __Context__, ()> for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> ErrorTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
         __Provider__: TypeProvider<
             __Context__,
             ErrorTypeProviderComponent,
-            Type = Error,
+            Type = __Type__,
         >,
     {
-        type Error = Error;
+        type Error = __Type__;
     }
     impl<
         __Provider__,
-        Error,
+        __Type__,
         __Context__,
     > IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
@@ -103,7 +105,7 @@ mod own {
         __Provider__: TypeProvider<
             __Context__,
             ErrorTypeProviderComponent,
-            Type = Error,
+            Type = __Type__,
         >,
     {}
     pub trait CanRaiseError<Source>: HasErrorType {
@@ -122,7 +124,7 @@ where
     __Context__: PortParser<__Context__>,
 {
     fn parse_port(&self, text: &str) -> Result<u16, <Self as own::HasErrorType>::Error> {
-        __Context__::parse_port(self, text)
+        <__Context__ as PortParser<__Context__>>::parse_port(self, text)
     }
 }
 ///Provider trait for [`CanParsePort`]. A provider imports this trait's component key, [`PortParserComponent`], beside it.
@@ -148,9 +150,9 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u16, <__Context__ as own::HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PortParserComponent,
-        >>::Delegate::parse_port(__context__, text)
+        >>::Delegate as PortParser<__Context__>>::parse_port(__context__, text)
     }
 }
 ///Component marker for [`CanParsePort`].
@@ -164,7 +166,7 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u16, <__Context__ as own::HasErrorType>::Error> {
-        __Context__::parse_port(__context__, text)
+        <__Context__ as CanParsePort>::parse_port(__context__, text)
     }
 }
 impl<__Context__> IsProviderFor<PortParserComponent, __Context__, ()> for UseContext
@@ -183,9 +185,9 @@ where
         __context__: &__Context__,
         text: &str,
     ) -> Result<u16, <__Context__ as own::HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::parse_port(__context__, text)
+        >>::Delegate as PortParser<__Context__>>::parse_port(__context__, text)
     }
 }
 impl<

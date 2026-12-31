@@ -2,13 +2,13 @@ error[E0308]: mismatched types
   --> src/main.rs:50:20
    |
 50 |     self.take_pair(pair)
-   |          --------- ^^^^ expected `Pair<_, _>`, found `Pair<__Tagged<_, u8>, _>`
+   |          --------- ^^^^ expected `Pair<_, _>`, found `Pair<Tagged<_, u8>, _>`
    |          |
    |          arguments to this method are incorrect
    |
    = note: expected struct `Pair<<__Context__ as tags::Tags>::Tagged<u8>, <__Context__ as tags::Tags>::Tagged<u32>>`
-              found struct `Pair<__Tagged<<__Context__ as HasUnitType>::Unit, u8>, __Tagged<<__Context__ as HasUnitType>::Unit, u32>>`
-   = help: consider constraining the associated type `<__Context__ as tags::Tags>::Tagged<u8>` to `__Tagged<<__Context__ as HasUnitType>::Unit, u8>` or calling a method that returns `<__Context__ as tags::Tags>::Tagged<u8>`
+              found struct `Pair<tags::tags_types::Tagged<<__Context__ as HasUnitType>::Unit, u8>, tags::tags_types::Tagged<<__Context__ as HasUnitType>::Unit, u32>>`
+   = help: consider constraining the associated type `<__Context__ as tags::Tags>::Tagged<u8>` to `tags::tags_types::Tagged<<__Context__ as HasUnitType>::Unit, u8>` or calling a method that returns `<__Context__ as tags::Tags>::Tagged<u8>`
    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
 note: method defined here
   --> src/main.rs:39:8

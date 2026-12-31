@@ -21,7 +21,7 @@ where
 {
     type Made = <__Context__ as Maker<__Context__>>::Made;
     fn make(&self) -> Self::Made {
-        __Context__::make(self)
+        <__Context__ as Maker<__Context__>>::make(self)
     }
 }
 ///Provider trait for [`CanMake`]. A provider imports this trait's component key, [`MakerComponent`], beside it.
@@ -39,7 +39,9 @@ where
         MakerComponent,
     >>::Delegate as Maker<__Context__>>::Made;
     fn make(__context__: &__Context__) -> Self::Made {
-        <__Provider__ as DelegateComponent<MakerComponent>>::Delegate::make(__context__)
+        <<__Provider__ as DelegateComponent<
+            MakerComponent,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 ///Component marker for [`CanMake`].
@@ -50,7 +52,7 @@ where
 {
     type Made = <__Context__ as CanMake>::Made;
     fn make(__context__: &__Context__) -> Self::Made {
-        __Context__::make(__context__)
+        <__Context__ as CanMake>::make(__context__)
     }
 }
 impl<__Context__> IsProviderFor<MakerComponent, __Context__, ()> for UseContext
@@ -67,7 +69,9 @@ where
         __Path__,
     >>::Delegate as Maker<__Context__>>::Made;
     fn make(__context__: &__Context__) -> Self::Made {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 impl<
@@ -93,7 +97,7 @@ where
     __Context__: Finisher<__Context__>,
 {
     fn finish(&self) {
-        __Context__::finish(self)
+        <__Context__ as Finisher<__Context__>>::finish(self)
     }
 }
 ///Provider trait for [`CanFinish`]. A provider imports this trait's component key, [`FinisherComponent`], beside it.
@@ -109,9 +113,9 @@ where
     >>::Delegate: Finisher<__Context__>,
 {
     fn finish(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FinisherComponent,
-        >>::Delegate::finish(__context__)
+        >>::Delegate as Finisher<__Context__>>::finish(__context__)
     }
 }
 ///Component marker for [`CanFinish`].
@@ -121,7 +125,7 @@ where
     __Context__: CanFinish,
 {
     fn finish(__context__: &__Context__) {
-        __Context__::finish(__context__)
+        <__Context__ as CanFinish>::finish(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FinisherComponent, __Context__, ()> for UseContext
@@ -135,7 +139,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Finisher<__Context__>,
 {
     fn finish(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::finish(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Finisher<__Context__>>::finish(__context__)
     }
 }
 impl<

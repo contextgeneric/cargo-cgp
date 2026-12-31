@@ -19,7 +19,7 @@ where
     __Context__: Reader<'a, __Context__>,
 {
     fn read(&self, source: &'a str) -> &'a str {
-        __Context__::read(self, source)
+        <__Context__ as Reader<'a, __Context__>>::read(self, source)
     }
 }
 ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`TextKey`], beside it.
@@ -33,9 +33,9 @@ where
     <__Provider__ as DelegateComponent<TextKey<'a>>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TextKey<'a>,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 ///Component marker for [`CanRead`].
@@ -45,7 +45,7 @@ where
     __Context__: CanRead<'a>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        __Context__::read(__context__, source)
+        <__Context__ as CanRead<'a>>::read(__context__, source)
     }
 }
 impl<'a, __Context__> IsProviderFor<TextKey<'a>, __Context__, (Life<'a>)> for UseContext
@@ -59,9 +59,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 impl<
@@ -84,7 +84,7 @@ where
     __Context__: AreaCalculator<__Context__, Shape>,
 {
     fn area(&self, shape: &Shape) -> f64 {
-        __Context__::area(self, shape)
+        <__Context__ as AreaCalculator<__Context__, Shape>>::area(self, shape)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaKey`], beside it.
@@ -104,9 +104,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaKey<Shape>,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -116,7 +116,7 @@ where
     __Context__: CanCalculateArea<Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        __Context__::area(__context__, shape)
+        <__Context__ as CanCalculateArea<Shape>>::area(__context__, shape)
     }
 }
 impl<__Context__, Shape> IsProviderFor<AreaKey<Shape>, __Context__, (Shape)>
@@ -134,9 +134,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 impl<

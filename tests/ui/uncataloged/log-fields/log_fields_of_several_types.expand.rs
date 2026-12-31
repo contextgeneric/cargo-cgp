@@ -115,26 +115,26 @@ where
     >>::Delegate: IsProviderFor<OwnerTypeProviderComponent, __Context__, ()>
         + OwnerTypeProvider<__Context__>,
 {}
-impl<Owner, __Context__> OwnerTypeProvider<__Context__> for UseType<Owner> {
-    type Owner = Owner;
+impl<__Type__, __Context__> OwnerTypeProvider<__Context__> for UseType<__Type__> {
+    type Owner = __Type__;
 }
-impl<Owner, __Context__> IsProviderFor<OwnerTypeProviderComponent, __Context__, ()>
-for UseType<Owner> {}
-impl<__Provider__, Owner, __Context__> OwnerTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<OwnerTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> OwnerTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, OwnerTypeProviderComponent, Type = Owner>,
+    __Provider__: TypeProvider<__Context__, OwnerTypeProviderComponent, Type = __Type__>,
 {
-    type Owner = Owner;
+    type Owner = __Type__;
 }
 impl<
     __Provider__,
-    Owner,
+    __Type__,
     __Context__,
 > IsProviderFor<OwnerTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, OwnerTypeProviderComponent, Type = Owner>,
+    __Provider__: TypeProvider<__Context__, OwnerTypeProviderComponent, Type = __Type__>,
 {}
 ///The trait for the `log_pair_beside_other` operation.
 pub trait LogPairBesideOther {

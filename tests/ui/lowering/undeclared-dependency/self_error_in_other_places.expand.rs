@@ -21,7 +21,7 @@ where
 {
     const LIMIT: Option<u8> = <__Context__ as Loader<__Context__, Item>>::LIMIT;
     fn load(&self) {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__, Item>>::load(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -44,7 +44,9 @@ where
         LoaderComponent,
     >>::Delegate as Loader<__Context__, Item>>::LIMIT;
     fn load(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__, Item>>::load(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -55,7 +57,7 @@ where
 {
     const LIMIT: Option<u8> = <__Context__ as CanLoad<Item>>::LIMIT;
     fn load(__context__: &__Context__) {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad<Item>>::load(__context__)
     }
 }
 impl<__Context__, Item> IsProviderFor<LoaderComponent, __Context__, (Item)>
@@ -76,9 +78,9 @@ where
         <__Path__ as ConcatPath<Path!(@Item)>>::Output,
     >>::Delegate as Loader<__Context__, Item>>::LIMIT;
     fn load(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Item)>>::Output,
-        >>::Delegate::load(__context__)
+        >>::Delegate as Loader<__Context__, Item>>::load(__context__)
     }
 }
 impl<
@@ -163,7 +165,7 @@ where
 {
     type Output = <__Context__ as Maker<__Context__>>::Output;
     fn make(&self) {
-        __Context__::make(self)
+        <__Context__ as Maker<__Context__>>::make(self)
     }
 }
 ///Provider trait for [`CanMake`]. A provider imports this trait's component key, [`MakerComponent`], beside it.
@@ -185,7 +187,9 @@ where
         MakerComponent,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<MakerComponent>>::Delegate::make(__context__)
+        <<__Provider__ as DelegateComponent<
+            MakerComponent,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 ///Component marker for [`CanMake`].
@@ -197,7 +201,7 @@ where
 {
     type Output = <__Context__ as CanMake>::Output;
     fn make(__context__: &__Context__) {
-        __Context__::make(__context__)
+        <__Context__ as CanMake>::make(__context__)
     }
 }
 impl<__Context__> IsProviderFor<MakerComponent, __Context__, ()> for UseContext
@@ -216,7 +220,9 @@ where
         __Path__,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 impl<

@@ -16,8 +16,8 @@ use cargo_cgp_body_mistakes::{
 use cargo_cgp_facts::{HasCallType, HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
     CAN_RAISE_ERROR_TRAIT, CAN_RAISE_ERROR_WITH_CONTEXT_TRAIT, CGP_ERROR_CRATE,
-    CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, LOG_KEYS_CONST,
-    LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
+    CGP_IMPL_CONTEXT_ARGUMENT, CGP_LOG_EXTRA_CRATE, HAS_ERROR_TYPE_TRAIT, INNER_MODULE_ENDING,
+    LOG_KEYS_CONST, LOG_VALUE_TRAIT, RAISE_TRAITS, WRAP_TRAITS,
 };
 use cargo_cgp_rustc_bodies::local_body_exprs;
 use cargo_cgp_rustc_exprs::{ExprTyper, local_binding};
@@ -362,16 +362,37 @@ impl<'tcx> LogCallLister {
 }
 
 /// What `ty` stands for under the bounds of `function`. It stays as it is written when the solver
-/// cannot settle it, and when it stands for a type with a hidden definition in it, such as the
-/// struct `__Amount<…>` that `#[cgp_module]` writes for the `Amount` of the program.
+/// cannot settle it, and when it stands for a type with a hidden definition in it, or with an inner
+/// item of a `#[cgp_module]`, such as the struct `transfers_types::Amount<…>` for the `Amount` of
+/// the program.
 fn settled_ty<'tcx>(tcx: TyCtxt<'tcx>, ty: Ty<'tcx>, function: DefId) -> Ty<'tcx> {
     let is_hidden = |part: ty::GenericArg<'tcx>| {
         let definition = part.as_type().and_then(Ty::ty_adt_def);
-        definition.is_some_and(|definition| tcx.is_doc_hidden(definition.did()))
+        definition.is_some_and(|definition| {
+            let did = definition.did();
+            tcx.is_doc_hidden(did)
+                || tcx
+                    .opt_parent(did)
+                    .is_some_and(|module| is_inner_module(tcx, module))
+        })
     };
     normalized_under(tcx, ty, function)
         .filter(|settled| !settled.walk().any(is_hidden))
         .unwrap_or(ty)
+}
+
+/// Whether `module` has the form of the one that `#[cgp_module]` puts into a module of the program
+/// for its types: hidden, and named after the module around it. A module that the program hides
+/// itself has another name.
+fn is_inner_module(tcx: TyCtxt<'_>, module: DefId) -> bool {
+    let is_named_after = |outer: DefId| {
+        let name = tcx.opt_item_name(module);
+        let outer = tcx.opt_item_name(outer);
+        name.zip(outer).is_some_and(|(name, outer)| {
+            name.as_str().strip_suffix(INNER_MODULE_ENDING) == Some(outer.as_str())
+        })
+    };
+    tcx.is_doc_hidden(module) && tcx.opt_parent(module).is_some_and(is_named_after)
 }
 
 /// Whether `span` and `caret` cover the same text by the same macro call of the program, or by

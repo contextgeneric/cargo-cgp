@@ -18,7 +18,7 @@ where
     __Context__: Combiner<__Context__, Left, Right>,
 {
     fn combine(&self, left: Left, right: &Right) -> f64 {
-        __Context__::combine(self, left, right)
+        <__Context__ as Combiner<__Context__, Left, Right>>::combine(self, left, right)
     }
 }
 ///Provider trait for [`CanCombine`]. A provider imports this trait's component key, [`CombinerComponent`], beside it.
@@ -39,9 +39,13 @@ where
     >>::Delegate: Combiner<__Context__, Left, Right>,
 {
     fn combine(__context__: &__Context__, left: Left, right: &Right) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             CombinerComponent,
-        >>::Delegate::combine(__context__, left, right)
+        >>::Delegate as Combiner<
+            __Context__,
+            Left,
+            Right,
+        >>::combine(__context__, left, right)
     }
 }
 ///Component marker for [`CanCombine`].
@@ -51,7 +55,7 @@ where
     __Context__: CanCombine<Left, Right>,
 {
     fn combine(__context__: &__Context__, left: Left, right: &Right) -> f64 {
-        __Context__::combine(__context__, left, right)
+        <__Context__ as CanCombine<Left, Right>>::combine(__context__, left, right)
     }
 }
 impl<
@@ -79,9 +83,13 @@ where
     >>::Delegate: Combiner<__Context__, Left, Right>,
 {
     fn combine(__context__: &__Context__, left: Left, right: &Right) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Left.Right)>>::Output,
-        >>::Delegate::combine(__context__, left, right)
+        >>::Delegate as Combiner<
+            __Context__,
+            Left,
+            Right,
+        >>::combine(__context__, left, right)
     }
 }
 impl<

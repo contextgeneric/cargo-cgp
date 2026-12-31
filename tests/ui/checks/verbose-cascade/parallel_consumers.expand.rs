@@ -28,7 +28,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn area(&self) -> f64 {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -46,9 +46,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -58,7 +58,7 @@ where
     __Context__: CanCalculateArea,
 {
     fn area(__context__: &__Context__) -> f64 {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea>::area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()> for UseContext
@@ -74,7 +74,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 impl<
@@ -98,7 +100,7 @@ where
     __Context__: HeightReporter<__Context__>,
 {
     fn report_height(&self) -> f64 {
-        __Context__::report_height(self)
+        <__Context__ as HeightReporter<__Context__>>::report_height(self)
     }
 }
 ///Provider trait for [`CanReportHeight`]. A provider imports this trait's component key, [`HeightReporterComponent`], beside it.
@@ -116,9 +118,9 @@ where
     >>::Delegate: HeightReporter<__Context__>,
 {
     fn report_height(__context__: &__Context__) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             HeightReporterComponent,
-        >>::Delegate::report_height(__context__)
+        >>::Delegate as HeightReporter<__Context__>>::report_height(__context__)
     }
 }
 ///Component marker for [`CanReportHeight`].
@@ -128,7 +130,7 @@ where
     __Context__: CanReportHeight,
 {
     fn report_height(__context__: &__Context__) -> f64 {
-        __Context__::report_height(__context__)
+        <__Context__ as CanReportHeight>::report_height(__context__)
     }
 }
 impl<__Context__> IsProviderFor<HeightReporterComponent, __Context__, ()> for UseContext
@@ -144,9 +146,9 @@ where
     >>::Delegate: HeightReporter<__Context__>,
 {
     fn report_height(__context__: &__Context__) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::report_height(__context__)
+        >>::Delegate as HeightReporter<__Context__>>::report_height(__context__)
     }
 }
 impl<

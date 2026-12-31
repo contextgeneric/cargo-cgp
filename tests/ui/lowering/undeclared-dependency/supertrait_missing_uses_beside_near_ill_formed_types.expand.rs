@@ -38,7 +38,7 @@ where
     __Context__: Picker<__Context__>,
 {
     fn pick(&self) -> Option<<Self as polite::HasPart>::Part> {
-        __Context__::pick(self)
+        <__Context__ as Picker<__Context__>>::pick(self)
     }
 }
 ///Provider trait for [`CanPick`]. A provider imports this trait's component key, [`PickerComponent`], beside it.
@@ -58,7 +58,9 @@ where
     fn pick(
         __context__: &__Context__,
     ) -> Option<<__Context__ as polite::HasPart>::Part> {
-        <__Provider__ as DelegateComponent<PickerComponent>>::Delegate::pick(__context__)
+        <<__Provider__ as DelegateComponent<
+            PickerComponent,
+        >>::Delegate as Picker<__Context__>>::pick(__context__)
     }
 }
 ///Component marker for [`CanPick`].
@@ -71,7 +73,7 @@ where
     fn pick(
         __context__: &__Context__,
     ) -> Option<<__Context__ as polite::HasPart>::Part> {
-        __Context__::pick(__context__)
+        <__Context__ as CanPick>::pick(__context__)
     }
 }
 impl<__Context__> IsProviderFor<PickerComponent, __Context__, ()> for UseContext
@@ -89,7 +91,9 @@ where
     fn pick(
         __context__: &__Context__,
     ) -> Option<<__Context__ as polite::HasPart>::Part> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::pick(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Picker<__Context__>>::pick(__context__)
     }
 }
 impl<

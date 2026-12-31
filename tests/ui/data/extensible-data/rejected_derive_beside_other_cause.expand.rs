@@ -20,7 +20,7 @@ where
     __Context__: Drawer<__Context__, Target>,
 {
     fn draw(&self, target: &Target) {
-        __Context__::draw(self, target)
+        <__Context__ as Drawer<__Context__, Target>>::draw(self, target)
     }
 }
 ///Provider trait for [`CanDraw`]. A provider imports this trait's component key, [`DrawerComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: Drawer<__Context__, Target>,
 {
     fn draw(__context__: &__Context__, target: &Target) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DrawerComponent,
-        >>::Delegate::draw(__context__, target)
+        >>::Delegate as Drawer<__Context__, Target>>::draw(__context__, target)
     }
 }
 ///Component marker for [`CanDraw`].
@@ -51,7 +51,7 @@ where
     __Context__: CanDraw<Target>,
 {
     fn draw(__context__: &__Context__, target: &Target) {
-        __Context__::draw(__context__, target)
+        <__Context__ as CanDraw<Target>>::draw(__context__, target)
     }
 }
 impl<__Context__, Target> IsProviderFor<DrawerComponent, __Context__, (Target)>
@@ -69,9 +69,9 @@ where
     >>::Delegate: Drawer<__Context__, Target>,
 {
     fn draw(__context__: &__Context__, target: &Target) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Target)>>::Output,
-        >>::Delegate::draw(__context__, target)
+        >>::Delegate as Drawer<__Context__, Target>>::draw(__context__, target)
     }
 }
 impl<
@@ -96,7 +96,7 @@ pub enum Shape {
 }
 impl<__Context__, Target: HasFields> Drawer<__Context__, Target> for DrawWithName
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn draw(__context__: &__Context__, _target: &Target) {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -113,7 +113,7 @@ impl<
     Target: HasFields,
 > IsProviderFor<DrawerComponent, __Context__, (Target)> for DrawWithName
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `DrawWithName` for [`Drawer`].
 pub struct DrawWithName;

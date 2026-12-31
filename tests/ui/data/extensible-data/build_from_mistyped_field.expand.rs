@@ -131,12 +131,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.name,
             __PartialPerson {
-                name: value,
+                name: __value__,
                 age: self.age,
             },
         )
@@ -153,13 +153,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("age")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.age,
             __PartialPerson {
                 name: self.name,
-                age: value,
+                age: __value__,
             },
         )
     }
@@ -275,9 +275,9 @@ for __PartialHalf<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.name, __PartialHalf { name: value })
+        (self.name, __PartialHalf { name: __value__ })
     }
 }
 impl HasField<Symbol!("name")> for __PartialHalf<IsPresent> {

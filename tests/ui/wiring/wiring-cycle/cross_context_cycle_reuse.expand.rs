@@ -32,7 +32,7 @@ where
     __Context__: ProviderN<__Context__>,
 {
     fn n(&self) {
-        __Context__::n(self)
+        <__Context__ as ProviderN<__Context__>>::n(self)
     }
 }
 ///Provider trait for [`CanN`]. A provider imports this trait's component key, [`ProviderNComponent`], beside it.
@@ -48,7 +48,9 @@ where
     >>::Delegate: ProviderN<__Context__>,
 {
     fn n(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ProviderNComponent>>::Delegate::n(__context__)
+        <<__Provider__ as DelegateComponent<
+            ProviderNComponent,
+        >>::Delegate as ProviderN<__Context__>>::n(__context__)
     }
 }
 ///Component marker for [`CanN`].
@@ -58,7 +60,7 @@ where
     __Context__: CanN,
 {
     fn n(__context__: &__Context__) {
-        __Context__::n(__context__)
+        <__Context__ as CanN>::n(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ProviderNComponent, __Context__, ()> for UseContext
@@ -72,7 +74,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: ProviderN<__Context__>,
 {
     fn n(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::n(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as ProviderN<__Context__>>::n(__context__)
     }
 }
 impl<
@@ -96,7 +100,7 @@ where
     __Context__: ProviderM<__Context__>,
 {
     fn m(&self) {
-        __Context__::m(self)
+        <__Context__ as ProviderM<__Context__>>::m(self)
     }
 }
 ///Provider trait for [`CanM`]. A provider imports this trait's component key, [`ProviderMComponent`], beside it.
@@ -112,7 +116,9 @@ where
     >>::Delegate: ProviderM<__Context__>,
 {
     fn m(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ProviderMComponent>>::Delegate::m(__context__)
+        <<__Provider__ as DelegateComponent<
+            ProviderMComponent,
+        >>::Delegate as ProviderM<__Context__>>::m(__context__)
     }
 }
 ///Component marker for [`CanM`].
@@ -122,7 +128,7 @@ where
     __Context__: CanM,
 {
     fn m(__context__: &__Context__) {
-        __Context__::m(__context__)
+        <__Context__ as CanM>::m(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ProviderMComponent, __Context__, ()> for UseContext
@@ -136,7 +142,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: ProviderM<__Context__>,
 {
     fn m(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::m(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as ProviderM<__Context__>>::m(__context__)
     }
 }
 impl<
@@ -160,7 +168,7 @@ where
     __Context__: ProviderR<__Context__>,
 {
     fn r(&self) {
-        __Context__::r(self)
+        <__Context__ as ProviderR<__Context__>>::r(self)
     }
 }
 ///Provider trait for [`CanR`]. A provider imports this trait's component key, [`ProviderRComponent`], beside it.
@@ -176,7 +184,9 @@ where
     >>::Delegate: ProviderR<__Context__>,
 {
     fn r(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ProviderRComponent>>::Delegate::r(__context__)
+        <<__Provider__ as DelegateComponent<
+            ProviderRComponent,
+        >>::Delegate as ProviderR<__Context__>>::r(__context__)
     }
 }
 ///Component marker for [`CanR`].
@@ -186,7 +196,7 @@ where
     __Context__: CanR,
 {
     fn r(__context__: &__Context__) {
-        __Context__::r(__context__)
+        <__Context__ as CanR>::r(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ProviderRComponent, __Context__, ()> for UseContext
@@ -200,7 +210,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: ProviderR<__Context__>,
 {
     fn r(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::r(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as ProviderR<__Context__>>::r(__context__)
     }
 }
 impl<

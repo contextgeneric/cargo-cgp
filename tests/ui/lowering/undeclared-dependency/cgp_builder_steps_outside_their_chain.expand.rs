@@ -204,12 +204,12 @@ for __PartialApp<__M1__, __F1__, __F2__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("config")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.config,
             __PartialApp {
-                config: value,
+                config: __value__,
                 database: self.database,
                 cache: self.cache,
                 log: self.log,
@@ -231,13 +231,13 @@ for __PartialApp<__F0__, __M1__, __F2__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("database")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.database,
             __PartialApp {
                 config: self.config,
-                database: value,
+                database: __value__,
                 cache: self.cache,
                 log: self.log,
             },
@@ -258,14 +258,14 @@ for __PartialApp<__F0__, __F1__, __M1__, __F3__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("cache")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.cache,
             __PartialApp {
                 config: self.config,
                 database: self.database,
-                cache: value,
+                cache: __value__,
                 log: self.log,
             },
         )
@@ -284,7 +284,7 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("log")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.log,
@@ -292,7 +292,7 @@ impl<
                 config: self.config,
                 database: self.database,
                 cache: self.cache,
-                log: value,
+                log: __value__,
             },
         )
     }

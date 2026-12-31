@@ -149,18 +149,18 @@ impl<'a> FromVariant<Symbol!("Name")> for Tag<'a> {
     type Value = Name<'a>;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Name")>,
-        value: <Self as FromVariant<Symbol!("Name")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Name")>>::Value,
     ) -> Self {
-        Self::Name(value)
+        Self::Name(__value__)
     }
 }
 impl<'a> FromVariant<Symbol!("Code")> for Tag<'a> {
     type Value = Code;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Code")>,
-        value: <Self as FromVariant<Symbol!("Code")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Code")>>::Value,
     ) -> Self {
-        Self::Code(value)
+        Self::Code(__value__)
     }
 }
 ///The partial extractor for [`Tag`].
@@ -191,14 +191,14 @@ impl<'a> HasExtractor for Tag<'a> {
     type Extractor = __PartialTag<'a, IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Name(value) => __PartialTag::Name(value),
-            Self::Code(value) => __PartialTag::Code(value),
+            Self::Name(__value__) => __PartialTag::Name(__value__),
+            Self::Code(__value__) => __PartialTag::Code(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialTag::Name(value) => Self::Name(value),
-            __PartialTag::Code(value) => Self::Code(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialTag::Name(__value__) => Self::Name(__value__),
+            __PartialTag::Code(__value__) => Self::Code(__value__),
         }
     }
 }
@@ -210,8 +210,8 @@ impl<'a> HasExtractorRef for Tag<'a> {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Name(value) => __PartialRefTag::Name(value),
-            Self::Code(value) => __PartialRefTag::Code(value),
+            Self::Name(__value__) => __PartialRefTag::Name(__value__),
+            Self::Code(__value__) => __PartialRefTag::Code(__value__),
         }
     }
 }
@@ -223,8 +223,8 @@ impl<'a> HasExtractorMut for Tag<'a> {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Name(value) => __PartialRefTag::Name(value),
-            Self::Code(value) => __PartialRefTag::Code(value),
+            Self::Name(__value__) => __PartialRefTag::Name(__value__),
+            Self::Code(__value__) => __PartialRefTag::Code(__value__),
         }
     }
 }
@@ -246,13 +246,15 @@ for __PartialTag<'a, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Name")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Name")>>::Value,
         <Self as ExtractField<Symbol!("Name")>>::Remainder,
     > {
         match self {
-            __PartialTag::Name(value) => Ok(value),
-            __PartialTag::Code(value) => Err(__PartialTag::Code(value)),
+            __PartialTag::Name(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialTag::Code(__value__) => {
+                ::core::result::Result::Err(__PartialTag::Code(__value__))
+            }
         }
     }
 }
@@ -263,13 +265,15 @@ for __PartialTag<'a, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Code")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Code")>>::Value,
         <Self as ExtractField<Symbol!("Code")>>::Remainder,
     > {
         match self {
-            __PartialTag::Name(value) => Err(__PartialTag::Name(value)),
-            __PartialTag::Code(value) => Ok(value),
+            __PartialTag::Name(__value__) => {
+                ::core::result::Result::Err(__PartialTag::Name(__value__))
+            }
+            __PartialTag::Code(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -280,13 +284,15 @@ for __PartialRefTag<'__a__, 'a, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Name")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Name")>>::Value,
         <Self as ExtractField<Symbol!("Name")>>::Remainder,
     > {
         match self {
-            __PartialRefTag::Name(value) => Ok(value),
-            __PartialRefTag::Code(value) => Err(__PartialRefTag::Code(value)),
+            __PartialRefTag::Name(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefTag::Code(__value__) => {
+                ::core::result::Result::Err(__PartialRefTag::Code(__value__))
+            }
         }
     }
 }
@@ -297,13 +303,15 @@ for __PartialRefTag<'__a__, 'a, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Code")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Code")>>::Value,
         <Self as ExtractField<Symbol!("Code")>>::Remainder,
     > {
         match self {
-            __PartialRefTag::Name(value) => Err(__PartialRefTag::Name(value)),
-            __PartialRefTag::Code(value) => Ok(value),
+            __PartialRefTag::Name(__value__) => {
+                ::core::result::Result::Err(__PartialRefTag::Name(__value__))
+            }
+            __PartialRefTag::Code(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }

@@ -19,7 +19,7 @@ pub mod copied_return_types {
         /// The method that calls `copy_value`, as the impl declares it.
         pub body: DefId,
         /// The type that the trait declares for its return, for a message alone, as
-        /// [`MethodParam`](super::MethodParam) gives a type. `None` when that type holds a lifetime
+        /// [`MethodParam`](crate::MethodParam) gives a type. `None` when that type holds a lifetime
         /// that each call of the method chooses. A lifetime of the method that its own `where`
         /// clause names is a parameter instead, and the type is given with it.
         pub return_ty: Option<Ty>,

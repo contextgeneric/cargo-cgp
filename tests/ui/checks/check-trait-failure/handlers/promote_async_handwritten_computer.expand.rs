@@ -1,6 +1,7 @@
 #![feature(prelude_import)]
-//! `PromoteComputer<Double>` wired as a handler for a hand-written `Computer` provider.
+//! `PromoteAsync<Double>` wired as a handler for a hand-written `Computer` provider.
 //!
+//! The step from a `TryComputer` to a `Handler` is right, and the one before it is missing.
 //! `[CGP-E115]` says `Double` does not implement `TryComputer`, and its `help` names the adapter
 //! that makes it one, `Promote<Double>`, with the `use` it needs, which the solver confirms.
 //!
@@ -10,8 +11,7 @@ extern crate std;
 use std::prelude::rust_2024::*;
 use core::marker::PhantomData;
 use cgp::core::error::ErrorTypeProviderComponent;
-use cgp::extra::handler::PromoteComputer;
-use cgp::extra::handler::{Computer, ComputerComponent, HandlerComponent};
+use cgp::extra::handler::{Computer, ComputerComponent, HandlerComponent, PromoteAsync};
 use cgp::prelude::*;
 impl<Context, Code> Computer<Context, Code, u64> for Double {
     type Output = u64;
@@ -34,14 +34,14 @@ where
     UseType<String>: IsProviderFor<ErrorTypeProviderComponent, __Context__, __Params__>,
 {}
 impl DelegateComponent<HandlerComponent> for App {
-    type Delegate = PromoteComputer<Double>;
+    type Delegate = PromoteAsync<Double>;
 }
 impl<
     __Context__,
     __Params__: ?Sized,
 > IsProviderFor<HandlerComponent, __Context__, __Params__> for App
 where
-    PromoteComputer<Double>: IsProviderFor<HandlerComponent, __Context__, __Params__>,
+    PromoteAsync<Double>: IsProviderFor<HandlerComponent, __Context__, __Params__>,
 {}
 trait __CheckApp<
     __Component__,

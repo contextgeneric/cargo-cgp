@@ -21,7 +21,7 @@ where
     __Context__: FooProvider<__Context__, I>,
 {
     fn foo(&self, tag: PhantomData<I>) -> u8 {
-        __Context__::foo(self, tag)
+        <__Context__ as FooProvider<__Context__, I>>::foo(self, tag)
     }
 }
 ///Provider trait for [`CanFoo`]. A provider imports this trait's component key, [`FooKeyComponent`], beside it.
@@ -40,9 +40,9 @@ where
     >>::Delegate: FooProvider<__Context__, I>,
 {
     fn foo(__context__: &__Context__, tag: PhantomData<I>) -> u8 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FooKeyComponent<I>,
-        >>::Delegate::foo(__context__, tag)
+        >>::Delegate as FooProvider<__Context__, I>>::foo(__context__, tag)
     }
 }
 ///Component marker for [`CanFoo`].
@@ -52,7 +52,7 @@ where
     __Context__: CanFoo<I>,
 {
     fn foo(__context__: &__Context__, tag: PhantomData<I>) -> u8 {
-        __Context__::foo(__context__, tag)
+        <__Context__ as CanFoo<I>>::foo(__context__, tag)
     }
 }
 impl<__Context__, I> IsProviderFor<FooKeyComponent<I>, __Context__, (I)> for UseContext
@@ -69,9 +69,9 @@ where
     >>::Delegate: FooProvider<__Context__, I>,
 {
     fn foo(__context__: &__Context__, tag: PhantomData<I>) -> u8 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@I)>>::Output,
-        >>::Delegate::foo(__context__, tag)
+        >>::Delegate as FooProvider<__Context__, I>>::foo(__context__, tag)
     }
 }
 impl<

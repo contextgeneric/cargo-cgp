@@ -292,26 +292,26 @@ where
     >>::Delegate: IsProviderFor<UserTypeProviderComponent, __Context__, ()>
         + UserTypeProvider<__Context__>,
 {}
-impl<User, __Context__> UserTypeProvider<__Context__> for UseType<User> {
-    type User = User;
+impl<__Type__, __Context__> UserTypeProvider<__Context__> for UseType<__Type__> {
+    type User = __Type__;
 }
-impl<User, __Context__> IsProviderFor<UserTypeProviderComponent, __Context__, ()>
-for UseType<User> {}
-impl<__Provider__, User, __Context__> UserTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<UserTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> UserTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = User>,
+    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = __Type__>,
 {
-    type User = User;
+    type User = __Type__;
 }
 impl<
     __Provider__,
-    User,
+    __Type__,
     __Context__,
 > IsProviderFor<UserTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = User>,
+    __Provider__: TypeProvider<__Context__, UserTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasShopType {
     type Shop: HasUserType;
@@ -378,34 +378,34 @@ where
     >>::Delegate: IsProviderFor<ShopTypeProviderComponent, __Context__, ()>
         + ShopTypeProvider<__Context__>,
 {}
-impl<Shop, __Context__> ShopTypeProvider<__Context__> for UseType<Shop>
+impl<__Type__, __Context__> ShopTypeProvider<__Context__> for UseType<__Type__>
 where
-    Shop: HasUserType,
+    __Type__: HasUserType,
 {
-    type Shop = Shop;
+    type Shop = __Type__;
 }
-impl<Shop, __Context__> IsProviderFor<ShopTypeProviderComponent, __Context__, ()>
-for UseType<Shop>
+impl<__Type__, __Context__> IsProviderFor<ShopTypeProviderComponent, __Context__, ()>
+for UseType<__Type__>
 where
-    Shop: HasUserType,
+    __Type__: HasUserType,
 {}
-impl<__Provider__, Shop, __Context__> ShopTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> ShopTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    Shop: HasUserType,
-    __Provider__: TypeProvider<__Context__, ShopTypeProviderComponent, Type = Shop>,
+    __Type__: HasUserType,
+    __Provider__: TypeProvider<__Context__, ShopTypeProviderComponent, Type = __Type__>,
 {
-    type Shop = Shop;
+    type Shop = __Type__;
 }
 impl<
     __Provider__,
-    Shop,
+    __Type__,
     __Context__,
 > IsProviderFor<ShopTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    Shop: HasUserType,
-    __Provider__: TypeProvider<__Context__, ShopTypeProviderComponent, Type = Shop>,
+    __Type__: HasUserType,
+    __Provider__: TypeProvider<__Context__, ShopTypeProviderComponent, Type = __Type__>,
 {}
 ///The trait for the `log_nested` operation.
 pub trait LogNested: HasShopType {

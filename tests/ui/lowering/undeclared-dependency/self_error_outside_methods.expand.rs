@@ -18,7 +18,7 @@ where
 {
     type Output = <__Context__ as Maker<__Context__>>::Output;
     fn make(&self) -> Option<Self::Output> {
-        __Context__::make(self)
+        <__Context__ as Maker<__Context__>>::make(self)
     }
 }
 ///Provider trait for [`CanMake`]. A provider imports this trait's component key, [`MakerComponent`], beside it.
@@ -36,7 +36,9 @@ where
         MakerComponent,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        <__Provider__ as DelegateComponent<MakerComponent>>::Delegate::make(__context__)
+        <<__Provider__ as DelegateComponent<
+            MakerComponent,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 ///Component marker for [`CanMake`].
@@ -47,7 +49,7 @@ where
 {
     type Output = <__Context__ as CanMake>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        __Context__::make(__context__)
+        <__Context__ as CanMake>::make(__context__)
     }
 }
 impl<__Context__> IsProviderFor<MakerComponent, __Context__, ()> for UseContext
@@ -64,7 +66,9 @@ where
         __Path__,
     >>::Delegate as Maker<__Context__>>::Output;
     fn make(__context__: &__Context__) -> Option<Self::Output> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::make(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Maker<__Context__>>::make(__context__)
     }
 }
 impl<

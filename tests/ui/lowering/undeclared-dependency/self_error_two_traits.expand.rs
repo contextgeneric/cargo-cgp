@@ -79,25 +79,27 @@ pub mod local {
         >>::Delegate: IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
             + ErrorTypeProvider<__Context__>,
     {}
-    impl<Error, __Context__> ErrorTypeProvider<__Context__> for UseType<Error> {
-        type Error = Error;
+    impl<__Type__, __Context__> ErrorTypeProvider<__Context__> for UseType<__Type__> {
+        type Error = __Type__;
     }
-    impl<Error, __Context__> IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
-    for UseType<Error> {}
-    impl<__Provider__, Error, __Context__> ErrorTypeProvider<__Context__>
+    impl<
+        __Type__,
+        __Context__,
+    > IsProviderFor<ErrorTypeProviderComponent, __Context__, ()> for UseType<__Type__> {}
+    impl<__Provider__, __Type__, __Context__> ErrorTypeProvider<__Context__>
     for WithProvider<__Provider__>
     where
         __Provider__: TypeProvider<
             __Context__,
             ErrorTypeProviderComponent,
-            Type = Error,
+            Type = __Type__,
         >,
     {
-        type Error = Error;
+        type Error = __Type__;
     }
     impl<
         __Provider__,
-        Error,
+        __Type__,
         __Context__,
     > IsProviderFor<ErrorTypeProviderComponent, __Context__, ()>
     for WithProvider<__Provider__>
@@ -105,7 +107,7 @@ pub mod local {
         __Provider__: TypeProvider<
             __Context__,
             ErrorTypeProviderComponent,
-            Type = Error,
+            Type = __Type__,
         >,
     {}
 }
@@ -117,7 +119,7 @@ where
     __Context__: Validator<__Context__>,
 {
     fn validate(&self) -> bool {
-        __Context__::validate(self)
+        <__Context__ as Validator<__Context__>>::validate(self)
     }
 }
 ///Provider trait for [`CanValidate`]. A provider imports this trait's component key, [`ValidatorComponent`], beside it.
@@ -133,9 +135,9 @@ where
     >>::Delegate: Validator<__Context__>,
 {
     fn validate(__context__: &__Context__) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValidatorComponent,
-        >>::Delegate::validate(__context__)
+        >>::Delegate as Validator<__Context__>>::validate(__context__)
     }
 }
 ///Component marker for [`CanValidate`].
@@ -145,7 +147,7 @@ where
     __Context__: CanValidate,
 {
     fn validate(__context__: &__Context__) -> bool {
-        __Context__::validate(__context__)
+        <__Context__ as CanValidate>::validate(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ValidatorComponent, __Context__, ()> for UseContext
@@ -159,7 +161,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Validator<__Context__>,
 {
     fn validate(__context__: &__Context__) -> bool {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::validate(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Validator<__Context__>>::validate(__context__)
     }
 }
 impl<

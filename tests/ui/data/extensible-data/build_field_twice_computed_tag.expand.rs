@@ -111,12 +111,12 @@ for __PartialPair<__M1__, __F1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<0>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.0,
             __PartialPair {
-                0: value,
+                0: __value__,
                 1: self.1,
             },
         )
@@ -130,13 +130,13 @@ for __PartialPair<__F0__, __M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<1>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.1,
             __PartialPair {
                 0: self.0,
-                1: value,
+                1: __value__,
             },
         )
     }

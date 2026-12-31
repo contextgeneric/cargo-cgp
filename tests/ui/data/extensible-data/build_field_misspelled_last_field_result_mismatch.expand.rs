@@ -89,9 +89,9 @@ for __PartialPerson<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.name, __PartialPerson { name: value })
+        (self.name, __PartialPerson { name: __value__ })
     }
 }
 impl HasField<Symbol!("name")> for __PartialPerson<IsPresent> {

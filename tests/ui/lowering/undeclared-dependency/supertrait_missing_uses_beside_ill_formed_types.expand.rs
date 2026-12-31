@@ -32,7 +32,7 @@ where
         &self,
         last: Option<<Self as HasErrorType>::Error>,
     ) -> Vec<<Self as HasErrorType>::Error> {
-        __Context__::load(self, last)
+        <__Context__ as Loader<__Context__>>::load(self, last)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -56,9 +56,9 @@ where
         __context__: &__Context__,
         last: Option<<__Context__ as HasErrorType>::Error>,
     ) -> Vec<<__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LoaderComponent,
-        >>::Delegate::load(__context__, last)
+        >>::Delegate as Loader<__Context__>>::load(__context__, last)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -72,7 +72,7 @@ where
         __context__: &__Context__,
         last: Option<<__Context__ as HasErrorType>::Error>,
     ) -> Vec<<__Context__ as HasErrorType>::Error> {
-        __Context__::load(__context__, last)
+        <__Context__ as CanLoad>::load(__context__, last)
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -91,9 +91,9 @@ where
         __context__: &__Context__,
         last: Option<<__Context__ as HasErrorType>::Error>,
     ) -> Vec<<__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::load(__context__, last)
+        >>::Delegate as Loader<__Context__>>::load(__context__, last)
     }
 }
 impl<
@@ -120,7 +120,7 @@ where
     fn pick(
         &self,
     ) -> Result<<Self as HasItem<u8>>::Item, <Self as HasErrorType>::Error> {
-        __Context__::pick(self)
+        <__Context__ as Picker<__Context__>>::pick(self)
     }
 }
 ///Provider trait for [`CanPick`]. A provider imports this trait's component key, [`PickerComponent`], beside it.
@@ -148,7 +148,9 @@ where
         <__Context__ as HasItem<u8>>::Item,
         <__Context__ as HasErrorType>::Error,
     > {
-        <__Provider__ as DelegateComponent<PickerComponent>>::Delegate::pick(__context__)
+        <<__Provider__ as DelegateComponent<
+            PickerComponent,
+        >>::Delegate as Picker<__Context__>>::pick(__context__)
     }
 }
 ///Component marker for [`CanPick`].
@@ -164,7 +166,7 @@ where
         <__Context__ as HasItem<u8>>::Item,
         <__Context__ as HasErrorType>::Error,
     > {
-        __Context__::pick(__context__)
+        <__Context__ as CanPick>::pick(__context__)
     }
 }
 impl<__Context__> IsProviderFor<PickerComponent, __Context__, ()> for UseContext
@@ -185,7 +187,9 @@ where
         <__Context__ as HasItem<u8>>::Item,
         <__Context__ as HasErrorType>::Error,
     > {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::pick(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Picker<__Context__>>::pick(__context__)
     }
 }
 impl<

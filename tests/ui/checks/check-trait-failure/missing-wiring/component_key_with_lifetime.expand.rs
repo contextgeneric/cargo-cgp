@@ -18,7 +18,7 @@ where
     __Context__: Reader<'a, __Context__>,
 {
     fn read(&self, text: &'a str) -> usize {
-        __Context__::read(self, text)
+        <__Context__ as Reader<'a, __Context__>>::read(self, text)
     }
 }
 ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderComponent`], beside it.
@@ -37,9 +37,9 @@ where
     >>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> usize {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReaderComponent<'a>,
-        >>::Delegate::read(__context__, text)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, text)
     }
 }
 ///Component marker for [`CanRead`].
@@ -49,7 +49,7 @@ where
     __Context__: CanRead<'a>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> usize {
-        __Context__::read(__context__, text)
+        <__Context__ as CanRead<'a>>::read(__context__, text)
     }
 }
 impl<'a, __Context__> IsProviderFor<ReaderComponent<'a>, __Context__, (Life<'a>)>
@@ -64,9 +64,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, text: &'a str) -> usize {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read(__context__, text)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, text)
     }
 }
 impl<
@@ -88,7 +88,7 @@ where
     __Context__: Reporter<__Context__>,
 {
     fn report(&self) -> usize {
-        __Context__::report(self)
+        <__Context__ as Reporter<__Context__>>::report(self)
     }
 }
 ///Provider trait for [`CanReport`]. A provider imports this trait's component key, [`ReporterComponent`], beside it.
@@ -104,9 +104,9 @@ where
     >>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) -> usize {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReporterComponent,
-        >>::Delegate::report(__context__)
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 ///Component marker for [`CanReport`].
@@ -116,7 +116,7 @@ where
     __Context__: CanReport,
 {
     fn report(__context__: &__Context__) -> usize {
-        __Context__::report(__context__)
+        <__Context__ as CanReport>::report(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ReporterComponent, __Context__, ()> for UseContext
@@ -130,7 +130,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reporter<__Context__>,
 {
     fn report(__context__: &__Context__) -> usize {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::report(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Reporter<__Context__>>::report(__context__)
     }
 }
 impl<

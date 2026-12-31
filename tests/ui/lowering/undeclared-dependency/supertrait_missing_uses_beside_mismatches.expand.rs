@@ -14,10 +14,9 @@ extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::prelude::*;
+#[allow(async_fn_in_trait)]
 pub trait CanLoad: HasErrorType {
-    fn load(
-        &self,
-    ) -> impl ::core::future::Future<Output = Result<u8, <Self as HasErrorType>::Error>>;
+    async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error>;
 }
 impl<__Context__> CanLoad for __Context__
 where
@@ -25,19 +24,18 @@ where
     __Context__: Loader<__Context__>,
 {
     async fn load(&self) -> Result<u8, <Self as HasErrorType>::Error> {
-        __Context__::load(self).await
+        <__Context__ as Loader<__Context__>>::load(self).await
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
+#[allow(async_fn_in_trait)]
 pub trait Loader<__Context__>: IsProviderFor<LoaderComponent, __Context__, ()>
 where
     __Context__: HasErrorType,
 {
-    fn load(
+    async fn load(
         __context__: &__Context__,
-    ) -> impl ::core::future::Future<
-        Output = Result<u8, <__Context__ as HasErrorType>::Error>,
-    >;
+    ) -> Result<u8, <__Context__ as HasErrorType>::Error>;
 }
 impl<__Provider__, __Context__> Loader<__Context__> for __Provider__
 where
@@ -49,7 +47,9 @@ where
     async fn load(
         __context__: &__Context__,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
             .await
     }
 }
@@ -63,7 +63,7 @@ where
     async fn load(
         __context__: &__Context__,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        __Context__::load(__context__).await
+        <__Context__ as CanLoad>::load(__context__).await
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -81,7 +81,9 @@ where
     async fn load(
         __context__: &__Context__,
     ) -> Result<u8, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::load(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
             .await
     }
 }
@@ -109,7 +111,7 @@ where
 {
     type Output = <__Context__ as Runner<__Context__>>::Output;
     fn run(&self, last: <Self as HasErrorType>::Error) -> Self::Output {
-        __Context__::run(self, last)
+        <__Context__ as Runner<__Context__>>::run(self, last)
     }
 }
 ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -137,9 +139,9 @@ where
         __context__: &__Context__,
         last: <__Context__ as HasErrorType>::Error,
     ) -> Self::Output {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RunnerComponent,
-        >>::Delegate::run(__context__, last)
+        >>::Delegate as Runner<__Context__>>::run(__context__, last)
     }
 }
 ///Component marker for [`CanRun`].
@@ -154,7 +156,7 @@ where
         __context__: &__Context__,
         last: <__Context__ as HasErrorType>::Error,
     ) -> Self::Output {
-        __Context__::run(__context__, last)
+        <__Context__ as CanRun>::run(__context__, last)
     }
 }
 impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -176,7 +178,9 @@ where
         __context__: &__Context__,
         last: <__Context__ as HasErrorType>::Error,
     ) -> Self::Output {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__, last)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Runner<__Context__>>::run(__context__, last)
     }
 }
 impl<

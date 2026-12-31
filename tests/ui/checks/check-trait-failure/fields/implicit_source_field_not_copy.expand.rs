@@ -20,7 +20,7 @@ where
     __Context__: RequestReader<__Context__, Request>,
 {
     fn user_name(&self, request: &Request) -> String {
-        __Context__::user_name(self, request)
+        <__Context__ as RequestReader<__Context__, Request>>::user_name(self, request)
     }
 }
 ///Provider trait for [`CanReadRequest`]. A provider imports this trait's component key, [`RequestReaderComponent`], beside it.
@@ -40,9 +40,12 @@ where
     >>::Delegate: RequestReader<__Context__, Request>,
 {
     fn user_name(__context__: &__Context__, request: &Request) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RequestReaderComponent,
-        >>::Delegate::user_name(__context__, request)
+        >>::Delegate as RequestReader<
+            __Context__,
+            Request,
+        >>::user_name(__context__, request)
     }
 }
 ///Component marker for [`CanReadRequest`].
@@ -52,7 +55,7 @@ where
     __Context__: CanReadRequest<Request>,
 {
     fn user_name(__context__: &__Context__, request: &Request) -> String {
-        __Context__::user_name(__context__, request)
+        <__Context__ as CanReadRequest<Request>>::user_name(__context__, request)
     }
 }
 impl<__Context__, Request> IsProviderFor<RequestReaderComponent, __Context__, (Request)>
@@ -70,9 +73,12 @@ where
     >>::Delegate: RequestReader<__Context__, Request>,
 {
     fn user_name(__context__: &__Context__, request: &Request) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Request)>>::Output,
-        >>::Delegate::user_name(__context__, request)
+        >>::Delegate as RequestReader<
+            __Context__,
+            Request,
+        >>::user_name(__context__, request)
     }
 }
 impl<

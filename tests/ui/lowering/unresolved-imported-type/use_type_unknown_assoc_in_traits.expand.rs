@@ -75,26 +75,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 pub trait CanScale: HasScalarType {
     fn scale(
@@ -111,7 +119,7 @@ where
         &self,
         value: <Self as HasScalarType>::Scalr,
     ) -> <Self as HasScalarType>::Scalr {
-        __Context__::scale(self, value)
+        <__Context__ as Scaler<__Context__>>::scale(self, value)
     }
 }
 ///Provider trait for [`CanScale`]. A provider imports this trait's component key, [`ScalerComponent`], beside it.
@@ -135,9 +143,9 @@ where
         __context__: &__Context__,
         value: <__Context__ as HasScalarType>::Scalr,
     ) -> <__Context__ as HasScalarType>::Scalr {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ScalerComponent,
-        >>::Delegate::scale(__context__, value)
+        >>::Delegate as Scaler<__Context__>>::scale(__context__, value)
     }
 }
 ///Component marker for [`CanScale`].
@@ -151,7 +159,7 @@ where
         __context__: &__Context__,
         value: <__Context__ as HasScalarType>::Scalr,
     ) -> <__Context__ as HasScalarType>::Scalr {
-        __Context__::scale(__context__, value)
+        <__Context__ as CanScale>::scale(__context__, value)
     }
 }
 impl<__Context__> IsProviderFor<ScalerComponent, __Context__, ()> for UseContext
@@ -170,9 +178,9 @@ where
         __context__: &__Context__,
         value: <__Context__ as HasScalarType>::Scalr,
     ) -> <__Context__ as HasScalarType>::Scalr {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::scale(__context__, value)
+        >>::Delegate as Scaler<__Context__>>::scale(__context__, value)
     }
 }
 impl<

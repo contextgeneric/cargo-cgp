@@ -43,7 +43,7 @@ where
     __Context__: ValueBuilder<__Context__, Value>,
 {
     fn build_value(&self) -> Value {
-        __Context__::build_value(self)
+        <__Context__ as ValueBuilder<__Context__, Value>>::build_value(self)
     }
 }
 ///Provider trait for [`CanBuildValue`]. A provider imports this trait's component key, [`ValueBuilderComponent`], beside it.
@@ -62,9 +62,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueBuilderComponent,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 ///Component marker for [`CanBuildValue`].
@@ -74,7 +74,7 @@ where
     __Context__: CanBuildValue<Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        __Context__::build_value(__context__)
+        <__Context__ as CanBuildValue<Value>>::build_value(__context__)
     }
 }
 impl<__Context__, Value> IsProviderFor<ValueBuilderComponent, __Context__, (Value)>
@@ -92,9 +92,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 impl<

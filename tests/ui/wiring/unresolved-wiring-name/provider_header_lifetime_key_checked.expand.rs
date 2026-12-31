@@ -19,7 +19,7 @@ where
     __Context__: Reader<'a, __Context__>,
 {
     fn read(&self, source: &'a str) -> &'a str {
-        __Context__::read(self, source)
+        <__Context__ as Reader<'a, __Context__>>::read(self, source)
     }
 }
 ///Provider trait for [`CanRead`]. A provider imports this trait's component key, [`ReaderComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReaderComponent<'a>,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 ///Component marker for [`CanRead`].
@@ -50,7 +50,7 @@ where
     __Context__: CanRead<'a>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        __Context__::read(__context__, source)
+        <__Context__ as CanRead<'a>>::read(__context__, source)
     }
 }
 impl<'a, __Context__> IsProviderFor<ReaderComponent<'a>, __Context__, (Life<'a>)>
@@ -65,9 +65,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Reader<'a, __Context__>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::read(__context__, source)
+        >>::Delegate as Reader<'a, __Context__>>::read(__context__, source)
     }
 }
 impl<
@@ -83,10 +83,7 @@ where
 {}
 impl<'a, __Context__> Reader<'a, __Context__> for ReadText
 where
-    __Context__: HasField<
-        Symbol!("default"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("default"), Value: ::core::convert::AsRef<str>>,
 {
     fn read(__context__: &__Context__, source: &'a str) -> &'a str {
         let default: &str = ::core::convert::AsRef::as_ref(
@@ -104,10 +101,7 @@ where
 impl<'a, __Context__> IsProviderFor<ReaderComponent, __Context__, (Life<'a>)>
 for ReadText
 where
-    __Context__: HasField<
-        Symbol!("default"),
-        Value: ::core::convert::AsRef<str> + 'static,
-    >,
+    __Context__: HasField<Symbol!("default"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `ReadText` for [`Reader`].
 pub struct ReadText;
