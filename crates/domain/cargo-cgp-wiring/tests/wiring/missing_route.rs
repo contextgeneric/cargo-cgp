@@ -27,7 +27,7 @@ fn join(name: &'static str) -> WiringEntry<TestFactCx> {
 }
 
 // Property: entries under the path that a component registers need the join where the table has no
-//   other entry, and no statement beside an entry for every key. A context can join only one
+//   other entry. Beside an entry for every key, they get no statement. A context can join only one
 //   namespace, so beside a join no statement of the context reaches the entries.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
