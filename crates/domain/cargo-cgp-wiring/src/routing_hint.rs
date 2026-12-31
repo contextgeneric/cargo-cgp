@@ -15,8 +15,9 @@ pub struct RoutingFacts {
     /// Whether the context's wiring has no entry for every key. The join of a namespace is one, and
     /// so is a bare-key `for` loop over a table such as `DefaultImpls1<Component>`.
     pub joins_nothing: bool,
-    /// Whether the context wires a component by its key that registers a path in
-    /// `DefaultNamespace`, which redirects that key too. An `open` statement is such an entry.
+    /// Whether the context wires, by its key, a component that registers a path in
+    /// `DefaultNamespace`. The namespace redirects that key too, so its join would conflict. An
+    /// `open` statement is such an entry.
     pub binds_registered_key: bool,
 }
 
@@ -33,10 +34,10 @@ pub enum RoutingHint {
 /// The statement a context's wiring lacks for a component it does not wire, when no lookup reaches
 /// the entries it wires for the component.
 ///
-/// Postcondition: `None` beside an entry for every key, which a join would overlap, and which can
-/// be a join that `open` conflicts with. Otherwise, `JoinNamespace` for entries under the
-/// registered path when no key would conflict, then `Open` for entries under the marker, and else
-/// `None`.
+/// Postcondition: `None` unless `joins_nothing`. A join would overlap an entry for every key, and
+/// `open` can conflict with one that is itself a join. Otherwise, `JoinNamespace` for entries under
+/// the registered path unless `binds_registered_key`, then `Open` for entries under the marker, and
+/// else `None`.
 pub fn routing_hint(facts: RoutingFacts) -> Option<RoutingHint> {
     if !facts.joins_nothing {
         return None;

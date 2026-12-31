@@ -93,8 +93,8 @@ fn check_route(table: &str, component: &str, expected: Option<RoutingHint>) {
     });
 }
 
-// Property: entries under the path that a component registers lack the join, unless the table
-//   joins a namespace, which it can do once.
+// Property: entries under the path that a component registers need the join, unless the table joins
+//   another namespace already, since it can join only one.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     check_route("Paths", "LoggerComponent", Some(RoutingHint::JoinNamespace));

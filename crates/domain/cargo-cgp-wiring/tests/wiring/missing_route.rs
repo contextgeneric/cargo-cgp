@@ -26,9 +26,9 @@ fn join(name: &'static str) -> WiringEntry<TestFactCx> {
     blanket_entry(APP, Param("Key"), name)
 }
 
-// Property: entries under the path that a component registers lack the join beside no entry for
-//   every key alone. A context joins one namespace, so beside a join they lack no statement of the
-//   context's own.
+// Property: entries under the path that a component registers need the join exactly where the table
+//   has no entry for every key. A context can join only one namespace, so beside a join no
+//   statement of the context reaches the entries.
 #[test]
 fn entries_under_the_registered_path_lack_the_namespace() {
     let route_beside = |joined: Option<&'static str>| {
@@ -41,8 +41,8 @@ fn entries_under_the_registered_path_lack_the_namespace() {
     }
 }
 
-// Property: entries under the path that a component registers lack no join beside an entry by the
-//   key of a component that registers a path too. An entry by any other key leaves the join.
+// Property: an entry by the key of a component that registers a path takes the join away from the
+//   entries under another component's path. An entry by any other key leaves the join in place.
 // Concern: `DefaultNamespace` redirects each registered component, so the join would conflict with
 //   an entry that wires one by its key.
 #[test]
