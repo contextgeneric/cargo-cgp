@@ -5,13 +5,16 @@ use cargo_cgp_syntax::is_primitive_type;
 /// The candidate closest to `target` when it is close enough to be a likely slip: a candidate equal
 /// to `target` ignoring ASCII case, or one within an edit distance of a third of `target`'s length,
 /// as rustc's own "similar name" suggestions allow, but never more than two edits, so names that
-/// merely share a long stem stay apart. `target` itself is never a near miss of itself. Ties go to
-/// the first candidate, so the result follows the caller's order.
+/// merely share a long stem stay apart. For a `target` of one or two characters, only a candidate
+/// with the same letters counts, in another case or in the reverse order, since one edit makes any
+/// short name out of another. `target` itself is never a near miss of itself. Ties go to the first
+/// candidate, so the result follows the caller's order.
 pub fn similar_name<'a>(
     target: &str,
     candidates: impl IntoIterator<Item = &'a str>,
 ) -> Option<&'a str> {
-    let limit = (target.chars().count() / 3).clamp(1, 2);
+    let length = target.chars().count();
+    let limit = (length / 3).clamp(1, 2);
     let mut best: Option<(&str, usize)> = None;
     for candidate in candidates {
         if candidate == target {
@@ -22,7 +25,12 @@ pub fn similar_name<'a>(
         } else {
             edit_distance(candidate, target)
         };
-        if distance <= limit && best.is_none_or(|(_, seen)| distance < seen) {
+        let near = if length <= 2 {
+            distance == 0 || candidate.chars().rev().eq(target.chars())
+        } else {
+            distance <= limit
+        };
+        if near && best.is_none_or(|(_, seen)| distance < seen) {
             best = Some((candidate, distance));
         }
     }
