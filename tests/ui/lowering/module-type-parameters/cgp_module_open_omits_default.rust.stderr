@@ -23,14 +23,15 @@ help: add missing generic argument
    |
 
 error[E0107]: type alias takes 3 generic arguments but 2 generic arguments were supplied
-  --> src/main.rs:33:23
+  --> src/main.rs:35:9
    |
 32 | #[cgp_fn]
    | ---------
 33 | #[use_type(Tags.{open Tagged<u32>})]
-   |                       ^^^^^^ --- supplied 2 generic arguments
-   |                       |
-   |                       expected 3 generic arguments
+   |                              --- supplied 2 generic arguments
+34 | pub fn value_of(&self, tagged: Tagged) -> u32 {
+35 |     let Tagged { value, .. } = tagged;
+   |         ^^^^^^ expected 3 generic arguments
    |
 note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
   --> src/main.rs:25:16
@@ -42,7 +43,7 @@ note: type alias defined here, with 3 generic parameters: `Context`, `T`, `V`
    |                ^^^^^^ -
 help: add missing generic argument
    |
-33 | #[use_type(Tags.{open Tagged<u32, V>})]
-   |                                 +++
+33 | #[use_type(Tags.{open Tagged<u32V>})]
+   |                                 +
 
 For more information about this error, try `rustc --explain E0107`.

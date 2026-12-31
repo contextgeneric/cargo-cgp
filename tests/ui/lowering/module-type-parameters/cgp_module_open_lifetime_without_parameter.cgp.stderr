@@ -30,4 +30,19 @@ note: type alias defined here, with 0 lifetime parameters
 18 | pub type View<Context> = ViewOf<Context>;
    |          ^^^^
 
+error[E0107]: type alias takes 0 lifetime arguments but 1 lifetime argument was supplied
+  --> src/main.rs:23:13
+   |
+21 | #[use_type(HasView.{open View<'static>})]
+   |                               ------- help: remove the lifetime argument
+22 | pub fn make_view(&self) {
+23 |     let _ = View(core::marker::PhantomData);
+   |             ^^^^ expected 0 lifetime arguments
+   |
+note: type alias defined here, with 0 lifetime parameters
+  --> src/main.rs:18:10
+   |
+18 | pub type View<Context> = ViewOf<Context>;
+   |          ^^^^
+
 For more information about this error, try `rustc --explain E0107`.
