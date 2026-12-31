@@ -26,19 +26,19 @@ impl HasFieldsRef for Named {
         Self: '__a;
 }
 impl FromFields for Named {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Labeled(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Labeled(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Anonymous(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Anonymous(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -47,9 +47,11 @@ impl FromFields for Named {
 impl ToFields for Named {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Labeled(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Anonymous(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Labeled(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Anonymous(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -60,9 +62,11 @@ impl ToFieldsRef for Named {
         Self: '__a,
     {
         match self {
-            Self::Labeled(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Anonymous(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Labeled(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Anonymous(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

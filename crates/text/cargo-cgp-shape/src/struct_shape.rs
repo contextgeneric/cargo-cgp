@@ -13,10 +13,9 @@ pub enum ShapeTag {
 /// `None` when the list has no exact `Struct!` spelling.
 ///
 /// Every tag a name, each writable by [`shape_name`](fn@shape_name), gives the named form
-/// `Struct! { a: A }`. Every tag an `Index`, numbered from 0 in order with at least two cells,
-/// gives the tuple form `Struct!(A, B)`. A single `Index` cell has no spelling, because
-/// `Struct!(T)` is the bare `T`, and neither has a list that mixes the two tags or skips a
-/// position.
+/// `Struct! { a: A }`. Every tag an `Index`, numbered from 0 in order, gives the tuple form
+/// `Struct!(A, B)`, also for one cell. A list that mixes the two tags or skips a position has no
+/// spelling.
 pub fn render_struct_shape(entries: &[(ShapeTag, String)]) -> Option<String> {
     if entries.is_empty() {
         return None;
@@ -42,12 +41,8 @@ fn named_body(entries: &[(ShapeTag, String)]) -> Option<String> {
     Some(fields.join(", "))
 }
 
-/// The `A, B` body of a product tagged `Index<0>`, `Index<1>`, … in order, with at least two cells.
+/// The `A, B` body of a product tagged `Index<0>`, `Index<1>`, … in order.
 fn tuple_body(entries: &[(ShapeTag, String)]) -> Option<String> {
-    if entries.len() < 2 {
-        return None;
-    }
-
     let types = entries
         .iter()
         .enumerate()

@@ -30,19 +30,19 @@ impl HasFieldsRef for Mode {
         Self: '__a;
 }
 impl FromFields for Mode {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let Nil = field.value;
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let Nil = __field__.value;
                 Self::Off
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::On(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::On(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -52,8 +52,8 @@ impl ToFields for Mode {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Off => Either::Left(::core::convert::Into::into(Nil)),
-            Self::On(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::On(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -65,8 +65,8 @@ impl ToFieldsRef for Mode {
     {
         match self {
             Self::Off => Either::Left(::core::convert::Into::into(Nil)),
-            Self::On(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::On(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

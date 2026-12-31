@@ -32,11 +32,11 @@ help: consider further restricting type parameter `Item` with trait `Copy`
 26 | #[cgp_auto_getter], Item: std::marker::Copy
    |                   +++++++++++++++++++++++++
 
-error[E0277]: the trait bound `Title: Copy` is not satisfied
+error[E0277]: the trait bound `__Type__: Copy` is not satisfied
   --> src/main.rs:31:1
    |
 31 | #[cgp_auto_getter]
-   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Title`
+   | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `__Type__`
    |
 note: required by a bound in `copy_value`
   --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
@@ -44,10 +44,10 @@ note: required by a bound in `copy_value`
  4 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: consider further restricting type parameter `Title` with trait `Copy`
+help: consider further restricting type parameter `__Type__` with trait `Copy`
    |
-31 | #[cgp_auto_getter], Title: std::marker::Copy
-   |                   ++++++++++++++++++++++++++
+31 | #[cgp_auto_getter], __Type__: std::marker::Copy
+   |                   +++++++++++++++++++++++++++++
 
 error[E0277]: the trait bound `Cow<'_, str>: Copy` is not satisfied
   --> src/main.rs:38:1

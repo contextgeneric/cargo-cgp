@@ -212,9 +212,9 @@ pub fn classify_table_conflict(
 /// of the later entry, has no wording.
 ///
 /// Postcondition: the two entries are those that
-/// [`conflicting_pair`](CanChooseConflictingPair::conflicting_pair) chooses. Two attributes of one
-/// site, such as two `#[prefix]`, give impls with one span, as the entries of a macro do. The
-/// conflict is reported on the namespace of the later one.
+/// [`conflicting_pair`](CanChooseConflictingPair::conflicting_pair) chooses. The entries that a
+/// macro of the program writes can have one span. The conflict is reported on the namespace of the
+/// later one.
 #[cgp_fn(CanClassifyNamespaceConflict)]
 #[uses(
     CanReadByteRange,

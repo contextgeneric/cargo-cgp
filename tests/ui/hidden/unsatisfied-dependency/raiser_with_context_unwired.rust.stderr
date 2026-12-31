@@ -11,14 +11,14 @@ error[E0599]: the method `parse_port` exists for struct `App`, but its trait bou
            `App: ErrorRaiserWithContext<App, ParseIntError>`
            which is required by `App: ParsePort`
 note: the trait `ErrorRaiserWithContext` must be implemented
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:18:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:21:1
    |
-18 | / pub trait CanRaiseErrorWithContext<SourceError> {
-19 | |     /// `#[track_caller]` here applies to every provider impl and to the generated forwarding
-20 | |     /// impls, so an error library that records `Location::caller()` sees the caller's line.
-21 | |     #[track_caller]
-22 | |     fn raise_error_with_context(&self, error: SourceError) -> Error;
-23 | | }
+21 | / pub trait CanRaiseErrorWithContext<SourceError> {
+22 | |     /// `#[track_caller]` here applies to every provider impl and to the generated forwarding
+23 | |     /// impls, so an error library that records `Location::caller()` sees the caller's line.
+24 | |     #[track_caller]
+25 | |     fn raise_error_with_context(&self, error: SourceError) -> Error;
+26 | | }
    | |_^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `ParsePort` defines an item `parse_port`, perhaps you need to implement it

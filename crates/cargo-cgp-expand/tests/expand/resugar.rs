@@ -92,16 +92,19 @@ fn folds_an_index_field_list_to_a_tuple_struct_shape() {
     let source = "type Fields = Cons<Field<Index<0>, u8>, Cons<Field<Index<1>, Vec<u8>>, Nil>>;\n";
 
     assert_eq!(expand(source), "type Fields = Struct!(u8, Vec<u8>);\n");
+
+    let source = "type Fields = Cons<Field<Index<0>, u8>, Nil>;\n";
+    assert_eq!(expand(source), "type Fields = Struct!(u8);\n");
 }
 
 #[test]
-fn a_single_index_field_stays_a_product() {
-    // `Struct!(u8)` is the bare `u8`, so this one-element list has no `Struct!` spelling.
-    let source = "type Fields = Cons<Field<Index<0>, u8>, Nil>;\n";
+fn an_index_field_out_of_place_stays_a_product() {
+    // The positions of `Struct!` count from 0.
+    let source = "type Fields = Cons<Field<Index<1>, u8>, Nil>;\n";
 
     assert_eq!(
         expand(source),
-        "type Fields = Product![Field<Index<0>, u8>];\n"
+        "type Fields = Product![Field<Index<1>, u8>];\n"
     );
 }
 

@@ -24,10 +24,10 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(name, Cons(age, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            name: name.value,
-            age: age.value,
+            name: __field_0__.value,
+            age: __field_1__.value,
         }
     }
 }
@@ -58,8 +58,8 @@ impl HasFieldsRef for Pair {
     type FieldsRef<'__a> = Struct!(&'__a u8, &'__a u16) where Self: '__a;
 }
 impl FromFields for Pair {
-    fn from_fields(Cons(field_1, Cons(field_0, Nil)): Self::Fields) -> Self {
-        Self(field_1.value, field_0.value)
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self(__field_0__.value, __field_1__.value)
     }
 }
 impl ToFields for Pair {
@@ -96,34 +96,35 @@ impl HasFieldsRef for Shape {
         Self: '__a;
 }
 impl FromFields for Shape {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let Nil = field.value;
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let Nil = __field__.value;
                 Self::Empty
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let Cons(width, Cons(height, Nil)) = field.value;
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let Cons(__field_0__, Cons(__field_1__, Nil)) = __field__.value;
                         Self::Rect {
-                            width: width.value,
-                            height: height.value,
+                            width: __field_0__.value,
+                            height: __field_1__.value,
                         }
                     }
-                    Either::Right(rest) => {
-                        match rest {
-                            Either::Left(field) => {
-                                let Cons(field_1, Cons(field_0, Nil)) = field.value;
-                                Self::Pair(field_1.value, field_0.value)
+                    Either::Right(__rest__) => {
+                        match __rest__ {
+                            Either::Left(__field__) => {
+                                let Cons(__field_0__, Cons(__field_1__, Nil)) = __field__
+                                    .value;
+                                Self::Pair(__field_0__.value, __field_1__.value)
                             }
-                            Either::Right(rest) => {
-                                match rest {
-                                    Either::Left(field) => {
-                                        let field = field.value;
-                                        Self::Circle(field)
+                            Either::Right(__rest__) => {
+                                match __rest__ {
+                                    Either::Left(__field__) => {
+                                        let __field_0__ = __field__.value;
+                                        Self::Circle(__field_0__)
                                     }
-                                    Either::Right(rest) => match rest {}
+                                    Either::Right(__rest__) => match __rest__ {}
                                 }
                             }
                         }
@@ -137,36 +138,38 @@ impl ToFields for Shape {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
             Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
-            Self::Rect { width, height } => {
+            Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
                     Either::Left(
                         ::core::convert::Into::into(
                             Cons(
-                                ::core::convert::Into::into(width),
-                                Cons(::core::convert::Into::into(height), Nil),
+                                ::core::convert::Into::into(__field_0__),
+                                Cons(::core::convert::Into::into(__field_1__), Nil),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Pair(field_0, field_1) => {
+            Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
                         Either::Left(
                             ::core::convert::Into::into(
                                 Cons(
-                                    ::core::convert::Into::into(field_0),
-                                    Cons(::core::convert::Into::into(field_1), Nil),
+                                    ::core::convert::Into::into(__field_0__),
+                                    Cons(::core::convert::Into::into(__field_1__), Nil),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Circle(field) => {
+            Self::Circle(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(::core::convert::Into::into(__field_0__)),
+                        ),
                     ),
                 )
             }
@@ -180,36 +183,38 @@ impl ToFieldsRef for Shape {
     {
         match self {
             Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
-            Self::Rect { width, height } => {
+            Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
                     Either::Left(
                         ::core::convert::Into::into(
                             Cons(
-                                ::core::convert::Into::into(width),
-                                Cons(::core::convert::Into::into(height), Nil),
+                                ::core::convert::Into::into(__field_0__),
+                                Cons(::core::convert::Into::into(__field_1__), Nil),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Pair(field_0, field_1) => {
+            Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
                         Either::Left(
                             ::core::convert::Into::into(
                                 Cons(
-                                    ::core::convert::Into::into(field_0),
-                                    Cons(::core::convert::Into::into(field_1), Nil),
+                                    ::core::convert::Into::into(__field_0__),
+                                    Cons(::core::convert::Into::into(__field_1__), Nil),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Circle(field) => {
+            Self::Circle(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(::core::convert::Into::into(__field_0__)),
+                        ),
                     ),
                 )
             }

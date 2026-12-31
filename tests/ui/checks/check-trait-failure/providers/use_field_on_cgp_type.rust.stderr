@@ -14,12 +14,12 @@ help: the following other types implement trait `IsProviderFor<Component, Contex
 30 | |     Context: HasField<FieldTag, Value = Field>,
    | |_______________________________________________^ `UseField<FieldTag>` implements `IsProviderFor<TypeProviderComponent, Context, TypeTag>`
    |
-  ::: $CGP/crates/extra/cgp-handler/src/components/async_computer.rs:59:1
+  ::: $CGP/crates/extra/cgp-handler/src/components/async_computer.rs:57:1
    |
-59 | / impl<Context, Code, Input, Tag, Output> AsyncComputer<Context, Code, Input> for UseField<Tag>
-60 | | where
-61 | |     Context: HasField<Tag>,
-62 | |     Context::Value: CanComputeAsync<Code, Input, Output = Output>,
+57 | / impl<Context, Code, Input, Tag, Output> AsyncComputer<Context, Code, Input> for UseField<Tag>
+58 | | where
+59 | |     Context: HasField<Tag>,
+60 | |     Context::Value: CanComputeAsync<Code, Input, Output = Output>,
    | |__________________________________________________________________^ `UseField<Tag>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
    |
   ::: $CGP/crates/extra/cgp-handler/src/components/computer.rs:46:1

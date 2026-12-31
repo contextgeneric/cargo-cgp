@@ -113,19 +113,19 @@ impl HasFieldsRef for Slab {
         Self: '__a;
 }
 impl FromFields for Slab {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Circle(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Circle(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let Cons(field_1, Cons(field_0, Nil)) = field.value;
-                        Self::Edge(field_1.value, field_0.value)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let Cons(__field_0__, Cons(__field_1__, Nil)) = __field__.value;
+                        Self::Edge(__field_0__.value, __field_1__.value)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -134,14 +134,16 @@ impl FromFields for Slab {
 impl ToFields for Slab {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Edge(field_0, field_1) => {
+            Self::Circle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Edge(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Left(
                         ::core::convert::Into::into(
                             Cons(
-                                ::core::convert::Into::into(field_0),
-                                Cons(::core::convert::Into::into(field_1), Nil),
+                                ::core::convert::Into::into(__field_0__),
+                                Cons(::core::convert::Into::into(__field_1__), Nil),
                             ),
                         ),
                     ),
@@ -156,14 +158,16 @@ impl ToFieldsRef for Slab {
         Self: '__a,
     {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Edge(field_0, field_1) => {
+            Self::Circle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Edge(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Left(
                         ::core::convert::Into::into(
                             Cons(
-                                ::core::convert::Into::into(field_0),
-                                Cons(::core::convert::Into::into(field_1), Nil),
+                                ::core::convert::Into::into(__field_0__),
+                                Cons(::core::convert::Into::into(__field_1__), Nil),
                             ),
                         ),
                     ),

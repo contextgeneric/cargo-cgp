@@ -110,9 +110,21 @@ fn cases() -> Vec<(String, &'static str)> {
             "Cons<Field<Index<0>, u8>, Cons<Field<Index<1>, u16>, Nil>>".to_owned(),
             "Struct!(u8, u16)",
         ),
+        ("Cons<Field<Index<0>, u8>, Nil>".to_owned(), "Struct!(u8)"),
         (
-            "Cons<Field<Index<0>, u8>, Nil>".to_owned(),
-            "Product![Field<Index<0>, u8>]",
+            "Cons<Field<Index<1>, u8>, Nil>".to_owned(),
+            "Product![Field<Index<1>, u8>]",
+        ),
+        (
+            // The payload of `V(T)` is the bare `T`, so a list of one keeps its own macro. The
+            // comma inside `T` separates no fields.
+            format!(
+                "Either<Field<{}, Cons<Field<Index<0>, u8>, Nil>>, \
+                 Either<Field<{}, Cons<Field<Index<0>, Pair<u8, u16>>, Nil>>, Void>>",
+                symbol("One"),
+                symbol("Nested")
+            ),
+            "Enum! { One(Struct!(u8)), Nested(Struct!(Pair<u8, u16>)) }",
         ),
         (
             format!("Cons<Field<{}, u8>, Nil>", symbol("type")),

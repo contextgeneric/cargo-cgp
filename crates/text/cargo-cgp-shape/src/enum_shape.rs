@@ -25,10 +25,10 @@ pub fn render_enum_shape(variants: &[(ShapeTag, Option<String>)]) -> Option<Stri
 
 /// Render one variant in the shortest of the spellings that are all the same type.
 ///
-/// An `Enum!` variant's fields are encoded by the `Struct!` rules, so a payload already rendered as
-/// `Struct! { … }` is written as the variant's own braces, one rendered as `Struct!(…)` as its own
-/// parentheses, and a `Nil` payload (`None`) as a unit variant. Any other payload is the single
-/// positional field of `V(T)`.
+/// A `Nil` payload (`None`) is a unit variant. A payload already rendered as `Struct! { … }` is
+/// written as the variant's own braces, and one rendered as `Struct!(A, B)` as its own parentheses.
+/// Any other payload is the single field of `V(T)`. So is `Struct!(T)`, since the payload of `V(T)`
+/// is the bare `T` and not a list.
 pub fn render_variant(name: &str, payload: Option<&str>) -> String {
     let Some(payload) = payload else {
         return name.to_owned();
@@ -38,11 +38,30 @@ pub fn render_variant(name: &str, payload: Option<&str>) -> String {
         return format!("{name} {{ {} }}", body.trim());
     }
 
-    if let Some(body) = macro_body(payload, "Struct!(", '(', ')') {
+    if let Some(body) = macro_body(payload, "Struct!(", '(', ')')
+        && has_several_types(body)
+    {
         return format!("{name}({body})");
     }
 
     format!("{name}({payload})")
+}
+
+/// Whether `body`, the types of a `Struct!(…)` call, holds more than one: a comma outside every
+/// bracket and string literal separates two.
+fn has_several_types(body: &str) -> bool {
+    let mut depth = 0i32;
+    for (index, c) in code_chars(body) {
+        match c {
+            '<' | '(' | '[' | '{' => depth += 1,
+            // The arrow of a function type closes nothing.
+            '>' if body[..index].ends_with('-') => {}
+            '>' | ')' | ']' | '}' => depth -= 1,
+            ',' if depth == 0 => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 /// The body of `text` when the whole of it is one call `prefix … close`, whose delimiter opened

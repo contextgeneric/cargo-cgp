@@ -18,7 +18,7 @@ help: the trait `for<'a> IsProviderFor<GreeterComponent, View<'a>>` is not imple
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<TryComputerComponent, __Context__, __Params__>`
-           and 220 others
+           and 229 others
 note: required for `View<'a>` to implement `for<'a> Greeter<View<'a>>`
   --> src/main.rs:15:1
    |

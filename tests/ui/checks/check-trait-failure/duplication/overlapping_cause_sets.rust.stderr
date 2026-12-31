@@ -117,10 +117,10 @@ error[E0599]: the method `report_first` exists for struct `App`, but its trait b
 112 |     let _ = holder.app.report_first();
     |                        ^^^^^^^^^^^^ this is an associated function, not a method
     |
-   ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:7:1
+   ::: $CGP/crates/core/cgp-component/src/providers/redirect_lookup.rs:8:1
     |
-  7 | pub struct RedirectLookup<Key, Components>(pub PhantomData<(Key, Components)>);
-    | ------------------------------------------ doesn't satisfy `_: IsProviderFor<EncoderComponent, App, Element<u32>>`
+  8 | pub struct RedirectLookup<Components, Path>(pub PhantomData<(Components, Path)>);
+    | ------------------------------------------- doesn't satisfy `_: IsProviderFor<EncoderComponent, App, Element<u32>>`
     |
     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
 note: the candidate is defined in the trait `FirstReporter`

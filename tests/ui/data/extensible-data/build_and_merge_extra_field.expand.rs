@@ -43,8 +43,8 @@ impl HasFieldsRef for Db {
         Self: '__a;
 }
 impl FromFields for Db {
-    fn from_fields(Cons(db_path, Nil): Self::Fields) -> Self {
-        Self { db_path: db_path.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { db_path: __field_0__.value }
     }
 }
 impl ToFields for Db {
@@ -186,10 +186,10 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(db_path, Cons(url, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            db_path: db_path.value,
-            url: url.value,
+            db_path: __field_0__.value,
+            url: __field_1__.value,
         }
     }
 }
@@ -399,10 +399,10 @@ impl HasFieldsRef for Http {
         Self: '__a;
 }
 impl FromFields for Http {
-    fn from_fields(Cons(url, Cons(timeout, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            url: url.value,
-            timeout: timeout.value,
+            url: __field_0__.value,
+            timeout: __field_1__.value,
         }
     }
 }

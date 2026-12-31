@@ -19,17 +19,17 @@ error[E0277]: the trait bound `__Context__: CanRaiseErrorWithContext<_>` is not 
    |                            ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:17:1
    |
-14 |   #[cgp_component(ErrorRaiserWithContext)]
+17 |   #[cgp_component(ErrorRaiserWithContext)]
    |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
    | | |
    | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
    | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
-15 | | #[prefix(@cgp.core.error in DefaultNamespace)]
-16 | | #[derive_delegate(UseDelegate<SourceError>)]
-17 | | #[use_type(HasErrorType.Error)]
-18 | | pub trait CanRaiseErrorWithContext<SourceError> {
+18 | | #[prefix(@cgp.core.error.raiser in DefaultNamespace)]
+19 | | #[derive_delegate(UseDelegate<SourceError>)]
+20 | | #[use_type(HasErrorType.Error)]
+21 | | pub trait CanRaiseErrorWithContext<SourceError> {
    | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
    = note: required for `__Context__` to implement `CanRaiseErrorWithContext<_>`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
@@ -46,11 +46,11 @@ error[E0308]: mismatched types
    = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
                        found struct `ParseIntError`
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
    |
-18 | pub trait CanWrapErrorWithContext<Detail> {
+21 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 help: consider constraining the associated type `<__Context__ as cgp::prelude::HasErrorType>::Error` to `ParseIntError`
    |

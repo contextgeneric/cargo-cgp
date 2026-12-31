@@ -42,8 +42,8 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(port, Nil): Self::Fields) -> Self {
-        Self { port: port.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { port: __field_0__.value }
     }
 }
 impl ToFields for App {

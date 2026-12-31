@@ -318,12 +318,12 @@ where
     >>::Delegate: IsProviderFor<TitleGetterComponent, __Context__, ()>
         + TitleGetter<__Context__>,
 {}
-impl<__Context__, Title> TitleGetter<__Context__> for UseFields
+impl<__Context__, __Type__> TitleGetter<__Context__> for UseFields
 where
-    Title: Clone,
-    __Context__: HasField<Symbol!("title"), Value = Title>,
+    __Type__: Clone,
+    __Context__: HasField<Symbol!("title"), Value = __Type__>,
 {
-    type Title = Title;
+    type Title = __Type__;
     fn title(__context__: &__Context__) -> Self::Title {
         copy_value(
             HasField::get_field(
@@ -333,37 +333,37 @@ where
         )
     }
 }
-impl<__Context__, Title> IsProviderFor<TitleGetterComponent, __Context__, ()>
+impl<__Context__, __Type__> IsProviderFor<TitleGetterComponent, __Context__, ()>
 for UseFields
 where
-    Title: Clone,
-    __Context__: HasField<Symbol!("title"), Value = Title>,
+    __Type__: Clone,
+    __Context__: HasField<Symbol!("title"), Value = __Type__>,
 {}
-impl<__Context__, Title, __Tag__> TitleGetter<__Context__> for UseField<__Tag__>
+impl<__Context__, __Type__, __Tag__> TitleGetter<__Context__> for UseField<__Tag__>
 where
-    Title: Clone,
-    __Context__: HasField<__Tag__, Value = Title>,
+    __Type__: Clone,
+    __Context__: HasField<__Tag__, Value = __Type__>,
 {
-    type Title = Title;
+    type Title = __Type__;
     fn title(__context__: &__Context__) -> Self::Title {
         copy_value(
             HasField::get_field(__context__, ::core::marker::PhantomData::<__Tag__>),
         )
     }
 }
-impl<__Context__, Title, __Tag__> IsProviderFor<TitleGetterComponent, __Context__, ()>
+impl<__Context__, __Type__, __Tag__> IsProviderFor<TitleGetterComponent, __Context__, ()>
 for UseField<__Tag__>
 where
-    Title: Clone,
-    __Context__: HasField<__Tag__, Value = Title>,
+    __Type__: Clone,
+    __Context__: HasField<__Tag__, Value = __Type__>,
 {}
-impl<__Context__, Title, __Provider__> TitleGetter<__Context__>
+impl<__Context__, __Type__, __Provider__> TitleGetter<__Context__>
 for WithProvider<__Provider__>
 where
-    Title: Clone,
-    __Provider__: FieldGetter<__Context__, TitleGetterComponent, Value = Title>,
+    __Type__: Clone,
+    __Provider__: FieldGetter<__Context__, TitleGetterComponent, Value = __Type__>,
 {
-    type Title = Title;
+    type Title = __Type__;
     fn title(__context__: &__Context__) -> Self::Title {
         copy_value(
             __Provider__::get_field(
@@ -375,12 +375,12 @@ where
 }
 impl<
     __Context__,
-    Title,
+    __Type__,
     __Provider__,
 > IsProviderFor<TitleGetterComponent, __Context__, ()> for WithProvider<__Provider__>
 where
-    Title: Clone,
-    __Provider__: FieldGetter<__Context__, TitleGetterComponent, Value = Title>,
+    __Type__: Clone,
+    __Provider__: FieldGetter<__Context__, TitleGetterComponent, Value = __Type__>,
 {}
 pub trait HasRequest: HasRequestType {
     fn request(&mut self) -> <Self as HasRequestType>::Request;

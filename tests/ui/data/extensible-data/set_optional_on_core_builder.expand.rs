@@ -60,10 +60,10 @@ impl HasFieldsRef for Context {
         Self: '__a;
 }
 impl FromFields for Context {
-    fn from_fields(Cons(foo, Cons(bar, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
         }
     }
 }

@@ -14,7 +14,7 @@ error[E0277]: the trait bound `UseDyn<Symbol<8, Chars<..>>>: IsProviderFor<_, Ap
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<ComputerComponent, __Context__, __Params__>`
              `BuildAndMergeOutputs<Output, Handlers>` implements `IsProviderFor<HandlerComponent, __Context__, __Params__>`
-           and 222 others
+           and 231 others
    = note: required for `App` to implement `CanUseComponent<metric::MeasurerComponent>`
 note: required by a bound in `__CheckApp`
   --> src/main.rs:43:1

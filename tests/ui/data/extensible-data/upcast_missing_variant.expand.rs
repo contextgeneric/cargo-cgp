@@ -25,19 +25,19 @@ impl HasFieldsRef for Small {
         Self: '__a;
 }
 impl FromFields for Small {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Foo(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Foo(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Bar(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Bar(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -46,9 +46,11 @@ impl FromFields for Small {
 impl ToFields for Small {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Bar(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Bar(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -59,9 +61,11 @@ impl ToFieldsRef for Small {
         Self: '__a,
     {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Bar(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Bar(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -278,20 +282,22 @@ impl HasFieldsRef for Big {
         Self: '__a;
 }
 impl FromFields for Big {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Foo(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Foo(__field_0__)
             }
-            Either::Right(rest) => match rest {}
+            Either::Right(__rest__) => match __rest__ {}
         }
     }
 }
 impl ToFields for Big {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
         }
     }
 }
@@ -301,7 +307,9 @@ impl ToFieldsRef for Big {
         Self: '__a,
     {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
         }
     }
 }

@@ -31,19 +31,19 @@ impl HasFieldsRef for Shape {
         Self: '__a;
 }
 impl FromFields for Shape {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Circle(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Circle(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Rectangle(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Rectangle(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -52,9 +52,11 @@ impl FromFields for Shape {
 impl ToFields for Shape {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Rectangle(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Circle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Rectangle(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -65,9 +67,11 @@ impl ToFieldsRef for Shape {
         Self: '__a,
     {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Rectangle(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Circle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Rectangle(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

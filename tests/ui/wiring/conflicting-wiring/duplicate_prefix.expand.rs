@@ -1,11 +1,9 @@
 #![feature(prelude_import)]
 //! Two `#[prefix]` attributes registering one component into one namespace.
 //!
-//! `[CGP-E014]` names the namespace and both redirect paths, with both carets on `#[cgp_component]`.
+//! `[CGP-E014]` names the namespace and both redirect paths, with a caret on each path.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! `cgp` gives both generated registrations the attribute's span, so the carets cannot split.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

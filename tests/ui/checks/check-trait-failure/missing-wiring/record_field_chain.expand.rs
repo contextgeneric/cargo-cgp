@@ -173,8 +173,8 @@ impl HasFieldsRef for Inner {
         Self: '__a;
 }
 impl FromFields for Inner {
-    fn from_fields(Cons(value, Nil): Self::Fields) -> Self {
-        Self { value: value.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { value: __field_0__.value }
     }
 }
 impl ToFields for Inner {
@@ -203,10 +203,10 @@ impl HasFieldsRef for Outer {
         Self: '__a;
 }
 impl FromFields for Outer {
-    fn from_fields(Cons(id, Cons(inner, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            id: id.value,
-            inner: inner.value,
+            id: __field_0__.value,
+            inner: __field_1__.value,
         }
     }
 }

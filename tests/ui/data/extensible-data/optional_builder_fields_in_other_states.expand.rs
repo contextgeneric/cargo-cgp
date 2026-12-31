@@ -59,10 +59,10 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(name, Cons(port, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            name: name.value,
-            port: port.value,
+            name: __field_0__.value,
+            port: __field_1__.value,
         }
     }
 }
@@ -221,8 +221,8 @@ impl HasFieldsRef for Address {
         Self: '__a;
 }
 impl FromFields for Address {
-    fn from_fields(Cons(port, Nil): Self::Fields) -> Self {
-        Self { port: port.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { port: __field_0__.value }
     }
 }
 impl ToFields for Address {

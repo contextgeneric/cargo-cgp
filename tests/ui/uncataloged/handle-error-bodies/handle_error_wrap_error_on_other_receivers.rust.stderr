@@ -34,11 +34,11 @@ error[E0308]: mismatched types
    = note: expected associated type `<__Context__ as cgp::prelude::HasErrorType>::Error`
                found type parameter `Source`
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
    |
-18 | pub trait CanWrapErrorWithContext<Detail> {
+21 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 help: consider further restricting type parameter `__Context__` with  `<Error = Source>`
    |
@@ -66,11 +66,11 @@ error[E0308]: mismatched types
    = note: for more information, visit https://doc.rust-lang.org/book/ch10-02-traits.html#traits-as-parameters
    = note: an associated type was expected, but a different one was found
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
    |
-18 | pub trait CanWrapErrorWithContext<Detail> {
+21 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E0308]: mismatched types
@@ -87,11 +87,11 @@ error[E0308]: mismatched types
    = help: consider constraining the associated type `<__Context__ as cgp::prelude::HasErrorType>::Error` to `String` or calling a method that returns `<__Context__ as cgp::prelude::HasErrorType>::Error`
    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
    |
-18 | pub trait CanWrapErrorWithContext<Detail> {
+21 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 
 For more information about this error, try `rustc --explain E0308`.

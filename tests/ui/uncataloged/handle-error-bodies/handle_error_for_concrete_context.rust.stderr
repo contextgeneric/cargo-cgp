@@ -10,9 +10,9 @@ help: the trait `ErrorRaiserWithContext<App, _>` is not implemented for `App`
 22 | pub struct App;
    | ^^^^^^^^^^^^^^
 help: the following other types implement trait `ErrorRaiserWithContext<__Context__, SourceError>`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:14:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:17:1
    |
-14 |   #[cgp_component(ErrorRaiserWithContext)]
+17 |   #[cgp_component(ErrorRaiserWithContext)]
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |   |
    |   `RedirectLookup<__Components__, __Path__>`
@@ -40,11 +40,11 @@ error[E0308]: mismatched types
    |                           arguments to this function are incorrect
    |
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:22:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
    |
-18 | pub trait CanWrapErrorWithContext<Detail> {
+21 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-22 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 help: try using a conversion method
    |

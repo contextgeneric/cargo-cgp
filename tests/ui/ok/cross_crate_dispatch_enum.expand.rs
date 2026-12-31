@@ -34,19 +34,19 @@ impl HasFieldsRef for Polygon {
         Self: '__a;
 }
 impl FromFields for Polygon {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Triangle(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Triangle(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Hexagon(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Hexagon(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -55,9 +55,11 @@ impl FromFields for Polygon {
 impl ToFields for Polygon {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Triangle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Hexagon(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Triangle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Hexagon(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -68,9 +70,11 @@ impl ToFieldsRef for Polygon {
         Self: '__a,
     {
         match self {
-            Self::Triangle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Hexagon(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Triangle(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Hexagon(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

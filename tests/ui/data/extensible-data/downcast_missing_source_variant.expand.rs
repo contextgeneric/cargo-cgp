@@ -54,19 +54,19 @@ impl HasFieldsRef for FooBar {
         Self: '__a;
 }
 impl FromFields for FooBar {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Foo(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Foo(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Bar(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Bar(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -75,9 +75,11 @@ impl FromFields for FooBar {
 impl ToFields for FooBar {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Bar(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Bar(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -88,9 +90,11 @@ impl ToFieldsRef for FooBar {
         Self: '__a,
     {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Bar(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Bar(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -344,19 +348,19 @@ impl HasFieldsRef for FooQux {
         Self: '__a;
 }
 impl FromFields for FooQux {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Foo(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Foo(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Qux(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Qux(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -365,9 +369,11 @@ impl FromFields for FooQux {
 impl ToFields for FooQux {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Qux(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Qux(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -378,9 +384,11 @@ impl ToFieldsRef for FooQux {
         Self: '__a,
     {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Qux(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Foo(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Qux(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

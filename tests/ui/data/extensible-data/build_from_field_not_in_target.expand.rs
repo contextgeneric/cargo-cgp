@@ -60,10 +60,10 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(first_name, Cons(surname, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            first_name: first_name.value,
-            surname: surname.value,
+            first_name: __field_0__.value,
+            surname: __field_1__.value,
         }
     }
 }
@@ -246,10 +246,10 @@ impl HasFieldsRef for Employee {
         Self: '__a;
 }
 impl FromFields for Employee {
-    fn from_fields(Cons(first_name, Cons(last_name, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            first_name: first_name.value,
-            last_name: last_name.value,
+            first_name: __field_0__.value,
+            last_name: __field_1__.value,
         }
     }
 }

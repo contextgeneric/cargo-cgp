@@ -40,8 +40,8 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(name, Nil): Self::Fields) -> Self {
-        Self { name: name.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { name: __field_0__.value }
     }
 }
 impl ToFields for Person {

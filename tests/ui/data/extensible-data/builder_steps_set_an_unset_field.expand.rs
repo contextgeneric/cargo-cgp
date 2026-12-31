@@ -61,8 +61,8 @@ impl HasFieldsRef for Storage {
         Self: '__a;
 }
 impl FromFields for Storage {
-    fn from_fields(Cons(config, Nil): Self::Fields) -> Self {
-        Self { config: config.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { config: __field_0__.value }
     }
 }
 impl ToFields for Storage {
@@ -191,10 +191,10 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(config, Cons(database, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            config: config.value,
-            database: database.value,
+            config: __field_0__.value,
+            database: __field_1__.value,
         }
     }
 }

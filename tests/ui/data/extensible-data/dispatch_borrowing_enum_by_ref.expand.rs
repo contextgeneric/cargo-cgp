@@ -178,19 +178,19 @@ impl<'a> HasFieldsRef for Borrowed<'a> {
         Self: '__a;
 }
 impl<'a> FromFields for Borrowed<'a> {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Word(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Word(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Count(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Count(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -199,9 +199,11 @@ impl<'a> FromFields for Borrowed<'a> {
 impl<'a> ToFields for Borrowed<'a> {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Word(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Count(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Word(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Count(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -212,9 +214,11 @@ impl<'a> ToFieldsRef for Borrowed<'a> {
         Self: '__a,
     {
         match self {
-            Self::Word(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Count(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Word(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Count(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

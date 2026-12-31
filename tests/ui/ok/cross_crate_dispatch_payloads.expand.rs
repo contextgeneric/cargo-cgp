@@ -27,19 +27,19 @@ impl HasFieldsRef for Tile {
         Self: '__a;
 }
 impl FromFields for Tile {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Square(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Square(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Circle(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Circle(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -48,9 +48,11 @@ impl FromFields for Tile {
 impl ToFields for Tile {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Square(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Circle(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Square(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Circle(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }
@@ -61,9 +63,11 @@ impl ToFieldsRef for Tile {
         Self: '__a,
     {
         match self {
-            Self::Square(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Circle(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Square(__field_0__) => {
+                Either::Left(::core::convert::Into::into(__field_0__))
+            }
+            Self::Circle(__field_0__) => {
+                Either::Right(Either::Left(::core::convert::Into::into(__field_0__)))
             }
         }
     }

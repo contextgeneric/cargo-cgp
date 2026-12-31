@@ -75,33 +75,6 @@ fn an_entry_shares_its_place_with_its_twin() {
     });
 }
 
-// Property: of the impls that two attributes of one site give, the earlier attribute's comes first.
-#[test]
-fn the_impls_of_two_attributes_stand_in_written_order() {
-    for (first, second) in [("OneNs", "TwoNs"), ("TwoNs", "OneNs")] {
-        let items = format!(
-            "cgp_namespace! {{ new OneNs {{}} }}\n\
-             cgp_namespace! {{ new TwoNs {{}} }}\n\
-             #[cgp_component(Greeter)]\n\
-             #[prefix(@one in {first})]\n\
-             #[prefix(@two in {second})]\n\
-             pub trait CanGreet {{ fn greet(&self); }}"
-        );
-        with_subject(&items, "Subject = GreeterComponent", |cx, _, _| {
-            let impls: Vec<_> = cx.tcx.all_impls(trait_named(cx.tcx, first)).collect();
-            let [route] = impls[..] else {
-                panic!("`{first}` has one entry");
-            };
-            let mut beside = impls_beside(cx, route);
-            beside.retain(|found| found.contains("Ns for"));
-            assert_eq!(
-                beside,
-                [first, second].map(|name| format!("{name} for GreeterComponent"))
-            );
-        });
-    }
-}
-
 // Property: of the impls that one macro of the program puts at one place, the one that it writes
 //   first comes first, also where each is in a module of its own.
 // Concern: a decision takes the first impl at a caret, so another order would name another context.

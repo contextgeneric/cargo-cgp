@@ -45,8 +45,8 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(name, Nil): Self::Fields) -> Self {
-        Self { name: name.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { name: __field_0__.value }
     }
 }
 impl ToFields for Person {
@@ -137,19 +137,19 @@ impl HasFieldMut<Index<0>> for Label {
     }
 }
 impl HasFields for Label {
-    type Fields = String;
+    type Fields = Struct!(String);
 }
 impl HasFieldsRef for Label {
-    type FieldsRef<'__a> = &'__a String where Self: '__a;
+    type FieldsRef<'__a> = Struct!(&'__a String) where Self: '__a;
 }
 impl FromFields for Label {
-    fn from_fields(field: Self::Fields) -> Self {
-        Self(field)
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self(__field_0__.value)
     }
 }
 impl ToFields for Label {
     fn to_fields(self) -> Self::Fields {
-        self.0
+        Cons(::core::convert::Into::into(self.0), Nil)
     }
 }
 impl ToFieldsRef for Label {
@@ -157,7 +157,7 @@ impl ToFieldsRef for Label {
     where
         Self: '__a,
     {
-        &self.0
+        Cons(::core::convert::Into::into(&self.0), Nil)
     }
 }
 ///The partial builder for [`Label`].

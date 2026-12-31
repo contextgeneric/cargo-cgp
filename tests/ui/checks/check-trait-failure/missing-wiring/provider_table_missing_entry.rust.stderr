@@ -47,11 +47,11 @@ help: the trait `DelegateComponent<NamerComponent>` is not implemented for `Sign
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
-              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
-              `MatchFirstWithFieldHandlersInputsMut<Provider>` implements `DelegateComponent<(&'a mut Input, Args)>`
-              `MatchFirstWithFieldHandlersInputsRef<Provider>` implements `DelegateComponent<(&'a Input, Args)>`
-              `MatchWithFieldHandlersInputs<Provider>` implements `DelegateComponent<Input>`
-            and 54 others
+              `DebugError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+              `DebugError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+              `DiscardDetail` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+              `DisplayError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+            and 63 others
 note: required for `SignShared<Polite>` to implement `IsProviderFor<SignerComponent, Shop>`
    --> src/main.rs:54:1
     |
@@ -88,11 +88,11 @@ help: the trait `DelegateComponent<PathCons<Symbol<3, cgp::macro_prelude::Chars<
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
               `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
-              `MatchFirstWithFieldHandlersInputs<Provider>` implements `DelegateComponent<(Input, Args)>`
-              `MatchFirstWithFieldHandlersInputsMut<Provider>` implements `DelegateComponent<(&'a mut Input, Args)>`
-              `MatchFirstWithFieldHandlersInputsRef<Provider>` implements `DelegateComponent<(&'a Input, Args)>`
-              `MatchWithFieldHandlersInputs<Provider>` implements `DelegateComponent<Input>`
-            and 54 others
+              `DebugError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+              `DebugError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+              `DiscardDetail` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+              `DisplayError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+            and 63 others
 note: required for `SignByPath<Polite>` to implement `IsProviderFor<SignerComponent, Office>`
    --> src/main.rs:65:1
     |
@@ -143,9 +143,9 @@ note: trait bound `SignWith<Polite>: DelegateComponent<NamerComponent>` was not 
  38 |     SignWith<Tone>: DelegateComponent<NamerComponent>,
     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound introduced here
 note: the trait `DelegateComponent` must be implemented
-   --> $CGP/crates/core/cgp-component/src/traits/delegate_component.rs:7:1
+   --> $CGP/crates/core/cgp-component/src/traits/delegate_component.rs:6:1
     |
-  7 | pub trait DelegateComponent<Key: ?Sized> {
+  6 | pub trait DelegateComponent<Key: ?Sized> {
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanSign` defines an item `sign`, perhaps you need to implement it

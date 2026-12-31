@@ -41,8 +41,8 @@ note: trait bound `GreetHello: IsProviderFor<GreeterComponent, Person>` was not 
 note: the trait `IsProviderFor` must be implemented
   --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
    |
- 5 | pub trait IsProviderFor<Component, Context, Params: ?Sized = ()> {}
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 5 | pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CanGreet` defines an item `greet`, perhaps you need to implement it
   --> src/main.rs:20:1

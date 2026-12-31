@@ -82,7 +82,7 @@
             # published, and Nix needs the hash of each Git source. One entry covers every crate of
             # a source. Update it with the revision in `Cargo.lock`: `nix build` prints the new
             # hash when one is stale.
-            outputHashes."cgp-0.8.0" = "sha256-JtDCN27mImbGMOHpD4VkCH/6K00dCzynw5RDSDqCpkE=";
+            outputHashes."cgp-0.8.0" = "sha256-eTZVnjI14gwFCyrGSZh/FpGZXZGWwfsBVVTu6kTk6sQ=";
             outputHashes."cgp-error-anyhow-0.8.0" = "sha256-MFiE3zNPYVva07n/jn7+6jpqaRvls+DAKw1/Oo1djok=";
           };
 
