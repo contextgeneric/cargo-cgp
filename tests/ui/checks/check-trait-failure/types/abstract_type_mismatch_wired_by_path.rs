@@ -1,4 +1,4 @@
-//! An abstract type that a context wires by a path, to another type than a function needs.
+//! An abstract type that a context wires by a path, to another type than a provider needs.
 //!
 //! `HasNameType` registers its component at `@app` in `DefaultNamespace`, which `App` joins. The
 //! namespace redirects the component's key, so an entry by that key would conflict, and the type
