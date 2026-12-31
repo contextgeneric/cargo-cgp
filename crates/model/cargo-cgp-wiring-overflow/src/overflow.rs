@@ -9,10 +9,9 @@
 //! [`wiring_overflow_reason`] word the headline, and [`wiring_overflow_help`] the fix.
 
 use cargo_cgp_item_names::CAN_USE_COMPONENT_TRAIT;
-use cargo_cgp_rewrite::{
-    ComponentNameMap, last_segment, render_trait_generics, split_generics, split_top_level,
-};
+use cargo_cgp_rewrite::{ComponentNameMap, render_trait_generics};
 use cargo_cgp_signals::overflow_requirement_in_text;
+use cargo_cgp_syntax::{last_segment, split_generics, split_top_level};
 use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};

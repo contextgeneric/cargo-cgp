@@ -7,7 +7,7 @@ use cargo_cgp_facts::{
     CanListLocalImpls, CanNameItem, CanPrintTyWithLifetimes, CanReadByteRange, HasDefIdType,
     HasLocalImplType, HasSpanType, LocalImpl,
 };
-use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text};
+use cargo_cgp_signals::{conflicting_trait_in_text, conflicting_type_in_text, own_name_of_trait};
 use cgp::prelude::*;
 
 use crate::{
@@ -34,11 +34,6 @@ pub fn named_conflict_in_text(text: &str) -> NamedConflict<'_> {
         check_trait: conflicting_trait_in_text(text),
         checked: conflicting_type_in_text(text),
     }
-}
-
-/// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
-fn own_name_of_trait(trait_ref: &str) -> Option<&str> {
-    trait_ref.split('<').next()?.rsplit("::").next()
 }
 
 /// How well a check fits a [`NamedConflict`], the better the greater. An earlier field counts more.
@@ -126,7 +121,7 @@ fn fit_of_check(&self, trait_did: DefId, check: &CheckImpl, conflict: NamedConfl
 ///   not count, since the message writes `App<u8>` for one of `App<T>` where the two impls
 ///   overlap there.
 ///
-/// That check gives one of these answers:
+/// That check gives one of these answers. A mistake comes with the check trait of its table:
 ///
 /// - A check that no table gives is left. No table is then at fault.
 /// - A check of a `delegate_and_check_components!` table whose entry is wired twice is dropped. The
@@ -154,13 +149,18 @@ fn fit_of_check(&self, trait_did: DefId, check: &CheckImpl, conflict: NamedConfl
     CanRecognizeRepeatedWiring,
     CanPrintTyWithLifetimes
 )]
-#[use_type(HasSpanType.Span, HasLocalImplType.{open LocalImpl}, HasCheckImplType.{open CheckImpl})]
+#[use_type(
+    HasSpanType.Span,
+    HasDefIdType.DefId,
+    HasLocalImplType.{open LocalImpl},
+    HasCheckImplType.{open CheckImpl},
+)]
 pub fn classify_duplicate_check(
     &self,
     caret: Span,
     other: Option<Span>,
     conflict: NamedConflict<'_>,
-) -> Option<Claim<DuplicateCheck>> {
+) -> Option<Claim<(DefId, DuplicateCheck)>> {
     let impls: Vec<LocalImpl> = self.local_impls_at(Self::byte_range(caret));
     // The last of the greatest is taken, so the search runs from the last check to the first.
     let (fit, check): (Fit, CheckImpl) = impls
@@ -205,12 +205,13 @@ pub fn classify_duplicate_check(
         // The checks of one mention of a provider share its place, so these are of two mentions.
         let is_repeated = others.iter().any(|other| other.provider == check.provider);
         return is_repeated.then(|| {
-            Claim::Take(DuplicateCheck {
+            let mistake = DuplicateCheck {
                 context: self.print_ty_with_lifetimes(check.context),
                 entry: self.print_ty_with_lifetimes(provider),
                 form,
                 conflict: CheckConflict::RepeatedProvider,
-            })
+            };
+            Claim::Take((check.check_trait, mistake))
         });
     }
     let conflict = match check.times {
@@ -218,10 +219,11 @@ pub fn classify_duplicate_check(
         0 | 1 => CheckConflict::Overlapping,
         times => CheckConflict::Repeated { times },
     };
-    Some(Claim::Take(DuplicateCheck {
+    let mistake = DuplicateCheck {
         context: self.print_ty_with_lifetimes(check.context),
         entry,
         form,
         conflict,
-    }))
+    };
+    Some(Claim::Take((check.check_trait, mistake)))
 }

@@ -47,7 +47,7 @@ pub use orphan_decision::ClassifyOrphanConflict;
 pub use orphan_stage::OrphanConflictStage;
 pub use signals::mentions_orphan_param_text;
 pub use wiring_conflict::{
-    DuplicateRedirect, DuplicateWiring, HelpRedirectCollision, MultipleNamespaces,
-    OverlappingWiring, PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces,
-    PlanOverlappingWiring, PlanRedirectCollision, RedirectCollision, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision, WiringConflict,
 };

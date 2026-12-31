@@ -21,8 +21,6 @@ error[E0119]: [CGP-E013] conflicting wiring: `Mall` wires type `Wrap<T>` directl
    |             ------- first implementation here
 50 |         <T> Wrap<T>: Second,
    |             ^^^^^^^ conflicting implementation for `Mall`
-   |
-   = help: wire the provider `Second` with the key `@app.wraps`
 
 error[E0119]: [CGP-E010] conflicting wiring: `Kiosk` wires type `&str` twice
   --> src/main.rs:60:9

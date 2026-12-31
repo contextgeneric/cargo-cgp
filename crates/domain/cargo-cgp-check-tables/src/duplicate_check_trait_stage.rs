@@ -8,7 +8,8 @@ use cargo_cgp_stage::{
 use cgp::prelude::*;
 
 use crate::{
-    CanReadCheckMacro, CheckMistake, DuplicateCheckTrait, ReportCheckMistake, check_trait_name,
+    CanReadCheckMacro, CheckMistake, DuplicateCheckTrait, ReportCheckMistake, ReportedTable,
+    check_trait_name,
 };
 
 /// Reports two check tables whose check traits share a name, from the `E0428` on the later trait.
@@ -34,12 +35,16 @@ impl<Handle> Stage<Handle> {
         }
         let name = Self::argument(diag, "name")?;
         let first = self.check_macro_at(Self::secondary_span(diag)?)?;
-        let second = self.check_macro_at(Self::primary_span(diag)?)?;
+        let caret = Self::primary_span(diag)?;
+        let second = self.check_macro_at(caret)?;
         let mistake = DuplicateCheckTrait {
             name: check_trait_name(name, &first, &second),
             first,
             second,
         };
-        Some(self.report_check_mistake(CheckMistake::DuplicateCheckTrait(mistake)))
+        Some(self.report_check_mistake(
+            ReportedTable::Place(caret),
+            CheckMistake::DuplicateCheckTrait(mistake),
+        ))
     }
 }

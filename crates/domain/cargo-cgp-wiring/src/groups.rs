@@ -24,22 +24,6 @@ pub fn wire_help(owner: &str, key: &str) -> Grouped {
     }
 }
 
-/// Add an entry for `key` to the table of the provider `table`.
-pub fn add_entry_help(table: &str, key: &str) -> Grouped {
-    Grouped {
-        group: Group::new("add-entries", table),
-        item: Some(key.to_owned()),
-        word: |group, keys| {
-            let entry = if keys.len() == 1 {
-                "an entry"
-            } else {
-                "entries"
-            };
-            format!("add {entry} for {} to `{}`", quoted_list(keys), group.owner)
-        },
-    }
-}
-
 /// The component or path `key` that the context `owner` does not wire.
 pub fn missing_wiring_lead(owner: &str, key: &str) -> Grouped {
     Grouped {

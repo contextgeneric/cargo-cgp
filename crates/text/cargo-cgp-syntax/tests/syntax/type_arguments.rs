@@ -1,6 +1,6 @@
 //! Tests for splitting the arguments of a type's text.
 
-use cargo_cgp_rewrite::split_top_level;
+use cargo_cgp_syntax::split_top_level;
 
 // Property: for all lists of up to three of these arguments, the list joined by commas is split
 //   into the same arguments.

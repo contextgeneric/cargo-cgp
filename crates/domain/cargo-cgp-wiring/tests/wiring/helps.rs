@@ -1,8 +1,8 @@
 //! The `help`s of the causes in a context's wiring, merged for each owner.
 
 use cargo_cgp_wiring::{
-    KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix,
-    MissingWiring, MissingWiringFix, NilPayloadFix, RoutingHint,
+    KeySegment, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
+    NilPayloadFix, RoutingHint,
 };
 
 use super::support::{Leaf, app_cause, below_fieldless_variant, fix_help_messages};
@@ -103,29 +103,6 @@ fn a_near_miss_without_a_segment_names_the_generic_key() {
     );
 }
 
-// Property: missing entries share one `help` per table (`merge_helps`'s doc).
-#[test]
-fn missing_entries_share_one_help_per_table() {
-    let entry = |key: &str, table: &str| {
-        Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: key.to_owned(),
-            table: table.to_owned(),
-        })
-    };
-    let causes = [
-        app_cause(entry("u64", "Handlers")),
-        app_cause(entry("String", "Handlers")),
-        app_cause(entry("u64", "Bundle")),
-    ];
-    assert_eq!(
-        fix_help_messages(&causes),
-        vec![
-            "add entries for `u64` and `String` to `Handlers`".to_owned(),
-            "add an entry for `u64` to `Bundle`".to_owned(),
-        ]
-    );
-}
-
 // Property: a key holding a reference or an erased lifetime gets no `help`, since it cannot be
 //   pasted, while a `Symbol!` character that spells `'_'` is no lifetime (the error-code catalog's
 //   `CGP-E113`).
@@ -143,19 +120,16 @@ fn a_key_holding_a_reference_gets_no_help() {
             context: "App".to_owned(),
             fix: MissingRedirectWiringFix::default(),
         })),
-        app_cause(Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: "&str".to_owned(),
-            table: "Handlers".to_owned(),
-        })),
     ];
     assert!(fix_help_messages(&causes).is_empty());
 
     // An erased lifetime argument cannot be pasted either, while a `'_'` spelled out in a
     // `Symbol!` is a character of the key, which reads as written once resugared.
     let causes = [
-        app_cause(Leaf::MissingDispatchEntry(MissingDispatchEntry {
-            key: "Wrap<'_>".to_owned(),
-            table: "Handlers".to_owned(),
+        app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
+            path: "@ItemEncoderComponent.Wrap<'_>".to_owned(),
+            context: "App".to_owned(),
+            fix: MissingRedirectWiringFix::default(),
         })),
         app_cause(Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "PathCons<Symbol<3, Chars<'a', Chars<'_', Chars<'b', Nil>>>>, Nil>".to_owned(),

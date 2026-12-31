@@ -2,14 +2,15 @@
 
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
-    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
-    TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    HeaderArgumentReaderComponent, HeldTypeRecognizerComponent, ImplParamFinderComponent,
+    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
-    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitRefArguments,
+    ReadTraitsInScope, RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments,
+    UnifyCallWithSignature,
 };
 
 /// Answers the questions that `cargo-cgp-undeclared-traits` defines, each with a reader of this
@@ -26,6 +27,7 @@ delegate_components! {
         TraitFunctionListerComponent: SearchTraitFunctions,
         CallScopeReaderComponent: ReadTraitsInScope,
         FixedArgumentReaderComponent: UnifyCallWithSignature,
+        HeaderArgumentReaderComponent: ReadTraitRefArguments,
         TraitBoundPrinterComponent: PrintTraitRefTrimmed,
     }
 }

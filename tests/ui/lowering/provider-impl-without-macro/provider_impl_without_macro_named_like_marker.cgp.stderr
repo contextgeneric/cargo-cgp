@@ -1,0 +1,51 @@
+error[E0277]: [CGP-E039] the impl of `Greeter` for `Wrap` is written without `#[cgp_provider]`
+  --> src/main.rs:24:36
+   |
+24 | impl<Context> Greeter<Context> for Wrap<Mail> {
+   |                                    ^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: the trait bound `Mail: Clone` is not satisfied
+  --> src/main.rs:24:36
+   |
+24 | impl<Context> Greeter<Context> for Wrap<Mail> {
+   |                                    ^^^^^^^^^^ the trait `Clone` is not implemented for `Mail`
+   |
+note: required by a bound in `Wrap`
+  --> src/main.rs:20:20
+   |
+20 | pub struct Wrap<T: Clone>(pub T);
+   |                    ^^^^^ required by this bound in `Wrap`
+help: consider annotating `Mail` with `#[derive(Clone)]`
+   |
+22 + #[derive(Clone)]
+23 | pub struct Mail;
+   |
+
+error[E0277]: [CGP-E039] the impl of `Greeter` for `Wrap` is written without `#[cgp_provider]`
+  --> src/main.rs:30:36
+   |
+30 | impl<Context> Greeter<Context> for Wrap<IsProviderForMail> {
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: add `#[cgp_provider]` to the impl of `Greeter`, or write the provider with `#[cgp_impl]`
+
+error[E0277]: the trait bound `IsProviderForMail: Clone` is not satisfied
+  --> src/main.rs:30:36
+   |
+30 | impl<Context> Greeter<Context> for Wrap<IsProviderForMail> {
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^ the trait `Clone` is not implemented for `IsProviderForMail`
+   |
+note: required by a bound in `Wrap`
+  --> src/main.rs:20:20
+   |
+20 | pub struct Wrap<T: Clone>(pub T);
+   |                    ^^^^^ required by this bound in `Wrap`
+help: consider annotating `IsProviderForMail` with `#[derive(Clone)]`
+   |
+28 + #[derive(Clone)]
+29 | pub struct IsProviderForMail;
+   |
+
+For more information about this error, try `rustc --explain E0277`.

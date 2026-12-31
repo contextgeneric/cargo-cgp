@@ -93,7 +93,10 @@ fn path(path: &str) -> WiringKey {
 }
 
 // Property: a message on `IsProviderFor` or on `DelegateComponent` is about that trait, and any
-//   other message is about neither. One that names both is about `IsProviderFor`.
+//   other message is about neither.
+// Concern: a context, a key, or a namespace's key can have a name that starts like one of the two,
+//   and an error taken for one on `IsProviderFor` is dropped.
+// Handled: the trait that the message names is compared, by its whole name.
 #[test]
 fn the_message_tells_the_trait_of_a_conflict() {
     for (message, expected) in [
@@ -113,8 +116,31 @@ fn the_message_tells_the_trait_of_a_conflict() {
             ConflictTrait::Delegate,
         ),
         (
+            "conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type \
+             `IsProviderForApp`",
+            ConflictTrait::Delegate,
+        ),
+        (
+            "conflicting implementations of trait `DelegateComponent<IsProviderForKey>` for type \
+             `App`",
+            ConflictTrait::Delegate,
+        ),
+        (
             "conflicting implementations of trait `AppNamespace<_>` for type `GreeterComponent`",
             ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `AppNamespace<_>` for type `DelegateComponentKey`",
+            ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `IsProviderForNamespace<_>` for type `Key`",
+            ConflictTrait::Other,
+        ),
+        (
+            "conflicting implementations of trait `cgp::prelude::IsProviderFor<Key, _>` for type \
+             `App`",
+            ConflictTrait::IsProviderFor,
         ),
     ] {
         assert_eq!(conflict_trait_of(message), expected, "{message}");
@@ -454,7 +480,7 @@ fn two_entries_of_a_namespace_at_one_place_are_a_pair() {
 }
 
 // Property: for one key, two redirects are a duplicate redirect with both paths in the order of the
-//   entries, one redirect collides with the other entry's provider in either order, and two
+//   entries, one redirect collides with the other entry in either order, and two
 //   providers are a key wired twice.
 #[test]
 fn what_the_entries_map_one_key_to_decides_the_conflict() {
@@ -477,7 +503,6 @@ fn what_the_entries_map_one_key_to_decides_the_conflict() {
                     context,
                     key: component(GREETER),
                     path: "@one".to_owned(),
-                    provider: Some("GreetHello".to_owned()),
                     params: Vec::new(),
                 })),
                 "{first} before {later}"
@@ -513,33 +538,11 @@ fn an_entry_for_every_key_counts_at_the_other_key() {
                     context,
                     key: component(AREA),
                     path: "@app.area".to_owned(),
-                    provider: Some("RectangleArea".to_owned()),
                     params: vec!["Shape".to_owned()],
                 })),
                 "the join is {join}"
             );
         }
-    }
-}
-
-// Property: a provider is named only when the program names it: a type that holds a parameter of
-//   the impl is not, and neither is an entry without a type for the key.
-#[test]
-fn a_provider_that_the_program_does_not_name_is_left_out() {
-    let provider = |cx: &ConflictCx, conflict_trait| match conflict(cx, conflict_trait) {
-        Some(WiringConflict::RedirectCollision(collision)) => collision.provider,
-        other => panic!("a redirect collides, not {other:?}"),
-    };
-    for (cx, conflict_trait, _) in pairs((GREETER, "@one"), (GREETER, "Any<T>")) {
-        assert_eq!(provider(&cx, conflict_trait), None, "a parameter");
-    }
-    for (mut cx, conflict_trait, _) in pairs((GREETER, "@one"), (GREETER, "GreetHello")) {
-        cx.delegates.retain(|(entry, _)| *entry != "Later");
-        assert_eq!(provider(&cx, conflict_trait), None, "no type");
-    }
-    for (mut cx, conflict_trait, _) in pairs((EVERY_KEY, "T"), (GREETER, "@one")) {
-        cx.bounds = vec![("First", "BaseNs")];
-        assert_eq!(provider(&cx, conflict_trait), None, "no entry at the key");
     }
 }
 
@@ -583,13 +586,13 @@ fn two_entries_for_every_key_are_two_joins_of_a_table() {
 }
 
 // Property: an entry for every key whose impl bounds the key by no trait maps nothing. So a
-//   redirect beside it collides without a provider, and a provider beside it leaves the error.
+//   redirect beside it collides, and a provider beside it leaves the error.
 // Concern: the key of such an entry has no wording, and the later entry of a namespace is asked for
 //   one before the two are related.
 // Handled: rustc labels such an impl as the earlier one in the fixture
 //   `hand_written_entry_for_every_key`. As the later one, it is a conflict in a table alone.
 #[test]
-fn an_entry_for_every_key_without_a_bound_gives_no_provider() {
+fn an_entry_for_every_key_without_a_bound_collides_with_a_redirect() {
     let every = (EVERY_KEY, "GreetHello");
     let redirect = (GREETER, "@one");
     let collision = |context: &str| {
@@ -597,7 +600,6 @@ fn an_entry_for_every_key_without_a_bound_gives_no_provider() {
             context: context.to_owned(),
             key: component(GREETER),
             path: "@one".to_owned(),
-            provider: None,
             params: Vec::new(),
         }))
     };

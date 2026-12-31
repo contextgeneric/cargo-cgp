@@ -12,7 +12,7 @@ fn undeclared(trait_name: &str, bound: Option<&str>, unresolved: &[&str]) -> Und
         trait_name: trait_name.to_owned(),
         bound: bound.map(str::to_owned),
         unresolved: unresolved.iter().map(|name| (*name).to_owned()).collect(),
-        is_in_scope: true,
+        is_advisable: true,
     }
 }
 
@@ -37,29 +37,29 @@ fn the_header_names_the_bound_that_the_call_fixes() {
     }
 }
 
-// Property: the help is there exactly when the bound can be written and names a trait in scope,
-//   and the header does not depend on the scope.
+// Property: the help is there exactly when the bound can be written and declaring it would mend the
+//   call, and the header does not depend on the second.
 #[test]
-fn a_trait_out_of_scope_has_no_help() {
+fn a_bound_that_would_not_mend_the_call_has_no_help() {
     for (bound, unresolved) in [
         (Some("CanPair<u8>"), &[][..]),
         (Some("CanPair<A>"), &["A"]),
         (None, &[]),
     ] {
-        let inside = undeclared("CanPair", bound, unresolved);
-        let outside = UndeclaredTrait {
-            is_in_scope: false,
-            ..inside.clone()
+        let advised = undeclared("CanPair", bound, unresolved);
+        let not_advised = UndeclaredTrait {
+            is_advisable: false,
+            ..advised.clone()
         };
         assert_eq!(
-            HelpUndeclaredTrait::class_helps(&(), &inside).len(),
+            HelpUndeclaredTrait::class_helps(&(), &advised).len(),
             usize::from(bound.is_some())
         );
-        let helps = HelpUndeclaredTrait::class_helps(&(), &outside);
+        let helps = HelpUndeclaredTrait::class_helps(&(), &not_advised);
         assert!(helps.is_empty(), "{bound:?}");
         assert_eq!(
-            PlanUndeclaredTrait::plan_class(&(), &outside).header,
-            PlanUndeclaredTrait::plan_class(&(), &inside).header
+            PlanUndeclaredTrait::plan_class(&(), &not_advised).header,
+            PlanUndeclaredTrait::plan_class(&(), &advised).header
         );
     }
 }

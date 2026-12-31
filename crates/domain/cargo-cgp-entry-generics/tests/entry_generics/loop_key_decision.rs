@@ -46,6 +46,7 @@ fn a_loop_is_reported_only_with_each_of_its_signs() {
 
 // Property: the mistake names the table that the loop is in, the variable that the loop's own table
 //   bounds, and the key, at the place of either variable and on either impl of a context's entry.
+//   It comes with that impl at both places.
 #[test]
 fn both_variables_of_a_loop_give_one_mistake() {
     for key in [
@@ -67,11 +68,14 @@ fn both_variables_of_a_loop_give_one_mistake() {
             for caret in ["T", "Provider"] {
                 assert_eq!(
                     program(vec![found.clone()]).classify_loop_key_without_variable(caret),
-                    Some(LoopKeyWithoutVariable {
-                        table: table.clone(),
-                        variable: "T".to_owned(),
-                        key: key.to_owned(),
-                    })
+                    Some((
+                        found.name,
+                        LoopKeyWithoutVariable {
+                            table: table.clone(),
+                            variable: "T".to_owned(),
+                            key: key.to_owned(),
+                        }
+                    ))
                 );
             }
         }
@@ -98,7 +102,8 @@ fn a_loop_over_every_key_is_left() {
 }
 
 // Property: of the entries at the caret, the first that skips the variable under a key with a
-//   wording is reported, whatever stands before it, over every order of an entry of each kind.
+//   wording is reported, with its impl, whatever stands before it, over every order of an entry of
+//   each kind.
 // Concern: a loop whose first key uses the variable kept the compiler's errors on a later one.
 // Handled: every entry at the caret is tried.
 #[test]
@@ -127,8 +132,10 @@ fn the_first_entry_with_a_mistake_is_reported() {
         let mut skipping = impls.iter().filter(|found| found.name.contains("skips"));
         let first = skipping.next().expect("two entries skip `T`");
         assert_eq!(
-            found.map(|mistake| mistake.key).as_deref(),
-            first.first_arg,
+            found
+                .as_ref()
+                .map(|(entry, mistake)| (*entry, &*mistake.key)),
+            first.first_arg.map(|key| (first.name, key)),
             "{order:?}"
         );
     }

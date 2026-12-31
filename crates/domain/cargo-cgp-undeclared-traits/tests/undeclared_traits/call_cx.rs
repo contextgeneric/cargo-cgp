@@ -19,10 +19,10 @@ use cargo_cgp_facts::{
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizer, BlanketTraitRecognizerComponent, CallScopeReader,
     CallScopeReaderComponent, FixedArgumentReader, FixedArgumentReaderComponent, HasReceiverType,
-    HasTraitFunctionType, HeldTypeRecognizer, HeldTypeRecognizerComponent, ImplParamFinder,
-    ImplParamFinderComponent, ReceiverType, ReceiverTypeReader, ReceiverTypeReaderComponent,
-    TraitBoundPrinter, TraitBoundPrinterComponent, TraitFunction, TraitFunctionLister,
-    TraitFunctionListerComponent,
+    HasTraitFunctionType, HeaderArgumentReader, HeaderArgumentReaderComponent, HeldTypeRecognizer,
+    HeldTypeRecognizerComponent, ImplParamFinder, ImplParamFinderComponent, ReceiverType,
+    ReceiverTypeReader, ReceiverTypeReaderComponent, TraitBoundPrinter, TraitBoundPrinterComponent,
+    TraitFunction, TraitFunctionLister, TraitFunctionListerComponent,
 };
 use cgp::prelude::*;
 
@@ -72,6 +72,9 @@ pub struct ProgramCx {
     /// The impls that a macro wrote for a definition.
     pub definition_impls: Vec<&'static str>,
     pub headers: Vec<(&'static str, ImplHeader<ProgramCx>)>,
+    /// The arguments of the trait of each impl after the first one. An impl without an entry has
+    /// none.
+    pub header_arguments: Vec<(&'static str, Vec<&'static str>)>,
     /// The bounds of each impl: the trait, and the type that it bounds.
     pub bounds: Vec<(&'static str, &'static str, &'static str)>,
     /// The impls that declare a dependency under this provider trait.
@@ -169,6 +172,7 @@ pub fn shop() -> ProgramCx {
                 },
             ),
         ],
+        header_arguments: Vec::new(),
         bounds: Vec::new(),
         misused: Vec::new(),
         impl_params: vec![
@@ -265,6 +269,21 @@ impl ImplHeaderReader {
     ) -> ImplHeader {
         let mut found = headers.iter().filter(|(of, _)| *of == impl_did);
         found.next().expect("the impl is of a trait").1
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+impl HeaderArgumentReader {
+    fn header_arguments(
+        &self,
+        #[implicit] header_arguments: &Vec<(&'static str, Vec<&'static str>)>,
+        impl_did: DefId,
+    ) -> Vec<Ty> {
+        let mut found = header_arguments.iter().filter(|(of, _)| *of == impl_did);
+        found
+            .next()
+            .map_or_else(Vec::new, |(_, given)| given.clone())
     }
 }
 

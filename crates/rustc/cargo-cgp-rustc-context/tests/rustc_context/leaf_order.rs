@@ -128,6 +128,26 @@ fn a_key_of_a_namespace_with_another_provider_is_a_mismatch() {
     check_mismatch(key, "Delegate", "u8", is_missing);
 }
 
+// Property: a type that a loop does not take in is an entry that the table of the loop lacks, for
+//   the key of the table's lookup. The same bound below a provider's trait is the program's own.
+#[test]
+fn only_a_type_below_the_lookup_of_a_table_is_a_missing_entry() {
+    let shop = format!("{SHOP}\npub use cgp::core::component::DefaultImpls1;");
+    let of_type = Unmet::bound("DefaultImpls1", "u8, ShowerComponent, Table");
+    let key = "Path!(@ShowerComponent.u8)";
+    let looped = cause_of(
+        &shop,
+        of_type.below("DelegateComponent", &format!("Table, {key}")),
+    );
+    let is_missing = matches!(
+        &looped,
+        Some(Leaf::MissingDispatchEntry(cause)) if cause.table == "Table"
+    );
+    assert!(is_missing, "{looped:?}");
+    let written = cause_of(&shop, of_type.below("Shower", "Table, App, u8, u8"));
+    assert!(matches!(written, Some(Leaf::Bound(_))), "{written:?}");
+}
+
 // Concern: a payload that is a dispatched enum itself has no impl of its own, since the macro
 //   writes one for every enum. A mismatch on it could be reported as a payload without the trait.
 // Handled: the mismatch comes first, so the payload counts as one that has the trait.

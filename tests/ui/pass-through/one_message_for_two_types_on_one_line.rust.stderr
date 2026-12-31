@@ -1,0 +1,223 @@
+error[E0277]: this type cannot be stored
+  --> src/main.rs:37:11
+   |
+37 |     store(1u8); store("a");
+   |     ----- ^^^ `u8` is not storable
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Storable` is not implemented for `u8`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:24:1
+   |
+24 | pub trait Storable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `store`
+  --> src/main.rs:26:13
+   |
+26 | fn store<T: Storable>(_value: T) {}
+   |             ^^^^^^^^ required by this bound in `store`
+
+error[E0277]: this type cannot be stored
+  --> src/main.rs:37:23
+   |
+37 |     store(1u8); store("a");
+   |                 ----- ^^^ `&str` is not storable
+   |                 |
+   |                 required by a bound introduced by this call
+   |
+   = help: the trait `Storable` is not implemented for `&str`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:24:1
+   |
+24 | pub trait Storable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `store`
+  --> src/main.rs:26:13
+   |
+26 | fn store<T: Storable>(_value: T) {}
+   |             ^^^^^^^^ required by this bound in `store`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:42:14
+   |
+42 |     transmit(1u8); transmit("a");
+   |     -------- ^^^ not sendable
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `u8`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:42:29
+   |
+42 |     transmit(1u8); transmit("a");
+   |                    -------- ^^^ not sendable
+   |                    |
+   |                    required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `&str`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:46:23
+   |
+46 |     transmit(transmit("a"));
+   |              -------- ^^^ not sendable
+   |              |
+   |              required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `&str`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:46:14
+   |
+46 |     transmit(transmit("a"));
+   |     -------- ^^^^^^^^^^^^^ not sendable
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Sendable` is not implemented for `bool`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:51:18
+   |
+49 | macro_rules! transmit_one {
+50 |     ($value:expr) => {
+51 |         transmit([$value])
+   |         -------- ^^^^^^^^ not sendable
+   |         |
+   |         required by a bound introduced by this call
+...
+56 |     transmit_one!(1u8);
+   |     ------------------ in this macro invocation
+   |
+   = help: the trait `Sendable` is not implemented for `[u8; 1]`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:51:18
+   |
+49 | macro_rules! transmit_one {
+50 |     ($value:expr) => {
+51 |         transmit([$value])
+   |         -------- ^^^^^^^^ not sendable
+   |         |
+   |         required by a bound introduced by this call
+...
+57 |     transmit_one!("a");
+   |     ------------------ in this macro invocation
+   |
+   = help: the trait `Sendable` is not implemented for `[&str; 1]`
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit`
+  --> src/main.rs:31:16
+   |
+31 | fn transmit<T: Sendable>(_value: T) -> bool {
+   |                ^^^^^^^^ required by this bound in `transmit`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:80:18
+   |
+80 |     transmit_all(Crate);
+   |     ------------ ^^^^^ not sendable
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `Sendable` is not implemented for `Crate`
+  --> src/main.rs:60:1
+   |
+60 | pub struct Crate;
+   | ^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit_all`
+  --> src/main.rs:74:16
+   |
+72 | fn transmit_all<T>(_value: T)
+73 | where
+74 |     T: Holds + Sendable,
+   |                ^^^^^^^^ required by this bound in `transmit_all`
+
+error[E0277]: this type cannot be sent
+  --> src/main.rs:80:18
+   |
+80 |     transmit_all(Crate);
+   |     ------------ ^^^^^ not sendable
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `Sendable` is not implemented for `Parcel`
+  --> src/main.rs:62:1
+   |
+62 | pub struct Parcel;
+   | ^^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:29:1
+   |
+29 | pub trait Sendable {}
+   | ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `transmit_all`
+  --> src/main.rs:75:14
+   |
+72 | fn transmit_all<T>(_value: T)
+...
+75 |     T::Item: Sendable,
+   |              ^^^^^^^^ required by this bound in `transmit_all`
+
+For more information about this error, try `rustc --explain E0277`.

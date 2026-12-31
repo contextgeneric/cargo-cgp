@@ -39,7 +39,7 @@ pub struct PendingEntry {
 /// Why a [`BufEntry::Pending`] may restate another diagnostic.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PendingKind {
-    /// A `?`-operator error, a cascade of any CGP failure recognized at a span overlapping its own.
+    /// A `?`-operator error, a cascade of any CGP failure that it [stands around](follows_from).
     Cascade,
     /// A failure the resolver declined and the text rewrite reworded, restating any resolved
     /// failure that recorded one of these coded headlines.
@@ -53,9 +53,10 @@ pub enum PendingKind {
 /// as a plain entry at its position otherwise.
 ///
 /// Postcondition: every entry other than a pending one is kept, in order; a
-/// [`PendingKind::Cascade`] entry is dropped exactly when one of its primary spans overlaps one of
-/// `cgp_spans`, and a [`PendingKind::Declined`] one exactly when `recorded_header` holds for one of
-/// its headers; a kept pending entry becomes [`BufEntry::Plain`] at its position.
+/// [`PendingKind::Cascade`] entry is dropped exactly when one of its primary spans [stands
+/// around](follows_from) one of `cgp_spans`, and a [`PendingKind::Declined`] one exactly when
+/// `recorded_header` holds for one of its headers; a kept pending entry becomes
+/// [`BufEntry::Plain`] at its position.
 pub fn settle_pending(
     buffer: Vec<BufEntry>,
     cgp_spans: &[Span],
@@ -73,7 +74,7 @@ pub fn settle_pending(
                     .span
                     .primary_spans()
                     .iter()
-                    .any(|span| cgp_spans.iter().any(|seen| seen.overlaps(*span))),
+                    .any(|&span| cgp_spans.iter().any(|&seen| follows_from(span, seen))),
                 PendingKind::Declined { headers } => {
                     headers.iter().any(|header| recorded_header(header))
                 }
@@ -81,6 +82,14 @@ pub fn settle_pending(
             (!restates).then(|| BufEntry::Plain(Box::new(pending.diag)))
         })
         .collect()
+}
+
+/// Whether the `?`-operator error at `question` stands around the CGP failure at `failure`, and so
+/// may follow from it. A failed call leaves the type of `expr?` unknown, and rustc puts the error
+/// that follows on the whole `expr?`. It puts a `?` that the function cannot use on the `?` alone.
+/// Such a mistake can stand inside a failing argument, and stays then.
+pub fn follows_from(question: Span, failure: Span) -> bool {
+    question.contains(failure)
 }
 
 /// The payload of a [`BufEntry::Resolved`].

@@ -1,0 +1,59 @@
+error[E0277]: the trait bound `String: Shown` is not satisfied
+  --> src/main.rs:53:13
+   |
+53 |     Plain { GreeterComponent, WaverComponent }
+   |             ^^^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `String`
+   |
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:15:1
+   |
+15 | pub trait Shown {}
+   | ^^^^^^^^^^^^^^^
+note: required for `GreetBy<String>` to implement `IsProviderFor<GreeterComponent, Plain>`
+  --> src/main.rs:22:1
+   |
+22 | #[cgp_impl(new GreetBy<T>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+25 |     T: Shown,
+   |        ----- unsatisfied trait bound introduced here
+   = note: required for `Plain` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckPlain`
+  --> src/main.rs:52:1
+   |
+52 | / check_components! {
+53 | |     Plain { GreeterComponent, WaverComponent }
+54 | | }
+   | |_^ required by this bound in `__CheckPlain`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Shown` is not satisfied
+  --> src/main.rs:53:31
+   |
+53 |     Plain { GreeterComponent, WaverComponent }
+   |                               ^^^^^^^^^^^^^^ the trait `Shown` is not implemented for `String`
+   |
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:15:1
+   |
+15 | pub trait Shown {}
+   | ^^^^^^^^^^^^^^^
+note: required for `WaveBy<String>` to implement `IsProviderFor<WaverComponent, Plain>`
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new WaveBy<T>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+38 |     T: Shown,
+   |        ----- unsatisfied trait bound introduced here
+   = note: required for `Plain` to implement `CanUseComponent<WaverComponent>`
+note: required by a bound in `__CheckPlain`
+  --> src/main.rs:52:1
+   |
+52 | / check_components! {
+53 | |     Plain { GreeterComponent, WaverComponent }
+54 | | }
+   | |_^ required by this bound in `__CheckPlain`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

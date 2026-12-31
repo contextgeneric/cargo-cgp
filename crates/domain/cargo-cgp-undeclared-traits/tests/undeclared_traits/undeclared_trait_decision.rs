@@ -62,7 +62,7 @@ fn a_trait_is_reported_only_in_the_impl_of_a_definition() {
         trait_name: "CanGreet".to_owned(),
         bound: Some("CanGreet".to_owned()),
         unresolved: Vec::new(),
-        is_in_scope: false,
+        is_advisable: false,
     });
     assert_eq!(classify(&greeting(), &[]), Some(taken));
     let left: [(&str, Change); 5] = [
@@ -456,11 +456,66 @@ fn a_trait_is_in_scope_by_the_name_of_its_bound() {
         program.block_names.clone_from(&block_names);
         match classify(&program, &[]) {
             Some(Claim::Take(found)) => assert_eq!(
-                found.is_in_scope, expected,
+                found.is_advisable, expected,
                 "{module_names:?}, {block_names:?}"
             ),
             other => panic!("{other:?}"),
         }
+    }
+}
+
+// Property: a trait in scope is not advised exactly when the impl around the call is of the trait's
+//   provider trait, for each type that the call fixes. The message still names the trait, with the
+//   arguments that it would have in the bound.
+// Concern: with the bound, a context that wires the provider leads back to it, so the advice moves
+//   the error to the check of that context.
+// Handled: the header of the impl is compared with the call.
+// Concern: a provider for a list can need the component for another type, or for one that the call
+//   leaves open.
+// Handled: every argument has to be fixed and equal.
+#[test]
+fn what_the_impl_provides_is_not_advised() {
+    let advised = |change: Change| {
+        let mut program = shop();
+        program.calls = vec![call_in(PROVIDER_IMPL, 1, "greet", None)];
+        program.receivers = vec![(1, ReceiverType::<ProgramCx>::Parameter("?Context"))];
+        program.traits[1].params = types(&["A", "B"]);
+        program.module_names = vec![(PROVIDER_IMPL, "shop::CanGreet", "CanGreet")];
+        program.header_arguments = vec![(PROVIDER_IMPL, vec!["u8", "Vec<?T>"])];
+        let given = [Some("u8"), Some("Vec<?T>")];
+        program.fixed = vec![fixes(1, "shop::CanGreet", "?Context", &given)];
+        change(&mut program);
+        match program.classify_undeclared_trait(CARET, "Context", &[]) {
+            Some(Claim::Take(found)) => (found.is_advisable, found.bound.expect("a bound")),
+            other => panic!("{other:?}"),
+        }
+    };
+    let own = "CanGreet<u8, B>".to_owned();
+    assert_eq!(advised(|_| ()), (false, own.clone()));
+    let without: Change = |program| {
+        program.traits[1].params.clear();
+        program.header_arguments.clear();
+        program.fixed[0].arguments.clear();
+    };
+    assert_eq!(advised(without), (false, "CanGreet".to_owned()));
+    let others: [(&str, &str, Change); 4] = [
+        ("another type", "CanGreet<bool, B>", |program| {
+            program.fixed[0].arguments[0] = Some("bool");
+        }),
+        (
+            "another type with the parameter",
+            "CanGreet<u8, B>",
+            |program| program.fixed[0].arguments[1] = Some("?T"),
+        ),
+        ("an open argument", "CanGreet<A, B>", |program| {
+            program.fixed[0].arguments[0] = None;
+        }),
+        ("another component", "CanGreet<u8, B>", |program| {
+            program.headers[1].1.trait_did = "shop::Shower";
+        }),
+    ];
+    for (why, bound, change) in others {
+        assert_eq!(advised(change), (true, bound.to_owned()), "{why}");
     }
 }
 
@@ -531,7 +586,7 @@ fn a_bound_has_the_arguments_that_an_attribute_can_name() {
         trait_name: "CanGreet".to_owned(),
         bound: None,
         unresolved: Vec::new(),
-        is_in_scope: false,
+        is_advisable: false,
     };
     assert_eq!(classify(&program, &[]), Some(Claim::Take(without)));
 }

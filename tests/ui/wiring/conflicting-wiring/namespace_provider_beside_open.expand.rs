@@ -2,8 +2,8 @@
 //! A context that joins a namespace and opens a component that the namespace binds to a provider.
 //!
 //! `Base` maps `GreeterComponent` to `GreetHello`, and `App` redirects it with `open`. The direct
-//! entry is the namespace's, so the `[CGP-E013]` reads the provider for its `help` through the
-//! join.
+//! entry is the namespace's, so the `[CGP-E013]` marks the join and the `open`, and reads through
+//! the join that the namespace maps the component to a provider.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
 extern crate std;

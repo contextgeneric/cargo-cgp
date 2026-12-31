@@ -1,11 +1,12 @@
-//! Helping with the causes in a context's wiring or a provider's table.
+//! Helping with the causes in a context's wiring. An entry that a provider's table lacks has no
+//! `help`, since its headline names the key and the table already.
 
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
-use crate::groups::{add_entry_help, wire_help};
-use crate::{KeySegment, MissingDispatchEntry, MissingRedirectWiring, MissingWiring, RoutingHint};
+use crate::groups::wire_help;
+use crate::{KeySegment, MissingRedirectWiring, MissingWiring, RoutingHint};
 
 /// Helps with a component that the context does not wire.
 #[cgp_impl(new HelpMissingWiring)]
@@ -49,19 +50,6 @@ impl CauseHelper<MissingRedirectWiring> {
             helps.push(Help::Grouped(wire_help(context, path)));
         }
         helps
-    }
-}
-
-/// Helps with an entry that a provider's table lacks.
-#[cgp_impl(new HelpMissingDispatchEntry)]
-impl CauseHelper<MissingDispatchEntry> {
-    fn cause_helps(&self, cause: &MissingDispatchEntry) -> Vec<Help> {
-        let MissingDispatchEntry { key, table } = cause;
-        if is_typeable_key(key) {
-            vec![Help::Grouped(add_entry_help(table, key))]
-        } else {
-            Vec::new()
-        }
     }
 }
 

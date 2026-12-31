@@ -56,12 +56,12 @@ use cargo_cgp_trait_misuse::CgpImplMisuse;
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
     GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring,
-    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring,
-    ReconcileMissingWiring,
+    HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry, MissingRedirectWiring,
+    MissingWiring, NameNilPayloadVariant, ReconcileMissingRedirectWiring, ReconcileMissingWiring,
 };
 use cargo_cgp_wiring_conflicts::{
-    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, WiringConflict,
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring, RedirectCollision,
+    WiringConflict,
 };
 use cargo_cgp_wiring_names::UnresolvedWiringName;
 use cgp::core::component::{DefaultImpls1, UseDispatch};
@@ -141,7 +141,6 @@ delegate_components! {
         @CauseHelperComponent.CopiedFieldNotCopy: HelpCopiedFieldNotCopy,
         @CauseHelperComponent.MissingWiring: HelpMissingWiring,
         @CauseHelperComponent.MissingRedirectWiring: HelpMissingRedirectWiring,
-        @CauseHelperComponent.MissingDispatchEntry: HelpMissingDispatchEntry,
         @CauseHelperComponent.NotAProvider: HelpNotAProvider,
         @CauseHelperComponent.WiringWithoutProviderFor: HelpWiringWithoutProviderFor,
         @CauseHelperComponent.UnboundedParameter: HelpUnboundedParameter,
@@ -158,6 +157,7 @@ delegate_components! {
         @CauseHelperComponent.SourceWithoutErrorKind: HelpSourceWithoutErrorKind,
         @CauseHelperComponent.[
             FieldTypeMismatch,
+            MissingDispatchEntry,
             ProviderForOtherArguments,
             VariantAlreadyExtracted,
             FieldsAreOptional,
@@ -311,6 +311,7 @@ delegate_components! {
             DuplicateWiring,
             OverlappingWiring,
             MultipleNamespaces,
+            RedirectCollision,
             DuplicateRedirect,
         ]: NoClassHelp,
         @[ClassPlannerComponent, ClassHelperComponent].[

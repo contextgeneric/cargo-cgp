@@ -3,6 +3,7 @@
 use cargo_cgp_rustc_handle::RustcFactTypes;
 use cargo_cgp_rustc_testing::bound_on;
 use cargo_cgp_wiring::{CanReadNamespaceLookup as _, NamespaceLookup};
+use rustc_middle::ty;
 
 use crate::rustc_wiring::support::with_subject;
 
@@ -52,6 +53,46 @@ fn a_look_up_is_for_a_path_or_a_component() {
             assert_eq!(cx.namespace_lookup(bound).is_some(), expected, "`{key}`");
         });
     }
+}
+
+// Property: a bound on the trait of a wiring table gives its key, of any kind, and the table
+//   without its lifetimes. A bound on a namespace gives nothing.
+#[test]
+fn a_bound_on_a_table_is_a_look_up_of_its_key() {
+    let items = "cgp_namespace! { new ShopNs {} }\n\
+                 pub struct App<'a>(pub &'a str);";
+    for key in ["u8", "Path!(@app.String)"] {
+        let alias = format!("Subject = (App<'static>, {key})");
+        with_subject(items, &alias, |cx, tuple, _| {
+            let types = tuple.tuple_fields();
+            let found = cx.table_lookup(bound_on(cx.tcx, "DelegateComponent", types));
+            let expected = NamespaceLookup::<RustcFactTypes<'_>> {
+                key: types[1],
+                table: cx.tcx.erase_and_anonymize_regions(types[0]),
+            };
+            assert_ne!(expected.table, types[0], "the table has a lifetime");
+            assert_eq!(found, Some(expected), "`{key}`");
+            assert_eq!(cx.table_lookup(bound_on(cx.tcx, "ShopNs", types)), None);
+        });
+    }
+}
+
+// Concern: a program can name a trait of its own like the one of a wiring table.
+// Handled: the trait counts only when CGP's crate defines it.
+#[test]
+fn a_trait_of_the_program_is_no_table() {
+    let items = "pub struct App;\n\
+                 pub trait DelegateComponent<Key> { type Delegate; }";
+    with_subject(items, "Subject = (App, u8)", |cx, tuple, _| {
+        let types = tuple.tuple_fields();
+        let mut traits = cx.tcx.all_traits_including_private();
+        let own = traits.find(|&trait_did| {
+            trait_did.is_local() && cx.tcx.item_name(trait_did).as_str() == "DelegateComponent"
+        });
+        let own = own.expect("the program defines the trait");
+        let bound = ty::TraitRef::new(cx.tcx, own, [types[0], types[1]]);
+        assert_eq!(cx.table_lookup(bound), None);
+    });
 }
 
 // Property: the bounds that look a key up are those on the trait of a wiring table and on a

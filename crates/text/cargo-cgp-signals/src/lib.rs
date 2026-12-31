@@ -4,10 +4,11 @@
 
 mod names;
 mod phrasings;
+mod trait_bound;
 
 pub use names::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
-    names_component, overflow_requirement_in_text, required_trait_name, unmet_bound_in_text,
+    names_component, overflow_requirement_in_text, own_name_of_trait, required_trait_name,
     unresolved_type_in_text,
 };
 pub use phrasings::{
@@ -15,3 +16,4 @@ pub use phrasings::{
     is_no_method_text, is_question_mark_cascade_text, is_unbounded_type_param_item_text,
     mentions_wiring_text,
 };
+pub use trait_bound::{ParsedTraitBound, parse_trait_bound, unmet_bound_in_text};

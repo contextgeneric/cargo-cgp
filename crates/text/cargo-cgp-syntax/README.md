@@ -41,6 +41,16 @@ assert_eq!(after_opening(&text[23..], "Cons"), Some("u8, Nil>"));
 
 It reads the text as it stands, so a name inside a string literal is found as well.
 
+The arguments of a type are split at its own commas, and those inside an argument stay:
+
+```rust
+use cargo_cgp_syntax::{last_segment, split_generics, split_top_level};
+
+let (path, args) = split_generics("cgp::IsProviderFor<GreeterComponent, App, (u8, u16)>").unwrap();
+assert_eq!(last_segment(path), "IsProviderFor");
+assert_eq!(split_top_level(args), ["GreeterComponent", " App", " (u8, u16)"]);
+```
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

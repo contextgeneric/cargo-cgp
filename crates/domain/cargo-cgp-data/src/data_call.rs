@@ -72,6 +72,6 @@ pub fn suggested_call(&self, call: DataCall, replaces: Option<String>) -> Option
     Some(SuggestedCall {
         method: self.only_method(call.trait_did)?,
         replaces,
-        trait_path: self.import_path(call.trait_did),
+        trait_path: self.import_path(call.trait_did, None),
     })
 }

@@ -31,7 +31,6 @@ mod order_detail;
 mod output;
 mod own_questions;
 mod placement;
-mod question_mark;
 mod read_diag_inner;
 mod registry;
 mod resolution;
@@ -69,7 +68,6 @@ pub use output::{
 };
 pub use own_questions::{TransformingHere, is_from_own_question};
 pub use placement::{Placement, placement};
-pub use question_mark::QuestionMarkCascade;
 pub use read_diag_inner::ReadDiagInner;
 pub use registry::{LocalSlot, Registry};
 pub use resolution::{Resolution, ResolvedFailure, TransformedResolution};

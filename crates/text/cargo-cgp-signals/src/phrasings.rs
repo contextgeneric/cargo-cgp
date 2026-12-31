@@ -81,8 +81,8 @@ pub fn is_associated_syntax_advice_text(text: &str) -> bool {
 /// when `expr?` is applied to a value whose type it could not resolve because an earlier trait
 /// bound on that same expression failed. Both `Try` shapes share rustc's stable "the `?` operator
 /// can only be …" wording. On its own this is not enough to suppress: a genuine `?` misuse reads
-/// the same, so the emitter pairs it with a span check: the cascade is dropped only when it sits
-/// on an expression where a CGP wiring failure was already reported.
+/// the same, so the emitter pairs it with a span check: the cascade is dropped only when it stands
+/// around a CGP wiring failure.
 pub fn is_question_mark_cascade_text(text: &str) -> bool {
     text.contains("`?` operator")
 }

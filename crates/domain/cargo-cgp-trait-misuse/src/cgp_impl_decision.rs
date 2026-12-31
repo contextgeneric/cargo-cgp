@@ -23,18 +23,16 @@ use crate::{
 pub struct DetectedCgpImplMisuse {
     /// The consumer/provider (or non-CGP trait) names, worded into the coded header and help.
     pub misuse: CgpImplMisuse,
-    /// The misused trait's name, matched against the `E0107` whose caret lands there so that
-    /// diagnostic is the one reshaped.
+    /// The misused trait's name. The `E0107` whose caret is there is the one that is reshaped. The
+    /// name of a header is also the place of the `E0425` on its missing key, `…Component`, which
+    /// the macro derives from it.
     pub trait_name: ByteRange,
-    /// The whole impl block, matched against a sibling macro-lowering error whose caret lands
-    /// *inside the impl body* (`E0186` on the method) so it is suppressed as a consequence of the
-    /// one mistake. The cause of a check that fails for the wrong header alone names this impl too,
-    /// which ties the check to the mistake.
+    /// The whole impl, whose methods a wrong header gives an `E0186` each. The cause of a check
+    /// that fails for the wrong header alone names this impl too, which ties the check to the
+    /// mistake.
     pub impl_block: ByteRange,
-    /// The macro-inserted `__Context__` parameter: the `#[cgp_impl(…)]` attribute call-site every
-    /// synthesized token shares. It is where the siblings landing *outside* the impl body sit
-    /// (`E0425` on the missing `…Component` marker, `E0207` on the unconstrained `__Context__`), so
-    /// it is the second place sibling errors are matched against.
+    /// The `#[cgp_impl(…)]` attribute, where the inserted `__Context__` stands. A wrong header
+    /// gives that parameter an `E0207`.
     pub macro_call: ByteRange,
 }
 

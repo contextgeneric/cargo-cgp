@@ -57,8 +57,8 @@ use cargo_cgp_undeclared_requirements::{
 };
 use cargo_cgp_undeclared_traits::{
     BlanketTraitRecognizerComponent, CallScopeReaderComponent, FixedArgumentReaderComponent,
-    HeldTypeRecognizerComponent, ImplParamFinderComponent, ReceiverTypeReaderComponent,
-    TraitBoundPrinterComponent, TraitFunctionListerComponent,
+    HeaderArgumentReaderComponent, HeldTypeRecognizerComponent, ImplParamFinderComponent,
+    ReceiverTypeReaderComponent, TraitBoundPrinterComponent, TraitFunctionListerComponent,
 };
 use cargo_cgp_wiring_conflicts::{
     CgpMacroSpanRecognizerComponent, ImplOverlapRecognizerComponent, KeyComparerComponent,
@@ -165,6 +165,7 @@ check_components! {
         WrittenAliasReaderComponent,
         ReceiverTypeReaderComponent,
         ImplParamFinderComponent,
+        HeaderArgumentReaderComponent,
         HeldTypeRecognizerComponent,
         BlanketTraitRecognizerComponent,
         TraitFunctionListerComponent,

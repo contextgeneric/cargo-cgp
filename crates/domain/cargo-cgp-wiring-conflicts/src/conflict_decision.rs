@@ -10,6 +10,7 @@ use cargo_cgp_facts::{
     WiringEntry,
 };
 use cargo_cgp_item_names::{DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_signals::{conflicting_trait_in_text, own_name_of_trait};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
 
@@ -26,25 +27,23 @@ use crate::{
 /// decision still looks for the impls at the carets, since a program can name its own trait so.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConflictTrait {
-    /// The message names `DelegateComponent`.
+    /// The message is about `DelegateComponent`.
     Delegate,
-    /// The message names `IsProviderFor`.
+    /// The message is about `IsProviderFor`.
     IsProviderFor,
-    /// The message names neither, such as one on a namespace, which is a trait of its own.
+    /// The message is about neither, such as one on a namespace, which is a trait of its own.
     Other,
 }
 
 /// The trait that `message`, the main message of an `E0119`, is about.
 ///
-/// Postcondition: a message that names both traits is about `IsProviderFor`. An error on
-/// `DelegateComponent` names the other one only when a type of the program has its name.
+/// Postcondition: only the trait's own name counts. A type of the message can have a name that
+/// starts like one of the two, such as a context `IsProviderForApp`.
 pub fn conflict_trait_of(message: &str) -> ConflictTrait {
-    if message.contains(IS_PROVIDER_FOR_TRAIT) {
-        ConflictTrait::IsProviderFor
-    } else if message.contains(DELEGATE_COMPONENT_TRAIT) {
-        ConflictTrait::Delegate
-    } else {
-        ConflictTrait::Other
+    match conflicting_trait_in_text(message).and_then(own_name_of_trait) {
+        Some(IS_PROVIDER_FOR_TRAIT) => ConflictTrait::IsProviderFor,
+        Some(DELEGATE_COMPONENT_TRAIT) => ConflictTrait::Delegate,
+        _ => ConflictTrait::Other,
     }
 }
 

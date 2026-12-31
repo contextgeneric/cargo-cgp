@@ -3,12 +3,12 @@
 use cargo_cgp_cause::{
     CanHelpCause as _, CanNameFieldlessVariant as _, CauseDescriberComponent, CauseHelperComponent,
     DependencyTreeLeaf as _, FieldlessVariantNamerComponent, LeafTypeProviderComponent,
-    LeaveUnchanged, merge_helps,
+    LeaveUnchanged, NoHelp, merge_helps,
 };
 use cargo_cgp_wiring::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
-    HelpMissingDispatchEntry, HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry,
-    MissingRedirectWiring, MissingWiring, NameNilPayloadVariant, WiringLeaf,
+    HelpMissingRedirectWiring, HelpMissingWiring, MissingDispatchEntry, MissingRedirectWiring,
+    MissingWiring, NameNilPayloadVariant, WiringLeaf,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -31,7 +31,7 @@ delegate_components! {
         @CauseDescriberComponent.WiringLeaf: UseDispatch,
         @CauseHelperComponent.MissingWiring: HelpMissingWiring,
         @CauseHelperComponent.MissingRedirectWiring: HelpMissingRedirectWiring,
-        @CauseHelperComponent.MissingDispatchEntry: HelpMissingDispatchEntry,
+        @CauseHelperComponent.MissingDispatchEntry: NoHelp,
         @CauseHelperComponent.WiringLeaf: UseDispatch,
         @FieldlessVariantNamerComponent.MissingRedirectWiring: NameNilPayloadVariant,
         @FieldlessVariantNamerComponent.[MissingWiring, MissingDispatchEntry]: LeaveUnchanged,

@@ -7,7 +7,7 @@
 //! The tool reads the blanket's redirect for the registered key as it does when the namespace comes
 //! first ([namespace_inherited_unprefixed_key.rs](namespace_inherited_unprefixed_key.rs)):
 //! `[CGP-E013] conflicting wiring: `AppNamespace` wires component `GreeterComponent` directly, but
-//! it is redirected to `@app.GreeterComponent``, with the help naming the path key.
+//! it is redirected to `@app.GreeterComponent``.
 //!
 //! See cgp-knowledge-base/cgp/errors/wiring/namespace-override-conflict.md and
 //! cgp-knowledge-base/cargo-cgp/error-code.md (CGP-E013).

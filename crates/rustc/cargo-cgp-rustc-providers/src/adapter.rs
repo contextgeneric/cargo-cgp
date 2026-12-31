@@ -11,7 +11,7 @@ use cargo_cgp_rustc_import_paths::import_path;
 use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
-use rustc_span::def_id::DefId;
+use rustc_span::def_id::{CRATE_DEF_ID, DefId};
 
 /// Reads the adapters off the impls of the provider trait.
 #[cgp_impl(new ReadAdaptingImpls)]
@@ -35,7 +35,8 @@ impl<'tcx> AdapterReader {
     }
 
     fn adapter_import(&self, adapter: DefId) -> Option<String> {
-        import_path(self.tcx(), adapter).filter(|path| !path.starts_with(CGP_PRELUDE_PATH))
+        import_path(self.tcx(), adapter, CRATE_DEF_ID)
+            .filter(|path| !path.starts_with(CGP_PRELUDE_PATH))
     }
 }
 

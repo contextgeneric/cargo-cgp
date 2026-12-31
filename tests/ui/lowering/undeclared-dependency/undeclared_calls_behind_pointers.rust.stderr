@@ -1,7 +1,7 @@
 error[E0599]: the method `greet` exists for struct `Arc<__Context__>`, but its trait bounds were not satisfied
-   --> src/main.rs:25:28
+   --> src/main.rs:30:28
     |
- 25 |       Arc::new(self.clone()).greet()
+ 30 |       Arc::new(self.clone()).greet()
     |                              ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/rcs/arc.rs:265:1
@@ -41,14 +41,14 @@ note: `CanGreet` defines an item `greet`, perhaps you need to implement it
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 25 -     Arc::new(self.clone()).greet()
- 25 +     Arc::<__Context__>::greet()
+ 30 -     Arc::new(self.clone()).greet()
+ 30 +     Arc::<__Context__>::greet()
     |
 
 error[E0599]: the method `greet` exists for struct `Box<__Context__>`, but its trait bounds were not satisfied
-   --> src/main.rs:30:10
+   --> src/main.rs:35:10
     |
- 30 |       self.greet()
+ 35 |       self.greet()
     |            ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/boxed.rs:307:1
@@ -87,14 +87,14 @@ note: `CanGreet` defines an item `greet`, perhaps you need to implement it
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 30 -     self.greet()
- 30 +     Box::<__Context__>::greet()
+ 35 -     self.greet()
+ 35 +     Box::<__Context__>::greet()
     |
 
 error[E0599]: the method `greet` exists for reference `&Rc<Box<__Context__>>`, but its trait bounds were not satisfied
-   --> src/main.rs:38:19
+   --> src/main.rs:43:19
     |
- 38 |           (&shared).greet()
+ 43 |           (&shared).greet()
     |                     ^^^^^ this is an associated function, not a method
     |
    ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/rcs/rc.rs:322:1
@@ -144,8 +144,8 @@ note: `CanGreet` defines an item `greet`, perhaps you need to implement it
     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: use associated function syntax instead
     |
- 38 -         (&shared).greet()
- 38 +         Rc::<Box<__Context__>>::greet()
+ 43 -         (&shared).greet()
+ 43 +         Rc::<Box<__Context__>>::greet()
     |
 
 For more information about this error, try `rustc --explain E0599`.

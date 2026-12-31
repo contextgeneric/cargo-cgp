@@ -7,10 +7,11 @@ use rustc_errors::{DiagInner, Level, MultiSpan};
 use rustc_span::Span;
 
 /// On the one line, the call `make()` is bytes 8 to 14, the `make()?` around it 8 to 15, and
-/// `other` 16 to 21.
+/// `other` 16 to 21. Its `?` alone is 14 to 15.
 const SOURCE: &str = "let _ = make()? other";
 const CALL: (u32, u32) = (8, 14);
 const TRY: (u32, u32) = (8, 15);
+const MARK: (u32, u32) = (14, 15);
 const OTHER: (u32, u32) = (16, 21);
 
 const HEADER: &str = "[CGP-E001] `App` cannot implement `CanGreet`";
@@ -54,9 +55,9 @@ fn message(diag: &DiagInner) -> String {
     diag.messages[0].0.as_str().unwrap_or_default().to_owned()
 }
 
-// Property: the postcondition of `settle_pending`, for a cascade whose span overlaps a recorded CGP
-//   span: it is dropped whether it sits before or after the failure it cascades from, and the other
-//   entries keep their order.
+// Property: the postcondition of `settle_pending`, for a cascade whose span stands around a
+//   recorded CGP span: it is dropped whether it sits before or after the failure it cascades from,
+//   and the other entries keep their order.
 #[test]
 fn drops_a_cascade_on_either_side_of_its_failure() {
     with_source(SOURCE, |_, span| {
@@ -69,8 +70,8 @@ fn drops_a_cascade_on_either_side_of_its_failure() {
     });
 }
 
-// Property: the postcondition of `settle_pending`, for a cascade no recorded CGP span overlaps: it
-//   is kept as a plain entry at its position.
+// Property: the postcondition of `settle_pending`, for a cascade that stands around no recorded
+//   CGP span: it is kept as a plain entry at its position.
 #[test]
 fn keeps_a_cascade_with_no_failure_on_its_expression() {
     with_source(SOURCE, |_, span| {
@@ -86,6 +87,23 @@ fn keeps_a_cascade_with_no_failure_on_its_expression() {
                 (true, "another error".to_owned())
             ]
         );
+    });
+}
+
+// Concern: a wrong `?` can stand inside an argument that fails for a CGP reason, so the two carets
+//   overlap although neither mistake follows from the other.
+// Handled: an error that follows from a failure stands around it, and never inside it.
+// Property: the postcondition of `settle_pending`, for a `?` error inside a recorded CGP span: it
+//   is kept, whichever of the two comes first.
+#[test]
+fn keeps_a_question_mark_error_inside_a_failure() {
+    with_source(SOURCE, |_, span| {
+        let failure = || plain("the failing argument", span(TRY));
+        let misuse = || pending("the wrong `?`", span(MARK), PendingKind::Cascade);
+        for buffer in [vec![misuse(), failure()], vec![failure(), misuse()]] {
+            let settled = settle_pending(buffer, &[span(TRY)], |_| false);
+            assert_eq!(settled.len(), 2);
+        }
     });
 }
 

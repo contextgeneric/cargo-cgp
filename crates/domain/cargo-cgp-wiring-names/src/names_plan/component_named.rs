@@ -14,7 +14,8 @@ use crate::{
 
 /// The report on the one component named `name`, for a name in the wiring entry `impl_did`, at
 /// `span`: it needs an import, or its crate does not export it. `None` when no component or several
-/// have the name, and when the one is exported without an import path.
+/// have the name, and when the one is exported without an import path, or is one of this crate
+/// whose declaration the entry cannot name. `rustc`'s error then stays, which knows the re-exports.
 ///
 /// A private one is also passed when its crate exports neither of its traits, since the program
 /// then means no component that it could know. And it is passed when a type of that name is
@@ -52,9 +53,9 @@ pub fn plan_component_named(
     if named.next().is_some() {
         return None;
     }
-    let Some(path) = self.import_path(marker) else {
+    let Some(path) = self.import_path(marker, Some(impl_did)) else {
         let traits = [Some(provider_trait), self.consumer_trait_keyed_by(marker)];
-        let exported = |trait_did: &DefId| self.import_path(*trait_did).is_some();
+        let exported = |trait_did: &DefId| self.import_path(*trait_did, Some(impl_did)).is_some();
         let trait_did = traits.into_iter().flatten().find(exported)?;
         let private = self.private_component(marker, trait_did)?;
         let mistake = UnresolvedWiringName::ComponentPrivate(private);

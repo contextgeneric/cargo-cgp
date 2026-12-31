@@ -99,7 +99,8 @@ pub struct CheckAtUnitParameters {
 pub struct CheckOfNonComponent {
     /// The context the entry checks.
     pub context: String,
-    /// The type in the place of the key, by its own name.
+    /// The type in the place of the key, as the compiler prints it: with its path where another
+    /// type has the same name.
     pub key: String,
 }
 

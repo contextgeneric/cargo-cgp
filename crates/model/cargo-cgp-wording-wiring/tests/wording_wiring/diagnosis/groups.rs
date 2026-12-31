@@ -92,8 +92,8 @@ fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
         }
     }
     let texts: BTreeSet<&String> = wordings.values().flatten().collect();
-    assert_eq!(wordings.len(), 12, "each kind is reached: {wordings:?}");
-    assert_eq!(texts.len(), 12, "one wording for each kind: {wordings:?}");
+    assert_eq!(wordings.len(), 11, "each kind is reached: {wordings:?}");
+    assert_eq!(texts.len(), 11, "one wording for each kind: {wordings:?}");
     assert!(
         wordings.values().all(|texts| texts.len() == 1),
         "{wordings:?}"

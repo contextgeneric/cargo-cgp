@@ -9,7 +9,6 @@ error[E0277]: [CGP-E001] missing entry for `NamerComponent` in provider `SignWit
               [CGP-E101] consumer trait impl `CanSign` for context `App`
               └─ [CGP-E102] provider trait impl `Signer` with context `App` for provider `SignWith<Polite>`
                 └─ [CGP-E114] missing entry for `NamerComponent` in provider `SignWith<Polite>`
-    = help: add an entry for `NamerComponent` to `SignWith<Polite>`
 
 error[E0277]: [CGP-E002] missing entry for `NamerComponent` in provider `SignShared<Polite>`
    --> src/main.rs:108:23
@@ -21,7 +20,6 @@ error[E0277]: [CGP-E002] missing entry for `NamerComponent` in provider `SignSha
             this is required through the dependency chain:
               [CGP-E102] provider trait impl `Signer` with context `Shop` for provider `SignShared<Polite>`
               └─ [CGP-E114] missing entry for `NamerComponent` in provider `SignShared<Polite>`
-    = help: add an entry for `NamerComponent` to `SignShared<Polite>`
 
 error[E0277]: [CGP-E001] missing entry for `@app.NamerComponent` in provider `SignByPath<Polite>`
    --> src/main.rs:116:9
@@ -34,6 +32,5 @@ error[E0277]: [CGP-E001] missing entry for `@app.NamerComponent` in provider `Si
               [CGP-E101] consumer trait impl `CanSign` for context `Office`
               └─ [CGP-E102] provider trait impl `Signer` with context `Office` for provider `SignByPath<Polite>`
                 └─ [CGP-E114] missing entry for `@app.NamerComponent` in provider `SignByPath<Polite>`
-    = help: add an entry for `@app.NamerComponent` to `SignByPath<Polite>`
 
 For more information about this error, try `rustc --explain E0277`.

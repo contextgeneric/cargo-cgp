@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `App: CanUseComponent<shapes::Area>` is not satisfied
+  --> src/main.rs:27:9
+   |
+27 |         shapes::Area,
+   |         ^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<shapes::Area>` is not implemented for `App`
+  --> src/main.rs:22:1
+   |
+22 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:25:1
+   |
+25 | / check_components! {
+26 | |     App {
+27 | |         shapes::Area,
+28 | |         regions::Area,
+29 | |     }
+30 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<regions::Area>` is not satisfied
+  --> src/main.rs:28:9
+   |
+28 |         regions::Area,
+   |         ^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<regions::Area>` is not implemented for `App`
+  --> src/main.rs:22:1
+   |
+22 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:25:1
+   |
+25 | / check_components! {
+26 | |     App {
+27 | |         shapes::Area,
+28 | |         regions::Area,
+29 | |     }
+30 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

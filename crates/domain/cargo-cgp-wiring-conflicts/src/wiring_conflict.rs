@@ -2,9 +2,7 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-conflicts.md`.
 
-use cargo_cgp_plan::{
-    ClassHelper, ClassHelperComponent, ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy,
-};
+use cargo_cgp_plan::{ClassPlan, ClassPlanner, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::core::component::DefaultImpls1;
 use cgp::prelude::*;
@@ -45,6 +43,17 @@ fn source_phrase(key: &WiringKey) -> String {
     }
 }
 
+/// The key that the redirect of `conflict` looks up: its path, with a generic segment for each type
+/// parameter of the component, in their order.
+fn redirected_key(conflict: &RedirectCollision) -> String {
+    let RedirectCollision { path, params, .. } = conflict;
+    if params.is_empty() {
+        path.clone()
+    } else {
+        format!("{path}.<{}> {}", params.join(", "), params.join("."))
+    }
+}
+
 /// A recognized duplicate-key wiring conflict, in the five shapes the decision tells apart. Every
 /// shape carries the `context` it is wired on; the wording (and the `[CGP-E0xx]` code) differs by
 /// how the two entries relate.
@@ -52,8 +61,8 @@ fn source_phrase(key: &WiringKey) -> String {
 /// Each shape's header opens with `conflicting wiring:`, so a reader meets the class before the
 /// detail, then states the subject, the key, and how the entries collide, in the programmer's own
 /// terms. The compiler's two carets ("first implementation here" / "conflicting implementation")
-/// are kept alongside, so the header says *what* collided and the carets say *where*. They are the
-/// fix for every shape but a redirect collision, so only that one has a help.
+/// are kept alongside, so the header says *what* collided and the carets say *where*. No shape has
+/// a help.
 #[derive(Debug, Clone, PartialEq, Eq, CgpData)]
 pub enum WiringConflict {
     /// `[CGP-E010]`: two entries wire the same key directly.
@@ -104,12 +113,11 @@ pub struct MultipleNamespaces {
     pub second: String,
 }
 
-/// One entry redirects the key (via `open` or a namespace) while the other sets it directly to
-/// `provider`, so the direct wiring never takes effect; the fix is to wire `provider` under the
-/// redirected `path` instead (`CGP-E013`). `provider` is `None` when the direct entry names no
-/// provider a reader wrote. `params` are the component's type parameters, which the redirect
-/// appends to `path` when it looks the component up, so a generic component is wired one key
-/// per parameter value rather than at `path` itself.
+/// One entry redirects the key (via `open` or a namespace) while the other sets it directly to a
+/// provider (`CGP-E013`). `params` are the component's type parameters, which the redirect appends
+/// to `path` when it looks the component up, so a generic component is wired one key per parameter
+/// value rather than at `path` itself. The key of the redirect can be taken by another entry, so
+/// the conflict says where the lookup goes, and not that the provider can move there.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RedirectCollision {
     /// The context or namespace the entries are wired on.
@@ -118,8 +126,6 @@ pub struct RedirectCollision {
     pub key: WiringKey,
     /// The path the key is redirected to.
     pub path: String,
-    /// The provider the direct entry names, when a reader wrote one.
-    pub provider: Option<String>,
     /// The component's type parameters, which the redirect appends to the path.
     pub params: Vec<String>,
 }
@@ -211,19 +217,21 @@ impl ClassPlanner<MultipleNamespaces> {
     }
 }
 
-/// Plans a key that one entry redirects and another wires (`[CGP-E013]`).
+/// Plans a key that one entry redirects and another wires (`[CGP-E013]`). A redirect looks a
+/// component up with its type parameters appended to the path. So for a generic component, the
+/// header names the key with a generic segment for each, as
+/// `@AreaCalculatorComponent.<Shape> Shape`.
 #[cgp_impl(new PlanRedirectCollision)]
 #[default_impl(RedirectCollision in DefaultImpls1<ClassPlannerComponent>)]
 impl ClassPlanner<RedirectCollision> {
     fn plan_class(&self, conflict: &RedirectCollision) -> ClassPlan {
-        let RedirectCollision {
-            context, key, path, ..
-        } = conflict;
+        let RedirectCollision { context, key, .. } = conflict;
         ClassPlan {
             header: format!(
                 "[{REDIRECT_COLLISION}] conflicting wiring: `{context}` wires {} directly, but it \
-                 is redirected to `{path}`",
+                 is redirected to `{}`",
                 key_noun(key),
+                redirected_key(conflict),
             ),
             notes: Vec::new(),
         }
@@ -232,35 +240,6 @@ impl ClassPlanner<RedirectCollision> {
     fn span_policy(&self, _class: &RedirectCollision) -> SpanPolicy {
         // rustc's two carets show the colliding entries.
         SpanPolicy::Keep
-    }
-}
-
-/// Helps with a key that one entry redirects and another wires: the provider of the direct entry,
-/// wired under the redirected key. A redirect looks a component up with its type parameters
-/// appended to the path. So for a generic component the key takes a generic segment for each, as
-/// `@AreaCalculatorComponent.<Shape> Shape`, which serves every parameter value the direct entry
-/// served. There is no help when the direct entry names no provider a reader wrote.
-#[cgp_impl(new HelpRedirectCollision)]
-#[default_impl(RedirectCollision in DefaultImpls1<ClassHelperComponent>)]
-impl ClassHelper<RedirectCollision> {
-    fn class_helps(&self, conflict: &RedirectCollision) -> Vec<String> {
-        let RedirectCollision {
-            path,
-            provider,
-            params,
-            ..
-        } = conflict;
-        let Some(provider) = provider.as_ref() else {
-            return Vec::new();
-        };
-        let key = if params.is_empty() {
-            path.clone()
-        } else {
-            format!("{path}.<{}> {}", params.join(", "), params.join("."))
-        };
-        vec![format!(
-            "wire the provider `{provider}` with the key `{key}`"
-        )]
     }
 }
 

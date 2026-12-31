@@ -31,8 +31,8 @@ pub fn derived_component(written: &str) -> String {
 ///
 /// Postcondition: a component that its crate does not export is private, whatever name the header
 /// derives. One of the derived name, without parameters, is not imported, or not re-exported by
-/// `module`. Any other component means that the header derives the wrong name. `None` when an
-/// exported component has no import path, which leaves the diagnostic as rustc wrote it.
+/// `module`. Any other component means that the header derives the wrong name. `None` when the
+/// header has no path to import the key by, which leaves the diagnostic as rustc wrote it.
 #[cgp_fn]
 #[uses(
     CanNameItem,
@@ -59,7 +59,7 @@ pub fn header_component_mistake(
             .word_derived_component_name(header, false)
             .map(UnresolvedWiringName::DerivedComponentName);
     }
-    let path = self.import_path(header.marker)?;
+    let path = self.import_path(header.marker, Some(header.impl_did))?;
     let component = name.to_owned();
     Some(match module {
         None => {
@@ -100,8 +100,8 @@ pub fn private_component(&self, marker: DefId, trait_did: DefId) -> Option<Compo
 /// before the provider that one has to hold.
 ///
 /// Postcondition: a key whose name is taken is given by a path, so that the two components read
-/// apart. Without a path to import it by, that is the one of its definition, which no attribute of
-/// the program can name.
+/// apart. Without a path to import it by, that is the one of its definition. The attribute is left
+/// out for a key that is neither in scope at the header nor has a path to import it by.
 #[cgp_fn]
 #[uses(
     CanNameItem,
@@ -119,7 +119,7 @@ pub fn word_derived_component_name(
     is_name_taken: bool,
 ) -> Option<DerivedComponentName> {
     let marker = self.item_name(header.marker);
-    let path = self.import_path(header.marker);
+    let path = self.import_path(header.marker, Some(header.impl_did));
     let component = if is_name_taken {
         path.clone()
             .unwrap_or_else(|| self.print_item(header.marker))
@@ -127,11 +127,11 @@ pub fn word_derived_component_name(
         marker.clone()
     };
     // The attribute has to resolve where the header is, so a key that is not in scope there goes
-    // by its path. A name that is taken there would stand for the other struct.
+    // by its path. Without one, no attribute can name it.
     let key = if self.is_in_scope(header.marker, header.impl_did) {
         Some(marker)
     } else {
-        path.or_else(|| (!is_name_taken).then_some(marker))
+        path
     };
     let args = self.header_args(header);
     let source = self.attribute_source(header.impl_did)?;

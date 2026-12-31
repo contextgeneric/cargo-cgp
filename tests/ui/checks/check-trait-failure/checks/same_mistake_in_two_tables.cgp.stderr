@@ -1,0 +1,90 @@
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:65:23
+   |
+65 |             NotAKey: [u8, u16],
+   |                       ^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:66:13
+   |
+66 |             ShowerComponent,
+   |             ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: u8`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Shop` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:70:13
+   |
+70 |             ShowerComponent,
+   |             ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: u8`
+
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
+  --> src/main.rs:75:5
+   |
+75 | //     check_components! {
+76 | ||         #[check_trait(CheckRepeated)]
+77 | ||         App {
+78 | ||             GreeterComponent,
+   | ||____________________________- first implementation here
+79 | |              GreeterComponent,
+   | |_____________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:98:23
+   |
+98 |             NotAKey: [u8, u16],
+   |                       ^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:99:13
+   |
+99 |             ShowerComponent,
+   |             ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: u8`
+
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `Shop` names no parameters, so it checks the component at the unit parameters `()`
+   --> src/main.rs:103:13
+    |
+103 |             ShowerComponent,
+    |             ^^^^^^^^^^^^^^^
+    |
+    = help: check it at the parameters its provider implements: `ShowerComponent: u8`
+
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
+   --> src/main.rs:108:5
+    |
+108 | //     check_components! {
+109 | ||         #[check_trait(CheckRepeated)]
+110 | ||         App {
+111 | ||             GreeterComponent,
+    | ||____________________________- first implementation here
+112 | |              GreeterComponent,
+    | |_____________________________^ conflicting implementation for `App`
+    |
+    = help: remove one of the two `GreeterComponent` entries
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks the provider `GreetHello` more than once for `App`
+   --> src/main.rs:118:1
+    |
+118 | // check_components! {
+119 | ||     #[check_providers(GreetHello, GreetHello, GreetHello)]
+    | ||________________________________-___________^ conflicting implementation for `GreetHello`
+    | |_________________________________|
+    |                                   first implementation here
+    |
+    = help: name each provider once in `#[check_providers(...)]`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0119, E0277.
+For more information about an error, try `rustc --explain E0119`.

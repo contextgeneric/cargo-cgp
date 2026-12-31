@@ -29,8 +29,9 @@ pub trait CanReadAdapters {
     /// Precondition: `adapter` comes from [`adapters_to`](Self::adapters_to).
     fn adapted(&self, adapter: DefId, provider: Ty) -> Ty;
 
-    /// The path that a `use` imports `adapter` by, or `None` when CGP's prelude exports it or the
-    /// search finds no path, as [`CanFindImportPath`](cargo_cgp_facts::CanFindImportPath) tells.
+    /// The path that a `use` at the root of the crate imports `adapter` by, or `None` when CGP's
+    /// prelude exports it or the search finds no path, as
+    /// [`CanFindImportPath`](cargo_cgp_facts::CanFindImportPath) tells.
     fn adapter_import(&self, adapter: DefId) -> Option<String>;
 }
 

@@ -362,7 +362,7 @@ impl ItemNamer {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl ImportPathFinder {
-    fn import_path(&self, item: DefId) -> Option<String> {
+    fn import_path(&self, item: DefId, _owner: Option<DefId>) -> Option<String> {
         Some(format!("cgp::{item}"))
     }
 }

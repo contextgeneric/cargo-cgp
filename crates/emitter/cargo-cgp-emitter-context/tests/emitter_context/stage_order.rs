@@ -1,16 +1,16 @@
 //! Tests for the order of the stages in the emitter's wiring, over programs that the compiler
 //! reads.
 //!
-//! Each test has a diagnostic that two stages claim, which it shows by running each of them alone.
-//! The whole list then has to give the claim of the one that comes first there. The diagnostics
-//! are built by hand, with what the two stages read, in the words of the compiler.
+//! Each test but one has a diagnostic that two stages claim, which it shows by running each of them
+//! alone. The whole list then has to give the claim of the one that comes first there. The one has
+//! a diagnostic that the first stage leaves to the second. The diagnostics are built by hand, with
+//! what the two stages read, in the words of the compiler.
 
 use std::io;
 
 use cargo_cgp_body_mistakes::WrapForeignErrorStage;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_emitter_context::JsonCgpEmitter;
-use cargo_cgp_entry_generics::GenericDefaultImplStage;
 use cargo_cgp_module_types::ModuleTypeNotOpenStage;
 use cargo_cgp_rustc_testing::{last_place_of, place_of, with_expanded_tcx};
 use cargo_cgp_stage::{CanRunStage, HasReshapeType, Stage};
@@ -83,6 +83,19 @@ where
     S::run_stage(&mut emitter, Some(tcx), diag).map(outcome)
 }
 
+/// What the emitter's whole list does with `diag`, after it has collected from `queued`.
+fn claim_of_list<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    queued: &[DiagInner],
+    diag: &DiagInner,
+) -> Option<String> {
+    let mut emitter = new_emitter();
+    for queued in queued {
+        emitter.collect_stage(Some(tcx), queued);
+    }
+    emitter.run_stage(Some(tcx), diag).map(outcome)
+}
+
 /// Assert that `First` alone gives `first` for `diag`, and `Second` alone `second`, and that the
 /// emitter's whole list gives `first`. `queued` are the errors that the collect pass has seen.
 fn check_order<'tcx, First, Second>(
@@ -99,11 +112,7 @@ fn check_order<'tcx, First, Second>(
     assert_eq!(alone.as_deref(), Some(first), "the first stage alone");
     let alone = claim_of::<Second>(tcx, queued, diag);
     assert_eq!(alone.as_deref(), Some(second), "the second stage alone");
-    let mut emitter = new_emitter();
-    for queued in queued {
-        emitter.collect_stage(Some(tcx), queued);
-    }
-    let claim = emitter.run_stage(Some(tcx), diag).map(outcome);
+    let claim = claim_of_list(tcx, queued, diag);
     assert_eq!(claim.as_deref(), Some(first), "the whole list");
 }
 
@@ -217,10 +226,12 @@ impl CanPickColor {
     });
 }
 
-// Property: an error in an impl whose `#[cgp_impl]` header names the consumer trait is dropped as a
-//   consequence of the header, also where a later stage would report its `#[default_impl]`.
+// Property: a `#[default_impl]` of a generic impl is reported beside a header that names the
+//   consumer trait, since the mistake stays once the header is right.
+// Concern: a wrong header causes an `E0207` too, which its stage drops.
+// Handled: the header's own one is at the attribute, and this one is at the author's parameter.
 #[test]
-fn a_wrong_header_comes_before_a_generic_default_impl() {
+fn a_wrong_header_leaves_a_generic_default_impl_to_its_stage() {
     let source = r#"
 use core::fmt::Display;
 
@@ -248,13 +259,11 @@ impl<T: Display> CanShow<T> {
             "the type parameter `T` is not constrained by the impl trait, self type, or predicates",
             param,
         );
-        check_order::<CgpImplMisuseStage, GenericDefaultImplStage>(
-            tcx,
-            &[wrong_header(tcx, source, "CanShow")],
-            &unconstrained,
-            "dropped",
-            "[CGP-E018]",
-        );
+        let queued = [wrong_header(tcx, source, "CanShow")];
+        let of_header = claim_of::<CgpImplMisuseStage>(tcx, &queued, &unconstrained);
+        assert_eq!(of_header, None, "the stage of the header alone");
+        let of_list = claim_of_list(tcx, &queued, &unconstrained);
+        assert_eq!(of_list.as_deref(), Some("[CGP-E018]"), "the whole list");
     });
 }
 

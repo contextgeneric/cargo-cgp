@@ -7,7 +7,8 @@ use cargo_cgp_flush::merge_repeats;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
 use cargo_cgp_rustc_testing::with_source;
 use rustc_errors::codes::{E0277, E0308};
-use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level, MultiSpan};
+use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level, MultiSpan, Style, Subdiag, Sublevel};
+use rustc_span::def_id::{DefIndex, LocalDefId};
 use rustc_span::source_map::{FilePathMapping, SourceMap};
 use rustc_span::{BytePos, FileName, Span, create_default_session_globals_then};
 
@@ -166,18 +167,10 @@ fn the_same_error_on_the_same_line_of_another_file_is_kept() {
 }
 
 /// `error` with `notes` notes.
-fn with_notes(mut diag: DiagInner, notes: usize) -> DiagInner {
-    for index in 0..notes {
-        diag.children.push(rustc_errors::Subdiag {
-            level: rustc_errors::Sublevel::Note,
-            messages: vec![(
-                DiagMessage::from(format!("note {index}")),
-                rustc_errors::Style::NoStyle,
-            )],
-            span: MultiSpan::new(),
-        });
-    }
-    diag
+fn with_notes(diag: DiagInner, notes: usize) -> DiagInner {
+    (0..notes).fold(diag, |diag, index| {
+        with_note(diag, &format!("note {index}"))
+    })
 }
 
 // Concern: rustc's order is what makes the earlier block the fuller one, so the other order would
@@ -196,6 +189,30 @@ fn a_merged_repeat_keeps_the_fuller_notes_in_either_order() {
             assert_eq!(merged[0].children.len(), 2, "the fuller notes survive");
             assert_eq!(merged[0].span.primary_span(), Some(span(SHAPE)));
             assert_eq!(also_required(&merged[0]), [span(CIRCLE)]);
+        }
+    });
+}
+
+// Concern: rustc can write one note twice, so the block with more notes can say less.
+// Handled: the texts decide, and their number only where neither block says all of the other.
+// Property: for both orders of a repeat pair, the merged block is the one that holds every text of
+//   the other, also when the other has more notes.
+#[test]
+fn a_merged_repeat_keeps_the_block_that_says_all() {
+    with_source(SOURCE, |map, span| {
+        let full = || {
+            let bare = error(Some(E0277), MESSAGE, span(SHAPE));
+            with_help(with_help(bare, "add a field"), "add an impl")
+        };
+        let repeating = || {
+            let bare = error(Some(E0277), MESSAGE, span(CIRCLE));
+            (0..3).fold(bare, |diag, _| with_help(diag, "add a field"))
+        };
+        for diags in [vec![full(), repeating()], vec![repeating(), full()]] {
+            let merged = merge_repeats(diags, map);
+            assert_eq!(merged.len(), 1);
+            assert_eq!(merged[0].children.len(), 2);
+            assert_eq!(merged[0].span.primary_span(), Some(span(SHAPE)));
         }
     });
 }
@@ -244,45 +261,147 @@ fn a_fuller_late_repeat_keeps_the_carets_merged_before_it() {
 const CLASS: &str = "[CGP-E031] the inner provider `Inner` is used but not imported";
 
 /// `diag` with one help.
-fn with_help(mut diag: DiagInner, help: &str) -> DiagInner {
-    diag.children.push(rustc_errors::Subdiag {
-        level: rustc_errors::Sublevel::Help,
-        messages: vec![(
-            DiagMessage::from(help.to_owned()),
-            rustc_errors::Style::NoStyle,
-        )],
+fn with_help(diag: DiagInner, help: &str) -> DiagInner {
+    with_child(diag, Sublevel::Help, help)
+}
+
+/// `diag` with one note.
+fn with_note(diag: DiagInner, note: &str) -> DiagInner {
+    with_child(diag, Sublevel::Note, note)
+}
+
+/// `diag` with one note or help, as `level` says.
+fn with_child(mut diag: DiagInner, level: Sublevel, text: &str) -> DiagInner {
+    diag.children.push(Subdiag {
+        level,
+        messages: vec![(DiagMessage::from(text.to_owned()), Style::NoStyle)],
         span: MultiSpan::new(),
     });
     diag
 }
 
-// Concern: the headline of a class leaves out what its help names, so two mistakes on one line
-//   share it, and merging them would lose the fix of the second.
-// Handled: errors with such a headline are merged only with equal texts below it. rustc's own
-//   headline states the whole requirement, so its repeats are merged whatever their notes are.
-// Property: two errors on one line with one message are merged, apart from two with the code of an
-//   error class and other notes or helps.
+// Concern: a headline leaves out what a help names, so two mistakes on one line can share it, and
+//   merging them would lose the second. The headline of a class does so, and one of a step or of
+//   rustc can too.
+// Handled: errors at two carets are merged only when one says nothing that the other lacks, and
+//   two of a class only with equal texts below the headline.
+// Property: two errors on one line with one message and a help each are merged when the helps are
+//   the same, and kept when they differ. An error of a class is kept beside one without its help.
 #[test]
-fn two_errors_of_a_class_are_merged_only_when_they_say_the_same() {
+fn errors_at_two_carets_are_merged_only_when_their_helps_agree() {
     let u8_help = "`#[use_provider(Inner: Pairer<u8>)]`";
     let bool_help = "`#[use_provider(Inner: Pairer<bool>)]`";
     let step = "[CGP-E110] `App` is missing a field";
     with_source(SOURCE, |map, span| {
-        for (message, first, second, left) in [
-            (CLASS, u8_help, u8_help, 1),
-            (CLASS, u8_help, bool_help, 2),
-            (MESSAGE, u8_help, bool_help, 1),
-            (step, u8_help, bool_help, 1),
-        ] {
-            let diags = vec![
-                with_help(error(Some(E0277), message, span(SHAPE)), first),
-                with_help(error(Some(E0277), message, span(CIRCLE)), second),
-            ];
-            let merged = merge_repeats(diags, map);
-            assert_eq!(merged.len(), left, "{message}: {first}, {second}");
+        for message in [CLASS, MESSAGE, step] {
+            for (second, left) in [(u8_help, 1), (bool_help, 2)] {
+                let diags = vec![
+                    with_help(error(Some(E0277), message, span(SHAPE)), u8_help),
+                    with_help(error(Some(E0277), message, span(CIRCLE)), second),
+                ];
+                let merged = merge_repeats(diags, map);
+                assert_eq!(merged.len(), left, "{message}: {second}");
+            }
         }
         let bare = error(Some(E0277), CLASS, span(SHAPE));
         let helped = with_help(error(Some(E0277), CLASS, span(CIRCLE)), u8_help);
         assert_eq!(merge_repeats(vec![bare, helped], map).len(), 2);
+    });
+}
+
+/// `diag` with `label` at its primary caret.
+fn with_label(mut diag: DiagInner, label: &str) -> DiagInner {
+    let caret = diag.span.primary_span().expect("a primary caret");
+    diag.span.push_span_label(caret, label.to_owned());
+    diag
+}
+
+// Concern: rustc's message on `?`, or one that a trait gives itself, names no type, so two errors
+//   about different types share it, and merging them would lose the second.
+// Handled: the label at the caret names the type there, and two labels that differ keep both.
+// Property: two errors with one message on one line and different labels at their primary carets
+//   are kept, at two carets and at one, also when neither has a note.
+#[test]
+fn errors_with_different_labels_are_kept() {
+    with_source(SOURCE, |map, span| {
+        for second in [CIRCLE, SHAPE] {
+            let diags = vec![
+                with_label(error(Some(E0277), MESSAGE, span(SHAPE)), "`u8` is wrong"),
+                with_label(error(Some(E0277), MESSAGE, span(second)), "`&str` is wrong"),
+            ];
+            assert_eq!(merge_repeats(diags, map).len(), 2);
+        }
+    });
+}
+
+// Concern: rustc checks one requirement once for each item that a macro generated, and names
+//   another trait in a note each time. A call can also fail two bounds at one argument, whose
+//   types only a help names, and merging those would lose the second.
+// Handled: at one caret, the helps decide, and not the notes.
+// Property: two errors with one message, label, and primary caret are merged whatever their notes
+//   are, unless each has a help that the other lacks.
+#[test]
+fn errors_at_one_caret_are_merged_unless_their_helps_differ() {
+    with_source(SOURCE, |map, span| {
+        let at_shape = |helps: &[&str], note| {
+            let labelled = with_label(error(Some(E0277), MESSAGE, span(SHAPE)), "not met");
+            let helped = helps
+                .iter()
+                .fold(labelled, |diag, help| with_help(diag, help));
+            with_note(helped, note)
+        };
+        let (of_a, of_b) = ("not implemented for `A`", "not implemented for `B`");
+        for (first, second, left) in [
+            (&[][..], &[][..], 1),
+            (&[of_a], &[of_a], 1),
+            (&[of_a], &[], 1),
+            (&[], &[of_a], 1),
+            (&[of_a], &[of_a, of_b], 1),
+            (&[of_a], &[of_b], 2),
+        ] {
+            let diags = vec![
+                at_shape(first, "required for `X`"),
+                at_shape(second, "required for `Y`"),
+            ];
+            let merged = merge_repeats(diags, map);
+            assert_eq!(merged.len(), left, "{first:?}, {second:?}");
+        }
+    });
+}
+
+// Concern: a label can be as general as the message, and one call can be the argument of another,
+//   so neither the label nor an overlap of the carets tells two mistakes apart.
+// Handled: each error then has a help that the other lacks.
+// Property: two errors with one message and one label at carets that overlap are kept when each has
+//   a help of its own.
+#[test]
+fn errors_at_overlapping_carets_with_helps_of_their_own_are_kept() {
+    with_source(SOURCE, |map, span| {
+        let stored = |caret, help| {
+            let labelled = with_label(error(Some(E0277), MESSAGE, span(caret)), "not storable");
+            with_help(labelled, help)
+        };
+        let diags = vec![stored(CIRCLE, "for `&str`"), stored(CALL, "for `bool`")];
+        assert_eq!(merge_repeats(diags, map).len(), 2);
+    });
+}
+
+// Concern: an incremental compilation marks a span with its item, so one caret of two generated
+//   items compares as two.
+// Handled: the carets are compared without the item.
+// Property: two errors with one message, one label, and notes of their own at one place are merged
+//   when their carets are marked with different items.
+#[test]
+fn a_repeat_at_one_place_of_two_items_is_merged() {
+    with_source(SOURCE, |map, span| {
+        let in_item = |index: u32, note| {
+            let item = LocalDefId {
+                local_def_index: DefIndex::from_u32(index),
+            };
+            let caret = span(SHAPE).with_parent(Some(item));
+            with_note(error(Some(E0277), MESSAGE, caret), note)
+        };
+        let merged = merge_repeats(vec![in_item(1, "for `A`"), in_item(2, "for `B`")], map);
+        assert_eq!(merged.len(), 1);
     });
 }

@@ -21,6 +21,7 @@ cargo-cgp-leaf = { workspace = true }
 cargo-cgp-phrase = { workspace = true }
 cargo-cgp-plan = { workspace = true }
 cargo-cgp-rewrite = { workspace = true }
+cargo-cgp-signals = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 cgp = { workspace = true }
 

@@ -9,8 +9,8 @@ use cgp::prelude::*;
 
 use crate::{CanDecideNamespaceLookup, WiringLeaf};
 
-/// Takes a lookup in a namespace that the lookup of a table led to. One that the program writes as
-/// a bound is left for the case of an ordinary bound.
+/// Takes a lookup in a namespace that the lookup of a table led to, through a join or a loop. One
+/// that the program writes as a bound is left for the case of an ordinary bound.
 ///
 /// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
 /// not look at it.

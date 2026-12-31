@@ -69,17 +69,16 @@ impl<Handle> Stage<Handle> {
                 .iter()
                 .find(|misuse| misuse.trait_name.overlaps(caret))
         {
-            let (impl_block, macro_call) = (misuse.impl_block, misuse.macro_call);
             // A copy, since the context that plans the reshape holds the mistakes.
-            let misuse = misuse.misuse.clone();
-            let reshape = self.reshape_class(&misuse);
+            let misuse = misuse.clone();
+            let reshape = self.reshape_class(&misuse.misuse);
             // A sibling, notably the name-resolution `E0425`, can arrive before the `E0107`.
-            self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, impl_block, macro_call));
+            self.drop_where(&|diag| Self::is_cgp_impl_sibling(diag, &misuse));
             return Some(Claim::Take(reshape));
         }
         misuses
             .iter()
-            .any(|misuse| Self::is_cgp_impl_sibling(diag, misuse.impl_block, misuse.macro_call))
+            .any(|misuse| Self::is_cgp_impl_sibling(diag, misuse))
             .then_some(Claim::Drop)
     }
 }
@@ -117,30 +116,39 @@ pub fn is_misdirected_impl(
     })
 }
 
-/// Whether `diag` is a sibling macro-lowering error of a `#[cgp_impl]` mistake, landing in the impl
-/// body (`impl_block`) or at the macro call site the synthesized tokens share (`macro_call`, where
-/// the `E0425` and `E0207` sit). `E0425`, `E0186`, and `E0207` are always siblings when they land
-/// there; an `E0308` mismatch cascade (from a malformed inner-provider bound) is one only when it
-/// mentions the generated `__Context__`, so a type error of the program's own that names no
-/// generated type is kept. One that does, in the impl holding the mistake, is dropped with it.
+/// Whether `diag` follows from the mistake `misuse`, one of a `#[cgp_impl]`.
+///
+/// A wrong trait in the header gives errors of its own, each at one place: an `E0425` on the
+/// trait's name, for the component's key that the macro derives from it, an `E0207` at the
+/// attribute, for the context that nothing determines, and an `E0186` on each method. Another error
+/// of these codes in the impl is the program's own, such as one on a misspelled name in a body. A
+/// wrong trait in a bound gives none of the three, since the header beside it is right.
+///
+/// Either mistake can lead to an `E0308` in the impl or at the attribute, on a value of the type
+/// `__Context__`. It counts only when it names that type, so a type error of the program's own that
+/// names no generated type is kept. One that does is dropped with the mistake, since nothing tells
+/// the two apart.
 #[cgp_fn]
 #[uses(CanReadDiagnostic, CanReadByteRange, CanSearchMessages)]
 #[use_type(HasDiagnosticType.Diagnostic)]
-pub fn is_cgp_impl_sibling(
-    diag: &Diagnostic,
-    impl_block: ByteRange,
-    macro_call: ByteRange,
-) -> bool {
+pub fn is_cgp_impl_sibling(diag: &Diagnostic, misuse: &DetectedCgpImplMisuse) -> bool {
     let Some(caret) = Self::primary_span(diag) else {
         return false;
     };
     let caret = Self::byte_range(caret);
-    if !(impl_block.overlaps(caret) || macro_call.overlaps(caret)) {
-        return false;
-    }
+    let in_impl = misuse.impl_block.overlaps(caret);
+    let of_header = !matches!(
+        misuse.misuse,
+        CgpImplMisuse::ConsumerTraitInProviderBound(_)
+    );
     match Self::code(diag) {
-        Some(425 | 186 | 207) => true,
-        Some(308) => Self::has_message(diag, &|text| text.contains(CGP_IMPL_CONTEXT_PARAM)),
+        Some(425) => of_header && caret == misuse.trait_name,
+        Some(207) => of_header && caret == misuse.macro_call,
+        Some(186) => of_header && in_impl,
+        Some(308) => {
+            (in_impl || misuse.macro_call.overlaps(caret))
+                && Self::has_message(diag, &|text| text.contains(CGP_IMPL_CONTEXT_PARAM))
+        }
         _ => false,
     }
 }

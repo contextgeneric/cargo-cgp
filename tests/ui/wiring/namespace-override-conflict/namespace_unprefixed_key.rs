@@ -11,9 +11,9 @@
 //! overlap: it drops the redundant `IsProviderFor` half (and rustc's downstream note with it),
 //! rewrites the `DelegateComponent` half to "[CGP-E013] conflicting wiring: `App` wires component
 //! `ErrorTypeProviderComponent` directly, but it is redirected to
-//! `@cgp.core.error.ErrorTypeProviderComponent`", and adds a `help` naming the provider and the
-//! redirected key. If the normalization that `cargo-cgp-wiring-conflicts` asks for regresses, this
-//! reverts to the `[CGP-E011]` overlap form.
+//! `@cgp.core.error.ErrorTypeProviderComponent`". If the normalization that
+//! `cargo-cgp-wiring-conflicts` asks for regresses, this reverts to the `[CGP-E011]` overlap
+//! form.
 //!
 //! See cgp-knowledge-base/cgp/errors/wiring/namespace-override-conflict.md and
 //! cgp-knowledge-base/cargo-cgp/error-code.md (CGP-E013).

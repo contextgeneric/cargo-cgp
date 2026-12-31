@@ -179,9 +179,8 @@ pub fn try_resolve(
         return None;
     }
     // A `?`-operator error is about `Try` on the call's result, not about the call's bounds. The
-    // `QuestionMarkCascade` stage drops one that follows a recorded CGP failure, and the flush one
-    // that came before its failure. Any other is left as rustc wrote it rather than re-anchored
-    // onto the call it overlaps.
+    // flush drops one that follows from a CGP failure. Any other is left as rustc wrote it rather
+    // than re-anchored onto the call it overlaps.
     if is_question_mark_cascade(diag) {
         return None;
     }

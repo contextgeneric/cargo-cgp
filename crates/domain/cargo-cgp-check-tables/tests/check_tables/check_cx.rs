@@ -73,6 +73,7 @@ pub fn table_check(
         trait_did: "a trait",
         check: Some(CheckImpl::<CheckCx> {
             impl_did,
+            check_trait: "a trait",
             context,
             provider: None,
             component,
@@ -115,6 +116,7 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
     CheckCx {
         check: CheckImpl::<CheckCx> {
             impl_did: "the check",
+            check_trait: "the table",
             context: "shop::App",
             provider: None,
             component: "shop::ShowerComponent",

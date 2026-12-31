@@ -2,8 +2,7 @@
 //!
 //! `impl<Key> DelegateComponent<Key> for App` maps every key to one provider, without the bound
 //! that a `namespace` join has. Beside a redirect of `GreeterComponent`, in a context or in a
-//! namespace, the tool names the component and the redirect's path. The impl looks no key up in a
-//! namespace, so the tool reads no provider off it and gives no `help`. Beside a provider of
+//! namespace, the tool names the component and the redirect's path. Beside a provider of
 //! `GreeterComponent`, the message would name the namespace of the impl. It has none, so rustc's
 //! `E0119` stays.
 //!

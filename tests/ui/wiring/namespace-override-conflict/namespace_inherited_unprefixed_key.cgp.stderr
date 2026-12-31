@@ -6,7 +6,5 @@ error[E0119]: [CGP-E013] conflicting wiring: `AppNamespace` wires component `Gre
 ...
 41 | #[default_impl(GreeterComponent in AppNamespace)]
    |                ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
-   |
-   = help: wire the provider `GreetHello` with the key `@app.GreeterComponent`
 
 For more information about this error, try `rustc --explain E0119`.

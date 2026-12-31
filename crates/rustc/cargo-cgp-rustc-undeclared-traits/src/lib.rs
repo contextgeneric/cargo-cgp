@@ -15,6 +15,7 @@ mod undeclared;
 
 pub use readers::UndeclaredTraitReaders;
 pub use undeclared::{
-    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitsInScope,
-    RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments, UnifyCallWithSignature,
+    FindAmongImplGenerics, PrintTraitRefTrimmed, ReadReceiverBinding, ReadTraitRefArguments,
+    ReadTraitsInScope, RecognizeBlanketByImpls, SearchTraitFunctions, SearchTypeArguments,
+    UnifyCallWithSignature,
 };

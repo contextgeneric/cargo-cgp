@@ -144,23 +144,23 @@ fn a_component_that_is_not_exported_is_private() {
     }
 }
 
-// Property: a key goes by its name where it is in scope and by its path elsewhere, or by its name
-//   when it has no path, and an import by name is told from one by a glob.
+// Property: a key goes by its name where it is in scope and by its path elsewhere. Without a path
+//   no attribute names it, and an import by name is told from one by a glob.
 #[test]
 fn a_key_is_written_as_the_header_can_name_it() {
     for (scope, unreachable, key, imports_component) in [
-        (vec![], vec![], "crate::shop::GreeterComponent", false),
-        (vec![], vec![GREETER.marker], "GreeterComponent", false),
+        (vec![], vec![], Some("crate::shop::GreeterComponent"), false),
+        (vec![], vec![GREETER.marker], None, false),
         (
             vec![(GREETER.marker, false)],
             vec![],
-            "GreeterComponent",
+            Some("GreeterComponent"),
             false,
         ),
         (
             vec![(GREETER.marker, true)],
             vec![],
-            "GreeterComponent",
+            Some("GreeterComponent"),
             true,
         ),
     ] {
@@ -171,10 +171,10 @@ fn a_key_is_written_as_the_header_can_name_it() {
         };
         let header = header("Hello", &[Some("__Context__")]);
         let mistake = cx.header_component_mistake(&header, "HelloComponent", None);
-        let attribute = format!("#[cgp_impl(new GreetHello: {key})]");
         let expected = DerivedComponentName {
+            attribute: key.map(|key| format!("#[cgp_impl(new GreetHello: {key})]")),
             imports_component,
-            ..derived("Hello", "GreeterComponent", &attribute)
+            ..derived("Hello", "GreeterComponent", "")
         };
         assert_eq!(
             mistake,

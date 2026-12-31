@@ -18,6 +18,8 @@ pub mod check_impl_types {
     pub struct CheckImpl {
         /// The impl.
         pub impl_did: DefId,
+        /// The check trait that it implements, which is the table's own.
+        pub check_trait: DefId,
         /// The context that the entry checks.
         pub context: Ty,
         /// The provider that the entry checks, in a table with `#[check_providers]`.

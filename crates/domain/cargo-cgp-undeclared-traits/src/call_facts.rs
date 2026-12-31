@@ -142,6 +142,19 @@ pub trait CanReadFixedArguments {
     ) -> Vec<Option<Ty>>;
 }
 
+/// Reading the arguments that the header of an impl gives its trait.
+#[cgp_component(HeaderArgumentReader)]
+#[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanReadHeaderArguments {
+    /// The types among the arguments that the impl `impl_did` gives its trait, in their order,
+    /// without the first one. In the impl of a provider that one is the context, and the others are
+    /// the arguments of the consumer trait.
+    ///
+    /// Precondition: `impl_did` is the impl of a trait.
+    fn header_arguments(&self, impl_did: DefId) -> Vec<Ty>;
+}
+
 /// Writing the bound by a trait.
 #[cgp_component(TraitBoundPrinter)]
 #[prefix(@cargo_cgp.undeclared_traits in DefaultNamespace)]

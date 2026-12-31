@@ -65,7 +65,7 @@ version = "0.2.0"
 name = "cargo-cgp-bound-text"
 version = "0.2.0"
 dependencies = [
- "cargo-cgp-rewrite",
+ "cargo-cgp-syntax",
 ]
 
 [[package]]
@@ -188,6 +188,7 @@ dependencies = [
  "cargo-cgp-phrase",
  "cargo-cgp-plan",
  "cargo-cgp-rewrite",
+ "cargo-cgp-signals",
  "cargo-cgp-wiring-overflow",
  "cgp",
 ]
@@ -253,7 +254,6 @@ dependencies = [
  "cargo-cgp-rustc-diag",
  "cargo-cgp-rustc-handle",
  "cargo-cgp-rustc-testing",
- "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-strip-paths",
  "cargo-cgp-text-pass",
@@ -580,6 +580,8 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-macro-names",
+ "cargo-cgp-signals",
+ "cargo-cgp-syntax",
  "cgp",
 ]
 
@@ -1573,6 +1575,7 @@ name = "cargo-cgp-signals"
 version = "0.2.0"
 dependencies = [
  "cargo-cgp-item-names",
+ "cargo-cgp-syntax",
 ]
 
 [[package]]
@@ -1757,6 +1760,7 @@ dependencies = [
  "cargo-cgp-item-names",
  "cargo-cgp-rewrite",
  "cargo-cgp-signals",
+ "cargo-cgp-syntax",
  "cgp",
 ]
 

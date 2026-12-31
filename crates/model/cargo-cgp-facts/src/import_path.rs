@@ -8,14 +8,18 @@ use crate::HasDefIdType;
 #[cgp_component(ImportPathFinder)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindImportPath {
-    /// The path that a `use` imports `item` by, or `None` when the search finds none.
+    /// The path that a `use` in the module around `owner` imports `item` by, or `None` when the
+    /// search finds none. Without an `owner`, the `use` is at the root of the crate.
     ///
-    /// An item of this crate has the path of its declaration, `crate::` first, also where a module
-    /// on it is private to another part of the crate. An item of another crate has the shortest
-    /// public path through a crate that this one depends on directly, with its re-exports, as in
-    /// `cgp::core::error::ErrorTypeProviderComponent`. The search goes six modules deep, the crate
-    /// included, and leaves out the module that CGP's macros import from.
-    fn import_path(&self, item: DefId) -> Option<String>;
+    /// An item of this crate has the path of its declaration, `crate::` first. It has none where
+    /// the module cannot see a part of that path, or where the body of a function declares the
+    /// item. A re-export that the module can see is not searched for. An item of another crate has
+    /// the shortest public path through a crate that this one depends on directly, with its
+    /// re-exports, as in `cgp::core::error::ErrorTypeProviderComponent`. The search goes six
+    /// modules deep, the crate included, and leaves out the module that CGP's macros import from.
+    ///
+    /// Precondition: `owner` is a definition of this crate.
+    fn import_path(&self, item: DefId, owner: Option<DefId>) -> Option<String>;
 }
 
 /// Naming an item as a module of this crate writes it.

@@ -6,11 +6,13 @@ use cargo_cgp_check_tables::{
 
 use crate::check_tables::check_cx::{CheckCx, ENTRY, table_check, unit_check};
 
-/// The mistake that the decision reads at the entry of `program`.
+/// The mistake that the decision reads at the entry of `program`, which it finds in the entry's own
+/// table.
 fn classify(program: &CheckCx) -> CheckAtUnitParameters {
-    program
-        .classify_check_at_unit_parameters(ENTRY, None)
-        .expect("the entry names no parameters")
+    let found = program.classify_check_at_unit_parameters(ENTRY, None);
+    let (check_trait, mistake) = found.expect("the entry names no parameters");
+    assert_eq!(check_trait, "the table");
+    mistake
 }
 
 // Property: a mistake is read exactly when the caret is on a check, a check macro of CGP's wrote
@@ -89,8 +91,8 @@ fn a_mistake_says_how_the_entry_is_written() {
 }
 
 // Property: of the checks of several contexts at one place, the one of the context that the message
-//   is about is the mistake, whether the requirement is on the context or on its provider. There is
-//   none when the message is about no context there.
+//   is about is the mistake, in its own table, whether the requirement is on the context or on its
+//   provider. There is none when the message is about no context there.
 // Concern: one macro of the program can write several tables, whose entries share a place. The
 //   first check there can be one that passes, and the error on another context would read as a
 //   repeat.
@@ -104,18 +106,18 @@ fn the_context_that_the_message_names_decides() {
         "shop::ShowerComponent",
         None,
     )];
-    for (requirement, context) in [
+    for (requirement, expected) in [
         (
             "Show: IsProviderFor<ShowerComponent, shop::App>",
-            Some("App"),
+            Some(("the table", "App")),
         ),
         (
             "Show: IsProviderFor<ShowerComponent, shop::Mall<T>>",
-            Some("Mall<T>"),
+            Some(("a trait", "Mall<T>")),
         ),
         (
             "shop::Mall<T>: CanUseComponent<ShowerComponent>",
-            Some("Mall<T>"),
+            Some(("a trait", "Mall<T>")),
         ),
         (
             "Show: IsProviderFor<ShowerComponent, other::shop::App>",
@@ -128,8 +130,10 @@ fn the_context_that_the_message_names_decides() {
         assert_eq!(unmet, Some(requirement));
         let mistake = program.classify_check_at_unit_parameters(ENTRY, unmet);
         assert_eq!(
-            mistake.map(|found| found.context).as_deref(),
-            context,
+            mistake
+                .as_ref()
+                .map(|(check_trait, found)| (*check_trait, &*found.context)),
+            expected,
             "{requirement}"
         );
     }

@@ -1,0 +1,147 @@
+error[E0277]: the trait bound `RedirectLookup<ShowDefaults, _>: IsProviderFor<_, _, Item>` is not satisfied
+   --> src/main.rs:120:31
+    |
+120 |         ShowerComponent: [u8, Item],
+    |                               ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `IsProviderFor<ShowerComponent, AppWithDefaults, Item>` is not implemented for `RedirectLookup<ShowDefaults, PathCons<ShowerComponent, Nil>>`
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 16 others
+note: required for `ShowDefaults` to implement `IsProviderFor<ShowerComponent, AppWithDefaults, Item>`
+   --> src/main.rs:36:1
+    |
+ 36 | / delegate_components! {
+ 37 | |     ShowDefaults {
+    | |     ^^^^^^^^^^^^
+ 38 | |         open ShowerComponent;
+...   |
+ 44 | | }
+    | |_^
+    = note: required for `AppWithDefaults` to implement `CanUseComponent<ShowerComponent, Item>`
+note: required by a bound in `__CheckAppWithDefaults`
+   --> src/main.rs:118:1
+    |
+118 | / check_components! {
+119 | |     AppWithDefaults {
+120 | |         ShowerComponent: [u8, Item],
+121 | |     }
+122 | | }
+    | |_^ required by this bound in `__CheckAppWithDefaults`
+    = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<ShowListed, _>: IsProviderFor<_, _, Item>` is not satisfied
+   --> src/main.rs:126:31
+    |
+126 |         ShowerComponent: [u8, Item],
+    |                               ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `IsProviderFor<ShowerComponent, AppWithList, Item>` is not implemented for `RedirectLookup<ShowListed, PathCons<ShowerComponent, Nil>>`
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 16 others
+note: required for `ShowListed` to implement `IsProviderFor<ShowerComponent, AppWithList, Item>`
+   --> src/main.rs:54:1
+    |
+ 54 | / delegate_components! {
+ 55 | |     ShowListed {
+    | |     ^^^^^^^^^^
+ 56 | |         open ShowerComponent;
+...   |
+ 62 | | }
+    | |_^
+    = note: required for `AppWithList` to implement `CanUseComponent<ShowerComponent, Item>`
+note: required by a bound in `__CheckAppWithList`
+   --> src/main.rs:124:1
+    |
+124 | / check_components! {
+125 | |     AppWithList {
+126 | |         ShowerComponent: [u8, Item],
+127 | |     }
+128 | | }
+    | |_^ required by this bound in `__CheckAppWithList`
+    = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<ShowJoined, _>: IsProviderFor<_, _, Item>` is not satisfied
+   --> src/main.rs:132:31
+    |
+132 |         ShowerComponent: [u8, Item],
+    |                               ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `IsProviderFor<ShowerComponent, AppWithJoin, Item>` is not implemented for `RedirectLookup<ShowJoined, PathCons<ShowerComponent, Nil>>`
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 16 others
+note: required for `ShowJoined` to implement `IsProviderFor<ShowerComponent, AppWithJoin, Item>`
+   --> src/main.rs:76:1
+    |
+ 76 | / delegate_components! {
+ 77 | |     ShowJoined {
+    | |     ^^^^^^^^^^
+ 78 | |         namespace ShowNamespace;
+ 79 | |     }
+ 80 | | }
+    | |_^
+    = note: required for `AppWithJoin` to implement `CanUseComponent<ShowerComponent, Item>`
+note: required by a bound in `__CheckAppWithJoin`
+   --> src/main.rs:130:1
+    |
+130 | / check_components! {
+131 | |     AppWithJoin {
+132 | |         ShowerComponent: [u8, Item],
+133 | |     }
+134 | | }
+    | |_^ required by this bound in `__CheckAppWithJoin`
+    = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<AppWithLoop, _>: IsProviderFor<_, _, Item>` is not satisfied
+   --> src/main.rs:138:31
+    |
+138 |         ShowerComponent: [u8, Item],
+    |                               ^^^^ unsatisfied trait bound
+    |
+    = help: the trait `IsProviderFor<ShowerComponent, AppWithLoop, Item>` is not implemented for `RedirectLookup<AppWithLoop, PathCons<ShowerComponent, Nil>>`
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 16 others
+    = note: required for `AppWithLoop` to implement `CanUseComponent<ShowerComponent, Item>`
+note: required by a bound in `__CheckAppWithLoop`
+   --> src/main.rs:136:1
+    |
+136 | / check_components! {
+137 | |     AppWithLoop {
+138 | |         ShowerComponent: [u8, Item],
+139 | |     }
+140 | | }
+    | |_^ required by this bound in `__CheckAppWithLoop`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

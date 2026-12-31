@@ -1,0 +1,58 @@
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> src/main.rs:54:5
+   |
+48 |     check_components! {
+   |     ----------------- previous definition of the trait `__CheckApp` here
+...
+54 |     check_components! {
+   |     ^^^^^^^^^^^^^^^^^ `__CheckApp` redefined here
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> src/main.rs:37:9
+   |
+37 |         check_components! {
+   |         ^^^^^^^^^^^^^^^^^
+   |         |
+   |         `__CheckApp` redefined here
+   |         previous definition of the trait `__CheckApp` here
+...
+66 |     check_app!();
+   |     ------------ in this macro invocation
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `check_app` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> src/main.rs:37:9
+   |
+37 |         check_components! {
+   |         ^^^^^^^^^^^^^^^^^
+   |         |
+   |         `__CheckApp` redefined here
+   |         previous definition of the trait `__CheckApp` here
+...
+73 |     check_app!();
+   |     ------------ in this macro invocation
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `check_app` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> src/main.rs:37:9
+   |
+37 |         check_components! {
+   |         ^^^^^^^^^^^^^^^^^
+   |         |
+   |         `__CheckApp` redefined here
+   |         previous definition of the trait `__CheckApp` here
+...
+74 |     check_app!();
+   |     ------------ in this macro invocation
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `check_app` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0428`.

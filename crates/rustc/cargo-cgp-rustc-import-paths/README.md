@@ -15,19 +15,24 @@ direct dependencies for the shortest path to it:
 ```rust
 #![feature(rustc_private)]
 
+extern crate rustc_span;
+
 use cargo_cgp_rustc_import_paths::import_path;
 use cargo_cgp_rustc_testing::with_subject;
+use rustc_span::def_id::CRATE_DEF_ID;
 
 with_subject("", "Subject = UseType<u8>", |tcx, ty, _| {
     let item = ty.ty_adt_def().expect("a struct").did();
-    assert_eq!(import_path(tcx, item).as_deref(), Some("cgp::prelude::UseType"));
+    let path = import_path(tcx, item, CRATE_DEF_ID);
+    assert_eq!(path.as_deref(), Some("cgp::prelude::UseType"));
 });
 ```
 
-An item of the program itself has the path of its declaration, even where a module on that path is
-private. The search goes through a few levels of modules and stops there, so an item that is public
-only deeper has no path. `has_one_import_path` tells whether the choice is clear, and
-`public_dependency_path` searches by a condition of the caller.
+The last argument is the module that needs the import. An item of the program itself has the path of
+its declaration, or none where that module cannot see it. The search goes through a few levels of
+modules and stops there, so an item that is public only deeper has no path. `has_one_import_path`
+tells whether the choice is clear, and `public_dependency_path` searches by a condition of the
+caller.
 
 A program may also have imported the item already, under a name of its own choice. `name_in_module`
 finds the name that a module has for an item, whether a `use` writes it or a glob brings it in.

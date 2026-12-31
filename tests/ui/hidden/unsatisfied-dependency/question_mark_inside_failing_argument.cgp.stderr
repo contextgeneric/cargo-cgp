@@ -1,0 +1,50 @@
+error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result`
+  --> src/main.rs:64:30
+   |
+63 | pub fn option_in_result() -> Result<String, String> {
+   | --------------------------------------------------- this function returns a `Result`
+64 |     Ok(greet_guest(find_app()?))
+   |                              ^ use `.ok_or(...)?` to provide an error compatible with `Result<String, String>`
+
+error[E0277]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:64:20
+   |
+64 |     Ok(greet_guest(find_app()?))
+   |                    ^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
+
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+  --> src/main.rs:68:43
+   |
+67 | pub fn result_in_unit() {
+   | ----------------------- this function should return `Result` or `Option` to accept `?`
+68 |     println!("{}", greet_guest(open_shop()?));
+   |                                           ^ cannot use the `?` operator in a function that returns `()`
+   |
+help: consider adding return type
+   |
+67 ~ pub fn result_in_unit() -> Result<(), Box<dyn std::error::Error>> {
+68 |     println!("{}", greet_guest(open_shop()?));
+69 +     Ok(())
+   |
+
+error[E0277]: [CGP-E001] missing field `name` on `Shop`
+  --> src/main.rs:68:32
+   |
+68 |     println!("{}", greet_guest(open_shop()?));
+   |                                ^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `Shop`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetHello`
+               └─ [CGP-E110] missing field `name` on `Shop`
+   = help: add the field `name` to `Shop`
+
+For more information about this error, try `rustc --explain E0277`.

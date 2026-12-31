@@ -12,12 +12,17 @@ pub fn overflow_requirement_in_text(text: &str) -> Option<&str> {
     text.strip_prefix("overflow evaluating the requirement `")
 }
 
-/// The trait's own name in an overflow's requirement, `Context: Trait<…>`, without the trait's
-/// module or its arguments, or `None` for a requirement that is no trait bound.
+/// The trait's own name in a bound that the compiler prints, `Context: Trait<…>`, without the
+/// trait's module or its arguments, or `None` for a requirement that is no trait bound.
 pub fn required_trait_name(requirement: &str) -> Option<&str> {
     let (_, trait_ref) = requirement.split_once(": ")?;
-    let path = trait_ref.split('<').next()?;
-    path.rsplit("::").next()
+    own_name_of_trait(trait_ref)
+}
+
+/// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
+/// The compiler prints the module where two traits have one name.
+pub fn own_name_of_trait(trait_ref: &str) -> Option<&str> {
+    trait_ref.split('<').next()?.rsplit("::").next()
 }
 
 /// The name an `E0425` ``cannot find type `Name` in this scope`` message names, or `None` for any
@@ -25,13 +30,6 @@ pub fn required_trait_name(requirement: &str) -> Option<&str> {
 pub fn unresolved_type_in_text(text: &str) -> Option<&str> {
     text.strip_prefix("cannot find type `")?
         .strip_suffix("` in this scope")
-}
-
-/// The bound that an `E0277` ``the trait bound `App: HasName` is not satisfied`` message is about,
-/// or `None` for any other message.
-pub fn unmet_bound_in_text(text: &str) -> Option<&str> {
-    let rest = text.strip_prefix("the trait bound `")?;
-    Some(rest.split_once("` is not satisfied")?.0)
 }
 
 /// The type that an `E0119` is about, such as `App<u8>` in ``conflicting implementations of trait

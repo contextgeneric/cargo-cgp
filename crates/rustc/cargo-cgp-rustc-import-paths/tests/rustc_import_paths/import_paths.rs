@@ -3,28 +3,62 @@
 
 use cargo_cgp_facts::CanFindImportPath as _;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate};
+use rustc_middle::ty::TyCtxt;
+use rustc_span::def_id::{DefId, LocalDefId};
 
 use crate::rustc_import_paths::support::with_subject;
 
-/// Check the path that the compiler's context finds for the struct `ty`.
+/// Check the path that the compiler's context finds for the struct `ty`, at the crate's root.
 fn check_import(ty: &str, expected: Option<&str>) {
-    let items =
-        "pub mod shop { mod back { pub struct Coin; } pub use back::Coin; pub struct Bag; }";
-    with_subject(items, &format!("Subject = {ty}"), |cx, subject, _| {
+    with_subject("", &format!("Subject = {ty}"), |cx, subject, _| {
         let item = subject.ty_adt_def().expect("the type is a struct").did();
         assert_eq!(
-            cx.import_path(item).as_deref(),
+            cx.import_path(item, None).as_deref(),
             expected,
             "importing `{ty}`"
         );
     });
 }
 
-// Property: an item of this crate has the path of its declaration, a private module on it included.
+/// The definition of the program that is named `name`.
+fn definition(tcx: TyCtxt<'_>, name: &str) -> DefId {
+    let is_named = |def: &LocalDefId| {
+        let found = tcx.opt_item_name(def.to_def_id());
+        found.is_some_and(|found| found.as_str() == name)
+    };
+    let found = tcx.hir_crate_items(()).definitions().find(is_named);
+    found.expect("the program defines the name").to_def_id()
+}
+
+// Property: an item of this crate has the path of its declaration where the module that needs it
+//   can see each part of that path, and none elsewhere. The body of a function is on no path.
+// Concern: a re-export of `Coin` that the root can see could pass for a path of its declaration.
+// Handled: the declaration alone is asked, so the item has no path there.
 #[test]
-fn a_local_item_has_the_path_of_its_declaration() {
-    check_import("shop::Bag", Some("crate::shop::Bag"));
-    check_import("shop::Coin", Some("crate::shop::back::Coin"));
+fn a_local_item_has_the_path_of_its_declaration_where_it_is_visible() {
+    let items = "pub mod shop {
+            mod back { pub struct Coin; struct Hidden; }
+            pub use back::Coin;
+            pub struct Bag;
+            struct Till;
+            pub mod desk { pub struct Clerk; }
+        }
+        pub fn body() { pub struct Token; }";
+    for (item, owner, expected) in [
+        ("Bag", None, Some("crate::shop::Bag")),
+        ("Coin", None, None),
+        ("Till", None, None),
+        ("Coin", Some("Clerk"), Some("crate::shop::back::Coin")),
+        ("Till", Some("Clerk"), Some("crate::shop::Till")),
+        ("Hidden", Some("Clerk"), None),
+        ("Token", None, None),
+    ] {
+        with_subject(items, "Subject = ()", |cx, _, _| {
+            let owner_did = owner.map(|owner| definition(cx.tcx, owner));
+            let found = cx.import_path(definition(cx.tcx, item), owner_did);
+            assert_eq!(found.as_deref(), expected, "`{item}` for {owner:?}");
+        });
+    }
 }
 
 // Property: an item of another crate has its shortest public path from a direct dependency, not the

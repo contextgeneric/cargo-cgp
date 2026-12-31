@@ -9,7 +9,7 @@ use cargo_cgp_cause::{CanHelpCause, merge_helps};
 use cargo_cgp_coded_header::split_code;
 use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
 use cargo_cgp_plan::DiagKind;
-use cargo_cgp_rewrite::parse_trait_bound;
+use cargo_cgp_signals::parse_trait_bound;
 use cgp::prelude::*;
 
 use crate::categorized_header::{CategorizedHeader, Header, bound_leaf};

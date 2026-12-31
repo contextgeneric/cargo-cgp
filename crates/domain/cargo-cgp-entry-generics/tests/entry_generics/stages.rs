@@ -11,7 +11,7 @@ use cargo_cgp_entry_generics::{
     HelpLoopKeyWithoutVariable, LoopKeyStage, LoopKeyWithoutVariable, PlanEntryParametersNotInKey,
     PlanGenericDefaultImpl, PlanLoopKeyWithoutVariable,
 };
-use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
@@ -29,7 +29,7 @@ use crate::entry_generics::entry_cx::{
 /// builds.
 #[derive(HasField)]
 struct TestEmitter {
-    reported_entry_mistakes: Vec<EntryMistake>,
+    reported_entry_mistakes: Vec<(&'static str, EntryMistake)>,
     built: Cell<usize>,
 }
 
@@ -49,7 +49,7 @@ delegate_components! {
         open { ClassHelperComponent, ClassPlannerComponent };
 
         DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
-        SpanTypeProviderComponent: UseType<&'static str>,
+        [DefIdTypeProviderComponent, SpanTypeProviderComponent]: UseType<&'static str>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountEntryCx,
         StageComponent:
@@ -161,9 +161,12 @@ fn an_error_outside_the_gate_asks_no_fact() {
 }
 
 // Property: a mistake that the context reported already is dropped, and another one of the same
-//   class is not.
+//   class is not. Neither is an equal one in another entry, which reads alike.
 // Concern: the compiler reports a parameter once in each impl that the entry gives.
 // Handled: the stages share one memory of what they reported.
+// Concern: an entry of another context with the same name lost its error until the first one was
+//   fixed.
+// Handled: the memory holds the impl of the entry beside the mistake.
 #[test]
 fn a_repeated_mistake_is_dropped() {
     let mut emitter = emitter();
@@ -171,5 +174,10 @@ fn a_repeated_mistake_is_dropped() {
     report(&mut emitter, vec![entry("ShowComponent")]);
     let again = emitter.run_stage(handle(entry("ShowComponent")), &unbound());
     assert_eq!(again, Some(Claim::Drop));
+    let elsewhere = ProgramImpl {
+        name: "the entry of another context",
+        ..entry("ShowComponent")
+    };
+    report(&mut emitter, vec![elsewhere]);
     report(&mut emitter, vec![entry("GreeterComponent")]);
 }

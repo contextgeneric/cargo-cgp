@@ -1,0 +1,25 @@
+error[E0119]: [CGP-E010] conflicting wiring: `IsProviderForApp` wires component `GreeterComponent` twice
+  --> src/main.rs:36:9
+   |
+35 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+36 |         GreeterComponent: GreetGoodbye,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `IsProviderForApp`
+
+error[E0119]: [CGP-E010] conflicting wiring: `App` wires type `IsProviderForKey` twice
+  --> src/main.rs:47:9
+   |
+46 |         IsProviderForKey: GreetHello,
+   |         ---------------- first implementation here
+47 |         IsProviderForKey: GreetGoodbye,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: [CGP-E010] conflicting wiring: `AppNamespace` wires type `DelegateComponentKey` twice
+  --> src/main.rs:56:9
+   |
+55 |         DelegateComponentKey: GreetHello,
+   |         -------------------- first implementation here
+56 |         DelegateComponentKey: GreetGoodbye,
+   |         ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `DelegateComponentKey`
+
+For more information about this error, try `rustc --explain E0119`.

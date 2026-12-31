@@ -5,11 +5,7 @@
 mod code;
 mod message;
 mod names;
-mod parse;
-mod text;
 
 pub use code::PROVIDER_TRAIT_UNIMPLEMENTED;
 pub use message::{RewriteMessage, RewriteRequiredFor, RewriteTraitBound, render_trait_generics};
 pub use names::{ComponentNameMap, ComponentTraitNames};
-pub use parse::{ParsedTraitBound, parse_trait_bound};
-pub use text::{last_segment, split_generics, split_top_level};

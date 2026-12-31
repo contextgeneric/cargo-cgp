@@ -11,16 +11,29 @@ fn program() -> CheckCx {
     program
 }
 
-/// The mistake of the entry of [`program`].
-fn mistake() -> Option<CheckOfNonComponent> {
-    Some(CheckOfNonComponent {
-        context: "App".to_owned(),
-        key: "NotAKey".to_owned(),
-    })
+/// The mistake of the entry of [`program`], in its table.
+fn mistake() -> Option<(&'static str, CheckOfNonComponent)> {
+    mistake_in("the table", "App")
+}
+
+/// The mistake of an entry for `shop::NotAKey` on `context`, in the table `check_trait`.
+fn mistake_in(
+    check_trait: &'static str,
+    context: &str,
+) -> Option<(&'static str, CheckOfNonComponent)> {
+    let mistake = CheckOfNonComponent {
+        context: context.to_owned(),
+        key: "shop::NotAKey".to_owned(),
+    };
+    Some((check_trait, mistake))
 }
 
 // Property: a mistake is read exactly when the caret is on a check, a check macro of CGP's wrote
-//   it, and no component has its key. The parameter that the entry names changes nothing.
+//   it, and no component has its key. The parameter that the entry names changes nothing. The
+//   mistake names the type as the compiler prints it.
+// Concern: two types of one name in one table would read alike, and the error on the second one
+//   would be dropped as a repeat.
+// Handled: the compiler prints the path of a type that shares its name.
 #[test]
 fn a_mistake_is_read_only_with_each_of_its_signs() {
     for signs in 0..16_u32 {
@@ -114,19 +127,14 @@ fn an_entry_beside_another_check_is_left() {
 }
 
 // Property: where the checks of several contexts share a place, those of the context that the
-//   message names decide, and each of them still has to be of one type.
+//   message names decide, and each of them still has to be of one type. The mistake is in the table
+//   of that context.
 // Concern: one macro of the program can write the tables of several contexts, so the first check
 //   there can be another context's.
 // Handled: the message names the context of the requirement.
 #[test]
 fn the_context_that_the_message_names_is_read_alone() {
     let mall = |impl_did, component| table_check(impl_did, "shop::Mall", component, None);
-    let on = |context: &str| {
-        Some(CheckOfNonComponent {
-            context: context.to_owned(),
-            ..mistake().expect("a mistake")
-        })
-    };
     let for_mall = "shop::Mall: CanUseComponent<shop::NotAKey>";
     let beside_key = || {
         vec![
@@ -138,18 +146,18 @@ fn the_context_that_the_message_names_is_read_alone() {
         (
             vec![mall("mall", "shop::NotAKey")],
             Some(for_mall),
-            on("Mall"),
+            mistake_in("a trait", "Mall"),
         ),
         (
             vec![mall("mall", "shop::NotAKey")],
             Some("Greet: IsProviderFor<shop::NotAKey, shop::App>"),
-            on("App"),
+            mistake(),
         ),
         (beside_key(), Some(for_mall), None),
         (
             beside_key(),
             Some("shop::App: CanUseComponent<shop::NotAKey>"),
-            on("App"),
+            mistake(),
         ),
         (vec![mall("mall", "shop::NotAKey")], Some("u8: Clone"), None),
     ] {

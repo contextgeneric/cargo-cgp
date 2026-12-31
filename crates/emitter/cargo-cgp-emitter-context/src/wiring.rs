@@ -19,8 +19,7 @@ use cargo_cgp_diagnosis_plan::FailureClassWorderComponent;
 use cargo_cgp_dispatch_overlaps::AutoDispatchOverlapStage;
 use cargo_cgp_emitter::{
     CheckEntryPreferrerComponent, CrateFactReaderComponent, DiagnosticResolverComponent,
-    EditBufferInCore, QuestionMarkCascade, ReadDiagInner, ReadHeadersFromCore,
-    ReadRequirementsFromCore,
+    EditBufferInCore, ReadDiagInner, ReadHeadersFromCore, ReadRequirementsFromCore,
 };
 use cargo_cgp_entry_generics::{EntryParametersStage, GenericDefaultImplStage, LoopKeyStage};
 use cargo_cgp_facts::{
@@ -144,7 +143,6 @@ cgp_namespace! {
             LogFieldNotLogValueStage,
             ModuleTypeNotOpenStage,
             ModuleTypeWithoutContextStage,
-            QuestionMarkCascade,
         ]>,
     }
 }
