@@ -19,8 +19,8 @@ use crate::{
 /// [`CanFindTypeWithoutError`], such as `E` for a `Box<E>`, and it is `None` where that has no
 /// answer.
 ///
-/// The fix also says whether the program defines the type, and which trait formats it, `Display`
-/// before `Debug`.
+/// The fix also says whether the program can implement `Error` for the type, which it has to define
+/// and for which no impl may be there yet, and which trait formats it, `Display` before `Debug`.
 ///
 /// Precondition: `bound` does not hold, and those of [`CanCheckFormat`] and [`CanRenderTy`].
 #[cgp_fn(CanNameSourceCause)]
@@ -42,17 +42,18 @@ pub fn source_cause(
 ) -> Option<SourceWithoutErrorKind> {
     let asked = self.type_without_kind(bound)?;
     let raiser: Option<Raiser> = parent.and_then(|parent| self.raiser_of(parent));
+    let lacking = self.type_without_error(asked);
     // Another raiser can take the type as it is, so a raiser's source is named whole.
     let source = match raiser {
         Some(_) => asked,
-        None => self.type_without_error(asked)?,
+        None => lacking?,
     };
     let formats = [FormatTrait::Display, FormatTrait::Debug];
     Some(SourceWithoutErrorKind {
         source: self.render_ty(source),
         context: self.render_ty(raiser.map_or(context, |raiser| raiser.context)),
         fix: ErrorKindFix {
-            local: self.is_local_type(source),
+            local: lacking == Some(source) && self.is_local_type(source),
             format: formats
                 .into_iter()
                 .find(|&format| self.is_formatted_by(source, format)),

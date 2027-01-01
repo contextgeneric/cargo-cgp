@@ -256,3 +256,22 @@ fn the_type_inside_a_wrapper_is_the_cause() {
         assert_eq!(cause(&cx, whole), no_kind(whole, ErrorKindFix::default()));
     }
 }
+
+// Concern: below a raiser, a `help` could ask for an impl on a type of the program that has one
+//   already, whose bound fails. The two impls would conflict.
+// Handled: the program counts as able to write the impl only where none is there.
+#[test]
+fn an_impl_with_an_unmet_bound_rules_another_one_out() {
+    let cx = TestFactCx {
+        unmet: vec![("Traced", Some("Mute")), ("Copied", None)],
+        local: vec!["Traced", "Copied", "Mute"],
+        ..TestFactCx::default()
+    };
+    for (source, local) in [("Traced", false), ("Copied", false), ("Mute", true)] {
+        let fix = ErrorKindFix {
+            local,
+            ..ErrorKindFix::default()
+        };
+        assert_eq!(cause(&cx, source), no_kind(source, fix), "`{source}`");
+    }
+}
