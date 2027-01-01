@@ -63,6 +63,9 @@ assert_eq!(
 ```
 
 The crate also recognizes the compiler's advice to raise the limit, so `cargo-cgp` can leave it out.
+An overflow can also follow from an earlier error, such as one on a name that does not resolve.
+`OverflowReason` tells such an overflow apart from wiring that never ends, and it needs no message,
+since the earlier error says what to correct.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

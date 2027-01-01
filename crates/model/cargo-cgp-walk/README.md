@@ -68,12 +68,15 @@ that is too large to write out. `CanFollowGrowth` stops it long before that dept
 that holds its own earlier steps whole, once the compiler gives up on it or a few steps have made it
 much larger. A lookup that uses up a list does not hold them, so it is followed however much else
 grows. Where it is so long that the walk reaches a limit, it is given up, and nothing is said of it.
-`WalkEnd` tells the ends apart. A lookup that goes on in two branches would double the walk at each
-step, so once a guard has stopped in one, the walk goes through that loop no third time
-(`KnownLoops`). `CanNameCut` then names the provider that a program could change. `CanKeepNode`
-keeps what the walk found below a requirement, so that it follows a shared one once, and
-`ResolveCache` is the store for it. A result that a guard cut short is never kept, since another way
-to the same requirement could go further.
+`WalkEnd` tells the ends apart. From the end, `overflow_reason` says why the compiler reports an
+overflow on the requirement. A walk without a cause that ended at a type which does not resolve
+shows that the overflow only follows from the error on that type.
+
+A lookup that goes on in two branches would double the walk at each step, so once a guard has
+stopped in one, the walk goes through that loop no third time (`KnownLoops`). `CanNameCut` then
+names the provider that a program could change. `CanKeepNode` keeps what the walk found below a
+requirement, so that it follows a shared one once, and `ResolveCache` is the store for it. A result
+that a guard cut short is never kept, since another way to the same requirement could go further.
 
 These are the questions:
 
