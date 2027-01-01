@@ -59,8 +59,8 @@ pub mod names_plan_types {
         /// diagnostic at the same span, or the consequence of another's mistake.
         pub actions: Vec<Option<Claim<NameAction>>>,
         /// The requirements (`Person: CanGreet`) that a wiring entry leaves unprovable when its key
-        /// or its value does not resolve: a later `E0275` overflow on one is that entry's
-        /// consequence.
+        /// or its value does not resolve. A later `E0275` overflow on one is that entry's
+        /// consequence, unless the walk of the wiring explains it.
         pub overflow_requirements: Vec<UnprovableRequirement>,
     }
 }

@@ -7,7 +7,7 @@
 //! hook to reach from whichever thread panics ([`register_output`], [`flush_registered_output`]).
 //! The passes that run after name resolution reach the buffer the same way
 //! ([`with_registered_buffer`]). The one over the wiring's names also records there the
-//! requirements that the emitter's overflow stage reads, and the provider headers that it reported.
+//! requirements that a wrong name leaves unprovable, and the provider headers that it reported.
 
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -34,8 +34,9 @@ pub struct Output<E> {
     /// Anything else is emitted at its own place in the flush's order.
     pub buffer: Vec<BufEntry>,
     /// The requirements that wiring entries with an unresolved key or value leave unprovable,
-    /// recorded by the name-resolution pass after expansion, so the emitter drops a later `E0275`
-    /// overflow on one as that entry's consequence.
+    /// recorded by the name-resolution pass after expansion. The resolver's step drops a later
+    /// `E0275` overflow on one as that entry's consequence, unless the walk of the wiring explains
+    /// it.
     pub unprovable_requirements: Vec<UnprovableRequirement>,
     /// The impls of the provider headers whose derived component a pass after expansion reported,
     /// so the emitter drops a later error on the same header.

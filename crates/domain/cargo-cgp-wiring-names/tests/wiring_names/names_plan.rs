@@ -4,7 +4,7 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentPrivate, EntryKey,
-    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameAction, NameSlot, OtherEntry,
+    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameAction, NameSlot,
     PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, ShortName,
     TypeNotImported, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
 };
@@ -179,19 +179,19 @@ fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
         component: "GreeterComponent".to_owned(),
     });
     for (in_scope, other, offers_edit) in [
-        (true, OtherEntry::None, true),
-        (true, OtherEntry::ForSome, true),
-        (true, OtherEntry::ForSame, false),
-        (false, OtherEntry::None, false),
-        (false, OtherEntry::ForSome, false),
-        (false, OtherEntry::ForSame, false),
+        (true, false, true),
+        (true, true, false),
+        (false, false, false),
+        (false, true, false),
     ] {
         for declared in [false, true] {
             let mut cx = NamesCx {
                 slots: vec![(at, as_key())],
-                other_entries: vec![("Person", GREETER.marker, other)],
                 ..program(&[GREETER])
             };
+            if other {
+                cx.other_entries.push(("Person", GREETER.marker));
+            }
             if in_scope {
                 cx.scope.push((GREETER.marker, true));
             }
@@ -201,7 +201,7 @@ fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
             let plan = plan(&cx, &[at]);
             let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
             let expected = (!declared).then_some((&misspelled, offers_edit));
-            let case = format!("in scope {in_scope}, {other:?}, declared {declared}");
+            let case = format!("in scope {in_scope}, wired {other}, declared {declared}");
             assert_eq!(found, expected, "{case}");
             let unprovable = if declared {
                 vec![]
@@ -221,7 +221,7 @@ fn an_edit_depends_on_the_component_in_scope() {
     for (wired, offers_edit) in [(GREETER.marker, true), (TWIN.marker, false)] {
         let cx = NamesCx {
             slots: vec![(at, as_key())],
-            other_entries: vec![("Person", wired, OtherEntry::ForSame)],
+            other_entries: vec![("Person", wired)],
             scope: vec![(TWIN.marker, true)],
             ..program(&[GREETER, TWIN])
         };
@@ -248,22 +248,21 @@ fn a_context_with_parameters_stands_for_its_instances() {
         ("GreeterComponet", as_key),
     ] {
         let at = At(10, written);
-        for (params, other, expected) in [
-            (vec!["T"], OtherEntry::None, &any),
-            (vec!["T"], OtherEntry::ForSome, &any),
-            (vec!["T"], OtherEntry::ForSame, &any),
-            (vec![], OtherEntry::None, &exactly),
+        for (params, other_entries, expected) in [
+            (vec!["T"], vec![], &any),
+            (vec!["T"], vec![("App<T>", GREETER.marker)], &any),
+            (vec![], vec![], &exactly),
         ] {
             let cx = NamesCx {
                 slots: vec![(at, slot)],
                 params: vec![("App<T>", params)],
-                other_entries: vec![("App<T>", GREETER.marker, other)],
+                other_entries,
                 ..program(&[GREETER])
             };
             assert_eq!(
                 plan(&cx, &[at]).overflow_requirements,
                 requirements_of(expected.clone()),
-                "`{written}` beside {other:?}"
+                "`{written}` gives {expected:?}"
             );
         }
     }
@@ -465,20 +464,19 @@ fn a_name_in_a_statement_means_a_short_name() {
 fn a_misspelled_short_name_has_an_edit_where_it_can_be_bound() {
     let at = At(10, "Scaler");
     for (in_scope, other, offers_edit) in [
-        (true, OtherEntry::None, true),
-        (true, OtherEntry::ForSome, true),
-        (true, OtherEntry::ForSame, false),
-        (false, OtherEntry::None, false),
+        (true, false, true),
+        (true, true, false),
+        (false, false, false),
     ] {
-        let mut cx = NamesCx {
-            other_entries: vec![("Person", SCALAR_TYPE.marker, other)],
-            ..statement(at, false)
-        };
+        let mut cx = statement(at, false);
+        if other {
+            cx.other_entries.push(("Person", SCALAR_TYPE.marker));
+        }
         if in_scope {
             cx.scope.push((SCALAR, true));
         }
         let plan = plan(&cx, &[at]);
-        let case = format!("in scope {in_scope}, {other:?}");
+        let case = format!("in scope {in_scope}, wired {other}");
         let [_, misspelled] = scalar_reports("Scaler");
         assert_eq!(
             mistake(&plan.actions[0]),

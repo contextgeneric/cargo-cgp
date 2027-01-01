@@ -226,31 +226,18 @@ pub trait CanReadWrittenKey {
     fn written_key(&self, impl_did: DefId) -> Option<String>;
 }
 
-/// For which types another entry than one at hand wires its component.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum OtherEntry {
-    /// For none that the entry at hand is for.
-    None,
-    /// For some of them, as an entry of `App<u32>` does beside one of `App<T>`.
-    ForSome,
-    /// For the same type with the same arguments.
-    ForSame,
-}
-
 /// Finding whether another entry wires the component of an entry.
 #[cgp_component(OtherEntryFinder)]
 #[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
 #[use_type(HasDefIdType.DefId)]
 pub trait CanFindOtherEntry {
-    /// For which types of the entry of the impl `impl_did` another entry of this crate has the key
-    /// `item`, the most that one does. An entry that names the key by a type alias counts.
-    ///
-    /// An entry for every key, such as a joined namespace, gives [`OtherEntry::ForSome`], also for
-    /// the same type, since the key can be among those that it wires. Two types with parameters
-    /// count as sharing one unless their other parts tell them apart.
+    /// Whether another entry of this crate has the key `item` for the same type with the same
+    /// arguments as the entry of the impl `impl_did`. An entry that names the key by a type alias
+    /// counts. An entry for every key, such as a joined namespace, does not, since the key need not
+    /// be among those that it wires.
     ///
     /// Precondition: `impl_did` is the impl of a wiring entry of this crate.
-    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry;
+    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool;
 }
 
 /// Finding the header of a provider's impl.

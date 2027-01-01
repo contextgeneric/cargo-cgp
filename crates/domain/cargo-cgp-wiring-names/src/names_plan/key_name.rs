@@ -9,8 +9,8 @@ use cgp::prelude::*;
 use crate::{
     CanFindOtherEntry, CanListComponents, CanReadScope, CanRecognizeStatementKey, Component,
     ComponentMeant, HasComponentType, HasNamesPlanType, HasNamesPlannerType, KeyNamesNoComponent,
-    MeantComponent, MisspelledKey, NameAction, NamesPlanner, OtherEntry, PlanComponentNamed,
-    PlanShortName, SIMILAR_COMPONENT_MESSAGE, SimilarNameFix, UnresolvedWiringName,
+    MeantComponent, MisspelledKey, NameAction, NamesPlanner, PlanComponentNamed, PlanShortName,
+    SIMILAR_COMPONENT_MESSAGE, SimilarNameFix, UnresolvedWiringName,
 };
 
 /// The action for a name that is the key of the wiring entry `impl_did`, at `span`. In a `type`
@@ -73,7 +73,7 @@ pub fn plan_key_name(
             });
             // Beside an entry that has the key already, the edit would wire the component twice.
             let fix: Option<Suggestion> = in_scope
-                .filter(|known| self.other_entry(impl_did, known.marker) != OtherEntry::ForSame)
+                .filter(|known| !self.has_other_entry(impl_did, known.marker))
                 .and_then(|_| self.similar_name_fix(SIMILAR_COMPONENT_MESSAGE, &component, span));
             let mistake = UnresolvedWiringName::MisspelledKey(MisspelledKey {
                 key: name.to_owned(),
