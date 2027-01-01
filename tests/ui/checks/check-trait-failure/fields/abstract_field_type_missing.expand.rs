@@ -54,14 +54,17 @@ where
         DbTypeProviderComponent,
     >>::Delegate as DbTypeProvider<__Context__>>::Db;
 }
-///The key of [`HasDbType`], and its short name for a `type` statement.
-pub mod db_type_provider {
+mod __has_db_type {
     ///Component marker for [`HasDbType`](super::HasDbType).
     pub struct DbTypeProviderComponent;
-    ///The short name of [`DbTypeProviderComponent`], for a `type` statement.
-    pub type Db = DbTypeProviderComponent;
+    ///The short name of the key of [`HasDbType`](super::HasDbType), for a `type` statement.
+    pub mod db_type_provider {
+        ///The short name of [`DbTypeProviderComponent`](super::DbTypeProviderComponent), for a `type` statement.
+        pub type Db = super::DbTypeProviderComponent;
+    }
 }
-pub use db_type_provider::DbTypeProviderComponent;
+pub use __has_db_type::DbTypeProviderComponent;
+pub use __has_db_type::db_type_provider;
 impl IsTypeComponent for db_type_provider::Db {}
 impl<__Context__> DbTypeProvider<__Context__> for UseContext
 where

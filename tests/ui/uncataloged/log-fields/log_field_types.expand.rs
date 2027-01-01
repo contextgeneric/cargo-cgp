@@ -254,14 +254,17 @@ where
         UserTypeProviderComponent,
     >>::Delegate as UserTypeProvider<__Context__>>::User;
 }
-///The key of [`HasUserType`], and its short name for a `type` statement.
-pub mod user_type_provider {
+mod __has_user_type {
     ///Component marker for [`HasUserType`](super::HasUserType).
     pub struct UserTypeProviderComponent;
-    ///The short name of [`UserTypeProviderComponent`], for a `type` statement.
-    pub type User = UserTypeProviderComponent;
+    ///The short name of the key of [`HasUserType`](super::HasUserType), for a `type` statement.
+    pub mod user_type_provider {
+        ///The short name of [`UserTypeProviderComponent`](super::UserTypeProviderComponent), for a `type` statement.
+        pub type User = super::UserTypeProviderComponent;
+    }
 }
-pub use user_type_provider::UserTypeProviderComponent;
+pub use __has_user_type::UserTypeProviderComponent;
+pub use __has_user_type::user_type_provider;
 impl IsTypeComponent for user_type_provider::User {}
 impl<__Context__> UserTypeProvider<__Context__> for UseContext
 where
@@ -347,14 +350,17 @@ where
         ShopTypeProviderComponent,
     >>::Delegate as ShopTypeProvider<__Context__>>::Shop;
 }
-///The key of [`HasShopType`], and its short name for a `type` statement.
-pub mod shop_type_provider {
+mod __has_shop_type {
     ///Component marker for [`HasShopType`](super::HasShopType).
     pub struct ShopTypeProviderComponent;
-    ///The short name of [`ShopTypeProviderComponent`], for a `type` statement.
-    pub type Shop = ShopTypeProviderComponent;
+    ///The short name of the key of [`HasShopType`](super::HasShopType), for a `type` statement.
+    pub mod shop_type_provider {
+        ///The short name of [`ShopTypeProviderComponent`](super::ShopTypeProviderComponent), for a `type` statement.
+        pub type Shop = super::ShopTypeProviderComponent;
+    }
 }
-pub use shop_type_provider::ShopTypeProviderComponent;
+pub use __has_shop_type::ShopTypeProviderComponent;
+pub use __has_shop_type::shop_type_provider;
 impl IsTypeComponent for shop_type_provider::Shop {}
 impl<__Context__> ShopTypeProvider<__Context__> for UseContext
 where

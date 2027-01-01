@@ -37,14 +37,17 @@ where
         CredentialTypeProviderComponent,
     >>::Delegate as CredentialTypeProvider<__Context__>>::Credential;
 }
-///The key of [`HasCredentialType`], and its short name for a `type` statement.
-pub mod credential_type_provider {
+mod __has_credential_type {
     ///Component marker for [`HasCredentialType`](super::HasCredentialType).
     pub struct CredentialTypeProviderComponent;
-    ///The short name of [`CredentialTypeProviderComponent`], for a `type` statement.
-    pub type Credential = CredentialTypeProviderComponent;
+    ///The short name of the key of [`HasCredentialType`](super::HasCredentialType), for a `type` statement.
+    pub mod credential_type_provider {
+        ///The short name of [`CredentialTypeProviderComponent`](super::CredentialTypeProviderComponent), for a `type` statement.
+        pub type Credential = super::CredentialTypeProviderComponent;
+    }
 }
-pub use credential_type_provider::CredentialTypeProviderComponent;
+pub use __has_credential_type::CredentialTypeProviderComponent;
+pub use __has_credential_type::credential_type_provider;
 impl IsTypeComponent for credential_type_provider::Credential {}
 impl<__Context__> CredentialTypeProvider<__Context__> for UseContext
 where

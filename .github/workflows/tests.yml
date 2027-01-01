@@ -225,7 +225,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: type-bindings
+          ref: nested-key-module
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4
@@ -307,7 +307,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: contextgeneric/cgp
-          ref: type-bindings
+          ref: nested-key-module
           path: cgp
       - name: Check out cgp-crates as a sibling
         uses: actions/checkout@v4

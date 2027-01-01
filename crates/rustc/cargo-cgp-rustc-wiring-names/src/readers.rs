@@ -151,7 +151,7 @@ impl<'tcx> ComponentLister {
     }
 }
 
-/// Finds the module of each component's key, as [`key_module`] does.
+/// Finds the short name of each abstract type's key, as [`key_module`] does.
 #[cgp_impl(new SearchKeyModules)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasShortNameType.{open ShortName})]

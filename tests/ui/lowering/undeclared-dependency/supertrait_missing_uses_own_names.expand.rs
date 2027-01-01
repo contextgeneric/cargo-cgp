@@ -38,14 +38,17 @@ where
         FaultTypeProviderComponent,
     >>::Delegate as FaultTypeProvider<__Context__, Tag>>::Fault;
 }
-///The key of [`HasErrorTypeFor`], and its short name for a `type` statement.
-pub mod fault_type_provider {
+mod __has_error_type_for {
     ///Component marker for [`HasErrorTypeFor`](super::HasErrorTypeFor).
     pub struct FaultTypeProviderComponent;
-    ///The short name of [`FaultTypeProviderComponent`], for a `type` statement.
-    pub type Fault = FaultTypeProviderComponent;
+    ///The short name of the key of [`HasErrorTypeFor`](super::HasErrorTypeFor), for a `type` statement.
+    pub mod fault_type_provider {
+        ///The short name of [`FaultTypeProviderComponent`](super::FaultTypeProviderComponent), for a `type` statement.
+        pub type Fault = super::FaultTypeProviderComponent;
+    }
 }
-pub use fault_type_provider::FaultTypeProviderComponent;
+pub use __has_error_type_for::FaultTypeProviderComponent;
+pub use __has_error_type_for::fault_type_provider;
 impl IsTypeComponent for fault_type_provider::Fault {}
 impl<__Context__, Tag> FaultTypeProvider<__Context__, Tag> for UseContext
 where

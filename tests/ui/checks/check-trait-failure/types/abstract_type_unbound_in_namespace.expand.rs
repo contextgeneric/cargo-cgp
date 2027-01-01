@@ -37,14 +37,17 @@ where
         UnitTypeProviderComponent,
     >>::Delegate as UnitTypeProvider<__Context__>>::Unit;
 }
-///The key of [`HasUnitType`], and its short name for a `type` statement.
-pub mod unit_type_provider {
+mod __has_unit_type {
     ///Component marker for [`HasUnitType`](super::HasUnitType).
     pub struct UnitTypeProviderComponent;
-    ///The short name of [`UnitTypeProviderComponent`], for a `type` statement.
-    pub type Unit = UnitTypeProviderComponent;
+    ///The short name of the key of [`HasUnitType`](super::HasUnitType), for a `type` statement.
+    pub mod unit_type_provider {
+        ///The short name of [`UnitTypeProviderComponent`](super::UnitTypeProviderComponent), for a `type` statement.
+        pub type Unit = super::UnitTypeProviderComponent;
+    }
 }
-pub use unit_type_provider::UnitTypeProviderComponent;
+pub use __has_unit_type::UnitTypeProviderComponent;
+pub use __has_unit_type::unit_type_provider;
 impl IsTypeComponent for unit_type_provider::Unit {}
 impl<__Context__> UnitTypeProvider<__Context__> for UseContext
 where
@@ -138,14 +141,17 @@ where
         LabelTypeProviderComponent,
     >>::Delegate as LabelTypeProvider<__Context__, Kind>>::Label;
 }
-///The key of [`HasLabelType`], and its short name for a `type` statement.
-pub mod label_type_provider {
+mod __has_label_type {
     ///Component marker for [`HasLabelType`](super::HasLabelType).
     pub struct LabelTypeProviderComponent;
-    ///The short name of [`LabelTypeProviderComponent`], for a `type` statement.
-    pub type Label = LabelTypeProviderComponent;
+    ///The short name of the key of [`HasLabelType`](super::HasLabelType), for a `type` statement.
+    pub mod label_type_provider {
+        ///The short name of [`LabelTypeProviderComponent`](super::LabelTypeProviderComponent), for a `type` statement.
+        pub type Label = super::LabelTypeProviderComponent;
+    }
 }
-pub use label_type_provider::LabelTypeProviderComponent;
+pub use __has_label_type::LabelTypeProviderComponent;
+pub use __has_label_type::label_type_provider;
 impl IsTypeComponent for label_type_provider::Label {}
 impl<__Context__, Kind> LabelTypeProvider<__Context__, Kind> for UseContext
 where

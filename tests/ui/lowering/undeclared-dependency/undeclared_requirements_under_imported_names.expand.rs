@@ -116,14 +116,17 @@ pub mod traits {
             ItemTypeProviderComponent,
         >>::Delegate as ItemTypeProvider<__Context__>>::Item;
     }
-    ///The key of [`HasItemType`], and its short name for a `type` statement.
-    pub mod item_type_provider {
+    mod __has_item_type {
         ///Component marker for [`HasItemType`](super::HasItemType).
         pub struct ItemTypeProviderComponent;
-        ///The short name of [`ItemTypeProviderComponent`], for a `type` statement.
-        pub type Item = ItemTypeProviderComponent;
+        ///The short name of the key of [`HasItemType`](super::HasItemType), for a `type` statement.
+        pub mod item_type_provider {
+            ///The short name of [`ItemTypeProviderComponent`](super::ItemTypeProviderComponent), for a `type` statement.
+            pub type Item = super::ItemTypeProviderComponent;
+        }
     }
-    pub use item_type_provider::ItemTypeProviderComponent;
+    pub use __has_item_type::ItemTypeProviderComponent;
+    pub use __has_item_type::item_type_provider;
     impl IsTypeComponent for item_type_provider::Item {}
     impl<__Context__> ItemTypeProvider<__Context__> for UseContext
     where

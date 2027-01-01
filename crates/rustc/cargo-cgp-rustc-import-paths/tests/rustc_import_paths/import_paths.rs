@@ -5,7 +5,7 @@ use cargo_cgp_facts::CanFindImportPath as _;
 use cargo_cgp_rustc_components::key_module;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate};
 use rustc_middle::ty::TyCtxt;
-use rustc_span::def_id::{DefId, LocalDefId};
+use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
 
 use crate::rustc_import_paths::support::with_subject;
 
@@ -62,9 +62,10 @@ fn a_local_item_has_the_path_of_its_declaration_where_it_is_visible() {
     }
 }
 
-// Property: a key of an abstract type has the path beside its trait, which a module can use where
-//   it sees the module of the trait. The key's own module is on no path to the key, and the short
-//   name in it has the path of its declaration.
+// Property: a key of an abstract type has the path beside its trait, and its short name the path
+//   through the public module there. A module can use both where it sees the module of the trait.
+// Concern: the trait's own module sees the private module that declares the two.
+// Handled: the path goes through the re-exports there too.
 #[test]
 fn a_key_has_the_path_beside_its_trait() {
     let items = "pub mod types {
@@ -95,23 +96,54 @@ fn a_key_has_the_path_beside_its_trait() {
             assert_eq!(found.as_deref(), expected, "`{item}` for {owner:?}");
         });
     }
-    with_subject(
-        "#[cgp_type] pub trait HasScalarType { type Scalar; }",
-        "Subject = scalar_type_provider::Scalar",
-        |cx, subject, _| {
-            let key = subject.ty_adt_def().expect("the key is a struct").did();
-            let short_name = key_module(cx.tcx, key).expect("its module").short_name;
-            let found = |item| cx.import_path(item, None);
-            assert_eq!(
-                found(key).as_deref(),
-                Some("crate::ScalarTypeProviderComponent")
-            );
-            assert_eq!(
-                found(short_name).as_deref(),
-                Some("crate::scalar_type_provider::Scalar")
-            );
-        },
-    );
+    for (owner, from) in [("", "crate"), ("pub mod types", "crate::types")] {
+        let types = "use cgp::prelude::*; #[cgp_type] pub trait HasScalarType { type Scalar; }
+            pub struct Clerk;";
+        let (items, subject) = if owner.is_empty() {
+            (types.replacen("use cgp::prelude::*;", "", 1), "")
+        } else {
+            (format!("{owner} {{ {types} }}"), "types::")
+        };
+        with_subject(
+            &items,
+            &format!("Subject = {subject}scalar_type_provider::Scalar"),
+            |cx, subject, _| {
+                let key = subject.ty_adt_def().expect("the key is a struct").did();
+                let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+                for user in [None, Some(definition(cx.tcx, "Clerk"))] {
+                    let found = |item| cx.import_path(item, user).expect("a path");
+                    assert_eq!(found(key), format!("{from}::ScalarTypeProviderComponent"));
+                    assert_eq!(
+                        found(short_name),
+                        format!("{from}::scalar_type_provider::Scalar")
+                    );
+                }
+            },
+        );
+    }
+}
+
+// Property: a short name has no path where the module that looks for it cannot see its trait's.
+#[test]
+fn a_short_name_has_no_path_out_of_a_private_module() {
+    let items = "pub mod types { mod back { use cgp::prelude::*;
+            #[cgp_type] pub trait HasUnitType { type Unit; }
+            pub struct Clerk;
+        } }";
+    for (owner, expected) in [
+        (None, None),
+        (
+            Some("Clerk"),
+            Some("crate::types::back::unit_type_provider::Unit"),
+        ),
+    ] {
+        with_subject(items, "Subject = ()", |cx, _, _| {
+            let key = definition(cx.tcx, "UnitTypeProviderComponent");
+            let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+            let owner = owner.map(|owner| definition(cx.tcx, owner));
+            assert_eq!(cx.import_path(short_name, owner).as_deref(), expected);
+        });
+    }
 }
 
 // Property: an item of another crate has its shortest public path from a direct dependency, not the
@@ -160,22 +192,35 @@ fn an_item_has_one_import_path_or_more() {
     check_one_path("", "UseType<u8>", false);
 }
 
-// Property: the module that `#[cgp_type]` writes for a key gives no second path to that key, in
-//   this crate or another. A re-export elsewhere does, and so does a module that the program wrote
-//   around its own struct.
+// Property: the private module that `#[cgp_type]` writes around a key and its short name gives no
+//   second path to either, in this crate or another. A re-export elsewhere does, and so does a
+//   module that the program wrote around its own struct.
+// Inputs: the crate's root, which cannot see the private module, and the trait's own module, which
+//   can.
 #[test]
-fn a_key_has_one_path_beside_its_trait() {
+fn a_key_and_its_short_name_have_one_path_beside_the_trait() {
     let types = "pub mod types {
             use cgp::prelude::*;
             #[cgp_type] pub trait HasScalarType { type Scalar; }
+            pub struct Clerk;
         }";
-    let key = "types::ScalarTypeProviderComponent";
-    check_one_path(types, key, true);
-    check_one_path(
-        &format!("{types} pub mod facade {{ pub use crate::types::*; }}"),
-        key,
-        false,
-    );
+    for (facade, expected) in [
+        ("", true),
+        ("pub mod facade { pub use crate::types::*; }", false),
+    ] {
+        with_subject(&format!("{types} {facade}"), "Subject = ()", |cx, _, _| {
+            let key = definition(cx.tcx, "ScalarTypeProviderComponent");
+            let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+            let clerk = definition(cx.tcx, "Clerk").expect_local();
+            let own = cx.tcx.parent_module_from_def_id(clerk).to_local_def_id();
+            for from in [CRATE_DEF_ID, own] {
+                for item in [key, short_name] {
+                    let found = has_one_import_path(cx.tcx, item, from);
+                    assert_eq!(found, expected, "{item:?} from {from:?} with `{facade}`");
+                }
+            }
+        });
+    }
     check_one_path("", "cgp::core::error::ErrorTypeProviderComponent", true);
     check_one_path(
         "pub mod own { pub struct Key; pub type Coin = Key; } pub use own::Key;",

@@ -47,14 +47,17 @@ pub mod shop {
             PairTypeProviderComponent,
         >>::Delegate as PairTypeProvider<__Context__, First, Second>>::Pair;
     }
-    ///The key of [`HasPairType`], and its short name for a `type` statement.
-    pub mod pair_type_provider {
+    mod __has_pair_type {
         ///Component marker for [`HasPairType`](super::HasPairType).
         pub struct PairTypeProviderComponent;
-        ///The short name of [`PairTypeProviderComponent`], for a `type` statement.
-        pub type Pair = PairTypeProviderComponent;
+        ///The short name of the key of [`HasPairType`](super::HasPairType), for a `type` statement.
+        pub mod pair_type_provider {
+            ///The short name of [`PairTypeProviderComponent`](super::PairTypeProviderComponent), for a `type` statement.
+            pub type Pair = super::PairTypeProviderComponent;
+        }
     }
-    pub use pair_type_provider::PairTypeProviderComponent;
+    pub use __has_pair_type::PairTypeProviderComponent;
+    pub use __has_pair_type::pair_type_provider;
     impl IsTypeComponent for pair_type_provider::Pair {}
     impl<__Context__, First, Second> PairTypeProvider<__Context__, First, Second>
     for UseContext
@@ -189,14 +192,17 @@ pub mod shop {
             LabelTypeProviderComponent,
         >>::Delegate as LabelTypeProvider<__Context__, Kind>>::Label;
     }
-    ///The key of [`HasLabelType`], and its short name for a `type` statement.
-    pub mod label_type_provider {
+    mod __has_label_type {
         ///Component marker for [`HasLabelType`](super::HasLabelType).
         pub struct LabelTypeProviderComponent;
-        ///The short name of [`LabelTypeProviderComponent`], for a `type` statement.
-        pub type Label = LabelTypeProviderComponent;
+        ///The short name of the key of [`HasLabelType`](super::HasLabelType), for a `type` statement.
+        pub mod label_type_provider {
+            ///The short name of [`LabelTypeProviderComponent`](super::LabelTypeProviderComponent), for a `type` statement.
+            pub type Label = super::LabelTypeProviderComponent;
+        }
     }
-    pub use label_type_provider::LabelTypeProviderComponent;
+    pub use __has_label_type::LabelTypeProviderComponent;
+    pub use __has_label_type::label_type_provider;
     impl IsTypeComponent for label_type_provider::Label {}
     impl<__Context__, Kind> LabelTypeProvider<__Context__, Kind> for UseContext
     where

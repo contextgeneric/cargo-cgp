@@ -66,7 +66,7 @@ fn the_path_of_a_short_name_stays() {
         ] {
             assert_eq!(strip_unambiguous_paths(path, &ambiguous), None, "{path}");
         }
-        let key = "cgp::core::error::error_type_provider::ErrorTypeProviderComponent";
+        let key = "cgp::core::error::__has_error_type::ErrorTypeProviderComponent";
         assert_eq!(
             strip_unambiguous_paths(key, &ambiguous).as_deref(),
             Some("ErrorTypeProviderComponent"),

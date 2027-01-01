@@ -37,14 +37,17 @@ where
         NameTypeProviderComponent,
     >>::Delegate as NameTypeProvider<__Context__>>::Name;
 }
-///The key of [`HasNameType`], and its short name for a `type` statement.
-pub mod name_type_provider {
+mod __has_name_type {
     ///Component marker for [`HasNameType`](super::HasNameType).
     pub struct NameTypeProviderComponent;
-    ///The short name of [`NameTypeProviderComponent`], for a `type` statement.
-    pub type Name = NameTypeProviderComponent;
+    ///The short name of the key of [`HasNameType`](super::HasNameType), for a `type` statement.
+    pub mod name_type_provider {
+        ///The short name of [`NameTypeProviderComponent`](super::NameTypeProviderComponent), for a `type` statement.
+        pub type Name = super::NameTypeProviderComponent;
+    }
 }
-pub use name_type_provider::NameTypeProviderComponent;
+pub use __has_name_type::NameTypeProviderComponent;
+pub use __has_name_type::name_type_provider;
 impl IsTypeComponent for name_type_provider::Name {}
 impl<__Context__> NameTypeProvider<__Context__> for UseContext
 where
@@ -130,14 +133,17 @@ where
         KeyTypeProviderComponent,
     >>::Delegate as KeyTypeProvider<__Context__>>::Key;
 }
-///The key of [`HasKeyType`], and its short name for a `type` statement.
-pub mod key_type_provider {
+mod __has_key_type {
     ///Component marker for [`HasKeyType`](super::HasKeyType).
     pub struct KeyTypeProviderComponent;
-    ///The short name of [`KeyTypeProviderComponent`], for a `type` statement.
-    pub type Key = KeyTypeProviderComponent;
+    ///The short name of the key of [`HasKeyType`](super::HasKeyType), for a `type` statement.
+    pub mod key_type_provider {
+        ///The short name of [`KeyTypeProviderComponent`](super::KeyTypeProviderComponent), for a `type` statement.
+        pub type Key = super::KeyTypeProviderComponent;
+    }
 }
-pub use key_type_provider::KeyTypeProviderComponent;
+pub use __has_key_type::KeyTypeProviderComponent;
+pub use __has_key_type::key_type_provider;
 impl IsTypeComponent for key_type_provider::Key {}
 impl<__Context__> KeyTypeProvider<__Context__> for UseContext
 where

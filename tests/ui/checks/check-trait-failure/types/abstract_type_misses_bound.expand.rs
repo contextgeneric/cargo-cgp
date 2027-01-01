@@ -38,14 +38,17 @@ pub mod types {
             ScalarTypeProviderComponent,
         >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
     }
-    ///The key of [`HasScalarType`], and its short name for a `type` statement.
-    pub mod scalar_type_provider {
+    mod __has_scalar_type {
         ///Component marker for [`HasScalarType`](super::HasScalarType).
         pub struct ScalarTypeProviderComponent;
-        ///The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
-        pub type Scalar = ScalarTypeProviderComponent;
+        ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+        pub mod scalar_type_provider {
+            ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+            pub type Scalar = super::ScalarTypeProviderComponent;
+        }
     }
-    pub use scalar_type_provider::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::scalar_type_provider;
     impl IsTypeComponent for scalar_type_provider::Scalar {}
     impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
     where
@@ -154,14 +157,17 @@ pub mod types {
             QuantityTypeProviderComponent,
         >>::Delegate as QuantityTypeProvider<__Context__>>::Quantity;
     }
-    ///The key of [`HasQuantityType`], and its short name for a `type` statement.
-    pub mod quantity_type_provider {
+    mod __has_quantity_type {
         ///Component marker for [`HasQuantityType`](super::HasQuantityType).
         pub struct QuantityTypeProviderComponent;
-        ///The short name of [`QuantityTypeProviderComponent`], for a `type` statement.
-        pub type Quantity = QuantityTypeProviderComponent;
+        ///The short name of the key of [`HasQuantityType`](super::HasQuantityType), for a `type` statement.
+        pub mod quantity_type_provider {
+            ///The short name of [`QuantityTypeProviderComponent`](super::QuantityTypeProviderComponent), for a `type` statement.
+            pub type Quantity = super::QuantityTypeProviderComponent;
+        }
     }
-    pub use quantity_type_provider::QuantityTypeProviderComponent;
+    pub use __has_quantity_type::QuantityTypeProviderComponent;
+    pub use __has_quantity_type::quantity_type_provider;
     impl IsTypeComponent for quantity_type_provider::Quantity {}
     impl<__Context__> QuantityTypeProvider<__Context__> for UseContext
     where
@@ -275,14 +281,17 @@ pub mod types {
             LabelTypeProviderComponent,
         >>::Delegate as LabelTypeProvider<__Context__, Kind>>::Label;
     }
-    ///The key of [`HasLabelType`], and its short name for a `type` statement.
-    pub mod label_type_provider {
+    mod __has_label_type {
         ///Component marker for [`HasLabelType`](super::HasLabelType).
         pub struct LabelTypeProviderComponent;
-        ///The short name of [`LabelTypeProviderComponent`], for a `type` statement.
-        pub type Label = LabelTypeProviderComponent;
+        ///The short name of the key of [`HasLabelType`](super::HasLabelType), for a `type` statement.
+        pub mod label_type_provider {
+            ///The short name of [`LabelTypeProviderComponent`](super::LabelTypeProviderComponent), for a `type` statement.
+            pub type Label = super::LabelTypeProviderComponent;
+        }
     }
-    pub use label_type_provider::LabelTypeProviderComponent;
+    pub use __has_label_type::LabelTypeProviderComponent;
+    pub use __has_label_type::label_type_provider;
     impl IsTypeComponent for label_type_provider::Label {}
     impl<__Context__, Kind> LabelTypeProvider<__Context__, Kind> for UseContext
     where

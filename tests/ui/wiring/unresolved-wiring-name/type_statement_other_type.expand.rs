@@ -40,14 +40,17 @@ where
         LabelTypeProviderComponent,
     >>::Delegate as LabelTypeProvider<__Context__>>::Label;
 }
-///The key of [`HasLabelType`], and its short name for a `type` statement.
-pub mod label_type_provider {
+mod __has_label_type {
     ///Component marker for [`HasLabelType`](super::HasLabelType).
     pub struct LabelTypeProviderComponent;
-    ///The short name of [`LabelTypeProviderComponent`], for a `type` statement.
-    pub type Label = LabelTypeProviderComponent;
+    ///The short name of the key of [`HasLabelType`](super::HasLabelType), for a `type` statement.
+    pub mod label_type_provider {
+        ///The short name of [`LabelTypeProviderComponent`](super::LabelTypeProviderComponent), for a `type` statement.
+        pub type Label = super::LabelTypeProviderComponent;
+    }
 }
-pub use label_type_provider::LabelTypeProviderComponent;
+pub use __has_label_type::LabelTypeProviderComponent;
+pub use __has_label_type::label_type_provider;
 impl IsTypeComponent for label_type_provider::Label {}
 impl<__Context__> LabelTypeProvider<__Context__> for UseContext
 where

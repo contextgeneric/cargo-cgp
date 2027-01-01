@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use cargo_cgp_facts::{HasDefIdType, ImportPathFinder, ImportPathFinderComponent};
 use cargo_cgp_item_names::CGP_MACRO_PRELUDE_MODULE;
-use cargo_cgp_rustc_components::{key_module, reexport_of_key};
+use cargo_cgp_rustc_components::{key_module_with, reexport};
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -24,8 +24,9 @@ const IMPORT_PATH_DEPTH: usize = 6;
 /// so the module tree is walked instead. `None` when no public path is found, and when `from`
 /// cannot name the declaration of a local item, though a re-export may lead to it.
 ///
-/// A local key of an abstract type has the path beside its trait, and not the one through the
-/// module that `#[cgp_type]` writes for it ([`key_module`]).
+/// A local key of an abstract type has the path beside its trait, and its short name has the path
+/// through the public module there. Neither path goes through the private module that `#[cgp_type]`
+/// writes around both ([`key_module_with`]).
 pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     if def_id.is_local() {
         return local_import_path(tcx, def_id, from);
@@ -39,14 +40,19 @@ pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<S
 /// it.
 fn local_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     let path = |item| with_no_trimmed_paths!(with_crate_prefix!(tcx.def_path_str(item)));
-    let Some(own_module) = key_module(tcx, def_id) else {
+    let Some(own) = key_module_with(tcx, def_id) else {
         let visible = is_visible_in(tcx, tcx.opt_parent(def_id)?, tcx.visibility(def_id), from);
         return visible.then(|| path(def_id));
     };
-    let around = tcx.opt_parent(own_module.module)?;
-    let reexport = reexport_of_key(tcx, def_id, around)?;
+    let around = tcx.opt_parent(own.private_module)?;
+    let (exported, inner) = if def_id == own.short_name {
+        (own.module, format!("::{}", tcx.item_name(def_id)))
+    } else {
+        (def_id, String::new())
+    };
+    let reexport = reexport(tcx, exported, around)?;
     is_visible_in(tcx, around, reexport.vis, from)
-        .then(|| format!("{}::{}", path(around), reexport.ident))
+        .then(|| format!("{}::{}{inner}", path(around), reexport.ident))
 }
 
 /// Whether the module `from` can name, by its path, a name of visibility `visibility` that the
@@ -107,8 +113,8 @@ pub fn hiding_crate(tcx: TyCtxt<'_>, def_id: DefId) -> Option<Symbol> {
 /// far as [`import_path`] searches. A module two paths reach counts every item below it twice,
 /// which is enough to tell one path from several, so each module is searched at most twice.
 ///
-/// The module that `#[cgp_type]` writes for a key ([`key_module`]) gives that key no further path,
-/// since the key stands beside its trait too.
+/// The private module that `#[cgp_type]` writes around a key and its short name
+/// ([`key_module_with`]) gives them no further path, since both are exported beside the trait.
 pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> bool {
     let dependency_roots = tcx
         .crates(())
@@ -122,7 +128,7 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
         .chain(dependency_roots)
         .map(|root| (root, vec![root]))
         .collect();
-    let own_module = key_module(tcx, def_id).map(|own| own.module);
+    let private_module = key_module_with(tcx, def_id).map(|own| own.private_module);
     let mut searched: HashMap<DefId, usize> = HashMap::new();
     let mut found = 0;
     while let Some((module, modules)) = queue.pop_front() {
@@ -152,7 +158,7 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
                     return false;
                 }
             } else if kind == DefKind::Mod
-                && Some(child_did) != own_module
+                && Some(child_did) != private_module
                 && !modules.contains(&child_did)
             {
                 let mut child_modules = modules.clone();

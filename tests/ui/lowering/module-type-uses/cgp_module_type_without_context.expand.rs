@@ -38,14 +38,17 @@ where
         QuantityTypeProviderComponent,
     >>::Delegate as QuantityTypeProvider<__Context__>>::Quantity;
 }
-///The key of [`HasQuantityType`], and its short name for a `type` statement.
-pub mod quantity_type_provider {
+mod __has_quantity_type {
     ///Component marker for [`HasQuantityType`](super::HasQuantityType).
     pub struct QuantityTypeProviderComponent;
-    ///The short name of [`QuantityTypeProviderComponent`], for a `type` statement.
-    pub type Quantity = QuantityTypeProviderComponent;
+    ///The short name of the key of [`HasQuantityType`](super::HasQuantityType), for a `type` statement.
+    pub mod quantity_type_provider {
+        ///The short name of [`QuantityTypeProviderComponent`](super::QuantityTypeProviderComponent), for a `type` statement.
+        pub type Quantity = super::QuantityTypeProviderComponent;
+    }
 }
-pub use quantity_type_provider::QuantityTypeProviderComponent;
+pub use __has_quantity_type::QuantityTypeProviderComponent;
+pub use __has_quantity_type::quantity_type_provider;
 impl IsTypeComponent for quantity_type_provider::Quantity {}
 impl<__Context__> QuantityTypeProvider<__Context__> for UseContext
 where

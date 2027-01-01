@@ -1,4 +1,4 @@
-//! The module that `#[cgp_type]` writes for the key of an abstract type.
+//! The modules that `#[cgp_type]` writes for the key of an abstract type.
 
 use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, IS_TYPE_COMPONENT_TRAIT};
 use cargo_cgp_rustc_handle::find_cgp_trait;
@@ -7,47 +7,79 @@ use rustc_middle::middle::resolve::ModChild;
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
 
-/// The module that `#[cgp_type]` writes for a key, which holds the key and its short name.
+/// The modules that `#[cgp_type]` writes for a key: a private one with the key, and inside it a
+/// public one with the key's short name. The macro re-exports the key and the public module beside
+/// the trait, and a program names neither item through the private one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct KeyModule {
-    /// The module, such as `scalar_type_provider`.
+    /// The private module, such as `__has_scalar_type`.
+    pub private_module: DefId,
+    /// The public module inside it, such as `scalar_type_provider`.
     pub module: DefId,
     /// The alias of the key that has the name of the abstract type, such as `Scalar`.
     pub short_name: DefId,
 }
 
-/// The module that `#[cgp_type]` wrote for the key `key`, whatever its name, or `None` when `key`
-/// is not the key of an abstract type or stands beside its trait, as with `cgp` 0.8.0.
+/// The modules that `#[cgp_type]` wrote for the key `key`, whatever their names, or `None` when
+/// `key` is not the key of an abstract type or stands beside its trait, as with `cgp` 0.8.0.
 ///
-/// Three facts tell such a module: it declares a type with the marker `IsTypeComponent`, it holds
-/// an alias of that type, and the module around it re-exports the type under its own name. So
-/// `None` is also the answer for a key that the body of a function declares.
+/// Three facts tell such a key: it has the marker `IsTypeComponent`, a module beside it holds an
+/// alias of it, and the module around both re-exports the key and that module, each under its own
+/// name. So `None` is also the answer for a key that the body of a function declares.
 pub fn key_module(tcx: TyCtxt<'_>, key: DefId) -> Option<KeyModule> {
-    let module = tcx.opt_parent(key)?;
-    let around = tcx.opt_parent(module)?;
-    if [module, around]
+    let private_module = tcx.opt_parent(key)?;
+    let around = tcx.opt_parent(private_module)?;
+    if [private_module, around]
         .iter()
         .any(|&holder| tcx.def_kind(holder) != DefKind::Mod)
-        || reexport_of_key(tcx, key, around).is_none()
+        || reexport(tcx, key, around).is_none()
         || !has_type_marker(tcx, key)
     {
         return None;
     }
-    let short_name = module_children(tcx, module)
+    module_children(tcx, private_module)
+        .iter()
+        .filter_map(|child| match child.res {
+            Res::Def(DefKind::Mod, module) => Some(module),
+            _ => None,
+        })
+        .filter(|&module| reexport(tcx, module, around).is_some())
+        .find_map(|module| {
+            let short_name = alias_of_key(tcx, module, key)?;
+            Some(KeyModule {
+                private_module,
+                module,
+                short_name,
+            })
+        })
+}
+
+/// The modules of the key that `item` is or is the short name of, as [`key_module`] gives them, and
+/// `None` for any other item.
+pub fn key_module_with(tcx: TyCtxt<'_>, item: DefId) -> Option<KeyModule> {
+    if tcx.def_kind(item) != DefKind::TyAlias {
+        return key_module(tcx, item);
+    }
+    let key = tcx.type_of(item).skip_binder().ty_adt_def()?.did();
+    key_module(tcx, key).filter(|own| own.short_name == item)
+}
+
+/// The re-export of `item`, under its own name, in the module `around`.
+pub fn reexport(tcx: TyCtxt<'_>, item: DefId, around: DefId) -> Option<&ModChild> {
+    let name = tcx.item_name(item);
+    module_children(tcx, around)
+        .iter()
+        .find(|child| child.ident.name == name && child.res.opt_def_id() == Some(item))
+}
+
+/// The alias in the module `module` that stands for the struct `key`, whatever arguments it has.
+fn alias_of_key(tcx: TyCtxt<'_>, module: DefId, key: DefId) -> Option<DefId> {
+    module_children(tcx, module)
         .iter()
         .find_map(|child| match child.res {
             Res::Def(DefKind::TyAlias, alias) if names_key(tcx, alias, key) => Some(alias),
             _ => None,
-        })?;
-    Some(KeyModule { module, short_name })
-}
-
-/// The re-export of `key`, under its own name, in the module `around`.
-pub fn reexport_of_key(tcx: TyCtxt<'_>, key: DefId, around: DefId) -> Option<&ModChild> {
-    let name = tcx.item_name(key);
-    module_children(tcx, around)
-        .iter()
-        .find(|child| child.ident.name == name && child.res.opt_def_id() == Some(key))
+        })
 }
 
 /// The names that the module `module` of this crate or another gives to others.
