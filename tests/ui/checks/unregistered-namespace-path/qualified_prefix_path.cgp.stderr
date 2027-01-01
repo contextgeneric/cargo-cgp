@@ -9,6 +9,6 @@ error[E0277]: [CGP-E001] the abstract type `Quantity` of `HasQuantityType` is no
              [CGP-E101] consumer trait impl `HasQuantityType` for context `App`
              └─ [CGP-E103] redirect lookup to `@app.finance.types.QuantityTypeProviderComponent` in `App`
                └─ [CGP-E113] the abstract type `Quantity` of `HasQuantityType` is not bound on `App`
-   = help: import `crate::finance::quantity_type_provider::Quantity`, and write `type @app.finance.types.Quantity = ..;` in the wiring of `App`
+   = help: import `crate::finance::quantity_type_provider::Quantity`, and write `type @app.finance.types.Quantity = ..;` in the wiring of `App`, before its entries
 
 For more information about this error, try `rustc --explain E0277`.

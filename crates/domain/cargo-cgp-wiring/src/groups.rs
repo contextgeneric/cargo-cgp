@@ -32,6 +32,8 @@ pub fn wire_help(owner: &str, key: &str) -> Grouped {
 /// program writes: each `type` statement, and each path that it imports first. Where two of the
 /// paths end in one name, a program has to rename an import, so the help leaves the statements to
 /// it.
+///
+/// The help names the place before the entries, since the macro refuses a statement after one.
 pub fn bind_helps(owner: &str, statement: &TypeStatement) -> Vec<Grouped> {
     let written = format!("type {} = ..;", statement.key);
     let items = statement.import.clone().into_iter().chain([written]);
@@ -45,7 +47,7 @@ pub fn bind_helps(owner: &str, statement: &TypeStatement) -> Vec<Grouped> {
                     .iter()
                     .cloned()
                     .partition(|item| item.starts_with("type "));
-                let place = format!("in the wiring of `{}`", group.owner);
+                let place = format!("in the wiring of `{}`, before its entries", group.owner);
                 let (statements, paths) = (quoted_list(&statements), quoted_list(&imports));
                 if imports.is_empty() {
                     format!("write {statements} {place}")

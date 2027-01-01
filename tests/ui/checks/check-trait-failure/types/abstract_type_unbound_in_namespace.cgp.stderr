@@ -9,7 +9,7 @@ error[E0277]: [CGP-E001] the abstract type `Unit` of `HasUnitType` is not bound 
              [CGP-E101] consumer trait impl `HasUnitType` for context `App`
              └─ [CGP-E103] redirect lookup to `@app.types.UnitTypeProviderComponent` in `App`
                └─ [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `App`
-   = help: import `crate::unit_type_provider::Unit`, and write `type @app.types.Unit = ..;` in the wiring of `App`
+   = help: import `crate::unit_type_provider::Unit`, and write `type @app.types.Unit = ..;` in the wiring of `App`, before its entries
 
 error[E0277]: [CGP-E001] the abstract type `Label` of `HasLabelType<u64>` is not bound on `Labels`
   --> src/main.rs:51:9
@@ -22,7 +22,7 @@ error[E0277]: [CGP-E001] the abstract type `Label` of `HasLabelType<u64>` is not
              [CGP-E101] consumer trait impl `HasLabelType<u64>` for context `Labels`
              └─ [CGP-E103] redirect lookup to `@LabelTypeProviderComponent` in `Labels`
                └─ [CGP-E113] the abstract type `Label` of `HasLabelType<u64>` is not bound on `Labels`
-   = help: import `crate::label_type_provider::Label`, and write `type @Label.u64 = ..;` in the wiring of `Labels`
+   = help: import `crate::label_type_provider::Label`, and write `type @Label.u64 = ..;` in the wiring of `Labels`, before its entries
 
 error[E0277]: [CGP-E001] the abstract type `Label` of `HasLabelType<[u8; 2]>` is not bound on `Labels`
   --> src/main.rs:52:9

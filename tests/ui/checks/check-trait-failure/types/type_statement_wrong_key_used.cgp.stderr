@@ -17,7 +17,7 @@ error[E0599]: [CGP-E003] the abstract type `Error` of `HasErrorType` is not boun
              [CGP-E104] trait impl `Load` for `App`
              └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App`
                └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
-   = help: write `type cgp::core::error::error_type_provider::Error = ..;` in the wiring of `App`
+   = help: write `type cgp::core::error::error_type_provider::Error = ..;` in the wiring of `App`, before its entries
 
 Some errors have detailed explanations: E0277, E0599.
 For more information about an error, try `rustc --explain E0277`.

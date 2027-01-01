@@ -52,10 +52,10 @@ impl CauseHelper<WiringWithoutProviderFor> {
 }
 
 /// The `help` for a wired type that a `type` statement can bind: the statement, with the import of
-/// its short name when the wiring lacks it.
+/// its short name when the wiring lacks it. A statement stands before every entry of its table.
 fn statement_help(EntryStatement { statement, ty }: &EntryStatement) -> Help {
     let write = format!(
-        "write `type {} = {ty};` in place of the entry",
+        "write `type {} = {ty};` in place of the entry, before all others",
         statement.key
     );
     Help::Whole(match &statement.import {

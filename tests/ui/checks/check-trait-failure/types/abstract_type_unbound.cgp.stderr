@@ -9,7 +9,7 @@ error[E0599]: [CGP-E003] the abstract type `Scalar` of `HasScalarType` is not bo
              [CGP-E104] trait impl `Double` for `Called`
              └─ [CGP-E101] consumer trait impl `HasScalarType` for `Called`
                └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Called`
-   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Called`
+   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Called`, before its entries
 
 error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `Checked`
   --> src/main.rs:88:13
@@ -21,7 +21,7 @@ error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bo
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `HasScalarType` for `Checked`
              └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Checked`
-   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Checked`
+   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Checked`, before its entries
 
 error[E0599]: [CGP-E003] the abstract types `Scalar` and `Unit` are not bound on `TwoTypes`
    --> src/main.rs:100:19
@@ -38,7 +38,7 @@ error[E0599]: [CGP-E003] the abstract types `Scalar` and `Unit` are not bound on
               │ └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `TwoTypes`
               └─ [CGP-E101] consumer trait impl `HasUnitType` for `TwoTypes`
                 └─ [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `TwoTypes`
-    = help: import `crate::types::scalar_type_provider::Scalar` and `crate::types::unit_type_provider::Unit`, and write `type Scalar = ..;` and `type Unit = ..;` in the wiring of `TwoTypes`
+    = help: import `crate::types::scalar_type_provider::Scalar` and `crate::types::unit_type_provider::Unit`, and write `type Scalar = ..;` and `type Unit = ..;` in the wiring of `TwoTypes`, before its entries
 
 error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading`
    --> src/main.rs:120:13
@@ -58,7 +58,7 @@ error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` and `Er
                 │ ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
                 │ └─ [CGP-E113] missing wiring for `ErrorRaiserComponent` on `Loading`
                 └─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
-    = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `Loading`
+    = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `Loading`, before its entries
     = help: wire `ErrorRaiserComponent` to a provider in the wiring of `Loading`
 
 error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `NameTaken`
@@ -71,7 +71,7 @@ error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bo
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasScalarType` for `NameTaken`
               └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `NameTaken`
-    = help: write `type crate::types::scalar_type_provider::Scalar = ..;` in the wiring of `NameTaken`
+    = help: write `type crate::types::scalar_type_provider::Scalar = ..;` in the wiring of `NameTaken`, before its entries
 
 error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `Imported`
    --> src/main.rs:160:13
@@ -83,7 +83,7 @@ error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bo
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasScalarType` for `Imported`
               └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Imported`
-    = help: write `type Number = ..;` in the wiring of `Imported`
+    = help: write `type Number = ..;` in the wiring of `Imported`, before its entries
 
 error[E0277]: [CGP-E001] the abstract type `Value<NameTag>` of `HasValueTypeAt` is not bound on `WithArgument`
    --> src/main.rs:176:13
@@ -95,7 +95,7 @@ error[E0277]: [CGP-E001] the abstract type `Value<NameTag>` of `HasValueTypeAt` 
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasValueTypeAt<NameTag>` for `WithArgument`
               └─ [CGP-E113] the abstract type `Value<NameTag>` of `HasValueTypeAt` is not bound on `WithArgument`
-    = help: import `crate::types::value_type_at_provider::Value`, and write `type Value<NameTag> = ..;` in the wiring of `WithArgument`
+    = help: import `crate::types::value_type_at_provider::Value`, and write `type Value<NameTag> = ..;` in the wiring of `WithArgument`, before its entries
 
 Some errors have detailed explanations: E0277, E0599.
 For more information about an error, try `rustc --explain E0277`.

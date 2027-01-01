@@ -12,6 +12,6 @@ error[E0277]: [CGP-E001] the abstract type `Credential` of `HasCredentialType` i
                │ └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `App`
                │   └─ [CGP-E113] the abstract type `Credential` of `HasCredentialType` is not bound on `App`
                └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `App` (*)
-   = help: import `crate::credential_type_provider::Credential`, and write `type Credential = ..;` in the wiring of `App`
+   = help: import `crate::credential_type_provider::Credential`, and write `type Credential = ..;` in the wiring of `App`, before its entries
 
 For more information about this error, try `rustc --explain E0277`.

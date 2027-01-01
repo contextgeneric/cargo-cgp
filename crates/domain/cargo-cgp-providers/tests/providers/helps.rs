@@ -66,14 +66,15 @@ fn a_type_wired_as_a_provider_has_its_statement() {
     };
     assert_eq!(
         fix_help_messages(&[app_cause(wired(None))]),
-        ["write `type Scalar = f64;` in place of the entry"]
+        ["write `type Scalar = f64;` in place of the entry, before all others"]
     );
     assert_eq!(
         fix_help_messages(&[app_cause(wired(Some(
             "crate::scalar_type_provider::Scalar"
         )))]),
         [
-            "import `crate::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry"
+            "import `crate::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of \
+             the entry, before all others"
         ]
     );
 }

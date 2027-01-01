@@ -8,6 +8,6 @@ error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bo
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `HasScalarType` for `NoScalar`
              └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `NoScalar`
-   = help: import `crate::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `NoScalar`
+   = help: import `crate::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `NoScalar`, before its entries
 
 For more information about this error, try `rustc --explain E0277`.

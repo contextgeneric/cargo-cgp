@@ -213,6 +213,8 @@ fn unbound(name: &str, key: &str, import: Option<&str>) -> Leaf {
 // Property: an unbound type gets the statement that binds it in place of an entry, with the import
 //   that it needs in front. Several types on one context share one help, which names each import
 //   once, and a component beside them keeps its own.
+// Concern: the macro accepts no statement after an entry, and its error there names neither.
+// Handled: the help says that the statement stands before the entries, as that on `open` does.
 #[test]
 fn unbound_types_share_one_help_with_their_imports() {
     let scalar = || unbound("Scalar", "Scalar", Some("crate::keys::Scalar"));
@@ -221,11 +223,14 @@ fn unbound_types_share_one_help_with_their_imports() {
     };
     assert_eq!(
         helps(vec![scalar()]),
-        ["import `crate::keys::Scalar`, and write `type Scalar = ..;` in the wiring of `App`"]
+        [
+            "import `crate::keys::Scalar`, and write `type Scalar = ..;` in the wiring of `App`, \
+          before its entries"
+        ]
     );
     assert_eq!(
         helps(vec![unbound("Unit", "Length", None)]),
-        ["write `type Length = ..;` in the wiring of `App`"]
+        ["write `type Length = ..;` in the wiring of `App`, before its entries"]
     );
     let other = Leaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
@@ -237,7 +242,7 @@ fn unbound_types_share_one_help_with_their_imports() {
         helps(vec![scalar(), other, unbound("Unit", "Length", None)]),
         [
             "import `crate::keys::Scalar`, and write `type Scalar = ..;` and `type Length = ..;` \
-             in the wiring of `App`",
+             in the wiring of `App`, before its entries",
             "wire `GreeterComponent` to a provider in the wiring of `App`",
         ]
     );
@@ -246,7 +251,7 @@ fn unbound_types_share_one_help_with_their_imports() {
         helps(vec![label("@Label.u32"), label("@Label.u64")]),
         [
             "import `crate::keys::Label`, and write `type @Label.u32 = ..;` and \
-          `type @Label.u64 = ..;` in the wiring of `App`"
+          `type @Label.u64 = ..;` in the wiring of `App`, before its entries"
         ]
     );
 }
@@ -262,7 +267,7 @@ fn two_types_of_one_name_are_imported_under_different_names() {
         fix_help_messages(&causes),
         [
             "import `crate::a::Scalar` and `crate::b::Scalar` under different names, and write a \
-          `type` statement for each type in the wiring of `App`"
+          `type` statement for each type in the wiring of `App`, before its entries"
         ]
     );
 }

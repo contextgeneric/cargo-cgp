@@ -11,6 +11,6 @@ error[E0277]: [CGP-E002] the abstract type `Error` of `HasErrorType` is not boun
              │ └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
              └─ [CGP-E102] provider trait impl `TryComputer<(), (_, _)>` with context `App` for provider `Promote<Add>`
                └─ [CGP-E101] consumer trait impl `HasErrorType` for `App` (*)
-   = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`
+   = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`, before its entries
 
 For more information about this error, try `rustc --explain E0277`.
