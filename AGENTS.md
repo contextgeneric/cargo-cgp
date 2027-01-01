@@ -57,6 +57,19 @@ These rules follow from it:
 - Do not add a `help`, for a semantic error either, unless the maintainer asks for one. Where a
   message is unclear, improve the statement of the error. Remove a `help` that repeats its headline.
 
+These rules decide which constructs the code may treat in a special way:
+
+- Treat a construct that `cgp` bundles like one from any other crate. A special case in the code is
+  allowed only for CGP's core mechanics, such as the wiring tables, the provider traits, the fields,
+  the type-level lists and paths, the abstract types, and what the macros generate. A component or
+  a provider that is only written with these, as the handlers, the loggers, and the error raisers
+  are, gets none. The one exception is a higher mechanism of CGP that such a construct enables, as
+  `#[handle_error]` is by `CanRaiseError`.
+- A construct counts as core when it was designed to make a feature of CGP work, and not because of
+  the crate that holds it.
+- Recognize a component by its definition or its form, and not by its name, so that a component of
+  a program is explained as well as one of `cgp`.
+
 ## Task guides
 
 Each kind of task has a guide that holds its rules. Read the guide before the task, and for a task

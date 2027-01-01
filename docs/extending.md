@@ -101,7 +101,10 @@ so it shows every part:
 6. **Recognize it.** A provider of `LeafCaseClassifier` returns the cause for the requirements that
    it explains, as in [`leaf_cases.rs`](../crates/domain/cargo-cgp-errors/src/leaf_cases.rs). Add it
    to the list in [`leaf.rs`](../crates/rustc/cargo-cgp-rustc-context/src/leaf.rs) of the compiler's
-   context. An existing case of the domain can also return the new cause.
+   context. An existing case of the domain can also return the new cause. A component that a program
+   defines fails for the same reasons as one that ships with `cgp`, so recognize a component by its
+   definition or its form rather than by its name. [AGENTS.md](../AGENTS.md#what-the-tool-is-for)
+   says which constructs may have a special case.
 7. **Test it.** Besides the tests of your own crate, the tests of `cargo-cgp-wording-wiring` cover
    every cause. They fail until the new one joins the leaves in `clear_fix.rs` or
    `leaf_operations.rs`, and its code the list in `codes.rs`.
