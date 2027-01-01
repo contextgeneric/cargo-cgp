@@ -55,11 +55,11 @@ assert_eq!(
 
 It also finds this cause. `CanNameSourceCause` tells such a source from any other type that lacks a
 trait, and finds the fixes that hold for it: whether the program can implement the trait, which
-trait formats the source, and how the program routes its errors now. A `Box` can lack the trait only
-because the error in it does, and then the cause names that error. It asks its context for the facts
-about the program that it needs, such as the entries of its wiring. The compiler side of `cargo-cgp`
-answers them, so this crate never sees a compiler type. Each kind of cause is a plain struct, and a
-context chooses the provider that words it.
+trait formats the source, and how the program routes its errors now. Where nothing raises the error,
+a `Box` that lacks the trait because of the error in it is not blamed: the cause names that error.
+It asks its context for the facts about the program that it needs, such as the entries of its
+wiring. The compiler side of `cargo-cgp` answers them, so this crate never sees a compiler type.
+Each kind of cause is a plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifySource` is the case for this one, as
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.
