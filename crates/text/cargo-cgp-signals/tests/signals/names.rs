@@ -2,7 +2,8 @@
 
 use cargo_cgp_signals::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
-    names_component, overflow_requirement_in_text, required_trait_name, unresolved_type_in_text,
+    names_component, overflow_requirement_in_text, required_trait_name, required_trait_path,
+    unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -17,21 +18,28 @@ fn reads_the_rest_of_an_overflow_message() {
 }
 
 // Property: for all contexts `C`, module paths `m`, traits `T`, and arguments `A`, the trait of
-//   `C: m::T<A>` is `T`, and a requirement without a bound has none (`required_trait_name`'s doc).
+//   `C: m::T<A>` is `T` with the path `m::T`, and a requirement without a bound has neither (the
+//   docs of `required_trait_name` and `required_trait_path`).
 #[test]
 fn reads_the_trait_of_an_overflowing_requirement() {
-    for (requirement, name) in [
-        ("Person: CanGreet", Some("CanGreet")),
-        ("Person: greeting::CanGreet", Some("CanGreet")),
-        ("App: CanShow<u32>", Some("CanShow")),
+    for (requirement, name, path) in [
+        ("Person: CanGreet", Some("CanGreet"), Some("CanGreet")),
+        (
+            "Person: greeting::CanGreet",
+            Some("CanGreet"),
+            Some("greeting::CanGreet"),
+        ),
+        ("App: CanShow<u32>", Some("CanShow"), Some("CanShow")),
         // The paths of the context and of an argument are not the trait's.
         (
             "app::App: greeting::CanShow<shapes::Rectangle>",
             Some("CanShow"),
+            Some("greeting::CanShow"),
         ),
-        ("<App as HasScalarType>::Scalar", None),
+        ("<App as HasScalarType>::Scalar", None, None),
     ] {
         assert_eq!(required_trait_name(requirement), name, "{requirement}");
+        assert_eq!(required_trait_path(requirement), path, "{requirement}");
     }
 }
 

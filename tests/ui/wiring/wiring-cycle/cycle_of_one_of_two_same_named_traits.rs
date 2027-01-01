@@ -4,10 +4,9 @@
 //! wired well, and the call does not mean it. rustc's message has the path of the trait.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E020
 
 use cgp::core::component::UseContext;
 use cgp::prelude::*;

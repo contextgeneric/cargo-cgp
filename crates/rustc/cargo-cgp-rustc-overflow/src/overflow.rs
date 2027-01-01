@@ -4,12 +4,12 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_check_anchors::check_entry_obligation;
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, trait_name};
 use cargo_cgp_rustc_method_calls::method_calls_at;
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_rustc_wired_types::is_context_adt;
-use cargo_cgp_signals::required_trait_name;
+use cargo_cgp_signals::required_trait_path;
 use cargo_cgp_wiring_overflow::WiringOverflow;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt as _};
@@ -61,15 +61,16 @@ impl<'tcx> OverflowExplainer {
 }
 
 /// The consumer obligation of the method call at `primary_span`, when the call's consumer trait is
-/// the one `requirement` (`Context: Trait<…>`) names. The context is read off the
-/// receiver, and the consumer's parameters from the argument types the expression typer reads. The
-/// first call at the span that gives such an obligation decides.
+/// the one `requirement` (`Context: Trait<…>`) names by its path, as the compiler prints it.
+/// Another trait can have the same name and the same method. The context is read off the receiver,
+/// and the consumer's parameters from the argument types the expression typer reads. The first call
+/// at the span that gives such an obligation decides.
 fn call_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,
     requirement: &str,
 ) -> Option<ty::PolyTraitClause<'tcx>> {
-    let name = required_trait_name(requirement)?;
+    let path = required_trait_path(requirement)?;
     for call in method_calls_at(tcx, &[primary_span]) {
         let Some(context) = receiver_context(tcx, call.receiver) else {
             continue;
@@ -78,7 +79,7 @@ fn call_obligation<'tcx>(
             continue;
         }
         for (trait_did, method_did, kind) in traits_with_method(tcx, call.method) {
-            if kind != CallTrait::Consumer || tcx.item_name(trait_did).as_str() != name {
+            if kind != CallTrait::Consumer || trait_name(tcx, trait_did) != path {
                 continue;
             }
             if let Some(top) = seed_from_call(

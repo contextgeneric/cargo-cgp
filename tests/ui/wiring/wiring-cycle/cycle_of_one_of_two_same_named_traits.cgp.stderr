@@ -1,7 +1,9 @@
-error[E0275]: overflow evaluating the requirement `App: second::CanGreet`
-  --> src/main.rs:50:9
+error[E0275]: [CGP-E020] the wiring for the consumer trait `second::CanGreet` on context `App` never resolves, because the lookup leads back to itself
+  --> src/main.rs:49:9
    |
-50 |     App.greet();
+49 |     App.greet();
    |         ^^^^^
+   |
+   = help: wire a provider in place of `UseContext`, which provides `second::Greeter` for `App` by requiring `second::CanGreet` on `App` again
 
 For more information about this error, try `rustc --explain E0275`.
