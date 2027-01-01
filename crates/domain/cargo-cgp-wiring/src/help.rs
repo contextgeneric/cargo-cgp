@@ -10,9 +10,8 @@ use crate::{MissingRedirectWiring, MissingWiring, RoutingHint, TypeStatement};
 
 /// Helps with a component that the context does not wire.
 ///
-/// A component whose entries no lookup reaches gets the statement that leads to them, and no advice
-/// to wire its key. The statement redirects the key, so an entry of the key would conflict with
-/// it.
+/// A component whose entries no lookup reaches gets the statement that leads to them, without the
+/// advice to wire its key. The statement redirects that key, so an entry for it would conflict.
 #[cgp_impl(new HelpMissingWiring)]
 impl CauseHelper<MissingWiring> {
     fn cause_helps(&self, cause: &MissingWiring) -> Vec<Help> {

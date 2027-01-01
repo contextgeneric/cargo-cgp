@@ -144,8 +144,8 @@ fn entries_under_the_key_lack_open_beside_no_join() {
     }
 }
 
-// Property: entries under a key with arguments lack `open` for that key alone, and not for one with
-//   other arguments.
+// Property: entries under a key with arguments lack `open` for exactly that key. The same component
+//   with other arguments gets no statement.
 #[test]
 fn the_arguments_of_a_key_decide() {
     check_route("Keyed", "TagComponent<String>", Some(RoutingHint::Open));

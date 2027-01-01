@@ -49,11 +49,11 @@ fn unreached(component: &str, routing: Option<RoutingHint>) -> Leaf {
     })
 }
 
-// Property: a component whose entries lack a statement gets the help on the statement alone, and
-//   one without such entries the help to wire it. Two components that lack one namespace join share
-//   one help (the error-code catalog's `CGP-E113`).
-// Concern: both statements redirect the key, so an entry of the key beside one of them conflicts
-//   with it.
+// Property: a component whose entries lack a statement gets the help on that statement alone. A
+//   component without such entries gets the help to wire it. Two components that lack one namespace
+//   join share one help (the error-code catalog's `CGP-E113`).
+// Concern: both statements redirect the key of the component, so an entry for the key conflicts
+//   with either one.
 #[test]
 fn a_missing_statement_takes_the_place_of_the_entry() {
     use RoutingHint::{JoinNamespace, Open};
@@ -75,8 +75,8 @@ fn a_missing_statement_takes_the_place_of_the_entry() {
     assert_eq!(helps(vec![raiser(), greeter()]), [open, wire]);
 }
 
-// Property: an abstract type whose entries lack a statement gets the help on that statement alone,
-//   and no `type` statement. A near miss is still named before it.
+// Property: an abstract type whose entries lack a statement gets the help on that statement,
+//   without the one on a `type` statement. A near miss is still named first.
 #[test]
 fn a_missing_statement_takes_the_place_of_the_type_statement() {
     let mut leaf = unbound("Label", "Label", Some("crate::keys::Label"));

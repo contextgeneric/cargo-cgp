@@ -4,8 +4,8 @@
 //! `App` wires `@EncoderComponent.Foo`, `@EncoderComponent.Bar`, and `@EncoderComponent.FooBar`.
 //! The component reaches these entries only through the redirect that `open` adds, so no lookup
 //! reaches them. `check_components!` on `EncoderComponent: FooBar` fails. The tool reports "missing
-//! wiring for `EncoderComponent` on `App`", with a help to add `open EncoderComponent;`. It gives
-//! no help to wire the component, since that entry would conflict with the `open` statement.
+//! wiring for `EncoderComponent` on `App`", with a help to add `open EncoderComponent;`. It does
+//! not propose to wire the component, since that entry would conflict with the `open` statement.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

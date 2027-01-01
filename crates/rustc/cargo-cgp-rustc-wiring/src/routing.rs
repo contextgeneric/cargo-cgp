@@ -25,8 +25,8 @@ impl<'tcx> RegisteredPathFinder {
 }
 
 /// The impls of `DefaultNamespace` for the component whose key is `marker`, whatever arguments the
-/// key has. Each is an entry of the namespace: a redirect to a path, or a default provider. A
-/// `marker` that is no struct has none.
+/// key has. Each one is an entry of the namespace, which redirects to a path or names a default
+/// provider. A type that no crate declares, such as a primitive, has none.
 fn registrations<'tcx>(tcx: TyCtxt<'tcx>, marker: Ty<'tcx>) -> impl Iterator<Item = DefId> {
     let marker_def = marker.ty_adt_def().map(|def| def.did());
     let namespace = find_cgp_trait(tcx, DEFAULT_NAMESPACE_TRAIT, CGP_COMPONENT_CRATE);

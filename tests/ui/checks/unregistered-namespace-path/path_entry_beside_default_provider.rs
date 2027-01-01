@@ -2,9 +2,9 @@
 //! component with a default provider in `DefaultNamespace`.
 //!
 //! `UnitTypeProviderComponent` registers the path `@app.types` in `DefaultNamespace`, which `App`
-//! does not join, so no lookup reaches its entry there. Joining the namespace is no fix here:
-//! `GreetHello` is the provider of `GreeterComponent` in it, so the join would conflict with the
-//! entry of `App` for that key. The help therefore binds the missing type alone.
+//! does not join, so no lookup reaches its entry there. Joining the namespace would not work. It
+//! holds `GreetHello` as the default provider of `GreeterComponent`, which `App` wires itself, so
+//! the two would conflict. The help therefore binds the missing type alone.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 

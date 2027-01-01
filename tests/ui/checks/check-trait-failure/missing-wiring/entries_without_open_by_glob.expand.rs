@@ -1,10 +1,10 @@
 #![feature(prelude_import)]
 //! Entries without `open`, for a component and an abstract type that a glob import brings in.
 //!
-//! `App` wires `@GraderComponent.Essay` and `@MarkTypeProviderComponent.Essay`. The keys come from
-//! another crate, by a glob import of its module `grades`. Both components reach these entries only
-//! through the redirect that `open` adds, so no lookup reaches them. After a glob import, the
-//! compiler prints each key with its path, and not by its name alone.
+//! `App` wires `@GraderComponent.Essay` and `@MarkTypeProviderComponent.Essay`. Both keys come from
+//! another crate, whose module `grades` is imported with a glob. The components reach the entries
+//! only through the redirect that `open` adds, so no lookup reaches them. After a glob import, the
+//! compiler prints each key with its path, so the printed key differs from the component's name.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

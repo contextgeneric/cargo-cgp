@@ -22,8 +22,8 @@ pub trait CanFindRegisteredPath {
     fn registered_path(&self, key: Ty) -> Option<String>;
 
     /// Whether `DefaultNamespace` has an entry for the component whose key is `key`, whatever
-    /// arguments the key has: a path to look it up under, or a default provider. A context that
-    /// joins the namespace can then have no entry for that key.
+    /// arguments the key has. The entry is a path to look the component up under, or a default
+    /// provider. A context that joins the namespace cannot wire such a key itself.
     fn is_registered(&self, key: Ty) -> bool;
 }
 
@@ -35,8 +35,8 @@ pub trait CanFindRegisteredPath {
 /// `None` when `component` is no struct, as every component's key is one.
 ///
 /// An entry is under the component's own key when its path starts with that type, however the
-/// compiler prints it. An entry of another component of the same name is not, and neither is one
-/// that gives the key other arguments, be it in a lifetime alone.
+/// compiler prints it. An entry of another component with the same name does not count. Neither
+/// does one whose key has other arguments, even when only a lifetime differs.
 ///
 /// Precondition: `table` has no entry for the component, and that of [`CanDescribeKey`], which
 /// prints the keys.
