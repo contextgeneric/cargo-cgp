@@ -1,24 +1,24 @@
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:31:9
+  --> src/main.rs:30:9
    |
-31 |         Missing: ShowNested,
+30 |         Missing: ShowNested,
    |         ^^^^^^^ not found in this scope
    |
 help: you might be missing a type parameter
    |
-31 |         Missing<Missing>: ShowNested,
+30 |         Missing<Missing>: ShowNested,
    |                +++++++++
 
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:31:9
+  --> src/main.rs:30:9
    |
-31 |         Missing: ShowNested,
+30 |         Missing: ShowNested,
    |         ^^^^^^^ not found in this scope
 
 error[E0275]: overflow evaluating the requirement `App: CanShow<u8>`
-  --> src/main.rs:36:9
+  --> src/main.rs:35:9
    |
-36 |     App.show(&1u8);
+35 |     App.show(&1u8);
    |         ^^^^
    |
    = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`ui`)

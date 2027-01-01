@@ -8,6 +8,7 @@ use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
+use crate::open_entries::{bound_delegate_beside_error, with_delegates_beside_error};
 use crate::{
     match_impl, matched_impl, resolve_fixed_projections, unknowns_to_placeholders,
     written_order_clauses,
@@ -18,6 +19,11 @@ use crate::{
 /// obligation as a terminal leaf). The impl is the one that [`matched_impl`] chooses, whose
 /// predicates are then instantiated and normalized. `Some(vec![])` means an impl matched but
 /// carries no trait-clause `where` obligations.
+///
+/// Postcondition: where a table has an entry whose key does not resolve, a clause on the provider
+/// that the table gives names the one of [`delegate_beside_error`](crate::delegate_beside_error),
+/// and not an unknown. A provider that is unknown would match the delegation blanket, and the walk
+/// would take that for a wiring that leads back to itself.
 pub fn impl_where_obligations<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
@@ -46,6 +52,12 @@ pub fn impl_where_obligations<'tcx>(
         ));
     }
     let _ = ocx.try_evaluate_obligations();
+    for clause in &raw {
+        let clause = clause.skip_norm_wip();
+        if let Some([delegate, provider]) = bound_delegate_beside_error(&ocx, clause) {
+            let _ = ocx.eq(&ObligationCause::dummy(), param_env, delegate, provider);
+        }
+    }
 
     let clauses = raw.into_iter();
     Some(
@@ -72,6 +84,9 @@ pub fn impl_where_obligations<'tcx>(
 ///   inference variables, so the blocking bound is ambiguous rather than false and the solver
 ///   commits to the sole impl and reads off its fixed output; the next stage's input is then the
 ///   concrete type that carries the real cause rather than an unknowable `_`.
+/// - A look-up of a provider beside an entry whose key does not resolve is replaced by the
+///   provider, the one of [`delegate_beside_error`](crate::delegate_beside_error), since the solver
+///   would leave it open.
 /// - The clause is normalized.
 /// - The inference variables left after solving, a parameter the impl match left unconstrained,
 ///   become rigid placeholders, so the walk still descends the stage instead of hiding every cause
@@ -79,7 +94,8 @@ pub fn impl_where_obligations<'tcx>(
 ///   being reported, as for the unknown input of a call that the walk starts from.
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
-/// stray inference variables, the common concrete-input case.
+/// stray inference variables, the common concrete-input case, and the look-up step nothing in a
+/// program whose keys resolve.
 pub fn read_where_clause<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     clause: Unnormalized<'tcx, ty::Clause<'tcx>>,
@@ -90,6 +106,7 @@ pub fn read_where_clause<'tcx>(
         tcx,
         infcx.deeply_resolve_ignoring_regions(clause.skip_norm_wip()),
     );
+    let pre = with_delegates_beside_error(ocx, pre);
     let clause: ty::Clause<'tcx> = ocx.normalize(
         &ObligationCause::dummy(),
         ty::ParamEnv::empty(),

@@ -3,11 +3,11 @@
 
 use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
 use cargo_cgp_rustc_solver::{has_instance, impl_accepts};
-use cargo_cgp_rustc_testing::{definition_of, with_tcx};
+use cargo_cgp_rustc_testing::{bound_on, definition_of, with_expanded_tcx, with_tcx};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Upcast as _};
 
-use crate::rustc_solver::support::{obligation, trait_named, with_subject};
+use crate::rustc_solver::support::{ReaderCx, obligation, trait_named, with_subject};
 
 /// `Store` is priced by an impl of its own, and any other type by the impl for a parameter. Nothing
 /// is `IsLost`. The impls of the other traits have no bound, a lifetime, a bound over every
@@ -139,6 +139,85 @@ fn a_bound_of_an_open_type_may_hold_a_lifetime() {
         assert!(traits.contains(&trait_named(cx.tcx, "HasEntry")));
         assert!(traits.contains(&trait_named(cx.tcx, "IsRead")));
     });
+}
+
+/// A component of each kind, with three contexts. `Lost` is a key that nothing declares, in the
+/// table of each context and in the nested table `Shows`. `Other` has the unresolved key alone.
+const WIRED_BESIDE_ERROR: &str = "use cgp::prelude::*;
+    use cgp::core::component::RedirectLookup;
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_impl(new GreetHello)]
+    impl Greeter { fn greet(&self) {} }
+    #[cgp_component(Shower)]
+    #[derive_delegate(UseDelegate<T>)]
+    pub trait CanShow<T> { fn show(&self, value: &T); }
+    #[cgp_impl(new ShowAny)]
+    impl<T> Shower<T> { fn show(&self, value: &T) {} }
+    pub struct App;
+    delegate_components! { App {
+        Lost: GreetHello,
+        GreeterComponent: GreetHello,
+        @app.greeter: GreetHello,
+        ShowerComponent: UseDelegate<new Shows { Lost: ShowAny, u8: ShowAny }>,
+    } }
+    pub struct Other;
+    delegate_components! { Other { Lost: GreetHello } }
+    pub struct ShowByte;
+    pub struct Opened;
+    delegate_components! { Opened {
+        open ShowerComponent;
+        @ShowerComponent.Lost: ShowAny,
+        @ShowerComponent.u8: ShowByte,
+        @ShowerComponent.u16: ShowAny,
+    } }
+";
+
+// Property: the bounds of the impl that looks a provider up name that provider, also beside an
+//   unresolved key of the table, and the error type where the table has no entry for the lookup.
+// Relies on: the properties of `delegate_beside_error`, whose cases are not repeated here.
+// Concern: the key of a component with parameters is an associated type, the path with the
+//   parameters behind it, which could fit every entry while it is not reduced.
+// Handled: the look-up is normalized before its entries are compared.
+// Reaches: each type is one of the three whose impl reads a table, and the clause on the provider
+//   is the one of the provider trait itself.
+#[test]
+fn a_lookup_names_its_provider_beside_an_unresolved_key() {
+    for (provider_trait, types, provider) in [
+        ("Greeter", "App, App", "GreetHello"),
+        ("Greeter", "Other, Other", "{type error}"),
+        (
+            "Greeter",
+            "RedirectLookup<App, Path!(@app.greeter)>, App",
+            "GreetHello",
+        ),
+        (
+            "Shower",
+            "RedirectLookup<Opened, Path!(@ShowerComponent)>, Opened, u8",
+            "ShowByte",
+        ),
+        (
+            "Shower",
+            "RedirectLookup<Opened, Path!(@ShowerComponent)>, Opened, u32",
+            "{type error}",
+        ),
+        ("Shower", "UseDelegate<Shows>, App, u8", "ShowAny"),
+        ("Shower", "UseDelegate<Shows>, App, u16", "{type error}"),
+    ] {
+        let program = format!("{WIRED_BESIDE_ERROR}pub type Asked = ({types});");
+        with_expanded_tcx(&program, |tcx| {
+            let asked = tcx.type_of(definition_of(tcx, "Asked"));
+            let asked = asked.instantiate_identity().skip_norm_wip().tuple_fields();
+            let bound = ty::Binder::dummy(bound_on(tcx, provider_trait, asked));
+            let bounds = ReaderCx { tcx }.impl_obligations(bound.upcast(tcx));
+            let trait_did = trait_named(tcx, provider_trait);
+            let named = bounds.expect("an impl").into_iter();
+            let named = named.filter(|bound| bound.def_id() == trait_did);
+            let named = named
+                .map(|bound| with_forced_trimmed_paths!(bound.self_ty().skip_binder().to_string()));
+            assert_eq!(named.collect::<Vec<_>>(), [provider], "{types}");
+        });
+    }
 }
 
 // Property: an impl takes a type at a place when some types for its own parameters give that type

@@ -1,24 +1,24 @@
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:30:9
+  --> src/main.rs:29:9
    |
-30 |         Missing: GreetHello,
+29 |         Missing: GreetHello,
    |         ^^^^^^^ not found in this scope
    |
 help: you might be missing a type parameter
    |
-30 |         Missing<Missing>: GreetHello,
+29 |         Missing<Missing>: GreetHello,
    |                +++++++++
 
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:30:9
+  --> src/main.rs:29:9
    |
-30 |         Missing: GreetHello,
+29 |         Missing: GreetHello,
    |         ^^^^^^^ not found in this scope
 
 error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:36:9
+  --> src/main.rs:35:9
    |
-36 |     App.greet();
+35 |     App.greet();
    |         ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

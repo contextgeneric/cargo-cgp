@@ -5,10 +5,9 @@
 //! to itself, so a `[CGP-E020]` would be false.
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E020
+//@quality: acceptable
+//@codes: CGP-E021
 
 use cgp::prelude::*;
 

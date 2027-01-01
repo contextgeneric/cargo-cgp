@@ -9,15 +9,13 @@ help: import the abstract type
 13 + use cgp::core::error::error_type_provider::Error;
    |
 
-error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because the lookup leads back to itself
+error[E0275]: overflow evaluating the requirement `<App as cgp::prelude::HasErrorType>::Error == _`
   --> src/main.rs:39:9
    |
 39 |     App.greet().unwrap();
    |         ^^^^^
-   |
-   = help: wire the component to a provider that does not require the consumer trait it provides
 
-error[E0275]: overflow evaluating the requirement `<App as cgp::prelude::HasErrorType>::Error == _`
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
   --> src/main.rs:39:9
    |
 39 |     App.greet().unwrap();

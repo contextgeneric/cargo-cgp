@@ -1,24 +1,24 @@
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:47:9
+  --> src/main.rs:46:9
    |
-47 |         Missing: first::GreetHello,
+46 |         Missing: first::GreetHello,
    |         ^^^^^^^ not found in this scope
    |
 help: you might be missing a type parameter
    |
-47 |         Missing<Missing>: first::GreetHello,
+46 |         Missing<Missing>: first::GreetHello,
    |                +++++++++
 
 error[E0425]: cannot find type `Missing` in this scope
-  --> src/main.rs:47:9
+  --> src/main.rs:46:9
    |
-47 |         Missing: first::GreetHello,
+46 |         Missing: first::GreetHello,
    |         ^^^^^^^ not found in this scope
 
 error[E0275]: overflow evaluating the requirement `App: second::CanGreet`
-  --> src/main.rs:52:9
+  --> src/main.rs:51:9
    |
-52 |     App.greet();
+51 |     App.greet();
    |         ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

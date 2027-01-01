@@ -9,13 +9,11 @@ help: you might be missing a type parameter
 46 |             Missing<Missing>: ShowAny,
    |                    +++++++++
 
-error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because the lookup leads back to itself
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
   --> src/main.rs:53:9
    |
 53 |     App.greet();
    |         ^^^^^
-   |
-   = help: wire the component to a provider that does not require the consumer trait it provides
 
 Some errors have detailed explanations: E0275, E0425.
 For more information about an error, try `rustc --explain E0275`.

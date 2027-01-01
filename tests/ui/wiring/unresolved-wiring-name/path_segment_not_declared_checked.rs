@@ -9,7 +9,7 @@
 //! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
 //@quality: usability
-//@codes: CGP-E020 CGP-E044
+//@codes: CGP-E044
 
 use cgp::prelude::*;
 

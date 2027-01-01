@@ -43,7 +43,8 @@ pub trait CanCheckOverflow {
     ///   far the rest leads.
     /// - **A name that does not resolve:** the type of such a name can stand for any type. So a
     ///   table with such a key has two entries for each key that it wires, and none of them answers
-    ///   a look-up of that key. The look-up of a key without an entry of its own holds there.
+    ///   a look-up of that key. The look-up of a key without an entry of its own holds there. The
+    ///   provider of a key that the table wires is known all the same, by the entry that resolves.
     ///
     /// Precondition: `obligation` holds no type that the program leaves open.
     fn overflows(&self, obligation: Obligation) -> bool;
