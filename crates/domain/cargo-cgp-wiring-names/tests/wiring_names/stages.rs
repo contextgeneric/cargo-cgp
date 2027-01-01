@@ -9,8 +9,6 @@ use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
     EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, Stage, StageComponent,
-    UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
-    UnprovableRequirementReaderComponent,
 };
 use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, MissingMarkerImpl};
@@ -27,23 +25,20 @@ use cargo_cgp_wiring_names::{
     PlanKeyNamesNoComponent, PlanMisspelledKey, PlanMisspelledTypeName, PlanPathTypeNotDeclared,
     PlanProviderNotDeclared, PlanStatementOnOtherKey, PlanTypeNotImported, ProviderHeader,
     ProviderNotDeclared, StatementKey, StatementOnOtherKey, StatementOnOtherKeyStage,
-    TypeNotImported, UnresolvedWiringName, UnresolvedWiringOverflowStage,
+    TypeNotImported, UnresolvedWiringName,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 
-/// A context that runs the stages, and counts the fact contexts that it builds and the times that
-/// it copies its requirements.
+/// A context that runs the stages, and counts the fact contexts that it builds.
 #[derive(HasField, Default)]
 struct TestEmitter {
-    unprovable: Vec<UnprovableRequirement>,
     early_headers: Vec<&'static str>,
     reported_headers: Vec<&'static str>,
     missing_marker_impls: Vec<MissingMarkerImpl>,
     built: Cell<usize>,
-    copied: Cell<usize>,
 }
 
 /// Gives the program that the handle holds, which stands for the compiler's.
@@ -54,15 +49,6 @@ impl<'a> FactCxBuilder<'a, &'static NamesCx> for TestEmitter {
     fn fact_cx(&'a self, handle: &'static NamesCx) -> NamesCx {
         self.built.set(self.built.get() + 1);
         handle.clone()
-    }
-}
-
-/// Gives the requirements that the context holds.
-#[cgp_impl(new CopyRequirements)]
-impl UnprovableRequirementReader for TestEmitter {
-    fn unprovable_requirements(&self) -> Vec<UnprovableRequirement> {
-        self.copied.set(self.copied.get() + 1);
-        self.unprovable.clone()
     }
 }
 
@@ -84,11 +70,9 @@ delegate_components! {
         SpanTypeProviderComponent: UseType<At>,
         DiagnosticReaderComponent: ReadTestDiag,
         FactCxBuilderComponent: CountNamesCx,
-        UnprovableRequirementReaderComponent: CopyRequirements,
         EarlyHeaderReaderComponent: CopyHeaders,
         StageComponent: FirstTake<Product![
             DerivedComponentNameStage,
-            UnresolvedWiringOverflowStage,
             StatementOnOtherKeyStage,
             ConsumerTraitAsKeyStage,
         ]>,
@@ -173,7 +157,6 @@ fn diag(code: u32, message: &'static str) -> TestDiag<At> {
 const MISSING_GENERICS: &str = "missing generics for struct `GreeterComponent`";
 const UNMARKED: &str = "the trait bound `GreetHello: IsProviderFor<GreeterComponent<u32>, C>` is \
                         not satisfied";
-const OVERFLOW: &str = "overflow evaluating the requirement `Person: CanGreet<u32>`";
 
 // Property: each stage reports its own mistake.
 // Relies on: the tests of the decisions, and the wording's in `wording.rs`.
@@ -338,27 +321,5 @@ fn an_error_outside_the_gate_asks_no_fact() {
         let mut emitter = TestEmitter::default();
         assert_eq!(emitter.run_stage(handle, &diag), None, "{why}");
         assert_eq!(emitter.built.get(), built, "{why}");
-    }
-}
-
-// Property: an overflow on a recorded requirement is dropped, also without a handle, and another
-//   code on the same text is left, without a copy of the requirements.
-#[test]
-fn only_an_overflow_follows_from_a_wrong_name() {
-    for (code, context, expected, copied) in [
-        (275, "Person", Some(Claim::Drop), 1),
-        (275, "Robot", None, 1),
-        (277, "Person", None, 0),
-    ] {
-        let mut emitter = TestEmitter {
-            unprovable: vec![UnprovableRequirement {
-                context: UnprovableContext::Exactly(context.to_owned()),
-                required: "CanGreet".to_owned(),
-            }],
-            ..TestEmitter::default()
-        };
-        let claim = emitter.run_stage(None, &diag(code, OVERFLOW));
-        assert_eq!(claim, expected, "E0{code} beside an entry of `{context}`");
-        assert_eq!(emitter.copied.get(), copied, "E0{code}");
     }
 }

@@ -1,0 +1,7 @@
+error[E0275]: overflow evaluating the requirement `App: CanShow<u8>`
+  --> src/main.rs:41:17
+   |
+41 |     Shared(App).show(&1u8);
+   |                 ^^^^
+
+For more information about this error, try `rustc --explain E0275`.

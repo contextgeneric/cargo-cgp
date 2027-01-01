@@ -5,6 +5,7 @@
 
 // The compiler's internal libraries come from the sysroot through `rustc_private`. The crate that
 // holds them all is `rustc_driver`, which a test of this crate needs to link.
+extern crate rustc_data_structures;
 extern crate rustc_driver as _;
 extern crate rustc_middle;
 
@@ -12,5 +13,5 @@ mod context;
 
 pub use context::{
     RecognizeContextAdt, RecognizeLocalAdt, carries_wiring, is_context_adt, is_local_adt,
-    is_provider_struct,
+    is_provider_struct, wired_types,
 };

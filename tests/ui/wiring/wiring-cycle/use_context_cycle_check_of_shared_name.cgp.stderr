@@ -1,0 +1,9 @@
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanRun` on context `App` never resolves, because the lookup leads back to itself
+  --> src/main.rs:30:9
+   |
+30 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: wire a provider in place of `UseContext`, which provides `Runner` for `App` by requiring `CanRun` on `App` again
+
+For more information about this error, try `rustc --explain E0275`.

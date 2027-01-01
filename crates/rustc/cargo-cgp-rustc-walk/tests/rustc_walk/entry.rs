@@ -42,6 +42,8 @@ const SHOP: &str = "
     }
     delegate_components! { <'a> Lent<'a> { ShowerComponent: ShowPlain } }
     delegate_components! { <T> Held<T> { ShowerComponent: ShowPlain } }
+    pub struct Rented<'a>(pub &'a u8);
+    delegate_components! { <'a> Rented<'a> { ShowerComponent: ShowLoop } }
 ";
 
 /// The requirement that the first of `types` implements the trait `name` for the others.
@@ -122,7 +124,7 @@ fn no_walk_starts_at_a_type_parameter() {
         let cx = WalkCx { tcx };
         let consumer = clause(tcx, "CanShow", &[held, byte]);
         assert_eq!(cx.resolve_leaves(consumer), None);
-        assert_eq!(cx.walk_overflow(consumer), None);
+        assert_eq!(cx.walk_overflow(consumer, held), None);
         let of_provider = clause(tcx, "Shower", &[provider, held, byte]);
         assert_eq!(cx.resolve_provider_leaves(of_provider, held), None);
     });
@@ -139,7 +141,7 @@ fn a_walk_that_never_ends_says_why() {
         let cx = WalkCx { tcx };
         with_forced_trimmed_paths!({
             let endless = clause(tcx, "CanShow", &[app, looped]);
-            let reason = cx.walk_overflow(endless);
+            let reason = cx.walk_overflow(endless, app);
             assert!(
                 matches!(
                     reason,
@@ -148,8 +150,35 @@ fn a_walk_that_never_ends_says_why() {
                 "{reason:?}"
             );
             assert_eq!(cx.resolve_leaves(endless), None);
-            assert_eq!(cx.walk_overflow(clause(tcx, "CanShow", &[app, byte])), None);
+            assert_eq!(
+                cx.walk_overflow(clause(tcx, "CanShow", &[app, byte]), app),
+                None
+            );
         });
+    });
+}
+
+// Property: a walk says why also for a requirement that holds a lifetime parameter.
+// Concern: the compiler counts a lifetime parameter as a parameter, and no walk starts at a type
+//   parameter.
+// Handled: the lifetimes are erased before the question.
+#[test]
+fn a_lifetime_parameter_does_not_stop_the_walk() {
+    with_subject(SHOP, "Subject<'a> = (Rented<'a>, Loop)", |tcx, types, _| {
+        let [rented, looped] = types.tuple_fields()[..] else {
+            panic!("the alias has two types");
+        };
+        let cx = WalkCx { tcx };
+        let reason = with_forced_trimmed_paths!(
+            cx.walk_overflow(clause(tcx, "CanShow", &[rented, looped]), rented)
+        );
+        assert!(
+            matches!(
+                reason,
+                Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { .. }))
+            ),
+            "{reason:?}"
+        );
     });
 }
 

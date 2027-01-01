@@ -17,13 +17,13 @@ use cargo_cgp_wiring_names::{
     ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
     KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
     NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName, ShortNameLister,
-    ShortNameListerComponent, StatementKey, StatementKeyLister, StatementKeyListerComponent,
-    StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
+    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
+    ScopeReaderComponent, ShortName, ShortNameLister, ShortNameListerComponent, StatementKey,
+    StatementKeyLister, StatementKeyListerComponent, StatementKeyRecognizer,
+    StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
+    WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
@@ -36,7 +36,7 @@ use crate::provider_header::{
     header_of_path_at, header_of_provider_at, marked_key, provider_header_at,
 };
 use crate::scope::module_imports;
-use crate::slot::{name_slots_at, other_entry, written_key};
+use crate::slot::{has_other_entry, name_slots_at, written_key};
 use crate::statement_key::statement_keys_at;
 use crate::use_place::use_place;
 
@@ -94,8 +94,8 @@ impl<'tcx> WrittenKeyReader {
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId})]
 impl<'tcx> OtherEntryFinder {
-    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
-        other_entry(self.tcx(), impl_did, item)
+    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool {
+        has_other_entry(self.tcx(), impl_did, item)
     }
 }
 

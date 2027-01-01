@@ -2,11 +2,10 @@
 //! A call that needs the error type, whose `type` statement lacks the import of the short name.
 //!
 //! The output must show the error on `Error`, with the import that it lacks. `GreetHello` is
-//! right, so a `[CGP-E020]` on the call would be false. The call also gives an overflow on the
-//! type `Error` of `App`, which follows from the same name.
+//! right, so a `[CGP-E020]` on the call would be false. rustc also reports an overflow on the type
+//! `Error` of `App`, which only follows from the same name.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

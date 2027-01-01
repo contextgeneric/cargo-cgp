@@ -1,0 +1,50 @@
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:46:9
+   |
+46 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+46 |         WaverComponent: WaveHand,
+   |                      +
+help: you might be missing a type parameter
+   |
+46 |         WaverComponen<WaverComponen>: WaveHand,
+   |                      +++++++++++++++
+
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:46:9
+   |
+46 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+46 |         WaverComponent: WaveHand,
+   |                      +
+
+error[E0275]: overflow evaluating the requirement `<App as CanMake<u8>>::Output == _`
+  --> src/main.rs:52:21
+   |
+52 |     let _made = App.make(1u8);
+   |                     ^^^^
+
+error[E0275]: overflow evaluating the requirement `App: CanMake<u8>`
+  --> src/main.rs:52:21
+   |
+52 |     let _made = App.make(1u8);
+   |                     ^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

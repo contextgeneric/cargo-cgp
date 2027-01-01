@@ -12,7 +12,7 @@ use cargo_cgp_wiring_names::{
     CanListComponents as _, CanListNameSlots as _, CanListParamNames as _,
     CanListProviderNames as _, CanPrintRequirement as _, CanReadAttribute as _,
     CanReadMarkedKey as _, CanReadScope as _, CanReadWrittenKey as _,
-    CanRecognizeEditablePlace as _, NameSlot, OtherEntry,
+    CanRecognizeEditablePlace as _, NameSlot,
 };
 use rustc_span::BytePos;
 use rustc_span::def_id::DefId;
@@ -268,12 +268,12 @@ fn the_entries_of_one_macro_share_a_place() {
     );
 }
 
-// Property: another entry counts for the same type with the same arguments when it has the
-//   component as its key, or an alias of it, and for some types when an instance of both contexts
-//   exists. A joined namespace counts for some types. A key that does not resolve, one in a path,
-//   and one that is an alias of another type do not count.
+// Property: another entry counts when it has the component as its key, or an alias of it, for the
+//   same type with the same arguments. One for another instance of the type does not count, and
+//   neither does a joined namespace, a key that does not resolve, one in a path, or one that is an
+//   alias of another type.
 #[test]
-fn another_entry_counts_for_the_types_that_it_shares() {
+fn another_entry_counts_for_the_same_type_alone() {
     let items = "use cgp::prelude::*;
         use shop::{GreeterComponent, GreetHello};
         pub struct Twice;
@@ -305,18 +305,18 @@ fn another_entry_counts_for_the_types_that_it_shares() {
     with_names(items, |cx, _| {
         let greeter = definition_of(cx.tcx, "shop::GreeterComponent");
         for (context, expected) in [
-            ("Twice", OtherEntry::ForSame),
-            ("Aliased", OtherEntry::ForSame),
-            ("Counted", OtherEntry::None),
-            ("Once", OtherEntry::None),
-            ("Path", OtherEntry::None),
-            ("Joined", OtherEntry::ForSome),
-            ("Of<u8>", OtherEntry::None),
-            ("Of<u16>", OtherEntry::ForSame),
-            ("Any<T>", OtherEntry::ForSome),
-            ("Any<Vec<T>>", OtherEntry::None),
-            ("AnyJoined<Vec<T>>", OtherEntry::ForSome),
-            ("AnyJoined<u8>", OtherEntry::None),
+            ("Twice", true),
+            ("Aliased", true),
+            ("Counted", false),
+            ("Once", false),
+            ("Path", false),
+            ("Joined", false),
+            ("Of<u8>", false),
+            ("Of<u16>", true),
+            ("Any<T>", false),
+            ("Any<Vec<T>>", false),
+            ("AnyJoined<Vec<T>>", false),
+            ("AnyJoined<u8>", false),
         ] {
             let entries: Vec<DefId> = impls_of(cx, "DelegateComponent", context);
             let missing = *entries.last().expect("the context has an entry");
@@ -325,11 +325,14 @@ fn another_entry_counts_for_the_types_that_it_shares() {
             } else {
                 missing
             };
-            assert_eq!(cx.other_entry(missing, greeter), expected, "`{context}`");
+            assert_eq!(
+                cx.has_other_entry(missing, greeter),
+                expected,
+                "`{context}`"
+            );
         }
         let only = impls_of(cx, "DelegateComponent", "Twice")[0];
-        let itself = cx.other_entry(only, greeter);
-        assert_eq!(itself, OtherEntry::None, "the entry itself");
+        assert!(!cx.has_other_entry(only, greeter), "the entry itself");
     });
 }
 

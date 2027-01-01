@@ -1,0 +1,56 @@
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:54:9
+   |
+54 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:15:17
+   |
+15 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+54 |         WaverComponent: WaveHand,
+   |                      +
+help: you might be missing a type parameter
+   |
+54 |         WaverComponen<WaverComponen>: WaveHand,
+   |                      +++++++++++++++
+
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:54:9
+   |
+54 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:15:17
+   |
+15 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+54 |         WaverComponent: WaveHand,
+   |                      +
+
+error[E0275]: overflow evaluating the requirement `GreetAndPart: IsProviderFor<ParterComponent, App>`
+  --> src/main.rs:61:23
+   |
+61 |     #[check_providers(GreetAndPart)]
+   |                       ^^^^^^^^^^^^
+   |
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:60:1
+   |
+60 | / check_components! {
+61 | |     #[check_providers(GreetAndPart)]
+62 | |     App {
+63 | |         GreeterComponent,
+...  |
+66 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

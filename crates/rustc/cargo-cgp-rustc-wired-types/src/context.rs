@@ -7,7 +7,8 @@ use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait};
 use cargo_cgp_rustc_impls::owner_has_impl_of;
 use cargo_cgp_walk::{ContextRecognizer, ContextRecognizerComponent};
 use cgp::prelude::*;
-use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_data_structures::fx::FxHashSet;
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
 /// Whether `ty` is a struct, enum, or union defined in the crate being compiled. A context may also
 /// come from another crate ([`is_context_adt`]).
@@ -32,6 +33,23 @@ pub fn is_context_adt(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
 pub fn carries_wiring(tcx: TyCtxt<'_>, ty: Ty<'_>) -> bool {
     find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
         .is_some_and(|delegate_component| owner_has_impl_of(tcx, delegate_component, ty))
+}
+
+/// Each type with a wiring table of its own, in this crate or in another one, with its lifetimes
+/// erased. A table for every instance of a generic type is left out. An instance with a table of
+/// its own, such as `Shop<u8>`, counts.
+///
+/// Postcondition: each type comes once, although every entry of a table is an impl of its own.
+pub fn wired_types<'tcx>(tcx: TyCtxt<'tcx>) -> impl Iterator<Item = Ty<'tcx>> {
+    let mut seen = FxHashSet::default();
+    find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE)
+        .into_iter()
+        .flat_map(move |delegate_component| tcx.all_impls(delegate_component))
+        .map(move |entry| {
+            let table = tcx.impl_trait_ref(entry).skip_binder().self_ty();
+            tcx.erase_and_anonymize_regions(table)
+        })
+        .filter(move |table| !table.has_param() && seen.insert(*table))
 }
 
 /// Whether `ty` is a *provider* struct (the concrete `Self` of some provider-trait impl) rather

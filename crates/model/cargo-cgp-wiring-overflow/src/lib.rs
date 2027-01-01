@@ -8,7 +8,7 @@ mod recursion_limit;
 
 pub use code::{GROWING_LOOKUP, WIRING_CYCLE};
 pub use overflow::{
-    OverflowReason, OverflowStep, RewriteWiringOverflow, WiringOverflow, growing_lookup_note,
-    wiring_overflow_help, wiring_overflow_reason,
+    OverflowExplanation, OverflowReason, OverflowStep, WiringOverflow, endless_lookup_headline,
+    growing_lookup_note, wiring_overflow_help, wiring_overflow_reason,
 };
 pub use recursion_limit::is_recursion_limit_help_text;

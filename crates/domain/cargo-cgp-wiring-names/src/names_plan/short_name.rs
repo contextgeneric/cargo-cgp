@@ -9,7 +9,7 @@ use cgp::prelude::*;
 
 use crate::{
     CanFindOtherEntry, CanListShortNames, CanReadScope, HasNamesPlanType, HasNamesPlannerType,
-    HasShortNameType, ImportFix, MisspelledTypeName, NameAction, NamesPlanner, OtherEntry,
+    HasShortNameType, ImportFix, MisspelledTypeName, NameAction, NamesPlanner,
     SHORT_NAME_IMPORT_FIX_MESSAGE, SIMILAR_TYPE_MESSAGE, ShortName, SimilarNameFix,
     TypeNotImported, UnresolvedWiringName,
 };
@@ -103,7 +103,7 @@ pub fn plan_short_name(
     // Beside an entry that has the key already, the edit would bind the type twice.
     let can_bind = |short_name: &ShortName| {
         self.is_in_scope(short_name.alias, impl_did)
-            && self.other_entry(impl_did, short_name.marker) != OtherEntry::ForSame
+            && !self.has_other_entry(impl_did, short_name.marker)
     };
     let fix: Option<Suggestion> = meant
         .iter()

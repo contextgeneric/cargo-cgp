@@ -2,8 +2,8 @@
 
 use cargo_cgp_signals::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
-    names_component, overflow_requirement_in_text, required_trait_name, required_trait_path,
-    unresolved_type_in_text,
+    names_component, overflow_requirement_in_text, required_bound, required_trait_name,
+    subject_and_trait, unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -18,28 +18,92 @@ fn reads_the_rest_of_an_overflow_message() {
 }
 
 // Property: for all contexts `C`, module paths `m`, traits `T`, and arguments `A`, the trait of
-//   `C: m::T<A>` is `T` with the path `m::T`, and a requirement without a bound has neither (the
-//   docs of `required_trait_name` and `required_trait_path`).
+//   `C: m::T<A>` is `T`, and a requirement without a bound has none (the doc of
+//   `required_trait_name`).
 #[test]
 fn reads_the_trait_of_an_overflowing_requirement() {
-    for (requirement, name, path) in [
-        ("Person: CanGreet", Some("CanGreet"), Some("CanGreet")),
-        (
-            "Person: greeting::CanGreet",
-            Some("CanGreet"),
-            Some("greeting::CanGreet"),
-        ),
-        ("App: CanShow<u32>", Some("CanShow"), Some("CanShow")),
+    for (requirement, name) in [
+        ("Person: CanGreet", Some("CanGreet")),
+        ("Person: greeting::CanGreet", Some("CanGreet")),
+        ("App: CanShow<u32>", Some("CanShow")),
         // The paths of the context and of an argument are not the trait's.
         (
             "app::App: greeting::CanShow<shapes::Rectangle>",
             Some("CanShow"),
-            Some("greeting::CanShow"),
         ),
-        ("<App as HasScalarType>::Scalar", None, None),
+        ("<App as HasScalarType>::Scalar", None),
     ] {
         assert_eq!(required_trait_name(requirement), name, "{requirement}");
-        assert_eq!(required_trait_path(requirement), path, "{requirement}");
+    }
+}
+
+// Property: for all types `C` and traits `T`, the two sides of `C: T` are `C` and `T`, whole, and a
+//   requirement without a bound has neither (the doc of `required_bound`).
+#[test]
+fn reads_both_sides_of_an_overflowing_requirement() {
+    for (subject, trait_ref) in [
+        ("App", "CanGreet"),
+        ("app::App", "greeting::CanShow<u8>"),
+        ("shop::Shop<app::App>", "CanGreet"),
+    ] {
+        let requirement = format!("{subject}: {trait_ref}");
+        assert_eq!(
+            required_bound(&requirement),
+            Some((subject, trait_ref)),
+            "{requirement}"
+        );
+    }
+    assert_eq!(required_bound("<App as HasScalarType>::Scalar == _"), None);
+}
+
+// Property: for all types `C` and traits `T` with their arguments, both `C: T` and
+//   `<C as T>::N == X` give `C` and `T`, whatever `X` is (the doc of `subject_and_trait`).
+// Concern: an argument, or the place in the name of a closure, can hold the separators of both
+//   forms.
+// Handled: a separator counts only outside of every bracket and string.
+#[test]
+fn reads_the_type_and_the_trait_of_both_forms() {
+    for subject in [
+        "App",
+        "app::App",
+        "Shop<u8>",
+        "View<'_>",
+        "Tagged<\"a: b\">",
+        "Shop<<App as HasErrorType>::Error>",
+        "<App as HasShopType>::Shop",
+        "Shop<{closure@src/main.rs:5:10: 5:12}>",
+        "Shop<fn(u8) -> u8>",
+    ] {
+        for trait_ref in [
+            "CanGreet",
+            "greeting::CanGreet",
+            "main::{closure#0}::CanGreet",
+            "CanShow<u8>",
+            "CanShow<\"a: b\">",
+            "CanShow<<Shop<u8> as HasOther>::Other>",
+        ] {
+            let expected = Some((subject, trait_ref));
+            let bound = format!("{subject}: {trait_ref}");
+            assert_eq!(subject_and_trait(&bound), expected, "{bound}");
+            for term in ["_", "String", "<Shop<u8> as HasOther>::Other"] {
+                let projection = format!("<{subject} as {trait_ref}>::Error == {term}");
+                assert_eq!(subject_and_trait(&projection), expected, "{projection}");
+            }
+        }
+    }
+}
+
+// Property: a text of another form gives nothing (the doc of `subject_and_trait`).
+#[test]
+fn reads_no_trait_from_another_form() {
+    for text in [
+        "<App as HasErrorType>::Error",
+        "u8 == _",
+        "impl Future<Output = ()> == _",
+        "App",
+        "",
+    ] {
+        assert_eq!(subject_and_trait(text), None, "{text}");
     }
 }
 

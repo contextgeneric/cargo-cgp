@@ -50,7 +50,6 @@ use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage}
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
     ConsumerTraitAsKeyStage, DerivedComponentNameStage, StatementOnOtherKeyStage,
-    UnresolvedWiringOverflowStage,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -116,7 +115,6 @@ cgp_namespace! {
             // struct's name leaves the provider unmarked, as a missing macro does.
             DerivedComponentNameStage,
             ProviderTraitInUsesStage,
-            UnresolvedWiringOverflowStage,
             // Before `ConsumerTraitAsKeyStage`, which takes the same `E0782` on a consumer trait
             // and names the full key for it. Also before the stages of the check tables, which know
             // an error on a checked key by its place alone, and so would take this one.

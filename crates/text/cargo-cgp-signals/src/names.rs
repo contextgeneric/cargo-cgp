@@ -1,6 +1,7 @@
 //! The messages whose subject the tool reads.
 
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
+use cargo_cgp_syntax::split_once_top_level;
 
 /// The lead of an `E0119`'s message, up to the trait.
 const CONFLICT_LEAD: &str = "conflicting implementations of trait `";
@@ -15,16 +16,30 @@ pub fn overflow_requirement_in_text(text: &str) -> Option<&str> {
 /// The trait's own name in a bound that the compiler prints, `Context: Trait<…>`, without the
 /// trait's module or its arguments, or `None` for a requirement that is no trait bound.
 pub fn required_trait_name(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
+    let (_, trait_ref) = required_bound(requirement)?;
     own_name_of_trait(trait_ref)
 }
 
-/// The trait in a bound that the compiler prints, `Context: Trait<…>`, without its arguments, or
-/// `None` for a requirement that is no trait bound. It is the path of the trait as the compiler
-/// writes it, `greeting::CanGreet` where two traits have the name and `CanGreet` otherwise.
-pub fn required_trait_path(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
-    trait_ref.split('<').next()
+/// The type and the trait in a bound that the compiler prints, `Context<…>: Trait<…>`, each with
+/// its arguments as the compiler writes them, or `None` for a requirement that is no trait bound.
+pub fn required_bound(requirement: &str) -> Option<(&str, &str)> {
+    split_once_top_level(requirement, ": ")
+}
+
+/// The type and the trait of a requirement, each as the compiler prints it, the trait with its
+/// arguments. The requirement has one of two forms:
+///
+/// - **a bound,** as `App: CanShow<u8>`
+/// - **an associated type,** as `<App as HasErrorType>::Error == _`, with any type after the `==`
+///
+/// `None` for any other text.
+pub fn subject_and_trait(requirement: &str) -> Option<(&str, &str)> {
+    let Some((projection, _)) = split_once_top_level(requirement, " == ") else {
+        return required_bound(requirement);
+    };
+    let (subject, rest) = split_once_top_level(projection.strip_prefix('<')?, " as ")?;
+    let (trait_ref, _) = split_once_top_level(rest, ">::")?;
+    Some((subject, trait_ref))
 }
 
 /// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.

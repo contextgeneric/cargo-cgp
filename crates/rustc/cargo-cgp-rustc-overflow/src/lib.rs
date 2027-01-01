@@ -9,8 +9,10 @@ extern crate rustc_driver as _;
 extern crate rustc_middle;
 extern crate rustc_span;
 
+mod named_obligation;
 mod overflow;
 
+pub use named_obligation::named_obligation;
 pub use overflow::{
     CanExplainOverflow, OverflowExplainer, OverflowExplainerComponent, WalkFromCaret,
 };

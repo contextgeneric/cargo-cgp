@@ -9,7 +9,7 @@ compiler gave up on a requirement.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. Wiring can need itself again, or a
 larger type each time, and the compiler then reports only that it stopped. This crate finds the
-requirement at the caret and walks from it until the reason shows:
+requirement that the report is about and walks from it until the reason shows:
 
 ```rust
 #![feature(rustc_private)]
@@ -30,7 +30,7 @@ use cargo_cgp_rustc_overflow::{
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
-use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
+use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
@@ -54,7 +54,11 @@ delegate_components! {
 }
 
 impl<'tcx> WalkOverflow<'tcx> for Loops<'tcx> {
-    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+    fn walk_overflow(
+        &self,
+        _from: PolyTraitClause<'tcx>,
+        _context: Ty<'tcx>,
+    ) -> Option<OverflowReason> {
         Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None }))
     }
 }
@@ -73,16 +77,22 @@ let program = "
 with_tcx(program, |tcx| {
     let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next().expect("the entry's impl");
     let entry = impl_self_ty_span(tcx, check).expect("the place of the entry");
-    let reason = Loops { tcx }.explain_overflow(entry, "App: CanGreet");
-    let cycle = WiringOverflow::Cycle { closing: None };
-    assert_eq!(reason, Some(OverflowReason::NeverResolves(cycle)));
+    let message = "App: CanUseComponent<GreeterComponent>";
+    let explanation = Loops { tcx }.explain_overflow(entry, message);
+    let cycle = OverflowExplanation::Endless {
+        overflow: WiringOverflow::Cycle { closing: None },
+        consumer: Some("CanGreet".to_owned()),
+    };
+    assert_eq!(explanation, Some(cycle));
 });
 ```
 
-The requirement is that of a check's entry, or that of a method call whose trait the compiler's
-message names. A walk that ends at a type with an error of its own shows that the overflow only
-follows from that error. A walk that finds a cause, such as a missing field, gives no reason for the
-overflow.
+At a check, the requirement is that of the entry, which the message chooses where a check lists
+providers. Anywhere else, it is the one that the compiler's message names, which `named_obligation`
+finds among the traits and the contexts of the program. A trait with parameters, or an instance of a
+generic context, also needs a method call at the caret to settle it. A walk that ends at a type with
+an error of its own shows that the overflow only follows from that error. A walk that finds a cause,
+such as a missing field, gives no reason for the overflow.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

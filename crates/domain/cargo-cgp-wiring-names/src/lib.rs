@@ -41,19 +41,19 @@ pub use name_facts::{
     HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
     KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
     NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
-    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName,
-    ShortNameLister, ShortNameListerComponent, StatementKey, StatementKeyLister,
-    StatementKeyListerComponent, StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace,
-    UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    NamedDefinitionFinderComponent, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName, ShortNameLister,
+    ShortNameListerComponent, StatementKey, StatementKeyLister, StatementKeyListerComponent,
+    StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder,
+    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarNameFix};
 pub use name_slot::{CanNameComponentOfConsumer, ClassifyConsumerTraitAsKey, NameSlotAt};
 pub use name_stages::{
     ConsumerTraitAsKeyStage, DerivedComponentNameStage, DetectDerivedName, DetectedDerivedName,
-    HasReportedHeaders, StatementOnOtherKeyStage, UnresolvedWiringOverflowStage,
+    HasReportedHeaders, StatementOnOtherKeyStage,
 };
 pub use names_plan::{
     ComponentMeant, HasNamesPlanType, HasNamesPlannerType, IsNameDeclared, MeantComponent,

@@ -13,10 +13,12 @@ categories   = { workspace = true }
 
 [dependencies]
 cgp = { workspace = true }
-cargo-cgp-facts = { workspace = true }
+cargo-cgp-rustc-blanket-traits = { workspace = true }
 cargo-cgp-rustc-call-seeds = { workspace = true }
 cargo-cgp-rustc-check-anchors = { workspace = true }
+cargo-cgp-rustc-components = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
+cargo-cgp-rustc-labels = { workspace = true }
 cargo-cgp-rustc-method-calls = { workspace = true }
 cargo-cgp-rustc-method-traits = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
@@ -26,6 +28,8 @@ cargo-cgp-wiring-overflow = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-cause = { workspace = true }
+# The types that the example of the README gives to its context.
+cargo-cgp-facts = { workspace = true }
 cargo-cgp-leaf = { workspace = true }
 cargo-cgp-rustc-check-impls = { workspace = true }
 cargo-cgp-rustc-bodies = { workspace = true }

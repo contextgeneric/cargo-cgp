@@ -29,6 +29,7 @@ cargo-cgp-rustc-overflow = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cargo-cgp-trait-misuse = { workspace = true }
+cargo-cgp-wiring-names = { workspace = true }
 cargo-cgp-wiring-overflow = { workspace = true }
 
 [dev-dependencies]

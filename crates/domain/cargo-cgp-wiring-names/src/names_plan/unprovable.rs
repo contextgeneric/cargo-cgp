@@ -8,11 +8,10 @@ use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindKeyedConsumer, CanFindOtherEntry, CanListComponents, CanListNameSlots,
-    CanListParamNames, CanPrintRequirement, CanRecognizeStatementKey, Component, ComponentMeant,
-    EntryKey, HasComponentType, HasNameSlotType, HasNamesPlanType, HasNamesPlannerType,
-    HasShortNameType, NameSlot, NamesPlanner, OtherEntry, ShortName, ShortNamesMeant,
-    UnresolvedNameCandidate,
+    CanFindKeyedConsumer, CanListComponents, CanListNameSlots, CanListParamNames,
+    CanPrintRequirement, CanRecognizeStatementKey, Component, ComponentMeant, EntryKey,
+    HasComponentType, HasNameSlotType, HasNamesPlanType, HasNamesPlannerType, HasShortNameType,
+    NameSlot, NamesPlanner, ShortName, ShortNamesMeant, UnresolvedNameCandidate,
 };
 
 /// Records what each entry with the name of `candidate` leaves unprovable, once, whatever becomes
@@ -23,16 +22,14 @@ use crate::{
 /// A macro of the program can write several entries at one place, and the name can resolve in the
 /// module of one of them. That entry is wired, so it records nothing.
 ///
-/// A component that the context also wires by another entry is left out for a key: its overflow has
-/// a cause of its own, such as a cycle. Where another entry wires it for some types of the context
-/// alone, the requirement is recorded for the context as the entry writes it, and for no other
-/// instance ([`UnprovableRequirements`]).
+/// Another entry of the context can wire the same component, and can hold a cycle. The record does
+/// not tell. An overflow is therefore compared with it only where the walk of the wiring gives no
+/// reason.
 #[cgp_fn]
 #[uses(
     CanListNameSlots,
     CanListComponents,
     CanNameItem,
-    CanFindOtherEntry,
     CanRecognizeStatementKey,
     ComponentMeant,
     ShortNamesMeant,
@@ -69,7 +66,6 @@ pub fn record_unprovable(&self, planner: &mut NamesPlanner, candidate: &Unresolv
                     let named = components.iter().map(|component| component.marker);
                     markers.extend(named.filter(|&marker| self.item_name(marker) == meant.name()));
                 }
-                markers.retain(|&marker| self.other_entry(impl_did, marker) != OtherEntry::ForSame);
                 (impl_did, markers)
             }
             _ => continue,
@@ -90,16 +86,9 @@ pub fn record_unprovable(&self, planner: &mut NamesPlanner, candidate: &Unresolv
 /// CanUseComponent<GreeterComponent`, what a check reports, closed by `>` or followed by the
 /// parameters it checks). None for a key that names no component.
 ///
-/// Postcondition: a context with parameters stands for each of its instances, unless another entry
-/// wires the component for some of them. An overflow on such an instance can have a cause of its
-/// own, so the context then stands for itself alone.
+/// Postcondition: a context with parameters stands for each of its instances.
 #[cgp_fn]
-#[uses(
-    CanFindKeyedConsumer,
-    CanPrintRequirement,
-    CanListParamNames,
-    CanFindOtherEntry
-)]
+#[uses(CanFindKeyedConsumer, CanPrintRequirement, CanListParamNames)]
 #[use_type(HasDefIdType.DefId)]
 pub fn unprovable_requirements(
     &self,
@@ -111,7 +100,7 @@ pub fn unprovable_requirements(
     };
     let context = self.print_self_type(impl_did);
     let params = self.param_names(impl_did);
-    let context = if params.is_empty() || self.other_entry(impl_did, marker) != OtherEntry::None {
+    let context = if params.is_empty() {
         UnprovableContext::Exactly(context)
     } else {
         UnprovableContext::AnyInstanceOf { context, params }

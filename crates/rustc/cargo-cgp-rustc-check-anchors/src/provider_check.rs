@@ -12,7 +12,8 @@ use cargo_cgp_rustc_seeds::provider_obligation;
 use cargo_cgp_rustc_walk::ResolveProviderLeaves;
 use cargo_cgp_signals::names_component;
 use cgp::prelude::*;
-use rustc_middle::ty::{self, TyCtxt};
+use rustc_middle::ty::{self, Ty, TyCtxt};
+use rustc_span::Span;
 
 /// The `#[check_providers]` anchor: resolves the root cause(s) of the entry that the caret is on,
 /// or `None` if no such entry is there, or if the walk finds no cause behind any.
@@ -38,29 +39,16 @@ impl<'tcx> AnchorResolver {
         let tcx = self.tcx();
         let mut first_resolved = None;
         for check in check_impls_at(tcx, input.primary_span, provider_check_supertrait) {
-            let Some(is_provider_for) = check.asserted.as_trait_clause() else {
+            let Some(entry) = provider_entry(tcx, check.asserted) else {
                 continue;
             };
-            let is_provider_for = is_provider_for.skip_binder().trait_ref;
-            // `IsProviderFor<Component, Context, Params>` on the provider: args are
-            // `[Provider, Component, Context, Params]`.
-            let provider = is_provider_for.self_ty();
-            let marker = is_provider_for.args.type_at(1);
-            let context = is_provider_for.args.type_at(2);
-            let params = is_provider_for.args.type_at(3);
-            let Some((consumer_did, provider_did)) = marker_to_consumer(tcx, marker) else {
-                continue;
-            };
-            let Some(top) =
-                provider_obligation(tcx, provider, provider_did, context, consumer_did, params)
+            let Some(resolved) = self.resolve_provider_leaves(entry.obligation, entry.context)
             else {
                 continue;
             };
-            let Some(resolved) = self.resolve_provider_leaves(top, context) else {
-                continue;
-            };
             if let Some(message) = input.message
-                && marker_path(tcx, marker).is_some_and(|path| names_component(message, &path))
+                && marker_path(tcx, entry.marker)
+                    .is_some_and(|path| names_component(message, &path))
             {
                 return Some(resolved);
             }
@@ -78,8 +66,60 @@ impl HasAnchorRule for ProviderCheck {
     };
 }
 
+/// The obligation of the provider trait, with the context that it is for, of the
+/// `#[check_providers]` entry at `primary_span` whose bound prints as `requirement`, such as
+/// `GreetHello: IsProviderFor<GreeterComponent, App>`.
+///
+/// Every entry of one attribute is at the same place. The whole bound tells them apart, also where
+/// two entries are for one component with different parameters.
+///
+/// Postcondition: `None` when no entry there prints so.
+///
+/// Precondition: the compiler has worked out the shortest paths of its types.
+pub fn provider_entry_obligation<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    primary_span: Span,
+    requirement: &str,
+) -> Option<(ty::PolyTraitClause<'tcx>, Ty<'tcx>)> {
+    let check = check_impls_at(tcx, primary_span, provider_check_supertrait)
+        .find(|check| check.asserted.to_string() == requirement)?;
+    let entry = provider_entry(tcx, check.asserted)?;
+    Some((entry.obligation, entry.context))
+}
+
+/// What an entry of a `#[check_providers]` attribute asserts.
+struct ProviderEntry<'tcx> {
+    /// `Provider: ProviderTrait<Context, Params…>`.
+    obligation: ty::PolyTraitClause<'tcx>,
+    context: Ty<'tcx>,
+    /// The key of the component.
+    marker: Ty<'tcx>,
+}
+
+/// Reads the entry off `asserted`, its `Provider: IsProviderFor<Component, Context, Params>`.
+/// `None` when the key is that of no component, or when the parameters do not fit its trait.
+fn provider_entry<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    asserted: ty::Clause<'tcx>,
+) -> Option<ProviderEntry<'tcx>> {
+    let is_provider_for = asserted.as_trait_clause()?.skip_binder().trait_ref;
+    // The args are `[Provider, Component, Context, Params]`.
+    let provider = is_provider_for.self_ty();
+    let marker = is_provider_for.args.type_at(1);
+    let context = is_provider_for.args.type_at(2);
+    let params = is_provider_for.args.type_at(3);
+    let (consumer_did, provider_did) = marker_to_consumer(tcx, marker)?;
+    let obligation =
+        provider_obligation(tcx, provider, provider_did, context, consumer_did, params)?;
+    Some(ProviderEntry {
+        obligation,
+        context,
+        marker,
+    })
+}
+
 /// The path that rustc gives the component marker `marker`, or `None` for a type that
 /// is no struct, enum, or union.
-fn marker_path(tcx: TyCtxt<'_>, marker: ty::Ty<'_>) -> Option<String> {
+fn marker_path(tcx: TyCtxt<'_>, marker: Ty<'_>) -> Option<String> {
     marker.ty_adt_def().map(|def| tcx.def_path_str(def.did()))
 }

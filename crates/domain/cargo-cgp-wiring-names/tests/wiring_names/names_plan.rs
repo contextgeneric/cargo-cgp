@@ -4,7 +4,7 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentPrivate, EntryKey,
-    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameAction, NameSlot, OtherEntry,
+    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameAction, NameSlot,
     PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, ShortName,
     TypeNotImported, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
 };
@@ -168,7 +168,8 @@ fn a_key_leaves_the_component_that_it_names_unprovable() {
 
 // Property: a key close to a component's name is that component misspelled. The edit is offered
 //   exactly when the component is in scope and no other entry of the same type has its key. The key
-//   is left when a type of its name is declared, which it then lacks the import of.
+//   is left when a type of its name is declared, which it then lacks the import of. What the key
+//   leaves unprovable is recorded whatever other entry there is.
 // Concern: beside an entry with the right key, the edit would wire the component twice.
 #[test]
 fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
@@ -178,19 +179,19 @@ fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
         component: "GreeterComponent".to_owned(),
     });
     for (in_scope, other, offers_edit) in [
-        (true, OtherEntry::None, true),
-        (true, OtherEntry::ForSome, true),
-        (true, OtherEntry::ForSame, false),
-        (false, OtherEntry::None, false),
-        (false, OtherEntry::ForSome, false),
-        (false, OtherEntry::ForSame, false),
+        (true, false, true),
+        (true, true, false),
+        (false, false, false),
+        (false, true, false),
     ] {
         for declared in [false, true] {
             let mut cx = NamesCx {
                 slots: vec![(at, as_key())],
-                other_entries: vec![("Person", GREETER.marker, other)],
                 ..program(&[GREETER])
             };
+            if other {
+                cx.other_entries.push(("Person", GREETER.marker));
+            }
             if in_scope {
                 cx.scope.push((GREETER.marker, true));
             }
@@ -200,9 +201,9 @@ fn a_key_close_to_a_component_is_misspelled_unless_a_type_has_the_name() {
             let plan = plan(&cx, &[at]);
             let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
             let expected = (!declared).then_some((&misspelled, offers_edit));
-            let case = format!("in scope {in_scope}, {other:?}, declared {declared}");
+            let case = format!("in scope {in_scope}, wired {other}, declared {declared}");
             assert_eq!(found, expected, "{case}");
-            let unprovable = if declared || other == OtherEntry::ForSame {
+            let unprovable = if declared {
                 vec![]
             } else {
                 requirements("Person")
@@ -220,7 +221,7 @@ fn an_edit_depends_on_the_component_in_scope() {
     for (wired, offers_edit) in [(GREETER.marker, true), (TWIN.marker, false)] {
         let cx = NamesCx {
             slots: vec![(at, as_key())],
-            other_entries: vec![("Person", wired, OtherEntry::ForSame)],
+            other_entries: vec![("Person", wired)],
             scope: vec![(TWIN.marker, true)],
             ..program(&[GREETER, TWIN])
         };
@@ -229,36 +230,8 @@ fn an_edit_depends_on_the_component_in_scope() {
     }
 }
 
-// Property: a key records nothing for a component that the same context also wires elsewhere, and
-//   is reported all the same.
-// Concern: the overflow of a cycle in the other entry would be dropped as the key's consequence.
-// Handled: only a component without another entry is recorded.
-#[test]
-fn a_component_wired_by_another_entry_keeps_its_overflow() {
-    for written in ["GreeterComponent", "CanGreetComponent", "GreeterComponet"] {
-        let at = At(10, written);
-        for (context, unprovable) in [("Person", vec![]), ("Robot", requirements("Person"))] {
-            let cx = NamesCx {
-                slots: vec![(at, as_key())],
-                other_entries: vec![(context, GREETER.marker, OtherEntry::ForSame)],
-                ..program(&[GREETER])
-            };
-            let plan = plan(&cx, &[at]);
-            assert!(plan.actions[0].is_some(), "`{written}` is reported");
-            assert_eq!(
-                plan.overflow_requirements, unprovable,
-                "`{written}` beside an entry of `{context}`"
-            );
-        }
-    }
-}
-
 // Property: the context of an entry with parameters stands for each of its instances, for a key and
-//   for a value, unless another entry wires the component for some of them. It then stands for
-//   itself alone. A context without parameters always does.
-// Concern: the cycle of an entry for `App<u32>` would be dropped as the consequence of a wrong name
-//   on `App<T>`.
-// Handled: an instance counts only where no other entry can be for it.
+//   for a value, whatever other entry there is. A context without parameters stands for itself.
 #[test]
 fn a_context_with_parameters_stands_for_its_instances() {
     let exactly = UnprovableContext::Exactly("App<T>".to_owned());
@@ -275,21 +248,21 @@ fn a_context_with_parameters_stands_for_its_instances() {
         ("GreeterComponet", as_key),
     ] {
         let at = At(10, written);
-        for (params, other, expected) in [
-            (vec!["T"], OtherEntry::None, &any),
-            (vec!["T"], OtherEntry::ForSome, &exactly),
-            (vec![], OtherEntry::None, &exactly),
+        for (params, other_entries, expected) in [
+            (vec!["T"], vec![], &any),
+            (vec!["T"], vec![("App<T>", GREETER.marker)], &any),
+            (vec![], vec![], &exactly),
         ] {
             let cx = NamesCx {
                 slots: vec![(at, slot)],
                 params: vec![("App<T>", params)],
-                other_entries: vec![("App<T>", GREETER.marker, other)],
+                other_entries,
                 ..program(&[GREETER])
             };
             assert_eq!(
                 plan(&cx, &[at]).overflow_requirements,
                 requirements_of(expected.clone()),
-                "`{written}` beside {other:?}"
+                "`{written}` gives {expected:?}"
             );
         }
     }
@@ -484,38 +457,33 @@ fn a_name_in_a_statement_means_a_short_name() {
 }
 
 // Property: the edit to a similar short name is offered exactly when that name is in scope and no
-//   other entry of the same type binds it. Beside such an entry, nothing is left unprovable.
+//   other entry of the same type binds it. What the name leaves unprovable is recorded whatever
+//   other entry there is.
 // Concern: beside the right statement, the edit would bind the type twice.
 #[test]
 fn a_misspelled_short_name_has_an_edit_where_it_can_be_bound() {
     let at = At(10, "Scaler");
     for (in_scope, other, offers_edit) in [
-        (true, OtherEntry::None, true),
-        (true, OtherEntry::ForSome, true),
-        (true, OtherEntry::ForSame, false),
-        (false, OtherEntry::None, false),
+        (true, false, true),
+        (true, true, false),
+        (false, false, false),
     ] {
-        let mut cx = NamesCx {
-            other_entries: vec![("Person", SCALAR_TYPE.marker, other)],
-            ..statement(at, false)
-        };
+        let mut cx = statement(at, false);
+        if other {
+            cx.other_entries.push(("Person", SCALAR_TYPE.marker));
+        }
         if in_scope {
             cx.scope.push((SCALAR, true));
         }
         let plan = plan(&cx, &[at]);
-        let case = format!("in scope {in_scope}, {other:?}");
+        let case = format!("in scope {in_scope}, wired {other}");
         let [_, misspelled] = scalar_reports("Scaler");
         assert_eq!(
             mistake(&plan.actions[0]),
             (&misspelled, offers_edit),
             "{case}"
         );
-        let unprovable = if other == OtherEntry::ForSame {
-            vec![]
-        } else {
-            scalar_requirements()
-        };
-        assert_eq!(plan.overflow_requirements, unprovable, "{case}");
+        assert_eq!(plan.overflow_requirements, scalar_requirements(), "{case}");
     }
 }
 

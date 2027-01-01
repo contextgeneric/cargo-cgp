@@ -21,13 +21,13 @@ use cargo_cgp_wiring_names::{
     ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
     KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
     NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName, ShortNameLister,
-    ShortNameListerComponent, StatementKey, StatementKeyLister, StatementKeyListerComponent,
-    StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister, ParamNameListerComponent,
+    ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent, ProviderNameLister,
+    ProviderNameListerComponent, RequirementPrinter, RequirementPrinterComponent, ScopeReader,
+    ScopeReaderComponent, ShortName, ShortNameLister, ShortNameListerComponent, StatementKey,
+    StatementKeyLister, StatementKeyListerComponent, StatementKeyRecognizer,
+    StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder, UsePlaceFinderComponent,
+    WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -70,8 +70,8 @@ pub struct NamesCx {
     pub provider_headers: Vec<(At, ProviderHeader<NamesCx>)>,
     /// The key that the macro of a provider's impl marked it for, by the impl.
     pub marked: Vec<(&'static str, &'static str)>,
-    /// The keys that an entry elsewhere wires, each with its context and for how many of its types.
-    pub other_entries: Vec<(&'static str, &'static str, OtherEntry)>,
+    /// The keys that an entry elsewhere wires, each with its context.
+    pub other_entries: Vec<(&'static str, &'static str)>,
     /// The key of each entry as the program writes it.
     pub written_key: &'static str,
     pub trios: Vec<Trio>,
@@ -232,13 +232,8 @@ impl WrittenKeyReader for NamesCx {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl OtherEntryFinder for NamesCx {
-    fn other_entry(&self, impl_did: DefId, item: DefId) -> OtherEntry {
-        let entries = self.other_entries.iter();
-        let of_key = entries.filter(|(context, key, _)| (*context, *key) == (impl_did, item));
-        of_key
-            .map(|(.., other)| *other)
-            .max()
-            .unwrap_or(OtherEntry::None)
+    fn has_other_entry(&self, impl_did: DefId, item: DefId) -> bool {
+        self.other_entries.contains(&(impl_did, item))
     }
 }
 
