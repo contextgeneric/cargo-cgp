@@ -230,6 +230,7 @@ fn a_lookup_names_its_provider_beside_an_unresolved_key() {
 /// choice of `Foo`, and in `Misspelled` in place of its key.
 const TYPED_BESIDE_ERROR: &str = "use cgp::prelude::*;
     use cgp::core::component::{DelegateComponent, UseContext};
+    use cgp::core::types::WithDelegatedType;
     #[cgp_type]
     pub trait HasFooType { type Foo; }
     #[cgp_type]
@@ -249,6 +250,13 @@ const TYPED_BESIDE_ERROR: &str = "use cgp::prelude::*;
     delegate_components! { App { Lost: ShowAny, FooTypeProviderComponent: UseType<u8> } }
     pub struct Grouped;
     delegate_components! { Grouped { Lost: ShowAny, FooTypeProviderComponent: Types } }
+    pub struct Listed;
+    delegate_components! { Listed { FooTypeProviderComponent: u8 } }
+    pub struct Delegated;
+    delegate_components! { Delegated {
+        Lost: ShowAny,
+        FooTypeProviderComponent: WithDelegatedType<Listed>,
+    } }
     pub struct Nested;
     delegate_components! { Nested {
         Lost: ShowAny,
@@ -285,6 +293,7 @@ fn a_bound_names_its_abstract_type_beside_an_unresolved_key() {
     for (context, shown) in [
         ("App", Some("Vec<u8>")),
         ("Grouped", Some("Vec<u8>")),
+        ("Delegated", Some("Vec<u8>")),
         ("Nested", Some("Vec<u8>")),
         ("Misspelled", Some("Vec<{type error}>")),
         ("Undeclared", Some("Vec<{type error}>")),
@@ -311,6 +320,35 @@ fn a_bound_names_its_abstract_type_beside_an_unresolved_key() {
             });
         }
     }
+}
+
+// Property: a bound names the associated type of any component beside an unresolved key, such as
+//   the output of a method, and not the abstract types alone.
+#[test]
+fn a_bound_names_the_output_of_a_component_beside_an_unresolved_key() {
+    let program = "use cgp::prelude::*;
+        #[cgp_component(Counter)]
+        pub trait CanCount<T> { type Count; fn count(&self, value: &T) -> Self::Count; }
+        #[cgp_impl(new CountBytes)]
+        impl Counter<u8> { type Count = u32; fn count(&self, value: &u8) -> u32 { 0 } }
+        pub trait IsShown<T> {}
+        pub trait Asks<C> {}
+        pub struct ByCount;
+        impl<C: CanCount<u8, Count = N> + IsShown<N>, N> Asks<C> for ByCount {}
+        pub struct App;
+        delegate_components! { App { Lost: UseType<u8>, CounterComponent: CountBytes } }
+        pub type Asked = (ByCount, App);";
+    with_expanded_tcx(program, |tcx| {
+        let asked = tcx.type_of(definition_of(tcx, "Asked"));
+        let asked = asked.instantiate_identity().skip_norm_wip().tuple_fields();
+        let bound = ty::Binder::dummy(bound_on(tcx, "Asks", asked));
+        let bounds = ReaderCx { tcx }.impl_obligations(bound.upcast(tcx));
+        let shown = trait_named(tcx, "IsShown");
+        let mut bounds = bounds.expect("an impl").into_iter();
+        let bound = bounds.find(|bound| bound.def_id() == shown);
+        let bound = bound.expect("the bound").skip_binder().trait_ref;
+        assert_eq!(bound.args.type_at(1), tcx.types.u32);
+    });
 }
 
 // Property: an impl takes a type at a place when some types for its own parameters give that type
