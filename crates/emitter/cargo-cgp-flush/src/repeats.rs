@@ -125,9 +125,10 @@ fn says_more(later: &DiagInner, earlier: &DiagInner) -> bool {
     }
 }
 
-/// The call of the macro whose body holds the primary caret of `diag`, the outermost one. `None`
-/// for a caret that the program has outside of a macro, or inside the call itself, as it has the
-/// tokens that it gives to a macro of `cgp`.
+/// The call of the macro whose body holds the primary caret of `diag`. Of nested calls it is the
+/// outermost one, the only one that the compiler shows, so two errors that differ in an inner call
+/// print alike. `None` for a caret that the program has outside of a macro, or inside the call
+/// itself, as it has the tokens that it gives to a macro of `cgp`.
 fn macro_call(diag: &DiagInner) -> Option<Range<BytePos>> {
     let caret = diag.span.primary_span()?.data();
     let call = caret.span().source_callsite().data();
