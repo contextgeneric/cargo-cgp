@@ -194,3 +194,22 @@ pub mod badges {
         badge.code
     }
 }
+
+/// A component and an abstract type, each with a parameter, for a program to import with a glob.
+pub mod grades {
+    use cgp::prelude::*;
+
+    /// Grades an item, as a component that dispatches on its parameter.
+    #[cgp_component(Grader)]
+    pub trait CanGrade<Item> {
+        /// The grade of `item`.
+        fn grade(&self, item: &Item) -> u8;
+    }
+
+    /// The type of a mark, which depends on the kind of mark.
+    #[cgp_type]
+    pub trait HasMarkType<Kind> {
+        /// The mark.
+        type Mark;
+    }
+}

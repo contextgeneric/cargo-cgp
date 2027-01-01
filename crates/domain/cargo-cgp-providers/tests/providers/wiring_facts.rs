@@ -84,6 +84,10 @@ impl RegisteredPathFinder {
     fn registered_path(&self, _key: Ty) -> Option<String> {
         None
     }
+
+    fn is_registered(&self, _key: Ty) -> bool {
+        false
+    }
 }
 
 #[cgp_impl(AnswerFromLists)]

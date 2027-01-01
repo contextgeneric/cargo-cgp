@@ -14,8 +14,6 @@ error[E0599]: [CGP-E003] missing wiring for `ErrorTypeProviderComponent` and `Er
              │ │ └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
              │ └─ [CGP-E113] missing wiring for `ErrorRaiserWithContextComponent` on `App`
              └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App` (*)
-   = help: add `namespace DefaultNamespace;` to the wiring of `App`
-   = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`, before its entries
-   = help: wire `ErrorRaiserWithContextComponent` to a provider in the wiring of `App`
+   = help: add `namespace DefaultNamespace;` to the wiring of `App`, before its entries
 
 For more information about this error, try `rustc --explain E0599`.

@@ -192,6 +192,9 @@ declare several. The auxiliary crates and the fixtures they back:
   [`ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs`](ui/lowering/unresolved-imported-type/use_type_unknown_assoc_reexported_trait.rs).
   Its public module `badges` holds a `#[cgp_module]` whose one type holds the other, for
   [`ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs`](ui/lowering/module-type-uses/cgp_module_types_of_dependency.rs).
+  Its public module `grades` holds a component and an abstract type with a parameter each, for a
+  glob import in
+  [`ui/checks/check-trait-failure/missing-wiring/entries_without_open_by_glob.rs`](ui/checks/check-trait-failure/missing-wiring/entries_without_open_by_glob.rs).
 - `cgp-test-plain-macros`: attribute macros of a crate with no `cgp` dependency, whose expansions
   fail the way a CGP macro's can. They back
   [`ui/pass-through/generated_lifetime_without_cgp.rs`](ui/pass-through/generated_lifetime_without_cgp.rs)

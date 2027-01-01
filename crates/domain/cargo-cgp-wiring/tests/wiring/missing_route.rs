@@ -8,8 +8,8 @@ use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
 use crate::wiring::fact_cx::TestTy::{self, Named, Param, Path, Primitive};
 use crate::wiring::fact_cx::{
-    APP, DEFAULT_NAMESPACE, DRAWER, FILTER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx, UNSPELLED,
-    blanket_entry, entry,
+    APP, DEFAULT_NAMESPACE, DRAWER, FILTER, GREETER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx,
+    UNSPELLED, VALUE, blanket_entry, entry,
 };
 
 /// A key under the path that `LoggerComponent` registers, and one under `DrawerComponent`'s own.
@@ -41,14 +41,17 @@ fn entries_under_the_registered_path_lack_the_namespace() {
     }
 }
 
-// Property: an entry by the key of a component that registers a path takes the join away from the
-//   entries under another component's path. An entry by any other key leaves the join in place.
-// Concern: `DefaultNamespace` redirects each registered component, so the join would conflict with
-//   an entry that wires one by its key.
+// Property: an entry by the key of a component that `DefaultNamespace` has an entry for takes the
+//   join away from the entries under another component's path. An entry by any other key leaves the
+//   join in place.
+// Concern: the namespace has an entry for each component that registers a path or has a default
+//   provider there. The join would conflict with an entry of the context for the same key.
 #[test]
-fn a_key_that_registers_a_path_leaves_out_the_join() {
+fn a_key_of_the_namespace_leaves_out_the_join() {
     let route_beside = |key| route(vec![entry(APP, REGISTERED), entry(APP, key)], LOGGER);
-    assert_eq!(route_beside(FILTER), None);
+    for registered in [FILTER, GREETER] {
+        assert_eq!(route_beside(registered), None, "beside {registered:?}");
+    }
     let opened = vec![
         entry(APP, REGISTERED),
         entry(APP, FILTER),
@@ -88,6 +91,30 @@ fn other_entries_lack_no_statement() {
     ] {
         let key = other.key;
         assert_eq!(route(vec![other], DRAWER), None, "beside {key:?}");
+    }
+}
+
+// Property: an entry counts for `open` exactly when its path starts with the component's key,
+//   compared as a type. So the key may print with its path or with arguments. An entry under
+//   another component with the same name does not count, and neither does one whose key has other
+//   arguments.
+// Concern: after a glob import, the compiler prints a key with its path, which differs from the
+//   name of the component.
+#[test]
+fn an_entry_under_the_key_is_found_by_its_type() {
+    const FOREIGN: TestTy = Named("shop::DrawerComponent");
+    const OTHER_TAG: TestTy = Named("shop::ValueTypeProviderComponent<AgeTag>");
+    let entry_under = |key| match key {
+        FOREIGN => entry(APP, Path(&[FOREIGN, Named("Thin")])),
+        VALUE => entry(APP, Path(&[VALUE, Named("Thin")])),
+        _ => entry(APP, OPENED),
+    };
+    for key in [DRAWER, FOREIGN, VALUE] {
+        for component in [DRAWER, FOREIGN, VALUE, OTHER_TAG] {
+            let expected = (key == component).then_some(RoutingHint::Open);
+            let found = route(vec![entry_under(key)], component);
+            assert_eq!(found, expected, "an entry under {key:?} for {component:?}");
+        }
     }
 }
 

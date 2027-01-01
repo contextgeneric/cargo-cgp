@@ -9,6 +9,9 @@ use crate::groups::{bind_helps, wire_help};
 use crate::{MissingRedirectWiring, MissingWiring, RoutingHint, TypeStatement};
 
 /// Helps with a component that the context does not wire.
+///
+/// A component whose entries no lookup reaches gets the statement that leads to them, without the
+/// advice to wire its key. The statement redirects that key, so an entry for it would conflict.
 #[cgp_impl(new HelpMissingWiring)]
 impl CauseHelper<MissingWiring> {
     fn cause_helps(&self, cause: &MissingWiring) -> Vec<Help> {
@@ -20,9 +23,10 @@ impl CauseHelper<MissingWiring> {
         } = cause;
         let mut helps = Vec::new();
         helps.extend(similar_key_fix(owner, fix.similar.as_deref()));
-        let routing = fix.routing.as_ref();
-        helps.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
-        helps.extend(entry_helps(owner, component, fix.statement.as_ref()));
+        match &fix.routing {
+            Some(hint) => helps.push(Help::Whole(routing_help(owner, component, hint))),
+            None => helps.extend(entry_helps(owner, component, fix.statement.as_ref())),
+        }
         helps
     }
 }
@@ -62,15 +66,13 @@ fn entry_helps(context: &str, key: &str, statement: Option<&TypeStatement>) -> V
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
 /// wires for the component: the namespace join or the `open` statement that would route the
 /// lookup to them.
+/// The macro accepts either one only before the entries.
 fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
-    match hint {
-        RoutingHint::JoinNamespace => {
-            format!("add `namespace DefaultNamespace;` to the wiring of `{context}`")
-        }
-        RoutingHint::Open => {
-            format!("add `open {component};` to the wiring of `{context}`, before its entries")
-        }
-    }
+    let statement = match hint {
+        RoutingHint::JoinNamespace => "namespace DefaultNamespace;".to_owned(),
+        RoutingHint::Open => format!("open {component};"),
+    };
+    format!("add `{statement}` to the wiring of `{context}`, before its entries")
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.

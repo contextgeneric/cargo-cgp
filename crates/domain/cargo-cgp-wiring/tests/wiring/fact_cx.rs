@@ -86,6 +86,8 @@ pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 pub const LOGGER: TestTy = TestTy::Named("LoggerComponent");
 /// The other one, see [`LOGGER`].
 pub const FILTER: TestTy = TestTy::Named("FilterComponent");
+/// A component that has a default provider in `DefaultNamespace`, and so no path there.
+pub const GREETER: TestTy = TestTy::Named("GreeterComponent");
 /// The key of the abstract type `Scalar`, whose short name can be imported.
 pub const SCALAR: TestTy = TestTy::Named("ScalarTypeProviderComponent");
 /// The key of `Unit`, whose short name is in scope as `Length`.
@@ -185,6 +187,10 @@ impl RegisteredPathFinder {
             FILTER => Some("@app.log.filter.FilterComponent".to_owned()),
             _ => None,
         }
+    }
+
+    fn is_registered(&self, key: Ty) -> bool {
+        matches!(key, LOGGER | FILTER | GREETER)
     }
 }
 

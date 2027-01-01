@@ -36,37 +36,60 @@ fn missing_wiring_on_one_context_shares_one_help() {
     );
 }
 
-// Property: a missing component's routing hint gives the route the wiring lacks, before the help to
-//   wire the component, and two components that lack one namespace join share one help (the
-//   error-code catalog's `CGP-E113`).
+/// `component`, which `App` does not wire, with the statement that its wiring lacks.
+fn unreached(component: &str, routing: Option<RoutingHint>) -> Leaf {
+    Leaf::MissingWiring(MissingWiring {
+        component: component.to_owned(),
+        owner: "App".to_owned(),
+        abstract_type: None,
+        fix: MissingWiringFix {
+            routing,
+            ..MissingWiringFix::default()
+        },
+    })
+}
+
+// Property: a component whose entries lack a statement gets the help on that statement alone. A
+//   component without such entries gets the help to wire it. Two components that lack one namespace
+//   join share one help (the error-code catalog's `CGP-E113`).
+// Concern: both statements redirect the key of the component, so an entry for the key conflicts
+//   with either one.
 #[test]
-fn a_routing_hint_names_the_route_the_wiring_lacks() {
-    let wiring = |component: &str, hint: RoutingHint| {
-        Leaf::MissingWiring(MissingWiring {
-            component: component.to_owned(),
-            owner: "App".to_owned(),
-            abstract_type: None,
-            fix: MissingWiringFix {
-                routing: Some(hint),
-                ..MissingWiringFix::default()
-            },
-        })
+fn a_missing_statement_takes_the_place_of_the_entry() {
+    use RoutingHint::{JoinNamespace, Open};
+    let helps = |leaves: Vec<Leaf>| {
+        fix_help_messages(&leaves.into_iter().map(app_cause).collect::<Vec<_>>())
     };
-    let joined = [
-        app_cause(wiring("LogFilterComponent", RoutingHint::JoinNamespace)),
-        app_cause(wiring("LoggerComponent", RoutingHint::JoinNamespace)),
-    ];
+    let join = "add `namespace DefaultNamespace;` to the wiring of `App`, before its entries";
+    let open = "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries";
+    let wire = "wire `GreeterComponent` to a provider in the wiring of `App`";
+    let filter = || unreached("LogFilterComponent", Some(JoinNamespace));
+    let raiser = || unreached("ErrorRaiserComponent", Some(Open));
+    let greeter = || unreached("GreeterComponent", None);
+
+    assert_eq!(helps(vec![filter()]), [join]);
+    assert_eq!(helps(vec![raiser()]), [open]);
+    assert_eq!(helps(vec![greeter()]), [wire]);
+    let logger = unreached("LoggerComponent", Some(JoinNamespace));
+    assert_eq!(helps(vec![filter(), logger]), [join]);
+    assert_eq!(helps(vec![raiser(), greeter()]), [open, wire]);
+}
+
+// Property: an abstract type whose entries lack a statement gets the help on that statement,
+//   without the one on a `type` statement. A near miss is still named first.
+#[test]
+fn a_missing_statement_takes_the_place_of_the_type_statement() {
+    let mut leaf = unbound("Label", "Label", Some("crate::keys::Label"));
+    if let Leaf::MissingWiring(missing) = &mut leaf {
+        missing.fix.routing = Some(RoutingHint::Open);
+        missing.fix.similar = Some("LabelTypeComponent".to_owned());
+    }
     assert_eq!(
-        fix_help_messages(&joined),
-        vec![
-            "add `namespace DefaultNamespace;` to the wiring of `App`".to_owned(),
-            "wire `LogFilterComponent` and `LoggerComponent` to providers in the wiring of `App`"
-                .to_owned(),
+        fix_help_messages(&[app_cause(leaf)]),
+        [
+            "a similar key exists in the wiring of `App`: `LabelTypeComponent`",
+            "add `open LabelTypeProviderComponent;` to the wiring of `App`, before its entries",
         ]
-    );
-    assert_eq!(
-        fix_help_messages(&[app_cause(wiring("ErrorRaiserComponent", RoutingHint::Open))])[0],
-        "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries"
     );
 }
 

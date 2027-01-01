@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] the abstract type `Unit` of `HasUnitType` is not bound on `App`
+  --> src/main.rs:53:9
+   |
+53 |         UnitTypeProviderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasUnitType` for context `App`
+             └─ [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `App`
+   = help: import `crate::unit_type_provider::Unit`, and write `type Unit = ..;` in the wiring of `App`, before its entries
+
+For more information about this error, try `rustc --explain E0277`.
