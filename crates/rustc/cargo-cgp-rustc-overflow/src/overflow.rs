@@ -1,4 +1,5 @@
-//! Why the compiler reports an overflow: a cycle in the wiring, or a lookup that grows.
+//! Why the compiler reports an overflow: a cycle in the wiring, a lookup that grows, or an earlier
+//! error.
 
 use cargo_cgp_facts::CallTrait;
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
@@ -27,8 +28,7 @@ pub trait CanExplainOverflow {
     /// - Neither gives the obligation. The span has no check entry or consumer-method call, the
     ///   call is of another trait, or the call's receiver is not read as a context without type
     ///   parameters.
-    /// - The wiring of the obligation shows no reason. The overflow then follows from something
-    ///   else, such as a type the compiler could not resolve.
+    /// - The wiring of the obligation shows no reason, such as where it has a cause of its own.
     /// - The obligation of the check entry holds a type parameter, whose wiring is not read.
     ///
     /// Precondition: the trait solver may run, as it may not for a diagnostic of the compiler's

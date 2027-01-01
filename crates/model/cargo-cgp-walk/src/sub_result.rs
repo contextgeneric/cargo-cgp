@@ -5,7 +5,7 @@ use std::hash::Hash;
 
 use cargo_cgp_cause::{ChainNode, HasChainTypes, HasLeafType};
 use cargo_cgp_facts::HasDefIdType;
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 
 use crate::{HasFingerprintType, LoopEnd, Stage, WalkEnd};
@@ -64,6 +64,9 @@ pub mod sub_result_types {
         /// one and found what grows. It stays where another end wins, such as that of a cycle,
         /// since the lookup grows all the same.
         pub growing: Option<String>,
+        /// Whether a branch below the node ended at a type that an earlier error left unresolved.
+        /// Nothing is known of what lies beyond it.
+        pub unresolved: bool,
     }
 }
 
@@ -103,6 +106,7 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash>
             reachable: HashSet::new(),
             growing: end.first_larger().map(str::to_owned),
             end,
+            unresolved: false,
         }
     }
 
@@ -113,6 +117,16 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash>
             reachable: HashSet::from([self_fp]),
             end: WalkEnd::Complete,
             growing: None,
+            unresolved: false,
+        }
+    }
+
+    /// A complete node on a type that an earlier error left unresolved. That error is the cause, so
+    /// this node has none.
+    pub fn at_type_error(self_fp: Fingerprint) -> Self {
+        Self {
+            unresolved: true,
+            ..Self::empty(self_fp)
         }
     }
 
@@ -131,6 +145,22 @@ impl<Leaf, Node, DefId, Fingerprint: Copy + Eq + Hash>
             reachable: reachable.iter().copied().collect(),
             end: WalkEnd::Complete,
             growing: None,
+            unresolved: false,
+        }
+    }
+
+    /// Why the compiler reports an overflow on the requirement of this node.
+    ///
+    /// Postcondition: a walk that a guard cut never resolves, whatever else it found. A complete
+    /// one without a cause, of which a branch ended at an unresolved type, follows from the error
+    /// on that type. Any other walk gives `None`.
+    pub fn overflow_reason(self) -> Option<OverflowReason> {
+        match self.end {
+            WalkEnd::Cut(overflow) => Some(OverflowReason::NeverResolves(overflow)),
+            WalkEnd::Complete if self.unresolved && self.causes.is_empty() => {
+                Some(OverflowReason::FollowsFromError)
+            }
+            WalkEnd::Complete | WalkEnd::GivenUp => None,
         }
     }
 }

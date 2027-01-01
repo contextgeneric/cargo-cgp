@@ -1,43 +1,43 @@
 error[E0425]: cannot find type `WaverComponen` in this scope
-  --> src/main.rs:39:9
+  --> src/main.rs:38:9
    |
-39 |         WaverComponen: WaveHand,
+38 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `WaverComponent` defined here
-  --> src/main.rs:14:17
+  --> src/main.rs:13:17
    |
-14 | #[cgp_component(Waver)]
+13 | #[cgp_component(Waver)]
    |                 ^^^^^
 help: a struct with a similar name exists
    |
-39 |         WaverComponent: WaveHand,
+38 |         WaverComponent: WaveHand,
    |                      +
 help: you might be missing a type parameter
    |
-39 |         WaverComponen<WaverComponen>: WaveHand,
+38 |         WaverComponen<WaverComponen>: WaveHand,
    |                      +++++++++++++++
 
 error[E0425]: cannot find type `WaverComponen` in this scope
-  --> src/main.rs:39:9
+  --> src/main.rs:38:9
    |
-39 |         WaverComponen: WaveHand,
+38 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `WaverComponent` defined here
-  --> src/main.rs:14:17
+  --> src/main.rs:13:17
    |
-14 | #[cgp_component(Waver)]
+13 | #[cgp_component(Waver)]
    |                 ^^^^^
 help: a struct with a similar name exists
    |
-39 |         WaverComponent: WaveHand,
+38 |         WaverComponent: WaveHand,
    |                      +
 
 error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:53:9
+  --> src/main.rs:52:9
    |
-53 |     App.greet();
+52 |     App.greet();
    |         ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

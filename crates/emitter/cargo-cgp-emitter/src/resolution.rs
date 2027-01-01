@@ -6,7 +6,8 @@ use cargo_cgp_leaf::Resolved;
 /// What the resolver's step made of a diagnostic that no stage claimed.
 pub enum Resolution {
     /// The diagnostic only restates a mistake that another one reports: a misused `#[cgp_impl]`
-    /// header, which a stage explains, or a data derive that rejected its enum.
+    /// header, which a stage explains, a data derive that rejected its enum, or a type that does
+    /// not resolve.
     Drop,
     /// A resolved failure: the diagnostic now carries the plan's header and helps.
     Resolved(Box<ResolvedFailure>),

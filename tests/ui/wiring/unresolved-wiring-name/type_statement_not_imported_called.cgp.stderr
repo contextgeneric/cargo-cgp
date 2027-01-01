@@ -15,11 +15,5 @@ error[E0275]: overflow evaluating the requirement `<App as cgp::prelude::HasErro
 39 |     App.greet().unwrap();
    |         ^^^^^
 
-error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:39:9
-   |
-39 |     App.greet().unwrap();
-   |         ^^^^^
-
 Some errors have detailed explanations: E0275, E0425.
 For more information about an error, try `rustc --explain E0275`.

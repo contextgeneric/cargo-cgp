@@ -49,6 +49,8 @@ const OTHER_CALL: (u32, u32) = (24, 30);
 /// The message that the stage claims, and the header that it writes.
 const MISTAKE: &str = "a mistake";
 const RESHAPED: &str = "[CGP-E011] the mistake, reworded";
+/// The message that the resolver's step drops.
+const CONSEQUENCE: &str = "a consequence of another mistake";
 /// The message that the stage panics on.
 const BUG: &str = "a bug in the stage";
 /// rustc's `?`-operator error.
@@ -138,12 +140,16 @@ impl<Handle> Stage<Handle> {
     }
 }
 
-/// Declines every diagnostic, and leaves it as it is.
-#[cgp_impl(new DeclineEvery)]
-#[use_type(HasDiagnosticType.Diagnostic)]
+/// Drops [`CONSEQUENCE`], and declines every other diagnostic, which it leaves as it is.
+#[cgp_impl(new DeclineOthers)]
+#[use_type(HasDiagnosticType.{Diagnostic = DiagInner})]
 impl<Handle> DiagnosticResolver<Handle> {
-    fn resolve_diagnostic(&self, _handle: Option<Handle>, _diag: &mut Diagnostic) -> Resolution {
-        Resolution::Declined { rewritten: false }
+    fn resolve_diagnostic(&self, _handle: Option<Handle>, diag: &mut DiagInner) -> Resolution {
+        if diag.messages[0].0.as_str() == Some(CONSEQUENCE) {
+            Resolution::Drop
+        } else {
+            Resolution::Declined { rewritten: false }
+        }
     }
 }
 
@@ -179,7 +185,7 @@ delegate_components! {
         DiagnosticTypeProviderComponent: UseType<DiagInner>,
         CrateFactReaderComponent: WithoutCgp,
         MessageCxBuilderComponent: BuildMessageCx,
-        DiagnosticResolverComponent: DeclineEvery,
+        DiagnosticResolverComponent: DeclineOthers,
         StageComponent: DecideByMessage,
         LeafTypeProviderComponent: UseType<Leaf>,
     }
@@ -236,6 +242,24 @@ fn a_reshape_records_its_spans_for_the_cascade() {
         emitted(&[(MISTAKE, OTHER_CALL), (CASCADE, TRY)]),
         [RESHAPED, CASCADE]
     );
+}
+
+// Concern: the flush merges what rustc repeats only in a crate that uses CGP. When the resolver's
+//   step drops every diagnostic that could decide this fact, a repeat from name resolution stays.
+// Handled: the tail decides the fact for a dropped diagnostic too.
+// Property: a diagnostic that no stage claims decides whether the crate uses CGP, whether the
+//   resolver's step drops it or not.
+#[test]
+fn a_dropped_diagnostic_decides_the_facts_of_the_crate() {
+    for message in [CONSEQUENCE, CASCADE] {
+        with_source(SOURCE, |_, span| {
+            let mut emitter = recording_into(&Arc::default());
+            assert_eq!(emitter.emitter_core.facts.cgp_used.get(), None);
+            emitter.emit_now(error(message, span(CALL)));
+            let decided = emitter.emitter_core.facts.cgp_used.get();
+            assert_eq!(decided, Some(&false), "{message}");
+        });
+    }
 }
 
 // Property: a panic in a stage costs no diagnostic: the one it interrupts is emitted as rustc built

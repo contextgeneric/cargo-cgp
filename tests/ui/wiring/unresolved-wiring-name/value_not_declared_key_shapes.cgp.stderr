@@ -1,32 +1,25 @@
 error[E0425]: [CGP-E043] the provider `DoBoth` wired for `GreeterComponent` is not declared
-  --> src/main.rs:40:48
+  --> src/main.rs:38:48
    |
-40 |         [GreeterComponent, FarewellComponent]: DoBoth,
+38 |         [GreeterComponent, FarewellComponent]: DoBoth,
    |                                                ^^^^^^
 
 error[E0425]: [CGP-E043] the provider `IntegerArea` wired for `u32` is not declared
-  --> src/main.rs:49:18
+  --> src/main.rs:47:18
    |
-49 |             u32: IntegerArea,
+47 |             u32: IntegerArea,
    |                  ^^^^^^^^^^^
 
 error[E0425]: [CGP-E043] the provider `SquareArea` wired for `Square` is not declared
-  --> src/main.rs:50:21
+  --> src/main.rs:48:21
    |
-50 |             Square: SquareArea,
+48 |             Square: SquareArea,
    |                     ^^^^^^^^^^
 
 error[E0425]: [CGP-E043] the provider `GreetHi` wired for `@app.greeter` is not declared
-  --> src/main.rs:57:47
+  --> src/main.rs:55:47
    |
-57 | delegate_components! { Pathed { @app.greeter: GreetHi } }
+55 | delegate_components! { Pathed { @app.greeter: GreetHi } }
    |                                               ^^^^^^^
 
-error[E0275]: overflow evaluating the requirement `App: CanCalculateArea<Square>`
-  --> src/main.rs:60:9
-   |
-60 |     App.area(&Square);
-   |         ^^^^
-
-Some errors have detailed explanations: E0275, E0425.
-For more information about an error, try `rustc --explain E0275`.
+For more information about this error, try `rustc --explain E0425`.

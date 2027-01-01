@@ -8,7 +8,7 @@ use cgp::prelude::*;
 
 use crate::{
     CanDropMacroSuggestions, CanPostprocess, CanResolveDiagnostic, EmitterCore, HasEmitterCore,
-    HasEmitterCoreType, Resolution, transform_or_original,
+    HasEmitterCoreType, KnowsCrateFacts, Resolution, transform_or_original,
 };
 
 /// Transforming one diagnostic: the stages, then the resolver's step, then the tail that buffers
@@ -16,6 +16,7 @@ use crate::{
 #[cgp_module(CanTransform)]
 #[uses(
     HasEmitterCore,
+    KnowsCrateFacts,
     CanPostprocess,
     CanDropMacroSuggestions,
     for<'tcx> CanRunStage<TyCtxt<'tcx>>,
@@ -37,7 +38,7 @@ pub mod diagnostic_transform {
     use super::{
         BufEntry, CanDropMacroSuggestions, CanPostprocess, CanResolveDiagnostic, CanRunStage,
         EmitterCore, HasDiagnosticType, HasEmitterCore, HasEmitterCoreType, HasReshapeType,
-        HasSpanType, Reshape, Resolution, apply_reshape, bound_candidate_lists,
+        HasSpanType, KnowsCrateFacts, Reshape, Resolution, apply_reshape, bound_candidate_lists,
         transform_or_original,
     };
 
@@ -86,7 +87,12 @@ pub mod diagnostic_transform {
         // or a text rewrite constructs the message, so its paths render bare (`@…`); a diagnostic
         // the tool left untouched keeps the `Path!(@…)` resugaring form.
         let origin = match &resolution {
-            Resolution::Drop => return,
+            Resolution::Drop => {
+                // The dropped diagnostic may be the last one for which the compiler can answer, and
+                // the flush merges what rustc repeats only once this fact is decided.
+                self.uses_cgp();
+                return;
+            }
             Resolution::Resolved(_) | Resolution::Declined { rewritten: true } => Origin::Rewritten,
             Resolution::Declined { rewritten: false } => Origin::Untransformed,
         };

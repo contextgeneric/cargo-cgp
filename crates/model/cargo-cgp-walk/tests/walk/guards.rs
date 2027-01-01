@@ -348,3 +348,35 @@ fn a_type_error_ends_its_branch() {
     assert!(is_kept(&cx, seed, APP));
     assert!(!is_kept(&cx, bound("HasName", Error, &[]), APP));
 }
+
+// Concern: a node is kept, and the second walk takes it in place of its branch. Without the note on
+//   the unresolved type, an overflow would be explained at the first use alone.
+// Handled: the note is a part of the result that is kept.
+// Property: a walk says that it ended at an unresolved type exactly when a branch of it did,
+//   however deep, beside which branch, and in which order, whether the walk went there or took a
+//   kept result.
+#[test]
+fn an_unresolved_type_is_known_at_the_seed() {
+    let spoiled = bound("HasName", Error, &[]);
+    let (sound, held) = (bound("HasName", APP, &[]), shown(Named("Held")));
+    let cx = program(|node| match node.trait_name {
+        "HasDeep" => Some(vec![bound("HasSpoiled", APP, &[])]),
+        "HasSpoiled" => Some(vec![bound("HasName", Error, &[])]),
+        "HasFirst" => Some(vec![bound("HasDeep", APP, &[]), bound("HasName", APP, &[])]),
+        "HasLast" => Some(vec![bound("HasName", APP, &[]), bound("HasDeep", APP, &[])]),
+        _ => shop(node),
+    });
+    assert!(walk(&cx, spoiled).unresolved);
+    let deep = bound("HasDeep", APP, &[]);
+    assert!(walk(&cx, deep).unresolved, "through its branch");
+    assert!(is_kept(&cx, deep, APP));
+    assert!(walk(&cx, deep).unresolved, "from the kept node");
+    for trait_name in ["HasFirst", "HasLast"] {
+        let both = walk(&cx, bound(trait_name, APP, &[]));
+        assert!(both.unresolved, "{trait_name}");
+        assert_eq!(causes(&both), ["HasField<name> of App"], "{trait_name}");
+    }
+    for node in [sound, held] {
+        assert!(!walk(&cx, node).unresolved, "{node:?}");
+    }
+}

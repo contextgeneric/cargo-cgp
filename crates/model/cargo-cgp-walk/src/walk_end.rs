@@ -61,12 +61,4 @@ impl WalkEnd {
             Self::Complete | Self::GivenUp | Self::Cut(WiringOverflow::Cycle { .. }) => None,
         }
     }
-
-    /// Why a guard cut the walk, when one did.
-    pub fn into_cut(self) -> Option<WiringOverflow> {
-        match self {
-            Self::Cut(reason) => Some(reason),
-            Self::Complete | Self::GivenUp => None,
-        }
-    }
 }

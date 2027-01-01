@@ -21,6 +21,9 @@ use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
 pub enum OverflowReason {
     /// The lookup leads back to itself, or grows.
     NeverResolves(WiringOverflow),
+    /// The lookup ends at a type that an earlier error is about, so the overflow adds nothing to
+    /// that error.
+    FollowsFromError,
 }
 
 /// Why a wiring lookup never resolves, as the walk to its causes found it.

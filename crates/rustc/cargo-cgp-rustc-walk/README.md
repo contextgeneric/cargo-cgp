@@ -37,10 +37,10 @@ with_subject(program, "Subject = App", |tcx, app, _| {
 ```
 
 The walk itself starts through `ResolveLeaves` and `ResolveProviderLeaves`, which any context has
-that answers the walk's questions. `WalkOverflow` tells instead why a walk never ends. A walk finds
-nothing for a requirement that holds a type parameter, since the wiring of an unknown type cannot be
-read. The other names of the crate answer what the walk alone asks of the compiler, such as whether
-two requirements are the same one.
+that answers the walk's questions. `WalkOverflow` tells instead why the compiler reports an
+overflow. A walk finds nothing for a requirement that holds a type parameter, since the wiring of an
+unknown type cannot be read. The other names of the crate answer what the walk alone asks of the
+compiler, such as whether two requirements are the same one.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

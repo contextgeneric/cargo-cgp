@@ -367,8 +367,9 @@ fn a_suggested_call_without_the_context_is_dropped() {
 }
 
 // Property: an overflow whose lookup is explained gets a header and a help on it, and loses the
-//   note on a generated check trait and the advice to raise the limit. One that is not explained
-//   stays as the compiler built it, also where its message names a component.
+//   note on a generated check trait and the advice to raise the limit. One that follows from an
+//   error is dropped. One that is not explained stays as the compiler built it, also where its
+//   message names a component.
 #[test]
 fn an_overflow_is_reworded_only_with_its_reason() {
     let check = "required by a bound in `__CheckApp`";
@@ -388,6 +389,13 @@ fn an_overflow_is_reworded_only_with_its_reason() {
     assert!(reworded[0].starts_with("[CGP-E020] "), "{reworded:?}");
     assert_eq!(reworded.len(), 3, "{reworded:?}");
     assert_eq!(reworded[1], "another note");
+
+    let answers = Answers {
+        overflow: Some(|| OverflowReason::FollowsFromError),
+        ..Answers::default()
+    };
+    let (resolution, _) = step(&answers, build);
+    assert!(matches!(resolution, Resolution::Drop));
 
     let (resolution, diag) = step(&Answers::default(), build);
     assert!(matches!(

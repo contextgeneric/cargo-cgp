@@ -130,11 +130,12 @@ pub fn resolve_provider_leaves<'tcx>(
     Some(resolved)
 }
 
-/// Why the compiler reports an overflow on `top`, as walking it shows. The lookup never resolves
-/// when a guard cut the walk, which met the obligation again (a cycle in the wiring), or only ever
-/// larger ones (a lookup that grows). `None` when the walk ran to its leaves, as it does through a
-/// type the compiler could not resolve, when it reached a limit without a sign that the lookup
-/// grows, and for a seed holding a type parameter.
+/// Why the compiler reports an overflow on `top`, as walking it shows
+/// ([`overflow_reason`](SubResult::overflow_reason)). The lookup never resolves when a guard cut
+/// the walk, which met the obligation again (a cycle in the wiring), or only ever larger ones (a
+/// lookup that grows). It follows from an error when the walk found no cause and ended at a type
+/// the compiler could not resolve. `None` for any other walk, as for one that reached a limit
+/// without a sign that the lookup grows, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
@@ -156,10 +157,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Over
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = trait_ref_outside_binder(tcx, top).self_ty();
-    self.resolve_seed(top, context)
-        .end
-        .into_cut()
-        .map(OverflowReason::NeverResolves)
+    self.resolve_seed(top, context).overflow_reason()
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one
