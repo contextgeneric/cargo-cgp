@@ -44,8 +44,8 @@ mirror the error catalog:
   without an open import or without its context).
 - [`ui/wiring/`](ui/wiring): structural wiring failures, such as conflicting wiring, orphan-rule
   violations, cycles, and unconstrained generics, with `dispatch-overlap/` (an impl beside that of
-  a dispatch macro) and `unresolved-wiring-name/` (a wiring key, value, or provider that names
-  nothing, or the wrong kind of item).
+  a dispatch macro) and `unresolved-wiring-name/` (a wiring key, value, provider, or context
+  that names nothing, or the wrong kind of item).
 - [`ui/data/extensible-data/`](ui/data/extensible-data): a builder, extractor, or cast applied in a
   state its value does not allow, or to a type without the data derive it needs.
 - [`ui/uncataloged/`](ui/uncataloged): mistakes that the catalog does not cover, one directory per
