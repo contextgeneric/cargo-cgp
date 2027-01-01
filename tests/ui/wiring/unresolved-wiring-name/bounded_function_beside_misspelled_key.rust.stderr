@@ -1,0 +1,52 @@
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:42:9
+   |
+42 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:15:17
+   |
+15 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+42 |         WaverComponent: WaveHand,
+   |                      +
+help: you might be missing a type parameter
+   |
+42 |         WaverComponen<WaverComponen>: WaveHand,
+   |                      +++++++++++++++
+
+error[E0425]: cannot find type `WaverComponen` in this scope
+  --> src/main.rs:42:9
+   |
+42 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WaverComponent` defined here
+  --> src/main.rs:15:17
+   |
+15 | #[cgp_component(Waver)]
+   |                 ^^^^^
+help: a struct with a similar name exists
+   |
+42 |         WaverComponent: WaveHand,
+   |                      +
+
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:52:9
+   |
+52 |     run(&App);
+   |     --- ^^^^
+   |     |
+   |     required by a bound introduced by this call
+   |
+note: required by a bound in `run`
+  --> src/main.rs:47:21
+   |
+47 | pub fn run<Context: CanGreet>(context: &Context) {
+   |                     ^^^^^^^^ required by this bound in `run`
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

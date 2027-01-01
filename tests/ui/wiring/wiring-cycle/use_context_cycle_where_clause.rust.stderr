@@ -1,0 +1,18 @@
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:29:5
+   |
+29 |     App: CanGreet,
+   |     ^^^^^^^^^^^^^
+   |
+help: add `#![feature(trivial_bounds)]` to the crate attributes to enable
+   |
+11 + #![feature(trivial_bounds)]
+   |
+
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:29:10
+   |
+29 |     App: CanGreet,
+   |          ^^^^^^^^
+
+For more information about this error, try `rustc --explain E0275`.

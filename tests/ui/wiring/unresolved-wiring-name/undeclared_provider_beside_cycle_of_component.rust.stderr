@@ -1,0 +1,32 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:25:27
+   |
+25 |         GreeterComponent: Missing,
+   |                           ^^^^^^^ not found in this scope
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _, _>` for type `App`
+  --> src/main.rs:31:9
+   |
+25 |         GreeterComponent: Missing,
+   |         ---------------- first implementation here
+...
+31 |         GreeterComponent: UseContext,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `App`
+  --> src/main.rs:31:9
+   |
+25 |         GreeterComponent: Missing,
+   |         ---------------- first implementation here
+...
+31 |         GreeterComponent: UseContext,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:36:9
+   |
+36 |     App.greet();
+   |         ^^^^^
+
+Some errors have detailed explanations: E0119, E0275, E0425.
+For more information about an error, try `rustc --explain E0119`.

@@ -1,0 +1,17 @@
+error[E0425]: [CGP-E043] the provider `Missing` wired for `GreeterComponent` is not declared
+  --> src/main.rs:25:27
+   |
+25 |         GreeterComponent: Missing,
+   |                           ^^^^^^^
+
+error[E0119]: [CGP-E010] conflicting wiring: `App` wires component `GreeterComponent` twice
+  --> src/main.rs:31:9
+   |
+25 |         GreeterComponent: Missing,
+   |         ---------------- first implementation here
+...
+31 |         GreeterComponent: UseContext,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+Some errors have detailed explanations: E0119, E0425.
+For more information about an error, try `rustc --explain E0119`.
