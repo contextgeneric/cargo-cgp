@@ -5,12 +5,12 @@
 
 use cargo_cgp_flush::merge_repeats;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
-use cargo_cgp_rustc_testing::with_source;
+use cargo_cgp_rustc_testing::{with_resolved_tcx, with_source};
 use rustc_errors::codes::{E0277, E0308};
 use rustc_errors::{DiagInner, DiagMessage, ErrCode, Level, MultiSpan, Style, Subdiag, Sublevel};
 use rustc_span::def_id::{DefIndex, LocalDefId};
 use rustc_span::source_map::{FilePathMapping, SourceMap};
-use rustc_span::{BytePos, FileName, Span, create_default_session_globals_then};
+use rustc_span::{BytePos, FileName, Span, Symbol, create_default_session_globals_then};
 
 /// The source the carets point into. On the first line, `Shape` is bytes 8 to 13, `from_tag` 15
 /// to 23, the whole call 8 to 36, and `Circle` 29 to 35; `other` is bytes 46 to 51, on the second.
@@ -80,6 +80,46 @@ fn a_repeat_at_a_caret_the_first_block_covers_adds_no_label() {
             assert_eq!(also_required(&merged[0]), Vec::<Span>::new());
         }
     });
+}
+
+/// The places of the name `Fixed` in the items that `program` writes, in the order of its items.
+fn with_places_of_fixed(program: &str, check: impl FnOnce(&SourceMap, Vec<Span>) + Send) {
+    with_resolved_tcx(program, |tcx| {
+        let places = tcx
+            .hir_crate_items(())
+            .definitions()
+            .filter(|&item| tcx.opt_item_name(item.to_def_id()) == Some(Symbol::intern("Fixed")))
+            .filter_map(|item| tcx.def_ident_span(item));
+        check(tcx.sess.source_map(), places.collect());
+    });
+}
+
+// Property: of errors at one place in the body of a macro, those of one call are merged, and those
+//   of two calls are kept.
+// Concern: a block shows the call of the macro that it is about, so a merged one would name the
+//   first mistake alone.
+// Handled: the call of the macro is compared beside the place.
+#[test]
+fn the_errors_of_two_macro_calls_are_kept() {
+    for (calls, left) in [
+        ("write! { First } write! { Second }", 2),
+        ("write! { First Second }", 1),
+    ] {
+        let program = format!(
+            "macro_rules! write {{\n\
+                 ($($module:ident)*) => {{ $(pub mod $module {{ pub struct Fixed; }})* }};\n\
+             }}\n\
+             {calls}\n"
+        );
+        with_places_of_fixed(&program, |map, places| {
+            let [first, second] = places[..] else {
+                panic!("`{calls}` writes two items");
+            };
+            assert_eq!(first.lo(), second.lo(), "both are at one place");
+            let diags = [first, second].map(|caret| error(Some(E0277), MESSAGE, caret));
+            assert_eq!(merge_repeats(diags.to_vec(), map).len(), left, "`{calls}`");
+        });
+    }
 }
 
 // Property: the same error with its caret on another line is not a repeat, so both are kept.

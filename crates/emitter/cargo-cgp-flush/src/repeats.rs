@@ -13,6 +13,11 @@
 //! errors that do not convert are, or two calls that need a trait with a message of its own. What
 //! differs then stands in a label or a note, so [`says_the_same`] compares these too. Where the
 //! tool worded the headline, a `help` can hold it, such as the arguments of the trait to declare.
+//!
+//! Two calls of one macro of the program can give the same error at one place of its body. Each
+//! call is then a mistake of its own, and the block names the call, so neither is merged.
+
+use std::ops::Range;
 
 use cargo_cgp_coded_header::carries_class_code;
 use cargo_cgp_plan::COALESCED_SITE_LABEL;
@@ -20,13 +25,13 @@ use cargo_cgp_rustc_diag::{
     adds_no_child_text, adds_no_help_text, main_message_text, message_signature, primary_labels,
 };
 use rustc_errors::{DiagInner, DiagMessage};
-use rustc_span::Span;
 use rustc_span::source_map::SourceMap;
+use rustc_span::{BytePos, Span};
 
 /// `diags` with each repeat of an earlier diagnostic merged into it: the same level and code, with
-/// a primary caret on the same line of the same file, where both say the same. A diagnostic without
-/// a code is no repeat. The merged block sits at the earlier one's position and is the one that
-/// says more, the earlier on a tie.
+/// a primary caret on the same line of the same file, where both say the same. A diagnostic
+/// without a code is no repeat, and neither is one that another call of a macro wrote. The merged
+/// block sits at the earlier one's position and is the one that says more, the earlier on a tie.
 pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagInner> {
     let mut kept: Vec<DiagInner> = Vec::with_capacity(diags.len());
     for diag in diags {
@@ -39,6 +44,7 @@ pub fn merge_repeats(diags: Vec<DiagInner>, source_map: &SourceMap) -> Vec<DiagI
                 && earlier.code.is_some()
                 && earlier.code == diag.code
                 && says_the_same(earlier, &diag)
+                && macro_call(earlier) == macro_call(&diag)
                 && earlier
                     .span
                     .primary_span()
@@ -117,6 +123,16 @@ fn says_more(later: &DiagInner, earlier: &DiagInner) -> bool {
         (false, true) => false,
         _ => later.children.len() > earlier.children.len(),
     }
+}
+
+/// The call of the macro whose body holds the primary caret of `diag`, the outermost one. `None`
+/// for a caret that the program has outside of a macro, or inside the call itself, as it has the
+/// tokens that it gives to a macro of `cgp`.
+fn macro_call(diag: &DiagInner) -> Option<Range<BytePos>> {
+    let caret = diag.span.primary_span()?.data();
+    let call = caret.span().source_callsite().data();
+    let is_in_call = call.lo <= caret.lo && caret.hi <= call.hi;
+    (!is_in_call).then_some(call.lo..call.hi)
 }
 
 /// The primary caret of `diag`, without the item that an incremental compilation marks it with,
