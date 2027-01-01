@@ -2,7 +2,8 @@
 //! Contexts whose wiring looks an abstract type up at a path, and binds nothing there.
 //!
 //! `App` joins the namespace that holds `HasUnitType`, and `Labels` opens `HasLabelType` and binds
-//! its type for `u32` alone.
+//! its type for `u32` alone. One check of `Labels` is for an array, which a path cannot hold as a
+//! segment, since the macro reads its brackets as a list.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -276,4 +277,5 @@ trait __CheckLabels<
     __Params__: ?Sized,
 >: CanUseComponent<__Component__, __Params__> {}
 impl __CheckLabels<LabelTypeProviderComponent, u64> for Labels {}
+impl __CheckLabels<LabelTypeProviderComponent, [u8; 2]> for Labels {}
 fn main() {}
