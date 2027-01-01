@@ -5,10 +5,9 @@
 //! is. The compiler chooses neither entry, so the `[CGP-E020]` names no provider.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: hidden
-//@codes: CGP-E010 CGP-E043
+//@quality: acceptable
+//@codes: CGP-E010 CGP-E020 CGP-E043
 
 use cgp::core::component::UseContext;
 use cgp::prelude::*;

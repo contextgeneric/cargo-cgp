@@ -1333,6 +1333,7 @@ dependencies = [
  "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-trait-misuse",
+ "cargo-cgp-wiring-names",
  "cargo-cgp-wiring-overflow",
  "cargo-cgp-wording-wiring",
  "cgp",

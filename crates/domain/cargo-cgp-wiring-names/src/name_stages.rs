@@ -6,8 +6,8 @@ use cargo_cgp_facts::{HasDefIdType, HasSpanType};
 use cargo_cgp_plan::{CanHelpClass, CanPlanClass};
 use cargo_cgp_signals::unmet_bound_in_text;
 use cargo_cgp_stage::{
-    CanReadDiagnostic, CanReadEarlyHeaders, CanReadUnprovableRequirements, HasDiagnosticType,
-    HasFactCx, HasReshapeType, ReshapeClass, Stage, StageComponent,
+    CanReadDiagnostic, CanReadEarlyHeaders, HasDiagnosticType, HasFactCx, HasReshapeType,
+    ReshapeClass, Stage, StageComponent,
 };
 use cargo_cgp_trait_misuse::{HasMissingMarkerImpls, MissingMarkerImpl, remember_missing_marker};
 use cgp::prelude::*;
@@ -16,7 +16,6 @@ use crate::{
     CanListParamNames, ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName,
     ClassifyStatementKey, ConsumerTraitAsKey, StatementKeyError, StatementOnOtherKey,
     UnresolvedWiringName, is_statement_guard_text, is_unmarked_provider_text,
-    is_unresolved_wiring_overflow,
 };
 
 /// Rewords the error on a `type` statement that names something else than the key of an abstract
@@ -188,25 +187,4 @@ where
         mistake,
         missing,
     })
-}
-
-/// Drops an `E0275` overflow on a requirement that a wiring entry with an unresolved key or value
-/// left unprovable, which the name-resolution pass recorded, since the entry's own error, already
-/// reported at the name, explains it.
-///
-/// The stage runs before the walk that finds a cycle. So the pass does not record the component of
-/// a wrong key when another entry of the context wires it, since that entry can hold a cycle.
-#[cgp_impl(new UnresolvedWiringOverflowStage)]
-#[uses(CanReadDiagnostic, CanReadUnprovableRequirements)]
-#[use_type(HasDiagnosticType.Diagnostic, HasReshapeType.Reshape)]
-impl<Handle> Stage<Handle> {
-    fn run_stage(&mut self, _handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
-        // The recorded requirements are copied out only for an overflow.
-        if Self::code(diag) != Some(275) {
-            return None;
-        }
-        let message = Self::main_message(diag)?;
-        is_unresolved_wiring_overflow(message, &self.unprovable_requirements())
-            .then_some(Claim::Drop)
-    }
 }

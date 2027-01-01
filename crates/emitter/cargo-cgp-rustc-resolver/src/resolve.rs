@@ -23,7 +23,9 @@ use cargo_cgp_rustc_diag::{
 use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text, required_type};
+use cargo_cgp_stage::CanReadUnprovableRequirements;
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
+use cargo_cgp_wiring_names::is_unresolved_wiring_overflow;
 use cargo_cgp_wiring_overflow::{
     OverflowExplanation, endless_lookup_headline, is_recursion_limit_help_text,
     wiring_overflow_help,
@@ -37,9 +39,10 @@ use rustc_span::Span;
 /// declines, run the wiring-message rename and the overflow rewrite as the fallback. `cx` is `None`
 /// when no compiler handle is in scope, which the text fallback does not need. A failing check's
 /// re-report of a mistake in a provider's impl already shown is dropped, and so is an overflow that
-/// follows from an error on a type.
+/// follows from an error on a type, or from one on a name in the wiring.
 #[cgp_fn]
 #[uses(
+    CanReadUnprovableRequirements,
     CauseSignature,
     FollowsFromMissingMacro,
     RestatesCgpImplMisuse,
@@ -99,6 +102,18 @@ pub fn resolve_or_rewrite(
     // does not explain keeps rustc's wording.
     let explanation = explain_overflow(cx.as_ref(), diag);
     if let Some(OverflowExplanation::FollowsFromError) = explanation {
+        return Resolution::Drop;
+    }
+    // The walk cannot read every requirement, such as one on a context with a type parameter. An
+    // overflow that it does not explain is dropped as well when the pass over names recorded its
+    // requirement, which an entry with an unresolved key or value leaves unprovable. The record
+    // does not know the other entries, so it is asked last: one of them can hold a cycle.
+    if explanation.is_none()
+        && diag.code == Some(E0275)
+        && main_message_text(diag).is_some_and(|text| {
+            is_unresolved_wiring_overflow(text, &self.unprovable_requirements())
+        })
+    {
         return Resolution::Drop;
     }
     // The headline needs the consumer trait that the lookup is about. Without one, as for a

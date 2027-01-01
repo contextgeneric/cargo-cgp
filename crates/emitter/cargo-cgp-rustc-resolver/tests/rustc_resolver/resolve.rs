@@ -14,6 +14,10 @@ use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
+use cargo_cgp_stage::{
+    UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
+    UnprovableRequirementReaderComponent,
+};
 use cargo_cgp_trait_misuse::{CgpImplMisuses, MissingMarkerImpl};
 use cargo_cgp_wiring_overflow::{OverflowExplanation, WiringOverflow};
 use cargo_cgp_wording_wiring::SharedWordings;
@@ -25,12 +29,25 @@ use rustc_errors::{
 };
 use rustc_span::Span;
 
-/// The emitter's context, with the names behind one component, and the impls that lack a marker.
+/// The emitter's context, with the names behind one component, the impls that lack a marker, and
+/// the requirements that a wrong name in the wiring leaves unprovable.
 #[derive(HasField)]
 struct TestEmitter {
     names: ComponentNameMap,
     cgp_impl_misuses: CgpImplMisuses,
     missing_marker_impls: Vec<MissingMarkerImpl>,
+    unprovable: Vec<UnprovableRequirement>,
+}
+
+/// Gives the requirements that the context holds.
+#[cgp_impl(new CopyRequirements)]
+impl UnprovableRequirementReader {
+    fn unprovable_requirements(
+        &self,
+        #[implicit] unprovable: &Vec<UnprovableRequirement>,
+    ) -> Vec<UnprovableRequirement> {
+        unprovable.clone()
+    }
 }
 
 delegate_components! {
@@ -39,6 +56,7 @@ delegate_components! {
 
         @cargo_cgp.wording: SharedWordings,
         LeafTypeProviderComponent: UseType<Leaf>,
+        UnprovableRequirementReaderComponent: CopyRequirements,
     }
 }
 
@@ -54,6 +72,7 @@ fn emitter() -> TestEmitter {
         }),
         cgp_impl_misuses: None,
         missing_marker_impls: Vec::new(),
+        unprovable: Vec::new(),
     }
 }
 
@@ -423,4 +442,59 @@ fn an_overflow_is_reworded_only_with_its_reason() {
         Resolution::Declined { rewritten: false }
     ));
     assert_eq!(texts(&diag), [OVERFLOW, check, limit, "another note"]);
+}
+
+// Property: the record of names drops an overflow on a recorded requirement exactly when the walk
+//   gives no reason for it. A lookup that never ends keeps its error, whatever trait it is of, and
+//   one that follows from an error is dropped without the record. Without a compiler handle, the
+//   record alone decides. An error of another code with the same text is not dropped.
+// Concern: a context that wires a component twice, to a wrong name and to a cycle, would lose the
+//   cycle, since the record knows the first entry alone.
+// Handled: the walk is asked first.
+#[test]
+fn the_record_of_names_decides_only_without_a_reason() {
+    let reasons: [(&str, Option<Explains>, [bool; 2]); 4] = [
+        ("no reason", None, [false, true]),
+        ("a cycle", Some(|| endless(Some("CanGreet"))), [false; 2]),
+        (
+            "a cycle of another trait",
+            Some(|| endless(None)),
+            [false; 2],
+        ),
+        (
+            "an error",
+            Some(|| OverflowExplanation::FollowsFromError),
+            [true; 2],
+        ),
+    ];
+    for (reason, overflow, dropped) in reasons {
+        for (is_recorded, dropped) in [false, true].into_iter().zip(dropped) {
+            for code in [E0275, E0119] {
+                let answers = Answers {
+                    overflow,
+                    ..Answers::default()
+                };
+                let mut emitter = emitter();
+                if is_recorded {
+                    emitter.unprovable.push(UnprovableRequirement {
+                        context: UnprovableContext::Exactly("App".to_owned()),
+                        required: "CanUseComponent<GreeterComponent".to_owned(),
+                    });
+                }
+                with_source(SOURCE, |_, span| {
+                    let mut diag = error(code, OVERFLOW, span((0, 11)));
+                    let resolution = emitter.resolve_or_rewrite(Some(&answers), &mut diag);
+                    let is_dropped = matches!(resolution, Resolution::Drop);
+                    let expected = dropped && code == E0275;
+                    assert_eq!(is_dropped, expected, "{code}, {reason}, {is_recorded}");
+
+                    let mut diag = error(code, OVERFLOW, span((0, 11)));
+                    let resolution = emitter.resolve_or_rewrite(None::<&Answers>, &mut diag);
+                    let is_dropped = matches!(resolution, Resolution::Drop);
+                    let expected = is_recorded && code == E0275;
+                    assert_eq!(is_dropped, expected, "{code}, no handle, {is_recorded}");
+                });
+            }
+        }
+    }
 }
