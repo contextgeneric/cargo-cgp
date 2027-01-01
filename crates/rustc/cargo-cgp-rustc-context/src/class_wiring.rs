@@ -11,7 +11,8 @@ use cargo_cgp_body_mistakes::{
 use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent, UnitParamsRecognizerComponent,
+    WiredCheckRecognizerComponent,
 };
 use cargo_cgp_dispatch_overlaps::{
     AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
@@ -109,6 +110,8 @@ check_components! {
         MacroCallComparerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
+        UnitParamsRecognizerComponent,
+        WiredCheckRecognizerComponent,
         PassingParamsListerComponent,
         CheckImplReaderComponent,
         RepeatedWiringRecognizerComponent,

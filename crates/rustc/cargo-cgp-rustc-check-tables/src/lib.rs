@@ -15,7 +15,8 @@ mod check_tables;
 mod readers;
 
 pub use check_tables::{
-    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckMacroOfExpansion, ReadCheckSupertrait, check_macro_at,
+    AskSolverForEntry, CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy,
+    MatchProviderImpls, ReadCheckMacroOfExpansion, ReadCheckSupertrait, UnifyUnitWithParams,
+    check_macro_at,
 };
 pub use readers::CheckTableReaders;

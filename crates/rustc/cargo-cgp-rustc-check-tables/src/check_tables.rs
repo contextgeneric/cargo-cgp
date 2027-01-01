@@ -7,7 +7,8 @@ use cargo_cgp_check_tables::{
     CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
     ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
     PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
-    RepeatedWiringRecognizerComponent,
+    RepeatedWiringRecognizerComponent, UnitParamsRecognizer, UnitParamsRecognizerComponent,
+    WiredCheckRecognizer, WiredCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_item_names::{
@@ -18,7 +19,7 @@ use cargo_cgp_macro_names::invokes_macro;
 use cargo_cgp_rustc_check_impls::{
     can_use_component_supertrait, check_impls_at, impl_self_ty_span, provider_check_supertrait,
 };
-use cargo_cgp_rustc_components::marker_to_consumer;
+use cargo_cgp_rustc_components::{marker_provider_trait, marker_to_consumer};
 use cargo_cgp_rustc_handle::{
     HasTcx, RustcFactTypes, byte_range, find_cgp_trait, is_cgp_item, trait_ref_outside_binder,
 };
@@ -28,9 +29,9 @@ use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
-use rustc_span::Span;
 use rustc_span::def_id::DefId;
 use rustc_span::hygiene::{ExpnKind, MacroKind};
+use rustc_span::{DUMMY_SP, Span};
 use rustc_trait_selection::traits::query::evaluate_obligation::InferCtxtExt as _;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
@@ -201,6 +202,79 @@ impl<'tcx> ParameterizedComponentRecognizer {
     }
 }
 
+/// Reads the supertrait of the component's provider trait.
+#[cgp_impl(new UnifyUnitWithParams)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> UnitParamsRecognizer {
+    fn accepts_unit_params(&self, key: Ty) -> bool {
+        accepts_unit_params(self.tcx(), key)
+    }
+}
+
+/// Whether `()` unifies with the `Params` of `IsProviderFor<Key, Context, Params>`, the supertrait
+/// that the component's macro gives the provider trait, where its key is `key`. A component that
+/// the program wrote without that supertrait counts as one that `()` can serve.
+fn accepts_unit_params<'tcx>(tcx: TyCtxt<'tcx>, key: Ty<'tcx>) -> bool {
+    let Some(provider_did) = marker_provider_trait(tcx, key) else {
+        return true;
+    };
+    let supertraits = tcx.explicit_super_clauses_of(provider_did).skip_binder();
+    let provider_for = supertraits.iter().find_map(|&(clause, _)| {
+        let bound = trait_ref_outside_binder(tcx, clause.as_trait_clause()?);
+        is_cgp_item(
+            tcx,
+            bound.def_id,
+            IS_PROVIDER_FOR_TRAIT,
+            CGP_COMPONENT_CRATE,
+        )
+        .then_some(bound)
+    });
+    let Some(provider_for) = provider_for else {
+        return true;
+    };
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    let ocx = ObligationCtxt::new(&infcx);
+    let fresh = infcx.fresh_args_for_item(DUMMY_SP, provider_did);
+    let args = ty::EarlyBinder::bind(tcx, provider_for.args)
+        .instantiate(tcx, fresh)
+        .skip_norm_wip();
+    let cause = ObligationCause::dummy();
+    let param_env = ty::ParamEnv::empty();
+    // `IsProviderFor<Key, Context, Params>`, with args `[Provider, Key, Context, Params]`.
+    ocx.eq(&cause, param_env, args.type_at(1), key).is_ok()
+        && ocx
+            .eq(&cause, param_env, args.type_at(3), tcx.types.unit)
+            .is_ok()
+}
+
+/// Asks the solver for the lookup of the check's component in the wiring of its context.
+#[cgp_impl(new AskSolverForEntry)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasCheckImplType.{open CheckImpl},
+)]
+impl<'tcx> WiredCheckRecognizer {
+    fn is_wired(&self, check: &CheckImpl) -> bool {
+        let tcx = self.tcx();
+        find_cgp_trait(tcx, DELEGATE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE).is_some_and(|lookup| {
+            let args = [check.context, check.component];
+            holds_in_check(tcx, check.impl_did, ty::TraitRef::new(tcx, lookup, args))
+        })
+    }
+}
+
+/// Whether `required` holds under the bounds that the check impl `check_did` declares, lifetimes
+/// apart.
+fn holds_in_check<'tcx>(tcx: TyCtxt<'tcx>, check_did: DefId, required: ty::TraitRef<'tcx>) -> bool {
+    let param_env = tcx.param_env(check_did);
+    let obligation = Obligation::new(tcx, ObligationCause::dummy(), param_env, required);
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    infcx.predicate_must_hold_modulo_regions(&obligation)
+}
+
 /// Matches the check against each provider's impl, and asks the solver.
 #[cgp_impl(new MatchProviderImpls)]
 #[uses(HasTcx<'tcx>)]
@@ -262,9 +336,7 @@ fn passing_params<'tcx>(
             can_use.def_id(),
             [check.context, check.component, params],
         );
-        let obligation = Obligation::new(tcx, cause.clone(), param_env, at_params);
-        let check_infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        if check_infcx.predicate_must_hold_modulo_regions(&obligation) {
+        if holds_in_check(tcx, check.impl_did, at_params) {
             passing.push(params);
         }
     }

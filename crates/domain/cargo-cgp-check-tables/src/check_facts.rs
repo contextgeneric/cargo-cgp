@@ -73,6 +73,32 @@ pub trait CanRecognizeParameterizedComponent {
     fn takes_params(&self, key: Ty) -> bool;
 }
 
+/// Telling whether a component can be used at the unit parameters.
+#[cgp_component(UnitParamsRecognizer)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
+#[use_type(HasTyType.Ty)]
+pub trait CanRecognizeUnitParams {
+    /// Whether the parameters of the component whose key is `key` can be the unit type `()`. Those
+    /// of a component without parameters are `()`, and one type parameter can stand for it. Two or
+    /// more are a tuple, and a lifetime is a `Life`, so they never can. Neither can a parameter
+    /// that `key` fixes to another type, as `KeyedComponent<u8>` does.
+    ///
+    /// Bounds on the parameter do not count. A type that is no component's key gives `true`, since
+    /// nothing says what its parameters are.
+    fn accepts_unit_params(&self, key: Ty) -> bool;
+}
+
+/// Telling whether the component of a check is wired.
+#[cgp_component(WiredCheckRecognizer)]
+#[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
+#[use_type(HasCheckImplType.CheckImpl)]
+pub trait CanRecognizeWiredCheck {
+    /// Whether the context of `check` has an entry for its component, under the bounds that the
+    /// impl of `check` declares. An `open` statement and a path that a joined namespace gives the
+    /// component are such an entry, also where nothing is wired at the path.
+    fn is_wired(&self, check: &CheckImpl) -> bool;
+}
+
 /// Listing the parameters at which a check would pass.
 #[cgp_component(PassingParamsLister)]
 #[prefix(@cargo_cgp.check_tables in DefaultNamespace)]

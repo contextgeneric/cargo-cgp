@@ -8,8 +8,8 @@
 //!
 //! CGP error class: mistake in a check table (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-tables.md).
 
-//@quality: usability
-//@codes: CGP-E002 CGP-E006 CGP-E101 CGP-E102 CGP-E134
+//@quality: acceptable
+//@codes: CGP-E006 CGP-E060 CGP-E101 CGP-E102 CGP-E134
 
 pub mod shop {
     use cgp::prelude::*;

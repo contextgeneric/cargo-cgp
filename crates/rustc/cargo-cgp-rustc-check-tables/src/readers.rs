@@ -2,13 +2,14 @@
 
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent, UnitParamsRecognizerComponent,
+    WiredCheckRecognizerComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
-    CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy, MatchProviderImpls,
-    ReadCheckSupertrait,
+    AskSolverForEntry, CountConsumerGenerics, CountEntriesOfCheck, FindCheckImplBySelfTy,
+    MatchProviderImpls, ReadCheckSupertrait, UnifyUnitWithParams,
 };
 
 /// Answers the questions that `cargo-cgp-check-tables` defines, each with a reader of this crate.
@@ -20,6 +21,8 @@ delegate_components! {
     CheckTableReaders {
         CheckImplFinderComponent: FindCheckImplBySelfTy,
         ParameterizedComponentRecognizerComponent: CountConsumerGenerics,
+        UnitParamsRecognizerComponent: UnifyUnitWithParams,
+        WiredCheckRecognizerComponent: AskSolverForEntry,
         PassingParamsListerComponent: MatchProviderImpls,
         CheckImplReaderComponent: ReadCheckSupertrait,
         RepeatedWiringRecognizerComponent: CountEntriesOfCheck,

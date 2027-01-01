@@ -81,7 +81,8 @@ pub struct DuplicateCheckTrait {
 /// A check entry for `entry` on `context`, written in `form`, names no parameters for a
 /// component that takes some, so it checks the component at the unit parameters `()`;
 /// `parameters` are those a provider implements and the context passes the check at, each as
-/// `#[check_params(…)]` writes one check's parameters (a tuple for several).
+/// `#[check_params(…)]` writes one check's parameters (a tuple for several). There are none when
+/// no particular ones are known, as for a provider that serves every parameter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckAtUnitParameters {
     /// The context the entry checks.
@@ -313,7 +314,7 @@ impl ClassPlanner<CheckAtUnitParameters> {
 }
 
 /// Helps with an entry checked at the unit parameters: the entry with the parameters that its
-/// provider implements.
+/// provider implements, where some are known.
 #[cgp_impl(new HelpCheckAtUnitParameters)]
 #[default_impl(CheckAtUnitParameters in DefaultImpls1<ClassHelperComponent>)]
 impl ClassHelper<CheckAtUnitParameters> {
@@ -325,6 +326,7 @@ impl ClassHelper<CheckAtUnitParameters> {
             ..
         } = mistake;
         let check = match (form, parameters.as_slice()) {
+            (_, []) => return Vec::new(),
             (CheckForm::DelegateAndCheckComponents, _) => {
                 format!("#[check_params({})]", parameters.join(", "))
             }

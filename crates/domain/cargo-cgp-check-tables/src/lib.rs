@@ -18,11 +18,13 @@ mod unmet_requirement;
 
 pub use check_facts::{
     CanFindCheckImpls, CanListPassingParams, CanReadCheckImpl, CanReadCheckMacro,
-    CanRecognizeParameterizedComponent, CanRecognizeRepeatedWiring, CheckImpl, CheckImplFinder,
-    CheckImplFinderComponent, CheckImplReader, CheckImplReaderComponent, CheckMacroReader,
-    CheckMacroReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
-    ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent,
+    CanRecognizeParameterizedComponent, CanRecognizeRepeatedWiring, CanRecognizeUnitParams,
+    CanRecognizeWiredCheck, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
+    CheckImplReaderComponent, CheckMacroReader, CheckMacroReaderComponent, HasCheckImplType,
+    ParameterizedComponentRecognizer, ParameterizedComponentRecognizerComponent,
+    PassingParamsLister, PassingParamsListerComponent, RepeatedWiringRecognizer,
+    RepeatedWiringRecognizerComponent, UnitParamsRecognizer, UnitParamsRecognizerComponent,
+    WiredCheckRecognizer, WiredCheckRecognizerComponent,
 };
 pub use check_tables::{
     CheckAtUnitParameters, CheckConflict, CheckForm, CheckMistake, CheckOfNonComponent,
