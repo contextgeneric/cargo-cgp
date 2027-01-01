@@ -21,7 +21,7 @@ use cgp::prelude::*;
 /// The `seen` set is shared with the other notes of one compilation, so a subtree an earlier note
 /// already drew is `(*)`-referenced here rather than repeated in full.
 #[cgp_fn]
-#[uses(CanDrawGraph, LeafLead, LeafList)]
+#[uses(CanDrawGraph, DependencyTreeLeaf, LeafLead, LeafList)]
 #[use_type(HasLeafType.{Leaf = Leaf}, HasChainTypes.{open ChainNode})]
 pub fn cause_notes(
     &self,
@@ -38,10 +38,15 @@ pub fn cause_notes(
         .collect();
     let graph = Self::graph_from_paths(&paths);
 
-    // The distinct root causes, in first-seen order: a leaf reached by several paths is named once.
+    // The distinct root causes, in first-seen order. Causes that read the same are named once, and
+    // the graph shows the way to each.
     let mut leaves: Vec<&Leaf> = Vec::new();
     for cause in causes {
-        if !leaves.iter().any(|leaf| **leaf == cause.leaf) {
+        let lead = self.dependency_tree_leaf(&cause.leaf);
+        if !leaves
+            .iter()
+            .any(|leaf| self.dependency_tree_leaf(leaf) == lead)
+        {
             leaves.push(&cause.leaf);
         }
     }

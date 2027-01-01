@@ -10,7 +10,8 @@ Context-Generic Programming (CGP) extends Rust with pluggable trait implementati
 type choose how it turns an error of another library into its own. Some ways need to know what kind
 of error the source is. A type outside Rust's `Error` trait says so only when its own crate declares
 its kind. When neither holds, `cargo-cgp` names the source, and each way to raise it that it can
-confirm. This crate holds that cause with its sentence, code, and suggested fixes:
+confirm. It also names a type without a kind where other code asks for one, such as a function that
+logs each error. This crate holds that cause with its sentence, code, and suggested fixes:
 
 ```rust
 use cargo_cgp_cause::{
@@ -54,10 +55,11 @@ assert_eq!(
 
 It also finds this cause. `CanNameSourceCause` tells such a source from any other type that lacks a
 trait, and finds the fixes that hold for it: whether the program can implement the trait, which
-trait formats the source, and how the program routes its errors now. It asks its context for the
-facts about the program that it needs, such as the entries of its wiring. The compiler side of
-`cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of cause is a plain
-struct, and a context chooses the provider that words it.
+trait formats the source, and how the program routes its errors now. Where nothing raises the error,
+a `Box` can lack the trait because of the error in it. The cause then names that error. It asks its
+context for the facts about the program that it needs, such as the entries of its wiring. The
+compiler side of `cargo-cgp` answers them, so this crate never sees a compiler type. Each kind of
+cause is a plain struct, and a context chooses the provider that words it.
 
 `cargo-cgp` asks about each kind of cause in turn. `ClassifySource` is the case for this one, as
 [`cargo-cgp-leaf-case`](https://crates.io/crates/cargo-cgp-leaf-case) describes.

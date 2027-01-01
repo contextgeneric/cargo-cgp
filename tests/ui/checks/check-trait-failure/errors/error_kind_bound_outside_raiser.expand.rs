@@ -2,10 +2,9 @@
 //! An `ErrorImplKind` bound that a program's own provider writes, outside any error raiser.
 //!
 //! `ClassifyKind` implements `Classifier<E>` for every `E: ErrorImplKind`, and `App` wires it.
-//! The check of `ClassifierComponent: ConfigError` fails at that bound. The headline names
-//! `ConfigError: std::error::Error`, which the impl of `ErrorImplKind` needs. No error raiser is
-//! above the bound, so the chain ends at it as an ordinary `[CGP-E117]` bound, without the
-//! error-kind helps.
+//! The check of `ClassifierComponent: ConfigError` fails at that bound. The headline says that
+//! `ConfigError` has no error kind, as it would below an error raiser, and the `help` asks for
+//! an impl of `Error`. No `help` is about a raiser, since none takes the error.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

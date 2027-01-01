@@ -44,8 +44,10 @@ with_subject("", "Subject = Vec<u8>", |tcx, source, _| {
 });
 ```
 
-The other providers read which error a requirement is about, with the context and the provider that
-should raise it, and which provider the context's wiring names for raising errors.
+The other providers read which error a requirement is about, and which type has to change so that
+this error implements Rust's `Error` trait. Where a provider should raise the error, they read that
+provider and its context. They also read which provider the context's wiring names for raising
+errors.
 
 `ErrorReaders` holds the answers to the questions that `cargo-cgp-errors` defines. A context that
 joins `DefaultNamespace` wires them all with one entry, `@cargo_cgp.errors: ErrorReaders`.

@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `ConfigError: ErrorImplKind` is not satisfied
+  --> src/main.rs:26:21
+   |
+26 |     App.log_failure(&ConfigError { line: 1 });
+   |         ----------- ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |         |
+   |         required by a bound introduced by this call
+   |
+help: the trait `std::error::Error` is not implemented for `ConfigError`
+  --> src/main.rs:19:1
+   |
+19 | pub struct ConfigError {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+help: the trait `ErrorImplKind` is implemented for `FormattedArguments<'_>`
+  --> $CGP/crates/core/cgp-base-types/src/traits/impl_kind.rs:23:1
+   |
+23 | impl ErrorImplKind for FormattedArguments<'_> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `ConfigError` to implement `ErrorImplKind`
+note: required by a bound in `LogFailure::log_failure`
+  --> src/main.rs:16:23
+   |
+15 | #[cgp_fn]
+16 | pub fn log_failure<E: ErrorImplKind>(&self, _error: &E) {}
+   |                       ^^^^^^^^^^^^^ required by this bound in `LogFailure::log_failure`
+
+For more information about this error, try `rustc --explain E0277`.

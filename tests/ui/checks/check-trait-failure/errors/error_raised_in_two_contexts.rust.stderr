@@ -1,0 +1,35 @@
+error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
+  --> src/main.rs:59:27
+   |
+59 | check_components! { App { LoaderComponent: ConfigError, } }
+   |                           ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `std::error::Error` is not implemented for `ConfigError`
+  --> src/main.rs:39:1
+   |
+39 | pub struct ConfigError {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `ConfigError` to implement `ErrorImplKind`
+note: required for `RaiseByKind` to implement `IsProviderFor<ErrorRaiserComponent, Backend, ConfigError>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_impl(new RaiseByKind)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 | #[use_type(HasErrorType.{Error = String})]
+18 | impl<E: ErrorImplKind> ErrorRaiser<E> {
+   |         ------------- unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `Backend` to implement `IsProviderFor<ErrorRaiserComponent, Backend, ConfigError>`
+   = note: required for `Backend` to implement `ErrorRaiser<Backend, ConfigError>`
+   = note: required for `Backend` to implement `cgp::prelude::CanRaiseError<ConfigError>`
+   = note: 1 redundant requirement hidden
+   = note: required for `LoadThrough` to implement `IsProviderFor<LoaderComponent, App, ConfigError>`
+   = note: required for `App` to implement `CanUseComponent<LoaderComponent, ConfigError>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:59:1
+   |
+59 | check_components! { App { LoaderComponent: ConfigError, } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

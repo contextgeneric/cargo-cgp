@@ -9,7 +9,8 @@ use cgp::prelude::*;
 
 use crate::{CanNameSourceCause, ErrorLeaf};
 
-/// Takes the requirement of a raiser that its source error has an error kind.
+/// Takes the requirement that a type has an error kind, such as the one that an error raiser has on
+/// its source.
 ///
 /// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
 /// not look at it.
@@ -28,11 +29,11 @@ where
     fn classify_leaf_case(
         &self,
         bound: TraitRef,
-        _context: Ty,
+        context: Ty,
         parent: Option<TraitRef>,
         _mismatch: Option<&ProjectionMismatch>,
     ) -> Option<Claim<Leaf>> {
-        let cause = ErrorLeaf::SourceWithoutErrorKind(self.source_cause(bound, parent)?);
+        let cause = ErrorLeaf::SourceWithoutErrorKind(self.source_cause(bound, parent, context)?);
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }

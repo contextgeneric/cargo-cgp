@@ -40,9 +40,11 @@ delegate_components! {
             // The type of a field whose tag names none.
             ClassifyRemainingMismatch,
             ClassifyPayload,
-            ClassifySource,
-            // A bound on the type that a context binds an abstract type to, then any that is left.
+            // A bound on the type that a context binds an abstract type to. It comes before one on
+            // an error kind, since only its message names the abstract type.
             ClassifyAbstractTypeBound,
+            ClassifySource,
+            // Any that is left.
             ClassifyOrdinaryBound,
         ]>,
         OwnCauseFinderComponent: FindCopiedFieldNotCopy,

@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] `Traced<ConfigError>` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:52:27
+   |
+52 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
+   |                           ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E132] `Traced<ConfigError>` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRaiseError<Traced<ConfigError>>` for context `App`
+             └─ [CGP-E102] provider trait impl `ErrorRaiser<Traced<ConfigError>>` with context `App` for provider `RaiseByKind`
+               └─ [CGP-E132] `Traced<ConfigError>` has no error kind: it does not implement `core::error::Error`
+   = help: replace `ErrorRaiserComponent: RaiseByKind` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `Traced<ConfigError>`'s routed to a raiser that formats it through `Display`
+
+For more information about this error, try `rustc --explain E0277`.
