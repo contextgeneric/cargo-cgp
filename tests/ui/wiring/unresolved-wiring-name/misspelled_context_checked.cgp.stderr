@@ -1,0 +1,26 @@
+error[E0425]: [CGP-E038] the provider `Ap` is not declared
+  --> src/main.rs:27:5
+   |
+27 |     Ap {
+   |     ^^
+   |
+   = help: declare it with `#[cgp_impl(new Ap)]`
+
+error[E0425]: cannot find type `Ap` in this scope
+  --> src/main.rs:28:9
+   |
+28 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `App` defined here
+  --> src/main.rs:24:1
+   |
+24 | pub struct App;
+   | ^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+28 -         GreeterComponent: GreetHello,
+28 +         App: GreetHello,
+   |
+
+For more information about this error, try `rustc --explain E0425`.

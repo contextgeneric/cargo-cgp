@@ -1,0 +1,9 @@
+error[E0425]: [CGP-E038] the provider `Ap` is not declared
+  --> src/main.rs:40:5
+   |
+40 |     Ap {
+   |     ^^
+   |
+   = help: declare it with `#[cgp_impl(new Ap)]`
+
+For more information about this error, try `rustc --explain E0425`.
