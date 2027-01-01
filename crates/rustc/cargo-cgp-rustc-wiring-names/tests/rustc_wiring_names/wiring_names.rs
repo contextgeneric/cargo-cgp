@@ -235,8 +235,8 @@ fn a_provider_that_resolves_to_nothing_is_found_in_its_header() {
     );
 }
 
-// Concern: each entry writes an `IsProviderFor` impl for its table, which has the context parameter
-//   of a `#[cgp_impl]` header, so a misspelled context could read as an undeclared provider.
+// Concern: a misspelled context could read as an undeclared provider. Each entry writes an
+//   `IsProviderFor` impl for its table, with the context parameter of a `#[cgp_impl]` header.
 // Handled: an impl of `IsProviderFor` never counts as a header.
 // Property: a table's context that resolves to nothing has no place, with and without a check.
 #[test]

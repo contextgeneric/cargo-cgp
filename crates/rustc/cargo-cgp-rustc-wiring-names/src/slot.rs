@@ -25,7 +25,7 @@ use rustc_span::def_id::DefId;
 /// `span`: the trait argument or the unresolved `Delegate` type of a `DelegateComponent` impl (by
 /// `DefId`, from the `cgp-component` crate), a type inside the `@`-path of either, or the
 /// unresolved `Self` type of an impl declaring the reserved `__Context__` parameter. An impl of
-/// `IsProviderFor` is no header, since a wiring entry writes one for its table too.
+/// `IsProviderFor` does not count as a header, since a wiring entry writes one for its table too.
 pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcFactTypes<'tcx>>> {
     let mut slots: Vec<NameSlot<RustcFactTypes<'tcx>>> = Vec::new();
     for local in local_trait_impls(tcx) {

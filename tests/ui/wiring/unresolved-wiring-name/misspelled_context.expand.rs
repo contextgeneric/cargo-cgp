@@ -2,9 +2,9 @@
 //! A wiring table for a context whose name is misspelled.
 //!
 //! The first table names `Ap`, which nothing declares, in place of `App`. The tool leaves rustc's
-//! error, which suggests `App`. Each entry of the table writes an impl for `Ap` that resembles a
-//! `#[cgp_impl]` header, and the name must not read as an undeclared provider. The second table
-//! wires a component to `Ap`, and that value keeps an error of its own, `[CGP-E043]`.
+//! error, which suggests `App`. The name must not read as an undeclared provider, although each
+//! entry of the table writes an impl for `Ap` that resembles a `#[cgp_impl]` header. The second
+//! table wires a component to `Ap`, and that value keeps an error of its own, `[CGP-E043]`.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;
