@@ -63,46 +63,69 @@ fn the_key_of_an_abstract_type_has_its_modules() {
     );
 }
 
-// Property: each of the facts is needed: the marker, the alias of the key itself in a module beside
-//   it, and the re-exports of the key and of that module around both. A component that is no
-//   abstract type, and the key of `HasType`, stand beside their traits.
+// Property: each fact that tells such a key is needed. A program by hand that has all of them has
+//   its modules, and one that lacks a single fact has none.
 // Concern: a program's own trait can be called `IsTypeComponent`.
 // Handled: the marker is the trait that `cgp` defines.
 #[test]
-fn another_struct_has_no_modules() {
-    let marked = "impl cgp::core::component::IsTypeComponent for Key {}";
-    let module = |body: &str| format!("mod own {{ pub struct Key; {body} }}");
-    let names = "pub mod names { pub type Coin = super::Key; }";
-    let exports = "pub use own::Key; pub use own::names;";
-    for items in [
-        format!("{} {exports}", module(names)),
-        format!(
-            "{} use own::Key as Other; pub use own::names; {marked}",
-            module(names)
-        )
-        .replace("for Key", "for Other"),
-        format!("{} pub use own::Key; {marked}", module(names)),
-        format!("{} pub use own::Key; {marked}", module("")),
-        format!(
-            "{} pub use own::Key; {marked}",
-            module("pub type Coin = Key;")
+fn a_key_needs_each_fact_for_its_modules() {
+    const NAMES: &str = "pub mod names { pub type Coin = super::Key; }";
+    const EXPORTS: &str = "pub use own::Key; pub use own::names;";
+    const MARKER: &str = "impl cgp::core::component::IsTypeComponent for own::Key {}";
+
+    for (lacks, beside_key, around) in [
+        ("nothing", NAMES, [EXPORTS, MARKER]),
+        ("the marker", NAMES, [EXPORTS, ""]),
+        (
+            "the marker of `cgp`",
+            NAMES,
+            [
+                EXPORTS,
+                "pub trait IsTypeComponent {} impl IsTypeComponent for own::Key {}",
+            ],
         ),
-        format!(
-            "{} {exports} {marked}",
-            module("pub mod names { pub type Coin = u8; }")
+        (
+            "the export of the key",
+            NAMES,
+            ["pub use own::names;", MARKER],
         ),
-        format!(
-            "pub trait IsTypeComponent {{}} impl IsTypeComponent for Key {{}} {} {exports}",
-            module(names)
+        (
+            "the export of the key under its own name",
+            NAMES,
+            ["pub use own::Key as Other; pub use own::names;", MARKER],
+        ),
+        (
+            "the export of the module",
+            NAMES,
+            ["pub use own::Key;", MARKER],
+        ),
+        ("a module", "", ["pub use own::Key;", MARKER]),
+        (
+            "a module around the alias",
+            "pub type Coin = Key;",
+            ["pub use own::Key; pub use own::Coin;", MARKER],
+        ),
+        ("an alias", "pub mod names {}", [EXPORTS, MARKER]),
+        (
+            "an alias of the key itself",
+            "pub mod names { pub type Coin = u8; }",
+            [EXPORTS, MARKER],
         ),
     ] {
-        check_module(&items, "own::Key", None);
+        // The comment names the case in the message of a failure.
+        let items = format!(
+            "// The key lacks {lacks}.\nmod own {{ pub struct Key; {beside_key} }} {}",
+            around.join(" ")
+        );
+        let expected = (lacks == "nothing").then_some(("own", "names", "Coin"));
+        check_module(&items, "own::Key", expected);
     }
-    check_module(
-        &format!("{} {exports} {marked}", module(names)),
-        "own::Key",
-        Some(("own", "names", "Coin")),
-    );
+}
+
+// Property: a component that is no abstract type, and the key of `HasType`, stand beside their
+//   traits, and have no modules.
+#[test]
+fn a_key_beside_its_trait_has_no_modules() {
     check_module(
         "#[cgp_component(Greeter)]\n\
          pub trait CanGreet { fn greet(&self); }",
