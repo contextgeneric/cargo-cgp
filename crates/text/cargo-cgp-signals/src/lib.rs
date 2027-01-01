@@ -9,7 +9,7 @@ mod trait_bound;
 pub use names::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
     names_component, overflow_requirement_in_text, own_name_of_trait, required_trait_name,
-    required_trait_path, unresolved_type_in_text,
+    required_trait_path, required_type, subject_and_trait, unresolved_type_in_text,
 };
 pub use phrasings::{
     is_associated_syntax_advice_text, is_method_bounds_text, is_method_probe_advice_text,

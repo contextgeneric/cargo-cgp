@@ -1,27 +1,12 @@
 error[E0425]: [CGP-E042] the wiring key `WaverComponen` names no component
-  --> src/main.rs:42:9
+  --> src/main.rs:41:9
    |
-42 |         WaverComponen: WaveHand,
+41 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^
    |
 help: a component with a similar name exists
    |
-42 |         WaverComponent: WaveHand,
+41 |         WaverComponent: WaveHand,
    |                      +
 
-error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:52:9
-   |
-52 |     run(&App);
-   |     --- ^^^^
-   |     |
-   |     required by a bound introduced by this call
-   |
-note: required by a bound in `run`
-  --> src/main.rs:47:21
-   |
-47 | pub fn run<Context: CanGreet>(context: &Context) {
-   |                     ^^^^^^^^ required by this bound in `run`
-
-Some errors have detailed explanations: E0275, E0425.
-For more information about an error, try `rustc --explain E0275`.
+For more information about this error, try `rustc --explain E0425`.

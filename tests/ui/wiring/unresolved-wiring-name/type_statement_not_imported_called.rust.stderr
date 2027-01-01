@@ -1,28 +1,28 @@
 error[E0425]: cannot find type `Error` in this scope
-  --> src/main.rs:33:14
+  --> src/main.rs:32:14
    |
-33 |         type Error = String;
+32 |         type Error = String;
    |              ^^^^^ not found in this scope
    |
 help: consider importing one of these items
    |
-13 + use std::error::Error;
+12 + use std::error::Error;
    |
-13 + use std::fmt::Error;
+12 + use std::fmt::Error;
    |
-13 + use std::io::Error;
+12 + use std::io::Error;
    |
 
 error[E0275]: overflow evaluating the requirement `<App as cgp::prelude::HasErrorType>::Error == _`
-  --> src/main.rs:39:9
+  --> src/main.rs:38:9
    |
-39 |     App.greet().unwrap();
+38 |     App.greet().unwrap();
    |         ^^^^^
 
 error[E0275]: overflow evaluating the requirement `App: CanGreet`
-  --> src/main.rs:39:9
+  --> src/main.rs:38:9
    |
-39 |     App.greet().unwrap();
+38 |     App.greet().unwrap();
    |         ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

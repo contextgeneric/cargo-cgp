@@ -6,8 +6,8 @@
 //!
 //! CGP error class: wiring cycle (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/wiring-cycle.md).
 
-//@quality: hidden
-//@codes: none
+//@quality: acceptable
+//@codes: CGP-E021
 
 use cgp::prelude::*;
 

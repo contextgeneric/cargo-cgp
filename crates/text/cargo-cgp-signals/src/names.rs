@@ -27,6 +27,35 @@ pub fn required_trait_path(requirement: &str) -> Option<&str> {
     trait_ref.split('<').next()
 }
 
+/// The type in a bound that the compiler prints, `Context<…>: Trait<…>`, as the compiler writes it,
+/// or `None` for a requirement that is no trait bound.
+pub fn required_type(requirement: &str) -> Option<&str> {
+    let (subject, _) = requirement.split_once(": ")?;
+    Some(subject)
+}
+
+/// The type and the trait of a requirement on a trait without arguments, each as the compiler
+/// prints it. The requirement has one of two forms:
+///
+/// - **a bound,** as `App: CanGreet`
+/// - **an associated type,** as `<App as HasErrorType>::Error == _`, with any type after the `==`
+///
+/// `None` for any other text, and for a trait with arguments.
+pub fn subject_and_trait(requirement: &str) -> Option<(&str, &str)> {
+    let (subject, trait_path) = match requirement.split_once(" == ") {
+        // The type before the last `>::` holds the trait, since the name after it has no argument.
+        Some((projection, _)) => projection
+            .strip_prefix('<')?
+            .rsplit_once(">::")?
+            .0
+            .rsplit_once(" as ")?,
+        // A `: ` in an argument of the type comes before the one of the bound.
+        None => requirement.rsplit_once(": ")?,
+    };
+    let has_arguments = trait_path.contains(['<', '>']);
+    (!has_arguments).then_some((subject, trait_path))
+}
+
 /// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
 /// The compiler prints the module where two traits have one name.
 pub fn own_name_of_trait(trait_ref: &str) -> Option<&str> {

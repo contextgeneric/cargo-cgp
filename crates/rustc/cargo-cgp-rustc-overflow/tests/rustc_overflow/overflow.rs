@@ -90,18 +90,57 @@ const CALLS: &str = "
     }
 ";
 
-/// Check the reason that is found at the place that `place` finds, for an overflow of
+const TABLES: &str = "
+    use cgp::prelude::*;
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_component(Shower)]
+    pub trait CanShow<T> { fn show(&self, value: &T); }
+    #[cgp_type]
+    pub trait HasItemType { type Item; }
+    #[cgp_fn]
+    pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
+    pub struct Provider;
+    pub struct App;
+    delegate_components! { App { GreeterComponent: Provider } }
+    pub struct Shop<T>(pub T);
+    delegate_components! { <T> Shop<T> { GreeterComponent: Provider } }
+    pub struct Pointer(pub App);
+    check_components! { App { GreeterComponent } }
+    pub fn run(shop: &Shop<u8>, pointer: &Pointer) {
+        shop.greet();
+        pointer.show(&1u8);
+    }
+";
+
+/// Check the reason that is found at the place that `place` finds in [`CALLS`], for an overflow of
 /// `requirement`.
 fn check(
     place: impl for<'tcx> FnOnce(TyCtxt<'tcx>) -> Span + Send,
     requirement: &str,
     expected: Option<OverflowReason>,
 ) {
-    with_resolved_tcx(CALLS, |tcx| {
+    check_in(CALLS, place, requirement, expected);
+}
+
+/// What [`check`] does, in `program`.
+fn check_in(
+    program: &str,
+    place: impl for<'tcx> FnOnce(TyCtxt<'tcx>) -> Span + Send,
+    requirement: &str,
+    expected: Option<OverflowReason>,
+) {
+    with_resolved_tcx(program, |tcx| {
         let caret = place(tcx);
         let found = StartCx { tcx }.explain_overflow(caret, requirement);
         assert_eq!(found, expected, "`{requirement}`");
     });
+}
+
+/// The place of the entry of the check table.
+fn entry(tcx: TyCtxt<'_>) -> Span {
+    let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next();
+    impl_self_ty_span(tcx, check.expect("the entry's impl")).expect("a place")
 }
 
 /// The place of the call of the method `name`.
@@ -114,23 +153,57 @@ fn call(tcx: TyCtxt<'_>, name: &str) -> Span {
 }
 
 // Property: at an entry of a check, the reason is that of the entry's requirement, whatever the
-//   message names.
+//   message names, also where it names a requirement that the program has.
 #[test]
 fn an_entry_gives_its_own_requirement() {
-    let entry = |tcx: TyCtxt<'_>| {
-        let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next();
-        impl_self_ty_span(tcx, check.expect("the entry's impl")).expect("a place")
-    };
-    let expected = Some(growing("App: CanGreet"));
-    check(entry, "Other: CanWave", expected);
+    let expected = || Some(growing("App: CanGreet"));
+    check(entry, "Other: CanWave", expected());
+    check_in(TABLES, entry, "App: HasItemType", expected());
 }
 
-// Property: at a call, the reason is that of the consumer trait that the message names, with the
-//   types that the arguments fix. A walk without a cut gives none.
+// Property: at a place that is no entry and no call, the reason is that of the requirement that
+//   the message names: of a consumer trait, of a `#[cgp_fn]`, or of the trait of an abstract type.
+// Relies on: the postcondition of `named_obligation`, and its tests.
+#[test]
+fn a_message_gives_its_requirement_at_any_place() {
+    for (requirement, start) in [
+        ("App: CanGreet", "App: CanGreet"),
+        ("App: PrintName", "App: PrintName"),
+        ("<App as HasItemType>::Item == _", "App: HasItemType"),
+    ] {
+        let place = |tcx: TyCtxt<'_>| tcx.def_span(trait_named(tcx, "CanShow"));
+        check_in(TABLES, place, requirement, Some(growing(start)));
+    }
+}
+
+// Property: a call settles what the message alone does not: an instance of a generic table, and
+//   the parameters of a trait. The context is the one of the message, and not the receiver that
+//   leads to it. A receiver of another definition than the message names gives nothing.
+#[test]
+fn a_call_gives_the_context_that_the_message_names() {
+    for (method, requirement, start) in [
+        ("greet", "Shop<u8>: CanGreet", Some("Shop<u8>: CanGreet")),
+        ("show", "App: CanShow<u8>", Some("App: CanShow<u8>")),
+        ("greet", "Other<u8>: CanGreet", None),
+        ("show", "Other: CanShow<u8>", None),
+    ] {
+        check_in(
+            TABLES,
+            |tcx| call(tcx, method),
+            requirement,
+            start.map(growing),
+        );
+    }
+}
+
+// Property: at a call, the reason is that of the trait that the message names, a consumer trait or
+//   a blanket trait, with the types that the arguments fix. A walk without a cut gives none.
 #[test]
 fn a_call_gives_the_trait_that_the_message_names() {
     let expected = Some(growing("App: CanShow<u8>"));
     check(|tcx| call(tcx, "show"), "App: CanShow<_>", expected);
+    let expected = Some(growing("App: PrintName"));
+    check(|tcx| call(tcx, "print_name"), "App: PrintName", expected);
     check(|tcx| call(tcx, "wave"), "App: CanWave", None);
 }
 
@@ -157,12 +230,12 @@ fn a_call_gives_the_trait_at_the_path_of_the_message() {
     }
 }
 
-// Property: nothing says why for a call of another trait than the message names, of a trait that is
-//   no consumer trait, or on a context with a type parameter, nor for a place without a call.
+// Property: where the message names no type with a table, nothing says why for a call of another
+//   trait than the message names, or on a context with a type parameter, nor for a place without a
+//   call.
 #[test]
 fn another_place_gives_no_requirement() {
     check(|tcx| call(tcx, "show"), "App: CanGreet", None);
-    check(|tcx| call(tcx, "print_name"), "App: PrintName", None);
     check(|tcx| call(tcx, "greet"), "Held<T>: CanGreet", None);
     check(
         |tcx| tcx.def_span(trait_named(tcx, "CanShow")),

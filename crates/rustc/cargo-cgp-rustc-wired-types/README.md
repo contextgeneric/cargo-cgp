@@ -37,8 +37,9 @@ with_subject(program, "Subject = (App, Vec<App>)", |tcx, pair, _| {
 
 `carries_wiring` holds only for a type with an entry. An entry for one instance of a generic type
 counts for all of them. `is_context_adt` also takes any struct, enum, or union of the program, with
-wiring or without. A type of another crate needs an entry, which keeps `Vec` out here.
-`is_provider_struct` recognizes a type that the program implements a provider trait for.
+wiring or without. A type of another crate needs an entry, which keeps `Vec` out here. `wired_types`
+lists each type with a table of its own. `is_provider_struct` recognizes a type that the program
+implements a provider trait for.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

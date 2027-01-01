@@ -9,7 +9,7 @@ compiler gave up on a requirement.**
 Context-Generic Programming (CGP) extends Rust with pluggable trait implementations, and `cargo-cgp`
 explains the compiler errors that a mistake in wiring them gives. Wiring can need itself again, or a
 larger type each time, and the compiler then reports only that it stopped. This crate finds the
-requirement at the caret and walks from it until the reason shows:
+requirement that the report is about and walks from it until the reason shows:
 
 ```rust
 #![feature(rustc_private)]
@@ -79,9 +79,11 @@ with_tcx(program, |tcx| {
 });
 ```
 
-The requirement is that of a check's entry, or that of a method call whose trait the compiler's
-message names. A walk that ends at a type with an error of its own shows that the overflow only
-follows from that error. A walk that finds a cause, such as a missing field, gives no reason for the
+At a check, the requirement is that of the entry. Anywhere else, it is the one that the compiler's
+message names, which `named_obligation` finds among the traits and the contexts of the program. A
+trait with parameters, or an instance of a generic context, also needs a method call at the caret to
+settle it. A walk that ends at a type with an error of its own shows that the overflow only follows
+from that error. A walk that finds a cause, such as a missing field, gives no reason for the
 overflow.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that

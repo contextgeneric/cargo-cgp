@@ -3,7 +3,7 @@
 use cargo_cgp_signals::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
     names_component, overflow_requirement_in_text, required_trait_name, required_trait_path,
-    unresolved_type_in_text,
+    required_type, subject_and_trait, unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -40,6 +40,68 @@ fn reads_the_trait_of_an_overflowing_requirement() {
     ] {
         assert_eq!(required_trait_name(requirement), name, "{requirement}");
         assert_eq!(required_trait_path(requirement), path, "{requirement}");
+    }
+}
+
+// Property: for all types `C` and traits `T`, the type of `C: T` is `C`, and a requirement without
+//   a bound has none (the doc of `required_type`).
+#[test]
+fn reads_the_type_of_an_overflowing_requirement() {
+    for (requirement, expected) in [
+        ("App: CanGreet", Some("App")),
+        ("app::App: greeting::CanShow<u8>", Some("app::App")),
+        (
+            "shop::Shop<app::App>: CanGreet",
+            Some("shop::Shop<app::App>"),
+        ),
+        ("<App as HasScalarType>::Scalar == _", None),
+    ] {
+        assert_eq!(required_type(requirement), expected, "{requirement}");
+    }
+}
+
+// Property: for all types `C` and paths `T` of a trait without arguments, both `C: T` and
+//   `<C as T>::N == X` give `C` and `T`, whatever `X` is (the doc of `subject_and_trait`).
+// Concern: an argument of the type can hold the separators of both forms.
+// Handled: of each separator, the last one counts that stands before the end of the trait.
+#[test]
+fn reads_the_type_and_the_trait_of_both_forms() {
+    for (subject, trait_path) in [
+        ("App", "CanGreet"),
+        ("app::App", "greeting::CanGreet"),
+        ("main::App", "main::{closure#0}::CanGreet"),
+        ("Shop<u8>", "CanGreet"),
+        ("View<'_>", "CanGreet"),
+        ("Tagged<\"a: b\">", "CanGreet"),
+        (
+            "Shop<<App as HasErrorType>::Error>",
+            "cgp::prelude::HasErrorType",
+        ),
+    ] {
+        let expected = Some((subject, trait_path));
+        let bound = format!("{subject}: {trait_path}");
+        assert_eq!(subject_and_trait(&bound), expected, "{bound}");
+        for term in ["_", "String", "<Shop<u8> as HasOther>::Other"] {
+            let projection = format!("<{subject} as {trait_path}>::Error == {term}");
+            assert_eq!(subject_and_trait(&projection), expected, "{projection}");
+        }
+    }
+}
+
+// Property: a trait with arguments gives nothing in either form, and neither does a text of another
+//   form (the doc of `subject_and_trait`).
+#[test]
+fn reads_no_trait_with_arguments() {
+    for text in [
+        "App: CanShow<u8>",
+        "App: CanShow<\"a: b\">",
+        "<App as HasItem<u8>>::Item == _",
+        "<App as HasErrorType>::Error",
+        "u8 == _",
+        "App",
+        "",
+    ] {
+        assert_eq!(subject_and_trait(text), None, "{text}");
     }
 }
 
