@@ -2,8 +2,9 @@
 //! cause's identity.
 
 /// What a `help` names for a [`SourceWithoutErrorKind`](crate::SourceWithoutErrorKind): whether the
-/// program owns the source type, the formatting trait it implements, and how the context's wiring
-/// routes its raiser. It is carried for the `help` and is not part of the leaf's identity.
+/// program can implement `Error` for the source type, the formatting trait the type implements, and
+/// how the context's wiring routes its raiser. It is carried for the `help` and is not part of the
+/// leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct ErrorKindFix {
     /// Whether the checked crate may implement `core::error::Error` for the source type: it defines

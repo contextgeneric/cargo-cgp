@@ -1,4 +1,5 @@
-//! The questions of which source error a raiser takes, and of what the source implements.
+//! The questions about a source error: whether it lacks a kind and because of which type, which
+//! raiser takes it, and what formats it.
 
 use cargo_cgp_facts::{HasTraitRefType, HasTyType};
 use cgp::prelude::*;
