@@ -108,9 +108,9 @@ pub fn help_messages(leaf: &Leaf) -> Vec<String> {
     cargo_cgp_cause::merge_helps([cause_helps(leaf)])
 }
 
-/// The group in which a headline states `leaf` together with others.
-pub fn shared_lead(leaf: &Leaf) -> Option<Grouped> {
-    LeafCx.shared_lead(leaf)
+/// The groups in which a headline can state `leaf` together with others.
+pub fn shared_leads(leaf: &Leaf) -> Vec<Grouped> {
+    LeafCx.shared_leads(leaf)
 }
 
 /// Whether `leaf` is the state of a field or a variant.

@@ -29,28 +29,33 @@ pub fn cause_headline(
 /// kind on one owner (fields missing from one struct, wiring missing from one context, entries
 /// missing from one provider's table, data traits one type lacks, dispatched payloads or fieldless
 /// variants that lack one trait). A long list names its first items and counts the rest, which the
-/// note lists in full. `None` for no causes, a mix, or causes that would name one item twice.
+/// note lists in full.
+///
+/// Postcondition: several causes are stated in the first group, in the order of the first cause,
+/// that all of them have and in which each has an item of its own. `None` for no causes, and for
+/// causes without such a group.
 #[cgp_fn]
 #[uses(CanDescribeCause<Leaf>, CanGroupCause<Leaf>)]
 pub fn merged_cause(&self, causes: &[Cause<RealLeaf>]) -> Option<String> {
     match causes {
         [] => None,
         [only] => Some(self.describe_cause(&only.leaf)),
-        [first, ..] => {
-            let Grouped { group, word, .. } = self.shared_lead(&first.leaf)?;
-            let mut items: Vec<String> = Vec::new();
-            for cause in causes {
-                let lead = self.shared_lead(&cause.leaf)?;
-                let item = lead.item?;
-                // Causes that name one item twice, such as two variants holding one payload type,
-                // differ in what the item stands for, so they are not stated as one list.
-                if lead.group != group || items.contains(&item) {
-                    return None;
+        [first, ..] => self.shared_leads(&first.leaf).into_iter().find_map(
+            |Grouped { group, word, .. }| {
+                let mut items: Vec<String> = Vec::new();
+                for cause in causes {
+                    let leads = self.shared_leads(&cause.leaf);
+                    let item = leads.into_iter().find(|lead| lead.group == group)?.item?;
+                    // Causes that name one item twice, such as two variants holding one payload
+                    // type, differ in what the item stands for, so they are not stated as one list.
+                    if items.contains(&item) {
+                        return None;
+                    }
+                    items.push(item);
                 }
-                items.push(item);
-            }
-            Some(word(&group, &items))
-        }
+                Some(word(&group, &items))
+            },
+        ),
     }
 }
 

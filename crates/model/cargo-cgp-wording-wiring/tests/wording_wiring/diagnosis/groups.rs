@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use cargo_cgp_cause::{Group, Grouped, Help};
 use cargo_cgp_dispatch::PayloadFix;
 
-use super::super::support::{cause_helps, shared_lead};
+use super::super::support::{cause_helps, shared_leads};
 use super::*;
 
 /// One leaf for each group that a help or a headline states, and the two pairs that share one.
@@ -72,7 +72,7 @@ fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
                 Help::Grouped(help) => Some(help),
                 Help::Whole(_) | Help::Unwritable(_) => None,
             });
-        for Grouped { group, word, .. } in helps.chain(shared_lead(&leaf)) {
+        for Grouped { group, word, .. } in helps.chain(shared_leads(&leaf)) {
             let samples = [None, Some("Detail".to_owned())]
                 .into_iter()
                 .flat_map(|detail| {

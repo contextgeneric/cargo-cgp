@@ -27,7 +27,7 @@ use cgp::core::field::types::{Either, Field, Void};
 
 use super::clear_fix::leaves_with_facts;
 use super::support::{
-    LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_lead,
+    LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_leads,
 };
 
 fn owned(text: &str) -> String {
@@ -532,7 +532,7 @@ fn these_kinds_of_cause_get_no_help() {
 fn these_kinds_of_cause_share_a_headline() {
     let shared: Vec<Leaf> = every_leaf()
         .into_iter()
-        .filter(|leaf| shared_lead(leaf).is_some())
+        .filter(|leaf| !shared_leads(leaf).is_empty())
         .collect();
     assert_eq!(
         kinds(&shared),
