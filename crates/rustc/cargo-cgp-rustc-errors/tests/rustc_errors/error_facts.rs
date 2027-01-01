@@ -2,8 +2,8 @@
 //! the raiser.
 
 use cargo_cgp_errors::{
-    CanCheckFormat as _, CanFindTypeWithoutKind as _, CanReadRaiser as _, CanReadRaiserEntry as _,
-    FormatTrait, Raiser,
+    CanCheckFormat as _, CanFindTypeWithoutError as _, CanFindTypeWithoutKind as _,
+    CanReadRaiser as _, CanReadRaiserEntry as _, FormatTrait, Raiser,
 };
 use cargo_cgp_facts::CanListWiringEntries as _;
 use cargo_cgp_rustc_handle::RustcFactTypes;
@@ -96,6 +96,70 @@ fn a_source_is_formatted_by_the_impls() {
             assert_eq!(shown, display, "`{alias}` by `Display`");
             let dumped = cx.is_formatted_by(ty, FormatTrait::Debug);
             assert_eq!(dumped, debug, "`{alias}` by `Debug`");
+        });
+    }
+}
+
+// Property: the type without `Error` is the innermost one that the impls ask for the trait. It is
+//   the type itself where no impl is there for it, and where the bound that fails is the one on a
+//   size. There is none where an impl fails for another reason or for two, where the impls go on
+//   without an end, and where the innermost type declares the kind of a type without the trait.
+#[test]
+fn the_innermost_type_lacks_the_error_impl() {
+    let items = "use core::{error::Error, fmt};\n\
+                 #[derive(Debug)]\n\
+                 pub struct Mute;\n\
+                 #[derive(Debug)]\n\
+                 pub struct Traced<E>(pub E);\n\
+                 impl<E> fmt::Display for Traced<E> {\n\
+                     fn fmt(&self, _: &mut fmt::Formatter<'_>) -> fmt::Result { Ok(()) }\n\
+                 }\n\
+                 impl<E: Error> Error for Traced<E> {}\n\
+                 #[derive(Debug)]\n\
+                 pub struct Shown<T>(pub T);\n\
+                 impl<T> fmt::Display for Shown<T> {\n\
+                     fn fmt(&self, _: &mut fmt::Formatter<'_>) -> fmt::Result { Ok(()) }\n\
+                 }\n\
+                 impl<T: fmt::Debug + Copy> Error for Shown<T> {}\n\
+                 #[derive(Debug)]\n\
+                 pub struct Both<A, B>(pub A, pub B);\n\
+                 impl<A, B> fmt::Display for Both<A, B> {\n\
+                     fn fmt(&self, _: &mut fmt::Formatter<'_>) -> fmt::Result { Ok(()) }\n\
+                 }\n\
+                 impl<A: Error, B: Error> Error for Both<A, B> {}\n\
+                 #[derive(Debug)]\n\
+                 pub struct Deep<T>(pub T);\n\
+                 impl<T> fmt::Display for Deep<T> {\n\
+                     fn fmt(&self, _: &mut fmt::Formatter<'_>) -> fmt::Result { Ok(()) }\n\
+                 }\n\
+                 impl<T: fmt::Debug> Error for Deep<T> where Deep<Box<T>>: Error {}\n\
+                 #[derive(Debug)]\n\
+                 pub struct Tagged;\n\
+                 impl cgp::core::base::traits::ErrorImplKind for Tagged {\n\
+                     type Kind = cgp::core::base::types::IsUnimplemented;\n\
+                 }";
+    for (source, lacking) in [
+        ("Mute", Some("Mute")),
+        ("String", Some("String")),
+        ("Vec<Mute>", Some("Vec<Mute>")),
+        ("Box<dyn Error>", Some("Box<dyn Error>")),
+        ("Traced<Mute>", Some("Mute")),
+        ("Box<Mute>", Some("Mute")),
+        ("&'static Mute", Some("Mute")),
+        // The library rules the trait out for a `&str` itself, by a negative impl.
+        ("&'static &'static str", Some("&str")),
+        ("Traced<Box<Vec<Mute>>>", Some("Vec<Mute>")),
+        ("Both<Mute, fmt::Error>", Some("Mute")),
+        ("Both<Mute, String>", None),
+        ("Shown<String>", None),
+        ("Deep<u8>", None),
+        ("Traced<Tagged>", None),
+    ] {
+        with_subject(items, &format!("Subject = {source}"), |cx, ty, _| {
+            let ty = cx.tcx.erase_and_anonymize_regions(ty);
+            let found = cx.type_without_error(ty);
+            let shown = found.map(|ty| with_forced_trimmed_paths!(ty.to_string()));
+            assert_eq!(shown.as_deref(), lacking, "`{source}`");
         });
     }
 }

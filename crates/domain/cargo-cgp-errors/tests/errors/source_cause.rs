@@ -23,7 +23,8 @@ fn on_app(ty: TestTy, trait_name: &'static str) -> TestBound {
 
 /// The cause of `source`, which the provider `Raise` raises on `App`.
 fn cause(cx: &TestFactCx, source: &'static str) -> Option<SourceWithoutErrorKind> {
-    cx.source_cause(kind(source), Some(on_app(Named("Raise"), "ErrorRaiser")))
+    let raiser = on_app(Named("Raise"), "ErrorRaiser");
+    cx.source_cause(kind(source), Some(raiser), Named("App"))
 }
 
 /// The cause that `source` has no error kind on `App`.
@@ -132,9 +133,9 @@ fn a_list_reads_as_its_macro_in_the_source_and_the_context() {
         route: Some(route),
         ..ErrorKindFix::default()
     };
-    let found = cx.source_cause(unmet, Some(on(Named("App"))));
+    let found = cx.source_cause(unmet, Some(on(Named("App"))), Named("App"));
     assert_eq!(found, no_kind("Product![u8]", fix));
-    let found = cx.source_cause(unmet, Some(on(List("App"))));
+    let found = cx.source_cause(unmet, Some(on(List("App"))), Named("App"));
     let context = found.map(|cause| cause.context);
     assert_eq!(context.as_deref(), Some("Product![App]"));
 }
@@ -149,7 +150,8 @@ fn a_redirect_that_is_the_raiser_gives_its_path() {
         entries: vec![("App", KEY, Some(redirect))],
         ..TestFactCx::default()
     };
-    let found = cx.source_cause(kind("Mute"), Some(on_app(redirect, "ErrorRaiser")));
+    let raiser = on_app(redirect, "ErrorRaiser");
+    let found = cx.source_cause(kind("Mute"), Some(raiser), Named("App"));
     let path = "@app.errors".to_owned();
     let fix = ErrorKindFix {
         route: Some(ErrorRoute::Redirect { path }),
@@ -172,20 +174,85 @@ fn another_entry_gives_no_route() {
     }
 }
 
-// Property: a bound is a source error only where it asks for the kind and a raiser is above it.
+// Property: a bound on the kind is the cause wherever it stands, for the context that the failure
+//   is about. Only a raiser above it gives a route.
 #[test]
-fn only_an_error_kind_below_a_raiser_is_a_source_error() {
-    let cx = TestFactCx::default();
-    let raiser = on_app(Named("Raise"), "ErrorRaiser");
-    let another = on_app(Named("Raise"), "ErrorWrapper");
-    let clone = on_app(Named("Mute"), "Clone");
-    assert!(cx.source_cause(kind("Mute"), Some(raiser)).is_some());
-    for (bound, parent) in [
-        (kind("Mute"), None),
-        (kind("Mute"), Some(another)),
-        (clone, Some(raiser)),
+fn an_error_kind_is_the_cause_below_any_requirement() {
+    let cx = TestFactCx {
+        entries: vec![("App", KEY, Some(Named("Raise")))],
+        ..TestFactCx::default()
+    };
+    for parent in [
+        None,
+        Some(on_app(Named("Raise"), "ErrorWrapper")),
+        Some(on_app(Named("Raise"), "Classifier")),
     ] {
-        let found = cx.source_cause(bound, parent);
-        assert_eq!(found, None, "{bound:?} below {parent:?}");
+        let found = cx.source_cause(kind("Mute"), parent, Named("App"));
+        let expected = no_kind("Mute", ErrorKindFix::default());
+        assert_eq!(found, expected, "below {parent:?}");
+    }
+    let raised = cause(&cx, "Mute").and_then(|cause| cause.fix.route);
+    assert!(raised.is_some(), "the raiser has a route");
+}
+
+// Property: a bound on another trait is no source error, below a raiser or not.
+#[test]
+fn another_trait_is_no_source_error() {
+    let cx = TestFactCx::default();
+    let clone = on_app(Named("Mute"), "Clone");
+    for parent in [None, Some(on_app(Named("Raise"), "ErrorRaiser"))] {
+        let found = cx.source_cause(clone, parent, Named("App"));
+        assert_eq!(found, None, "below {parent:?}");
+    }
+}
+
+// Concern: a provider of one context can raise an error on another one, and a route from the
+//   entries of the first would name an entry that does not take part.
+// Handled: below a raiser, the context and the route are those of the raiser's own obligation.
+#[test]
+fn a_raiser_of_another_context_gives_that_ones_route() {
+    let cx = TestFactCx {
+        entries: vec![
+            ("App", KEY, Some(Redirect(Some("@app.errors")))),
+            ("Backend", KEY, Some(Named("Raise"))),
+        ],
+        ..TestFactCx::default()
+    };
+    let raiser = TestBound {
+        context: Named("Backend"),
+        ..on_app(Named("Raise"), "ErrorRaiser")
+    };
+    let found = cx
+        .source_cause(kind("Mute"), Some(raiser), Named("App"))
+        .expect("a cause");
+    assert_eq!(found.context, "Backend");
+    let route = ErrorRoute::BareKey {
+        component: KEY.to_owned(),
+        provider: "Raise".to_owned(),
+    };
+    assert_eq!(found.fix.route, Some(route));
+}
+
+// Concern: where `ConfigError` lacks `Error`, a `Box<ConfigError>` lacks it too. The cause would
+//   name the box, and a `help` could ask for an impl that the program has already.
+// Handled: the cause names the type that has to change, with what holds for that one. Where the
+//   impl fails for another reason, there is no cause. Below a raiser, the type stays whole, since
+//   another raiser can take it.
+#[test]
+fn the_type_inside_a_wrapper_is_the_cause() {
+    let cx = TestFactCx {
+        unmet: vec![("Boxed", Some("Mute")), ("Copied", None)],
+        local: vec!["Mute"],
+        ..TestFactCx::default()
+    };
+    let found = cx.source_cause(kind("Boxed"), None, Named("App"));
+    let fix = ErrorKindFix {
+        local: true,
+        ..ErrorKindFix::default()
+    };
+    assert_eq!(found, no_kind("Mute", fix));
+    assert_eq!(cx.source_cause(kind("Copied"), None, Named("App")), None);
+    for whole in ["Boxed", "Copied"] {
+        assert_eq!(cause(&cx, whole), no_kind(whole, ErrorKindFix::default()));
     }
 }

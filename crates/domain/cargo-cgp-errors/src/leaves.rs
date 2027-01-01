@@ -1,4 +1,4 @@
-//! Causes in a source error that an error raiser takes.
+//! Causes in a source error, as one that an error raiser takes.
 
 use cgp::prelude::*;
 
@@ -12,13 +12,15 @@ pub enum ErrorLeaf {
     SourceWithoutErrorKind(SourceWithoutErrorKind),
 }
 
-/// A source error that an error raiser dispatches on its `ErrorImplKind`, which the type lacks:
-/// it implements no `core::error::Error`, and its crate declares no kind for it.
+/// A type that a provider or a function asks for its `ErrorImplKind`, as an error raiser does to
+/// dispatch on the kind, and that lacks one: it implements no `core::error::Error`, and its crate
+/// declares no kind for it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct SourceWithoutErrorKind {
-    /// The source error's type, e.g. `ConfigError`.
+    /// The type, e.g. `ConfigError`.
     pub source: String,
-    /// The context that raises it, e.g. `App`, which keeps each context's cause apart.
+    /// The context that raises it, or the one that the failure is about where nothing raises it,
+    /// e.g. `App`. It keeps each context's cause apart.
     pub context: String,
     /// The impl and the route a `help` names. They are not part of the leaf's identity.
     pub fix: ErrorKindFix,

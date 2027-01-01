@@ -17,7 +17,7 @@ use cargo_cgp_dispatch::{
 };
 use cargo_cgp_errors::{
     FormatCheckerComponent, RaiserEntryReaderComponent, RaiserReaderComponent,
-    TypeWithoutKindFinderComponent,
+    TypeWithoutErrorFinderComponent, TypeWithoutKindFinderComponent,
 };
 use cargo_cgp_facts::{
     BorrowShapeReaderComponent, DataDeriveNamerComponent, DataTraitRecognizerComponent,
@@ -159,6 +159,7 @@ check_components! {
         LocalPayloadRecognizerComponent,
         FirstPayloadReaderComponent,
         TypeWithoutKindFinderComponent,
+        TypeWithoutErrorFinderComponent,
         RaiserReaderComponent,
         FormatCheckerComponent,
         RaiserEntryReaderComponent,

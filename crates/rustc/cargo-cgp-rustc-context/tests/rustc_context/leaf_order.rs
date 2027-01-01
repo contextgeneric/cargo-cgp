@@ -240,3 +240,31 @@ fn a_bound_of_an_abstract_type_comes_before_an_ordinary_one() {
         );
     }
 }
+
+// Concern: an abstract type can require an error kind, and a type without one is a cause too. That
+//   one would not say that the context binds the type.
+// Handled: the abstract type comes first. The same bound below another provider is a source error.
+#[test]
+fn an_error_kind_of_an_abstract_type_names_the_abstract_type() {
+    let shop = "use cgp::core::base::traits::ErrorImplKind;\n\
+                #[cgp_type]\n\
+                pub trait HasFailureType { type Failure: ErrorImplKind; }\n\
+                pub struct Mute;\n\
+                pub struct Give;\n\
+                pub struct App;";
+    let cause = |provider: &str| {
+        let parent = format!("{provider}, App");
+        let kind = Unmet::bound("ErrorImplKind", "Mute");
+        cause_of(shop, kind.below("FailureTypeProvider", &parent))
+    };
+    let bound = cause("UseType<Mute>");
+    assert!(
+        matches!(bound, Some(Leaf::AbstractTypeBound(_))),
+        "{bound:?}"
+    );
+    let given = cause("Give");
+    assert!(
+        matches!(given, Some(Leaf::SourceWithoutErrorKind(_))),
+        "{given:?}"
+    );
+}

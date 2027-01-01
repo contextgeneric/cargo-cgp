@@ -20,8 +20,9 @@ pub use help::HelpSourceWithoutErrorKind;
 pub use leaf_cases::ClassifySource;
 pub use leaves::{ErrorLeaf, SourceWithoutErrorKind};
 pub use raised_source::{
-    CanCheckFormat, CanFindTypeWithoutKind, CanReadRaiser, FormatChecker, FormatCheckerComponent,
-    HasRaiserType, Raiser, RaiserReader, RaiserReaderComponent, TypeWithoutKindFinder,
+    CanCheckFormat, CanFindTypeWithoutError, CanFindTypeWithoutKind, CanReadRaiser, FormatChecker,
+    FormatCheckerComponent, HasRaiserType, Raiser, RaiserReader, RaiserReaderComponent,
+    TypeWithoutErrorFinder, TypeWithoutErrorFinderComponent, TypeWithoutKindFinder,
     TypeWithoutKindFinderComponent,
 };
 pub use raiser_route::{CanReadRaiserEntry, RaiserEntryReader, RaiserEntryReaderComponent};

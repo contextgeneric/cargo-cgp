@@ -33,6 +33,23 @@ pub trait CanFindTypeWithoutKind {
     fn type_without_kind(&self, bound: TraitRef) -> Option<Ty>;
 }
 
+/// Finding the type whose missing impl of `core::error::Error` leaves another one without it.
+#[cgp_component(TypeWithoutErrorFinder)]
+#[prefix(@cargo_cgp.errors in DefaultNamespace)]
+#[use_type(HasTyType.Ty)]
+pub trait CanFindTypeWithoutError {
+    /// The type that has to implement `core::error::Error` so that `source` does. An impl that is
+    /// there for `source` can require the trait of one other type, as that for a `Box<E>` does of
+    /// `E`. The answer is then the one for that type, and otherwise `source`.
+    ///
+    /// `None` where the impl has another unmet bound, or more than one, since no single type is to
+    /// blame. A bound on the size of a type does not count, since no program can meet it. Also
+    /// `None` where the other type declares an error kind of its own, which rules the trait out.
+    ///
+    /// Precondition: `source` does not implement the trait, and that of [`CanCheckFormat`].
+    fn type_without_error(&self, source: Ty) -> Option<Ty>;
+}
+
 /// Reading the obligation of an error raiser.
 #[cgp_component(RaiserReader)]
 #[prefix(@cargo_cgp.errors in DefaultNamespace)]

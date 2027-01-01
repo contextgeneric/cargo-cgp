@@ -12,5 +12,7 @@ extern crate rustc_span;
 mod error_kind;
 mod readers;
 
-pub use error_kind::{AskSolverForFormat, ReadKindBound, ReadRaiserDelegate, ReadRaiserObligation};
+pub use error_kind::{
+    AskSolverForFormat, FollowErrorImpls, ReadKindBound, ReadRaiserDelegate, ReadRaiserObligation,
+};
 pub use readers::ErrorReaders;

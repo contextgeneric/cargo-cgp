@@ -1,13 +1,13 @@
-error[E0277]: the trait bound `ConfigError: ErrorImplKind` is not satisfied
+error[E0277]: [CGP-E003] `ConfigError` has no error kind: it does not implement `core::error::Error`
   --> src/main.rs:26:21
    |
 26 |     App.log_failure(&ConfigError { line: 1 });
-   |         ----------- ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |         |
-   |         required by a bound introduced by this call
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: this is required through the dependency chain:
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
              [CGP-E104] trait impl `LogFailure<ConfigError>` for `App`
-             └─ [CGP-E117] the trait bound `ConfigError: ErrorImplKind` is not satisfied
+             └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -2,9 +2,10 @@
 //! An `ErrorImplKind` bound on a type that implements `Error` only when the type in it does.
 //!
 //! `ClassifyKind` implements `Classifier<E>` for every `E: ErrorImplKind`, and `App` wires it.
-//! `Traced<E>` implements `Error` where `E: Error`, and `Box<E>` and `&E` do so too. `ConfigError`
-//! does not. So the headlines name `ConfigError: std::error::Error`, the bound that the program can
-//! meet, and not the type around it, which has its impl already.
+//! `Traced<E>` implements `Error` where `E: Error`, and `Box<E>` and `&E` do so too.
+//! `ConfigError` does not. So the cause names `ConfigError`, the type that the program can
+//! change, and not the one around it, which has its impl already. The three entries have this one
+//! cause, so they share one error.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

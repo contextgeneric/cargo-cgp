@@ -118,23 +118,53 @@ fn another_wiring_gives_no_route() {
     }
 }
 
-// Property: an error kind that no raiser asks for is an ordinary bound, and so is another bound
-//   that a raiser has.
-#[test]
-fn only_an_error_kind_below_a_raiser_is_a_source_error() {
-    let bare = |name| Unmet {
+/// The bound that `Mute` implements `name`, in a failure on `Bare`.
+fn on_mute(name: &'static str) -> Unmet<'static> {
+    Unmet {
         context: "Bare",
         ..Unmet::bound(name, "Mute")
+    }
+}
+
+// Property: an error kind that no raiser asks for is the cause too, without a route, although the
+//   context wires a raiser.
+#[test]
+fn an_error_kind_is_the_cause_without_a_raiser() {
+    let kind = on_mute("ErrorImplKind");
+    let fix = ErrorKindFix {
+        local: true,
+        ..ErrorKindFix::default()
     };
-    let kind = bare("ErrorImplKind");
-    let raise = "Raise, Bare, Mute";
     for unmet in [
         kind,
         kind.below("HasErrorType", "Unwired"),
-        kind.below("ErrorWrapper", raise),
-        bare("Clone").below("ErrorRaiser", raise),
+        kind.below("ErrorWrapper", "Raise, Bare, Mute"),
     ] {
-        let found = cause_of(SHOP, unmet);
-        assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
+        assert_eq!(cause_of(SHOP, unmet), no_kind("Mute", "Bare", fix.clone()));
     }
+}
+
+// Property: without a raiser, the cause names the type in a `Box` that lacks `Error`. Below a
+//   raiser, it names the whole source.
+#[test]
+fn a_boxed_error_is_named_by_the_type_in_it() {
+    let boxed = Unmet {
+        context: "Unwired",
+        ..Unmet::bound("ErrorImplKind", "Box<Mute>")
+    };
+    let local = ErrorKindFix {
+        local: true,
+        ..ErrorKindFix::default()
+    };
+    assert_eq!(cause_of(SHOP, boxed), no_kind("Mute", "Unwired", local));
+    let whole = no_kind("Box<Mute>", "Unwired", ErrorKindFix::default());
+    assert_eq!(raised("Box<Mute>", "Unwired"), whole);
+}
+
+// Property: another bound that a raiser has is an ordinary one.
+#[test]
+fn another_bound_is_no_source_error() {
+    let clone = on_mute("Clone").below("ErrorRaiser", "Raise, Bare, Mute");
+    let found = cause_of(SHOP, clone);
+    assert!(matches!(found, Some(Leaf::Bound(_))), "{found:?}");
 }

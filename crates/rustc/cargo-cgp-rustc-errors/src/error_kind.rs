@@ -2,21 +2,21 @@
 
 use cargo_cgp_errors::{
     FormatChecker, FormatCheckerComponent, FormatTrait, HasRaiserType, Raiser, RaiserEntryReader,
-    RaiserEntryReaderComponent, RaiserReader, RaiserReaderComponent, TypeWithoutKindFinder,
-    TypeWithoutKindFinderComponent,
+    RaiserEntryReaderComponent, RaiserReader, RaiserReaderComponent, TypeWithoutErrorFinder,
+    TypeWithoutErrorFinderComponent, TypeWithoutKindFinder, TypeWithoutKindFinderComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, WiringEntry};
 use cargo_cgp_item_names::{
     CGP_BASE_TYPES_CRATE, CGP_ERROR_CRATE, ERROR_IMPL_KIND_TRAIT, ERROR_RAISER_COMPONENT,
     ERROR_RAISER_TRAIT,
 };
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
-use cargo_cgp_rustc_solver::holds;
+use cargo_cgp_rustc_handle::{HasTcx, find_cgp_trait, is_cgp_item, trait_ref_outside_binder};
+use cargo_cgp_rustc_solver::{holds, impl_where_obligations};
 use cargo_cgp_rustc_wiring_entries::impl_delegate_type;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
-use rustc_span::sym;
+use rustc_span::{Symbol, sym};
 
 /// Recognizes the trait by its definition.
 #[cgp_impl(new ReadKindBound)]
@@ -34,6 +34,42 @@ impl<'tcx> TypeWithoutKindFinder {
         .then(|| tcx.erase_and_anonymize_regions(bound.self_ty()))
     }
 }
+
+/// Follows the bounds of the impl that the solver matches for each type.
+#[cgp_impl(new FollowErrorImpls)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> TypeWithoutErrorFinder {
+    fn type_without_error(&self, source: Ty) -> Option<Ty> {
+        let tcx = self.tcx();
+        let error = tcx.get_diagnostic_item(Symbol::intern("Error"))?;
+        let sized = tcx.lang_items().sized_trait();
+        let kind = find_cgp_trait(tcx, ERROR_IMPL_KIND_TRAIT, CGP_BASE_TYPES_CRATE)?;
+        let asks =
+            |ty, trait_did| ty::Binder::dummy(ty::TraitRef::new(tcx, trait_did, [ty])).upcast(tcx);
+        let mut found = source;
+        // An impl can require the trait of a larger type than its own, so the steps are counted.
+        for _ in 0..MAX_ERROR_IMPLS {
+            let required = impl_where_obligations(tcx, asks(found, error)).unwrap_or_default();
+            let unmet: Vec<_> = required
+                .into_iter()
+                .filter(|required| Some(required.def_id()) != sized && !holds(tcx, *required))
+                .collect();
+            match unmet[..] {
+                [] => return (!holds(tcx, asks(found, kind))).then_some(found),
+                [inner] if inner.def_id() == error => {
+                    let inner = trait_ref_outside_binder(tcx, inner).self_ty();
+                    found = tcx.erase_and_anonymize_regions(inner);
+                }
+                _ => return None,
+            }
+        }
+        None
+    }
+}
+
+/// How many impls [`FollowErrorImpls`] goes through, which no type that a person writes comes near.
+const MAX_ERROR_IMPLS: usize = 32;
 
 /// Recognizes the trait by its definition, and reads its arguments.
 #[cgp_impl(new ReadRaiserObligation)]

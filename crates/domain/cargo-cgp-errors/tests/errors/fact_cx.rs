@@ -2,8 +2,8 @@
 
 use cargo_cgp_errors::{
     FormatChecker, FormatCheckerComponent, FormatTrait, HasRaiserType, Raiser, RaiserEntryReader,
-    RaiserEntryReaderComponent, RaiserReader, RaiserReaderComponent, TypeWithoutKindFinder,
-    TypeWithoutKindFinderComponent,
+    RaiserEntryReaderComponent, RaiserReader, RaiserReaderComponent, TypeWithoutErrorFinder,
+    TypeWithoutErrorFinderComponent, TypeWithoutKindFinder, TypeWithoutKindFinderComponent,
 };
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType,
@@ -37,6 +37,9 @@ pub struct TestBound {
 pub struct TestFactCx {
     /// The types that the program defines.
     pub local: Vec<&'static str>,
+    /// The types with an `Error` impl, each with the type that the impl needs the trait of, or
+    /// none where it needs something else.
+    pub unmet: Vec<(&'static str, Option<&'static str>)>,
     /// The trait impls that format a type.
     pub formats: Vec<(&'static str, FormatTrait)>,
     /// The entries of the program's wiring: the table, the key, and what the key maps to, where the
@@ -67,6 +70,22 @@ impl RaiserReader {
             provider: obligation.ty,
             context: obligation.context,
         })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl TypeWithoutErrorFinder {
+    fn type_without_error(
+        &self,
+        #[implicit] unmet: &Vec<(&'static str, Option<&'static str>)>,
+        source: Ty,
+    ) -> Option<Ty> {
+        let mut unmet = unmet.iter();
+        match unmet.find(|(name, _)| source == TestTy::Named(name)) {
+            Some((_, inner)) => inner.map(TestTy::Named),
+            None => Some(source),
+        }
     }
 }
 

@@ -1,34 +1,24 @@
-error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
-  --> src/main.rs:56:13
-   |
-56 |             Traced<ConfigError>,
-   |             ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-   = note: this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanClassify<Traced<ConfigError>>` for context `App`
-             └─ [CGP-E102] provider trait impl `Classifier<Traced<ConfigError>>` with context `App` for provider `ClassifyKind`
-               └─ [CGP-E117] the trait bound `Traced<ConfigError>: ErrorImplKind` is not satisfied
-
-error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
+error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
   --> src/main.rs:57:13
    |
-57 |             Box<ConfigError>,
-   |             ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+57 |             Traced<ConfigError>,
+   |             ^^^^^^^^^^^^^^^^^^^
+58 |             Box<ConfigError>,
+   |             ---------------- also required here
+59 |             &'static ConfigError,
+   |             -------------------- also required here
    |
-   = note: this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanClassify<Box<ConfigError>>` for context `App`
-             └─ [CGP-E102] provider trait impl `Classifier<Box<ConfigError>>` with context `App` for provider `ClassifyKind`
-               └─ [CGP-E117] the trait bound `Box<ConfigError>: ErrorImplKind` is not satisfied
-
-error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
-  --> src/main.rs:58:13
-   |
-58 |             &'static ConfigError,
-   |             ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-   = note: this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanClassify<&ConfigError>` for context `App`
-             └─ [CGP-E102] provider trait impl `Classifier<&ConfigError>` with context `App` for provider `ClassifyKind`
-               └─ [CGP-E117] the trait bound `&ConfigError: ErrorImplKind` is not satisfied
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanClassify<Traced<ConfigError>>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Classifier<Traced<ConfigError>>` with context `App` for provider `ClassifyKind`
+             │   └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+             ├─ [CGP-E101] consumer trait impl `CanClassify<Box<ConfigError>>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Classifier<Box<ConfigError>>` with context `App` for provider `ClassifyKind`
+             │   └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+             └─ [CGP-E101] consumer trait impl `CanClassify<&ConfigError>` for context `App`
+               └─ [CGP-E102] provider trait impl `Classifier<&ConfigError>` with context `App` for provider `ClassifyKind`
+                 └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
 
 For more information about this error, try `rustc --explain E0277`.
