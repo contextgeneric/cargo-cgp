@@ -18,6 +18,7 @@ mod impl_subject;
 mod projected_type;
 mod projection_mismatch;
 mod unknowns;
+mod where_obligations;
 mod written_order;
 
 pub use holds::{
@@ -26,11 +27,12 @@ pub use holds::{
 };
 pub use impl_choice::matched_impl;
 pub use impl_match::{
-    MatchImplHeader, SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts,
-    impl_where_obligations, match_impl, read_where_clause, written_order_clauses,
+    SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts, match_impl,
+    written_order_clauses,
 };
 pub use impl_subject::ReadImplSubject;
 pub use projected_type::{NormalizeProjection, normalized_under, projected_type};
 pub use projection_mismatch::{CheckProjectionsOfImpl, projection_mismatch, unmet_projection};
 pub use unknowns::{resolve_fixed_projections, unknowns_to_placeholders};
+pub use where_obligations::{MatchImplHeader, impl_where_obligations, read_where_clause};
 pub use written_order::written_order;
