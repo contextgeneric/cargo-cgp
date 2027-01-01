@@ -1,0 +1,142 @@
+error[E0277]: [CGP-E002] the provider trait `PairTypeProvider` with context `Paired` is not implemented for provider `UseType<u8>`
+  --> src/main.rs:60:18
+   |
+60 |             type Pair = u8;
+   |                  ^^^^ the trait `IsProviderFor<PairTypeProviderComponent, Paired>` is not implemented for `UseType<u8>`
+   |
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `UseType<Type>` implements `IsProviderFor<TypeProviderComponent, Context, Tag>`
+             `UseType<__Type__>` implements `IsProviderFor<ErrorTypeProviderComponent, __Context__>`
+             `UseType<__Type__>` implements `IsProviderFor<LabelTypeProviderComponent, __Context__, Kind>`
+             `UseType<__Type__>` implements `IsProviderFor<PairTypeProviderComponent, __Context__, (First, Second)>`
+             `UseType<__Type__>` implements `IsProviderFor<RuntimeTypeProviderComponent, __Context__>`
+   = note: required for the context `Paired` to implement the consumer trait `HasPairType`
+note: required by a bound in `__CanUsePaired`
+  --> src/main.rs:58:5
+   |
+58 | /     delegate_and_check_components! {
+59 | |         Paired {
+60 | |             type Pair = u8;
+61 | |         }
+62 | |     }
+   | |_____^ required by this bound in `__CanUsePaired`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E002] the provider trait `Joiner` with context `Wired` is not implemented for provider `JoinAny`
+  --> src/main.rs:81:13
+   |
+81 |             JoinerComponent,
+   |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<JoinerComponent, Wired, ()>` is not implemented for `JoinAny`
+      but trait `IsProviderFor<JoinerComponent, Wired, (_, _)>` is implemented for it
+  --> src/main.rs:33:5
+   |
+33 | /     impl<First, Second> Joiner<First, Second> {
+34 | |         fn join(&self, _first: First, _second: Second) {}
+35 | |     }
+   | |_____^
+   = help: for that trait implementation, expected `(_, _)`, found `()`
+   = note: required for the context `Wired` to implement the consumer trait `CanJoin`
+note: required by a bound in `__CheckWired`
+  --> src/main.rs:79:5
+   |
+79 | /     check_components! {
+80 | |         Wired {
+81 | |             JoinerComponent,
+82 | |         }
+83 | |     }
+   | |_____^ required by this bound in `__CheckWired`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E002] the provider trait `Reader` with context `Reading` is not implemented for provider `ReadAny`
+  --> src/main.rs:96:13
+   |
+96 |             ReaderComponent: ReadAny,
+   |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ReaderComponent, Reading, ()>` is not implemented for `ReadAny`
+      but trait `IsProviderFor<ReaderComponent, Reading, Life<'_>>` is implemented for it
+  --> src/main.rs:43:5
+   |
+43 | /     impl<'a> Reader<'a> {
+44 | |         fn read(&self, text: &'a str) -> &'a str {
+45 | |             text
+46 | |         }
+47 | |     }
+   | |_____^
+   = help: for that trait implementation, expected `Life<'_>`, found `()`
+   = note: required for the context `Reading` to implement the consumer trait `CanRead`
+note: required by a bound in `__CanUseReading`
+  --> src/main.rs:94:5
+   |
+94 | /     delegate_and_check_components! {
+95 | |         Reading {
+96 | |             ReaderComponent: ReadAny,
+97 | |         }
+98 | |     }
+   | |_____^ required by this bound in `__CanUseReading`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E002] the provider trait `Joiner` with context `Opened` is not implemented for provider `RedirectLookup<Opened, @JoinerComponent>`
+   --> src/main.rs:119:13
+    |
+119 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^ the trait `IsProviderFor<JoinerComponent, Opened>` is not implemented for `RedirectLookup<Opened, @JoinerComponent>`
+    |
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 19 others
+    = note: required for the context `Opened` to implement the consumer trait `CanJoin`
+note: required by a bound in `__CheckOpened`
+   --> src/main.rs:117:5
+    |
+117 | /     check_components! {
+118 | |         Opened {
+119 | |             JoinerComponent,
+120 | |         }
+121 | |     }
+    | |_____^ required by this bound in `__CheckOpened`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Unwired: CanUseComponent<JoinerComponent>` is not satisfied
+   --> src/main.rs:134:13
+    |
+134 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<JoinerComponent>` is not implemented for `Unwired`
+   --> src/main.rs:130:5
+    |
+130 |     pub struct Unwired;
+    |     ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckUnwired`
+   --> src/main.rs:132:5
+    |
+132 | /     check_components! {
+133 | |         Unwired {
+134 | |             JoinerComponent,
+135 | |         }
+136 | |     }
+    | |_____^ required by this bound in `__CheckUnwired`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E006] the abstract type `Label` of `HasLabelType<()>` is bound to `String` on `Labeled`, but it requires `Copy`
+   --> src/main.rs:149:18
+    |
+149 |             type Label = String;
+    |                  ^^^^^
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasLabelType<()>` for context `Labeled`
+              └─ [CGP-E102] provider trait impl `LabelTypeProvider<()>` with context `Labeled` for provider `UseType<String>`
+                └─ [CGP-E134] the abstract type `Label` of `HasLabelType<()>` is bound to `String` on `Labeled`, but it requires `Copy`
+
+For more information about this error, try `rustc --explain E0277`.
