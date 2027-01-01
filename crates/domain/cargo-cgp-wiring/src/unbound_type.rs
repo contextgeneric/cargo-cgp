@@ -45,9 +45,10 @@ pub struct ShortNameFacts {
 
 /// How a statement can write the short name that `facts` are about.
 ///
-/// Postcondition: a name in scope that no parameter hides, the first of them, comes before any
-/// path. Without one, the path is imported, or written in the statement where the own name is
-/// taken or a parameter hides it. There is no place without a path either.
+/// Postcondition: the place is the first name in scope that no parameter of the table hides.
+/// Without such a name, it is the path. The path is imported, unless the own name is taken or
+/// hidden by a parameter: the statement then writes the whole path. Without a path too, the short
+/// name is out of reach.
 pub fn place_short_name(facts: ShortNameFacts) -> ShortNamePlace {
     let ShortNameFacts {
         own_name,

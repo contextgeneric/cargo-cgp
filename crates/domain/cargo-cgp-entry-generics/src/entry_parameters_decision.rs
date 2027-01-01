@@ -134,11 +134,12 @@ pub fn binds_loop_variable(&self, impl_did: DefId, unbound: &[ImplParam]) -> boo
     })
 }
 
-/// What in an entry uses the parameters `unbound`, where the program wrote `value` for its key: the
-/// provider when it names one of them, another part of the value, such as the table that a `->`
-/// entry forwards to or the path of a redirect, when that does, and nothing otherwise. The value of
-/// a `type` statement is the type that it binds, which counts as the provider does, unless it is a
-/// parameter alone.
+/// What in an entry uses the parameters `unbound`, where the program wrote `value` for its key.
+///
+/// The answer is the provider when it names one of them. It is the value when another part of that
+/// does, such as the table that a `->` entry forwards to or the path of a redirect. Otherwise
+/// nothing uses them. The value of a `type` statement is the type that it binds. That type counts
+/// as a provider does, unless it is a parameter alone.
 ///
 /// Postcondition: a provider is given only when its text shows each lifetime of `unbound` that it
 /// names. The lifetime of a reference does not print, so `GreetWith<&'a u8>` counts as another part

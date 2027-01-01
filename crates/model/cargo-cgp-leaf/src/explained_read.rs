@@ -12,9 +12,9 @@ const COPY: &str = "Copy";
 /// `causes` without each field that cannot be copied because the abstract type that it is read as
 /// is bound to a type without `Copy`.
 ///
-/// Such a read has no mistake of its own. The field has the type that the context chose, and once
-/// that type is `Copy`, so is the field. To borrow or to clone the field, as its `help` says, would
-/// leave the cause in the abstract type.
+/// Such a read is not a mistake of its own. The field has the type that the context chose, so it is
+/// `Copy` once that type is. Its `help` says to borrow or to clone the field, which would leave the
+/// cause in the abstract type.
 ///
 /// Postcondition: a read goes exactly when a cause says that the same abstract type of the same
 /// context requires `Copy`. Every other cause stays, in its order.

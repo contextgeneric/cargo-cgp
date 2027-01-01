@@ -30,7 +30,8 @@ fn short_name_place<'tcx>(tcx: TyCtxt<'tcx>, short_name: DefId, table: Ty<'tcx>)
     };
     let own_name = tcx.item_name(short_name);
     let module = tcx.parent_module_from_def_id(owner);
-    // The blocks around the owner can have the own name too, and the module another one.
+    // A block around the owner can import the own name, and the module can have the alias under
+    // another name.
     let own_in_scope = is_in_scope_as(tcx, short_name, own_name, owner).then_some(own_name);
     let names_in_scope = [own_in_scope, name_in_module(tcx, short_name, module)];
     let table_params = &tcx.generics_of(owner).own_params;

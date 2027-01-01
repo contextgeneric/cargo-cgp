@@ -1,10 +1,10 @@
 //! Check entries that name no parameters, for components whose parameters cannot be `()`.
 //!
-//! The check is at the unit parameters then, which can stand for one type parameter, and never for
-//! two or for a lifetime. Each provider serves every parameter, so there is none to offer. The
-//! contexts are in modules of their own: one binds an abstract type, two wire a provider, one opens
-//! the component, and one wires nothing. The last one shows a type with one parameter, whose check
-//! at `()` is a real one.
+//! Such a check uses the unit parameters `()`. They can be a single type parameter, and never two
+//! parameters or a lifetime. Each provider serves every parameter, so the tool has none to offer.
+//! Each context is in a module of its own: one binds an abstract type, two wire a provider, one
+//! opens the component, and one wires nothing. The last one binds a type with one parameter, whose
+//! check at `()` is valid, and fails for a missing bound.
 //!
 //! CGP error class: mistake in a check table (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-tables.md).
 

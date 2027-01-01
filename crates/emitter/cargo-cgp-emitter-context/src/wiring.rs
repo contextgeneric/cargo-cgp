@@ -118,8 +118,8 @@ cgp_namespace! {
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
             // Before `ConsumerTraitAsKeyStage`, which takes the same `E0782` on a consumer trait
-            // and names the full key for it. Also before the stages of the check tables. They take
-            // the errors on a key that `delegate_and_check_components!` checks by its place alone.
+            // and names the full key for it. Also before the stages of the check tables, which know
+            // an error on a checked key by its place alone, and so would take this one.
             StatementOnOtherKeyStage,
             ConsumerTraitAsKeyStage,
             WiringConflictStage,

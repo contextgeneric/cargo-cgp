@@ -1,5 +1,5 @@
 #![feature(prelude_import)]
-//! Tables of types that contexts delegate to, and that lack the types they look up in them.
+//! Contexts that delegate abstract types to a table of types, which does not bind them.
 //!
 //! One type is missing from the table of `App`, and two from that of `Measured`.
 //!

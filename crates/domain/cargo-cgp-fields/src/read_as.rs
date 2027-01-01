@@ -42,8 +42,8 @@ pub trait CanReadRequiredAssocType {
     fn required_assoc_type(&self, parent: TraitRef, read: TraitRef) -> Option<RequiredAssocType>;
 }
 
-/// The abstract type that a function reads a field as. Each part reads as a message names it, so
-/// that it equals that of a cause in the abstract type.
+/// The abstract type that a function reads a field as. Each part has the text that a message gives
+/// it, so that it can be compared with the same part of a cause in the abstract type.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ReadAs {
     /// The abstract type's name, e.g. `Scalar`.

@@ -78,10 +78,12 @@ pub trait CanRecognizeParameterizedComponent {
 #[prefix(@cargo_cgp.check_tables in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanRecognizeUnitParams {
-    /// Whether the parameters of the component whose key is `key` can be the unit type `()`. Those
-    /// of a component without parameters are `()`, and one type parameter can stand for it. Two or
-    /// more are a tuple, and a lifetime is a `Life`, so they never can. Neither can a parameter
-    /// that `key` fixes to another type, as `KeyedComponent<u8>` does.
+    /// Whether the parameters of the component whose key is `key` can be the unit type `()`.
+    ///
+    /// They are `()` for a component without parameters, and can be for one with a single type
+    /// parameter. Two or more parameters form a tuple, and a lifetime becomes a `Life`, so neither
+    /// is ever `()`. A parameter that `key` fixes to another type, as `KeyedComponent<u8>` does, is
+    /// not `()` either.
     ///
     /// Bounds on the parameter do not count. A type that is no component's key gives `true`, since
     /// nothing says what its parameters are.

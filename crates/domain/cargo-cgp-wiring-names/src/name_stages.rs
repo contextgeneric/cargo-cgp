@@ -20,9 +20,10 @@ use crate::{
 };
 
 /// Rewords the error on a `type` statement that names something else than the key of an abstract
-/// type: the `E0277` of the bound that the macro writes for the key, or the `E0782` of a trait. A
-/// second `E0277` on that key is dropped, as the one of its check in
-/// `delegate_and_check_components!`.
+/// type: the `E0277` of the bound that the macro writes for the key, or the `E0782` of a trait.
+///
+/// Any other `E0277` on that key is dropped. `delegate_and_check_components!` gives one, since its
+/// check of the key fails as well.
 #[cgp_impl(new StatementOnOtherKeyStage)]
 #[uses(CanReadDiagnostic, CanHelpClass<StatementOnOtherKey>, CanPlanClass<StatementOnOtherKey>)]
 #[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]

@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
 //! The key of a component that is no abstract type, in a `type` statement.
 //!
-//! `App` wires a provider, and an entry `GreeterComponent: GreetHello` is what it needs.
+//! `App` wires a provider here, so it needs the entry `GreeterComponent: GreetHello` instead.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;

@@ -213,8 +213,8 @@ fn unbound(name: &str, key: &str, import: Option<&str>) -> Leaf {
 // Property: an unbound type gets the statement that binds it in place of an entry, with the import
 //   that it needs in front. Several types on one context share one help, which names each import
 //   once, and a component beside them keeps its own.
-// Concern: the macro accepts no statement after an entry, and its error there names neither.
-// Handled: the help says that the statement stands before the entries, as that on `open` does.
+// Concern: the macro refuses a statement after an entry, with a parse error that does not say why.
+// Handled: the help says that the statement stands before the entries, as the one on `open` does.
 #[test]
 fn unbound_types_share_one_help_with_their_imports() {
     let scalar = || unbound("Scalar", "Scalar", Some("crate::keys::Scalar"));

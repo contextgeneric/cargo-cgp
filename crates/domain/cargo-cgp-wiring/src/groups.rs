@@ -28,12 +28,12 @@ pub fn wire_help(owner: &str, key: &str) -> Grouped {
     }
 }
 
-/// Write `statement` in the wiring of the context `owner`. The items of the group are what the
-/// program writes: each `type` statement, and each path that it imports first. Where two of the
-/// paths end in one name, a program has to rename an import, so the help leaves the statements to
-/// it.
+/// Write `statement` in the wiring of the context `owner`. The items of the group are the texts
+/// that the program has to write: each path to import, and each `type` statement.
 ///
-/// The help names the place before the entries, since the macro refuses a statement after one.
+/// Two paths that end in one name cannot both be imported under it. The program then has to rename
+/// an import, so the help does not write the statements. In each form, the help says that a
+/// statement stands before the entries, since the macro refuses one after them.
 pub fn bind_helps(owner: &str, statement: &TypeStatement) -> Vec<Grouped> {
     let written = format!("type {} = ..;", statement.key);
     let items = statement.import.clone().into_iter().chain([written]);

@@ -157,9 +157,12 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
     None
 }
 
-/// The headline of a failure where a type misses a bound of the abstract type that it is bound to,
-/// or `None` when no cause is one. Beside another cause, a second bound of the type included, the
-/// headline is that of the failing trait, since rustc's message is about one cause alone.
+/// The headline of a failure where a type misses a bound of the abstract type that it is bound to.
+/// `None` when no cause is such a bound.
+///
+/// The bound is the headline only as the sole cause. Beside another cause, such as a second bound
+/// of the same type, the headline is that of the failing trait, since rustc's message is about one
+/// cause alone.
 #[cgp_fn]
 #[uses(CanDescribeCause<Leaf>, ConsumerHeader)]
 pub fn type_bound_header(&self, resolved: &Resolved) -> Option<Header> {

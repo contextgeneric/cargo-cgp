@@ -8,9 +8,9 @@ use crate::groups::{
 };
 use crate::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 
-/// States a component that a context does not wire with the others that it does not. An abstract
-/// type is stated with the other types first, and by its key where another component is missing
-/// too.
+/// States a component that a context does not wire with the others that it does not wire. Where all
+/// of them are abstract types, each is stated by the name of its type. Beside any other component,
+/// an abstract type is stated by its key.
 #[cgp_impl(new GroupMissingWiring)]
 impl CauseGrouper<MissingWiring> {
     fn shared_leads(&self, cause: &MissingWiring) -> Vec<Grouped> {
@@ -37,8 +37,8 @@ impl CauseGrouper<MissingRedirectWiring> {
     }
 }
 
-/// States an entry that a provider's table lacks with the others that it lacks, an abstract type
-/// with the other types first.
+/// States an entry that a provider's table lacks with the others that it lacks, an abstract type as
+/// [`GroupMissingWiring`] does.
 #[cgp_impl(new GroupMissingDispatchEntry)]
 impl CauseGrouper<MissingDispatchEntry> {
     fn shared_leads(&self, cause: &MissingDispatchEntry) -> Vec<Grouped> {
