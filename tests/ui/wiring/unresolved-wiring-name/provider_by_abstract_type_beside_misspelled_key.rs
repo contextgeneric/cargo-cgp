@@ -5,10 +5,9 @@
 //! The compiler leaves `Scalar` open here, since the misspelled key can also stand for its key.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
-//@codes: CGP-E020 CGP-E042
+//@quality: acceptable
+//@codes: CGP-E042
 
 use cgp::prelude::*;
 

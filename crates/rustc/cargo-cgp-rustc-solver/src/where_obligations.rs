@@ -4,11 +4,10 @@ use cargo_cgp_facts::{HasObligationType, ImplObligationReader, ImplObligationRea
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
-use rustc_infer::traits::Obligation;
 use rustc_middle::ty::{self, TyCtxt, TypeVisitableExt, TypingMode, Unnormalized};
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::open_entries::{bound_delegate_beside_error, with_delegates_beside_error};
+use crate::types_beside_error::{settle_bounds, with_types_beside_error};
 use crate::{
     match_impl, matched_impl, resolve_fixed_projections, unknowns_to_placeholders,
     written_order_clauses,
@@ -22,13 +21,14 @@ use crate::{
 ///
 /// Postcondition: where a table has an entry whose key does not resolve, a clause on the provider
 /// that the table gives names the one of [`delegate_beside_error`](crate::delegate_beside_error),
-/// and not an unknown. A provider that is unknown would match the delegation blanket, and the walk
-/// would take that for a wiring that leads back to itself.
+/// and not an unknown. The same holds for an associated type that goes through that provider, such
+/// as an abstract type of the context. A provider that is unknown, itself or by the type that a
+/// table looks it up with, would match the delegation blanket, and the walk would take that for a
+/// wiring that leads back to itself.
 pub fn impl_where_obligations<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,
 ) -> Option<Vec<ty::PolyTraitClause<'tcx>>> {
-    let param_env = ty::ParamEnv::empty();
     let trait_ref = obligation.map_bound(|p| p.trait_ref);
     let impl_did = matched_impl(tcx, trait_ref)?;
     let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
@@ -37,27 +37,13 @@ pub fn impl_where_obligations<'tcx>(
 
     // Read the clauses in written order, so the causes they lead to are reported in it.
     let raw = written_order_clauses(tcx, impl_did, impl_args);
-    // Register every predicate so the solver can propagate the constraints that *do* hold onto the
-    // impl's otherwise-free parameters, before any single one is read. A record deserializer's
+    // Solve every predicate so that the constraints that *do* hold reach the impl's otherwise-free
+    // parameters, before any single one is read. A record deserializer's
     // `Record: HasOptionalBuilder<Builder = Builder>` clause pins the free `Builder` param to the
     // concrete builder type; without solving it first, the sibling
     // `Record::Fields: HandleMapEntry<.., Builder>` clause (the branch that leads to the real
     // cause) carries `Builder` as a stray inference var and is dropped as inference-laden below.
-    for &clause in &raw {
-        ocx.register_obligation(Obligation::new(
-            tcx,
-            ObligationCause::dummy(),
-            param_env,
-            clause.skip_norm_wip(),
-        ));
-    }
-    let _ = ocx.try_evaluate_obligations();
-    for clause in &raw {
-        let clause = clause.skip_norm_wip();
-        if let Some([delegate, provider]) = bound_delegate_beside_error(&ocx, clause) {
-            let _ = ocx.eq(&ObligationCause::dummy(), param_env, delegate, provider);
-        }
-    }
+    settle_bounds(&ocx, &raw);
 
     let clauses = raw.into_iter();
     Some(
@@ -86,7 +72,7 @@ pub fn impl_where_obligations<'tcx>(
 ///   concrete type that carries the real cause rather than an unknowable `_`.
 /// - A look-up of a provider beside an entry whose key does not resolve is replaced by the
 ///   provider, the one of [`delegate_beside_error`](crate::delegate_beside_error), since the solver
-///   would leave it open.
+///   would leave it open. So is an associated type that goes through such a look-up.
 /// - The clause is normalized.
 /// - The inference variables left after solving, a parameter the impl match left unconstrained,
 ///   become rigid placeholders, so the walk still descends the stage instead of hiding every cause
@@ -94,7 +80,7 @@ pub fn impl_where_obligations<'tcx>(
 ///   being reported, as for the unknown input of a call that the walk starts from.
 ///
 /// The recovery and the placeholder steps change nothing in a clause with neither placeholders nor
-/// stray inference variables, the common concrete-input case, and the look-up step nothing in a
+/// stray inference variables, the common concrete-input case, and the step on look-ups nothing in a
 /// program whose keys resolve.
 pub fn read_where_clause<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
@@ -106,7 +92,7 @@ pub fn read_where_clause<'tcx>(
         tcx,
         infcx.deeply_resolve_ignoring_regions(clause.skip_norm_wip()),
     );
-    let pre = with_delegates_beside_error(ocx, pre);
+    let pre = with_types_beside_error(ocx, pre);
     let clause: ty::Clause<'tcx> = ocx.normalize(
         &ObligationCause::dummy(),
         ty::ParamEnv::empty(),

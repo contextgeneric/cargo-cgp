@@ -18,6 +18,7 @@ mod impl_subject;
 mod open_entries;
 mod projected_type;
 mod projection_mismatch;
+mod types_beside_error;
 mod unknowns;
 mod where_obligations;
 mod written_order;

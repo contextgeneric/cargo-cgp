@@ -5,7 +5,7 @@ use cargo_cgp_facts::{CanReadImplObligations as _, CanReadTraitRef as _};
 use cargo_cgp_rustc_solver::{has_instance, impl_accepts};
 use cargo_cgp_rustc_testing::{bound_on, definition_of, with_expanded_tcx, with_tcx};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
-use rustc_middle::ty::{self, Upcast as _};
+use rustc_middle::ty::{self, TypeVisitableExt as _, Upcast as _};
 
 use crate::rustc_solver::support::{ReaderCx, obligation, trait_named, with_subject};
 
@@ -143,6 +143,7 @@ fn a_bound_of_an_open_type_may_hold_a_lifetime() {
 
 /// A component of each kind, with three contexts. `Lost` is a key that nothing declares, in the
 /// table of each context and in the nested table `Shows`. `Other` has the unresolved key alone.
+/// Every key of `Parts` resolves, and it has no entry for `GreeterComponent`.
 const WIRED_BESIDE_ERROR: &str = "use cgp::prelude::*;
     use cgp::core::component::RedirectLookup;
     #[cgp_component(Greeter)]
@@ -163,6 +164,8 @@ const WIRED_BESIDE_ERROR: &str = "use cgp::prelude::*;
     } }
     pub struct Other;
     delegate_components! { Other { Lost: GreetHello } }
+    pub struct Parts;
+    delegate_components! { Parts { ShowerComponent: ShowAny } }
     pub struct ShowByte;
     pub struct Opened;
     delegate_components! { Opened {
@@ -174,7 +177,8 @@ const WIRED_BESIDE_ERROR: &str = "use cgp::prelude::*;
 ";
 
 // Property: the bounds of the impl that looks a provider up name that provider, also beside an
-//   unresolved key of the table, and the error type where the table has no entry for the lookup.
+//   unresolved key of the table, and the error type where the table has no entry for the lookup,
+//   also where the unresolved key is in another table.
 // Relies on: the properties of `delegate_beside_error`, whose cases are not repeated here.
 // Concern: the key of a component with parameters is an associated type, the path with the
 //   parameters behind it, which could fit every entry while it is not reduced.
@@ -186,6 +190,7 @@ fn a_lookup_names_its_provider_beside_an_unresolved_key() {
     for (provider_trait, types, provider) in [
         ("Greeter", "App, App", "GreetHello"),
         ("Greeter", "Other, Other", "{type error}"),
+        ("Greeter", "Parts, App", "{type error}"),
         (
             "Greeter",
             "RedirectLookup<App, Path!(@app.greeter)>, App",
@@ -217,6 +222,94 @@ fn a_lookup_names_its_provider_beside_an_unresolved_key() {
                 .map(|bound| with_forced_trimmed_paths!(bound.self_ty().skip_binder().to_string()));
             assert_eq!(named.collect::<Vec<_>>(), [provider], "{types}");
         });
+    }
+}
+
+/// Providers that name the type `Foo` of a context in a bound, in each of the two forms, with
+/// contexts that choose `Foo` in several ways. `Lost` is a key that nothing declares, beside the
+/// choice of `Foo`, and in `Misspelled` in place of its key.
+const TYPED_BESIDE_ERROR: &str = "use cgp::prelude::*;
+    use cgp::core::component::{DelegateComponent, UseContext};
+    #[cgp_type]
+    pub trait HasFooType { type Foo; }
+    #[cgp_type]
+    pub trait HasBarType { type Bar; }
+    #[cgp_component(Shower)]
+    pub trait CanShow<T> { fn show(&self, value: Option<&T>); }
+    #[cgp_impl(new ShowAny)]
+    impl<T> Shower<T> { fn show(&self, value: Option<&T>) {} }
+    pub struct ByProjection;
+    impl<C: HasFooType + CanShow<Vec<<C as HasFooType>::Foo>>> Asks<C> for ByProjection {}
+    pub struct ByBinding;
+    impl<C: HasFooType<Foo = T> + CanShow<Vec<T>>, T> Asks<C> for ByBinding {}
+    pub trait Asks<C> {}
+    pub struct Types;
+    delegate_components! { Types { FooTypeProviderComponent: UseType<u8> } }
+    pub struct App;
+    delegate_components! { App { Lost: ShowAny, FooTypeProviderComponent: UseType<u8> } }
+    pub struct Grouped;
+    delegate_components! { Grouped { Lost: ShowAny, FooTypeProviderComponent: Types } }
+    pub struct Nested;
+    delegate_components! { Nested {
+        Lost: ShowAny,
+        FooTypeProviderComponent: UseType<<Nested as HasBarType>::Bar>,
+        BarTypeProviderComponent: UseType<u8>,
+    } }
+    pub struct Misspelled;
+    delegate_components! { Misspelled { Lost: UseType<u8> } }
+    pub struct Undeclared;
+    delegate_components! { Undeclared { Lost: ShowAny, FooTypeProviderComponent: UseType<Gone> } }
+    pub struct Endless;
+    delegate_components! { Endless { Lost: ShowAny, FooTypeProviderComponent: UseContext } }
+    pub struct OfItself;
+    delegate_components! { OfItself {
+        Lost: ShowAny,
+        FooTypeProviderComponent: UseType<<OfItself as HasFooType>::Foo>,
+    } }
+    pub struct OfItsProvider;
+    delegate_components! { OfItsProvider {
+        Lost: ShowAny,
+        FooTypeProviderComponent:
+            UseType<<OfItsProvider as DelegateComponent<FooTypeProviderComponent>>::Delegate>,
+    } }
+";
+
+// Property: a bound names the abstract type that a context chooses, also beside an unresolved key,
+//   in both forms in which a provider writes it. It is the error type where only the unresolved key
+//   could choose the type, or where the chosen type does not resolve.
+// Relies on: the properties of `delegate_beside_error`.
+// Concern: an abstract type that leads back to itself could be followed without an end.
+// Handled: a type that is met below itself stays open.
+#[test]
+fn a_bound_names_its_abstract_type_beside_an_unresolved_key() {
+    for (context, shown) in [
+        ("App", Some("Vec<u8>")),
+        ("Grouped", Some("Vec<u8>")),
+        ("Nested", Some("Vec<u8>")),
+        ("Misspelled", Some("Vec<{type error}>")),
+        ("Undeclared", Some("Vec<{type error}>")),
+        ("Endless", None),
+        ("OfItself", None),
+        ("OfItsProvider", None),
+    ] {
+        for provider in ["ByProjection", "ByBinding"] {
+            let program = format!("{TYPED_BESIDE_ERROR}pub type Asked = ({provider}, {context});");
+            with_expanded_tcx(&program, |tcx| {
+                let asked = tcx.type_of(definition_of(tcx, "Asked"));
+                let asked = asked.instantiate_identity().skip_norm_wip().tuple_fields();
+                let bound = ty::Binder::dummy(bound_on(tcx, "Asks", asked));
+                let bounds = ReaderCx { tcx }.impl_obligations(bound.upcast(tcx));
+                let shower = trait_named(tcx, "CanShow");
+                let mut bounds = bounds.expect("an impl").into_iter();
+                let bound = bounds.find(|bound| bound.def_id() == shower);
+                let args = bound.expect("the bound").skip_binder().trait_ref.args;
+                let found = with_forced_trimmed_paths!(args.type_at(1).to_string());
+                match shown {
+                    Some(shown) => assert_eq!(found, shown, "{provider} of {context}"),
+                    None => assert!(args.has_placeholders(), "{provider} of {context}: {found}"),
+                }
+            });
+        }
     }
 }
 

@@ -48,7 +48,8 @@ pub trait CanReadImplObligations {
     /// bounds settle stays open, as a type that no impl for a particular type fits.
     ///
     /// The bound on the provider that a wiring table gives for a key names that provider, also when
-    /// another key of the table does not resolve and could stand for the same one. It holds an
-    /// error type when only such a key answers.
+    /// another key of the table does not resolve and could stand for the same one. A bound names an
+    /// abstract type that the table chooses in the same way. Each holds an error type when only
+    /// such a key answers.
     fn impl_obligations(&self, obligation: Obligation) -> Option<Vec<Obligation>>;
 }

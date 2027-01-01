@@ -1,20 +1,14 @@
 //! The provider of a lookup that an entry with an unresolved key keeps open.
 
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_ASSOC, DELEGATE_COMPONENT_TRAIT};
-use cargo_cgp_rustc_handle::is_cgp_item;
+use cargo_cgp_item_names::DELEGATE_ASSOC;
 use rustc_infer::infer::TyCtxtInferExt as _;
 use rustc_infer::traits::Obligation;
-use rustc_middle::ty::{
-    self, Ty, TyCtxt, TypeFoldable as _, TypeFolder, TypeSuperFoldable as _, TypeVisitableExt as _,
-    TypingMode, Unnormalized,
-};
+use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _, TypingMode};
 use rustc_span::ErrorGuaranteed;
 use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::{ObligationCause, ObligationCtxt};
 
-use crate::{
-    header_unifies, match_impl, most_special_impl, unknowns_to_placeholders, written_order_clauses,
-};
+use crate::{header_unifies, match_impl, most_special_impl, written_order_clauses};
 
 /// The provider that the lookup `lookup`, a `Table: DelegateComponent<Key>`, gives beside an entry
 /// whose key or table does not resolve. Such an entry fits every key, so the compiler finds two
@@ -29,8 +23,9 @@ use crate::{
 /// Precondition: `lookup` holds no inference variable, for which a placeholder can stand, and no
 /// associated type that the program settles.
 /// Postcondition: `None` exactly when no entry with an unresolved type in its header fits the
-/// lookup. Otherwise the type holds no inference variable, and no associated type that the program
-/// leaves open.
+/// lookup. Otherwise the type holds no inference variable. It is no associated type itself. An
+/// argument of it is one only where the compiler leaves that open, as the type of a `UseType` which
+/// another lookup beside the unresolved entry decides.
 pub fn delegate_beside_error<'tcx>(
     tcx: TyCtxt<'tcx>,
     lookup: ty::TraitRef<'tcx>,
@@ -54,6 +49,22 @@ pub fn delegate_beside_error<'tcx>(
     Some(settled.unwrap_or_else(|| Ty::new_error(tcx, reported)))
 }
 
+/// The error of an unresolved entry of the program, in whichever table, when no entry at all fits
+/// the lookup `lookup`. In a program whose keys all resolve, the compiler reports that the entry is
+/// missing. Beside an unresolved one, it can report an overflow in place of that.
+///
+/// Precondition: that of [`delegate_beside_error`].
+pub fn missing_entry_beside_error<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    lookup: ty::TraitRef<'tcx>,
+) -> Option<ErrorGuaranteed> {
+    let mut entries = tcx.all_impls(lookup.def_id);
+    let reported = entries.find_map(|entry| header_error(tcx, entry))?;
+    let asked = ty::Binder::dummy(lookup);
+    let mut entries = tcx.all_impls(lookup.def_id);
+    (!entries.any(|entry| header_unifies(tcx, asked, entry))).then_some(reported)
+}
+
 /// The error that the compiler reported for a type in the header of the impl `entry`, or `None`
 /// when every type there resolves. An error on a lifetime leaves the types as they are.
 fn header_error(tcx: TyCtxt<'_>, entry: DefId) -> Option<ErrorGuaranteed> {
@@ -61,7 +72,8 @@ fn header_error(tcx: TyCtxt<'_>, entry: DefId) -> Option<ErrorGuaranteed> {
     header.non_region_error_reported().err()
 }
 
-/// The `Delegate` of `entry` for `lookup`, or `None` while the program leaves it open.
+/// The `Delegate` of `entry` for `lookup`, or `None` while the program leaves it open. One whose
+/// arguments alone are open is given as the program wrote it.
 ///
 /// The bounds of the entry are solved first, since an entry that joins a namespace has its
 /// `Delegate` as a parameter that a bound settles.
@@ -82,103 +94,14 @@ fn settled_delegate<'tcx>(
         .associated_items(entry)
         .in_definition_order()
         .find(|item| item.name().as_str() == DELEGATE_ASSOC)?;
-    let delegate = tcx.type_of(item.def_id).instantiate(tcx, args);
-    let delegate = ocx.normalize(&cause, env, delegate);
+    let written = tcx.type_of(item.def_id).instantiate(tcx, args);
+    let delegate = ocx.normalize(&cause, env, written);
     let _ = ocx.try_evaluate_obligations();
-    let delegate = infcx.deeply_resolve_ignoring_regions(delegate);
-    let delegate = tcx.erase_and_anonymize_regions(delegate);
-    (!delegate.has_non_region_infer() && !delegate.has_aliases()).then_some(delegate)
-}
-
-/// `clause` with each look-up of a provider in it, a `<Table as DelegateComponent<Key>>::Delegate`,
-/// replaced by what [`delegate_beside_error`] gives for it. The delegation blanket and the impl for
-/// `RedirectLookup` name the provider in this form. A look-up beside no unresolved entry stays, and
-/// so does one that holds a lifetime of a `for<'a>` around it.
-///
-/// Precondition: the variables of `clause` that the context of `ocx` has settled are replaced
-/// already.
-pub fn with_delegates_beside_error<'tcx>(
-    ocx: &ObligationCtxt<'_, 'tcx>,
-    clause: ty::Clause<'tcx>,
-) -> ty::Clause<'tcx> {
-    if !clause.has_aliases() {
-        return clause;
+    let resolved = |ty| tcx.erase_and_anonymize_regions(infcx.deeply_resolve_ignoring_regions(ty));
+    let delegate = resolved(delegate);
+    if !delegate.has_non_region_infer() && !delegate.has_aliases() {
+        return Some(delegate);
     }
-    clause.fold_with(&mut DelegateFolder { ocx })
-}
-
-/// Replaces each look-up of a provider, for [`with_delegates_beside_error`].
-struct DelegateFolder<'a, 'b, 'tcx> {
-    ocx: &'a ObligationCtxt<'b, 'tcx>,
-}
-
-impl<'tcx> TypeFolder<TyCtxt<'tcx>> for DelegateFolder<'_, '_, 'tcx> {
-    fn cx(&self) -> TyCtxt<'tcx> {
-        self.ocx.infcx.tcx
-    }
-
-    fn fold_ty(&mut self, ty: Ty<'tcx>) -> Ty<'tcx> {
-        if !ty.has_aliases() {
-            return ty;
-        }
-        // The key can be a look-up itself, so it is folded first.
-        let ty = ty.super_fold_with(self);
-        if let ty::Alias(_, alias) = ty.kind()
-            && matches!(alias.kind, ty::AliasTyKind::Projection { .. })
-            && let Some(provider) = provider_beside_error(self.ocx, alias.trait_ref(self.cx()))
-        {
-            return provider;
-        }
-        ty
-    }
-}
-
-/// The open type that `clause` binds to the provider of a look-up, `D` in
-/// `Table: DelegateComponent<Key, Delegate = D>`, with the provider that [`delegate_beside_error`]
-/// gives for the look-up. The impl that `#[derive_delegate]` writes names the provider in this
-/// form. `None` for any other clause, for one whose type is settled, and for a look-up
-/// beside no unresolved entry.
-pub fn bound_delegate_beside_error<'tcx>(
-    ocx: &ObligationCtxt<'_, 'tcx>,
-    clause: ty::Clause<'tcx>,
-) -> Option<[Ty<'tcx>; 2]> {
-    let infcx = ocx.infcx;
-    let clause = infcx.deeply_resolve_ignoring_regions(clause);
-    let bound = clause.as_projection_clause()?.no_bound_vars()?;
-    let delegate = bound
-        .term
-        .as_type()
-        .filter(|delegate| delegate.is_ty_var())?;
-    let provider = provider_beside_error(ocx, bound.projection_term.trait_ref(infcx.tcx))?;
-    Some([delegate, provider])
-}
-
-/// What [`delegate_beside_error`] gives for `lookup`, or `None` when it is a bound on another trait
-/// than `DelegateComponent`, or holds a lifetime of a `for<'a>` around it.
-///
-/// The key is normalized first, since that of a component with parameters is an associated type,
-/// which would fit every entry. The variables that are left open become placeholders, since the
-/// question is asked in an inference context of its own.
-fn provider_beside_error<'tcx>(
-    ocx: &ObligationCtxt<'_, 'tcx>,
-    lookup: ty::TraitRef<'tcx>,
-) -> Option<Ty<'tcx>> {
-    let tcx = ocx.infcx.tcx;
-    let is_lookup = is_cgp_item(
-        tcx,
-        lookup.def_id,
-        DELEGATE_COMPONENT_TRAIT,
-        CGP_COMPONENT_CRATE,
-    );
-    if !is_lookup || lookup.has_escaping_bound_vars() {
-        return None;
-    }
-    let lookup = ocx.normalize(
-        &ObligationCause::dummy(),
-        ty::ParamEnv::empty(),
-        Unnormalized::new_wip(lookup),
-    );
-    let lookup = ocx.infcx.deeply_resolve_ignoring_regions(lookup);
-    let lookup = tcx.erase_and_anonymize_regions(lookup);
-    delegate_beside_error(tcx, unknowns_to_placeholders(tcx, lookup))
+    let written = resolved(written.skip_norm_wip());
+    (!written.has_non_region_infer() && !matches!(written.kind(), ty::Alias(..))).then_some(written)
 }
