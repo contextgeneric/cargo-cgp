@@ -46,6 +46,6 @@ pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
 pub use routing_hint::{RoutingFacts, RoutingHint, is_under_path, routing_hint};
 pub use similar_wired_key::CanFindSimilarWiredKey;
 pub use unbound_type::{
-    CanFindKeyInPath, CanNameUnboundType, CanPlaceShortName, CanWriteTypeStatement, ShortNamePlace,
-    ShortNamePlacer, ShortNamePlacerComponent,
+    CanFindKeyInPath, CanNameUnboundType, CanPlaceShortName, CanWriteTypeStatement, ShortNameFacts,
+    ShortNamePlace, ShortNamePlacer, ShortNamePlacerComponent, place_short_name,
 };

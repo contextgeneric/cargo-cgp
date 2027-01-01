@@ -14,7 +14,8 @@ pub struct MissingWiringFix {
     /// component ([`routing_hint`](fn@crate::routing_hint)).
     pub routing: Option<RoutingHint>,
     /// The `type` statement that binds the abstract type whose key is missing, in place of an
-    /// entry. `None` exactly where the cause names no abstract type.
+    /// entry. `None` where the cause names no abstract type, and where two routes to the cause
+    /// disagree on the statement.
     pub statement: Option<TypeStatement>,
 }
 
@@ -28,7 +29,8 @@ pub struct MissingRedirectWiringFix {
     /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path.
     pub nil_payload: NilPayloadFix,
     /// The `type` statement that binds the abstract type whose key is missing, in place of an
-    /// entry. `None` exactly where the cause names no abstract type.
+    /// entry. `None` where the cause names no abstract type, and where two routes to the cause
+    /// disagree on the statement.
     pub statement: Option<TypeStatement>,
 }
 

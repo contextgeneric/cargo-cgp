@@ -28,6 +28,50 @@ pub enum ShortNamePlace {
     OutOfReach,
 }
 
+/// What a statement in the wiring of a table can use to write a short name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShortNameFacts {
+    /// The short name's own name.
+    pub own_name: String,
+    /// The names that stand for it where the statement is, apart from the parameters of the table.
+    pub names_in_scope: Vec<String>,
+    /// The names of the table's parameters, each of which hides an item of its name.
+    pub table_params: Vec<String>,
+    /// The path by which the module of the statement can import it.
+    pub path: Option<String>,
+    /// Whether its own name stands for anything in that module.
+    pub is_name_taken: bool,
+}
+
+/// How a statement can write the short name that `facts` are about.
+///
+/// Postcondition: a name in scope that no parameter hides, the first of them, comes before any
+/// path. Without one, the path is imported, or written in the statement where the own name is
+/// taken or a parameter hides it. There is no place without a path either.
+pub fn place_short_name(facts: ShortNameFacts) -> ShortNamePlace {
+    let ShortNameFacts {
+        own_name,
+        names_in_scope,
+        table_params,
+        path,
+        is_name_taken,
+    } = facts;
+    let mut names = names_in_scope.into_iter();
+    if let Some(name) = names.find(|name| !table_params.contains(name)) {
+        return ShortNamePlace::InScope(name);
+    }
+    match path {
+        None => ShortNamePlace::OutOfReach,
+        Some(path) if is_name_taken || table_params.contains(&own_name) => {
+            ShortNamePlace::ByPath(path)
+        }
+        Some(path) => ShortNamePlace::Import {
+            name: own_name,
+            path,
+        },
+    }
+}
+
 /// Finding how the wiring of a table can write the short name of a key.
 #[cgp_component(ShortNamePlacer)]
 #[prefix(@cargo_cgp.wiring in DefaultNamespace)]

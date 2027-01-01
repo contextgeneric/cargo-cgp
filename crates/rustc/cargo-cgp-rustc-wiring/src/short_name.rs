@@ -4,9 +4,12 @@ use cargo_cgp_facts::{HasDefIdType, HasTyType};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_import_paths::{import_path, is_in_scope_as, is_name_taken, name_in_module};
 use cargo_cgp_rustc_wiring_entries::wiring_entries;
-use cargo_cgp_wiring::{ShortNamePlace, ShortNamePlacer, ShortNamePlacerComponent};
+use cargo_cgp_wiring::{
+    ShortNameFacts, ShortNamePlace, ShortNamePlacer, ShortNamePlacerComponent, place_short_name,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_span::Symbol;
 use rustc_span::def_id::{DefId, LocalDefId};
 
 /// Reads the names in scope of the table's wiring, and searches the modules for a path.
@@ -26,29 +29,25 @@ fn short_name_place<'tcx>(tcx: TyCtxt<'tcx>, short_name: DefId, table: Ty<'tcx>)
         return ShortNamePlace::OutOfReach;
     };
     let own_name = tcx.item_name(short_name);
-    // A parameter of the table hides an item of the same name from its statements.
-    let parameters = &tcx.generics_of(owner).own_params;
-    let is_hidden = |name| parameters.iter().any(|parameter| parameter.name == name);
-    if is_in_scope_as(tcx, short_name, own_name, owner) && !is_hidden(own_name) {
-        return ShortNamePlace::InScope(own_name.to_ident_string());
-    }
     let module = tcx.parent_module_from_def_id(owner);
-    if let Some(name) = name_in_module(tcx, short_name, module)
-        && !is_hidden(name)
-    {
-        return ShortNamePlace::InScope(name.to_ident_string());
-    }
-    let Some(path) = import_path(tcx, short_name, module.to_local_def_id()) else {
-        return ShortNamePlace::OutOfReach;
-    };
-    if is_hidden(own_name) || is_name_taken(tcx, own_name, module) {
-        ShortNamePlace::ByPath(path)
-    } else {
-        ShortNamePlace::Import {
-            name: own_name.to_ident_string(),
-            path,
-        }
-    }
+    // The blocks around the owner can have the own name too, and the module another one.
+    let own_in_scope = is_in_scope_as(tcx, short_name, own_name, owner).then_some(own_name);
+    let names_in_scope = [own_in_scope, name_in_module(tcx, short_name, module)];
+    let table_params = &tcx.generics_of(owner).own_params;
+    place_short_name(ShortNameFacts {
+        own_name: own_name.to_ident_string(),
+        names_in_scope: names_in_scope
+            .into_iter()
+            .flatten()
+            .map(Symbol::to_ident_string)
+            .collect(),
+        table_params: table_params
+            .iter()
+            .map(|param| param.name.to_ident_string())
+            .collect(),
+        path: import_path(tcx, short_name, module.to_local_def_id()),
+        is_name_taken: is_name_taken(tcx, own_name, module),
+    })
 }
 
 /// A definition of this crate that stands where the wiring of `table` does: its first entry here,
