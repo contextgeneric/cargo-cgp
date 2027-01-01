@@ -5,7 +5,7 @@
 //! the unchanged part puts the fix where the reader looks. The import of a component not in scope
 //! ([`import_fix`](ImportFix::import_fix)) inserts its `use` line where rustc places its own import
 //! suggestion. The fix of a misspelled key
-//! ([`similar_component_fix`](SimilarComponentFix::similar_component_fix)) needs no such part,
+//! ([`similar_name_fix`](SimilarNameFix::similar_name_fix)) needs no such part,
 //! since it replaces the name itself.
 
 use cargo_cgp_facts::{CanReadByteRange, CanReadSourceText, HasDefIdType, HasSpanType};
@@ -13,8 +13,7 @@ use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    COMPONENT_IMPORT_FIX_MESSAGE, CanCountImportPaths, CanFindUsePlace, CanRecognizeEditablePlace,
-    ComponentNotImported, HasUsePlaceType, SIMILAR_COMPONENT_MESSAGE, UsePlace,
+    CanCountImportPaths, CanFindUsePlace, CanRecognizeEditablePlace, HasUsePlaceType, UsePlace,
     component_import_line,
 };
 
@@ -61,39 +60,35 @@ pub fn import_edit(&self, owner: DefId, path: &str) -> Option<(Span, String)> {
     Some((place.span, line))
 }
 
-/// The fix that imports the key `marker` into the module that holds `owner`, for `name`, a
-/// component not in scope, at `name_span`. It is machine-applicable when one path alone imports the
-/// key there. `None` when the module has no place for a `use` line that the program wrote, such as
-/// one that a macro generated whole.
+/// The fix worded `message` that imports `item` by `path` into the module that holds `owner`, for
+/// its name at `name_span`, which is not in scope. `item` is a key or a short name of one. The fix
+/// is machine-applicable when one path alone imports the item there. `None` when the module has no
+/// place for a `use` line that the program wrote, such as one that a macro generated whole.
 #[cgp_fn]
 #[uses(ImportEdit, NameFix, CanCountImportPaths)]
 #[use_type(HasDefIdType.DefId, HasSpanType.Span, HasReshapeType.{open Suggestion})]
 pub fn import_fix(
     &self,
     owner: DefId,
-    marker: DefId,
-    name: &ComponentNotImported,
+    item: DefId,
+    path: &str,
+    message: &str,
     name_span: Span,
 ) -> Option<Suggestion> {
-    let edit = self.import_edit(owner, &name.path)?;
-    let one_path = self.has_one_import_path(marker, owner);
-    self.name_fix(
-        COMPONENT_IMPORT_FIX_MESSAGE,
-        vec![edit],
-        name_span,
-        one_path,
-    )
+    let edit = self.import_edit(owner, path)?;
+    let one_path = self.has_one_import_path(item, owner);
+    self.name_fix(message, vec![edit], name_span, one_path)
 }
 
-/// The fix that writes the similar name `component` in place of the key at `span`, for the reader
-/// to choose. `None` when the program cannot edit the place, as in a macro's body.
+/// The fix worded `message` that writes `similar` in place of the key at `span`, for the reader to
+/// choose. `None` when the program cannot edit the place, as in a macro's body.
 #[cgp_fn]
 #[uses(CanRecognizeEditablePlace)]
 #[use_type(HasSpanType.Span, HasReshapeType.{open Suggestion})]
-pub fn similar_component_fix(&self, component: &str, span: Span) -> Option<Suggestion> {
+pub fn similar_name_fix(&self, message: &str, similar: &str, span: Span) -> Option<Suggestion> {
     self.can_offer_fix(span).then(|| Suggestion {
-        message: SIMILAR_COMPONENT_MESSAGE.to_owned(),
-        parts: vec![(span, component.to_owned())],
+        message: message.to_owned(),
+        parts: vec![(span, similar.to_owned())],
         machine_applicable: false,
     })
 }

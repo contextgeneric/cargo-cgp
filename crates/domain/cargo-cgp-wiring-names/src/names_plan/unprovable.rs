@@ -9,15 +9,16 @@ use cgp::prelude::*;
 
 use crate::{
     CanFindKeyedConsumer, CanFindOtherEntry, CanListComponents, CanListNameSlots,
-    CanListParamNames, CanPrintRequirement, Component, ComponentMeant, EntryKey, HasComponentType,
-    HasNameSlotType, HasNamesPlanType, HasNamesPlannerType, NameSlot, NamesPlanner, OtherEntry,
+    CanListParamNames, CanPrintRequirement, CanRecognizeStatementKey, Component, ComponentMeant,
+    EntryKey, HasComponentType, HasNameSlotType, HasNamesPlanType, HasNamesPlannerType,
+    HasShortNameType, NameSlot, NamesPlanner, OtherEntry, ShortName, ShortNamesMeant,
     UnresolvedNameCandidate,
 };
 
 /// Records what each entry with the name of `candidate` leaves unprovable, once, whatever becomes
 /// of the error on the name, since the name resolves to nothing either way. An entry without a
 /// value leaves its key's component unprovable, and one without a key the component that the key
-/// means.
+/// means, which in a `type` statement is that of the abstract type.
 ///
 /// A macro of the program can write several entries at one place, and the name can resolve in the
 /// module of one of them. That entry is wired, so it records nothing.
@@ -32,13 +33,16 @@ use crate::{
     CanListComponents,
     CanNameItem,
     CanFindOtherEntry,
+    CanRecognizeStatementKey,
     ComponentMeant,
+    ShortNamesMeant,
     UnprovableRequirements
 )]
 #[use_type(
     HasDefIdType.DefId,
     HasNameSlotType.{open NameSlot, open EntryKey},
     HasComponentType.{open Component},
+    HasShortNameType.{open ShortName},
     HasNamesPlannerType.{open NamesPlanner},
     HasNamesPlanType.{open UnresolvedNameCandidate},
 )]
@@ -53,16 +57,20 @@ pub fn record_unprovable(&self, planner: &mut NamesPlanner, candidate: &Unresolv
                 ..
             } => (impl_did, key.item.into_iter().collect()),
             NameSlot::Key { key, impl_did } if key.item.is_none() && key.trait_did.is_none() => {
-                let Some(meant) = self.component_meant(planner, &candidate.name) else {
-                    continue;
-                };
-                let components = planner.components.get_or_insert_with(|| self.components());
-                let markers = components
-                    .iter()
-                    .map(|component| component.marker)
-                    .filter(|&marker| self.item_name(marker) == meant.name())
-                    .filter(|&marker| self.other_entry(impl_did, marker) != OtherEntry::ForSame);
-                (impl_did, markers.collect())
+                let mut markers = Vec::new();
+                if self.is_statement_key(impl_did, candidate.span) {
+                    let meant = self.short_names_meant(planner, &candidate.name, impl_did);
+                    markers.extend(meant.iter().map(|short_name| short_name.marker));
+                }
+                if markers.is_empty()
+                    && let Some(meant) = self.component_meant(planner, &candidate.name)
+                {
+                    let components = planner.components.get_or_insert_with(|| self.components());
+                    let named = components.iter().map(|component| component.marker);
+                    markers.extend(named.filter(|&marker| self.item_name(marker) == meant.name()));
+                }
+                markers.retain(|&marker| self.other_entry(impl_did, marker) != OtherEntry::ForSame);
+                (impl_did, markers)
             }
             _ => continue,
         };

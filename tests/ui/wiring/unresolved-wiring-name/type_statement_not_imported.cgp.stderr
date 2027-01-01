@@ -1,96 +1,63 @@
-error[E0425]: cannot find type `Scalar` in this scope
+error[E0425]: [CGP-E041] the abstract type `Scalar` is not in scope
   --> src/main.rs:57:18
    |
 57 |             type Scalar = f64;
-   |                  ^^^^^^ not found in this scope
+   |                  ^^^^^^
    |
-help: consider importing one of these items
+help: import the abstract type
    |
 51 +     use crate::shop::scalar_type_provider::Scalar;
    |
-51 +     use crate::units::Scalar;
-   |
 
-error[E0425]: cannot find type `Error` in this scope
+error[E0425]: [CGP-E041] the abstract type `Error` is not in scope
   --> src/main.rs:69:18
    |
 69 |             type Error = String;
-   |                  ^^^^^ not found in this scope
+   |                  ^^^^^
    |
-help: consider importing one of these items
+help: import the abstract type
    |
-63 +     use std::error::Error;
-   |
-63 +     use std::fmt::Error;
-   |
-63 +     use std::io::Error;
+63 +     use cgp::core::error::error_type_provider::Error;
    |
 
-error[E0425]: cannot find type `Unit` in this scope
+error[E0425]: [CGP-E041] the abstract type `Unit` is not in scope
   --> src/main.rs:83:30
    |
 83 |             type @shop.types.Unit = u8;
-   |                              ^^^^ not found in this scope
+   |                              ^^^^
    |
-help: consider importing this type alias
+help: import the abstract type
    |
 75 +     use crate::shop::unit_type_provider::Unit;
    |
 
-error[E0425]: cannot find type `Scaler` in this scope
+error[E0425]: [CGP-E042] the name `Scaler` in a `type` statement names no abstract type
   --> src/main.rs:98:18
    |
 98 |             type Scaler = f64;
-   |                  ^^^^^^ not found in this scope
+   |                  ^^^^^^
    |
-note: similarly named type alias `Scalar` defined here
-  --> src/main.rs:19:5
-   |
-19 |     #[cgp_type]
-   |     ^^^^^^^^^^^
-   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: a type alias with a similar name exists
+help: an abstract type with a similar name exists
    |
 98 -             type Scaler = f64;
 98 +             type Scalar = f64;
    |
-help: you might be missing a type parameter
-   |
-98 |             type Scaler<Scaler> = f64;
-   |                        ++++++++
 
-error[E0425]: cannot find type `Scaler` in this scope
+error[E0425]: [CGP-E042] the name `Scaler` in a `type` statement names no abstract type
    --> src/main.rs:110:18
     |
 110 |             type Scaler = f64;
-    |                  ^^^^^^ not found in this scope
+    |                  ^^^^^^
     |
-help: you might be missing a type parameter
-    |
-110 |             type Scaler<Scaler> = f64;
-    |                        ++++++++
+    = help: an abstract type with a similar name exists: `Scalar`
 
-error[E0425]: cannot find type `Scaler` in this scope
+error[E0425]: [CGP-E042] the name `Scaler` in a `type` statement names no abstract type
    --> src/main.rs:125:18
     |
 125 |             type Scaler = f64;
-    |                  ^^^^^^ not found in this scope
+    |                  ^^^^^^
     |
-note: similarly named type alias `Scalar` defined here
-   --> src/main.rs:19:5
-    |
- 19 |     #[cgp_type]
-    |     ^^^^^^^^^^^
-    = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
-help: a type alias with a similar name exists
-    |
-125 -             type Scaler = f64;
-125 +             type Scalar = f64;
-    |
-help: you might be missing a type parameter
-    |
-125 |             type Scaler<Scaler> = f64;
-    |                        ++++++++
+    = help: an abstract type with a similar name exists: `Scalar`
 
 error[E0425]: cannot find type `Label` in this scope
    --> src/main.rs:137:18

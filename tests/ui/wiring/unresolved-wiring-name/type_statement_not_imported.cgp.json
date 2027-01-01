@@ -3,41 +3,41 @@
     "children": [
       {
         "level": "help",
-        "message": "consider importing one of these items",
+        "message": "import the abstract type",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
             "end_line": 51,
             "file": "src/main.rs",
             "label": null,
             "line": 51,
             "primary": true,
-            "replacement": "use crate::shop::scalar_type_provider::Scalar;\n"
+            "replacement": "    use crate::shop::scalar_type_provider::Scalar;\n"
           },
           {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
-            "end_line": 51,
+            "applicability": "MachineApplicable",
+            "column": 18,
+            "end_column": 24,
+            "end_line": 57,
             "file": "src/main.rs",
             "label": null,
-            "line": 51,
+            "line": 57,
             "primary": true,
-            "replacement": "use crate::units::Scalar;\n"
+            "replacement": "Scalar"
           }
         ]
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Scalar` in this scope",
+    "message": "[CGP-E041] the abstract type `Scalar` is not in scope",
     "spans": [
       {
         "column": 18,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 57,
         "primary": true
       }
@@ -47,52 +47,41 @@
     "children": [
       {
         "level": "help",
-        "message": "consider importing one of these items",
+        "message": "import the abstract type",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
             "end_line": 63,
             "file": "src/main.rs",
             "label": null,
             "line": 63,
             "primary": true,
-            "replacement": "use std::error::Error;\n"
+            "replacement": "    use cgp::core::error::error_type_provider::Error;\n"
           },
           {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
-            "end_line": 63,
+            "applicability": "MachineApplicable",
+            "column": 18,
+            "end_column": 23,
+            "end_line": 69,
             "file": "src/main.rs",
             "label": null,
-            "line": 63,
+            "line": 69,
             "primary": true,
-            "replacement": "use std::fmt::Error;\n"
-          },
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
-            "end_line": 63,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 63,
-            "primary": true,
-            "replacement": "use std::io::Error;\n"
+            "replacement": "Error"
           }
         ]
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Error` in this scope",
+    "message": "[CGP-E041] the abstract type `Error` is not in scope",
     "spans": [
       {
         "column": 18,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 69,
         "primary": true
       }
@@ -102,30 +91,41 @@
     "children": [
       {
         "level": "help",
-        "message": "consider importing this type alias",
+        "message": "import the abstract type",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
-            "column": 5,
-            "end_column": 5,
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
             "end_line": 75,
             "file": "src/main.rs",
             "label": null,
             "line": 75,
             "primary": true,
-            "replacement": "use crate::shop::unit_type_provider::Unit;\n"
+            "replacement": "    use crate::shop::unit_type_provider::Unit;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 30,
+            "end_column": 34,
+            "end_line": 83,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 83,
+            "primary": true,
+            "replacement": "Unit"
           }
         ]
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Unit` in this scope",
+    "message": "[CGP-E041] the abstract type `Unit` is not in scope",
     "spans": [
       {
         "column": 30,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 83,
         "primary": true
       }
@@ -134,21 +134,8 @@
   {
     "children": [
       {
-        "level": "note",
-        "message": "similarly named type alias `Scalar` defined here",
-        "spans": [
-          {
-            "column": 5,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 19,
-            "primary": true
-          }
-        ]
-      },
-      {
         "level": "help",
-        "message": "a type alias with a similar name exists",
+        "message": "an abstract type with a similar name exists",
         "spans": [
           {
             "applicability": "MaybeIncorrect",
@@ -162,33 +149,16 @@
             "replacement": "Scalar"
           }
         ]
-      },
-      {
-        "level": "help",
-        "message": "you might be missing a type parameter",
-        "spans": [
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 24,
-            "end_column": 24,
-            "end_line": 98,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 98,
-            "primary": true,
-            "replacement": "<Scaler>"
-          }
-        ]
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Scaler` in this scope",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
     "spans": [
       {
         "column": 18,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 98,
         "primary": true
       }
@@ -198,30 +168,18 @@
     "children": [
       {
         "level": "help",
-        "message": "you might be missing a type parameter",
-        "spans": [
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 24,
-            "end_column": 24,
-            "end_line": 110,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 110,
-            "primary": true,
-            "replacement": "<Scaler>"
-          }
-        ]
+        "message": "an abstract type with a similar name exists: `Scalar`",
+        "spans": []
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Scaler` in this scope",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
     "spans": [
       {
         "column": 18,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 110,
         "primary": true
       }
@@ -230,61 +188,19 @@
   {
     "children": [
       {
-        "level": "note",
-        "message": "similarly named type alias `Scalar` defined here",
-        "spans": [
-          {
-            "column": 5,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 19,
-            "primary": true
-          }
-        ]
-      },
-      {
         "level": "help",
-        "message": "a type alias with a similar name exists",
-        "spans": [
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 18,
-            "end_column": 24,
-            "end_line": 125,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 125,
-            "primary": true,
-            "replacement": "Scalar"
-          }
-        ]
-      },
-      {
-        "level": "help",
-        "message": "you might be missing a type parameter",
-        "spans": [
-          {
-            "applicability": "MaybeIncorrect",
-            "column": 24,
-            "end_column": 24,
-            "end_line": 125,
-            "file": "src/main.rs",
-            "label": null,
-            "line": 125,
-            "primary": true,
-            "replacement": "<Scaler>"
-          }
-        ]
+        "message": "an abstract type with a similar name exists: `Scalar`",
+        "spans": []
       }
     ],
     "code": "E0425",
     "level": "error",
-    "message": "cannot find type `Scaler` in this scope",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
     "spans": [
       {
         "column": 18,
         "file": "src/main.rs",
-        "label": "not found in this scope",
+        "label": null,
         "line": 125,
         "primary": true
       }

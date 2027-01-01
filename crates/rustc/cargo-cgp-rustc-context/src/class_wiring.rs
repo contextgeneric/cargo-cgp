@@ -72,8 +72,8 @@ use cargo_cgp_wiring_names::{
     MarkedKeyReaderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
     OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
-    StatementKeyListerComponent, UnresolvedWiringName, UsePlaceFinderComponent,
-    WrittenKeyReaderComponent,
+    ShortNameListerComponent, StatementKeyListerComponent, StatementKeyRecognizerComponent,
+    UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
@@ -124,6 +124,8 @@ check_components! {
         OwnNameNamespaceDescriberComponent,
         NameSlotListerComponent,
         StatementKeyListerComponent,
+        StatementKeyRecognizerComponent,
+        ShortNameListerComponent,
         WrittenKeyReaderComponent,
         OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,

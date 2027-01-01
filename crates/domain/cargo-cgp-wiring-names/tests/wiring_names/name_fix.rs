@@ -1,8 +1,6 @@
 //! Tests for the fixes of a wiring name.
 
-use cargo_cgp_wiring_names::{
-    ComponentNotImported, ImportFix as _, NameFix as _, SimilarComponentFix as _, UsePlace,
-};
+use cargo_cgp_wiring_names::{ImportFix as _, NameFix as _, SimilarNameFix as _, UsePlace};
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, program};
 
@@ -44,10 +42,7 @@ fn a_place_that_a_macro_wrote_has_no_fix() {
 //   machine-applicable exactly when one path imports the component.
 #[test]
 fn an_import_is_a_line_at_the_place_of_a_use() {
-    let name = ComponentNotImported {
-        component: "GreeterComponent".to_owned(),
-        path: "crate::shop::GreeterComponent".to_owned(),
-    };
+    let (path, message) = ("crate::shop::GreeterComponent", "import the component");
     for (before_use, several_paths, line) in [
         (true, vec![], "    use crate::shop::GreeterComponent;\n"),
         (
@@ -66,16 +61,17 @@ fn an_import_is_a_line_at_the_place_of_a_use() {
             several_paths,
             ..program(&[GREETER])
         };
-        let fix = cx.import_fix("Person", GREETER.marker, &name, NAME);
+        let fix = cx.import_fix("Person", GREETER.marker, path, message, NAME);
         let fix = fix.expect("the module has a place");
         assert_eq!(fix.parts[0], (At(0, ""), line.to_owned()));
+        assert_eq!(fix.message, message);
         assert_eq!(fix.machine_applicable, one_path);
     }
     let without_place = NamesCx {
         use_place: None,
         ..program(&[GREETER])
     };
-    let fix = without_place.import_fix("Person", GREETER.marker, &name, NAME);
+    let fix = without_place.import_fix("Person", GREETER.marker, path, message, NAME);
     assert_eq!(fix, None, "no place for the line");
 }
 
@@ -84,8 +80,9 @@ fn an_import_is_a_line_at_the_place_of_a_use() {
 #[test]
 fn a_similar_component_replaces_the_key() {
     let key = At(40, "GreeterComponet");
-    let fix = program(&[]).similar_component_fix("GreeterComponent", key);
+    let fix = program(&[]).similar_name_fix("a similar name", "GreeterComponent", key);
     let fix = fix.expect("the program wrote the key");
+    assert_eq!(fix.message, "a similar name");
     assert_eq!(fix.parts, [(key, "GreeterComponent".to_owned())]);
     assert!(!fix.machine_applicable);
     let by_macro = NamesCx {
@@ -93,7 +90,7 @@ fn a_similar_component_replaces_the_key() {
         ..program(&[])
     };
     assert_eq!(
-        by_macro.similar_component_fix("GreeterComponent", key),
+        by_macro.similar_name_fix("a similar name", "GreeterComponent", key),
         None
     );
 }

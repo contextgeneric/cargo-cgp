@@ -3,21 +3,25 @@
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
-use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_components::{
+    is_consumer_trait, key_module, marker_to_consumer, provider_blanket_marker,
+};
+use cargo_cgp_rustc_handle::{HasTcx, same_range};
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
 use cargo_cgp_wiring_names::{
     AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
     ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasStatementKeyType, HasUsePlaceType,
-    HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
-    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
-    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent,
-    StatementKey, StatementKeyLister, StatementKeyListerComponent, UsePlace, UsePlaceFinder,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasShortNameType,
+    HasStatementKeyType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
+    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName, ShortNameLister,
+    ShortNameListerComponent, StatementKey, StatementKeyLister, StatementKeyListerComponent,
+    StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder,
     UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
@@ -32,7 +36,7 @@ use crate::provider_header::{
 };
 use crate::scope::module_imports;
 use crate::slot::{name_slots_at, other_entry, written_key};
-use crate::statement_key::statement_keys_at;
+use crate::statement_key::{key_of_statement, statement_keys_at};
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
@@ -57,6 +61,20 @@ impl<'tcx> NameSlotLister {
 impl<'tcx> StatementKeyLister {
     fn statement_keys_at(&self, span: Span) -> Vec<StatementKey> {
         statement_keys_at(self.tcx(), span)
+    }
+}
+
+/// Reads the key in the bound that a statement writes on its impl from the HIR.
+#[cgp_impl(new CompareWithStatementBound)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasSpanType.{Span = Span})]
+impl<'tcx> StatementKeyRecognizer {
+    fn is_statement_key(&self, impl_did: DefId, span: Span) -> bool {
+        let tcx = self.tcx();
+        let key = impl_did
+            .as_local()
+            .and_then(|local| key_of_statement(tcx, local));
+        key.is_some_and(|key| same_range(key.span, span))
     }
 }
 
@@ -126,6 +144,25 @@ impl<'tcx> ComponentLister {
                 Some(Component {
                     marker: marker.did(),
                     provider_trait,
+                })
+            })
+            .collect()
+    }
+}
+
+/// Finds the module of each component's key, as [`key_module`] does.
+#[cgp_impl(new SearchKeyModules)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasShortNameType.{open ShortName})]
+impl<'tcx> ShortNameLister {
+    fn short_names(&self) -> Vec<ShortName> {
+        let tcx = self.tcx();
+        tcx.all_traits_including_private()
+            .filter_map(|provider_trait| {
+                let marker = provider_blanket_marker(tcx, provider_trait)?.ty_adt_def()?;
+                Some(ShortName {
+                    alias: key_module(tcx, marker.did())?.short_name,
+                    marker: marker.did(),
                 })
             })
             .collect()

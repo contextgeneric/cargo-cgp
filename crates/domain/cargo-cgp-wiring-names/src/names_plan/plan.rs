@@ -24,8 +24,9 @@ use crate::{
 /// to declare is dropped as that header's consequence, and a name no rule explains gets `None`. A
 /// type inside an `@`-path of a key or value is a component that needs an import, one that its
 /// crate does not export, or a type never declared, and a later one of the same name is dropped as
-/// a repeat. A value, a `#[cgp_impl]` provider, or a path type that names a type declared elsewhere
-/// was not imported, so it gets `None`, and so does a key that is only close to a component's name.
+/// a repeat. The name of an abstract type in a `type` statement is reported in each statement. A
+/// value, a `#[cgp_impl]` provider, or a path type that names a type declared elsewhere was not
+/// imported, so it gets `None`, and so does a key that is only close to a component's name.
 #[cgp_fn]
 #[uses(
     NameSlotAt,

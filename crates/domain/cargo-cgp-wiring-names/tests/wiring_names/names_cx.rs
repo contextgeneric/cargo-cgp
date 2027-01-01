@@ -16,15 +16,17 @@ use cargo_cgp_facts::{
 use cargo_cgp_wiring_names::{
     AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
     ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasStatementKeyType, HasUsePlaceType,
-    HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
-    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
-    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
-    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
-    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
-    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent,
-    StatementKey, StatementKeyLister, StatementKeyListerComponent, UsePlace, UsePlaceFinder,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasShortNameType,
+    HasStatementKeyType, HasUsePlaceType, HidingCrateFinder, HidingCrateFinderComponent,
+    ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
+    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
+    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
+    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
+    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
+    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
+    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName, ShortNameLister,
+    ShortNameListerComponent, StatementKey, StatementKeyLister, StatementKeyListerComponent,
+    StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace, UsePlaceFinder,
     UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
@@ -55,6 +57,10 @@ pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
     /// The `type` statements, each by the place of its key.
     pub statements: Vec<(At, StatementKey<NamesCx>)>,
+    /// The places that are the key of a `type` statement, whether the key names something or not.
+    pub statement_keys: Vec<At>,
+    /// The short names of the program, each with its key.
+    pub short_names_of_keys: Vec<ShortName<NamesCx>>,
     /// The abstract types whose key has a short name.
     pub short_names: Vec<BoundType<NamesCx>>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
@@ -143,6 +149,28 @@ impl StatementKeyLister for NamesCx {
     fn statement_keys_at(&self, span: Span) -> Vec<StatementKey> {
         let keys = self.statements.iter().filter(|(at, _)| at.0 == span.0);
         keys.map(|(_, key)| key.clone()).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasSpanType.{Span = At})]
+impl StatementKeyRecognizer {
+    fn is_statement_key(
+        &self,
+        #[implicit] statement_keys: &Vec<At>,
+        _impl_did: DefId,
+        span: Span,
+    ) -> bool {
+        statement_keys.contains(&span)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasShortNameType.{open ShortName})]
+impl ShortNameLister for NamesCx {
+    fn short_names(&self) -> Vec<ShortName> {
+        self.searches.borrow_mut().push("short names".to_owned());
+        self.short_names_of_keys.clone()
     }
 }
 

@@ -33,21 +33,23 @@ pub use name_facts::{
     AttributeReader, AttributeReaderComponent, CanCountImportPaths, CanFindHidingCrate,
     CanFindKeyedConsumer, CanFindNamedDefinitions, CanFindOtherEntry, CanFindProviderHeader,
     CanFindUsePlace, CanListComponents, CanListNameSlots, CanListParamNames, CanListProviderNames,
-    CanListStatementKeys, CanPrintRequirement, CanReadAttribute, CanReadMarkedKey, CanReadScope,
-    CanReadWrittenKey, CanRecognizeEditablePlace, Component, ComponentLister,
-    ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasStatementKeyType, HasUsePlaceType,
+    CanListShortNames, CanListStatementKeys, CanPrintRequirement, CanReadAttribute,
+    CanReadMarkedKey, CanReadScope, CanReadWrittenKey, CanRecognizeEditablePlace,
+    CanRecognizeStatementKey, Component, ComponentLister, ComponentListerComponent,
+    EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey, HasComponentType,
+    HasNameSlotType, HasProviderHeaderType, HasShortNameType, HasStatementKeyType, HasUsePlaceType,
     HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
     KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
     NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
     NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
     ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
     ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
-    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent,
-    StatementKey, StatementKeyLister, StatementKeyListerComponent, UsePlace, UsePlaceFinder,
-    UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
+    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, ShortName,
+    ShortNameLister, ShortNameListerComponent, StatementKey, StatementKeyLister,
+    StatementKeyListerComponent, StatementKeyRecognizer, StatementKeyRecognizerComponent, UsePlace,
+    UsePlaceFinder, UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
-pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarComponentFix};
+pub use name_fix::{ImportEdit, ImportFix, NameFix, SimilarNameFix};
 pub use name_slot::{CanNameComponentOfConsumer, ClassifyConsumerTraitAsKey, NameSlotAt};
 pub use name_stages::{
     ConsumerTraitAsKeyStage, DerivedComponentNameStage, DetectDerivedName, DetectedDerivedName,
@@ -56,8 +58,9 @@ pub use name_stages::{
 pub use names_plan::{
     ComponentMeant, HasNamesPlanType, HasNamesPlannerType, IsNameDeclared, MeantComponent,
     NameAction, NamesPlanner, PlanComponentNamed, PlanHeaderName, PlanKeyName, PlanPathName,
-    PlanProviderName, PlanUnresolvedNames, PlanValueName, RecordUnprovable, RepeatsEarlierName,
-    UnprovableRequirements, UnresolvedNameCandidate, UnresolvedNamesPlan,
+    PlanProviderName, PlanShortName, PlanUnresolvedNames, PlanValueName, RecordUnprovable,
+    RepeatsEarlierName, ShortNamesMeant, UnprovableRequirements, UnresolvedNameCandidate,
+    UnresolvedNamesPlan,
 };
 pub use signals::{
     is_missing_generics_text, is_missing_type_parameter_help_text, is_statement_guard_text,
@@ -72,10 +75,12 @@ pub use wiring_name::{
     ComponentNotInModule, ComponentPrivate, ConsumerTraitAsKey, DerivedComponentName,
     HelpCgpImplProviderNotDeclared, HelpComponentNotImported, HelpComponentNotInModule,
     HelpComponentPrivate, HelpConsumerTraitAsKey, HelpDerivedComponentName,
-    HelpKeyNamesNoComponent, HelpMisspelledKey, HelpPathTypeNotDeclared, HelpProviderNotDeclared,
-    KeyNamesNoComponent, MisspelledKey, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
+    HelpKeyNamesNoComponent, HelpMisspelledKey, HelpMisspelledTypeName, HelpPathTypeNotDeclared,
+    HelpProviderNotDeclared, HelpTypeNotImported, KeyNamesNoComponent, MisspelledKey,
+    MisspelledTypeName, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
     PlanComponentNotImported, PlanComponentNotInModule, PlanComponentPrivate,
     PlanConsumerTraitAsKey, PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey,
-    PlanPathTypeNotDeclared, PlanProviderNotDeclared, ProviderNotDeclared,
-    SIMILAR_COMPONENT_MESSAGE, UnresolvedWiringName, component_import_line,
+    PlanMisspelledTypeName, PlanPathTypeNotDeclared, PlanProviderNotDeclared, PlanTypeNotImported,
+    ProviderNotDeclared, SHORT_NAME_IMPORT_FIX_MESSAGE, SIMILAR_COMPONENT_MESSAGE,
+    SIMILAR_TYPE_MESSAGE, TypeNotImported, UnresolvedWiringName, component_import_line,
 };

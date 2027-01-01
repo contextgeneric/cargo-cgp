@@ -1,9 +1,93 @@
 //! The keys of `type` statements, found by their place.
 
 use cargo_cgp_rustc_testing::last_place_of;
-use cargo_cgp_wiring_names::{CanListStatementKeys as _, StatementKey};
+use cargo_cgp_wiring_names::{
+    CanListNameSlots as _, CanListShortNames as _, CanListStatementKeys as _,
+    CanRecognizeStatementKey as _, NameSlot, StatementKey,
+};
 
 use crate::rustc_wiring_names::support::{ReaderCx, with_names};
+
+/// Whether each entry with the name `text` in its key, at its last place in the source, is a
+/// statement whose key is that name.
+fn is_statement(cx: ReaderCx<'_>, source: &str, text: &str) -> Vec<bool> {
+    let span = last_place_of(cx.tcx, source, text);
+    let slots = cx.name_slots_at(span).into_iter();
+    let impls = slots.filter_map(|slot| match slot {
+        NameSlot::<ReaderCx<'_>>::Key { impl_did, .. }
+        | NameSlot::<ReaderCx<'_>>::Inside { impl_did, .. } => Some(impl_did),
+        _ => None,
+    });
+    impls
+        .map(|impl_did| cx.is_statement_key(impl_did, span))
+        .collect()
+}
+
+// Property: a name that nothing declares is known as the key of its statement, plain, in a list,
+//   and as the first type of a path. A later type of a path is no key, and neither is the key of a
+//   `:` entry.
+#[test]
+fn the_key_of_a_statement_is_known_before_it_resolves() {
+    let items = "use cgp::prelude::*;
+        pub struct Person;
+        delegate_components! { Person {
+            type Plain = u8;
+            type [InList, Another] = u8;
+            type @app.InPath.Later = u8;
+            Listed: UseType<u8>,
+            @app.InEntry: UseType<u8>,
+        } }";
+    with_names(items, |cx, source| {
+        for (text, expected) in [
+            ("Plain", true),
+            ("InList", true),
+            ("Another", true),
+            ("InPath", true),
+            ("Later", false),
+            ("Listed", false),
+            ("InEntry", false),
+        ] {
+            assert_eq!(is_statement(cx, source, text), [expected], "`{text}`");
+        }
+    });
+}
+
+// Property: each key of an abstract type is listed with its short name, also where the module that
+//   holds it has a name of its own, and one of a dependency too. A component of another kind has
+//   none.
+#[test]
+fn every_short_name_is_listed_with_its_key() {
+    let items = "use cgp::prelude::*;
+        #[cgp_type] pub trait HasUnitType { type Unit; }
+        #[cgp_type { provider: ProvideWeight }] pub trait HasWeightType { type Weight; }";
+    with_names(items, |cx, _| {
+        let path = |item| cx.tcx.def_path_str(item);
+        let listed = cx.short_names().into_iter();
+        let listed: Vec<(String, String)> = listed
+            .map(|found| (path(found.alias), path(found.marker)))
+            .collect();
+        for (alias, marker) in [
+            (
+                "unit_type_provider::Unit",
+                "unit_type_provider::UnitTypeProviderComponent",
+            ),
+            (
+                "provide_weight::Weight",
+                "provide_weight::ProvideWeightComponent",
+            ),
+        ] {
+            let expected = (alias.to_owned(), marker.to_owned());
+            assert!(listed.contains(&expected), "{expected:?} in {listed:?}");
+        }
+        let has = |name: &str| listed.iter().any(|(alias, _)| alias.ends_with(name));
+        assert!(has("error_type_provider::Error"), "{listed:?}");
+        assert!(
+            !listed
+                .iter()
+                .any(|(_, key)| key.ends_with("GreeterComponent"))
+        );
+    });
+}
 
 /// What the statements with the key `text`, at its last place in the source, name.
 fn read_keys(cx: ReaderCx<'_>, source: &str, text: &str) -> Vec<String> {

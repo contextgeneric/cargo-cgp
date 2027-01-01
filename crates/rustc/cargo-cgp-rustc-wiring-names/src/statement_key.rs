@@ -12,7 +12,7 @@ use cargo_cgp_wiring_names::StatementKey;
 use rustc_hir::{GenericArg, ItemKind, QPath, TyKind, WherePredicateKind};
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::Span;
-use rustc_span::def_id::DefId;
+use rustc_span::def_id::{DefId, LocalDefId};
 
 use crate::slot::entry_key;
 
@@ -22,17 +22,23 @@ pub fn statement_keys_at<'tcx>(
     span: Span,
 ) -> Vec<StatementKey<RustcFactTypes<'tcx>>> {
     let keys = local_trait_impls(tcx).filter_map(|local| {
-        let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
-            return None;
-        };
-        let mut predicates = imp.generics.predicates.iter();
-        let key = predicates.find_map(|predicate| match predicate.kind {
-            WherePredicateKind::BoundPredicate(bound) => guarded_key(tcx, bound.bounded_ty),
-            _ => None,
-        })?;
+        let key = key_of_statement(tcx, local)?;
         same_range(key.span, span).then(|| statement_key(tcx, local.to_def_id(), key))
     });
     keys.collect()
+}
+
+/// The key of the `type` statement that the impl `local` stands for, as the program writes it, or
+/// `None` for another impl. The HIR alone gives it, so the key can name nothing.
+pub fn key_of_statement(tcx: TyCtxt<'_>, local: LocalDefId) -> Option<&rustc_hir::Ty<'_>> {
+    let ItemKind::Impl(imp) = tcx.hir_expect_item(local).kind else {
+        return None;
+    };
+    let mut predicates = imp.generics.predicates.iter();
+    predicates.find_map(|predicate| match predicate.kind {
+        WherePredicateKind::BoundPredicate(bound) => guarded_key(tcx, bound.bounded_ty),
+        _ => None,
+    })
 }
 
 /// The key in `TypeKey<Key>`, or `None` for another type.

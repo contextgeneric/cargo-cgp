@@ -98,6 +98,22 @@ pub mod component_types {
     }
 }
 
+/// A short name, over the context's types.
+#[cgp_module(HasShortNameType)]
+#[use_type(HasDefIdType.DefId)]
+pub mod short_name_types {
+    use super::HasDefIdType;
+
+    /// The short name of an abstract type's key, such as `scalar_type_provider::Scalar`.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub struct ShortName {
+        /// The alias that has the name.
+        pub alias: DefId,
+        /// The key that it stands for.
+        pub marker: DefId,
+    }
+}
+
 /// A place for a `use` line, over the context's types.
 #[cgp_module(HasUsePlaceType)]
 #[use_type(HasSpanType.Span)]
@@ -163,6 +179,17 @@ pub trait CanListStatementKeys {
     /// Precondition: the compiler has read the impls of the crate, so the decision is not on an
     /// error of an earlier phase.
     fn statement_keys_at(&self, span: Span) -> Vec<StatementKey>;
+}
+
+/// Recognizing the key of a `type` statement before the compiler has read the impls.
+#[cgp_component(StatementKeyRecognizer)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
+#[use_type(HasDefIdType.DefId, HasSpanType.Span)]
+pub trait CanRecognizeStatementKey {
+    /// Whether the wiring entry of the impl `impl_did` is a `type` statement whose key covers
+    /// exactly the bytes of `span`, also when the key names nothing. In an `@`-path, the key is the
+    /// first segment that is a type.
+    fn is_statement_key(&self, impl_did: DefId, span: Span) -> bool;
 }
 
 /// Finding where a name sits in the wiring.
@@ -272,6 +299,17 @@ pub trait CanReadMarkedKey {
 pub trait CanListComponents {
     /// Every component of this crate and of the crates that it reaches, private ones included.
     fn components(&self) -> Vec<Component>;
+}
+
+/// Listing the short names that a `type` statement can have.
+#[cgp_component(ShortNameLister)]
+#[prefix(@cargo_cgp.wiring_names in DefaultNamespace)]
+#[use_type(HasShortNameType.ShortName)]
+pub trait CanListShortNames {
+    /// The short name of every abstract type's key that has one, of this crate and of the crates
+    /// that it reaches, private ones included, whatever the module that holds it is called. A key
+    /// of `cgp` 0.8.0 has none.
+    fn short_names(&self) -> Vec<ShortName>;
 }
 
 /// Finding the consumer trait that a definition is the key of.

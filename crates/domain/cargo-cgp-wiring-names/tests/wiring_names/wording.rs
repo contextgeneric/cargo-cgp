@@ -11,12 +11,14 @@ use cargo_cgp_wiring_names::{
     ConsumerTraitAsKey, DerivedComponentName, HelpCgpImplProviderNotDeclared,
     HelpComponentNotImported, HelpComponentNotInModule, HelpComponentPrivate,
     HelpConsumerTraitAsKey, HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey,
-    HelpPathTypeNotDeclared, HelpProviderNotDeclared, HelpStatementOnOtherKey, KeyNamesNoComponent,
-    MisspelledKey, NamedInStatement, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
+    HelpMisspelledTypeName, HelpPathTypeNotDeclared, HelpProviderNotDeclared,
+    HelpStatementOnOtherKey, HelpTypeNotImported, KeyNamesNoComponent, MisspelledKey,
+    MisspelledTypeName, NamedInStatement, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
     PlanComponentNotImported, PlanComponentNotInModule, PlanComponentPrivate,
     PlanConsumerTraitAsKey, PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey,
-    PlanPathTypeNotDeclared, PlanProviderNotDeclared, PlanStatementOnOtherKey, ProviderNotDeclared,
-    SimilarShortName, StatementOnOtherKey, component_import_line,
+    PlanMisspelledTypeName, PlanPathTypeNotDeclared, PlanProviderNotDeclared,
+    PlanStatementOnOtherKey, PlanTypeNotImported, ProviderNotDeclared, SimilarShortName,
+    StatementOnOtherKey, TypeNotImported, component_import_line,
 };
 
 #[test]
@@ -48,6 +50,36 @@ fn a_component_not_in_scope_names_its_import() {
     assert_eq!(
         HelpComponentNotImported::class_helps(&(), &name),
         ["import it with `use cgp::core::error::ErrorTypeProviderComponent;`"],
+    );
+}
+
+// Property: a name in a `type` statement is stated as an abstract type's: one that needs an import
+//   with its `use` line, and one that is misspelled with the similar name.
+#[test]
+fn a_name_in_a_statement_is_an_abstract_types() {
+    let not_imported = TypeNotImported {
+        name: "Scalar".to_owned(),
+        path: "crate::shop::scalar_type_provider::Scalar".to_owned(),
+    };
+    assert_eq!(
+        PlanTypeNotImported::plan_class(&(), &not_imported).header,
+        "[CGP-E041] the abstract type `Scalar` is not in scope",
+    );
+    assert_eq!(
+        HelpTypeNotImported::class_helps(&(), &not_imported),
+        ["import it with `use crate::shop::scalar_type_provider::Scalar;`"],
+    );
+    let misspelled = MisspelledTypeName {
+        name: "Scaler".to_owned(),
+        similar: "Scalar".to_owned(),
+    };
+    assert_eq!(
+        PlanMisspelledTypeName::plan_class(&(), &misspelled).header,
+        "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
+    );
+    assert_eq!(
+        HelpMisspelledTypeName::class_helps(&(), &misspelled),
+        ["an abstract type with a similar name exists: `Scalar`"],
     );
 }
 

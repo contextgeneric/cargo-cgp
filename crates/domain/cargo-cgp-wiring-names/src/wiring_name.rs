@@ -32,6 +32,10 @@ pub enum UnresolvedWiringName {
     KeyNamesNoComponent(KeyNamesNoComponent),
     /// `[CGP-E042]`: a key is close to the name of a component.
     MisspelledKey(MisspelledKey),
+    /// `[CGP-E041]`: a `type` statement names an abstract type that is not in scope.
+    TypeNotImported(TypeNotImported),
+    /// `[CGP-E042]`: the name in a `type` statement is close to that of an abstract type.
+    MisspelledTypeName(MisspelledTypeName),
     /// `[CGP-E043]`: a value names a provider that is never declared.
     ProviderNotDeclared(ProviderNotDeclared),
     /// `[CGP-E038]`: `#[cgp_impl]` names a provider struct that is never declared.
@@ -131,6 +135,25 @@ pub struct MisspelledKey {
     pub component: String,
 }
 
+/// A `type` statement names the abstract type `name`, the short name of whose key is not in scope;
+/// `path` is the path a `use` imports it by.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeNotImported {
+    /// The abstract type that the statement names.
+    pub name: String,
+    /// The path a `use` imports its short name by.
+    pub path: String,
+}
+
+/// The name in a `type` statement is no abstract type's, and `similar` is the closest one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MisspelledTypeName {
+    /// The name as written.
+    pub name: String,
+    /// The abstract type with a similar name.
+    pub similar: String,
+}
+
 /// A value names the provider `provider`, which is never declared, for the component `key`;
 /// `near_miss` is a provider of that component with a similar name, when one exists.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -177,6 +200,14 @@ pub fn component_import_line(path: &str, module_has_use: bool, indent: &str) -> 
 /// The message that a similar component exists, which its name follows: in a help as text, or in a
 /// fix as the edit.
 pub const SIMILAR_COMPONENT_MESSAGE: &str = "a component with a similar name exists";
+
+/// The message of the fix that imports the short name of an abstract type's key, the structured
+/// form of what [`HelpTypeNotImported`] says.
+pub const SHORT_NAME_IMPORT_FIX_MESSAGE: &str = "import the abstract type";
+
+/// The message that a similar abstract type exists, which its name follows: in a help as text, or
+/// in a fix as the edit.
+pub const SIMILAR_TYPE_MESSAGE: &str = "an abstract type with a similar name exists";
 
 /// The header for the key `key`, which names no component.
 fn unknown_key_header(key: &str) -> String {
@@ -424,6 +455,63 @@ impl ClassPlanner<MisspelledKey> {
 impl ClassHelper<MisspelledKey> {
     fn class_helps(&self, name: &MisspelledKey) -> Vec<String> {
         vec![format!("{SIMILAR_COMPONENT_MESSAGE}: `{}`", name.component)]
+    }
+}
+
+/// Plans an abstract type that is not in scope (`[CGP-E041]`).
+#[cgp_impl(new PlanTypeNotImported)]
+#[default_impl(TypeNotImported in DefaultImpls1<ClassPlannerComponent>)]
+impl ClassPlanner<TypeNotImported> {
+    fn plan_class(&self, name: &TypeNotImported) -> ClassPlan {
+        ClassPlan {
+            header: format!(
+                "[{COMPONENT_NOT_IMPORTED}] the abstract type `{}` is not in scope",
+                name.name
+            ),
+            notes: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &TypeNotImported) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Helps with an abstract type that is not in scope: the import of its short name.
+#[cgp_impl(new HelpTypeNotImported)]
+#[default_impl(TypeNotImported in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<TypeNotImported> {
+    fn class_helps(&self, name: &TypeNotImported) -> Vec<String> {
+        vec![format!("import it with `use {};`", name.path)]
+    }
+}
+
+/// Plans a name that is close to an abstract type's (`[CGP-E042]`).
+#[cgp_impl(new PlanMisspelledTypeName)]
+#[default_impl(MisspelledTypeName in DefaultImpls1<ClassPlannerComponent>)]
+impl ClassPlanner<MisspelledTypeName> {
+    fn plan_class(&self, name: &MisspelledTypeName) -> ClassPlan {
+        ClassPlan {
+            header: format!(
+                "[{KEY_NAMES_NO_COMPONENT}] the name `{}` in a `type` statement names no abstract \
+                 type",
+                name.name
+            ),
+            notes: Vec::new(),
+        }
+    }
+
+    fn span_policy(&self, _class: &MisspelledTypeName) -> SpanPolicy {
+        SpanPolicy::Primary
+    }
+}
+
+/// Helps with a name that is close to an abstract type's: the abstract type.
+#[cgp_impl(new HelpMisspelledTypeName)]
+#[default_impl(MisspelledTypeName in DefaultImpls1<ClassHelperComponent>)]
+impl ClassHelper<MisspelledTypeName> {
+    fn class_helps(&self, name: &MisspelledTypeName) -> Vec<String> {
+        vec![format!("{SIMILAR_TYPE_MESSAGE}: `{}`", name.similar)]
     }
 }
 

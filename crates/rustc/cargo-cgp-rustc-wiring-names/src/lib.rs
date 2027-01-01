@@ -27,8 +27,9 @@ pub use elided_lifetimes::ReshapeElidedLifetimes;
 pub use name_readers::WiringNameReaders;
 pub use name_resolution::ReshapeNameResolutionErrors;
 pub use readers::{
-    CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
-    ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadStatementBounds, ReadTextBeforeImpl, ReadUseItems,
-    SearchDefiningCrate, SearchDefinitions, SearchProviderTraits,
+    CompareEntries, CompareSourceFiles, CompareWithStatementBound, CountPathsInModules,
+    FindConsumerOfMarker, FindFirstUse, ListImplementors, PrintAsCompiler, ReadHeaderFromHir,
+    ReadKeyFromSource, ReadMarkerImplBeside, ReadOwnGenerics, ReadSlotsFromHir,
+    ReadStatementBounds, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate, SearchDefinitions,
+    SearchKeyModules, SearchProviderTraits,
 };
