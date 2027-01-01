@@ -6,7 +6,7 @@
         "message": "import the component",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 1,
             "end_column": 1,
             "end_line": 32,
@@ -14,10 +14,10 @@
             "label": null,
             "line": 32,
             "primary": true,
-            "replacement": "    use crate::types::scalar_type_provider::ScalarTypeProviderComponent;\n"
+            "replacement": "    use crate::types::ScalarTypeProviderComponent;\n"
           },
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 13,
             "end_column": 40,
             "end_line": 38,
@@ -50,7 +50,7 @@
         "message": "import the component",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 1,
             "end_column": 1,
             "end_line": 44,
@@ -58,10 +58,10 @@
             "label": null,
             "line": 44,
             "primary": true,
-            "replacement": "    use crate::types::scalar_type_provider::ScalarTypeProviderComponent;\n"
+            "replacement": "    use crate::types::ScalarTypeProviderComponent;\n"
           },
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 10,
             "end_column": 28,
             "end_line": 49,

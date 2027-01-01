@@ -29,7 +29,8 @@ with_subject("", "Subject = UseType<u8>", |tcx, ty, _| {
 ```
 
 The last argument is the module that needs the import. An item of the program itself has the path of
-its declaration, or none where that module cannot see it. The search goes through a few levels of
+its declaration, or none where that module cannot see it. The key of an abstract type has the path
+beside its trait, although `#[cgp_type]` declares it in a module of its own. The search goes through a few levels of
 modules and stops there, so an item that is public only deeper has no path. `has_one_import_path`
 tells whether the choice is clear, and `public_dependency_path` searches by a condition of the
 caller.

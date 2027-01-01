@@ -94,7 +94,7 @@
         "message": "import the component",
         "spans": [
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 1,
             "end_column": 1,
             "end_line": 55,
@@ -105,7 +105,7 @@
             "replacement": "    use cgp::core::error::ErrorTypeProviderComponent;\n"
           },
           {
-            "applicability": "MaybeIncorrect",
+            "applicability": "MachineApplicable",
             "column": 10,
             "end_column": 27,
             "end_line": 61,

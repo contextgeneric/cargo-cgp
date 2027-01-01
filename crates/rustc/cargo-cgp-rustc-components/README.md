@@ -41,6 +41,9 @@ there to the trait that callers use. Both search every trait that the program ca
 `abstract_type_component_marker` gives the key of a component that `#[cgp_type]` wrote, and
 `component_params` the type parameters that a component declares.
 
+The macro `#[cgp_type]` also writes a module for the key, which holds a short name for it.
+`key_module` finds the two, and `reexport_of_key` the key's place beside its trait.
+
 CGP's own `CanUseComponent` has an impl of the same form as a provider trait, so it reads as one
 here, with a parameter for its key. A caller that must tell them apart asks for that trait first.
 

@@ -66,3 +66,8 @@ pub const USE_FIELDS_TYPE: &str = "UseFields";
 /// The provider (defined by [`CGP_COMPONENT_CRATE`]) that implements a trait through the context's
 /// own consumer impl, and the default inner getter of `cgp-field`'s owned getters.
 pub const USE_CONTEXT_TYPE: &str = "UseContext";
+
+/// The marker (defined by [`CGP_COMPONENT_CRATE`]) of the key of an abstract type, which
+/// `#[cgp_type]` implements for each key that it declares. The `type` statement of a wiring table
+/// needs it.
+pub const IS_TYPE_COMPONENT_TRAIT: &str = "IsTypeComponent";

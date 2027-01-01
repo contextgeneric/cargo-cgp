@@ -6,10 +6,12 @@
 // The compiler's internal libraries come from the sysroot through `rustc_private`. The crate that
 // holds them all is `rustc_driver`, which a test of this crate needs to link.
 extern crate rustc_driver as _;
+extern crate rustc_hir;
 extern crate rustc_middle;
 extern crate rustc_span;
 
 mod component;
+mod key_module;
 
 pub use component::{
     ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
@@ -18,3 +20,4 @@ pub use component::{
     is_consumer_trait, is_provider_trait, marker_provider_trait, marker_to_consumer,
     provider_blanket_marker,
 };
+pub use key_module::{KeyModule, key_module, reexport_of_key};
