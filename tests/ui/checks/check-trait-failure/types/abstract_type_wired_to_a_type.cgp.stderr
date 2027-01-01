@@ -1,0 +1,55 @@
+error[E0277]: [CGP-E001] `f64` is not a provider of `ScalarTypeProvider`
+  --> src/main.rs:37:13
+   |
+37 |             ScalarTypeProviderComponent: f64,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `f64` is not a provider of `ScalarTypeProvider`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for context `ByKey`
+             └─ [CGP-E102] provider trait `ScalarTypeProvider` required of provider `f64` with context `ByKey`
+               └─ [CGP-E115] `f64` is not a provider of `ScalarTypeProvider`
+   = help: wire `UseType<f64>` in place of `f64`
+
+error[E0277]: [CGP-E001] `f32` is not a provider of `ScalarTypeProvider`
+  --> src/main.rs:51:13
+   |
+51 |             Scalar: f32,
+   |             ^^^^^^
+   |
+   = note: root cause: [CGP-E115] `f32` is not a provider of `ScalarTypeProvider`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for context `ByShortName`
+             └─ [CGP-E102] provider trait `ScalarTypeProvider` required of provider `f32` with context `ByShortName`
+               └─ [CGP-E115] `f32` is not a provider of `ScalarTypeProvider`
+   = help: wire `UseType<f32>` in place of `f32`
+
+error[E0277]: [CGP-E001] `u8` is not a provider of `UnitTypeProvider`
+  --> src/main.rs:73:13
+   |
+73 |             UnitTypeProviderComponent,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `u8` is not a provider of `UnitTypeProvider`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasUnitType` for context `ByPath`
+             └─ [CGP-E103] redirect lookup to `@app.types.UnitTypeProviderComponent` in `ByPath`
+               └─ [CGP-E102] provider trait `UnitTypeProvider` required of provider `u8` with context `ByPath`
+                 └─ [CGP-E115] `u8` is not a provider of `UnitTypeProvider`
+   = help: wire `UseType<u8>` in place of `u8`
+
+error[E0277]: [CGP-E001] `u16` is not a provider of `ScalarTypeProvider`
+  --> src/main.rs:99:13
+   |
+99 |             ScalarTypeProviderComponent,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `u16` is not a provider of `ScalarTypeProvider`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for context `InTable`
+             └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `InTable` for provider `Types`
+               └─ [CGP-E102] provider trait `ScalarTypeProvider` required of provider `u16` with context `InTable`
+                 └─ [CGP-E115] `u16` is not a provider of `ScalarTypeProvider`
+   = help: wire `UseType<u16>` in place of `u16`
+
+For more information about this error, try `rustc --explain E0277`.
