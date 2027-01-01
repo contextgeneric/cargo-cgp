@@ -8,9 +8,9 @@ use cgp::prelude::*;
 
 use crate::type_mismatch::CanNameFieldTypeMismatch;
 use crate::{
-    CanCheckClone, CanFindFieldOwner, CanReadCopiedType, CanReadOwnedRead, CanTellReadSource,
-    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType, OwnedGetter,
-    OwnedRead,
+    CanCheckClone, CanFindFieldOwner, CanNameReadAs, CanReadCopiedType, CanReadOwnedRead,
+    CanTellReadSource, CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, HasOwnedReadType,
+    OwnedGetter, OwnedRead,
 };
 
 /// The cause that the obligation `node` states itself, for a field that is read by a copy and
@@ -25,9 +25,10 @@ use crate::{
 /// `failing` is the one requirement that a type is `Copy`, where that type is known. A field that
 /// the getter cannot read fails another requirement as well, which has a cause of its own. The
 /// cause names the struct that a builder builds in place of the builder, and has the source that
-/// [`read_source`](CanTellReadSource::read_source) tells.
+/// [`read_source`](CanTellReadSource::read_source) tells, and the type that
+/// [`read_as`](CanNameReadAs::read_as) names.
 ///
-/// Precondition: that of [`CanRenderTy`].
+/// Precondition: that of [`CanRenderTy`], and that of [`CanNameReadAs`].
 #[cgp_fn(CanNameCopiedField)]
 #[uses(
     CanReadOwnedRead,
@@ -37,7 +38,8 @@ use crate::{
     CanRenderTy,
     CanReadBorrowShape,
     CanCheckClone,
-    CanTellReadSource
+    CanTellReadSource,
+    CanNameReadAs
 )]
 #[use_type(
     HasTraitRefType.TraitRef,
@@ -71,6 +73,7 @@ pub fn copied_field_not_copy(
             borrow: self.borrow_shape(field_ty),
             clone: self.is_clone(field_ty),
             source: self.read_source(context, parent),
+            read_as: self.read_as(node, parent),
         },
     })
 }

@@ -4,7 +4,7 @@ use cargo_cgp_cause::{
     CanHelpCause, CanMergeCauses, Causes, ChainNode, HasChainTypes, HasLeafType, merge_helps,
 };
 use cargo_cgp_diagnosis_plan::{CoalescedHeadline, PendingNote, RenderNote};
-use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
+use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields, without_explained_reads};
 use cargo_cgp_rustc_diag::{PostprocessDiag, merged_span, subdiag};
 use cargo_cgp_text_pass::Origin;
 use cgp::prelude::*;
@@ -36,7 +36,7 @@ pub fn merged_diag(
     // copy; `union_causes` folds those copies back into one cause holding every path: the
     // one-cause-per-distinct-leaf invariant the wording below assumes, kept by construction.
     let causes = self.union_causes(resolveds.iter().map(|resolved| resolved.causes.clone()));
-    let causes = coalesce_underived_fields(&causes);
+    let causes = coalesce_underived_fields(&without_explained_reads(&causes));
     let headline = self.coalesced_headline(resolveds, &causes);
     // The fixes follow the note that explains them, as they do in a block of its own.
     let helps = merge_helps(causes.iter().map(|cause| self.cause_helps(&cause.leaf)));

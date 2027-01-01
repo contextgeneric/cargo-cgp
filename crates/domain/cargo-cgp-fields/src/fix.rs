@@ -3,6 +3,8 @@
 
 use cargo_cgp_borrow_shape::BorrowShape;
 
+use crate::ReadAs;
+
 /// What a missing field's `help`s can name. It rides on a [`Field`](crate::Field) but is not part
 /// of the leaf's identity, which [`CauseIdentity`](cargo_cgp_cause::CauseIdentity) gives without
 /// it. So one missing field reached through requirements that state its type differently stays one
@@ -35,8 +37,9 @@ pub enum FieldTyText {
 }
 
 /// What a `help` names for a [`CopiedFieldNotCopy`](crate::CopiedFieldNotCopy): the borrowed form
-/// of the field's type, whether `CloneField` serves it, and what the field is read from. It is
-/// carried for the `help` and is not part of the leaf's identity.
+/// of the field's type, whether `CloneField` serves it, and what the field is read from. It also
+/// holds the type that the field is read as, which tells whether another cause explains this one.
+/// None of it is part of the leaf's identity.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct CopiedFieldFix {
     /// The borrowed form of the field's type.
@@ -46,6 +49,9 @@ pub struct CopiedFieldFix {
     /// What the argument reads the field from, or `None` when it is not known, or not the same for
     /// every route to the cause.
     pub source: Option<ReadSource>,
+    /// The abstract type that the field is read as, or `None` when it is read as any other type, or
+    /// not as the same one on every route to the cause.
+    pub read_as: Option<ReadAs>,
 }
 
 /// What an `#[implicit]` argument reads its field from.

@@ -87,6 +87,7 @@ fn not_copy(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -> Op
             borrow,
             clone,
             source: None,
+            read_as: None,
         },
     }))
 }

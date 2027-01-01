@@ -8,7 +8,7 @@
 
 use cargo_cgp_cause::{CanHelpCause, merge_helps};
 use cargo_cgp_coded_header::split_code;
-use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields};
+use cargo_cgp_leaf::{Leaf, Resolved, coalesce_underived_fields, without_explained_reads};
 use cargo_cgp_plan::DiagKind;
 use cargo_cgp_signals::parse_trait_bound;
 use cgp::prelude::*;
@@ -55,8 +55,9 @@ impl DiagnosisPlan {
 /// [`CauseHeadline::cause_headline`], keeping the class sentence as the internal headline. The
 /// sub-messages are replaced either way. When the main message already states the leaf (a mismatch,
 /// or a kept rustc headline that restates the ordinary bound or goes below it), the note drops its
-/// `root cause:` lead so it does not repeat the header. Causes that share one fix (several
-/// underived fields on one struct) are first coalesced into a single cause
+/// `root cause:` lead so it does not repeat the header. A read of a field that another cause
+/// explains is left out of all of this ([`without_explained_reads`]). Causes that share one fix
+/// (several underived fields on one struct) are first coalesced into a single cause
 /// ([`coalesce_underived_fields`]), so the note lists one root cause per required fix. The note is
 /// returned unrendered, as a [`PendingNote`]; the caller renders it once it knows what earlier
 /// notes have drawn.
@@ -69,6 +70,10 @@ pub fn plan_resolved(
     notes: &[&str],
     resolved: &Resolved,
 ) -> DiagnosisPlan {
+    let resolved = &Resolved {
+        causes: without_explained_reads(&resolved.causes),
+        ..resolved.clone()
+    };
     let Header {
         text,
         states_leaf,

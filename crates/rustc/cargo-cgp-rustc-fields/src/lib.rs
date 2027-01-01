@@ -25,4 +25,4 @@ pub use field::{
 };
 pub use near_miss::{CompareDeclaredNames, ReadTuplePosition, similar_field, tuple_index_tag};
 pub use readers::FieldReaders;
-pub use required_type::{ReadConstraintOfImpl, required_field_type};
+pub use required_type::{ReadAssocConstraintOfImpl, ReadConstraintOfImpl, required_field_type};

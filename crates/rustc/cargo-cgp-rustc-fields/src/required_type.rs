@@ -1,13 +1,17 @@
 //! Reading the type a requirement gives a field, from the impl that requires it.
 
-use cargo_cgp_facts::{HasTraitRefType, HasTyType};
-use cargo_cgp_fields::{RequiredFieldTypeReader, RequiredFieldTypeReaderComponent};
+use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
+use cargo_cgp_fields::{
+    HasRequiredAssocTypeType, RequiredAssocType, RequiredAssocTypeReader,
+    RequiredAssocTypeReaderComponent, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,
+};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_misdirected_impls::misdirected_impl_clauses;
 use cargo_cgp_rustc_solver::{match_impl, matched_impl};
 use cgp::prelude::*;
 use rustc_infer::infer::TyCtxtInferExt;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt, TypingMode};
+use rustc_span::def_id::DefId;
 use rustc_trait_selection::traits::ObligationCtxt;
 
 /// The type the impl satisfying `parent` requires `leaf` (a `HasField` bound) to project, read off
@@ -18,6 +22,20 @@ use rustc_trait_selection::traits::ObligationCtxt;
 /// matches `parent`, no constraint names `leaf`, or the type it names is not concrete, so a fix
 /// never names a type the program could not write.
 pub fn required_field_type<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    parent: ty::TraitRef<'tcx>,
+    leaf: ty::TraitRef<'tcx>,
+) -> Option<Ty<'tcx>> {
+    let required = written_constraint(tcx, parent, leaf)?;
+    let is_open = required.has_param() || required.has_placeholders() || required.has_aliases();
+    (!is_open).then_some(required)
+}
+
+/// The type of the associated-type constraint that the impl satisfying `parent` has beside its
+/// bound `leaf`, as the impl writes it for the types of `parent`. It is found as
+/// [`required_field_type`] says, and is `None` where a type in the constraint is not settled by
+/// `parent`.
+fn written_constraint<'tcx>(
     tcx: TyCtxt<'tcx>,
     parent: ty::TraitRef<'tcx>,
     leaf: ty::TraitRef<'tcx>,
@@ -53,8 +71,38 @@ impl<'tcx> RequiredFieldTypeReader {
     }
 }
 
+/// Matches the impl and reads its clauses, as [`required_field_type`] does, and takes the type
+/// apart where it is an associated type.
+#[cgp_impl(new ReadAssocConstraintOfImpl)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
+    HasRequiredAssocTypeType.{open RequiredAssocType},
+)]
+impl<'tcx> RequiredAssocTypeReader {
+    fn required_assoc_type(&self, parent: TraitRef, read: TraitRef) -> Option<RequiredAssocType> {
+        let tcx = self.tcx();
+        let required = written_constraint(tcx, parent, read)?;
+        let ty::Alias(_, alias) = required.kind() else {
+            return None;
+        };
+        let ty::AliasTyKind::Projection { def_id } = alias.kind else {
+            return None;
+        };
+        let of = alias.trait_ref(tcx);
+        Some(RequiredAssocType {
+            owner: of.self_ty(),
+            trait_did: of.def_id,
+            assoc: def_id,
+            params: of.args.types().skip(1).collect(),
+        })
+    }
+}
+
 /// The type the constraint among an impl's instantiated `clauses` requires the region-erased `leaf`
-/// to project, when that type is concrete.
+/// to project.
 fn required_type_in<'tcx>(
     tcx: TyCtxt<'tcx>,
     clauses: impl IntoIterator<Item = ty::Clause<'tcx>>,
@@ -78,11 +126,7 @@ fn required_type_in<'tcx>(
         {
             continue;
         }
-        let required = projection.term.as_type()?;
-        if required.has_param() || required.has_placeholders() || required.has_aliases() {
-            return None;
-        }
-        return Some(required);
+        return projection.term.as_type();
     }
     None
 }

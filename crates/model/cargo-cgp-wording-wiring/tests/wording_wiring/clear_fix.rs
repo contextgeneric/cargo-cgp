@@ -10,7 +10,7 @@ use cargo_cgp_data::{
 use cargo_cgp_dispatch::{PayloadFix, PayloadWithoutTrait};
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait, SourceWithoutErrorKind};
 use cargo_cgp_fields::{
-    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadSource,
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadAs, ReadSource,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
@@ -36,6 +36,15 @@ fn owned(text: &str) -> String {
 
 fn some(text: &str) -> Option<String> {
     Some(text.to_owned())
+}
+
+/// The abstract type `Scalar` of `App`.
+pub fn read_as() -> Option<ReadAs> {
+    Some(ReadAs {
+        name: owned("Scalar"),
+        trait_name: owned("HasScalarType"),
+        context: owned("App"),
+    })
 }
 
 /// The statement that binds `Scalar`.
@@ -238,6 +247,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 borrow: BorrowShape::Str,
                 clone: true,
                 source: Some(ReadSource::Context),
+                read_as: read_as(),
             },
         ),
         with_and_without(

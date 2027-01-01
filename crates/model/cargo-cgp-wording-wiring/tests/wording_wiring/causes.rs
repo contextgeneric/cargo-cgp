@@ -2,9 +2,10 @@
 //! cause, and how a lead relies on one cause per distinct leaf. The tests of `cargo-cgp-cause` hold
 //! the invariant itself, over a leaf of their own.
 
+use cargo_cgp_bounds::AbstractTypeBound;
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
-use cargo_cgp_fields::{Field, FieldFix, FieldIssue};
-use cargo_cgp_leaf::{Leaf, coalesce_underived_fields};
+use cargo_cgp_fields::{CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadAs};
+use cargo_cgp_leaf::{Leaf, coalesce_underived_fields, without_explained_reads};
 
 use super::support::{
     Cause, ChainNode, LeafCx, causes_of, describe_cause, field_leaf, fix_help_messages, identity,
@@ -105,4 +106,94 @@ fn routes_that_differ_in_help_facts_alone_are_one_path() {
         paths: vec![vec![ChainNode::Hop(wrapper_hop()), end]],
     };
     assert_eq!(causes.to_vec(), [expected]);
+}
+
+/// A cause of the property below: a field that `App` reads by value, as the abstract type of a name
+/// and a context or as a plain type, a bound that such a type misses, or a missing field.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Given {
+    Read(Option<(&'static str, &'static str)>),
+    Bound(&'static str, &'static str, &'static str),
+    Missing,
+}
+
+impl Given {
+    fn leaf(self) -> Leaf {
+        let owned = |text: &str| text.to_owned();
+        match self {
+            Given::Read(read) => Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
+                field: format!("read as {read:?}"),
+                owner: owned("App"),
+                field_ty: owned("String"),
+                fix: CopiedFieldFix {
+                    read_as: read.map(|(name, context)| ReadAs {
+                        name: owned(name),
+                        trait_name: format!("Has{name}Type"),
+                        context: owned(context),
+                    }),
+                    ..CopiedFieldFix::default()
+                },
+            }),
+            Given::Bound(name, context, required) => Leaf::AbstractTypeBound(AbstractTypeBound {
+                name: owned(name),
+                trait_name: format!("Has{name}Type"),
+                context: owned(context),
+                ty: owned("String"),
+                required: owned(required),
+                is_own_key: false,
+            }),
+            Given::Missing => field_leaf("name", "App", FieldIssue::Missing),
+        }
+    }
+}
+
+// Property: for all lists of up to three causes, `without_explained_reads` gives the list without
+//   the reads as an abstract type that a cause of the list says has to be `Copy`, in the same
+//   order. A read stays beside another bound of the type, another type, and the type of another
+//   context, and so does a read as a plain type.
+#[test]
+fn a_read_goes_exactly_where_the_bound_of_its_type_explains_it() {
+    let all = [
+        Given::Read(Some(("Scalar", "App"))),
+        Given::Read(Some(("Scalar", "Other"))),
+        Given::Read(Some(("Unit", "App"))),
+        Given::Read(None),
+        Given::Bound("Scalar", "App", "Copy"),
+        Given::Bound("Scalar", "App", "Debug"),
+        Given::Bound("Unit", "App", "Copy"),
+        Given::Missing,
+    ];
+    let check = |given: &[Given]| {
+        let causes = causes_of(given.iter().map(|given| Cause {
+            leaf: given.leaf(),
+            paths: vec![vec![ChainNode::Leaf(given.leaf())]],
+        }));
+        let is_explained = |read: &Given| match *read {
+            Given::Read(Some((name, context))) => {
+                given.contains(&Given::Bound(name, context, "Copy"))
+            }
+            _ => false,
+        };
+        let kept: Vec<Leaf> = given
+            .iter()
+            .filter(|read| !is_explained(read))
+            .map(|given| given.leaf())
+            .collect();
+        let found = without_explained_reads(&causes);
+        let found: Vec<Leaf> = found.iter().map(|cause| cause.leaf.clone()).collect();
+        assert_eq!(found, kept, "{given:?}");
+    };
+    check(&[]);
+    for first in all {
+        check(&[first]);
+        for second in all.into_iter().filter(|&other| other != first) {
+            check(&[first, second]);
+            for third in all
+                .into_iter()
+                .filter(|other| ![first, second].contains(other))
+            {
+                check(&[first, second, third]);
+            }
+        }
+    }
 }

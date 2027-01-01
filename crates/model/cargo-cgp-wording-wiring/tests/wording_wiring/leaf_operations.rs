@@ -25,7 +25,7 @@ use cargo_cgp_wiring::{
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 
-use super::clear_fix::{leaves_with_facts, statement};
+use super::clear_fix::{leaves_with_facts, read_as, statement};
 use super::support::{
     LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_leads,
 };
@@ -325,22 +325,28 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
         (
             "CopiedFieldNotCopy",
             // The borrowed form follows from the field's type, so every route gives the same one.
-            [(false, Some(ReadSource::Context)), (true, None)]
-                .map(|(clone, source)| {
-                    let borrow = BorrowShape::Str;
-                    let all = CopiedFieldFix {
-                        borrow,
-                        clone: true,
-                        source: Some(ReadSource::Context),
-                    };
-                    let other = CopiedFieldFix {
-                        borrow,
-                        clone,
-                        source,
-                    };
-                    [Facts::Copied(all), Facts::Copied(other)]
-                })
-                .into(),
+            [
+                (false, Some(ReadSource::Context), read_as()),
+                (true, None, read_as()),
+                (true, Some(ReadSource::Context), None),
+            ]
+            .map(|(clone, source, other_type)| {
+                let borrow = BorrowShape::Str;
+                let all = CopiedFieldFix {
+                    borrow,
+                    clone: true,
+                    source: Some(ReadSource::Context),
+                    read_as: read_as(),
+                };
+                let other = CopiedFieldFix {
+                    borrow,
+                    clone,
+                    source,
+                    read_as: other_type,
+                };
+                [Facts::Copied(all), Facts::Copied(other)]
+            })
+            .into(),
         ),
         (
             "SourceWithoutErrorKind",

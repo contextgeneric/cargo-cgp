@@ -26,8 +26,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
     DerefTargetReaderComponent, FieldOwnerFinderComponent, FieldTypeReaderComponent,
-    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredFieldTypeReaderComponent,
-    TupleIndexNamerComponent,
+    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredAssocTypeReaderComponent,
+    RequiredFieldTypeReaderComponent, TupleIndexNamerComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
@@ -123,6 +123,7 @@ check_components! {
         FieldOwnerFinderComponent,
         TupleIndexNamerComponent,
         RequiredFieldTypeReaderComponent,
+        RequiredAssocTypeReaderComponent,
         OwnedReadReaderComponent,
         CopiedTypeReaderComponent,
         CloneCheckerComponent,

@@ -163,6 +163,16 @@ impl<Leaf: Clone> merge_causes_types::Causes<Leaf, chain_types_types::ChainNode<
             causes: causes.collect(),
         }
     }
+
+    /// The causes whose leaf `keep` accepts, in their order, each as it is.
+    pub fn filtered(&self, keep: impl Fn(&Leaf) -> bool) -> Self
+    where
+        Self: Clone,
+    {
+        let mut filtered = self.clone();
+        filtered.causes.retain(|cause| keep(&cause.leaf));
+        filtered
+    }
 }
 
 impl<Leaf, Node> Default for merge_causes_types::Causes<Leaf, Node> {
