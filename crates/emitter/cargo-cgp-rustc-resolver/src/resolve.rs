@@ -22,7 +22,7 @@ use cargo_cgp_rustc_diag::{
 };
 use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
-use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text, required_type};
+use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text, required_bound};
 use cargo_cgp_stage::CanReadUnprovableRequirements;
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
 use cargo_cgp_wiring_names::is_unresolved_wiring_overflow;
@@ -123,8 +123,8 @@ pub fn resolve_or_rewrite(
             overflow,
             consumer: Some(consumer),
         }) => overflow_requirement(diag)
-            .and_then(required_type)
-            .map(|context| {
+            .and_then(required_bound)
+            .map(|(context, _)| {
                 (
                     endless_lookup_headline(context, consumer, overflow),
                     overflow,

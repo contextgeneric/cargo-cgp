@@ -16,22 +16,14 @@ pub fn overflow_requirement_in_text(text: &str) -> Option<&str> {
 /// The trait's own name in a bound that the compiler prints, `Context: Trait<…>`, without the
 /// trait's module or its arguments, or `None` for a requirement that is no trait bound.
 pub fn required_trait_name(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
+    let (_, trait_ref) = required_bound(requirement)?;
     own_name_of_trait(trait_ref)
 }
 
-/// The trait in a bound that the compiler prints, `Context: Trait<…>`, with its arguments as the
-/// compiler writes them, or `None` for a requirement that is no trait bound.
-pub fn required_trait(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = split_once_top_level(requirement, ": ")?;
-    Some(trait_ref)
-}
-
-/// The type in a bound that the compiler prints, `Context<…>: Trait<…>`, as the compiler writes it,
-/// or `None` for a requirement that is no trait bound.
-pub fn required_type(requirement: &str) -> Option<&str> {
-    let (subject, _) = split_once_top_level(requirement, ": ")?;
-    Some(subject)
+/// The type and the trait in a bound that the compiler prints, `Context<…>: Trait<…>`, each with
+/// its arguments as the compiler writes them, or `None` for a requirement that is no trait bound.
+pub fn required_bound(requirement: &str) -> Option<(&str, &str)> {
+    split_once_top_level(requirement, ": ")
 }
 
 /// The type and the trait of a requirement, each as the compiler prints it, the trait with its
@@ -43,7 +35,7 @@ pub fn required_type(requirement: &str) -> Option<&str> {
 /// `None` for any other text.
 pub fn subject_and_trait(requirement: &str) -> Option<(&str, &str)> {
     let Some((projection, _)) = split_once_top_level(requirement, " == ") else {
-        return split_once_top_level(requirement, ": ");
+        return required_bound(requirement);
     };
     let (subject, rest) = split_once_top_level(projection.strip_prefix('<')?, " as ")?;
     let (trait_ref, _) = split_once_top_level(rest, ">::")?;

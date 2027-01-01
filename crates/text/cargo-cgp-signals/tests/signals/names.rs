@@ -2,8 +2,8 @@
 
 use cargo_cgp_signals::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
-    names_component, overflow_requirement_in_text, required_trait, required_trait_name,
-    required_type, subject_and_trait, unresolved_type_in_text,
+    names_component, overflow_requirement_in_text, required_bound, required_trait_name,
+    subject_and_trait, unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -38,7 +38,7 @@ fn reads_the_trait_of_an_overflowing_requirement() {
 }
 
 // Property: for all types `C` and traits `T`, the two sides of `C: T` are `C` and `T`, whole, and a
-//   requirement without a bound has neither (the docs of `required_type` and `required_trait`).
+//   requirement without a bound has neither (the doc of `required_bound`).
 #[test]
 fn reads_both_sides_of_an_overflowing_requirement() {
     for (subject, trait_ref) in [
@@ -47,16 +47,13 @@ fn reads_both_sides_of_an_overflowing_requirement() {
         ("shop::Shop<app::App>", "CanGreet"),
     ] {
         let requirement = format!("{subject}: {trait_ref}");
-        assert_eq!(required_type(&requirement), Some(subject), "{requirement}");
         assert_eq!(
-            required_trait(&requirement),
-            Some(trait_ref),
+            required_bound(&requirement),
+            Some((subject, trait_ref)),
             "{requirement}"
         );
     }
-    let projection = "<App as HasScalarType>::Scalar == _";
-    assert_eq!(required_type(projection), None);
-    assert_eq!(required_trait(projection), None);
+    assert_eq!(required_bound("<App as HasScalarType>::Scalar == _"), None);
 }
 
 // Property: for all types `C` and traits `T` with their arguments, both `C: T` and

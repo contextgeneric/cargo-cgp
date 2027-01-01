@@ -10,7 +10,7 @@ use cargo_cgp_rustc_method_calls::{MethodCall, method_calls_at};
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_rustc_wired_types::is_context_adt;
-use cargo_cgp_signals::{required_trait, subject_and_trait};
+use cargo_cgp_signals::{required_bound, subject_and_trait};
 use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
@@ -83,7 +83,7 @@ impl<'tcx> OverflowExplainer {
             let arguments = trait_generics(tcx, trait_ref, 1);
             Some(format!("{}{arguments}", trait_name(tcx, trait_ref.def_id)))
         } else {
-            required_trait(requirement).map(str::to_owned)
+            required_bound(requirement).map(|(_, trait_ref)| trait_ref.to_owned())
         };
         Some(OverflowExplanation::Endless { overflow, consumer })
     }
