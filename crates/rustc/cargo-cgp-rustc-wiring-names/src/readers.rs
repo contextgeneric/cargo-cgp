@@ -2,27 +2,28 @@
 //!
 //! See `cgp-knowledge-base/cargo-cgp/implementation/reshapes/wiring-names.md`.
 
-use cargo_cgp_facts::{HasDefIdType, HasSpanType};
+use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_rustc_components::{is_consumer_trait, marker_to_consumer, provider_blanket_marker};
 use cargo_cgp_rustc_handle::HasTcx;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
 use cargo_cgp_wiring_names::{
     AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
     ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder,
-    HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
-    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
-    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasStatementKeyType, HasUsePlaceType,
+    HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
+    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
+    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
+    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
+    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
+    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
+    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent,
+    StatementKey, StatementKeyLister, StatementKeyListerComponent, UsePlace, UsePlaceFinder,
     UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 use rustc_hir::ItemKind;
 use rustc_hir::def::DefKind;
-use rustc_middle::ty::{self, GenericParamDefKind};
+use rustc_middle::ty::{self, GenericParamDefKind, Ty};
 use rustc_span::Span;
 use rustc_span::def_id::DefId;
 
@@ -31,6 +32,7 @@ use crate::provider_header::{
 };
 use crate::scope::module_imports;
 use crate::slot::{name_slots_at, other_entry, written_key};
+use crate::statement_key::statement_keys_at;
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.
@@ -40,6 +42,21 @@ use crate::use_place::use_place;
 impl<'tcx> NameSlotLister {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         name_slots_at(self.tcx(), span)
+    }
+}
+
+/// Reads the bound that a statement writes on its impl.
+#[cgp_impl(new ReadStatementBounds)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasSpanType.{Span = Span},
+    HasStatementKeyType.{open StatementKey},
+)]
+impl<'tcx> StatementKeyLister {
+    fn statement_keys_at(&self, span: Span) -> Vec<StatementKey> {
+        statement_keys_at(self.tcx(), span)
     }
 }
 

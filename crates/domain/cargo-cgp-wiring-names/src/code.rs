@@ -27,6 +27,11 @@ pub const PROVIDER_NOT_DECLARED: &str = "CGP-E043";
 /// never declared. The Rust code stays `E0425`.
 pub const PATH_TYPE_NOT_DECLARED: &str = "CGP-E044";
 
+/// `CGP-E063`: a `type` statement of a wiring table names something else than the key of an
+/// abstract type: another type, the component of another kind, or a trait. The Rust code stays
+/// `E0277`, or `E0782` for a trait.
+pub const STATEMENT_ON_OTHER_KEY: &str = "CGP-E063";
+
 /// `CGP-E070`: a `#[cgp_impl]` or `#[cgp_provider]` header derives its component from the provider
 /// trait's name as written, and that name is not the component's: the trait is imported under
 /// another name, the component's `name:` renames its key or gives it parameters, or another struct

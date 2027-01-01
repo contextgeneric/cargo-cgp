@@ -6,8 +6,8 @@
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 
-//@quality: usability
-//@codes: CGP-E001 CGP-E062 CGP-E101 CGP-E102 CGP-E115
+//@quality: acceptable
+//@codes: CGP-E001 CGP-E063 CGP-E101 CGP-E102 CGP-E115
 
 use cgp::prelude::*;
 

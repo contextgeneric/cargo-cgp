@@ -58,8 +58,8 @@ fn module_children(tcx: TyCtxt<'_>, module: DefId) -> &[ModChild] {
     }
 }
 
-/// Whether the struct `key` has the marker that `#[cgp_type]` gives a key.
-fn has_type_marker(tcx: TyCtxt<'_>, key: DefId) -> bool {
+/// Whether the struct `key` has the marker `IsTypeComponent`, which `#[cgp_type]` gives a key.
+pub fn has_type_marker(tcx: TyCtxt<'_>, key: DefId) -> bool {
     let marker = find_cgp_trait(tcx, IS_TYPE_COMPONENT_TRAIT, CGP_COMPONENT_CRATE);
     marker.is_some_and(|marker| {
         tcx.all_impls(marker).any(|impl_did| {

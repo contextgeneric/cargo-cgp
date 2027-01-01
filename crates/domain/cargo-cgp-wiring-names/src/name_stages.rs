@@ -14,9 +14,38 @@ use cgp::prelude::*;
 
 use crate::{
     CanListParamNames, ClassifyConsumerTraitAsKey, ClassifyDerivedComponentName,
-    ConsumerTraitAsKey, UnresolvedWiringName, is_unmarked_provider_text,
+    ClassifyStatementKey, ConsumerTraitAsKey, StatementKeyError, StatementOnOtherKey,
+    UnresolvedWiringName, is_statement_guard_text, is_unmarked_provider_text,
     is_unresolved_wiring_overflow,
 };
+
+/// Rewords the error on a `type` statement that names something else than the key of an abstract
+/// type: the `E0277` of the bound that the macro writes for the key, or the `E0782` of a trait. A
+/// second `E0277` on that key is dropped, as the one of its check in
+/// `delegate_and_check_components!`.
+#[cgp_impl(new StatementOnOtherKeyStage)]
+#[uses(CanReadDiagnostic, CanHelpClass<StatementOnOtherKey>, CanPlanClass<StatementOnOtherKey>)]
+#[use_type(HasDiagnosticType.Diagnostic, HasSpanType.Span, HasReshapeType.Reshape)]
+impl<Handle> Stage<Handle>
+where
+    Self: for<'a> HasFactCx<'a, Handle, FactCx: ClassifyStatementKey + HasSpanType<Span = Span>>,
+{
+    fn run_stage(&mut self, handle: Option<Handle>, diag: &Diagnostic) -> Option<Claim<Reshape>> {
+        let error = match Self::code(diag)? {
+            782 => StatementKeyError::WrongKey,
+            277 if Self::main_message(diag).is_some_and(is_statement_guard_text) => {
+                StatementKeyError::WrongKey
+            }
+            277 => StatementKeyError::Requirement,
+            _ => return None,
+        };
+        let caret = Self::primary_span(diag)?;
+        match self.fact_cx(handle?).classify_statement_key(caret, error)? {
+            Claim::Take(mistake) => Some(Claim::Take(self.reshape_class(&mistake))),
+            Claim::Drop => Some(Claim::Drop),
+        }
+    }
+}
 
 /// Rewords the `E0782` a consumer trait as a wiring key produces. rustc reports a trait where a
 /// type belongs and suggests `dyn`; the reshape names the component the key should be.

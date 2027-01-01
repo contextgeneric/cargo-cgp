@@ -49,7 +49,8 @@ use cargo_cgp_undeclared_requirements::{
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
 use cargo_cgp_wiring_conflicts::{OrphanConflictStage, WiringConflictStage};
 use cargo_cgp_wiring_names::{
-    ConsumerTraitAsKeyStage, DerivedComponentNameStage, UnresolvedWiringOverflowStage,
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, StatementOnOtherKeyStage,
+    UnresolvedWiringOverflowStage,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -116,6 +117,10 @@ cgp_namespace! {
             DerivedComponentNameStage,
             ProviderTraitInUsesStage,
             UnresolvedWiringOverflowStage,
+            // Before `ConsumerTraitAsKeyStage`, which takes the same `E0782` on a consumer trait
+            // and names the full key for it. Also before the stages of the check tables. They take
+            // the errors on a key that `delegate_and_check_components!` checks by its place alone.
+            StatementOnOtherKeyStage,
             ConsumerTraitAsKeyStage,
             WiringConflictStage,
             OrphanConflictStage,

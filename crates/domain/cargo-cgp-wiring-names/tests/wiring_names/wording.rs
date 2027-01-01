@@ -1,6 +1,6 @@
-//! Tests for the wording of a wiring key or value that does not resolve (`[CGP-E038]`,
-//! `[CGP-E040]` to `[CGP-E044]`), and of a component a provider header derives that does not
-//! (`[CGP-E041]`, `[CGP-E070]`).
+//! Tests for the wording of a wiring key or value that does not resolve (`[CGP-E038]`, `[CGP-E040]`
+//! to `[CGP-E044]`), of a wrong key in a `type` statement (`[CGP-E063]`), and of a component a
+//! provider header derives that does not (`[CGP-E041]`, `[CGP-E070]`).
 //!
 //! The providers of each mistake's header, note, and help word its rustc-free model, here over
 //! hand-built values. `component_import_line` words the line that the import's fix inserts.
@@ -11,11 +11,12 @@ use cargo_cgp_wiring_names::{
     ConsumerTraitAsKey, DerivedComponentName, HelpCgpImplProviderNotDeclared,
     HelpComponentNotImported, HelpComponentNotInModule, HelpComponentPrivate,
     HelpConsumerTraitAsKey, HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey,
-    HelpPathTypeNotDeclared, HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey,
-    PathTypeNotDeclared, PlanCgpImplProviderNotDeclared, PlanComponentNotImported,
-    PlanComponentNotInModule, PlanComponentPrivate, PlanConsumerTraitAsKey,
-    PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared,
-    PlanProviderNotDeclared, ProviderNotDeclared, component_import_line,
+    HelpPathTypeNotDeclared, HelpProviderNotDeclared, HelpStatementOnOtherKey, KeyNamesNoComponent,
+    MisspelledKey, NamedInStatement, PathTypeNotDeclared, PlanCgpImplProviderNotDeclared,
+    PlanComponentNotImported, PlanComponentNotInModule, PlanComponentPrivate,
+    PlanConsumerTraitAsKey, PlanDerivedComponentName, PlanKeyNamesNoComponent, PlanMisspelledKey,
+    PlanPathTypeNotDeclared, PlanProviderNotDeclared, PlanStatementOnOtherKey, ProviderNotDeclared,
+    SimilarShortName, StatementOnOtherKey, component_import_line,
 };
 
 #[test]
@@ -307,5 +308,62 @@ fn a_derived_name_of_a_component_that_cannot_be_named_has_no_help() {
     assert_eq!(
         PlanDerivedComponentName::plan_class(&(), &unnameable),
         PlanDerivedComponentName::plan_class(&(), &nameable),
+    );
+}
+
+// Property: the header of a statement on a wrong key says what the key names, in the approved words
+//   of each form.
+#[test]
+fn a_statement_on_a_wrong_key_says_what_it_names() {
+    let header = |named| {
+        let mistake = StatementOnOtherKey {
+            named,
+            keys: Vec::new(),
+        };
+        assert!(HelpStatementOnOtherKey::class_helps(&(), &mistake).is_empty());
+        PlanStatementOnOtherKey::plan_class(&(), &mistake).header
+    };
+    assert_eq!(
+        header(NamedInStatement::Type("std::fmt::Error".to_owned())),
+        "[CGP-E063] `std::fmt::Error` is not the key of an abstract type, but a `type` statement \
+         binds one",
+    );
+    assert_eq!(
+        header(NamedInStatement::Component {
+            component: "GreeterComponent".to_owned(),
+            consumer: "CanGreet".to_owned(),
+        }),
+        "[CGP-E063] `GreeterComponent` is the component of `CanGreet`, which is not an abstract \
+         type",
+    );
+    assert_eq!(
+        header(NamedInStatement::Trait("Error".to_owned())),
+        "[CGP-E063] `Error` is a trait, but a `type` statement binds the key of an abstract type",
+    );
+}
+
+// Property: one key of the written name is offered alone, and several in one help.
+#[test]
+fn a_statement_on_a_wrong_key_offers_the_keys_of_the_name() {
+    let key = |consumer: &str, path: &str| SimilarShortName {
+        consumer: consumer.to_owned(),
+        path: path.to_owned(),
+    };
+    let helps = |keys| {
+        let named = NamedInStatement::Type("Unit".to_owned());
+        HelpStatementOnOtherKey::class_helps(&(), &StatementOnOtherKey { named, keys })
+    };
+    let first = key("HasUnitType", "crate::unit_type_provider::Unit");
+    let second = key("HasUnitType", "crate::prices::unit_type_provider::Unit");
+    assert_eq!(
+        helps(vec![first.clone()]),
+        ["name the key of `HasUnitType` instead: `crate::unit_type_provider::Unit`"],
+    );
+    assert_eq!(
+        helps(vec![first, second]),
+        [
+            "name one of these keys instead: `crate::unit_type_provider::Unit` of `HasUnitType`, \
+             `crate::prices::unit_type_provider::Unit` of `HasUnitType`"
+        ],
     );
 }

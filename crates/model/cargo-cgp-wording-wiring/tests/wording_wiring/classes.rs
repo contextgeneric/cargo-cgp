@@ -30,7 +30,7 @@ use cargo_cgp_wiring_conflicts::{
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentNotInModule, ComponentPrivate,
     ConsumerTraitAsKey, DerivedComponentName, KeyNamesNoComponent, MisspelledKey,
-    PathTypeNotDeclared, ProviderNotDeclared, UnresolvedWiringName,
+    PathTypeNotDeclared, ProviderNotDeclared, StatementOnOtherKey, UnresolvedWiringName,
 };
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
@@ -81,6 +81,7 @@ check_components! {
             UnimportedAbstractType,
             UndeclaredRequirement,
             ConsumerTraitAsKey,
+            StatementOnOtherKey,
             ComponentNotImported,
             ComponentNotInModule,
             ComponentPrivate,
@@ -144,6 +145,7 @@ check_components! {
             UnimportedAbstractType,
             UndeclaredRequirement,
             ConsumerTraitAsKey,
+            StatementOnOtherKey,
             ComponentNotImported,
             ComponentNotInModule,
             ComponentPrivate,

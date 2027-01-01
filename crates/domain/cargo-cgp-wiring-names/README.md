@@ -55,6 +55,8 @@ while the compiler resolves names, so `PlanUnresolvedNames` takes those errors t
 what to do with each one: reword it, add a fix, or drop it as the result of another. Stages take the
 errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each recognize a
 mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong name.
+`StatementOnOtherKeyStage` does both for a `type` statement, whose key resolves and is not the key
+of an abstract type.
 `DerivedComponentNameStage` also remembers what the provider lacks for its wrong header, so that a
 check which fails for that alone is known as the same mistake. A decision asks about the program:
 where in the wiring the name is, which components exist, and what a module imports. A test can

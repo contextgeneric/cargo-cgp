@@ -9,6 +9,7 @@
 use std::io;
 
 use cargo_cgp_body_mistakes::WrapForeignErrorStage;
+use cargo_cgp_check_tables::CheckOfNonComponentStage;
 use cargo_cgp_claim::Claim;
 use cargo_cgp_emitter_context::JsonCgpEmitter;
 use cargo_cgp_module_types::ModuleTypeNotOpenStage;
@@ -16,8 +17,10 @@ use cargo_cgp_rustc_testing::{last_place_of, place_of, with_expanded_tcx};
 use cargo_cgp_stage::{CanRunStage, HasReshapeType, Stage};
 use cargo_cgp_trait_misuse::{CgpImplMisuseStage, ReportMacrolessProvider};
 use cargo_cgp_undeclared_traits::{MissingUseProviderStage, UndeclaredTraitStage};
-use cargo_cgp_wiring_names::DerivedComponentNameStage;
-use rustc_errors::codes::{E0107, E0207, E0277, E0308, E0599};
+use cargo_cgp_wiring_names::{
+    ConsumerTraitAsKeyStage, DerivedComponentNameStage, StatementOnOtherKeyStage,
+};
+use rustc_errors::codes::{E0107, E0207, E0277, E0308, E0599, E0782};
 use rustc_errors::emitter::{ColorConfig, HumanReadableErrorType};
 use rustc_errors::json::JsonEmitter;
 use rustc_errors::{
@@ -367,5 +370,76 @@ impl<Inner> Summer {
             "[CGP-E030]",
             "[CGP-E031]",
         );
+    });
+}
+
+// Property: a consumer trait in a `type` statement is reported as no key of an abstract type, and
+//   not as a wiring key, whose report names the full key in place of the short name.
+#[test]
+fn a_trait_in_a_type_statement_comes_before_a_consumer_trait_as_a_key() {
+    let source = r#"
+use cgp::prelude::*;
+
+pub struct App;
+
+delegate_components! {
+    App {
+        type HasErrorType = String;
+    }
+}
+"#;
+    with_expanded_tcx(source, |tcx| {
+        let not_a_type = error(
+            E0782,
+            "expected a type, found a trait",
+            place_of(tcx, source, "HasErrorType"),
+        );
+        check_order::<StatementOnOtherKeyStage, ConsumerTraitAsKeyStage>(
+            tcx,
+            &[],
+            &not_a_type,
+            "[CGP-E063]",
+            "[CGP-E040]",
+        );
+    });
+}
+
+// Property: in `delegate_and_check_components!`, the error on a wrong key of a `type` statement is
+//   about the statement, and the error of the key's check is dropped.
+// Concern: both errors are at the key, and the stage of a check that names no component takes
+//   every `E0277` at a check.
+// Handled: the stage of the statement comes first, and tells the two by the message.
+#[test]
+fn a_wrong_key_of_a_type_statement_comes_before_its_check() {
+    let source = r#"
+use cgp::prelude::*;
+
+pub struct Label;
+
+pub struct App;
+
+delegate_and_check_components! {
+    App {
+        type Label = String;
+    }
+}
+"#;
+    with_expanded_tcx(source, |tcx| {
+        let key = last_place_of(tcx, source, "Label");
+        for (message, expected) in [
+            ("`Label` is not the key of an abstract type", "[CGP-E063]"),
+            (
+                "the trait bound `App: CanUseComponent<Label>` is not satisfied",
+                "dropped",
+            ),
+        ] {
+            check_order::<StatementOnOtherKeyStage, CheckOfNonComponentStage>(
+                tcx,
+                &[],
+                &error(E0277, message, key),
+                expected,
+                "[CGP-E062]",
+            );
+        }
     });
 }

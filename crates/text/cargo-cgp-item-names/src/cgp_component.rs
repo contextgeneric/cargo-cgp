@@ -71,3 +71,10 @@ pub const USE_CONTEXT_TYPE: &str = "UseContext";
 /// `#[cgp_type]` implements for each key that it declares. The `type` statement of a wiring table
 /// needs it.
 pub const IS_TYPE_COMPONENT_TRAIT: &str = "IsTypeComponent";
+
+/// The type (defined by [`CGP_COMPONENT_CRATE`]) around the key in the bound that a `type`
+/// statement writes. Its parameter needs [`IS_TYPE_COMPONENT_TRAIT`].
+pub const TYPE_KEY_TYPE: &str = "TypeKey";
+
+/// The end of the message that [`IS_TYPE_COMPONENT_TRAIT`] gives a type without it, after the type.
+pub const NOT_A_TYPE_KEY_TEXT: &str = " is not the key of an abstract type";

@@ -4,23 +4,27 @@ use std::cell::RefCell;
 
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_facts::{
-    ByteRangeReader, ByteRangeReaderComponent, ComponentKeyReader, ComponentKeyReaderComponent,
-    DefIdTypeProviderComponent, HasDefIdType, HasSpanType, HasTyType, ImportPathFinder,
-    ImportPathFinderComponent, ItemNamer, ItemNamerComponent, ProviderTraitFinder,
-    ProviderTraitFinderComponent, SourceTextReader, SourceTextReaderComponent,
-    SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer, TypeNamerComponent,
+    BoundType, ByteRangeReader, ByteRangeReaderComponent, ComponentKeyReader,
+    ComponentKeyReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, HasBoundTypeType, HasDefIdType, HasSpanType, HasTyType,
+    ImportPathFinder, ImportPathFinderComponent, ItemNamer, ItemNamerComponent, KeyedTraitFinder,
+    KeyedTraitFinderComponent, LifetimeTyPrinter, LifetimeTyPrinterComponent, ProviderTraitFinder,
+    ProviderTraitFinderComponent, ShortNameFinder, ShortNameFinderComponent, SourceTextReader,
+    SourceTextReaderComponent, SpanTypeProviderComponent, TyTypeProviderComponent, TypeNamer,
+    TypeNamerComponent,
 };
 use cargo_cgp_wiring_names::{
     AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
     ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent, EntryKey,
-    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasUsePlaceType, HidingCrateFinder,
-    HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent, KeyedConsumerFinder,
-    KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent, NameSlot,
-    NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder, NamedDefinitionFinderComponent,
-    OtherEntry, OtherEntryFinder, OtherEntryFinderComponent, ParamNameLister,
-    ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder, ProviderHeaderFinderComponent,
-    ProviderNameLister, ProviderNameListerComponent, RequirementPrinter,
-    RequirementPrinterComponent, ScopeReader, ScopeReaderComponent, UsePlace, UsePlaceFinder,
+    HasComponentType, HasNameSlotType, HasProviderHeaderType, HasStatementKeyType, HasUsePlaceType,
+    HidingCrateFinder, HidingCrateFinderComponent, ImportPathCounter, ImportPathCounterComponent,
+    KeyedConsumerFinder, KeyedConsumerFinderComponent, MarkedKeyReader, MarkedKeyReaderComponent,
+    NameSlot, NameSlotLister, NameSlotListerComponent, NamedDefinitionFinder,
+    NamedDefinitionFinderComponent, OtherEntry, OtherEntryFinder, OtherEntryFinderComponent,
+    ParamNameLister, ParamNameListerComponent, ProviderHeader, ProviderHeaderFinder,
+    ProviderHeaderFinderComponent, ProviderNameLister, ProviderNameListerComponent,
+    RequirementPrinter, RequirementPrinterComponent, ScopeReader, ScopeReaderComponent,
+    StatementKey, StatementKeyLister, StatementKeyListerComponent, UsePlace, UsePlaceFinder,
     UsePlaceFinderComponent, WrittenKeyReader, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
@@ -49,6 +53,10 @@ pub const GREETER: Trio = Trio {
 #[derive(Clone, Default, HasField)]
 pub struct NamesCx {
     pub slots: Vec<(At, NameSlot<NamesCx>)>,
+    /// The `type` statements, each by the place of its key.
+    pub statements: Vec<(At, StatementKey<NamesCx>)>,
+    /// The abstract types whose key has a short name.
+    pub short_names: Vec<BoundType<NamesCx>>,
     pub headers: Vec<(At, ProviderHeader<NamesCx>)>,
     /// The headers by the place of their trait's path.
     pub path_headers: Vec<(At, ProviderHeader<NamesCx>)>,
@@ -121,6 +129,67 @@ impl NameSlotLister for NamesCx {
     fn name_slots_at(&self, span: Span) -> Vec<NameSlot> {
         let slots = self.slots.iter().filter(|(at, _)| at.0 == span.0);
         slots.map(|(_, slot)| *slot).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = &'static str},
+    HasSpanType.{Span = At},
+    HasStatementKeyType.{open StatementKey},
+)]
+impl StatementKeyLister for NamesCx {
+    fn statement_keys_at(&self, span: Span) -> Vec<StatementKey> {
+        let keys = self.statements.iter().filter(|(at, _)| at.0 == span.0);
+        keys.map(|(_, key)| key.clone()).collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasBoundTypeType.{open BoundType})]
+impl ShortNameFinder for NamesCx {
+    fn short_names_called(&self, name: &str) -> Vec<BoundType> {
+        self.searches.borrow_mut().push(name.to_owned());
+        let of_name = self
+            .short_names
+            .iter()
+            .filter(|bound| last(bound.assoc) == name);
+        of_name.cloned().collect()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+impl KeyedTraitFinder {
+    fn provider_trait_keyed_by(&self, #[implicit] trios: &Vec<Trio>, key: Ty) -> Option<DefId> {
+        let trio = trios.iter().find(|trio| trio.marker == key)?;
+        Some(trio.provider_trait)
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ConsumerTraitFinder {
+    fn consumer_trait_of(
+        &self,
+        #[implicit] trios: &Vec<Trio>,
+        provider_did: DefId,
+        _skip: Option<DefId>,
+    ) -> Option<DefId> {
+        let trio = trios
+            .iter()
+            .find(|trio| trio.provider_trait == provider_did)?;
+        Some(trio.consumer)
+    }
+}
+
+/// Prints a type by its whole path.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl LifetimeTyPrinter {
+    fn print_ty_with_lifetimes(&self, ty: Ty) -> String {
+        ty.to_owned()
     }
 }
 
@@ -417,6 +486,10 @@ delegate_components! {
             ComponentKeyReaderComponent,
             SourceTextReaderComponent,
             ByteRangeReaderComponent,
+            ShortNameFinderComponent,
+            KeyedTraitFinderComponent,
+            ConsumerTraitFinderComponent,
+            LifetimeTyPrinterComponent,
         ]: AnswerFromLists,
     }
 }

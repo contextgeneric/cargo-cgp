@@ -1,31 +1,10 @@
-error[E0277]: `std::fmt::Error` is not the key of an abstract type
+error[E0277]: [CGP-E063] `std::fmt::Error` is not the key of an abstract type, but a `type` statement binds one
   --> src/main.rs:22:14
    |
 22 |         type Error = AppError;
-   |              ^^^^^ expected a key that `#[cgp_type]` generates
+   |              ^^^^^
    |
-   = help: the trait `IsTypeComponent` is not implemented for `std::fmt::Error`
-help: the following other types implement trait `IsTypeComponent`
-  --> $CGP/crates/core/cgp-error/src/traits/has_error_type.rs:10:1
-   |
-10 | #[cgp_type]
-   | ^^^^^^^^^^^ `ErrorTypeProviderComponent`
-   |
-  ::: $CGP/crates/extra/cgp-runtime/src/traits/has_runtime_type.rs:7:1
-   |
- 7 | #[cgp_type]
-   | ^^^^^^^^^^^ `RuntimeTypeProviderComponent`
-   |
-  ::: $CGP/crates/core/cgp-type/src/traits/has_type.rs:15:1
-   |
-15 | impl IsTypeComponent for TypeProviderComponent {}
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TypeProviderComponent`
-note: required by a bound in `TypeKey`
-  --> $CGP/crates/core/cgp-component/src/traits/is_type_component.rs:21:23
-   |
-21 | pub struct TypeKey<K: IsTypeComponent>(pub PhantomData<K>);
-   |                       ^^^^^^^^^^^^^^^ required by this bound in `TypeKey`
-   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: name the key of `HasErrorType` instead: `cgp::core::error::error_type_provider::Error`
 
 error[E0599]: [CGP-E003] missing wiring for `ErrorTypeProviderComponent` on `App`
   --> src/main.rs:33:17

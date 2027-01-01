@@ -20,4 +20,4 @@ pub use component::{
     consumer_provider_trait, is_component_marker, is_consumer_trait, is_provider_trait,
     marker_provider_trait, marker_to_consumer, provider_blanket_marker,
 };
-pub use key_module::{KeyModule, key_module, reexport_of_key};
+pub use key_module::{KeyModule, has_type_marker, key_module, reexport_of_key};

@@ -54,6 +54,30 @@ fn unambiguous_path_strip_reads_the_item_a_method_belongs_to() {
     );
 }
 
+// Property: the path of an abstract type's short name stays whole, from `cgp` and from the program,
+//   also where the names of the program are not known. The key behind it is shortened as before,
+//   and so is a type in another module.
+#[test]
+fn the_path_of_a_short_name_stays() {
+    for ambiguous in [AmbiguousNames::default(), AmbiguousNames::new([], [])] {
+        for path in [
+            "cgp::core::error::error_type_provider::Error",
+            "crate::types::error_detail_type_provider::ErrorDetail",
+        ] {
+            assert_eq!(strip_unambiguous_paths(path, &ambiguous), None, "{path}");
+        }
+        let key = "cgp::core::error::error_type_provider::ErrorTypeProviderComponent";
+        assert_eq!(
+            strip_unambiguous_paths(key, &ambiguous).as_deref(),
+            Some("ErrorTypeProviderComponent"),
+        );
+        assert_eq!(
+            strip_unambiguous_paths("cgp::core::error::Error", &ambiguous).as_deref(),
+            Some("Error"),
+        );
+    }
+}
+
 // Property: only identifier runs change: a lone identifier, a primitive, and a `>::Assoc` tail
 // stay.
 #[test]

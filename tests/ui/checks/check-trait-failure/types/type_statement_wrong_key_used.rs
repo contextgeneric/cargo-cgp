@@ -5,8 +5,8 @@
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
-//@quality: usability
-//@codes: CGP-E003 CGP-E101 CGP-E104 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E063 CGP-E101 CGP-E104 CGP-E113
 
 use std::fmt::Error;
 

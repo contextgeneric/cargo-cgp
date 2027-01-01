@@ -5,8 +5,8 @@
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 
-//@quality: usability
-//@codes: CGP-E040
+//@quality: acceptable
+//@codes: CGP-E063
 
 use std::error::Error;
 

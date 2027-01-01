@@ -6,15 +6,15 @@ use cargo_cgp_wiring_names::{
     MarkedKeyReaderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
     OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
-    UsePlaceFinderComponent, WrittenKeyReaderComponent,
+    StatementKeyListerComponent, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
     CompareEntries, CompareSourceFiles, CountPathsInModules, FindConsumerOfMarker, FindFirstUse,
     ListImplementors, PrintAsCompiler, ReadHeaderFromHir, ReadKeyFromSource, ReadMarkerImplBeside,
-    ReadOwnGenerics, ReadSlotsFromHir, ReadTextBeforeImpl, ReadUseItems, SearchDefiningCrate,
-    SearchDefinitions, SearchProviderTraits,
+    ReadOwnGenerics, ReadSlotsFromHir, ReadStatementBounds, ReadTextBeforeImpl, ReadUseItems,
+    SearchDefiningCrate, SearchDefinitions, SearchProviderTraits,
 };
 
 /// Answers the questions that `cargo-cgp-wiring-names` defines, each with a reader of this crate. A
@@ -24,6 +24,7 @@ pub struct WiringNameReaders;
 delegate_components! {
     WiringNameReaders {
         NameSlotListerComponent: ReadSlotsFromHir,
+        StatementKeyListerComponent: ReadStatementBounds,
         WrittenKeyReaderComponent: ReadKeyFromSource,
         OtherEntryFinderComponent: CompareEntries,
         ProviderHeaderFinderComponent: ReadHeaderFromHir,
