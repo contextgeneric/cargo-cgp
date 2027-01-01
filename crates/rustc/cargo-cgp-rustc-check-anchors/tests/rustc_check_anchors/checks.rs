@@ -1,6 +1,8 @@
 //! The requirement behind an entry of a check, and behind one that lists a provider.
 
-use cargo_cgp_rustc_check_anchors::{CheckEntry, ProviderCheck, check_entry_obligation};
+use cargo_cgp_rustc_check_anchors::{
+    CheckEntry, ProviderCheck, check_entry_obligation, provider_entry_obligation,
+};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_check_anchors::support::{entry, starts, with_program};
@@ -14,12 +16,18 @@ const CHECKS: &str = "
     #[cgp_component(Shower)]
     pub trait CanShow<T> { fn show(&self, value: &T); }
     pub struct Greets;
+    pub struct Shows;
     pub struct App;
     check_components! { App { GreeterComponent, ShowerComponent: [u8, (u8, u16)] } }
     check_components! {
         #[check_trait(CheckGreets)]
         #[check_providers(Greets)]
         App { GreeterComponent, WaverComponent }
+    }
+    check_components! {
+        #[check_trait(CheckShows)]
+        #[check_providers(Shows)]
+        App { ShowerComponent: [u8, u16] }
     }
 ";
 
@@ -76,5 +84,55 @@ fn an_entry_of_a_provider_starts_at_the_provider() {
         }
         let of_context = entry(program.cx.tcx, "__CheckApp", "GreeterComponent");
         assert_eq!(program.read::<ProviderCheck>(of_context, &[]), None);
+    });
+}
+
+// Property: of the entries of a provider at one place, the one whose whole bound the message names
+//   gives the obligation, with the context that it is for. A bound that no entry there has gives
+//   nothing (the postcondition of `provider_entry_obligation`).
+// Concern: two parameters of one component are two entries at one place, and the name of the
+//   component does not tell them apart.
+// Handled: the bound holds the parameter.
+#[test]
+fn the_whole_bound_chooses_the_entry_of_a_provider() {
+    with_program(CHECKS, |program| {
+        let tcx = program.cx.tcx;
+        let greets = entry(tcx, "CheckGreets", "GreeterComponent");
+        let [shows, other] = ["u8", "u16"].map(|param| entry(tcx, "CheckShows", param));
+        assert_eq!(shows, other, "both entries are at one place");
+        let of_context = entry(tcx, "__CheckApp", "GreeterComponent");
+        for (caret, provider, key, expected) in [
+            (
+                greets,
+                "Greets",
+                "GreeterComponent, App",
+                Some("Greeter<App>"),
+            ),
+            (greets, "Greets", "WaverComponent, App", Some("Waver<App>")),
+            (
+                shows,
+                "Shows",
+                "ShowerComponent, App, u8",
+                Some("Shower<App, u8>"),
+            ),
+            (
+                shows,
+                "Shows",
+                "ShowerComponent, App, u16",
+                Some("Shower<App, u16>"),
+            ),
+            (shows, "Shows", "ShowerComponent, App, u32", None),
+            (shows, "Shows", "ShowerComponent, App", None),
+            (shows, "Greets", "GreeterComponent, App", None),
+            (of_context, "Greets", "GreeterComponent, App", None),
+        ] {
+            let requirement = format!("{provider}: IsProviderFor<{key}>");
+            let found = with_forced_trimmed_paths!({
+                let found = provider_entry_obligation(tcx, caret, &requirement);
+                found.map(|(obligation, context)| (obligation.to_string(), context.to_string()))
+            });
+            let expected = expected.map(|bound| (format!("{provider}: {bound}"), "App".to_owned()));
+            assert_eq!(found, expected, "{requirement}");
+        }
     });
 }

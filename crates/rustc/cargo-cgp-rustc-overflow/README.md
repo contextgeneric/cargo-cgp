@@ -83,12 +83,12 @@ with_tcx(program, |tcx| {
 });
 ```
 
-At a check, the requirement is that of the entry. Anywhere else, it is the one that the compiler's
-message names, which `named_obligation` finds among the traits and the contexts of the program. A
-trait with parameters, or an instance of a generic context, also needs a method call at the caret to
-settle it. A walk that ends at a type with an error of its own shows that the overflow only follows
-from that error. A walk that finds a cause, such as a missing field, gives no reason for the
-overflow.
+At a check, the requirement is that of the entry, which the message chooses where a check lists
+providers. Anywhere else, it is the one that the compiler's message names, which `named_obligation`
+finds among the traits and the contexts of the program. A trait with parameters, or an instance of a
+generic context, also needs a method call at the caret to settle it. A walk that ends at a type with
+an error of its own shows that the overflow only follows from that error. A walk that finds a cause,
+such as a missing field, gives no reason for the overflow.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

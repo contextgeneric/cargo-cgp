@@ -2,7 +2,7 @@
 //! error.
 
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
-use cargo_cgp_rustc_check_anchors::check_entry_obligation;
+use cargo_cgp_rustc_check_anchors::{check_entry_obligation, provider_entry_obligation};
 use cargo_cgp_rustc_handle::{HasTcx, trait_name, trait_ref_outside_binder};
 use cargo_cgp_rustc_method_calls::{MethodCall, method_calls_at};
 use cargo_cgp_rustc_method_traits::traits_with_method;
@@ -24,8 +24,9 @@ pub trait CanExplainOverflow {
     /// The first of these that gives an obligation decides:
     ///
     /// 1. the `check_components!` entry at the caret
-    /// 2. the requirement itself ([`named_obligation()`]), at any use of a trait without parameters
-    /// 3. the method call at the caret, for a trait with parameters or an instance of a generic
+    /// 2. the `#[check_providers]` entry at the caret that the requirement names
+    /// 3. the requirement itself ([`named_obligation()`]), at any use of a trait without parameters
+    /// 4. the method call at the caret, for a trait with parameters or an instance of a generic
     ///    table, when its trait and its context are those of the requirement
     ///
     /// `None` when nothing says why, which has one of these causes:
@@ -45,11 +46,16 @@ pub trait CanExplainOverflow {
 impl<'tcx> OverflowExplainer {
     fn explain_overflow(&self, primary_span: Span, requirement: &str) -> Option<OverflowReason> {
         let tcx = self.tcx();
-        let obligation = check_entry_obligation(tcx, primary_span)
-            .or_else(|| named_obligation(tcx, requirement))
-            .or_else(|| call_obligation(tcx, primary_span, requirement))?;
-        // The context of a consumer trait is the type that implements it.
-        let context = trait_ref_outside_binder(tcx, obligation).self_ty();
+        // The context of a consumer trait or a blanket trait is the type that implements it.
+        let on_context = |obligation| {
+            let context = trait_ref_outside_binder(tcx, obligation).self_ty();
+            (obligation, context)
+        };
+        let (obligation, context) = check_entry_obligation(tcx, primary_span)
+            .map(on_context)
+            .or_else(|| provider_entry_obligation(tcx, primary_span, requirement))
+            .or_else(|| named_obligation(tcx, requirement).map(on_context))
+            .or_else(|| call_obligation(tcx, primary_span, requirement).map(on_context))?;
         self.walk_overflow(obligation, context)
     }
 }

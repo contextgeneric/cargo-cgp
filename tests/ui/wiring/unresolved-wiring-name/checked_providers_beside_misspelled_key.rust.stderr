@@ -1,54 +1,54 @@
 error[E0425]: cannot find type `WaverComponen` in this scope
-  --> src/main.rs:55:9
+  --> src/main.rs:54:9
    |
-55 |         WaverComponen: WaveHand,
+54 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `WaverComponent` defined here
-  --> src/main.rs:16:17
+  --> src/main.rs:15:17
    |
-16 | #[cgp_component(Waver)]
+15 | #[cgp_component(Waver)]
    |                 ^^^^^
 help: a struct with a similar name exists
    |
-55 |         WaverComponent: WaveHand,
+54 |         WaverComponent: WaveHand,
    |                      +
 help: you might be missing a type parameter
    |
-55 |         WaverComponen<WaverComponen>: WaveHand,
+54 |         WaverComponen<WaverComponen>: WaveHand,
    |                      +++++++++++++++
 
 error[E0425]: cannot find type `WaverComponen` in this scope
-  --> src/main.rs:55:9
+  --> src/main.rs:54:9
    |
-55 |         WaverComponen: WaveHand,
+54 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `WaverComponent` defined here
-  --> src/main.rs:16:17
+  --> src/main.rs:15:17
    |
-16 | #[cgp_component(Waver)]
+15 | #[cgp_component(Waver)]
    |                 ^^^^^
 help: a struct with a similar name exists
    |
-55 |         WaverComponent: WaveHand,
+54 |         WaverComponent: WaveHand,
    |                      +
 
 error[E0275]: overflow evaluating the requirement `GreetAndPart: IsProviderFor<ParterComponent, App>`
-  --> src/main.rs:62:23
+  --> src/main.rs:61:23
    |
-62 |     #[check_providers(GreetAndPart)]
+61 |     #[check_providers(GreetAndPart)]
    |                       ^^^^^^^^^^^^
    |
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:61:1
+  --> src/main.rs:60:1
    |
-61 | / check_components! {
-62 | |     #[check_providers(GreetAndPart)]
-63 | |     App {
-64 | |         GreeterComponent,
+60 | / check_components! {
+61 | |     #[check_providers(GreetAndPart)]
+62 | |     App {
+63 | |         GreeterComponent,
 ...  |
-67 | | }
+66 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

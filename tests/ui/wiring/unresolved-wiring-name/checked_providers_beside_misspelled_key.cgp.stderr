@@ -1,31 +1,12 @@
 error[E0425]: [CGP-E042] the wiring key `WaverComponen` names no component
-  --> src/main.rs:55:9
+  --> src/main.rs:54:9
    |
-55 |         WaverComponen: WaveHand,
+54 |         WaverComponen: WaveHand,
    |         ^^^^^^^^^^^^^
    |
 help: a component with a similar name exists
    |
-55 |         WaverComponent: WaveHand,
+54 |         WaverComponent: WaveHand,
    |                      +
 
-error[E0275]: overflow evaluating the requirement `GreetAndPart: IsProviderFor<ParterComponent, App>`
-  --> src/main.rs:62:23
-   |
-62 |     #[check_providers(GreetAndPart)]
-   |                       ^^^^^^^^^^^^
-   |
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:61:1
-   |
-61 | / check_components! {
-62 | |     #[check_providers(GreetAndPart)]
-63 | |     App {
-64 | |         GreeterComponent,
-...  |
-67 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-Some errors have detailed explanations: E0275, E0425.
-For more information about an error, try `rustc --explain E0275`.
+For more information about this error, try `rustc --explain E0425`.

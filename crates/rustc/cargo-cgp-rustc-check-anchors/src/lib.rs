@@ -15,4 +15,4 @@ mod provider_check;
 
 pub use check_failure::{CheckEntry, check_entry_obligation};
 pub use forward_entry::ForwardingEntry;
-pub use provider_check::ProviderCheck;
+pub use provider_check::{ProviderCheck, provider_entry_obligation};

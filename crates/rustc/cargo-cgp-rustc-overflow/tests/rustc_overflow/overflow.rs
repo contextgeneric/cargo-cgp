@@ -19,8 +19,8 @@ use rustc_middle::ty::print::with_no_trimmed_paths;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
 use rustc_span::Span;
 
-/// A context whose walk names the requirement from which it starts as one that grows. A walk from
-/// `CanWave` ends without a cut.
+/// A context whose walk names the requirement from which it starts as one that grows, with the
+/// context where that is another type. A walk from `CanWave` ends without a cut.
 #[derive(HasField)]
 struct StartCx<'tcx> {
     tcx: TyCtxt<'tcx>,
@@ -49,9 +49,12 @@ impl<'tcx> WalkOverflow<'tcx> for StartCx<'tcx> {
     fn walk_overflow(
         &self,
         top: PolyTraitClause<'tcx>,
-        _context: Ty<'tcx>,
+        context: Ty<'tcx>,
     ) -> Option<OverflowReason> {
-        let start = with_no_trimmed_paths!(top.to_string());
+        let mut start = with_no_trimmed_paths!(top.to_string());
+        if top.skip_binder().self_ty() != context {
+            start = format!("{start} in {context}");
+        }
         (!start.contains("CanWave")).then(|| growing(&start))
     }
 }
@@ -111,6 +114,11 @@ const TABLES: &str = "
     delegate_components! { <T> Shop<T> { GreeterComponent: Provider } }
     pub struct Pointer(pub App);
     check_components! { App { GreeterComponent } }
+    check_components! {
+        #[check_trait(CheckProvider)]
+        #[check_providers(Provider)]
+        App { GreeterComponent, ShowerComponent: u8 }
+    }
     pub fn run(shop: &Shop<u8>, pointer: &Pointer) {
         shop.greet();
         pointer.show(&1u8);
@@ -141,9 +149,14 @@ fn check_in(
     });
 }
 
-/// The place of the entry of the check table.
+/// The place of the entry of the check of `App`.
 fn entry(tcx: TyCtxt<'_>) -> Span {
-    let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next();
+    first_entry(tcx, "__CheckApp")
+}
+
+/// The place of the first entry of the check trait `name`.
+fn first_entry(tcx: TyCtxt<'_>, name: &str) -> Span {
+    let check = tcx.all_impls(trait_named(tcx, name)).next();
     impl_self_ty_span(tcx, check.expect("the entry's impl")).expect("a place")
 }
 
@@ -163,6 +176,28 @@ fn an_entry_gives_its_own_requirement() {
     let expected = || Some(growing("App: CanGreet"));
     check(entry, "Other: CanWave", expected());
     check_in(TABLES, entry, "App: HasItemType", expected());
+}
+
+// Property: at an entry that lists a provider, the reason is that of the provider's obligation, in
+//   the wiring of the context that the entry checks. The message chooses among the entries.
+// Relies on: the postcondition of `provider_entry_obligation`, and its tests.
+#[test]
+fn an_entry_of_a_provider_gives_the_one_that_the_message_names() {
+    for (bound, expected) in [
+        (
+            "GreeterComponent, App",
+            Some("Provider: Greeter<App> in App"),
+        ),
+        (
+            "ShowerComponent, App, u8",
+            Some("Provider: Shower<App, u8> in App"),
+        ),
+        ("ShowerComponent, App, u16", None),
+    ] {
+        let requirement = format!("Provider: cgp::macro_prelude::IsProviderFor<{bound}>");
+        let place = |tcx: TyCtxt<'_>| first_entry(tcx, "CheckProvider");
+        check_in(TABLES, place, &requirement, expected.map(growing));
+    }
 }
 
 // Property: at a place that is no entry and no call, the reason is that of the requirement that
