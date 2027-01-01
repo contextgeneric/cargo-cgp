@@ -3,7 +3,7 @@
 
 use cargo_cgp_bounds::{
     BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,
-    DynTraitRecognizerComponent,
+    DynTraitRecognizerComponent, UseTypeReaderComponent,
 };
 use cargo_cgp_data::{
     DataBoundReaderComponent, FieldStepListerComponent, OnlyMethodNamerComponent,
@@ -38,7 +38,9 @@ use cargo_cgp_providers::{
     UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
-use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
+use cargo_cgp_rustc_bounds::{
+    PrintFoldedBound, ReadUseDynObligation, ReadUseTypeObligation, SearchAsDynImpl,
+};
 use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::DispatchReaders;
@@ -93,6 +95,7 @@ delegate_components! {
         BoundPrinterComponent: PrintFoldedBound,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
+        UseTypeReaderComponent: ReadUseTypeObligation,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
     }
 }
@@ -145,6 +148,7 @@ check_components! {
         BoundPrinterComponent,
         DynProviderReaderComponent,
         DynTraitRecognizerComponent,
+        UseTypeReaderComponent,
         DispatchedOwnerFinderComponent,
         AutoDispatchRecognizerComponent,
         UseContextRecognizerComponent,

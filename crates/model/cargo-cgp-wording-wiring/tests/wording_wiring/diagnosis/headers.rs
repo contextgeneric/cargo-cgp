@@ -362,3 +362,77 @@ fn redirect_lookup_provider_follows_through_to_consumer_header() {
         );
     }
 }
+
+/// The cause that `App` binds `Scalar` to a type without `Copy`.
+fn scalar_misses_copy() -> Cause {
+    one_path(
+        Leaf::AbstractTypeBound(AbstractTypeBound {
+            name: "Scalar".to_owned(),
+            trait_name: "HasScalarType".to_owned(),
+            context: "App".to_owned(),
+            ty: "String".to_owned(),
+            required: "Copy".to_owned(),
+            is_own_key: false,
+        }),
+        vec![consumer("HasScalarType", "App")],
+    )
+}
+
+const SCALAR_MISSES_COPY: &str = "the abstract type `Scalar` of `HasScalarType` is bound to \
+                                  `String` on `App`, but it requires `Copy`";
+
+// Property: a type that misses a bound of its abstract type, as the only cause, gives a check the
+//   headline `CGP-E006`, whatever form rustc's message has, and the note does not repeat it. A call
+//   keeps the code of its trait (the error-code catalog's `CGP-E006`).
+#[test]
+fn a_type_without_a_bound_is_the_headline_of_a_check_and_of_a_call() {
+    let resolved = cgp_resolved("App", &["HasScalarType"], vec![scalar_misses_copy()]);
+    for message in [
+        Some("the trait bound `String: Copy` is not satisfied"),
+        Some("`String` doesn't implement `Copy`"),
+        None,
+    ] {
+        let plan = plan_resolved(DiagKind::Check, message, &resolved, &empty_names());
+        let headline = format!("[CGP-E006] {SCALAR_MISSES_COPY}");
+        assert_eq!(plan.header, Some(headline), "{message:?}");
+        let note = &notes(&plan)[0];
+        assert!(note.starts_with("this is required"), "{note}");
+    }
+    let message = Some("no method named `scalar` found");
+    let call = plan_resolved(DiagKind::MethodNotFound, message, &resolved, &empty_names());
+    let headline = format!("[CGP-E001] {SCALAR_MISSES_COPY}");
+    assert_eq!(call.header, Some(headline));
+    let note = &notes(&call)[0];
+    assert!(note.starts_with("root cause: [CGP-E134]"), "{note}");
+}
+
+// Concern: a second mistake beside the bound could be lost behind a headline that states the bound
+//   alone, or behind rustc's message, which a trait such as `Add` words by itself.
+// Handled: the headline counts the causes, and the note lists both.
+#[test]
+fn a_second_cause_beside_a_type_without_a_bound_is_counted() {
+    let field = one_path(
+        field_leaf("name", "App", FieldIssue::Missing),
+        vec![consumer("HasScalarType", "App")],
+    );
+    let causes = vec![scalar_misses_copy(), field];
+    let resolved = cgp_resolved("App", &["HasScalarType"], causes);
+    for message in [
+        "the trait bound `String: Copy` is not satisfied",
+        "cannot add `String` to `String`",
+    ] {
+        let plan = plan_resolved(DiagKind::Check, Some(message), &resolved, &empty_names());
+        assert_eq!(
+            plan.header.as_deref(),
+            Some(
+                "[CGP-E001] the consumer trait `HasScalarType` is not implemented for context \
+                 `App`: 2 root causes"
+            )
+        );
+        let note = notes(&plan).join("\n");
+        assert!(
+            note.contains("[CGP-E134]") && note.contains("[CGP-E110]"),
+            "{note}"
+        );
+    }
+}

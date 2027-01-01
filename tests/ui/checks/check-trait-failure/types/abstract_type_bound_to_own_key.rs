@@ -6,7 +6,7 @@
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
 //@quality: acceptable
-//@codes: CGP-E101 CGP-E102 CGP-E117
+//@codes: CGP-E006 CGP-E101 CGP-E102 CGP-E134
 
 pub mod types {
     use cgp::prelude::*;

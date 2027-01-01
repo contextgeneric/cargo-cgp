@@ -209,3 +209,34 @@ fn a_field_of_another_type_is_a_mismatch_under_any_tag() {
     let named = cause("Symbol!(\"name\")", None);
     assert!(matches!(named, Some(Leaf::Field(_))), "{named:?}");
 }
+
+// Property: a bound on the type that a context binds an abstract type to is taken as that, and not
+//   as the ordinary bound that the last case would take. The same bound below another provider, and
+//   one on a part of the type, are ordinary ones.
+#[test]
+fn a_bound_of_an_abstract_type_comes_before_an_ordinary_one() {
+    let shop = "#[cgp_type]\n\
+                pub trait HasScalarType { type Scalar: Copy; }\n\
+                pub struct Give;\n\
+                pub struct App;";
+    let cause = |ty: &str, provider: &str| {
+        let parent = format!("{provider}, App");
+        cause_of(
+            shop,
+            Unmet::bound("Copy", ty).below("ScalarTypeProvider", &parent),
+        )
+    };
+    let bound = cause("String", "UseType<String>");
+    let is_abstract = matches!(
+        &bound,
+        Some(Leaf::AbstractTypeBound(cause)) if (&cause.name[..], &cause.ty[..]) == ("Scalar", "String")
+    );
+    assert!(is_abstract, "{bound:?}");
+    for (ty, provider) in [("String", "Give"), ("String", "UseType<Option<String>>")] {
+        let bound = cause(ty, provider);
+        assert!(
+            matches!(bound, Some(Leaf::Bound(_))),
+            "`{provider}`: {bound:?}"
+        );
+    }
+}

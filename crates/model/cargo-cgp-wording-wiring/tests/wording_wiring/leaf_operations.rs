@@ -2,7 +2,7 @@
 //! of two routes keeps, and the kinds that an operation leaves alone.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_bounds::UnboundedParameter;
+use cargo_cgp_bounds::{AbstractTypeBound, UnboundedParameter};
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
@@ -69,6 +69,14 @@ fn leaves_without_facts() -> Vec<Leaf> {
             trait_name: owned("CanGreet"),
             item: owned("run"),
             bound: some("Context: CanGreet"),
+        }),
+        Leaf::AbstractTypeBound(AbstractTypeBound {
+            name: owned("Scalar"),
+            trait_name: owned("HasScalarType"),
+            context: owned("App"),
+            ty: owned("String"),
+            required: owned("Copy"),
+            is_own_key: false,
         }),
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: owned("Circle"),
@@ -525,6 +533,7 @@ fn these_kinds_of_cause_get_no_help() {
     assert_eq!(
         kinds(&silent),
         [
+            "AbstractTypeBound",
             "FieldTypeMismatch",
             "FieldsAreOptional",
             "MissingDispatchEntry",

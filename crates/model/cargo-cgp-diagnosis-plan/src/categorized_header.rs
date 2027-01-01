@@ -10,7 +10,7 @@ use cargo_cgp_rewrite::RewriteTraitBound;
 use cargo_cgp_signals::{ParsedTraitBound, parse_trait_bound, required_impl_in_text};
 use cgp::prelude::*;
 
-use crate::code::{ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
+use crate::code::{ABSTRACT_TYPE_BOUND, ABSTRACT_TYPE_MISMATCH, FIELD_TYPE_MISMATCH};
 use crate::failure_class::{CanWordFailureClass, ConsumerHeader};
 use crate::mismatch_leaf::{assoc_mismatch_leaf, mismatch_leaf, variant_mismatch_leaf};
 
@@ -56,19 +56,19 @@ impl Header {
     }
 }
 
-/// The class headline for a resolved failure, coded `[CGP-Exxx]`, or `None` when the original
-/// main message is not an identified CGP error class and must be kept (an ordinary bound such as
+/// The class headline for a resolved failure, coded `[CGP-Exxx]`, or `None` when the original main
+/// message is not an identified CGP error class and must be kept (an ordinary bound such as
 /// `f64: Eq` the solver already descended to). A projection mismatch ([`DiagKind::TypeMismatch`])
 /// is the `[CGP-E004]` field class when the resolver traced it to a field, through a `HasField`
 /// projection or an owned read's `ValueGetter` projection. Any other associated type gives the
-/// `[CGP-E005]` abstract-type class. Each is worded as its mismatch cause and reported as the leaf
-/// it states, so its note drops the now redundant lead. Every other
-/// class is worded from the typed resolution, whose anchor decides it: the provider class for a
-/// `#[check_providers]` entry or a provider's own method called directly, the consumer class for a
-/// CGP consumer trait, and the plain-trait class for any other trait, whatever bound rustc's own
-/// headline stopped on.
+/// `[CGP-E005]` abstract-type class. An unmet bound of an abstract type that is the only cause
+/// gives the `[CGP-E006]` class. Each is worded as its cause and reported as the leaf it states, so
+/// its note drops the now redundant lead. Every other class is worded from the typed resolution,
+/// whose anchor decides it: the provider class for a `#[check_providers]` entry or a provider's own
+/// method called directly, the consumer class for a CGP consumer trait, and the plain-trait class
+/// for any other trait, whatever bound rustc's own headline stopped on.
 #[cgp_fn]
-#[uses(TypeMismatchHeader, BoundTextHeader, ConsumerHeader)]
+#[uses(TypeMismatchHeader, TypeBoundHeader, BoundTextHeader, ConsumerHeader)]
 pub fn categorized_header(
     &self,
     kind: DiagKind,
@@ -91,6 +91,13 @@ pub fn categorized_header(
     // opaque, so name the consumer trait that could not be implemented instead.
     if kind == DiagKind::TypeMismatch {
         return Header::rewritten(self.consumer_header(resolved));
+    }
+    // rustc's message can have any form here, since a trait such as `Debug` words its own, so the
+    // cause decides before the text is read.
+    if kind == DiagKind::Check
+        && let Some(header) = self.type_bound_header(resolved)
+    {
+        return header;
     }
     if let Some(text) = main_message
         && let Some(parsed) = parse_trait_bound(text)
@@ -148,6 +155,27 @@ pub fn type_mismatch_header(&self, resolved: &Resolved) -> Option<Header> {
         });
     }
     None
+}
+
+/// The headline of a failure where a type misses a bound of the abstract type that it is bound to,
+/// or `None` when no cause is one. Beside another cause, a second bound of the type included, the
+/// headline is that of the failing trait, since rustc's message is about one cause alone.
+#[cgp_fn]
+#[uses(CanDescribeCause<Leaf>, ConsumerHeader)]
+pub fn type_bound_header(&self, resolved: &Resolved) -> Option<Header> {
+    let mut leaves = resolved.causes.iter().map(|cause| &cause.leaf);
+    let leaf = leaves.find(|leaf| matches!(leaf, Leaf::AbstractTypeBound(_)))?;
+    if resolved.causes.len() > 1 {
+        return Some(Header::rewritten(self.consumer_header(resolved)));
+    }
+    Some(Header {
+        text: Some(format!(
+            "[{ABSTRACT_TYPE_BOUND}] {}",
+            self.describe_cause(leaf)
+        )),
+        states_leaf: Some(leaf.clone()),
+        declined: None,
+    })
 }
 
 /// The headline of a failure whose main message `text` is the trait bound `parsed`, with the

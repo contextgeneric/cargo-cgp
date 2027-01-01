@@ -2,8 +2,9 @@
 //! and of resolved failure.
 
 use cargo_cgp_bounds::{
-    AssocTypeMismatch, Bound, DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter,
-    HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter, UnboundedParameter,
+    AbstractTypeBound, AssocTypeMismatch, Bound, DescribeAbstractTypeBound,
+    DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter, HelpAssocTypeMismatch,
+    HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
 use cargo_cgp_cause::{
     AnswerNo, CauseDescriberComponent, CauseGrouperComponent, CauseHelperComponent,
@@ -120,6 +121,7 @@ delegate_components! {
         @CauseDescriberComponent.WiringWithoutProviderFor: DescribeWiringWithoutProviderFor,
         @CauseDescriberComponent.UnboundedParameter: DescribeUnboundedParameter,
         @CauseDescriberComponent.AssocTypeMismatch: DescribeAssocTypeMismatch,
+        @CauseDescriberComponent.AbstractTypeBound: DescribeAbstractTypeBound,
         @CauseDescriberComponent.Bound: DescribeBound,
         @CauseDescriberComponent.FieldAlreadySet: DescribeFieldAlreadySet,
         @CauseDescriberComponent.FieldsNotSet: DescribeFieldsNotSet,
@@ -159,6 +161,7 @@ delegate_components! {
             FieldTypeMismatch,
             MissingDispatchEntry,
             ProviderForOtherArguments,
+            AbstractTypeBound,
             VariantAlreadyExtracted,
             FieldsAreOptional,
             VariantsNotExtracted,
@@ -182,6 +185,7 @@ delegate_components! {
             WiringWithoutProviderFor,
             UnboundedParameter,
             AssocTypeMismatch,
+            AbstractTypeBound,
             Bound,
             FieldAlreadySet,
             FieldsNotSet,
@@ -219,6 +223,7 @@ delegate_components! {
             MissingDispatchEntry,
             ProviderForOtherArguments,
             UnboundedParameter,
+            AbstractTypeBound,
             VariantAlreadyExtracted,
             FieldsAreOptional,
             VariantsNotExtracted,
@@ -257,6 +262,7 @@ delegate_components! {
             MissingDispatchEntry,
             ProviderForOtherArguments,
             UnboundedParameter,
+            AbstractTypeBound,
             VariantAlreadyExtracted,
             FieldsAreOptional,
             VariantsNotExtracted,
@@ -297,6 +303,7 @@ delegate_components! {
             WiringWithoutProviderFor,
             UnboundedParameter,
             AssocTypeMismatch,
+            AbstractTypeBound,
             Bound,
             VariantTypeMismatch,
             DataTraitUnimplemented,

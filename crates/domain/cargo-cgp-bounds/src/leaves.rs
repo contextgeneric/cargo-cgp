@@ -1,5 +1,5 @@
 //! Causes in a bound: an ordinary one that fails, one that a type parameter lacks, or an associated
-//! type that is another type than the required one.
+//! type that is another type than the required one or that misses a bound.
 
 use cgp::prelude::*;
 
@@ -13,6 +13,8 @@ pub enum BoundLeaf {
     UnboundedParameter(UnboundedParameter),
     /// An associated type that is another type than the required one.
     AssocTypeMismatch(AssocTypeMismatch),
+    /// An abstract type that is bound to a type without a bound that it asks for.
+    AbstractTypeBound(AbstractTypeBound),
     /// Any other terminal unmet bound.
     Bound(Bound),
 }
@@ -75,6 +77,29 @@ pub struct AssocTypeMismatch {
     /// What gives the type when the projection sits below a dispatch walk's step, for the `help`
     /// that every variant takes the first variant's type. It is not part of the leaf's identity.
     pub dispatch: Option<DispatchMismatchOwner>,
+}
+
+/// An abstract type that the context binds to a type without one of the bounds that the trait of
+/// the abstract type asks for, such as `String` for `type Scalar: Copy`. The compiler names that
+/// type and the bound alone, and neither the abstract type nor the context. Each bound that the
+/// type misses is a cause of its own. The emitter words a cause that stands alone as a `[CGP-E006]`
+/// main message.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct AbstractTypeBound {
+    /// The abstract type's name, e.g. `Scalar`.
+    pub name: String,
+    /// The trait that declares it, with the arguments of the failing lookup, e.g. `HasScalarType`
+    /// or `HasLabelType<u32>`.
+    pub trait_name: String,
+    /// The context that binds the type, e.g. `App`.
+    pub context: String,
+    /// The type that the context binds it to, e.g. `String`.
+    pub ty: String,
+    /// The bound that the type misses, e.g. `Copy` or `From<f64>`.
+    pub required: String,
+    /// Whether `ty` is the key of the abstract type itself. A statement `type Scalar = Scalar;`
+    /// gives that, where only the key's short name is in scope.
+    pub is_own_key: bool,
 }
 
 /// Any other terminal unmet bound: an ordinary trait bound such as `f64: Eq`, or a trait

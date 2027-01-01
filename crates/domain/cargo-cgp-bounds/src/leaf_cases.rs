@@ -8,7 +8,8 @@ use cgp::core::field::impls::CanUpcast;
 use cgp::prelude::*;
 
 use crate::{
-    AssocTypeMismatch, BoundLeaf, CanNameAssocTypeMismatch, CanNameOrdinaryBound, CanPrintBound,
+    AssocTypeMismatch, BoundLeaf, CanNameAbstractTypeBound, CanNameAssocTypeMismatch,
+    CanNameOrdinaryBound, CanPrintBound,
 };
 
 /// Takes the mismatch of an associated type, and leaves one on `HasField`, whose `Value` is the
@@ -72,6 +73,32 @@ where
             trait_name: self.print_bound_trait(bound),
             ..self.assoc_type_mismatch(mismatch?, parent)
         });
+        Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
+    }
+}
+
+/// Takes a bound that an abstract type requires of the type that a context binds it to. The case of
+/// an ordinary bound would take it too, so this one comes before it.
+#[cgp_impl(new ClassifyAbstractTypeBound)]
+#[uses(CanNameAbstractTypeBound)]
+#[use_type(
+    HasLeafType.Leaf,
+    HasTyType.Ty,
+    HasTraitRefType.TraitRef,
+    HasProjectionMismatchType.ProjectionMismatch,
+)]
+impl LeafCaseClassifier
+where
+    BoundLeaf: CanUpcast<Leaf>,
+{
+    fn classify_leaf_case(
+        &self,
+        bound: TraitRef,
+        _context: Ty,
+        parent: Option<TraitRef>,
+        _mismatch: Option<&ProjectionMismatch>,
+    ) -> Option<Claim<Leaf>> {
+        let cause = BoundLeaf::AbstractTypeBound(self.abstract_type_bound(bound, parent)?);
         Some(Claim::Take(cause.upcast(PhantomData::<Leaf>)))
     }
 }

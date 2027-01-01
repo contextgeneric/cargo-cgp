@@ -1,3 +1,4 @@
+pub mod abstract_type_bound;
 pub mod assoc_type;
 pub mod describe;
 pub mod fact_cx;

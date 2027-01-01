@@ -29,6 +29,11 @@ pub const FIELD_TYPE_MISMATCH: &str = "CGP-E004";
 /// The sibling of [`FIELD_TYPE_MISMATCH`].
 pub const ABSTRACT_TYPE_MISMATCH: &str = "CGP-E005";
 
+/// `CGP-E006`: an abstract type is bound to a type without one of the bounds that it asks for.
+/// Stamped on an `E0277` whose only cause is that bound. rustc names the type and the bound, and
+/// neither the abstract type nor the context that binds it.
+pub const ABSTRACT_TYPE_BOUND: &str = "CGP-E006";
+
 // Extensible data (`CGP-E050` to `CGP-E059`).
 
 /// `CGP-E050`: an extensible-data operation (a builder, an extractor, or a cast, such as

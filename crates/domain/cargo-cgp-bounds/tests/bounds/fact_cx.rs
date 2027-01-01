@@ -4,13 +4,17 @@ use cargo_cgp_bounds::{
     BoundPrinter, BoundPrinterComponent, DispatchedOwner, DispatchedOwnerFinder,
     DispatchedOwnerFinderComponent, DynProvider, DynProviderReader, DynProviderReaderComponent,
     DynTraitRecognizer, DynTraitRecognizerComponent, HasDispatchedOwnerType, HasDynProviderType,
+    HasUseTypeProviderType, UseTypeProvider, UseTypeReader, UseTypeReaderComponent,
 };
 use cargo_cgp_facts::{
-    AbstractTypeReader, AbstractTypeReaderComponent, ConsumerTraitFinder,
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType,
-    HasTyType, ItemNamer, ItemNamerComponent, ProjectionResolver, ProjectionResolverComponent,
-    SymbolDecoder, SymbolDecoderComponent, TraitNamer, TraitNamerComponent,
-    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyTypeProviderComponent,
+    AbstractTypeReader, AbstractTypeReaderComponent, BoundParts, BoundPartsReader,
+    BoundPartsReaderComponent, BoundType, BoundTypeFinder, BoundTypeFinderComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, HasBoundPartsType, HasBoundTypeType,
+    HasDefIdType, HasTraitRefType, HasTyType, ItemNamer, ItemNamerComponent, ProjectionResolver,
+    ProjectionResolverComponent, SymbolDecoder, SymbolDecoderComponent, TraitNamer,
+    TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyTypeProviderComponent,
 };
 use cargo_cgp_partial::{
     HasPartialReadType, Marker, PartialKind, PartialMembers, PartialRead, PartialReader,
@@ -33,6 +37,10 @@ pub enum TestTy {
     Index(usize),
     /// `UseDyn` over a tag, which is a name or, where there is none, a position.
     UseDyn(Option<&'static str>),
+    /// `UseType` over the struct of the name.
+    UseType(&'static str),
+    /// `UseType` over the key of the name.
+    UseTypeOfKey(&'static str),
 }
 
 /// An obligation of a test's program: a type, a trait, and the first argument of the trait.
@@ -60,6 +68,8 @@ pub struct TestFactCx {
     /// The traits whose obligations are the steps of a dispatch, each with what gives the type of
     /// the variant below it.
     pub steps: Vec<(&'static str, DispatchedOwner<TestFactCx>)>,
+    /// The arguments of a component after the context, for any obligation on `UseType`.
+    pub params: Vec<TestTy>,
 }
 
 /// The type `ty` as a message names it.
@@ -98,6 +108,85 @@ impl DynProviderReader {
             provider_trait: obligation.trait_name,
             tag: name.map_or(TestTy::Index(0), TestTy::Symbol),
             context: obligation.arg?,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasUseTypeProviderType.{open UseTypeProvider},
+)]
+impl UseTypeReader {
+    fn use_type_provider(
+        &self,
+        #[implicit] params: &Vec<TestTy>,
+        obligation: TraitRef,
+    ) -> Option<UseTypeProvider> {
+        let ty = match obligation.ty {
+            TestTy::UseType(name) => TestTy::Named(name),
+            TestTy::UseTypeOfKey(name) => TestTy::Key(name),
+            _ => return None,
+        };
+        Some(UseTypeProvider {
+            ty,
+            context: obligation.arg?,
+            params: params.clone(),
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasBoundPartsType.{open BoundParts},
+)]
+impl BoundPartsReader {
+    fn bound_parts(&self, bound: TraitRef) -> BoundParts {
+        BoundParts {
+            trait_did: bound.trait_name,
+            owner: bound.ty,
+        }
+    }
+}
+
+/// The key of a component is named after its provider trait.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ComponentKeyReader {
+    fn component_key_of(
+        &self,
+        #[implicit] components: &Vec<(&'static str, &'static str)>,
+        trait_did: DefId,
+    ) -> Option<Ty> {
+        let mut components = components.iter();
+        components
+            .any(|(provider_trait, _)| *provider_trait == trait_did)
+            .then_some(TestTy::Key(trait_did))
+    }
+}
+
+/// The associated type of a trait that declares an abstract type is `Given`.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasBoundTypeType.{open BoundType},
+)]
+impl BoundTypeFinder {
+    fn bound_type(
+        &self,
+        #[implicit] abstract_types: &Vec<(&'static str, TestTy)>,
+        key: Ty,
+    ) -> Option<BoundType> {
+        let found = abstract_types.iter().find(|(_, other)| *other == key);
+        found.map(|&(consumer, _)| BoundType {
+            consumer,
+            assoc: "Given",
+            short_name: None,
         })
     }
 }
@@ -262,6 +351,10 @@ delegate_components! {
             ProjectionResolverComponent,
             AbstractTypeReaderComponent,
             DispatchedOwnerFinderComponent,
+            UseTypeReaderComponent,
+            BoundPartsReaderComponent,
+            ComponentKeyReaderComponent,
+            BoundTypeFinderComponent,
         ]: AnswerFromLists,
     }
 }

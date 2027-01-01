@@ -11,6 +11,8 @@ extern crate rustc_span;
 
 mod dyn_field;
 mod printed_bound;
+mod use_type;
 
 pub use dyn_field::{ReadUseDynObligation, SearchAsDynImpl};
 pub use printed_bound::PrintFoldedBound;
+pub use use_type::ReadUseTypeObligation;

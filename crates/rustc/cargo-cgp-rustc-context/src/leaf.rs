@@ -2,7 +2,9 @@
 //! words, in the order in which the compiler's context asks them, and the causes that a requirement
 //! states by what its impl lacks.
 
-use cargo_cgp_bounds::{ClassifyAssocType, ClassifyOrdinaryBound, ClassifyRemainingMismatch};
+use cargo_cgp_bounds::{
+    ClassifyAbstractTypeBound, ClassifyAssocType, ClassifyOrdinaryBound, ClassifyRemainingMismatch,
+};
 use cargo_cgp_claim::FirstTake;
 use cargo_cgp_data::{ClassifyDataBound, ClassifyUnknownField, ClassifyUnsetField};
 use cargo_cgp_dispatch::ClassifyPayload;
@@ -39,7 +41,8 @@ delegate_components! {
             ClassifyRemainingMismatch,
             ClassifyPayload,
             ClassifySource,
-            // Any requirement that is left.
+            // A bound on the type that a context binds an abstract type to, then any that is left.
+            ClassifyAbstractTypeBound,
             ClassifyOrdinaryBound,
         ]>,
         OwnCauseFinderComponent: FindCopiedFieldNotCopy,

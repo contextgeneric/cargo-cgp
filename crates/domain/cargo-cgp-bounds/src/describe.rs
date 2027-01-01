@@ -4,8 +4,10 @@ use cargo_cgp_cause::{CauseDescriber, CauseDescriberComponent};
 use cargo_cgp_phrase::required_type;
 use cgp::prelude::*;
 
-use crate::code::{DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER};
-use crate::{AssocTypeMismatch, Bound, UnboundedParameter};
+use crate::code::{
+    DEP_ABSTRACT_TYPE_BOUND, DEP_ASSOC_TYPE_MISMATCH, DEP_ORDINARY_BOUND, DEP_UNBOUNDED_PARAMETER,
+};
+use crate::{AbstractTypeBound, AssocTypeMismatch, Bound, UnboundedParameter};
 
 /// What an associated type is called in a message: `abstract type` when it belongs to a CGP
 /// abstract-type component (a context *chooses* its concrete type by wiring), and `associated type`
@@ -52,6 +54,30 @@ impl CauseDescriber<AssocTypeMismatch> {
 
     fn cause_code(&self, _cause: &AssocTypeMismatch) -> &'static str {
         DEP_ASSOC_TYPE_MISMATCH
+    }
+}
+
+/// Words an abstract type by the type that it is bound to and the bound that this one misses.
+#[cgp_impl(new DescribeAbstractTypeBound)]
+impl CauseDescriber<AbstractTypeBound> {
+    fn describe_cause(&self, cause: &AbstractTypeBound) -> String {
+        let AbstractTypeBound {
+            name,
+            trait_name,
+            context,
+            ty,
+            required,
+            is_own_key,
+        } = cause;
+        let own = if *is_own_key { "its own key " } else { "" };
+        format!(
+            "the abstract type `{name}` of `{trait_name}` is bound to {own}`{ty}` on `{context}`, \
+             but it requires `{required}`"
+        )
+    }
+
+    fn cause_code(&self, _cause: &AbstractTypeBound) -> &'static str {
+        DEP_ABSTRACT_TYPE_BOUND
     }
 }
 
