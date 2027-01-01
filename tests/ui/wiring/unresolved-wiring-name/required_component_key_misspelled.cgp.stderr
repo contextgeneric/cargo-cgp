@@ -1,0 +1,21 @@
+error[E0425]: [CGP-E042] the wiring key `WaverComponen` names no component
+  --> src/main.rs:41:9
+   |
+41 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^
+   |
+help: a component with a similar name exists
+   |
+41 |         WaverComponent: WaveHand,
+   |                      +
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `App` never resolves, because the lookup leads back to itself
+  --> src/main.rs:47:9
+   |
+47 |     App.greet();
+   |         ^^^^^
+   |
+   = help: wire the component to a provider that does not require the consumer trait it provides
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

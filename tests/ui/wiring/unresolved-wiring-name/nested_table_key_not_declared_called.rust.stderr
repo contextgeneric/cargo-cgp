@@ -1,0 +1,25 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:46:13
+   |
+46 |             Missing: ShowAny,
+   |             ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+46 |             Missing<Missing>: ShowAny,
+   |                    +++++++++
+
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:46:13
+   |
+46 |             Missing: ShowAny,
+   |             ^^^^^^^ not found in this scope
+
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:53:9
+   |
+53 |     App.greet();
+   |         ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

@@ -1,0 +1,21 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:31:9
+   |
+31 |         Missing: ShowNested,
+   |         ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+31 |         Missing<Missing>: ShowNested,
+   |                +++++++++
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanShow<u8>` on context `App` never resolves, because the lookup leads back to itself
+  --> src/main.rs:36:9
+   |
+36 |     App.show(&1u8);
+   |         ^^^^
+   |
+   = help: wire the component to a provider that does not require the consumer trait it provides
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

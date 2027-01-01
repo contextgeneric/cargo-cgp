@@ -1,0 +1,7 @@
+error[E0275]: overflow evaluating the requirement `App: second::CanGreet`
+  --> src/main.rs:50:9
+   |
+50 |     App.greet();
+   |         ^^^^^
+
+For more information about this error, try `rustc --explain E0275`.
