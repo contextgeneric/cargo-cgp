@@ -1,35 +1,35 @@
 error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
-  --> src/main.rs:51:27
+  --> src/main.rs:52:27
    |
-51 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
+52 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
    |                           ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `std::error::Error` is not implemented for `ConfigError`
-  --> src/main.rs:40:1
+  --> src/main.rs:41:1
    |
-40 | pub struct ConfigError {
+41 | pub struct ConfigError {
    | ^^^^^^^^^^^^^^^^^^^^^^
 note: required for `Traced<ConfigError>` to implement `std::error::Error`
-  --> src/main.rs:37:16
+  --> src/main.rs:38:16
    |
-37 | impl<E: Error> Error for Traced<E> {}
+38 | impl<E: Error> Error for Traced<E> {}
    |         -----  ^^^^^     ^^^^^^^^^
    |         |
    |         unsatisfied trait bound introduced here
    = note: required for `Traced<ConfigError>` to implement `ErrorImplKind`
 note: required for `RaiseByKind` to implement `IsProviderFor<ErrorRaiserComponent, App, Traced<ConfigError>>`
-  --> src/main.rs:20:1
+  --> src/main.rs:21:1
    |
-20 | #[cgp_impl(new RaiseByKind)]
+21 | #[cgp_impl(new RaiseByKind)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-21 | #[use_type(HasErrorType.{Error = String})]
-22 | impl<E: ErrorImplKind> ErrorRaiser<E> {
+22 | #[use_type(HasErrorType.{Error = String})]
+23 | impl<E: ErrorImplKind> ErrorRaiser<E> {
    |         ------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ErrorRaiserComponent, Traced<ConfigError>>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:51:1
+  --> src/main.rs:52:1
    |
-51 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
+52 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -3,9 +3,8 @@
 //!
 //! `ClassifyKind` implements `Classifier<E>` for every `E: ErrorImplKind`, and `App` wires it.
 //! `Traced<E>` implements `Error` where `E: Error`, and `Box<E>` and `&E` do so too.
-//! `ConfigError` does not. So the cause names `ConfigError`, the type that the program can
-//! change, and not the one around it, which has its impl already. The three entries have this one
-//! cause, so they share one error.
+//! `ConfigError` does not implement it. The cause names `ConfigError`, since the types around it
+//! have their impls already. The three entries have this one cause, so they share one error.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

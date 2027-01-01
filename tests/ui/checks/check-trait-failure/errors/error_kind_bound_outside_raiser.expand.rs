@@ -3,8 +3,8 @@
 //!
 //! `ClassifyKind` implements `Classifier<E>` for every `E: ErrorImplKind`, and `App` wires it.
 //! The check of `ClassifierComponent: ConfigError` fails at that bound. The headline says that
-//! `ConfigError` has no error kind, since it does not implement `Error`, as it does below an error
-//! raiser. The `help` asks for that impl. None speaks of a raiser, since none takes the error.
+//! `ConfigError` has no error kind, as it would below an error raiser, and the `help` asks for
+//! an impl of `Error`. No `help` is about a raiser, since none takes the error.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

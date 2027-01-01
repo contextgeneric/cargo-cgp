@@ -1,105 +1,105 @@
 error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
-  --> src/main.rs:57:13
+  --> src/main.rs:56:13
    |
-57 |             Traced<ConfigError>,
+56 |             Traced<ConfigError>,
    |             ^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `std::error::Error` is not implemented for `ConfigError`
-  --> src/main.rs:44:1
+  --> src/main.rs:43:1
    |
-44 | pub struct ConfigError {
+43 | pub struct ConfigError {
    | ^^^^^^^^^^^^^^^^^^^^^^
 note: required for `Traced<ConfigError>` to implement `std::error::Error`
-  --> src/main.rs:41:16
+  --> src/main.rs:40:16
    |
-41 | impl<E: Error> Error for Traced<E> {}
+40 | impl<E: Error> Error for Traced<E> {}
    |         -----  ^^^^^     ^^^^^^^^^
    |         |
    |         unsatisfied trait bound introduced here
    = note: required for `Traced<ConfigError>` to implement `ErrorImplKind`
 note: required for `ClassifyKind` to implement `IsProviderFor<ClassifierComponent, App, Traced<ConfigError>>`
-  --> src/main.rs:25:1
+  --> src/main.rs:24:1
    |
-25 | #[cgp_impl(new ClassifyKind)]
+24 | #[cgp_impl(new ClassifyKind)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-26 | impl<E: ErrorImplKind> Classifier<E> {
+25 | impl<E: ErrorImplKind> Classifier<E> {
    |         ------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ClassifierComponent, Traced<ConfigError>>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:54:1
+  --> src/main.rs:53:1
    |
-54 | / check_components! {
-55 | |     App {
-56 | |         ClassifierComponent: [
-57 | |             Traced<ConfigError>,
+53 | / check_components! {
+54 | |     App {
+55 | |         ClassifierComponent: [
+56 | |             Traced<ConfigError>,
 ...  |
-62 | | }
+61 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
+  --> src/main.rs:57:13
+   |
+57 |             Box<ConfigError>,
+   |             ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `std::error::Error` is not implemented for `ConfigError`
+  --> src/main.rs:43:1
+   |
+43 | pub struct ConfigError {
+   | ^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `Box<ConfigError>` to implement `std::error::Error`
+   = note: required for `Box<ConfigError>` to implement `ErrorImplKind`
+note: required for `ClassifyKind` to implement `IsProviderFor<ClassifierComponent, App, Box<ConfigError>>`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new ClassifyKind)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | impl<E: ErrorImplKind> Classifier<E> {
+   |         ------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<ClassifierComponent, Box<ConfigError>>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:53:1
+   |
+53 | / check_components! {
+54 | |     App {
+55 | |         ClassifierComponent: [
+56 | |             Traced<ConfigError>,
+...  |
+61 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
   --> src/main.rs:58:13
    |
-58 |             Box<ConfigError>,
-   |             ^^^^^^^^^^^^^^^^ unsatisfied trait bound
-   |
-help: the trait `std::error::Error` is not implemented for `ConfigError`
-  --> src/main.rs:44:1
-   |
-44 | pub struct ConfigError {
-   | ^^^^^^^^^^^^^^^^^^^^^^
-   = note: required for `Box<ConfigError>` to implement `std::error::Error`
-   = note: required for `Box<ConfigError>` to implement `ErrorImplKind`
-note: required for `ClassifyKind` to implement `IsProviderFor<ClassifierComponent, App, Box<ConfigError>>`
-  --> src/main.rs:25:1
-   |
-25 | #[cgp_impl(new ClassifyKind)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-26 | impl<E: ErrorImplKind> Classifier<E> {
-   |         ------------- unsatisfied trait bound introduced here
-   = note: required for `App` to implement `CanUseComponent<ClassifierComponent, Box<ConfigError>>`
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:54:1
-   |
-54 | / check_components! {
-55 | |     App {
-56 | |         ClassifierComponent: [
-57 | |             Traced<ConfigError>,
-...  |
-62 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
-
-error[E0277]: the trait bound `ConfigError: std::error::Error` is not satisfied
-  --> src/main.rs:59:13
-   |
-59 |             &'static ConfigError,
+58 |             &'static ConfigError,
    |             ^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
    |
 help: the trait `std::error::Error` is not implemented for `ConfigError`
-  --> src/main.rs:44:1
+  --> src/main.rs:43:1
    |
-44 | pub struct ConfigError {
+43 | pub struct ConfigError {
    | ^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `&'static ConfigError` to implement `std::error::Error`
    = note: required for `&'static ConfigError` to implement `ErrorImplKind`
 note: required for `ClassifyKind` to implement `IsProviderFor<ClassifierComponent, App, &'static ConfigError>`
-  --> src/main.rs:25:1
+  --> src/main.rs:24:1
    |
-25 | #[cgp_impl(new ClassifyKind)]
+24 | #[cgp_impl(new ClassifyKind)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-26 | impl<E: ErrorImplKind> Classifier<E> {
+25 | impl<E: ErrorImplKind> Classifier<E> {
    |         ------------- unsatisfied trait bound introduced here
    = note: required for `App` to implement `CanUseComponent<ClassifierComponent, &'static ConfigError>`
 note: required by a bound in `__CheckApp`
-  --> src/main.rs:54:1
+  --> src/main.rs:53:1
    |
-54 | / check_components! {
-55 | |     App {
-56 | |         ClassifierComponent: [
-57 | |             Traced<ConfigError>,
+53 | / check_components! {
+54 | |     App {
+55 | |         ClassifierComponent: [
+56 | |             Traced<ConfigError>,
 ...  |
-62 | | }
+61 | | }
    | |_^ required by this bound in `__CheckApp`
    = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
 

@@ -48,7 +48,7 @@ impl<'tcx> TypeWithoutErrorFinder {
         let asks =
             |ty, trait_did| ty::Binder::dummy(ty::TraitRef::new(tcx, trait_did, [ty])).upcast(tcx);
         let mut found = source;
-        // An impl can require the trait of a larger type than its own, so the steps are counted.
+        // An impl can require the trait of a larger type than its own, so the steps are limited.
         for _ in 0..MAX_ERROR_IMPLS {
             let required = impl_where_obligations(tcx, asks(found, error)).unwrap_or_default();
             let unmet: Vec<_> = required
@@ -68,7 +68,7 @@ impl<'tcx> TypeWithoutErrorFinder {
     }
 }
 
-/// How many impls [`FollowErrorImpls`] goes through, which no type that a person writes comes near.
+/// The most impls that [`FollowErrorImpls`] follows. A type that a person writes needs far fewer.
 const MAX_ERROR_IMPLS: usize = 32;
 
 /// Recognizes the trait by its definition, and reads its arguments.

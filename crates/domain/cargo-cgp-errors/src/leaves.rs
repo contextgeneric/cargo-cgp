@@ -1,4 +1,4 @@
-//! Causes in a source error, as one that an error raiser takes.
+//! Causes in a source error, such as one that an error raiser takes.
 
 use cgp::prelude::*;
 
@@ -12,8 +12,8 @@ pub enum ErrorLeaf {
     SourceWithoutErrorKind(SourceWithoutErrorKind),
 }
 
-/// A type that a provider or a function asks for its `ErrorImplKind`, as an error raiser does to
-/// dispatch on the kind, and that lacks one: it implements no `core::error::Error`, and its crate
+/// A type without the `ErrorImplKind` that a provider or a function asks for, as an error raiser
+/// does to dispatch on the kind. The type does not implement `core::error::Error`, and its crate
 /// declares no kind for it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, HasField)]
 pub struct SourceWithoutErrorKind {

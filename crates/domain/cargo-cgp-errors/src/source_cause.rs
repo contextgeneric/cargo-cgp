@@ -12,15 +12,17 @@ use crate::{
 /// The cause that `bound` is, where it asks a type for its error kind. `parent` is the obligation
 /// above it, and `context` the one that the failure is about.
 ///
-/// Postcondition: `None` where `bound` asks for another trait. Below the obligation of an error
-/// raiser, every type without a kind is the cause, for the context that the raiser serves, and the
-/// fix has the route of [`ErrorRoute`](crate::ErrorRoute) that the context's own wiring gives the
-/// raiser. Anywhere else, the cause is for `context` and has no route. Its type is then the one of
-/// [`CanFindTypeWithoutError`], such as `E` for a `Box<E>`, and it is `None` where that has no
-/// answer.
+/// Postcondition: `None` where `bound` asks for another trait. Otherwise, `parent` decides:
 ///
-/// The fix also says whether the program can implement `Error` for the type, which it has to define
-/// and for which no impl may be there yet, and which trait formats it, `Display` before `Debug`.
+/// - **An error raiser:** the cause names the whole type, for the context that the raiser serves.
+///   The fix has the [`ErrorRoute`](crate::ErrorRoute) that this context's wiring gives the raiser.
+/// - **Anything else:** the cause names the type that [`CanFindTypeWithoutError`] finds, such as
+///   `E` for a `Box<E>`, and it is `None` where that finds no type. It is for `context`, and its
+///   fix has no route.
+///
+/// The fix also says which trait formats the type, `Display` before `Debug`, and whether the
+/// program can implement `Error` for it. The program can where it defines the type and has no impl
+/// for it yet.
 ///
 /// Precondition: `bound` does not hold, and those of [`CanCheckFormat`] and [`CanRenderTy`].
 #[cgp_fn(CanNameSourceCause)]

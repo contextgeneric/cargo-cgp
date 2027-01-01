@@ -9,8 +9,8 @@ use cgp::prelude::*;
 
 use crate::{CanNameSourceCause, ErrorLeaf};
 
-/// Takes the requirement that a type has an error kind, as that of an error raiser on its source
-/// does.
+/// Takes the requirement that a type has an error kind, such as the one that an error raiser has on
+/// its source.
 ///
 /// Precondition: a case before this one takes a mismatch on such a requirement, since this one does
 /// not look at it.

@@ -1,7 +1,7 @@
 error[E0277]: [CGP-E001] `Traced<ConfigError>` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:51:27
+  --> src/main.rs:52:27
    |
-51 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
+52 | check_components! { App { ErrorRaiserComponent: Traced<ConfigError>, } }
    |                           ^^^^^^^^^^^^^^^^^^^^
    |
    = note: root cause: [CGP-E132] `Traced<ConfigError>` has no error kind: it does not implement `core::error::Error`

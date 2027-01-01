@@ -1,10 +1,11 @@
 #![feature(prelude_import)]
 //! An error raiser that takes a type which implements `Error` only when the type in it does.
 //!
-//! `RaiseByKind` needs the kind of its source, and `App` wires it for every source. The source
-//! `Traced<ConfigError>` has none, since `Traced<E>` implements `Error` where `E: Error`, and
-//! `ConfigError` does not. The `help` names another raiser for the source. None asks for an impl of
-//! `Error` for it, which would conflict with the one of `Traced<E>`.
+//! `RaiseByKind` needs the kind of its source, and `App` wires it for every source. `Traced<E>`
+//! implements `Error` where `E: Error`, and `ConfigError` does not implement it. So the source
+//! `Traced<ConfigError>` has no kind. The `help` is about another raiser for the source. No
+//! `help` asks for an impl of `Error` for it, since that impl would conflict with the one of
+//! `Traced<E>`.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;

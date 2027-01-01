@@ -40,8 +40,8 @@ delegate_components! {
             // The type of a field whose tag names none.
             ClassifyRemainingMismatch,
             ClassifyPayload,
-            // A bound on the type that a context binds an abstract type to, one on an error kind
-            // included, since the binding says where the type comes from.
+            // A bound on the type that a context binds an abstract type to. It comes before one on
+            // an error kind, since only its message names the abstract type.
             ClassifyAbstractTypeBound,
             ClassifySource,
             // Any that is left.

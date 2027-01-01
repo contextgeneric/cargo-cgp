@@ -1,11 +1,11 @@
 error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
-  --> src/main.rs:57:13
+  --> src/main.rs:56:13
    |
-57 |             Traced<ConfigError>,
+56 |             Traced<ConfigError>,
    |             ^^^^^^^^^^^^^^^^^^^
-58 |             Box<ConfigError>,
+57 |             Box<ConfigError>,
    |             ---------------- also required here
-59 |             &'static ConfigError,
+58 |             &'static ConfigError,
    |             -------------------- also required here
    |
    = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`

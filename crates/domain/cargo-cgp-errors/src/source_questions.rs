@@ -1,4 +1,4 @@
-//! The questions about a source error: whether it lacks a kind and because of which type, which
+//! The questions about a source error: whether it lacks a kind, which type causes that, which
 //! raiser takes it, and what formats it.
 
 use cargo_cgp_facts::{HasTraitRefType, HasTyType};
@@ -39,13 +39,14 @@ pub trait CanFindTypeWithoutKind {
 #[prefix(@cargo_cgp.errors in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
 pub trait CanFindTypeWithoutError {
-    /// The type that has to implement `core::error::Error` so that `source` does. An impl that is
-    /// there for `source` can require the trait of one other type, as that for a `Box<E>` does of
-    /// `E`. The answer is then the one for that type, and otherwise `source`.
+    /// The type that has to implement `core::error::Error` so that `source` does. Where no impl is
+    /// there for `source`, that is `source` itself. An impl can also require the trait of one other
+    /// type, as the impl for `Box<E>` requires it of `E`. The answer is then that for `E`.
     ///
     /// `None` where the impl has another unmet bound, or more than one, since no single type is to
-    /// blame. A bound on the size of a type does not count, since no program can meet it. Also
-    /// `None` where the other type declares an error kind of its own, which rules the trait out.
+    /// blame. A bound on the size of a type does not count, since no program can meet it. The
+    /// answer is also `None` where the other type declares an error kind of its own, which rules
+    /// the trait out.
     ///
     /// Precondition: `source` does not implement the trait, and that of [`CanCheckFormat`].
     fn type_without_error(&self, source: Ty) -> Option<Ty>;

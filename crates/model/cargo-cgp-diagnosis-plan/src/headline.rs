@@ -29,9 +29,9 @@ pub fn cause_headline(
     }
 }
 
-/// The sentence of each cause, in first-seen order, where causes with the same sentence give it
-/// once. Such causes differ in a fact that the sentence leaves out, such as the context that raises
-/// an error type, and a reader could not tell them apart.
+/// The distinct sentences of the causes, in first-seen order. Causes with the same sentence differ
+/// in a fact that it leaves out, such as the context that raises an error type, so a reader could
+/// not tell them apart.
 #[cgp_fn]
 #[uses(CanDescribeCause<Leaf>)]
 fn distinct_sentences(&self, causes: &[Cause<RealLeaf>]) -> Vec<String> {
