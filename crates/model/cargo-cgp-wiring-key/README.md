@@ -21,6 +21,8 @@ assert_ne!(component, path);
 assert!(is_typeable_key("@app.GreeterComponent"));
 // The compiler leaves out the lifetime that an entry would have to name.
 assert!(!is_typeable_key("@ItemEncoderComponent.&u64"));
+// The macros read the brackets of an array there as a list of keys.
+assert!(!is_typeable_key("@ItemEncoderComponent.[u8; 2]"));
 ```
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so

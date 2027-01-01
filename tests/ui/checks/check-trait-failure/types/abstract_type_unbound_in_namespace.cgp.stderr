@@ -35,6 +35,5 @@ error[E0277]: [CGP-E001] the abstract type `Label` of `HasLabelType<[u8; 2]>` is
              [CGP-E101] consumer trait impl `HasLabelType<[u8; 2]>` for context `Labels`
              └─ [CGP-E103] redirect lookup to `@LabelTypeProviderComponent` in `Labels`
                └─ [CGP-E113] the abstract type `Label` of `HasLabelType<[u8; 2]>` is not bound on `Labels`
-   = help: import `crate::label_type_provider::Label`, and write `type @Label.[u8; 2] = ..;` in the wiring of `Labels`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -3,7 +3,7 @@
 //!
 //! `App` joins the namespace that holds `HasUnitType`, and `Labels` opens `HasLabelType` and binds
 //! its type for `u32` alone. One check of `Labels` is for an array, which a path cannot hold as a
-//! segment, since the macro reads its brackets as a list.
+//! segment, since the macro reads its brackets as a list. That error therefore has no help.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
