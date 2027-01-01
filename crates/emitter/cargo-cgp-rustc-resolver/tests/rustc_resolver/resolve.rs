@@ -5,7 +5,6 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use cargo_cgp_cause::LeafTypeProviderComponent;
-use cargo_cgp_claim::Claim;
 use cargo_cgp_emitter::Resolution;
 use cargo_cgp_leaf::{ConsumerFailure, Leaf, RealLeaf, Resolved, ResolvedClass};
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
@@ -16,7 +15,7 @@ use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_trait_misuse::{CgpImplMisuses, MissingMarkerImpl};
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0119, E0271, E0275, E0277, E0308, E0599};
@@ -59,7 +58,7 @@ fn emitter() -> TestEmitter {
 }
 
 /// The answer on an overflow.
-type Explains = fn() -> Claim<WiringOverflow>;
+type Explains = fn() -> OverflowReason;
 
 /// Makes the diagnostic of a case for its caret.
 type Build<'a> = &'a dyn Fn(Span) -> DiagInner;
@@ -99,7 +98,7 @@ impl CanResolveFailure for &Answers {
 }
 
 impl CanExplainOverflow for &Answers {
-    fn explain_overflow(&self, _caret: Span, requirement: &str) -> Option<Claim<WiringOverflow>> {
+    fn explain_overflow(&self, _caret: Span, requirement: &str) -> Option<OverflowReason> {
         assert_eq!(requirement, "App: CanUseComponent<GreeterComponent>");
         self.overflow.map(|answer| answer())
     }
@@ -377,7 +376,7 @@ fn an_overflow_is_reworded_only_with_its_reason() {
     let build = |at| with_notes(error(E0275, OVERFLOW, at), &[check, limit, "another note"]);
 
     let answers = Answers {
-        overflow: Some(|| Claim::Take(WiringOverflow::Cycle { closing: None })),
+        overflow: Some(|| OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None })),
         ..Answers::default()
     };
     let (resolution, diag) = step(&answers, build);
@@ -390,17 +389,10 @@ fn an_overflow_is_reworded_only_with_its_reason() {
     assert_eq!(reworded.len(), 3, "{reworded:?}");
     assert_eq!(reworded[1], "another note");
 
-    let unexplained: [Option<Explains>; 2] = [None, Some(|| Claim::Drop)];
-    for overflow in unexplained {
-        let answers = Answers {
-            overflow,
-            ..Answers::default()
-        };
-        let (resolution, diag) = step(&answers, build);
-        assert!(matches!(
-            resolution,
-            Resolution::Declined { rewritten: false }
-        ));
-        assert_eq!(texts(&diag), [OVERFLOW, check, limit, "another note"]);
-    }
+    let (resolution, diag) = step(&Answers::default(), build);
+    assert!(matches!(
+        resolution,
+        Resolution::Declined { rewritten: false }
+    ));
+    assert_eq!(texts(&diag), [OVERFLOW, check, limit, "another note"]);
 }

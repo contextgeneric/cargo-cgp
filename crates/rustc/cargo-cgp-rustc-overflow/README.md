@@ -19,7 +19,6 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 use cargo_cgp_cause::LeafTypeProviderComponent;
-use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, ObligationTypeProviderComponent, TyTypeProviderComponent,
 };
@@ -31,7 +30,7 @@ use cargo_cgp_rustc_overflow::{
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
@@ -55,8 +54,8 @@ delegate_components! {
 }
 
 impl<'tcx> WalkOverflow<'tcx> for Loops<'tcx> {
-    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<WiringOverflow> {
-        Some(WiringOverflow::Cycle { closing: None })
+    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+        Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None }))
     }
 }
 
@@ -75,7 +74,8 @@ with_tcx(program, |tcx| {
     let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next().expect("the entry's impl");
     let entry = impl_self_ty_span(tcx, check).expect("the place of the entry");
     let reason = Loops { tcx }.explain_overflow(entry, "App: CanGreet");
-    assert_eq!(reason, Some(Claim::Take(WiringOverflow::Cycle { closing: None })));
+    let cycle = WiringOverflow::Cycle { closing: None };
+    assert_eq!(reason, Some(OverflowReason::NeverResolves(cycle)));
 });
 ```
 

@@ -5,7 +5,6 @@
 //! declines, the wiring-message rename and the overflow rewrite run as the fallback. Either way the
 //! emitter's final tail post-processes, de-duplicates, and buffers the result.
 
-use cargo_cgp_claim::Claim;
 use cargo_cgp_diagnosis_plan::{CauseSignature, PlanResolved};
 use cargo_cgp_emitter::{Resolution, ResolvedFailure, TransformedResolution};
 use cargo_cgp_item_names::{
@@ -26,7 +25,7 @@ use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
 use cargo_cgp_wiring_overflow::{
-    RewriteWiringOverflow, WiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
+    OverflowReason, RewriteWiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
@@ -96,7 +95,8 @@ pub fn resolve_or_rewrite(
     }
     // A wiring overflow is worded by why its lookup never resolves; one the walk does not explain
     // (it follows from an unresolved type, say) keeps rustc's wording.
-    let overflow = wiring_overflow(cx.as_ref(), diag);
+    let overflow =
+        overflow_reason(cx.as_ref(), diag).map(|OverflowReason::NeverResolves(overflow)| overflow);
     let mut rewritten =
         (diag.code != Some(E0275) || overflow.is_some()) && self.rewrite_diagnostic(diag);
     if let Some(overflow) = &overflow
@@ -251,15 +251,14 @@ pub fn transform_resolved(
     }
 }
 
-/// Why the `E0275` overflow `diag` never resolves, when walking the wiring of its check entry, or
-/// of the consumer-method call at its caret, shows it: a cycle, or a lookup that grows
-/// ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow the walk
-/// does not explain (one that follows from an unresolved type, say), which keeps rustc's
-/// wording.
-pub fn wiring_overflow(
+/// Why the compiler reports the `E0275` overflow `diag`, when walking the wiring of its check
+/// entry, or of the consumer-method call at its caret, shows it: a cycle, or a lookup that grows
+/// ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow the walk does not
+/// explain (one that follows from an unresolved type, say), which keeps rustc's wording.
+pub fn overflow_reason(
     cx: Option<&impl CanExplainOverflow>,
     diag: &DiagInner,
-) -> Option<WiringOverflow> {
+) -> Option<OverflowReason> {
     if diag.code != Some(E0275) {
         return None;
     }
@@ -267,10 +266,7 @@ pub fn wiring_overflow(
     let requirement = overflow_requirement_in_text(main_message_text(diag)?)?
         .split_once('`')?
         .0;
-    match cx?.explain_overflow(span, requirement)? {
-        Claim::Take(reason) => Some(reason),
-        Claim::Drop => None,
-    }
+    cx?.explain_overflow(span, requirement)
 }
 
 /// Rewrite every recognized CGP wiring message in `diag`, in place: the first fallback text pass
