@@ -1,6 +1,6 @@
 //! The modules that `#[cgp_type]` writes for a key, over keys of a program and of `cgp`.
 
-use cargo_cgp_rustc_components::{key_module, key_module_with};
+use cargo_cgp_rustc_components::{key_modules, key_modules_by_name};
 
 use crate::rustc_components::support::with_subject;
 
@@ -10,12 +10,12 @@ use crate::rustc_components::support::with_subject;
 fn check_module(items: &str, key: &str, expected: Option<(&str, &str, &str)>) {
     with_subject(items, &format!("Subject = {key}"), |cx, ty, _| {
         let key_did = ty.ty_adt_def().expect("the key is a struct").did();
-        let found = key_module(cx.tcx, key_did);
+        let found = key_modules(cx.tcx, key_did);
         let names = found.map(|own| {
             let name = |item| cx.tcx.item_name(item).to_string();
             (
                 name(own.private_module),
-                name(own.module),
+                name(own.public_module),
                 name(own.short_name),
             )
         });
@@ -23,7 +23,11 @@ fn check_module(items: &str, key: &str, expected: Option<(&str, &str, &str)>) {
             expected.map(|(around, module, name)| (around.into(), module.into(), name.into()));
         assert_eq!(names, expected, "the modules of `{key}` with `{items}`");
         if let Some(own) = found {
-            assert_eq!(key_module_with(cx.tcx, own.short_name), found, "`{key}`");
+            assert_eq!(
+                key_modules_by_name(cx.tcx, own.short_name),
+                found,
+                "`{key}`"
+            );
         }
     });
 }
@@ -114,6 +118,6 @@ fn another_alias_of_a_key_has_no_modules() {
     with_subject(
         "#[cgp_type] pub trait HasScalarType { type Scalar; }",
         "Subject = ScalarTypeProviderComponent",
-        |cx, _, alias| assert_eq!(key_module_with(cx.tcx, alias), None),
+        |cx, _, alias| assert_eq!(key_modules_by_name(cx.tcx, alias), None),
     );
 }

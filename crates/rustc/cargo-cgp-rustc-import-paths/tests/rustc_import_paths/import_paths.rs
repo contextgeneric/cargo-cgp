@@ -2,7 +2,7 @@
 //! of its crates.
 
 use cargo_cgp_facts::CanFindImportPath as _;
-use cargo_cgp_rustc_components::key_module;
+use cargo_cgp_rustc_components::key_modules;
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate};
 use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
@@ -109,7 +109,7 @@ fn a_key_has_the_path_beside_its_trait() {
             &format!("Subject = {subject}scalar_type_provider::Scalar"),
             |cx, subject, _| {
                 let key = subject.ty_adt_def().expect("the key is a struct").did();
-                let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+                let short_name = key_modules(cx.tcx, key).expect("its modules").short_name;
                 for user in [None, Some(definition(cx.tcx, "Clerk"))] {
                     let found = |item| cx.import_path(item, user).expect("a path");
                     assert_eq!(found(key), format!("{from}::ScalarTypeProviderComponent"));
@@ -139,7 +139,7 @@ fn a_short_name_has_no_path_out_of_a_private_module() {
     ] {
         with_subject(items, "Subject = ()", |cx, _, _| {
             let key = definition(cx.tcx, "UnitTypeProviderComponent");
-            let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+            let short_name = key_modules(cx.tcx, key).expect("its modules").short_name;
             let owner = owner.map(|owner| definition(cx.tcx, owner));
             assert_eq!(cx.import_path(short_name, owner).as_deref(), expected);
         });
@@ -210,7 +210,7 @@ fn a_key_and_its_short_name_have_one_path_beside_the_trait() {
     ] {
         with_subject(&format!("{types} {facade}"), "Subject = ()", |cx, _, _| {
             let key = definition(cx.tcx, "ScalarTypeProviderComponent");
-            let short_name = key_module(cx.tcx, key).expect("its modules").short_name;
+            let short_name = key_modules(cx.tcx, key).expect("its modules").short_name;
             let clerk = definition(cx.tcx, "Clerk").expect_local();
             let own = cx.tcx.parent_module_from_def_id(clerk).to_local_def_id();
             for from in [CRATE_DEF_ID, own] {

@@ -15,7 +15,7 @@ use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::key_module;
+use crate::key_modules;
 
 /// Whether `def_id` is a CGP *provider* trait, recognized **structurally**: by the provider
 /// blanket impl `#[cgp_component]` generates, `impl<Ctx, P> ProviderTrait<Ctx> for P where P:
@@ -176,7 +176,7 @@ pub fn abstract_type_component_marker<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId) ->
 }
 
 /// The abstract type whose key is `key`, whatever arguments the key has, with the short name that
-/// `#[cgp_type]` wrote for it ([`key_module()`]). `None` when `key` is not the key of an abstract
+/// `#[cgp_type]` wrote for it ([`key_modules()`]). `None` when `key` is not the key of an abstract
 /// type ([`abstract_type_component_marker`]).
 pub fn bound_type<'tcx>(
     tcx: TyCtxt<'tcx>,
@@ -188,11 +188,11 @@ pub fn bound_type<'tcx>(
         .associated_items(consumer)
         .in_definition_order()
         .next()?;
-    let own_module = key_module(tcx, key.ty_adt_def()?.did());
+    let own_modules = key_modules(tcx, key.ty_adt_def()?.did());
     Some(BoundType::<RustcFactTypes<'_>> {
         consumer,
         assoc: assoc.def_id,
-        short_name: own_module.map(|own| own.short_name),
+        short_name: own_modules.map(|own| own.short_name),
     })
 }
 

@@ -43,9 +43,9 @@ there to the trait that callers use. Both search every trait that the program ca
 
 The macro `#[cgp_type]` also writes a short name for the key. It puts the key into a private module,
 and the short name into a public one inside, and exports the key and the public module beside the
-trait. `key_module` finds the modules and the short name from the key, `key_module_with` from either
-of the two names, and `reexport` the place of an export beside the trait. `bound_type` leads from
-the key to the abstract type that it binds, with that short name.
+trait. `key_modules` finds the modules and the short name from the key, `key_modules_by_name` from
+either of the two names, and `reexport` the place of an export beside the trait. `bound_type` leads
+from the key to the abstract type that it binds, with that short name.
 
 CGP's own `CanUseComponent` has an impl of the same form as a provider trait, so it reads as one
 here, with a parameter for its key. A caller that must tell them apart asks for that trait first.

@@ -4,7 +4,7 @@
 
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
 use cargo_cgp_rustc_components::{
-    is_consumer_trait, key_module, marker_to_consumer, provider_blanket_marker,
+    is_consumer_trait, key_modules, marker_to_consumer, provider_blanket_marker,
 };
 use cargo_cgp_rustc_handle::{HasTcx, same_range};
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
@@ -151,7 +151,7 @@ impl<'tcx> ComponentLister {
     }
 }
 
-/// Finds the short name of each abstract type's key, as [`key_module`] does.
+/// Finds the short name of each abstract type's key, as [`key_modules`] does.
 #[cgp_impl(new SearchKeyModules)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(HasDefIdType.{DefId = DefId}, HasShortNameType.{open ShortName})]
@@ -162,7 +162,7 @@ impl<'tcx> ShortNameLister {
             .filter_map(|provider_trait| {
                 let marker = provider_blanket_marker(tcx, provider_trait)?.ty_adt_def()?;
                 Some(ShortName {
-                    alias: key_module(tcx, marker.did())?.short_name,
+                    alias: key_modules(tcx, marker.did())?.short_name,
                     marker: marker.did(),
                 })
             })

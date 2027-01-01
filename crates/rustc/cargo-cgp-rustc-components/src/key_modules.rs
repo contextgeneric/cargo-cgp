@@ -11,11 +11,11 @@ use rustc_span::def_id::DefId;
 /// public one with the key's short name. The macro re-exports the key and the public module beside
 /// the trait, and a program names neither item through the private one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct KeyModule {
+pub struct KeyModules {
     /// The private module, such as `__has_scalar_type`.
     pub private_module: DefId,
     /// The public module inside it, such as `scalar_type_provider`.
-    pub module: DefId,
+    pub public_module: DefId,
     /// The alias of the key that has the name of the abstract type, such as `Scalar`.
     pub short_name: DefId,
 }
@@ -26,7 +26,7 @@ pub struct KeyModule {
 /// Three facts tell such a key: it has the marker `IsTypeComponent`, a module beside it holds an
 /// alias of it, and the module around both re-exports the key and that module, each under its own
 /// name. So `None` is also the answer for a key that the body of a function declares.
-pub fn key_module(tcx: TyCtxt<'_>, key: DefId) -> Option<KeyModule> {
+pub fn key_modules(tcx: TyCtxt<'_>, key: DefId) -> Option<KeyModules> {
     let private_module = tcx.opt_parent(key)?;
     let around = tcx.opt_parent(private_module)?;
     if [private_module, around]
@@ -46,22 +46,22 @@ pub fn key_module(tcx: TyCtxt<'_>, key: DefId) -> Option<KeyModule> {
         .filter(|&module| reexport(tcx, module, around).is_some())
         .find_map(|module| {
             let short_name = alias_of_key(tcx, module, key)?;
-            Some(KeyModule {
+            Some(KeyModules {
                 private_module,
-                module,
+                public_module: module,
                 short_name,
             })
         })
 }
 
-/// The modules of the key that `item` is or is the short name of, as [`key_module`] gives them, and
-/// `None` for any other item.
-pub fn key_module_with(tcx: TyCtxt<'_>, item: DefId) -> Option<KeyModule> {
+/// The modules of the key that `item` names, as [`key_modules`] gives them, where `item` is the key
+/// itself or its short name. `None` for any other item.
+pub fn key_modules_by_name(tcx: TyCtxt<'_>, item: DefId) -> Option<KeyModules> {
     if tcx.def_kind(item) != DefKind::TyAlias {
-        return key_module(tcx, item);
+        return key_modules(tcx, item);
     }
     let key = tcx.type_of(item).skip_binder().ty_adt_def()?.did();
-    key_module(tcx, key).filter(|own| own.short_name == item)
+    key_modules(tcx, key).filter(|own| own.short_name == item)
 }
 
 /// The re-export of `item`, under its own name, in the module `around`.

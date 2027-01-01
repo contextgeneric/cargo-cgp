@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use cargo_cgp_facts::{HasDefIdType, ImportPathFinder, ImportPathFinderComponent};
 use cargo_cgp_item_names::CGP_MACRO_PRELUDE_MODULE;
-use cargo_cgp_rustc_components::{key_module_with, reexport};
+use cargo_cgp_rustc_components::{key_modules_by_name, reexport};
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
@@ -26,7 +26,7 @@ const IMPORT_PATH_DEPTH: usize = 6;
 ///
 /// A local key of an abstract type has the path beside its trait, and its short name has the path
 /// through the public module there. Neither path goes through the private module that `#[cgp_type]`
-/// writes around both ([`key_module_with`]).
+/// writes around both ([`key_modules_by_name`]).
 pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     if def_id.is_local() {
         return local_import_path(tcx, def_id, from);
@@ -40,19 +40,27 @@ pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<S
 /// it.
 fn local_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     let path = |item| with_no_trimmed_paths!(with_crate_prefix!(tcx.def_path_str(item)));
-    let Some(own) = key_module_with(tcx, def_id) else {
+    let Some(own) = key_modules_by_name(tcx, def_id) else {
         let visible = is_visible_in(tcx, tcx.opt_parent(def_id)?, tcx.visibility(def_id), from);
         return visible.then(|| path(def_id));
     };
     let around = tcx.opt_parent(own.private_module)?;
-    let (exported, inner) = if def_id == own.short_name {
-        (own.module, format!("::{}", tcx.item_name(def_id)))
+    // The macro exports the key itself, and the short name with its public module.
+    let exported = if def_id == own.short_name {
+        own.public_module
     } else {
-        (def_id, String::new())
+        def_id
     };
-    let reexport = reexport(tcx, exported, around)?;
-    is_visible_in(tcx, around, reexport.vis, from)
-        .then(|| format!("{}::{}{inner}", path(around), reexport.ident))
+    let export = reexport(tcx, exported, around)?;
+    if !is_visible_in(tcx, around, export.vis, from) {
+        return None;
+    }
+    let beside_trait = format!("{}::{}", path(around), export.ident);
+    Some(if exported == def_id {
+        beside_trait
+    } else {
+        format!("{beside_trait}::{}", tcx.item_name(def_id))
+    })
 }
 
 /// Whether the module `from` can name, by its path, a name of visibility `visibility` that the
@@ -114,7 +122,7 @@ pub fn hiding_crate(tcx: TyCtxt<'_>, def_id: DefId) -> Option<Symbol> {
 /// which is enough to tell one path from several, so each module is searched at most twice.
 ///
 /// The private module that `#[cgp_type]` writes around a key and its short name
-/// ([`key_module_with`]) gives them no further path, since both are exported beside the trait.
+/// ([`key_modules_by_name`]) gives them no further path, since both are exported beside the trait.
 pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> bool {
     let dependency_roots = tcx
         .crates(())
@@ -128,7 +136,7 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
         .chain(dependency_roots)
         .map(|root| (root, vec![root]))
         .collect();
-    let private_module = key_module_with(tcx, def_id).map(|own| own.private_module);
+    let private_module = key_modules_by_name(tcx, def_id).map(|own| own.private_module);
     let mut searched: HashMap<DefId, usize> = HashMap::new();
     let mut found = 0;
     while let Some((module, modules)) = queue.pop_front() {
