@@ -50,6 +50,11 @@ without any. `overflows` tells whether the solver leaves a requirement without a
 for one that leads to ever larger ones, where it gives up, and for one that a name which does not
 resolve could also answer. No answer depends on a lifetime.
 
+A wiring table is such a case: an entry whose key does not resolve answers the lookup of every key.
+`delegate_beside_error` then gives the provider of the entry that does resolve, which is the one
+that the program has once the name is right. Where no such entry gives a provider, it gives the
+compiler's error type.
+
 A call can leave a type open. `unknowns_to_placeholders` puts a stand-in in its place, so that a
 requirement can be carried from one question to the next. `may_hold_for_some_unknown` asks whether
 the solver can rule the requirement out whatever that type is, which it never does for a requirement

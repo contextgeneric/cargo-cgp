@@ -15,6 +15,7 @@ mod holds;
 mod impl_choice;
 mod impl_match;
 mod impl_subject;
+mod open_entries;
 mod projected_type;
 mod projection_mismatch;
 mod unknowns;
@@ -31,6 +32,7 @@ pub use impl_match::{
     written_order_clauses,
 };
 pub use impl_subject::ReadImplSubject;
+pub use open_entries::delegate_beside_error;
 pub use projected_type::{NormalizeProjection, normalized_under, projected_type};
 pub use projection_mismatch::{CheckProjectionsOfImpl, projection_mismatch, unmet_projection};
 pub use unknowns::{resolve_fixed_projections, unknowns_to_placeholders};
