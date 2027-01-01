@@ -163,6 +163,17 @@ pub trait CanReadEntryTrait {
     fn entry_trait(&self, trait_did: DefId) -> Option<EntryTrait>;
 }
 
+/// Reading what a `type` statement binds.
+#[cgp_component(StatementTypeReader)]
+#[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]
+#[use_type(HasDefIdType.DefId, HasTyType.Ty)]
+pub trait CanReadStatementType {
+    /// The type that the `type` statement behind the impl `impl_did` binds, such as the `Vec<T>` of
+    /// `type Scalar = Vec<T>;`, or `None` when another form of entry wrote the impl. The impl maps
+    /// its key to that type inside `UseType`, which the program did not write.
+    fn statement_type(&self, impl_did: DefId) -> Option<Ty>;
+}
+
 /// Describing the namespace that an entry is in, with each type in it by its own name.
 #[cgp_component(OwnNameNamespaceDescriber)]
 #[prefix(@cargo_cgp.entry_generics in DefaultNamespace)]

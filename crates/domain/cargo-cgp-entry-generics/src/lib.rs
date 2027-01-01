@@ -17,12 +17,13 @@ pub use code::{ENTRY_PARAMETERS_NOT_IN_KEY, GENERIC_DEFAULT_IMPL, LOOP_KEY_WITHO
 pub use default_impl_decision::ClassifyGenericDefaultImpl;
 pub use entry_facts::{
     CanDescribeNamespaceByOwnName, CanListImplParams, CanListNamedParams, CanListParamBounds,
-    CanListParamImpls, CanReadEntryTrait, CanReplaceParam, EntryTrait, EntryTraitReader,
-    EntryTraitReaderComponent, HasParamBoundType, HasParamImplType, ImplParam, ImplParamLister,
-    ImplParamListerComponent, NamedParamLister, NamedParamListerComponent,
+    CanListParamImpls, CanReadEntryTrait, CanReadStatementType, CanReplaceParam, EntryTrait,
+    EntryTraitReader, EntryTraitReaderComponent, HasParamBoundType, HasParamImplType, ImplParam,
+    ImplParamLister, ImplParamListerComponent, NamedParamLister, NamedParamListerComponent,
     OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent, ParamBinding, ParamBound,
     ParamBoundLister, ParamBoundListerComponent, ParamImpl, ParamImplLister,
     ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
+    StatementTypeReader, StatementTypeReaderComponent,
 };
 pub use entry_generics::{
     EntryMistake, EntryParameter, EntryParametersNotInKey, EntryTable, GenericDefaultImpl,

@@ -5,8 +5,8 @@
 
 use cargo_cgp_entry_generics::{
     CanDescribeNamespaceByOwnName as _, CanListImplParams as _, CanListNamedParams as _,
-    CanListParamBounds as _, CanListParamImpls as _, CanReadEntryTrait as _, CanReplaceParam as _,
-    EntryTrait, ParamKind,
+    CanListParamBounds as _, CanListParamImpls as _, CanReadEntryTrait as _,
+    CanReadStatementType as _, CanReplaceParam as _, EntryTrait, ParamKind,
 };
 use cargo_cgp_facts::{CanListWiringEntries as _, CanPrintTyByOwnName as _, CanReadDelegate as _};
 use cargo_cgp_rustc_handle::byte_range;
@@ -297,6 +297,31 @@ fn the_entries_of_a_loop_stand_in_written_order() {
                 .map(|found| cx.print_ty_by_own_name(found.first_arg.expect("the key")))
                 .collect();
             assert_eq!(found, keys);
+        });
+    }
+}
+
+// Property: a `type` statement gives the type that it binds, with the parameters of its table. An
+//   entry with `UseType` or with another provider gives none.
+#[test]
+fn a_statement_gives_the_type_that_it_binds() {
+    let types = "#[cgp_type] pub trait HasUnitType { type Unit; }
+        pub struct Shop<T>(pub T);";
+    for (entry, expected) in [
+        ("type unit_type_provider::Unit = Vec<T>;", Some("Vec<T>")),
+        (
+            "type unit_type_provider::Unit = UseType<u8>;",
+            Some("UseType<u8>"),
+        ),
+        ("UnitTypeProviderComponent: UseType<Vec<T>>", None),
+        ("UnitTypeProviderComponent: App", None),
+    ] {
+        let wiring = format!("delegate_components! {{ <T> Shop<T> {{ {entry} }} }}");
+        let items = format!("{SHOP}{types}{wiring}");
+        with_subject(&items, "Subject = Shop<u8>", |cx, shop, _| {
+            let bound = cx.statement_type(only_entry(cx, shop));
+            let bound = bound.map(|ty| cx.print_ty_by_own_name(ty));
+            assert_eq!(bound.as_deref(), expected, "`{entry}`");
         });
     }
 }

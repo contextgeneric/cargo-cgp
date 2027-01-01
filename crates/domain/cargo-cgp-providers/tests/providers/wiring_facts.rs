@@ -89,8 +89,15 @@ impl RegisteredPathFinder {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy}, HasBoundTypeType.{open BoundType})]
 impl BoundTypeFinder {
-    fn bound_type(&self, _key: Ty) -> Option<BoundType> {
-        None
+    fn bound_type(
+        &self,
+        #[implicit] bound_types: &Vec<(TestTy, BoundType)>,
+        key: Ty,
+    ) -> Option<BoundType> {
+        let mut bound_types = bound_types.iter();
+        bound_types
+            .find(|(known, _)| *known == key)
+            .map(|(_, bound)| bound.clone())
     }
 }
 
@@ -113,7 +120,14 @@ impl ItemNamer {
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
 impl ShortNamePlacer {
-    fn short_name_place(&self, _short_name: DefId, _table: Ty) -> ShortNamePlace {
-        ShortNamePlace::OutOfReach
+    fn short_name_place(
+        &self,
+        #[implicit] short_name_place: &Option<ShortNamePlace>,
+        _short_name: DefId,
+        _table: Ty,
+    ) -> ShortNamePlace {
+        short_name_place
+            .clone()
+            .unwrap_or(ShortNamePlace::OutOfReach)
     }
 }

@@ -10,9 +10,9 @@ use cgp::prelude::*;
 
 use crate::{
     CanDescribeNamespaceByOwnName, CanListImplParams, CanListNamedParams, CanListParamBounds,
-    CanListParamImpls, CanReadEntryTrait, EntryParameter, EntryParametersNotInKey, EntryTable,
-    EntryTrait, HasParamBoundType, HasParamImplType, ImplParam, ParamBound, ParamImpl, ParamKind,
-    ParameterUse, unbound_params, written_key,
+    CanListParamImpls, CanReadEntryTrait, CanReadStatementType, EntryParameter,
+    EntryParametersNotInKey, EntryTable, EntryTrait, HasParamBoundType, HasParamImplType,
+    ImplParam, ParamBound, ParamImpl, ParamKind, ParameterUse, unbound_params, written_key,
 };
 
 /// The wiring entry that an `E0207` at `caret` is about, when its key leaves out a parameter that
@@ -43,6 +43,7 @@ use crate::{
     CanBindLoopVariable,
     CanReadDelegate,
     CanReadParameterUse,
+    CanReadStatementType,
     CanDescribeKeyByOwnName,
     CanDescribeNamespaceByOwnName,
     CanPrintTyByOwnName
@@ -87,7 +88,8 @@ pub fn classify_entry_parameters_not_in_key(
         } else {
             EntryTable::Namespace(self.describe_namespace_by_own_name(found.impl_did))
         };
-        let used = self.parameter_use(delegate, &unbound);
+        let written = self.statement_type(found.impl_did).or(delegate);
+        let used = self.parameter_use(written, &unbound);
         let parameters = unbound.into_iter().map(|param| EntryParameter {
             name: param.name,
             kind: param.kind,
@@ -132,9 +134,11 @@ pub fn binds_loop_variable(&self, impl_did: DefId, unbound: &[ImplParam]) -> boo
     })
 }
 
-/// What in an entry uses the parameters `unbound`, where the entry maps its key to `delegate`: the
+/// What in an entry uses the parameters `unbound`, where the program wrote `value` for its key: the
 /// provider when it names one of them, another part of the value, such as the table that a `->`
-/// entry forwards to or the path of a redirect, when that does, and nothing otherwise.
+/// entry forwards to or the path of a redirect, when that does, and nothing otherwise. The value of
+/// a `type` statement is the type that it binds, which counts as the provider does, unless it is a
+/// parameter alone.
 ///
 /// Postcondition: a provider is given only when its text shows each lifetime of `unbound` that it
 /// names. The lifetime of a reference does not print, so `GreetWith<&'a u8>` counts as another part
@@ -147,11 +151,11 @@ pub fn binds_loop_variable(&self, impl_did: DefId, unbound: &[ImplParam]) -> boo
     CanPrintTyByOwnName
 )]
 #[use_type(HasTyType.Ty)]
-pub fn parameter_use(&self, delegate: Option<Ty>, unbound: &[ImplParam]) -> ParameterUse {
-    let Some(delegate) = delegate else {
+pub fn parameter_use(&self, value: Option<Ty>, unbound: &[ImplParam]) -> ParameterUse {
+    let Some(value) = value else {
         return ParameterUse::Unused;
     };
-    let named = self.params_named_in(delegate);
+    let named = self.params_named_in(value);
     let used: Vec<&ImplParam> = unbound
         .iter()
         .filter(|param| named.contains(&param.index))
@@ -160,10 +164,10 @@ pub fn parameter_use(&self, delegate: Option<Ty>, unbound: &[ImplParam]) -> Para
         return ParameterUse::Unused;
     }
     // A provider is a struct, and so is a redirect, which a program does not write by its name.
-    if self.type_name(delegate).is_none() || self.is_redirect(delegate) {
+    if self.type_name(value).is_none() || self.is_redirect(value) {
         return ParameterUse::Value;
     }
-    let provider = self.print_ty_by_own_name(delegate);
+    let provider = self.print_ty_by_own_name(value);
     let is_shown = |param: &ImplParam| {
         let mut words = provider.split(|c: char| !c.is_alphanumeric() && c != '_' && c != '\'');
         param.kind != ParamKind::Lifetime || words.any(|word| word == param.name)

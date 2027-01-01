@@ -186,6 +186,7 @@ fn any_other_type_is_no_provider() {
             ty: "Wrap<Ada>".to_owned(),
             import: Some("crate::Wrap".to_owned()),
         }],
+        statement: None,
         provides: vec![ProvidedComponent {
             provider_trait: "Farewell".to_owned(),
             component: "FarewellComponent".to_owned(),

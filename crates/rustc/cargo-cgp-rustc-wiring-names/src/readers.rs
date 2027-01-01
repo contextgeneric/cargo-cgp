@@ -8,6 +8,7 @@ use cargo_cgp_rustc_components::{
 };
 use cargo_cgp_rustc_handle::{HasTcx, same_range};
 use cargo_cgp_rustc_import_paths::{has_one_import_path, hiding_crate, public_dependency_path};
+use cargo_cgp_rustc_wiring_entries::key_of_statement;
 use cargo_cgp_wiring_names::{
     AttributeReader, AttributeReaderComponent, AttributeSource, Component, ComponentLister,
     ComponentListerComponent, EditablePlaceRecognizer, EditablePlaceRecognizerComponent,
@@ -36,7 +37,7 @@ use crate::provider_header::{
 };
 use crate::scope::module_imports;
 use crate::slot::{name_slots_at, other_entry, written_key};
-use crate::statement_key::{key_of_statement, statement_keys_at};
+use crate::statement_key::statement_keys_at;
 use crate::use_place::use_place;
 
 /// Reads the places back from the HIR of the crate's impls.

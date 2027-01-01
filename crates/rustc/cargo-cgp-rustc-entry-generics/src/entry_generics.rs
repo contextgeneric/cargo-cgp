@@ -8,12 +8,17 @@ use cargo_cgp_entry_generics::{
     NamedParamListerComponent, OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent,
     ParamBinding, ParamBound, ParamBoundLister, ParamBoundListerComponent, ParamImpl,
     ParamImplLister, ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
+    StatementTypeReader, StatementTypeReaderComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasSpanType, HasTyType};
-use cargo_cgp_item_names::{CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT};
+use cargo_cgp_item_names::{
+    CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
+    USE_TYPE_TYPE,
+};
 use cargo_cgp_rustc_handle::{HasTcx, byte_range, is_cgp_item};
 use cargo_cgp_rustc_impls::impls_declaring_param_at;
 use cargo_cgp_rustc_keys::render_lookup_trait;
+use cargo_cgp_rustc_wiring_entries::{impl_delegate_type, key_of_statement};
 use cgp::prelude::*;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, GenericArg, GenericArgKind, GenericParamDefKind, Ty, TyCtxt};
@@ -204,4 +209,24 @@ fn param_indices(arg: GenericArg<'_>) -> Vec<u32> {
             },
         })
         .collect()
+}
+
+/// Reads the argument of `UseType` off an impl with the bound that a statement writes, as
+/// [`key_of_statement`] finds it.
+#[cgp_impl(new ReadUseTypeOfStatement)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasDefIdType.{DefId = DefId}, HasTyType.{Ty = Ty<'tcx>})]
+impl<'tcx> StatementTypeReader {
+    fn statement_type(&self, impl_did: DefId) -> Option<Ty> {
+        let tcx = self.tcx();
+        key_of_statement(tcx, impl_did.as_local()?)?;
+        match impl_delegate_type(tcx, impl_did)?.kind() {
+            ty::Adt(provider, args)
+                if is_cgp_item(tcx, provider.did(), USE_TYPE_TYPE, CGP_TYPE_CRATE) =>
+            {
+                Some(args.type_at(0))
+            }
+            _ => None,
+        }
+    }
 }

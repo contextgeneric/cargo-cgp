@@ -14,8 +14,8 @@ use cgp::prelude::*;
 
 use crate::{
     CanDecideCoreProviderHint, CanDecideDelegateLeaf, CanFindMisdirectedImpl,
-    CanFindProvidedComponents, CanFindWrappingAdapters, DelegateLeafShape, HasUnmetLookupType,
-    NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
+    CanFindProvidedComponents, CanFindWrappingAdapters, CanWriteEntryStatement, DelegateLeafShape,
+    HasUnmetLookupType, NotAProvider, NotAProviderFix, ProviderLeaf, UnmetLookup,
 };
 
 /// The cause that `wired`, a type that the obligation `parent` needs as a provider, is none, with
@@ -31,6 +31,7 @@ use crate::{
     CanReadBoundParts,
     CanNameTrait,
     CanFindWrappingAdapters,
+    CanWriteEntryStatement,
     CanFindProvidedComponents,
     CanDecideCoreProviderHint,
     CanFindMisdirectedImpl
@@ -38,11 +39,13 @@ use crate::{
 #[use_type(HasTyType.Ty, HasTraitRefType.TraitRef, HasBoundPartsType.{open BoundParts})]
 pub fn not_a_provider(&self, wired: Ty, parent: TraitRef) -> NotAProvider {
     let BoundParts { trait_did, .. } = self.bound_parts(parent);
+    let adapters = self.wrapping_adapters(parent);
     NotAProvider {
         provider: self.print_ty(wired),
         provider_trait: self.trait_name(trait_did),
         fix: NotAProviderFix {
-            adapters: self.wrapping_adapters(parent),
+            statement: self.entry_statement(parent, &adapters),
+            adapters,
             provides: self.provided_components(parent),
             core: self.core_provider_hint(parent),
             misdirected_impls: self.misdirected_impl(parent).into_iter().collect(),

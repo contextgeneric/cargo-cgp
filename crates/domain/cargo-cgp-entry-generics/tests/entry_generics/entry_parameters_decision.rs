@@ -162,6 +162,31 @@ fn the_use_of_a_parameter_follows_from_the_value() {
     }
 }
 
+// Property: a `type` statement shows the type that it binds, as the program wrote it, and never the
+//   `UseType` around it. A parameter that is the whole type has nothing around it to show. The same
+//   holds in a namespace.
+#[test]
+fn a_statement_shows_the_type_that_it_binds() {
+    for (delegate, binds, expected) in [
+        (
+            "UseType<Vec<T>>",
+            "Vec<T>",
+            ParameterUse::Provider("Vec<T>".to_owned()),
+        ),
+        ("UseType<T>", "T", ParameterUse::Value),
+        ("UseType<String>", "String", ParameterUse::Unused),
+    ] {
+        for mut entry in [
+            context_entry(&["T"], "ScalarTypeProviderComponent", delegate),
+            namespace_entry(&["T"], "ScalarTypeProviderComponent", delegate),
+        ] {
+            entry.binds = Some(binds);
+            let found = classify(vec![entry], "T").expect("the key skips `T`");
+            assert_eq!(found.used, expected, "`{binds}`");
+        }
+    }
+}
+
 // Property: a provider is named only when its text shows the lifetime that it uses, as a whole
 //   word.
 // Concern: the compiler prints a reference without its lifetime, so a help would point at a

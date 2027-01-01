@@ -20,7 +20,7 @@ use cargo_cgp_dispatch_overlaps::{
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
     OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent,
+    ParamReplacerComponent, StatementTypeReaderComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{
@@ -121,6 +121,7 @@ check_components! {
         NamedParamListerComponent,
         ParamReplacerComponent,
         EntryTraitReaderComponent,
+        StatementTypeReaderComponent,
         OwnNameNamespaceDescriberComponent,
         NameSlotListerComponent,
         StatementKeyListerComponent,

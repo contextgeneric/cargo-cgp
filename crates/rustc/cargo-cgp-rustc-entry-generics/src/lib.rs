@@ -14,6 +14,6 @@ mod readers;
 
 pub use entry_generics::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    ReadParamBounds, ReadUseTypeOfStatement, RecognizeEntryTraits, WalkForParams,
 };
 pub use readers::EntryGenericReaders;

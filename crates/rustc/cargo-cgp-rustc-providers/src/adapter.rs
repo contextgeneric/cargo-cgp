@@ -1,12 +1,12 @@
 //! What the decision on the adapters of a wired type asks of the compiler.
 
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType};
-use cargo_cgp_item_names::CGP_PRELUDE_PATH;
+use cargo_cgp_item_names::{CGP_PRELUDE_PATH, CGP_TYPE_CRATE, USE_TYPE_TYPE};
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, HasProviderSlotType, ProviderSlot, SlotChecker,
     SlotCheckerComponent,
 };
-use cargo_cgp_rustc_handle::HasTcx;
+use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
 use cargo_cgp_rustc_import_paths::import_path;
 use cargo_cgp_rustc_solver::holds;
 use cgp::prelude::*;
@@ -27,6 +27,10 @@ impl<'tcx> AdapterReader {
 
     fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool {
         ty.ty_adt_def().is_some_and(|def| def.did() == adapter)
+    }
+
+    fn is_use_type(&self, adapter: DefId) -> bool {
+        is_cgp_item(self.tcx(), adapter, USE_TYPE_TYPE, CGP_TYPE_CRATE)
     }
 
     fn adapted(&self, adapter: DefId, provider: Ty) -> Ty {

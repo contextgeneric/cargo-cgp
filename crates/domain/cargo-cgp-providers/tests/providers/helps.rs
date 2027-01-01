@@ -1,9 +1,10 @@
 //! The `help`s of the causes in what a component is wired to.
 
 use cargo_cgp_providers::{
-    Adapter, CoreProviderHint, NotAProvider, NotAProviderFix, ProvidedComponent,
+    Adapter, CoreProviderHint, EntryStatement, NotAProvider, NotAProviderFix, ProvidedComponent,
     WiringWithoutProviderFor,
 };
+use cargo_cgp_wiring::TypeStatement;
 
 use super::support::{Leaf, app_cause, dependency_tree_leaf, fix_help_messages};
 
@@ -36,6 +37,44 @@ fn a_non_provider_names_the_adapter_that_makes_it_one_with_its_import() {
         fix_help_messages(&[app_cause(leaf)]),
         vec!["wire `Promote<Double>` in place of `Double`, with `use cgp::extra::handler::Promote;` in scope"
             .to_owned()]
+    );
+}
+
+// Property: where a `type` statement serves, the help writes it in place of the adapter, with the
+//   import of its short name where the wiring lacks it (the error-code catalog's `CGP-E115`).
+#[test]
+fn a_type_wired_as_a_provider_has_its_statement() {
+    let wired = |import: Option<&str>| {
+        Leaf::NotAProvider(NotAProvider {
+            provider: "f64".to_owned(),
+            provider_trait: "ScalarTypeProvider".to_owned(),
+            fix: NotAProviderFix {
+                adapters: vec![Adapter {
+                    ty: "UseType<f64>".to_owned(),
+                    import: None,
+                }],
+                statement: Some(EntryStatement {
+                    statement: TypeStatement {
+                        key: "Scalar".to_owned(),
+                        import: import.map(str::to_owned),
+                    },
+                    ty: "f64".to_owned(),
+                }),
+                ..NotAProviderFix::default()
+            },
+        })
+    };
+    assert_eq!(
+        fix_help_messages(&[app_cause(wired(None))]),
+        ["write `type Scalar = f64;` in place of the entry"]
+    );
+    assert_eq!(
+        fix_help_messages(&[app_cause(wired(Some(
+            "crate::scalar_type_provider::Scalar"
+        )))]),
+        [
+            "import `crate::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry"
+        ]
     );
 }
 

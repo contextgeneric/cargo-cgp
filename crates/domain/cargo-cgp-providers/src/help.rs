@@ -3,7 +3,10 @@
 use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cgp::prelude::*;
 
-use crate::{Adapter, CoreProviderHint, NotAProvider, ProvidedComponent, WiringWithoutProviderFor};
+use crate::{
+    Adapter, CoreProviderHint, EntryStatement, NotAProvider, ProvidedComponent,
+    WiringWithoutProviderFor,
+};
 
 /// Helps with a type wired where a provider was expected.
 #[cgp_impl(new HelpNotAProvider)]
@@ -20,7 +23,10 @@ impl CauseHelper<NotAProvider> {
             provider_trait,
             &fix.provides,
         ));
-        helps.extend(adapter_help(provider, &fix.adapters));
+        helps.extend(match &fix.statement {
+            Some(statement) => Some(statement_help(statement)),
+            None => adapter_help(provider, &fix.adapters),
+        });
         let core = fix.core.as_ref();
         helps.extend(core.map(|hint| core_provider_help(provider, hint)));
         helps
@@ -43,6 +49,19 @@ impl CauseHelper<WiringWithoutProviderFor> {
         });
         entry.collect()
     }
+}
+
+/// The `help` for a wired type that a `type` statement can bind: the statement, with the import of
+/// its short name when the wiring lacks it.
+fn statement_help(EntryStatement { statement, ty }: &EntryStatement) -> Help {
+    let write = format!(
+        "write `type {} = {ty};` in place of the entry",
+        statement.key
+    );
+    Help::Whole(match &statement.import {
+        Some(path) => format!("import `{path}`, and {write}"),
+        None => write,
+    })
 }
 
 /// The `help` for a wired type an adapter makes a provider: the adapters to wire in its place, with

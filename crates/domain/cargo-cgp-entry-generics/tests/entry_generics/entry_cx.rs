@@ -7,6 +7,7 @@ use cargo_cgp_entry_generics::{
     NamedParamListerComponent, OwnNameNamespaceDescriber, OwnNameNamespaceDescriberComponent,
     ParamBinding, ParamBound, ParamBoundLister, ParamBoundListerComponent, ParamImpl,
     ParamImplLister, ParamImplListerComponent, ParamKind, ParamReplacer, ParamReplacerComponent,
+    StatementTypeReader, StatementTypeReaderComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, DelegateReader, DelegateReaderComponent,
@@ -66,6 +67,8 @@ pub struct ProgramImpl {
     pub bindings: Vec<(&'static str, &'static str)>,
     /// What the entry maps its key to.
     pub delegate: Option<&'static str>,
+    /// The type that it binds, when a `type` statement wrote it.
+    pub binds: Option<&'static str>,
 }
 
 /// The entry of `key` in the wiring of `shop::Person`, with the parameters `declares`, which maps
@@ -84,6 +87,7 @@ pub fn context_entry(
         bounds: Vec::new(),
         bindings: Vec::new(),
         delegate: Some(delegate),
+        binds: None,
     }
 }
 
@@ -123,6 +127,7 @@ pub fn provider_impl(declares: &[&'static str]) -> ProgramImpl {
         bounds: Vec::new(),
         bindings: Vec::new(),
         delegate: None,
+        binds: None,
     }
 }
 
@@ -237,6 +242,14 @@ impl ImplParamLister for EntryCx {
 impl DelegateReader for EntryCx {
     fn delegate_of(&self, impl_did: DefId) -> Option<Ty> {
         self.impl_named(impl_did).delegate
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = &'static str})]
+impl StatementTypeReader for EntryCx {
+    fn statement_type(&self, impl_did: DefId) -> Option<Ty> {
+        self.impl_named(impl_did).binds
     }
 }
 

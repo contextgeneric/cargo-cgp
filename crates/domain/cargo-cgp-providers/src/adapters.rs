@@ -24,6 +24,10 @@ pub trait CanReadAdapters {
     /// Whether `ty` is the type `adapter`, whatever its arguments are.
     fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool;
 
+    /// Whether `adapter` is CGP's `UseType`, which a `type` statement wires, and not a type of the
+    /// program with that name.
+    fn is_use_type(&self, adapter: DefId) -> bool;
+
     /// The type `adapter` with `provider` as its argument.
     ///
     /// Precondition: `adapter` comes from [`adapters_to`](Self::adapters_to).

@@ -25,7 +25,7 @@ use cargo_cgp_wiring::{
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 
-use super::clear_fix::{leaves_with_facts, read_as, statement};
+use super::clear_fix::{entry_statement, leaves_with_facts, read_as, statement};
 use super::support::{
     LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_leads,
 };
@@ -219,6 +219,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             ty: owned("Promote<SayBye>"),
             import: None,
         }],
+        statement: entry_statement(),
         provides: vec![ProvidedComponent {
             provider_trait: owned("Farewell"),
             component: owned("FarewellComponent"),
@@ -304,6 +305,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             [
                 NotAProviderFix {
                     adapters: Vec::new(),
+                    ..provider.clone()
+                },
+                NotAProviderFix {
+                    statement: None,
                     ..provider.clone()
                 },
                 NotAProviderFix {
@@ -576,18 +581,25 @@ fn these_kinds_of_cause_share_a_headline() {
 
 // Property: a type that is no provider lists its `help`s in one order: the component it provides,
 //   then the adapter, then what serves the slot in a core provider's place (assumed from the code).
+//   A `type` statement that serves takes the place of the adapter.
 #[test]
 fn a_non_provider_lists_its_helps_in_one_order() {
     let leaves = every_leaf();
     let leaf = leaves.iter().find(|leaf| kind(leaf) == "NotAProvider");
-    let helps = help_messages(leaf.expect("a kind of leaf"));
-    let starts = [
-        "`SayBye` provides",
-        "wire `Promote<SayBye>`",
-        "wire `UseFields`",
-    ];
-    assert_eq!(helps.len(), starts.len(), "{helps:?}");
-    for (help, start) in helps.iter().zip(starts) {
-        assert!(help.starts_with(start), "{helps:?}");
+    let with_statement = leaf.expect("a kind of leaf").clone();
+    let mut with_adapter = with_statement.clone();
+    if let Leaf::NotAProvider(cause) = &mut with_adapter {
+        cause.fix.statement = None;
+    }
+    for (leaf, second) in [
+        (with_adapter, "wire `Promote<SayBye>`"),
+        (with_statement, "import `"),
+    ] {
+        let helps = help_messages(&leaf);
+        let starts = ["`SayBye` provides", second, "wire `UseFields`"];
+        assert_eq!(helps.len(), starts.len(), "{helps:?}");
+        for (help, start) in helps.iter().zip(starts) {
+            assert!(help.starts_with(start), "{helps:?}");
+        }
     }
 }

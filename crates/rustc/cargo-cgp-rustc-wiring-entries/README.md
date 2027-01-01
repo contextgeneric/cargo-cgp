@@ -40,7 +40,7 @@ An impl that the program wrote by hand counts as an entry too. The entries of on
 generic table leave out those of another, and `may_be_for_type` compares the two types. An entry
 that joins a namespace covers every key, and `namespace_delegate` asks the compiler what it maps one
 key to. `RecognizeDelegateComponent` tells the trait of all these impls from one of the program with
-the same name.
+the same name. `key_of_statement` tells an entry that a `type` statement wrote from any other.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

@@ -1569,6 +1569,7 @@ dependencies = [
  "cargo-cgp-rustc-macro-impls",
  "cargo-cgp-rustc-solver",
  "cargo-cgp-rustc-testing",
+ "cargo-cgp-rustc-wiring-entries",
  "cargo-cgp-signals",
  "cargo-cgp-stage",
  "cargo-cgp-wiring-names",

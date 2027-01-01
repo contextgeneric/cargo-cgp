@@ -15,7 +15,7 @@ use cargo_cgp_fields::{
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
-    Adapter, CoreProviderHint, NotAProvider, NotAProviderFix, ProvidedComponent,
+    Adapter, CoreProviderHint, EntryStatement, NotAProvider, NotAProviderFix, ProvidedComponent,
     WiringWithoutProviderFor,
 };
 use cargo_cgp_wiring::{
@@ -44,6 +44,14 @@ pub fn read_as() -> Option<ReadAs> {
         name: owned("Scalar"),
         trait_name: owned("HasScalarType"),
         context: owned("App"),
+    })
+}
+
+/// The statement that binds `Scalar` in place of an entry.
+pub fn entry_statement() -> Option<EntryStatement> {
+    Some(EntryStatement {
+        statement: statement()?,
+        ty: owned("f64"),
     })
 }
 
@@ -122,6 +130,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     ty: owned("Promote<SayBye>"),
                     import: None,
                 }],
+                statement: entry_statement(),
                 provides: vec![ProvidedComponent {
                     provider_trait: owned("Farewell"),
                     component: owned("FarewellComponent"),

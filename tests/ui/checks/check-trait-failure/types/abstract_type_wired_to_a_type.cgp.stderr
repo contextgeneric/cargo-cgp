@@ -9,7 +9,7 @@ error[E0277]: [CGP-E001] `f64` is not a provider of `ScalarTypeProvider`
              [CGP-E101] consumer trait impl `HasScalarType` for context `ByKey`
              └─ [CGP-E102] provider trait `ScalarTypeProvider` required of provider `f64` with context `ByKey`
                └─ [CGP-E115] `f64` is not a provider of `ScalarTypeProvider`
-   = help: wire `UseType<f64>` in place of `f64`
+   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = f64;` in place of the entry
 
 error[E0277]: [CGP-E001] `f32` is not a provider of `ScalarTypeProvider`
   --> src/main.rs:51:13
@@ -22,7 +22,7 @@ error[E0277]: [CGP-E001] `f32` is not a provider of `ScalarTypeProvider`
              [CGP-E101] consumer trait impl `HasScalarType` for context `ByShortName`
              └─ [CGP-E102] provider trait `ScalarTypeProvider` required of provider `f32` with context `ByShortName`
                └─ [CGP-E115] `f32` is not a provider of `ScalarTypeProvider`
-   = help: wire `UseType<f32>` in place of `f32`
+   = help: write `type Scalar = f32;` in place of the entry
 
 error[E0277]: [CGP-E001] `u8` is not a provider of `UnitTypeProvider`
   --> src/main.rs:73:13
