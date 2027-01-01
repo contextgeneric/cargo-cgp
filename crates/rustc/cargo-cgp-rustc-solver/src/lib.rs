@@ -25,7 +25,7 @@ pub use holds::{
     AskSolver, AskSolverForOverflow, AskSolverUnder, holds, holds_in, holds_under,
     may_hold_for_some_unknown, overflows,
 };
-pub use impl_choice::matched_impl;
+pub use impl_choice::{header_unifies, matched_impl, most_special_impl};
 pub use impl_match::{
     SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts, match_impl,
     written_order_clauses,
