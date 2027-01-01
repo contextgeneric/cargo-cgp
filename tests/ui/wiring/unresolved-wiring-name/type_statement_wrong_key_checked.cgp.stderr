@@ -1,0 +1,109 @@
+error[E0277]: [CGP-E062] the check of `Label` on `OtherType` names no component
+  --> src/main.rs:25:14
+   |
+25 |         type Label = String;
+   |              ^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: `GreeterComponent` is not the key of an abstract type
+  --> src/main.rs:33:14
+   |
+33 |         type GreeterComponent = String;
+   |              ^^^^^^^^^^^^^^^^ expected a key that `#[cgp_type]` generates
+   |
+   = note: root cause: [CGP-E115] `UseType<String>` is not a provider of `Greeter`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `OtherComponent`
+             └─ [CGP-E102] provider trait `Greeter` required of provider `UseType<String>` with context `OtherComponent`
+               └─ [CGP-E115] `UseType<String>` is not a provider of `Greeter`
+   = help: `UseType<String>` provides `ErrorTypeProvider` and `RuntimeTypeProvider`: wire it under `ErrorTypeProviderComponent` or `RuntimeTypeProviderComponent`, or wire a provider of `Greeter` here
+
+error[E0277]: [CGP-E062] the check of `Label` on `WithParams` names no component
+  --> src/main.rs:42:14
+   |
+42 |         type Label = String;
+   |              ^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: `GreeterComponent` is not the key of an abstract type
+  --> src/main.rs:50:14
+   |
+50 |         type GreeterComponent = String;
+   |              ^^^^^^^^^^^^^^^^ expected a key that `#[cgp_type]` generates
+   |
+help: the trait `IsTypeComponent` is not implemented for `GreeterComponent`
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: the following other types implement trait `IsTypeComponent`
+  --> $CGP/crates/core/cgp-error/src/traits/has_error_type.rs:10:1
+   |
+10 | #[cgp_type]
+   | ^^^^^^^^^^^ `ErrorTypeProviderComponent`
+   |
+  ::: $CGP/crates/extra/cgp-runtime/src/traits/has_runtime_type.rs:7:1
+   |
+ 7 | #[cgp_type]
+   | ^^^^^^^^^^^ `RuntimeTypeProviderComponent`
+   |
+  ::: $CGP/crates/core/cgp-type/src/traits/has_type.rs:15:1
+   |
+15 | impl IsTypeComponent for TypeProviderComponent {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TypeProviderComponent`
+note: required by a bound in `TypeKey`
+  --> $CGP/crates/core/cgp-component/src/traits/is_type_component.rs:21:23
+   |
+21 | pub struct TypeKey<K: IsTypeComponent>(pub PhantomData<K>);
+   |                       ^^^^^^^^^^^^^^^ required by this bound in `TypeKey`
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E001] `UseType<String>` is not a provider of `Greeter`
+  --> src/main.rs:56:9
+   |
+56 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `UseType<String>` is not a provider of `Greeter`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Apart`
+             └─ [CGP-E102] provider trait `Greeter` required of provider `UseType<String>` with context `Apart`
+               └─ [CGP-E115] `UseType<String>` is not a provider of `Greeter`
+   = help: `UseType<String>` provides `ErrorTypeProvider` and `RuntimeTypeProvider`: wire it under `ErrorTypeProviderComponent` or `RuntimeTypeProviderComponent`, or wire a provider of `Greeter` here
+
+error[E0277]: `Label` is not the key of an abstract type
+  --> src/main.rs:62:14
+   |
+62 |         type Label = String;
+   |              ^^^^^ expected a key that `#[cgp_type]` generates
+   |
+help: the trait `IsTypeComponent` is not implemented for `Label`
+  --> src/main.rs:19:1
+   |
+19 | pub struct Label;
+   | ^^^^^^^^^^^^^^^^
+help: the following other types implement trait `IsTypeComponent`
+  --> $CGP/crates/core/cgp-error/src/traits/has_error_type.rs:10:1
+   |
+10 | #[cgp_type]
+   | ^^^^^^^^^^^ `ErrorTypeProviderComponent`
+   |
+  ::: $CGP/crates/extra/cgp-runtime/src/traits/has_runtime_type.rs:7:1
+   |
+ 7 | #[cgp_type]
+   | ^^^^^^^^^^^ `RuntimeTypeProviderComponent`
+   |
+  ::: $CGP/crates/core/cgp-type/src/traits/has_type.rs:15:1
+   |
+15 | impl IsTypeComponent for TypeProviderComponent {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `TypeProviderComponent`
+note: required by a bound in `TypeKey`
+  --> $CGP/crates/core/cgp-component/src/traits/is_type_component.rs:21:23
+   |
+21 | pub struct TypeKey<K: IsTypeComponent>(pub PhantomData<K>);
+   |                       ^^^^^^^^^^^^^^^ required by this bound in `TypeKey`
+   = note: this error originates in the attribute macro `cgp_type` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
