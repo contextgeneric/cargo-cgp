@@ -2,8 +2,8 @@
 //! the raiser.
 
 use cargo_cgp_errors::{
-    CanCheckFormat as _, CanReadRaisedSource as _, CanReadRaiserEntry as _, FormatTrait,
-    RaisedSource,
+    CanCheckFormat as _, CanFindTypeWithoutKind as _, CanReadRaiser as _, CanReadRaiserEntry as _,
+    FormatTrait, Raiser,
 };
 use cargo_cgp_facts::CanListWiringEntries as _;
 use cargo_cgp_rustc_handle::RustcFactTypes;
@@ -12,10 +12,10 @@ use rustc_middle::ty::print::with_forced_trimmed_paths;
 
 use crate::rustc_errors::support::{obligation, with_subject};
 
-// Property: a source is the type that the bound is on, with the provider and the context of the
-//   raiser's obligation. The lifetimes of the first two are erased.
+// Property: a source is the type that the bound on the kind is on, and a raiser the provider and
+//   the context of its obligation. The lifetimes of the source and of the provider are erased.
 #[test]
-fn a_raised_source_has_its_raiser_and_its_context() {
+fn a_source_and_its_raiser_come_from_their_obligations() {
     let items = "pub struct Lent<'a>(pub &'a str);\n\
                  pub struct Raise<'a>(pub &'a str);\n\
                  pub struct App;";
@@ -27,25 +27,28 @@ fn a_raised_source_has_its_raiser_and_its_context() {
         let bound = obligation(cx, "ErrorImplKind", &[source]);
         let raised = obligation(cx, "ErrorRaiser", &[raiser, context, source]);
         let erase = |ty| cx.tcx.erase_and_anonymize_regions(ty);
-        let expected = RaisedSource::<RustcFactTypes<'_>> {
-            source: erase(source),
-            raiser: erase(raiser),
+        assert_ne!(erase(source), source, "the source has a lifetime");
+        assert_eq!(cx.type_without_kind(bound), Some(erase(source)));
+        let expected = Raiser::<RustcFactTypes<'_>> {
+            provider: erase(raiser),
             context,
         };
-        assert_ne!(expected.source, source, "the source has a lifetime");
-        assert_eq!(cx.raised_source(bound, raised), Some(expected));
+        assert_eq!(cx.raiser_of(raised), Some(expected));
         // Neither trait stands in for the other, and no other trait stands in for one of them.
         let wrapped = obligation(cx, "ErrorWrapper", &[raiser, context, source]);
         let clone = obligation(cx, "Clone", &[source]);
-        for (bound, parent) in [(bound, wrapped), (clone, raised), (raised, bound)] {
-            assert_eq!(cx.raised_source(bound, parent), None, "{bound:?}");
+        for other in [raised, wrapped, clone] {
+            assert_eq!(cx.type_without_kind(other), None, "{other:?}");
+        }
+        for other in [bound, wrapped, clone] {
+            assert_eq!(cx.raiser_of(other), None, "{other:?}");
         }
     });
 }
 
 // Property: a trait of the program that has the name of one of the two is none.
 #[test]
-fn a_programs_own_trait_of_the_name_raises_nothing() {
+fn a_programs_own_trait_of_the_name_is_none() {
     let items = "pub trait ErrorImplKind {}\npub trait ErrorRaiser<Context, Source> {}";
     with_subject(items, "Subject = (u8, u16, u32)", |cx, tuple, _| {
         let types = tuple.tuple_fields();
@@ -57,9 +60,10 @@ fn a_programs_own_trait_of_the_name_raises_nothing() {
         };
         let kind = |own| ty::TraitRef::new(cx.tcx, named("ErrorImplKind", own), [types[0]]);
         let raiser = |own| ty::TraitRef::new(cx.tcx, named("ErrorRaiser", own), types);
-        assert!(cx.raised_source(kind(false), raiser(false)).is_some());
-        assert_eq!(cx.raised_source(kind(true), raiser(false)), None);
-        assert_eq!(cx.raised_source(kind(false), raiser(true)), None);
+        assert!(cx.type_without_kind(kind(false)).is_some());
+        assert_eq!(cx.type_without_kind(kind(true)), None);
+        assert!(cx.raiser_of(raiser(false)).is_some());
+        assert_eq!(cx.raiser_of(raiser(true)), None);
     });
 }
 

@@ -5,8 +5,8 @@ use cgp::prelude::*;
 
 use crate::raiser_route::CanFindRaiserRoute;
 use crate::{
-    CanCheckFormat, CanReadRaisedSource, ErrorKindFix, FormatTrait, HasRaisedSourceType,
-    RaisedSource, SourceWithoutErrorKind,
+    CanCheckFormat, CanFindTypeWithoutKind, CanReadRaiser, ErrorKindFix, FormatTrait,
+    HasRaiserType, Raiser, SourceWithoutErrorKind,
 };
 
 /// The cause that `bound` is, where it asks a source error for its kind, and the obligation
@@ -19,23 +19,21 @@ use crate::{
 /// Precondition: `bound` does not hold, and those of [`CanCheckFormat`] and [`CanRenderTy`].
 #[cgp_fn(CanNameSourceCause)]
 #[uses(
-    CanReadRaisedSource,
+    CanFindTypeWithoutKind,
+    CanReadRaiser,
     CanRecognizeLocalType,
     CanCheckFormat,
     CanFindRaiserRoute,
     CanRenderTy
 )]
-#[use_type(HasTraitRefType.TraitRef, HasRaisedSourceType.{open RaisedSource})]
+#[use_type(HasTraitRefType.TraitRef, HasRaiserType.{open Raiser})]
 pub fn source_cause(
     &self,
     bound: TraitRef,
     parent: Option<TraitRef>,
 ) -> Option<SourceWithoutErrorKind> {
-    let RaisedSource {
-        source,
-        raiser,
-        context,
-    } = self.raised_source(bound, parent?)?;
+    let source = self.type_without_kind(bound)?;
+    let Raiser { provider, context } = self.raiser_of(parent?)?;
     let formats = [FormatTrait::Display, FormatTrait::Debug];
     Some(SourceWithoutErrorKind {
         source: self.render_ty(source),
@@ -45,7 +43,7 @@ pub fn source_cause(
             format: formats
                 .into_iter()
                 .find(|&format| self.is_formatted_by(source, format)),
-            route: self.raiser_route(context, raiser),
+            route: self.raiser_route(context, provider),
         },
     })
 }

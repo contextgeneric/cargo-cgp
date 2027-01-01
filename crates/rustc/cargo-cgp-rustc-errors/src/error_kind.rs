@@ -1,8 +1,9 @@
 //! What the decision on a source error without an error kind asks of the compiler.
 
 use cargo_cgp_errors::{
-    FormatChecker, FormatCheckerComponent, FormatTrait, HasRaisedSourceType, RaisedSource,
-    RaisedSourceReader, RaisedSourceReaderComponent, RaiserEntryReader, RaiserEntryReaderComponent,
+    FormatChecker, FormatCheckerComponent, FormatTrait, HasRaiserType, Raiser, RaiserEntryReader,
+    RaiserEntryReaderComponent, RaiserReader, RaiserReaderComponent, TypeWithoutKindFinder,
+    TypeWithoutKindFinderComponent,
 };
 use cargo_cgp_facts::{HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, WiringEntry};
 use cargo_cgp_item_names::{
@@ -17,30 +18,40 @@ use rustc_middle::ty::{self, Ty, Upcast as _};
 use rustc_span::def_id::DefId;
 use rustc_span::sym;
 
-/// Recognizes the two traits by their definitions, and reads the arguments of the raiser's.
+/// Recognizes the trait by its definition.
+#[cgp_impl(new ReadKindBound)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(HasTyType.{Ty = Ty<'tcx>}, HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>})]
+impl<'tcx> TypeWithoutKindFinder {
+    fn type_without_kind(&self, bound: TraitRef) -> Option<Ty> {
+        let tcx = self.tcx();
+        is_cgp_item(
+            tcx,
+            bound.def_id,
+            ERROR_IMPL_KIND_TRAIT,
+            CGP_BASE_TYPES_CRATE,
+        )
+        .then(|| tcx.erase_and_anonymize_regions(bound.self_ty()))
+    }
+}
+
+/// Recognizes the trait by its definition, and reads its arguments.
 #[cgp_impl(new ReadRaiserObligation)]
 #[uses(HasTcx<'tcx>)]
 #[use_type(
     HasTyType.{Ty = Ty<'tcx>},
     HasTraitRefType.{TraitRef = ty::TraitRef<'tcx>},
-    HasRaisedSourceType.{open RaisedSource},
+    HasRaiserType.{open Raiser},
 )]
-impl<'tcx> RaisedSourceReader {
-    fn raised_source(&self, bound: TraitRef, parent: TraitRef) -> Option<RaisedSource> {
+impl<'tcx> RaiserReader {
+    fn raiser_of(&self, obligation: TraitRef) -> Option<Raiser> {
         let tcx = self.tcx();
-        let is_kind = is_cgp_item(
-            tcx,
-            bound.def_id,
-            ERROR_IMPL_KIND_TRAIT,
-            CGP_BASE_TYPES_CRATE,
-        );
-        if !is_kind || !is_cgp_item(tcx, parent.def_id, ERROR_RAISER_TRAIT, CGP_ERROR_CRATE) {
+        if !is_cgp_item(tcx, obligation.def_id, ERROR_RAISER_TRAIT, CGP_ERROR_CRATE) {
             return None;
         }
-        Some(RaisedSource {
-            source: tcx.erase_and_anonymize_regions(bound.self_ty()),
-            raiser: tcx.erase_and_anonymize_regions(parent.self_ty()),
-            context: parent.args.types().nth(1)?,
+        Some(Raiser {
+            provider: tcx.erase_and_anonymize_regions(obligation.self_ty()),
+            context: obligation.args.types().nth(1)?,
         })
     }
 }

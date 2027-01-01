@@ -5,34 +5,42 @@ use cgp::prelude::*;
 
 use crate::FormatTrait;
 
-/// A source error with the raiser that takes it, over the context's types.
-#[cgp_module(HasRaisedSourceType)]
+/// The raiser that takes a source error, over the context's types.
+#[cgp_module(HasRaiserType)]
 #[use_type(HasTyType.Ty)]
-pub mod raised_source_types {
+pub mod raiser_types {
     use super::HasTyType;
 
-    /// The types of a source error's raiser.
+    /// A provider of CGP's `ErrorRaiser`, with the context that it raises for.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub struct RaisedSource {
-        /// The source error, with its lifetimes erased.
-        pub source: Ty,
-        /// The provider that raises it, with its lifetimes erased.
-        pub raiser: Ty,
-        /// The context that it is raised for, as the obligation has it.
+    pub struct Raiser {
+        /// The provider, with its lifetimes erased.
+        pub provider: Ty,
+        /// The context, as the obligation has it.
         pub context: Ty,
     }
 }
 
-/// Reading a bound on the kind of a source error.
-#[cgp_component(RaisedSourceReader)]
+/// Reading a bound on the kind of an error.
+#[cgp_component(TypeWithoutKindFinder)]
 #[prefix(@cargo_cgp.errors in DefaultNamespace)]
-#[use_type(HasTraitRefType.TraitRef, HasRaisedSourceType.RaisedSource)]
-pub trait CanReadRaisedSource {
-    /// The type that `bound` is on, with the provider and the context of `parent`, when `bound`
-    /// asks for CGP's `ErrorImplKind` and `parent`, the obligation above it, for CGP's
-    /// `ErrorRaiser`. `None` for any other pair of traits, also for a program's own trait of either
-    /// name.
-    fn raised_source(&self, bound: TraitRef, parent: TraitRef) -> Option<RaisedSource>;
+#[use_type(HasTyType.Ty, HasTraitRefType.TraitRef)]
+pub trait CanFindTypeWithoutKind {
+    /// The type that `bound` is on, with its lifetimes erased, when it asks for CGP's
+    /// `ErrorImplKind`. `None` for any other trait, a program's own of that name included.
+    ///
+    /// The type lacks a kind only where `bound` does not hold, which this does not check.
+    fn type_without_kind(&self, bound: TraitRef) -> Option<Ty>;
+}
+
+/// Reading the obligation of an error raiser.
+#[cgp_component(RaiserReader)]
+#[prefix(@cargo_cgp.errors in DefaultNamespace)]
+#[use_type(HasTraitRefType.TraitRef, HasRaiserType.Raiser)]
+pub trait CanReadRaiser {
+    /// The provider and the context of `obligation`, when it asks for CGP's `ErrorRaiser`. `None`
+    /// for any other trait, a program's own of that name included.
+    fn raiser_of(&self, obligation: TraitRef) -> Option<Raiser>;
 }
 
 /// Checking how a source error can be formatted.
