@@ -39,8 +39,15 @@ where
         NameTypeProviderComponent,
     >>::Delegate as NameTypeProvider<__Context__>>::Name;
 }
-///Component marker for [`HasNameType`].
-pub struct NameTypeProviderComponent;
+///The key of [`HasNameType`], and its short name for a `type` statement.
+pub mod name_type_provider {
+    ///Component marker for [`HasNameType`](super::HasNameType).
+    pub struct NameTypeProviderComponent;
+    ///The short name of [`NameTypeProviderComponent`], for a `type` statement.
+    pub type Name = NameTypeProviderComponent;
+}
+pub use name_type_provider::NameTypeProviderComponent;
+impl IsTypeComponent for name_type_provider::Name {}
 impl<__Context__> NameTypeProvider<__Context__> for UseContext
 where
     __Context__: HasNameType,

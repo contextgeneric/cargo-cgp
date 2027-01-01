@@ -77,8 +77,15 @@ where
         OwnerTypeProviderComponent,
     >>::Delegate as OwnerTypeProvider<__Context__>>::Owner;
 }
-///Component marker for [`HasOwnerType`].
-pub struct OwnerTypeProviderComponent;
+///The key of [`HasOwnerType`], and its short name for a `type` statement.
+pub mod owner_type_provider {
+    ///Component marker for [`HasOwnerType`](super::HasOwnerType).
+    pub struct OwnerTypeProviderComponent;
+    ///The short name of [`OwnerTypeProviderComponent`], for a `type` statement.
+    pub type Owner = OwnerTypeProviderComponent;
+}
+pub use owner_type_provider::OwnerTypeProviderComponent;
+impl IsTypeComponent for owner_type_provider::Owner {}
 impl<__Context__> OwnerTypeProvider<__Context__> for UseContext
 where
     __Context__: HasOwnerType,

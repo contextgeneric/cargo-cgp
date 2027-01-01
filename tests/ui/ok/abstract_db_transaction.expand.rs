@@ -68,8 +68,15 @@ where
         DbTypeProviderComponent,
     >>::Delegate as DbTypeProvider<__Context__>>::Db;
 }
-///Component marker for [`HasDbType`].
-pub struct DbTypeProviderComponent;
+///The key of [`HasDbType`], and its short name for a `type` statement.
+pub mod db_type_provider {
+    ///Component marker for [`HasDbType`](super::HasDbType).
+    pub struct DbTypeProviderComponent;
+    ///The short name of [`DbTypeProviderComponent`], for a `type` statement.
+    pub type Db = DbTypeProviderComponent;
+}
+pub use db_type_provider::DbTypeProviderComponent;
+impl IsTypeComponent for db_type_provider::Db {}
 impl<__Context__> DbTypeProvider<__Context__> for UseContext
 where
     __Context__: HasDbType,
@@ -162,8 +169,15 @@ where
         TransactionTypeProviderComponent,
     >>::Delegate as TransactionTypeProvider<__Context__>>::Transaction;
 }
-///Component marker for [`HasTransactionType`].
-pub struct TransactionTypeProviderComponent;
+///The key of [`HasTransactionType`], and its short name for a `type` statement.
+pub mod transaction_type_provider {
+    ///Component marker for [`HasTransactionType`](super::HasTransactionType).
+    pub struct TransactionTypeProviderComponent;
+    ///The short name of [`TransactionTypeProviderComponent`], for a `type` statement.
+    pub type Transaction = TransactionTypeProviderComponent;
+}
+pub use transaction_type_provider::TransactionTypeProviderComponent;
+impl IsTypeComponent for transaction_type_provider::Transaction {}
 impl<__Context__> TransactionTypeProvider<__Context__> for UseContext
 where
     __Context__: HasTransactionType,

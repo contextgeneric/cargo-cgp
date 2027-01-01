@@ -13,6 +13,10 @@ help: a trait with a similar name exists
    |
 64 |         fn take(&self, _item: &Items) -> bool {
    |                                    +
+help: consider importing this type alias
+   |
+57 +     use crate::traits::item_type_provider::Item;
+   |
 
 error[E0277]: the trait bound `__Context__: HasItemType` is not satisfied
   --> src/main.rs:48:5

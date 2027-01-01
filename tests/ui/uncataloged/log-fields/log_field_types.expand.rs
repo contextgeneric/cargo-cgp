@@ -254,8 +254,15 @@ where
         UserTypeProviderComponent,
     >>::Delegate as UserTypeProvider<__Context__>>::User;
 }
-///Component marker for [`HasUserType`].
-pub struct UserTypeProviderComponent;
+///The key of [`HasUserType`], and its short name for a `type` statement.
+pub mod user_type_provider {
+    ///Component marker for [`HasUserType`](super::HasUserType).
+    pub struct UserTypeProviderComponent;
+    ///The short name of [`UserTypeProviderComponent`], for a `type` statement.
+    pub type User = UserTypeProviderComponent;
+}
+pub use user_type_provider::UserTypeProviderComponent;
+impl IsTypeComponent for user_type_provider::User {}
 impl<__Context__> UserTypeProvider<__Context__> for UseContext
 where
     __Context__: HasUserType,
@@ -340,8 +347,15 @@ where
         ShopTypeProviderComponent,
     >>::Delegate as ShopTypeProvider<__Context__>>::Shop;
 }
-///Component marker for [`HasShopType`].
-pub struct ShopTypeProviderComponent;
+///The key of [`HasShopType`], and its short name for a `type` statement.
+pub mod shop_type_provider {
+    ///Component marker for [`HasShopType`](super::HasShopType).
+    pub struct ShopTypeProviderComponent;
+    ///The short name of [`ShopTypeProviderComponent`], for a `type` statement.
+    pub type Shop = ShopTypeProviderComponent;
+}
+pub use shop_type_provider::ShopTypeProviderComponent;
+impl IsTypeComponent for shop_type_provider::Shop {}
 impl<__Context__> ShopTypeProvider<__Context__> for UseContext
 where
     __Context__: HasShopType,
