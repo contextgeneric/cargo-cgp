@@ -1,0 +1,100 @@
+error[E0599]: [CGP-E003] missing wiring for `ScalarTypeProviderComponent` on `Called`
+  --> src/main.rs:70:16
+   |
+70 |         called.double();
+   |                ^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Called`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Double` for `Called`
+             └─ [CGP-E101] consumer trait impl `HasScalarType` for `Called`
+               └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Called`
+   = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Called`
+
+error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `Checked`
+  --> src/main.rs:88:13
+   |
+88 |             ScalarTypeProviderComponent,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Checked`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for `Checked`
+             └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Checked`
+   = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Checked`
+
+error[E0599]: [CGP-E003] missing wiring for `ScalarTypeProviderComponent` and `UnitTypeProviderComponent` on `TwoTypes`
+   --> src/main.rs:100:19
+    |
+100 |         two_types.measure(1.0, 2);
+    |                   ^^^^^^^
+    |
+    = note: root causes:
+              - [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `TwoTypes`
+              - [CGP-E113] missing wiring for `UnitTypeProviderComponent` on `TwoTypes`
+            this is required through the dependency chain:
+              [CGP-E104] trait impl `Measure` for `TwoTypes`
+              ├─ [CGP-E101] consumer trait impl `HasScalarType` for `TwoTypes`
+              │ └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `TwoTypes`
+              └─ [CGP-E101] consumer trait impl `HasUnitType` for `TwoTypes`
+                └─ [CGP-E113] missing wiring for `UnitTypeProviderComponent` on `TwoTypes`
+    = help: wire `ScalarTypeProviderComponent` and `UnitTypeProviderComponent` to providers in the wiring of `TwoTypes`
+
+error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading`
+   --> src/main.rs:120:13
+    |
+120 |             LoaderComponent,
+    |             ^^^^^^^^^^^^^^^
+    |
+    = note: root causes:
+              - [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `Loading`
+              - [CGP-E113] missing wiring for `ErrorRaiserComponent` on `Loading`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanLoad` for context `Loading`
+              ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading`
+              │ └─ [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `Loading`
+              └─ [CGP-E102] provider trait impl `Loader` with context `Loading` for provider `LoadOrFail`
+                ├─ [CGP-E101] consumer trait impl `CanRaiseError<String>` for context `Loading`
+                │ ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
+                │ └─ [CGP-E113] missing wiring for `ErrorRaiserComponent` on `Loading`
+                └─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
+    = help: wire `ErrorTypeProviderComponent` and `ErrorRaiserComponent` to providers in the wiring of `Loading`
+
+error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
+   --> src/main.rs:137:13
+    |
+137 |             ScalarTypeProviderComponent,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasScalarType` for `NameTaken`
+              └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
+    = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `NameTaken`
+
+error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `Imported`
+   --> src/main.rs:160:13
+    |
+160 |             ScalarTypeProviderComponent,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Imported`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasScalarType` for `Imported`
+              └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Imported`
+    = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Imported`
+
+error[E0277]: [CGP-E001] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
+   --> src/main.rs:176:13
+    |
+176 |             ValueTypeAtProviderComponent<NameTag>: NameTag,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E113] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasValueTypeAt<NameTag>` for `WithArgument`
+              └─ [CGP-E113] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
+    = help: wire `ValueTypeAtProviderComponent<NameTag>` to a provider in the wiring of `WithArgument`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

@@ -1,0 +1,65 @@
+error[E0277]: the trait bound `Types: IsProviderFor<ScalarTypeProviderComponent, App>` is not satisfied
+  --> src/main.rs:49:9
+   |
+49 |         ScalarTypeProviderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ScalarTypeProviderComponent, App, ()>` is not implemented for `Types`
+      but trait `IsProviderFor<LabelTypeProviderComponent, App, ()>` is implemented for it
+  --> src/main.rs:29:9
+   |
+29 |         LabelTypeProviderComponent: UseType<String>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for that trait implementation, expected `LabelTypeProviderComponent`, found `ScalarTypeProviderComponent`
+   = note: required for `App` to implement `CanUseComponent<ScalarTypeProviderComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:47:1
+   |
+47 | / check_components! {
+48 | |     App {
+49 | |         ScalarTypeProviderComponent,
+50 | |     }
+51 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `measure` exists for struct `Measured`, but its trait bounds were not satisfied
+  --> src/main.rs:71:14
+   |
+34 |     new OtherTypes {
+   |         ---------- doesn't satisfy `_: IsProviderFor<ScalarTypeProviderComponent, Measured>`
+...
+59 | pub struct Measured;
+   | ------------------- method `measure` not found for this struct because it doesn't satisfy `Measured: Measure`
+...
+71 |     Measured.measure(1.0, 2);
+   |              ^^^^^^^ method cannot be called on `Measured` due to unsatisfied trait bounds
+   |
+note: trait bound `OtherTypes: IsProviderFor<ScalarTypeProviderComponent, Measured>` was not satisfied
+  --> src/main.rs:61:1
+   |
+61 | / delegate_components! {
+62 | |     Measured {
+   | |     --------
+63 | |         [
+64 | |             ScalarTypeProviderComponent,
+...  |
+68 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Measure` defines an item `measure`, perhaps you need to implement it
+  --> src/main.rs:53:1
+   |
+53 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
