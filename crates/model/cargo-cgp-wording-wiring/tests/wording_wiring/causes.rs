@@ -108,8 +108,9 @@ fn routes_that_differ_in_help_facts_alone_are_one_path() {
     assert_eq!(causes.to_vec(), [expected]);
 }
 
-/// A cause of the property below: a field that `App` reads by value, as the abstract type of a name
-/// and a context or as a plain type, a bound that such a type misses, or a missing field.
+/// A cause of the property below: a field that `App` reads by value, as the abstract type of a
+/// trait and a context or as a plain type, a bound that such a type misses, or a missing field.
+/// Each trait but that of `Unit` calls its type `Scalar`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Given {
     Read(Option<(&'static str, &'static str)>),
@@ -120,28 +121,34 @@ enum Given {
 impl Given {
     fn leaf(self) -> Leaf {
         let owned = |text: &str| text.to_owned();
+        let type_of = |trait_name: &str| match trait_name {
+            "HasUnitType" => owned("Unit"),
+            _ => owned("Scalar"),
+        };
         match self {
             Given::Read(read) => Leaf::CopiedFieldNotCopy(CopiedFieldNotCopy {
                 field: format!("read as {read:?}"),
                 owner: owned("App"),
                 field_ty: owned("String"),
                 fix: CopiedFieldFix {
-                    read_as: read.map(|(name, context)| ReadAs {
-                        name: owned(name),
-                        trait_name: format!("Has{name}Type"),
+                    read_as: read.map(|(trait_name, context)| ReadAs {
+                        name: type_of(trait_name),
+                        trait_name: owned(trait_name),
                         context: owned(context),
                     }),
                     ..CopiedFieldFix::default()
                 },
             }),
-            Given::Bound(name, context, required) => Leaf::AbstractTypeBound(AbstractTypeBound {
-                name: owned(name),
-                trait_name: format!("Has{name}Type"),
-                context: owned(context),
-                ty: owned("String"),
-                required: owned(required),
-                is_own_key: false,
-            }),
+            Given::Bound(trait_name, context, required) => {
+                Leaf::AbstractTypeBound(AbstractTypeBound {
+                    name: type_of(trait_name),
+                    trait_name: owned(trait_name),
+                    context: owned(context),
+                    ty: owned("String"),
+                    required: owned(required),
+                    is_own_key: false,
+                })
+            }
             Given::Missing => field_leaf("name", "App", FieldIssue::Missing),
         }
     }
@@ -149,18 +156,21 @@ impl Given {
 
 // Property: for all lists of up to three causes, `without_explained_reads` gives the list without
 //   the reads as an abstract type that a cause of the list says has to be `Copy`, in the same
-//   order. A read stays beside another bound of the type, another type, and the type of another
-//   context, and so does a read as a plain type.
+//   order. A read stays beside another bound of the type, another type, the type of another
+//   context, and one of the same name from another trait or from the same trait with an argument.
+//   So does a read as a plain type.
 #[test]
 fn a_read_goes_exactly_where_the_bound_of_its_type_explains_it() {
     let all = [
-        Given::Read(Some(("Scalar", "App"))),
-        Given::Read(Some(("Scalar", "Other"))),
-        Given::Read(Some(("Unit", "App"))),
+        Given::Read(Some(("HasScalarType", "App"))),
+        Given::Read(Some(("HasScalarType", "Other"))),
+        Given::Read(Some(("HasScalarType<u8>", "App"))),
+        Given::Read(Some(("HasPriceType", "App"))),
+        Given::Read(Some(("HasUnitType", "App"))),
         Given::Read(None),
-        Given::Bound("Scalar", "App", "Copy"),
-        Given::Bound("Scalar", "App", "Debug"),
-        Given::Bound("Unit", "App", "Copy"),
+        Given::Bound("HasScalarType", "App", "Copy"),
+        Given::Bound("HasScalarType", "App", "Debug"),
+        Given::Bound("HasUnitType", "App", "Copy"),
         Given::Missing,
     ];
     let check = |given: &[Given]| {
@@ -169,8 +179,8 @@ fn a_read_goes_exactly_where_the_bound_of_its_type_explains_it() {
             paths: vec![vec![ChainNode::Leaf(given.leaf())]],
         }));
         let is_explained = |read: &Given| match *read {
-            Given::Read(Some((name, context))) => {
-                given.contains(&Given::Bound(name, context, "Copy"))
+            Given::Read(Some((trait_name, context))) => {
+                given.contains(&Given::Bound(trait_name, context, "Copy"))
             }
             _ => false,
         };
