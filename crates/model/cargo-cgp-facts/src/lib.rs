@@ -5,6 +5,7 @@
 mod body_call;
 mod borrow;
 mod bound_parts;
+mod bound_type;
 mod bounded_type;
 mod builder_step;
 mod byte_range;
@@ -47,6 +48,10 @@ pub use bound_parts::{
     BoundParts, BoundPartsReader, BoundPartsReaderComponent, CanReadBoundParts,
     CanReadProviderContext, HasBoundPartsType, ProviderContextReader,
     ProviderContextReaderComponent,
+};
+pub use bound_type::{
+    BoundType, BoundTypeFinder, BoundTypeFinderComponent, CanFindBoundType, CanFindShortNames,
+    HasBoundTypeType, ShortNameFinder, ShortNameFinderComponent,
 };
 pub use bounded_type::{BoundedTypeLister, BoundedTypeListerComponent, CanListBoundedTypes};
 pub use builder_step::{

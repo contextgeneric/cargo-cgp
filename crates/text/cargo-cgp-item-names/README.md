@@ -25,6 +25,10 @@ let derive = DATA_DERIVES.iter().find(|(name, _)| *name == "HasBuilder");
 assert_eq!(derive, Some(&("HasBuilder", "BuildField")));
 ```
 
+Some of CGP's names depend on a program. `#[cgp_type]` writes a module for each abstract type, such
+as `scalar_type_provider` for `Scalar`, and `is_short_name_path` tells whether two names belong
+together that way.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change
 in any release. To read CGP's errors this way, install `cargo-cgp` instead.

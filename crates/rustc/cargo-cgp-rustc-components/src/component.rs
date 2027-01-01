@@ -1,18 +1,21 @@
 //! Recognizing a component's traits and marker by the blanket impls `#[cgp_component]` generates.
 
 use cargo_cgp_facts::{
-    AbstractTypeReader, AbstractTypeReaderComponent, ComponentKeyReader,
-    ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
-    ConsumerTraitFinder, ConsumerTraitFinderComponent, HasDefIdType, HasTyType, KeyedTraitFinder,
+    AbstractTypeReader, AbstractTypeReaderComponent, BoundType, BoundTypeFinder,
+    BoundTypeFinderComponent, ComponentKeyReader, ComponentKeyReaderComponent,
+    ComponentParamsReader, ComponentParamsReaderComponent, ConsumerTraitFinder,
+    ConsumerTraitFinderComponent, HasBoundTypeType, HasDefIdType, HasTyType, KeyedTraitFinder,
     KeyedTraitFinderComponent, ProviderTraitFinder, ProviderTraitFinderComponent,
 };
 use cargo_cgp_item_names::{
     CGP_COMPONENT_CRATE, CGP_TYPE_CRATE, DELEGATE_COMPONENT_TRAIT, USE_TYPE_TYPE,
 };
-use cargo_cgp_rustc_handle::{HasTcx, is_cgp_item};
+use cargo_cgp_rustc_handle::{HasTcx, RustcFactTypes, is_cgp_item};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt};
 use rustc_span::def_id::DefId;
+
+use crate::key_module;
 
 /// Whether `def_id` is a CGP *provider* trait, recognized **structurally**: by the provider
 /// blanket impl `#[cgp_component]` generates, `impl<Ctx, P> ProviderTrait<Ctx> for P where P:
@@ -172,6 +175,27 @@ pub fn abstract_type_component_marker<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId) ->
     supplies_use_type.then(|| provider_blanket_marker(tcx, provider_did))?
 }
 
+/// The abstract type whose key is `key`, whatever arguments the key has, with the short name that
+/// `#[cgp_type]` wrote for it ([`key_module()`]). `None` when `key` is not the key of an abstract
+/// type ([`abstract_type_component_marker`]).
+pub fn bound_type<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    key: Ty<'tcx>,
+) -> Option<BoundType<RustcFactTypes<'tcx>>> {
+    let (consumer, _) = marker_to_consumer(tcx, key)?;
+    abstract_type_component_marker(tcx, consumer)?;
+    let assoc = tcx
+        .associated_items(consumer)
+        .in_definition_order()
+        .next()?;
+    let own_module = key_module(tcx, key.ty_adt_def()?.did());
+    Some(BoundType::<RustcFactTypes<'_>> {
+        consumer,
+        assoc: assoc.def_id,
+        short_name: own_module.map(|own| own.short_name),
+    })
+}
+
 /// The type parameters of the component `key` names, which a redirect appends to its path when it
 /// looks the component up. Empty when `key` is not a component marker or the component has none.
 /// They are the provider trait's type parameters after its `Self` (the provider) and its context.
@@ -247,5 +271,19 @@ impl<'tcx> ComponentParamsReader {
 impl<'tcx> AbstractTypeReader {
     fn abstract_type_key(&self, trait_did: DefId) -> Option<Ty> {
         abstract_type_component_marker(self.tcx(), trait_did)
+    }
+}
+
+/// Finds the traits by the key, as [`bound_type`] does.
+#[cgp_impl(new FindBoundTypeByKey)]
+#[uses(HasTcx<'tcx>)]
+#[use_type(
+    HasDefIdType.{DefId = DefId},
+    HasTyType.{Ty = Ty<'tcx>},
+    HasBoundTypeType.{open BoundType},
+)]
+impl<'tcx> BoundTypeFinder {
+    fn bound_type(&self, key: Ty) -> Option<BoundType> {
+        bound_type(self.tcx(), key)
     }
 }

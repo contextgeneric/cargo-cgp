@@ -11,3 +11,14 @@ pub const USE_TYPE_TYPE: &str = "UseType";
 /// abstract-type machinery), distinct from [`CGP_COMPONENT_CRATE`](super::CGP_COMPONENT_CRATE),
 /// since `UseType` lives in `cgp-type`.
 pub const CGP_TYPE_CRATE: &str = "cgp_type";
+
+/// Whether `module` is the name that `#[cgp_type]` gives by default to the module of the short name
+/// `name`, as `scalar_type_provider` is for `Scalar`.
+///
+/// The underscores and the case do not count, so the answer does not rest on how the macro divides
+/// a name into words. A name that is empty has no module.
+pub fn is_short_name_path(module: &str, name: &str) -> bool {
+    let joined = module.replace('_', "");
+    let stem = joined.strip_suffix("typeprovider");
+    stem.is_some_and(|stem| !stem.is_empty() && stem == name.to_lowercase())
+}

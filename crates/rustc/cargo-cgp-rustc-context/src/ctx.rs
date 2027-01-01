@@ -13,33 +13,33 @@ use cargo_cgp_cause::{
 };
 use cargo_cgp_facts::{
     AbstractTypeReaderComponent, BodyCallListerComponent, BoundPartsReaderComponent,
-    BoundedTypeListerComponent, BuilderStepMethodNamerComponent, BuilderStepReaderComponent,
-    ByteRangeReaderComponent, CallTraitFinderComponent, CallTypeProviderComponent,
-    ComponentKeyReaderComponent, ComponentParamsReaderComponent, ConsumerTraitFinderComponent,
-    ContextParamFinderComponent, DefIdTypeProviderComponent, DefinitionLocatorComponent,
-    DelegateReaderComponent, DispatchStepReaderComponent, DispatchWalkReaderComponent,
-    HoldsCheckerComponent, HoldsUnderCheckerComponent, ImplHeaderReaderComponent,
-    ImplObligationReaderComponent, ImportPathFinderComponent, ItemNamerComponent,
-    JoinedDelegateReaderComponent, KeyDescriberComponent, KeyedTraitFinderComponent,
-    LifetimeTyPrinterComponent, LocalImplListerComponent, LocalTypeRecognizerComponent,
-    MacroImplRecognizerComponent, NameScopeCheckerComponent, NamespaceRecognizerComponent,
-    NilRecognizerComponent, ObligationBuilderComponent, ObligationTypeProviderComponent,
-    OmittedLifetimeCheckerComponent, OwnNameKeyDescriberComponent, OwnNameTyPrinterComponent,
-    OwnerImplFinderComponent, ParamRecognizerComponent, PathSplitterComponent,
-    ProjectionResolverComponent, ProviderContextReaderComponent, ProviderTraitFinderComponent,
-    RedirectReaderComponent, RedirectRecognizerComponent, ScopeNamerComponent,
-    SourceTextReaderComponent, SpanTypeProviderComponent, SymbolDecoderComponent,
-    TableLookupRecognizerComponent, TraitNamerComponent, TraitParamListerComponent,
-    TraitRefReaderComponent, TraitRefTypeProviderComponent, TyPrinterComponent,
-    TyTypeProviderComponent, TypeNamerComponent, TypeParamNamerComponent,
-    WiringEntryListerComponent,
+    BoundTypeFinderComponent, BoundedTypeListerComponent, BuilderStepMethodNamerComponent,
+    BuilderStepReaderComponent, ByteRangeReaderComponent, CallTraitFinderComponent,
+    CallTypeProviderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
+    ConsumerTraitFinderComponent, ContextParamFinderComponent, DefIdTypeProviderComponent,
+    DefinitionLocatorComponent, DelegateReaderComponent, DispatchStepReaderComponent,
+    DispatchWalkReaderComponent, HoldsCheckerComponent, HoldsUnderCheckerComponent,
+    ImplHeaderReaderComponent, ImplObligationReaderComponent, ImportPathFinderComponent,
+    ItemNamerComponent, JoinedDelegateReaderComponent, KeyDescriberComponent,
+    KeyedTraitFinderComponent, LifetimeTyPrinterComponent, LocalImplListerComponent,
+    LocalTypeRecognizerComponent, MacroImplRecognizerComponent, NameScopeCheckerComponent,
+    NamespaceRecognizerComponent, NilRecognizerComponent, ObligationBuilderComponent,
+    ObligationTypeProviderComponent, OmittedLifetimeCheckerComponent, OwnNameKeyDescriberComponent,
+    OwnNameTyPrinterComponent, OwnerImplFinderComponent, ParamRecognizerComponent,
+    PathSplitterComponent, ProjectionResolverComponent, ProviderContextReaderComponent,
+    ProviderTraitFinderComponent, RedirectReaderComponent, RedirectRecognizerComponent,
+    ScopeNamerComponent, ShortNameFinderComponent, SourceTextReaderComponent,
+    SpanTypeProviderComponent, SymbolDecoderComponent, TableLookupRecognizerComponent,
+    TraitNamerComponent, TraitParamListerComponent, TraitRefReaderComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyTypeProviderComponent, TypeNamerComponent,
+    TypeParamNamerComponent, WiringEntryListerComponent,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_rustc_bodies::ReadCallsFromHir;
 use cargo_cgp_rustc_builder_steps::{NameMethodOfStep, ReadMarkerSupertrait};
 use cargo_cgp_rustc_components::{
-    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
-    SearchConsumerBlankets, SearchProviderBlankets,
+    FindBoundTypeByKey, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket,
+    ReadProviderGenerics, SearchConsumerBlankets, SearchProviderBlankets,
 };
 use cargo_cgp_rustc_dispatch_walks::{ReadFirstVariant, ReadWalkName};
 use cargo_cgp_rustc_handle::{
@@ -50,7 +50,9 @@ use cargo_cgp_rustc_handle::{
 use cargo_cgp_rustc_impls::{
     FindOwnerAmongImpls, ListImplsBySpan, ReadImplClauses, ReadImplTraitRef,
 };
-use cargo_cgp_rustc_import_paths::{ReadModuleNames, ReadScopesAround, SearchModules};
+use cargo_cgp_rustc_import_paths::{
+    ReadModuleNames, ReadScopesAround, SearchModules, SearchShortNames,
+};
 use cargo_cgp_rustc_keys::{
     DescribeKeyByShortestPath, DescribeKeyTrimmed, PrintErasedTy, PrintTyTrimmed, PrintTyUnerased,
     RecognizeRedirectLookup, RenderRedirectPath,
@@ -125,6 +127,8 @@ delegate_components! {
         KeyedTraitFinderComponent: SearchProviderBlankets,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         AbstractTypeReaderComponent: ReadAbstractTypeImpls,
+        BoundTypeFinderComponent: FindBoundTypeByKey,
+        ShortNameFinderComponent: SearchShortNames,
         NamespaceRecognizerComponent: RecognizeNamespaceByImpls,
         LocalImplListerComponent: ListImplsBySpan,
         ImplHeaderReaderComponent: ReadImplTraitRef,
@@ -191,6 +195,8 @@ check_components! {
         KeyedTraitFinderComponent,
         ComponentParamsReaderComponent,
         AbstractTypeReaderComponent,
+        BoundTypeFinderComponent,
+        ShortNameFinderComponent,
         NamespaceRecognizerComponent,
         LocalImplListerComponent,
         ImplHeaderReaderComponent,

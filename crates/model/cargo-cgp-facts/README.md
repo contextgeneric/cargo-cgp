@@ -90,7 +90,9 @@ More questions have a trait each:
   traits belongs to the other. `CanReadComponentKey` asks which key wires a provider trait, and
   `CanFindKeyedTrait` which provider trait a key wires. `CanReadComponentParams` asks for the names
   of a component's type parameters. `CanReadAbstractType` asks which key chooses the type that a
-  trait leaves abstract.
+  trait leaves abstract. `CanFindBoundType` asks the reverse, which abstract type a key binds. The
+  answer, a `BoundType`, also has the short name by which a `type` statement writes the key, and
+  `CanFindShortNames` finds an abstract type by that name.
 - **Wiring:** `CanListWiringEntries` asks which entries a program's wiring holds. Each comes back as
   a `WiringEntry`, with the impl behind it, its table, and its key. `CanDescribeKeyByOwnName` asks
   how the program wrote a key, and `CanSplitPath` for the first segment of a key that is a path.
