@@ -229,13 +229,19 @@ fn a_message_gives_its_requirement_at_any_place() {
 }
 
 // Property: a call settles what the message alone does not: an instance of a generic table, and
-//   the parameters of a trait. The context is the one of the message, and not the receiver that
-//   leads to it. A receiver of another definition than the message names gives nothing.
+//   the parameters of a trait, also where the message is on an associated type of the trait. The
+//   context is the one of the message, and not the receiver that leads to it. A receiver of another
+//   definition than the message names gives nothing.
 #[test]
 fn a_call_gives_the_context_that_the_message_names() {
     for (method, requirement, start) in [
         ("greet", "Shop<u8>: CanGreet", Some("Shop<u8>: CanGreet")),
         ("show", "App: CanShow<u8>", Some("App: CanShow<u8>")),
+        (
+            "show",
+            "<App as CanShow<u8>>::Shown == _",
+            Some("App: CanShow<u8>"),
+        ),
         ("greet", "Other<u8>: CanGreet", None),
         ("show", "Other: CanShow<u8>", None),
     ] {

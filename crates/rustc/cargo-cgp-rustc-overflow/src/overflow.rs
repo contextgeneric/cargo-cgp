@@ -10,7 +10,7 @@ use cargo_cgp_rustc_method_calls::{MethodCall, method_calls_at};
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_rustc_wired_types::is_context_adt;
-use cargo_cgp_signals::{required_trait, required_trait_path, required_type};
+use cargo_cgp_signals::{required_trait, subject_and_trait};
 use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
@@ -90,17 +90,18 @@ impl<'tcx> OverflowExplainer {
 }
 
 /// The obligation of the method call at `primary_span`, when the call's trait is the one that
-/// `requirement` (`Context<…>: Trait<…>`) names by its path, as the compiler prints it. Another
-/// trait can have the same name and the same method. The trait's parameters are read from the
-/// argument types that the expression typer reads, and the context as [`call_context`] finds it.
-/// The first call at the span that gives such an obligation decides.
+/// `requirement` names by its path, as the compiler prints it. Another trait can have the same name
+/// and the same method. The requirement is a bound, `Context<…>: Trait<…>`, or one on an associated
+/// type, `<Context<…> as Trait<…>>::Type == _`. The trait's parameters are read from the argument
+/// types that the expression typer reads, and the context as [`call_context`] finds it. The first
+/// call at the span that gives such an obligation decides.
 fn call_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     primary_span: Span,
     requirement: &str,
 ) -> Option<ty::PolyTraitClause<'tcx>> {
-    let subject = required_type(requirement)?;
-    let trait_path = required_trait_path(requirement)?;
+    let (subject, trait_ref) = subject_and_trait(requirement)?;
+    let trait_path = trait_ref.split('<').next()?;
     for call in method_calls_at(tcx, &[primary_span]) {
         let Some(context) = call_context(tcx, &call, subject) else {
             continue;

@@ -22,6 +22,7 @@ pub fn named_obligation<'tcx>(
     tcx: TyCtxt<'tcx>,
     requirement: &str,
 ) -> Option<ty::PolyTraitClause<'tcx>> {
+    // A trait with arguments prints as no candidate does.
     let (subject, trait_path) = subject_and_trait(requirement)?;
     let trait_did = only(traits_printed_as(tcx, trait_path))?;
     let context = named_context(tcx, subject)?;

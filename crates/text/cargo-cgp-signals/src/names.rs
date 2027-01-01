@@ -1,6 +1,7 @@
 //! The messages whose subject the tool reads.
 
 use cargo_cgp_item_names::IS_PROVIDER_FOR_TRAIT;
+use cargo_cgp_syntax::split_once_top_level;
 
 /// The lead of an `E0119`'s message, up to the trait.
 const CONFLICT_LEAD: &str = "conflicting implementations of trait `";
@@ -22,45 +23,31 @@ pub fn required_trait_name(requirement: &str) -> Option<&str> {
 /// The trait in a bound that the compiler prints, `Context: Trait<…>`, with its arguments as the
 /// compiler writes them, or `None` for a requirement that is no trait bound.
 pub fn required_trait(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
+    let (_, trait_ref) = split_once_top_level(requirement, ": ")?;
     Some(trait_ref)
-}
-
-/// The trait in a bound that the compiler prints, `Context: Trait<…>`, without its arguments, or
-/// `None` for a requirement that is no trait bound. It is the path of the trait as the compiler
-/// writes it, `greeting::CanGreet` where two traits have the name and `CanGreet` otherwise.
-pub fn required_trait_path(requirement: &str) -> Option<&str> {
-    let (_, trait_ref) = requirement.split_once(": ")?;
-    trait_ref.split('<').next()
 }
 
 /// The type in a bound that the compiler prints, `Context<…>: Trait<…>`, as the compiler writes it,
 /// or `None` for a requirement that is no trait bound.
 pub fn required_type(requirement: &str) -> Option<&str> {
-    let (subject, _) = requirement.split_once(": ")?;
+    let (subject, _) = split_once_top_level(requirement, ": ")?;
     Some(subject)
 }
 
-/// The type and the trait of a requirement on a trait without arguments, each as the compiler
-/// prints it. The requirement has one of two forms:
+/// The type and the trait of a requirement, each as the compiler prints it, the trait with its
+/// arguments. The requirement has one of two forms:
 ///
-/// - **a bound,** as `App: CanGreet`
+/// - **a bound,** as `App: CanShow<u8>`
 /// - **an associated type,** as `<App as HasErrorType>::Error == _`, with any type after the `==`
 ///
-/// `None` for any other text, and for a trait with arguments.
+/// `None` for any other text.
 pub fn subject_and_trait(requirement: &str) -> Option<(&str, &str)> {
-    let (subject, trait_path) = match requirement.split_once(" == ") {
-        // The type before the last `>::` holds the trait, since the name after it has no argument.
-        Some((projection, _)) => projection
-            .strip_prefix('<')?
-            .rsplit_once(">::")?
-            .0
-            .rsplit_once(" as ")?,
-        // A `: ` in an argument of the type comes before the one of the bound.
-        None => requirement.rsplit_once(": ")?,
+    let Some((projection, _)) = split_once_top_level(requirement, " == ") else {
+        return split_once_top_level(requirement, ": ");
     };
-    let has_arguments = trait_path.contains(['<', '>']);
-    (!has_arguments).then_some((subject, trait_path))
+    let (subject, rest) = split_once_top_level(projection.strip_prefix('<')?, " as ")?;
+    let (trait_ref, _) = split_once_top_level(rest, ">::")?;
+    Some((subject, trait_ref))
 }
 
 /// The own name of the trait that is printed as `trait_ref`, without its module and its arguments.
