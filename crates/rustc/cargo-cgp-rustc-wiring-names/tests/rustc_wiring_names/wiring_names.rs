@@ -209,26 +209,45 @@ fn a_name_is_found_inside_a_path() {
     );
 }
 
-// Property: the provider of a `#[cgp_impl]` is found when it resolves to nothing, once in each of
-//   the two impls that the macro writes. One that resolves has no place, and neither has one whose
-//   impl names its context.
+// Property: the provider of a `#[cgp_impl]` is found when it resolves to nothing, once for the two
+//   impls that the macro writes, whether the header names a provider trait or a consumer trait.
+//   One that resolves has no place, and neither has one whose impl names its context.
 #[test]
 fn a_provider_that_resolves_to_nothing_is_found_in_its_header() {
     check_slots(
         "use cgp::prelude::*;
-        use shop::{Greeter, GreeterComponent};
+        use shop::{CanGreet, Greeter, GreeterComponent};
         pub struct Known;
         #[cgp_impl(Unknown)]
         impl Greeter { fn greet(&self) {} }
+        #[cgp_impl(OfConsumer)]
+        impl CanGreet { fn greet(&self) {} }
         #[cgp_impl(Known)]
         impl Greeter { fn greet(&self) {} }
         #[cgp_impl(Explicit)]
         impl<Context> Greeter for Context { fn greet(&self) {} }",
         &[
-            ("Unknown", &["provider", "provider"]),
+            ("Unknown", &["provider"]),
+            ("OfConsumer", &["provider"]),
             ("Known", &[]),
             ("Explicit", &[]),
         ],
+    );
+}
+
+// Concern: a misspelled context could read as an undeclared provider. Each entry writes an
+//   `IsProviderFor` impl for its table, with the context parameter of a `#[cgp_impl]` header.
+// Handled: an impl of `IsProviderFor` never counts as a header.
+// Property: a table's context that resolves to nothing has no place, with and without a check.
+#[test]
+fn a_context_that_resolves_to_nothing_has_no_place() {
+    check_slots(
+        "use cgp::prelude::*;
+        use shop::{GreetHello, GreeterComponent};
+        pub struct Person;
+        delegate_components! { Persn { GreeterComponent: GreetHello } }
+        delegate_and_check_components! { Checked { GreeterComponent: GreetHello } }",
+        &[("Persn", &[]), ("Checked", &[])],
     );
 }
 

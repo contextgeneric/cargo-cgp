@@ -1,0 +1,33 @@
+error[E0425]: cannot find type `Ap` in this scope
+  --> src/main.rs:40:5
+   |
+40 |     Ap {
+   |     ^^ not found in this scope
+   |
+note: similarly named struct `App` defined here
+  --> src/main.rs:35:1
+   |
+35 | pub struct App;
+   | ^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+40 |     App {
+   |       +
+
+error[E0425]: cannot find type `Ap` in this scope
+  --> src/main.rs:48:27
+   |
+48 |         GreeterComponent: Ap,
+   |                           ^^ not found in this scope
+   |
+note: similarly named struct `App` defined here
+  --> src/main.rs:35:1
+   |
+35 | pub struct App;
+   | ^^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+48 |         GreeterComponent: App,
+   |                             +
+
+For more information about this error, try `rustc --explain E0425`.

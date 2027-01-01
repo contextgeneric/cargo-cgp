@@ -7,8 +7,8 @@
 //! HIR.
 
 use cargo_cgp_item_names::{
-    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, PATH_CONS_TYPE,
-    SYMBOL_TYPE,
+    CGP_BASE_TYPES_CRATE, CGP_COMPONENT_CRATE, DELEGATE_COMPONENT_TRAIT, IS_PROVIDER_FOR_TRAIT,
+    PATH_CONS_TYPE, SYMBOL_TYPE,
 };
 use cargo_cgp_rustc_handle::{RustcFactTypes, is_cgp_item, same_range};
 use cargo_cgp_rustc_impls::local_trait_impls;
@@ -24,7 +24,8 @@ use rustc_span::def_id::DefId;
 /// The places in the wiring entries and the `#[cgp_impl]` headers that are exactly the type at
 /// `span`: the trait argument or the unresolved `Delegate` type of a `DelegateComponent` impl (by
 /// `DefId`, from the `cgp-component` crate), a type inside the `@`-path of either, or the
-/// unresolved `Self` type of an impl declaring the reserved `__Context__` parameter.
+/// unresolved `Self` type of an impl declaring the reserved `__Context__` parameter. An impl of
+/// `IsProviderFor` does not count as a header, since a wiring entry writes one for its table too.
 pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcFactTypes<'tcx>>> {
     let mut slots: Vec<NameSlot<RustcFactTypes<'tcx>>> = Vec::new();
     for local in local_trait_impls(tcx) {
@@ -64,7 +65,8 @@ pub fn name_slots_at<'tcx>(tcx: TyCtxt<'tcx>, span: Span) -> Vec<NameSlot<RustcF
                     });
                 }
             }
-        } else if has_context_param(tcx, local)
+        } else if trait_key(tcx, &header.trait_ref, IS_PROVIDER_FOR_TRAIT).is_none()
+            && has_context_param(tcx, local)
             && same_range(imp.self_ty.span, span)
             && matches!(imp.self_ty.kind, TyKind::Path(QPath::Resolved(None, path)) if path.res == Res::Err)
         {
