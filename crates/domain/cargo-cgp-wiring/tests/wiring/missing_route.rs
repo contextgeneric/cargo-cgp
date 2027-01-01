@@ -9,7 +9,7 @@ use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 use crate::wiring::fact_cx::TestTy::{self, Named, Param, Path, Primitive};
 use crate::wiring::fact_cx::{
     APP, DEFAULT_NAMESPACE, DRAWER, FILTER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx, UNSPELLED,
-    blanket_entry, entry,
+    VALUE, blanket_entry, entry,
 };
 
 /// A key under the path that `LoggerComponent` registers, and one under `DrawerComponent`'s own.
@@ -88,6 +88,29 @@ fn other_entries_lack_no_statement() {
     ] {
         let key = other.key;
         assert_eq!(route(vec![other], DRAWER), None, "beside {key:?}");
+    }
+}
+
+// Property: an entry under a component's own key is found by the key as a type, also where the key
+//   prints with its path or with arguments. An entry under another component that is declared by
+//   the same name, or under the same key with other arguments, gives no statement.
+// Concern: a key that a glob import brings in prints with its path, while the component's name has
+//   none.
+#[test]
+fn an_entry_under_the_key_is_found_by_its_type() {
+    const FOREIGN: TestTy = Named("shop::DrawerComponent");
+    const OTHER_TAG: TestTy = Named("shop::ValueTypeProviderComponent<AgeTag>");
+    let entry_under = |key| match key {
+        FOREIGN => entry(APP, Path(&[FOREIGN, Named("Thin")])),
+        VALUE => entry(APP, Path(&[VALUE, Named("Thin")])),
+        _ => entry(APP, OPENED),
+    };
+    for key in [DRAWER, FOREIGN, VALUE] {
+        for component in [DRAWER, FOREIGN, VALUE, OTHER_TAG] {
+            let expected = (key == component).then_some(RoutingHint::Open);
+            let found = route(vec![entry_under(key)], component);
+            assert_eq!(found, expected, "an entry under {key:?} for {component:?}");
+        }
     }
 }
 

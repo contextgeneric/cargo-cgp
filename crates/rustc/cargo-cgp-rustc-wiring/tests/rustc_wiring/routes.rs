@@ -16,6 +16,12 @@ const SHOP: &str = "use cgp::core::component::DefaultImpls1;\n\
                     pub struct Any;\n\
                     cgp_namespace! { new ShopNs {} }\n\
                     cgp_namespace! { new ChildNs: DefaultNamespace {} }\n\
+                    #[cgp_component { name: TagComponent<Tag>, provider: Tagger }]\n\
+                    pub trait CanTag<Tag, T> { fn tag(&self, tag: &Tag, value: &T); }\n\
+                    pub struct Keyed;\n\
+                    delegate_components! { Keyed {\n\
+                        @TagComponent<String>.u16: Any,\n\
+                    } }\n\
                     pub struct Empty;\n\
                     pub struct Paths;\n\
                     delegate_components! { Paths {\n\
@@ -124,6 +130,14 @@ fn entries_under_the_key_lack_open_beside_no_join() {
     for joined in ["InShop", "InDefault", "Looped"] {
         check_route(joined, "EncoderComponent", None);
     }
+}
+
+// Property: entries under a key with arguments lack `open` for that key alone, and not for one with
+//   other arguments.
+#[test]
+fn the_arguments_of_a_key_decide() {
+    check_route("Keyed", "TagComponent<String>", Some(RoutingHint::Open));
+    check_route("Keyed", "TagComponent<u8>", None);
 }
 
 // Property: a blanket entry that is no join leaves out the statement on a namespace too.
