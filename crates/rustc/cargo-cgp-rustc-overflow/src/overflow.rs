@@ -3,7 +3,7 @@
 
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_check_anchors::check_entry_obligation;
-use cargo_cgp_rustc_handle::{HasTcx, trait_name};
+use cargo_cgp_rustc_handle::{HasTcx, trait_name, trait_ref_outside_binder};
 use cargo_cgp_rustc_method_calls::{MethodCall, method_calls_at};
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
@@ -48,7 +48,9 @@ impl<'tcx> OverflowExplainer {
         let obligation = check_entry_obligation(tcx, primary_span)
             .or_else(|| named_obligation(tcx, requirement))
             .or_else(|| call_obligation(tcx, primary_span, requirement))?;
-        self.walk_overflow(obligation)
+        // The context of a consumer trait is the type that implements it.
+        let context = trait_ref_outside_binder(tcx, obligation).self_ty();
+        self.walk_overflow(obligation, context)
     }
 }
 

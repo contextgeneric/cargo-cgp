@@ -130,8 +130,8 @@ pub fn resolve_provider_leaves<'tcx>(
     Some(resolved)
 }
 
-/// Why the compiler reports an overflow on `top`, as the end of its walk shows
-/// ([`overflow_reason`](SubResult::overflow_reason)):
+/// Why the compiler reports an overflow on `top`, whose lookup runs in the wiring of `context`, as
+/// the end of its walk shows ([`overflow_reason`](SubResult::overflow_reason)):
 ///
 /// - **The lookup never resolves** when a guard cut the walk. The walk then met the obligation
 ///   again (a cycle in the wiring), or only ever larger ones (a lookup that grows).
@@ -151,7 +151,11 @@ pub fn resolve_provider_leaves<'tcx>(
     HasFingerprintType.Fingerprint,
     HasSubResultType.{open SubResult},
 )]
-pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+pub fn walk_overflow<'tcx>(
+    &self,
+    top: ty::PolyTraitClause<'tcx>,
+    context: Ty<'tcx>,
+) -> Option<OverflowReason> {
     let tcx = self.tcx();
     // As in `compute_leaves`: under an empty parameter environment the walk cannot read the
     // wiring of a seed holding a type parameter, so a cut would name a provider it never found.
@@ -159,7 +163,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Over
         return None;
     }
     let top = tcx.erase_and_anonymize_regions(top);
-    let context = trait_ref_outside_binder(tcx, top).self_ty();
+    let context = tcx.erase_and_anonymize_regions(context);
     self.resolve_seed(top, context).overflow_reason()
 }
 

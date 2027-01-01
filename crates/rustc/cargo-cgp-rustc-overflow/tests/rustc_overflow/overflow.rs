@@ -16,7 +16,7 @@ use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_hir::ExprKind;
 use rustc_middle::ty::print::with_no_trimmed_paths;
-use rustc_middle::ty::{PolyTraitClause, TyCtxt};
+use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
 use rustc_span::Span;
 
 /// A context whose walk names the requirement from which it starts as one that grows. A walk from
@@ -46,7 +46,11 @@ fn growing(start: &str) -> OverflowReason {
 }
 
 impl<'tcx> WalkOverflow<'tcx> for StartCx<'tcx> {
-    fn walk_overflow(&self, top: PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+    fn walk_overflow(
+        &self,
+        top: PolyTraitClause<'tcx>,
+        _context: Ty<'tcx>,
+    ) -> Option<OverflowReason> {
         let start = with_no_trimmed_paths!(top.to_string());
         (!start.contains("CanWave")).then(|| growing(&start))
     }

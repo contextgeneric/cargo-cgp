@@ -54,7 +54,11 @@ delegate_components! {
 }
 
 impl<'tcx> WalkOverflow<'tcx> for Loops<'tcx> {
-    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+    fn walk_overflow(
+        &self,
+        _from: PolyTraitClause<'tcx>,
+        _context: Ty<'tcx>,
+    ) -> Option<OverflowReason> {
         Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None }))
     }
 }

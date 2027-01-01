@@ -122,7 +122,7 @@ fn no_walk_starts_at_a_type_parameter() {
         let cx = WalkCx { tcx };
         let consumer = clause(tcx, "CanShow", &[held, byte]);
         assert_eq!(cx.resolve_leaves(consumer), None);
-        assert_eq!(cx.walk_overflow(consumer), None);
+        assert_eq!(cx.walk_overflow(consumer, held), None);
         let of_provider = clause(tcx, "Shower", &[provider, held, byte]);
         assert_eq!(cx.resolve_provider_leaves(of_provider, held), None);
     });
@@ -139,7 +139,7 @@ fn a_walk_that_never_ends_says_why() {
         let cx = WalkCx { tcx };
         with_forced_trimmed_paths!({
             let endless = clause(tcx, "CanShow", &[app, looped]);
-            let reason = cx.walk_overflow(endless);
+            let reason = cx.walk_overflow(endless, app);
             assert!(
                 matches!(
                     reason,
@@ -148,7 +148,10 @@ fn a_walk_that_never_ends_says_why() {
                 "{reason:?}"
             );
             assert_eq!(cx.resolve_leaves(endless), None);
-            assert_eq!(cx.walk_overflow(clause(tcx, "CanShow", &[app, byte])), None);
+            assert_eq!(
+                cx.walk_overflow(clause(tcx, "CanShow", &[app, byte]), app),
+                None
+            );
         });
     });
 }
