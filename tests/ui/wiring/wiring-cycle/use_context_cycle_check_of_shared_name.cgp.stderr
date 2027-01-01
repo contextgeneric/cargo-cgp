@@ -1,18 +1,9 @@
-error[E0275]: overflow evaluating the requirement `App: CanUseComponent<RunnerComponent>`
-  --> src/main.rs:31:9
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanRun` on context `App` never resolves, because the lookup leads back to itself
+  --> src/main.rs:30:9
    |
-31 |         RunnerComponent,
+30 |         RunnerComponent,
    |         ^^^^^^^^^^^^^^^
    |
-note: required by a bound in `__CheckApp`
-  --> src/main.rs:29:1
-   |
-29 | / check_components! {
-30 | |     App {
-31 | |         RunnerComponent,
-32 | |     }
-33 | | }
-   | |_^ required by this bound in `__CheckApp`
-   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+   = help: wire a provider in place of `UseContext`, which provides `Runner` for `App` by requiring `CanRun` on `App` again
 
 For more information about this error, try `rustc --explain E0275`.

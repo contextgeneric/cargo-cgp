@@ -11,7 +11,7 @@ use cargo_cgp_rustc_overflow::{
 use cargo_cgp_rustc_testing::{trait_named, with_resolved_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
-use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
+use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_hir::ExprKind;
@@ -107,6 +107,11 @@ const TABLES: &str = "
     pub trait HasItemType { type Item; }
     #[cgp_fn]
     pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
+    pub mod other {
+        use cgp::prelude::*;
+        #[cgp_component(NamePrinter)]
+        pub trait PrintName { fn print(&self); }
+    }
     pub struct Provider;
     pub struct App;
     delegate_components! { App { GreeterComponent: Provider } }
@@ -114,6 +119,7 @@ const TABLES: &str = "
     delegate_components! { <T> Shop<T> { GreeterComponent: Provider } }
     pub struct Pointer(pub App);
     check_components! { App { GreeterComponent } }
+    check_components! { #[check_trait(CheckShows)] App { ShowerComponent: u8 } }
     check_components! {
         #[check_trait(CheckProvider)]
         #[check_providers(Provider)]
@@ -125,12 +131,12 @@ const TABLES: &str = "
     }
 ";
 
-/// Check the reason that is found at the place that `place` finds in [`CALLS`], for an overflow of
-/// `requirement`.
+/// Check that the walk for an overflow of `requirement`, at the place that `place` finds in
+/// [`CALLS`], starts at the requirement `expected`.
 fn check(
     place: impl for<'tcx> FnOnce(TyCtxt<'tcx>) -> Span + Send,
     requirement: &str,
-    expected: Option<OverflowReason>,
+    expected: Option<&str>,
 ) {
     check_in(CALLS, place, requirement, expected);
 }
@@ -140,12 +146,19 @@ fn check_in(
     program: &str,
     place: impl for<'tcx> FnOnce(TyCtxt<'tcx>) -> Span + Send,
     requirement: &str,
-    expected: Option<OverflowReason>,
+    expected: Option<&str>,
 ) {
     with_resolved_tcx(program, |tcx| {
         let caret = place(tcx);
         let found = StartCx { tcx }.explain_overflow(caret, requirement);
-        assert_eq!(found, expected, "`{requirement}`");
+        let start = found.map(|explanation| match explanation {
+            OverflowExplanation::Endless {
+                overflow: WiringOverflow::Growing { larger, .. },
+                ..
+            } => larger.expect("the walk names its start"),
+            other => panic!("the walk gives no {other:?}"),
+        });
+        assert_eq!(start.as_deref(), expected, "`{requirement}`");
     });
 }
 
@@ -173,9 +186,9 @@ fn call(tcx: TyCtxt<'_>, name: &str) -> Span {
 //   message names, also where it names a requirement that the program has.
 #[test]
 fn an_entry_gives_its_own_requirement() {
-    let expected = || Some(growing("App: CanGreet"));
-    check(entry, "Other: CanWave", expected());
-    check_in(TABLES, entry, "App: HasItemType", expected());
+    let expected = Some("App: CanGreet");
+    check(entry, "Other: CanWave", expected);
+    check_in(TABLES, entry, "App: HasItemType", expected);
 }
 
 // Property: at an entry that lists a provider, the reason is that of the provider's obligation, in
@@ -196,7 +209,7 @@ fn an_entry_of_a_provider_gives_the_one_that_the_message_names() {
     ] {
         let requirement = format!("Provider: cgp::macro_prelude::IsProviderFor<{bound}>");
         let place = |tcx: TyCtxt<'_>| first_entry(tcx, "CheckProvider");
-        check_in(TABLES, place, &requirement, expected.map(growing));
+        check_in(TABLES, place, &requirement, expected);
     }
 }
 
@@ -211,7 +224,7 @@ fn a_message_gives_its_requirement_at_any_place() {
         ("<App as HasItemType>::Item == _", "App: HasItemType"),
     ] {
         let place = |tcx: TyCtxt<'_>| tcx.def_span(trait_named(tcx, "CanShow"));
-        check_in(TABLES, place, requirement, Some(growing(start)));
+        check_in(TABLES, place, requirement, Some(start));
     }
 }
 
@@ -226,12 +239,7 @@ fn a_call_gives_the_context_that_the_message_names() {
         ("greet", "Other<u8>: CanGreet", None),
         ("show", "Other: CanShow<u8>", None),
     ] {
-        check_in(
-            TABLES,
-            |tcx| call(tcx, method),
-            requirement,
-            start.map(growing),
-        );
+        check_in(TABLES, |tcx| call(tcx, method), requirement, start);
     }
 }
 
@@ -239,9 +247,9 @@ fn a_call_gives_the_context_that_the_message_names() {
 //   a blanket trait, with the types that the arguments fix. A walk without a cut gives none.
 #[test]
 fn a_call_gives_the_trait_that_the_message_names() {
-    let expected = Some(growing("App: CanShow<u8>"));
+    let expected = Some("App: CanShow<u8>");
     check(|tcx| call(tcx, "show"), "App: CanShow<_>", expected);
-    let expected = Some(growing("App: PrintName"));
+    let expected = Some("App: PrintName");
     check(|tcx| call(tcx, "print_name"), "App: PrintName", expected);
     check(|tcx| call(tcx, "wave"), "App: CanWave", None);
 }
@@ -264,7 +272,7 @@ fn a_call_gives_the_trait_at_the_path_of_the_message() {
             "App: second::CanPoint<u8>",
         ),
     ] {
-        let expected = Some(growing(start));
+        let expected = Some(start);
         check(|tcx| call(tcx, method), requirement, expected);
     }
 }
@@ -281,4 +289,52 @@ fn another_place_gives_no_requirement() {
         "App: CanShow<u8>",
         None,
     );
+}
+
+// Property: an endless lookup names a consumer trait exactly when its trait is one by its
+//   definition and the message has a bound on it: at a check as the trait prints with the
+//   parameters of the entry, and at any other use as the message writes it.
+// Concern: a `#[cgp_fn]` can have the name of a consumer trait in another module.
+// Handled: the definition of the trait decides, and not its name.
+#[test]
+fn an_endless_lookup_names_its_consumer_trait() {
+    type Place = for<'tcx> fn(TyCtxt<'tcx>) -> Span;
+    let anywhere: Place = |tcx| tcx.def_span(trait_named(tcx, "CanShow"));
+    let listed: Place = |tcx| first_entry(tcx, "CheckProvider");
+    let cases: [(Place, &str, Option<&str>); 9] = [
+        (
+            entry,
+            "App: CanUseComponent<GreeterComponent>",
+            Some("CanGreet"),
+        ),
+        (
+            |tcx| first_entry(tcx, "CheckShows"),
+            "App: CanUseComponent<ShowerComponent, u8>",
+            Some("CanShow<u8>"),
+        ),
+        (anywhere, "App: CanGreet", Some("CanGreet")),
+        (anywhere, "App: other::PrintName", Some("other::PrintName")),
+        (
+            |tcx| call(tcx, "show"),
+            "App: CanShow<_>",
+            Some("CanShow<_>"),
+        ),
+        (anywhere, "App: HasItemType", Some("HasItemType")),
+        (anywhere, "<App as HasItemType>::Item == _", None),
+        (anywhere, "App: PrintName", None),
+        (
+            listed,
+            "Provider: cgp::macro_prelude::IsProviderFor<GreeterComponent, App>",
+            None,
+        ),
+    ];
+    for (place, requirement, expected) in cases {
+        with_resolved_tcx(TABLES, |tcx| {
+            let found = StartCx { tcx }.explain_overflow(place(tcx), requirement);
+            let Some(OverflowExplanation::Endless { consumer, .. }) = found else {
+                panic!("`{requirement}` gives {found:?}");
+            };
+            assert_eq!(consumer.as_deref(), expected, "`{requirement}`");
+        });
+    }
 }

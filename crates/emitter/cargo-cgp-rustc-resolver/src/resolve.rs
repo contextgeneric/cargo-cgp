@@ -22,10 +22,11 @@ use cargo_cgp_rustc_diag::{
 };
 use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
-use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text};
+use cargo_cgp_signals::{is_method_bounds_text, overflow_requirement_in_text, required_type};
 use cargo_cgp_trait_misuse::{FollowsFromMissingMacro, IsMisdirectedImpl};
 use cargo_cgp_wiring_overflow::{
-    OverflowReason, RewriteWiringOverflow, is_recursion_limit_help_text, wiring_overflow_help,
+    OverflowExplanation, endless_lookup_headline, is_recursion_limit_help_text,
+    wiring_overflow_help,
 };
 use cgp::prelude::*;
 use rustc_errors::codes::{E0271, E0275, E0277, E0308, E0599};
@@ -43,7 +44,6 @@ use rustc_span::Span;
     FollowsFromMissingMacro,
     RestatesCgpImplMisuse,
     RewriteDiagnostic,
-    RewriteWiringOverflow,
     TransformResolved
 )]
 pub fn resolve_or_rewrite(
@@ -97,17 +97,29 @@ pub fn resolve_or_rewrite(
     // A wiring overflow is worded by why its lookup never resolves. One that only follows from a
     // type with an error of its own is dropped, since that error is reported. One that the walk
     // does not explain keeps rustc's wording.
-    let overflow = match overflow_reason(cx.as_ref(), diag) {
-        Some(OverflowReason::NeverResolves(overflow)) => Some(overflow),
-        Some(OverflowReason::FollowsFromError) => return Resolution::Drop,
-        None => None,
+    let explanation = explain_overflow(cx.as_ref(), diag);
+    if let Some(OverflowExplanation::FollowsFromError) = explanation {
+        return Resolution::Drop;
+    }
+    // The headline needs the consumer trait that the lookup is about. Without one, as for a
+    // `#[cgp_fn]`, rustc's wording stays as well.
+    let headline = match &explanation {
+        Some(OverflowExplanation::Endless {
+            overflow,
+            consumer: Some(consumer),
+        }) => overflow_requirement(diag)
+            .and_then(required_type)
+            .map(|context| {
+                (
+                    endless_lookup_headline(context, consumer, overflow),
+                    overflow,
+                )
+            }),
+        _ => None,
     };
     let mut rewritten =
-        (diag.code != Some(E0275) || overflow.is_some()) && self.rewrite_diagnostic(diag);
-    if let Some(overflow) = &overflow
-        && let Some(header) =
-            main_message_text(diag).and_then(|text| self.rewrite_wiring_overflow(text, overflow))
-    {
+        (diag.code != Some(E0275) || explanation.is_some()) && self.rewrite_diagnostic(diag);
+    if let Some((header, overflow)) = headline {
         diag.messages = vec![(DiagMessage::Str(header.into()), Style::NoStyle)];
         rewritten = true;
         // The note pointing at the generated `__Check…` trait names something the user never
@@ -257,21 +269,27 @@ pub fn transform_resolved(
 }
 
 /// Why the compiler reports the `E0275` overflow `diag`: a cycle, a lookup that grows, or a type
-/// with an error of its own. The walk from its check entry, or from the consumer-method call at its
-/// caret, shows that ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow
-/// that the walk does not explain, which keeps rustc's wording.
-pub fn overflow_reason(
+/// with an error of its own. The walk from the requirement that the overflow is about shows that
+/// ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow that the walk
+/// does not explain, which keeps rustc's wording.
+pub fn explain_overflow(
     cx: Option<&impl CanExplainOverflow>,
     diag: &DiagInner,
-) -> Option<OverflowReason> {
+) -> Option<OverflowExplanation> {
+    let span = diag.span.primary_span()?;
+    let requirement = overflow_requirement(diag)?;
+    cx?.explain_overflow(span, requirement)
+}
+
+/// The requirement that the message of an `E0275` overflow names, such as `App: CanGreet`, or
+/// `None` for any other diagnostic.
+pub fn overflow_requirement(diag: &DiagInner) -> Option<&str> {
     if diag.code != Some(E0275) {
         return None;
     }
-    let span = diag.span.primary_span()?;
-    let requirement = overflow_requirement_in_text(main_message_text(diag)?)?
-        .split_once('`')?
-        .0;
-    cx?.explain_overflow(span, requirement)
+    let (requirement, _) =
+        overflow_requirement_in_text(main_message_text(diag)?)?.split_once('`')?;
+    Some(requirement)
 }
 
 /// Rewrite every recognized CGP wiring message in `diag`, in place: the first fallback text pass

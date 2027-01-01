@@ -19,6 +19,13 @@ pub fn required_trait_name(requirement: &str) -> Option<&str> {
     own_name_of_trait(trait_ref)
 }
 
+/// The trait in a bound that the compiler prints, `Context: Trait<…>`, with its arguments as the
+/// compiler writes them, or `None` for a requirement that is no trait bound.
+pub fn required_trait(requirement: &str) -> Option<&str> {
+    let (_, trait_ref) = requirement.split_once(": ")?;
+    Some(trait_ref)
+}
+
 /// The trait in a bound that the compiler prints, `Context: Trait<…>`, without its arguments, or
 /// `None` for a requirement that is no trait bound. It is the path of the trait as the compiler
 /// writes it, `greeting::CanGreet` where two traits have the name and `CanGreet` otherwise.

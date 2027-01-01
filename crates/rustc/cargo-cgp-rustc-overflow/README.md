@@ -30,7 +30,7 @@ use cargo_cgp_rustc_overflow::{
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
-use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
+use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
@@ -77,9 +77,13 @@ let program = "
 with_tcx(program, |tcx| {
     let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next().expect("the entry's impl");
     let entry = impl_self_ty_span(tcx, check).expect("the place of the entry");
-    let reason = Loops { tcx }.explain_overflow(entry, "App: CanGreet");
-    let cycle = WiringOverflow::Cycle { closing: None };
-    assert_eq!(reason, Some(OverflowReason::NeverResolves(cycle)));
+    let message = "App: CanUseComponent<GreeterComponent>";
+    let explanation = Loops { tcx }.explain_overflow(entry, message);
+    let cycle = OverflowExplanation::Endless {
+        overflow: WiringOverflow::Cycle { closing: None },
+        consumer: Some("CanGreet".to_owned()),
+    };
+    assert_eq!(explanation, Some(cycle));
 });
 ```
 

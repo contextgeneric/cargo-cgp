@@ -15,7 +15,7 @@ use cargo_cgp_rustc_overflow::CanExplainOverflow;
 use cargo_cgp_rustc_resolver::ResolveOrRewrite as _;
 use cargo_cgp_rustc_testing::with_source;
 use cargo_cgp_trait_misuse::{CgpImplMisuses, MissingMarkerImpl};
-use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
+use cargo_cgp_wiring_overflow::{OverflowExplanation, WiringOverflow};
 use cargo_cgp_wording_wiring::SharedWordings;
 use cgp::prelude::*;
 use rustc_errors::codes::{E0119, E0271, E0275, E0277, E0308, E0599};
@@ -58,7 +58,7 @@ fn emitter() -> TestEmitter {
 }
 
 /// The answer on an overflow.
-type Explains = fn() -> OverflowReason;
+type Explains = fn() -> OverflowExplanation;
 
 /// Makes the diagnostic of a case for its caret.
 type Build<'a> = &'a dyn Fn(Span) -> DiagInner;
@@ -98,9 +98,17 @@ impl CanResolveFailure for &Answers {
 }
 
 impl CanExplainOverflow for &Answers {
-    fn explain_overflow(&self, _caret: Span, requirement: &str) -> Option<OverflowReason> {
+    fn explain_overflow(&self, _caret: Span, requirement: &str) -> Option<OverflowExplanation> {
         assert_eq!(requirement, "App: CanUseComponent<GreeterComponent>");
         self.overflow.map(|answer| answer())
+    }
+}
+
+/// The explanation of a cycle below `consumer`, or below a trait that is no consumer trait.
+fn endless(consumer: Option<&str>) -> OverflowExplanation {
+    OverflowExplanation::Endless {
+        overflow: WiringOverflow::Cycle { closing: None },
+        consumer: consumer.map(str::to_owned),
     }
 }
 
@@ -366,10 +374,12 @@ fn a_suggested_call_without_the_context_is_dropped() {
     }
 }
 
-// Property: an overflow whose lookup is explained gets a header and a help on it, and loses the
-//   note on a generated check trait and the advice to raise the limit. One that follows from an
-//   error is dropped. One that is not explained stays as the compiler built it, also where its
-//   message names a component.
+// Property: an overflow whose lookup of a consumer trait never ends gets a header and a help on it,
+//   and loses the note on a generated check trait and the advice to raise the limit. The trait of
+//   the header is that of the explanation, and the context is that of the message. An endless
+//   lookup of another trait keeps its message and its notes. An overflow that follows from an error
+//   is dropped. One that is not explained stays as the compiler built it, also where its message
+//   names a component.
 #[test]
 fn an_overflow_is_reworded_only_with_its_reason() {
     let check = "required by a bound in `__CheckApp`";
@@ -377,7 +387,7 @@ fn an_overflow_is_reworded_only_with_its_reason() {
     let build = |at| with_notes(error(E0275, OVERFLOW, at), &[check, limit, "another note"]);
 
     let answers = Answers {
-        overflow: Some(|| OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None })),
+        overflow: Some(|| endless(Some("shop::CanGreet<u8>"))),
         ..Answers::default()
     };
     let (resolution, diag) = step(&answers, build);
@@ -386,12 +396,22 @@ fn an_overflow_is_reworded_only_with_its_reason() {
         Resolution::Declined { rewritten: true }
     ));
     let reworded = texts(&diag);
-    assert!(reworded[0].starts_with("[CGP-E020] "), "{reworded:?}");
+    let header =
+        "[CGP-E020] the wiring for the consumer trait `shop::CanGreet<u8>` on context `App` ";
+    assert!(reworded[0].starts_with(header), "{reworded:?}");
     assert_eq!(reworded.len(), 3, "{reworded:?}");
     assert_eq!(reworded[1], "another note");
 
     let answers = Answers {
-        overflow: Some(|| OverflowReason::FollowsFromError),
+        overflow: Some(|| endless(None)),
+        ..Answers::default()
+    };
+    let (resolution, diag) = step(&answers, build);
+    assert!(matches!(resolution, Resolution::Declined { .. }));
+    assert_eq!(texts(&diag), [OVERFLOW, check, limit, "another note"]);
+
+    let answers = Answers {
+        overflow: Some(|| OverflowExplanation::FollowsFromError),
         ..Answers::default()
     };
     let (resolution, _) = step(&answers, build);

@@ -2,8 +2,8 @@
 
 use cargo_cgp_signals::{
     behind_pointers, candidate_trait_in_text, conflicting_trait_in_text, conflicting_type_in_text,
-    names_component, overflow_requirement_in_text, required_trait_name, required_trait_path,
-    required_type, subject_and_trait, unresolved_type_in_text,
+    names_component, overflow_requirement_in_text, required_trait, required_trait_name,
+    required_trait_path, required_type, subject_and_trait, unresolved_type_in_text,
 };
 
 // Property: `overflow_requirement_in_text` returns the text after rustc's overflow lead, the
@@ -43,21 +43,26 @@ fn reads_the_trait_of_an_overflowing_requirement() {
     }
 }
 
-// Property: for all types `C` and traits `T`, the type of `C: T` is `C`, and a requirement without
-//   a bound has none (the doc of `required_type`).
+// Property: for all types `C` and traits `T`, the two sides of `C: T` are `C` and `T`, whole, and a
+//   requirement without a bound has neither (the docs of `required_type` and `required_trait`).
 #[test]
-fn reads_the_type_of_an_overflowing_requirement() {
-    for (requirement, expected) in [
-        ("App: CanGreet", Some("App")),
-        ("app::App: greeting::CanShow<u8>", Some("app::App")),
-        (
-            "shop::Shop<app::App>: CanGreet",
-            Some("shop::Shop<app::App>"),
-        ),
-        ("<App as HasScalarType>::Scalar == _", None),
+fn reads_both_sides_of_an_overflowing_requirement() {
+    for (subject, trait_ref) in [
+        ("App", "CanGreet"),
+        ("app::App", "greeting::CanShow<u8>"),
+        ("shop::Shop<app::App>", "CanGreet"),
     ] {
-        assert_eq!(required_type(requirement), expected, "{requirement}");
+        let requirement = format!("{subject}: {trait_ref}");
+        assert_eq!(required_type(&requirement), Some(subject), "{requirement}");
+        assert_eq!(
+            required_trait(&requirement),
+            Some(trait_ref),
+            "{requirement}"
+        );
     }
+    let projection = "<App as HasScalarType>::Scalar == _";
+    assert_eq!(required_type(projection), None);
+    assert_eq!(required_trait(projection), None);
 }
 
 // Property: for all types `C` and paths `T` of a trait without arguments, both `C: T` and

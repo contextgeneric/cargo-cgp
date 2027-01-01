@@ -13,27 +13,9 @@ the message that `cargo-cgp` shows instead. It names the trait that you wrote, s
 never resolves, and points at the provider to replace:
 
 ```rust
-use std::collections::HashMap;
-
-use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_wiring_overflow::{
-    OverflowStep, RewriteWiringOverflow, WiringOverflow, wiring_overflow_help,
+    OverflowStep, WiringOverflow, endless_lookup_headline, wiring_overflow_help,
 };
-use cgp::prelude::*;
-
-#[derive(HasField)]
-struct Names {
-    names: ComponentNameMap,
-}
-
-fn traits() -> HashMap<String, ComponentTraitNames> {
-    let greeter = ComponentTraitNames {
-        consumer: "CanGreet".to_owned(),
-        provider: "Greeter".to_owned(),
-        params: 0,
-    };
-    HashMap::from([("GreeterComponent".to_owned(), greeter)])
-}
 
 // `UseContext` provides `Greeter` for `App` through `App`'s own `CanGreet`, which needs it again.
 let cycle = WiringOverflow::Cycle {
@@ -46,14 +28,10 @@ let cycle = WiringOverflow::Cycle {
     }),
 };
 
-let context = Names { names: ComponentNameMap::new(traits) };
-let message = "overflow evaluating the requirement `App: CanUseComponent<GreeterComponent>`";
 assert_eq!(
-    context.rewrite_wiring_overflow(message, &cycle).as_deref(),
-    Some(
-        "[CGP-E020] the wiring for the consumer trait `CanGreet` on context `App` never resolves, \
-         because the lookup leads back to itself"
-    ),
+    endless_lookup_headline("App", "CanGreet", &cycle),
+    "[CGP-E020] the wiring for the consumer trait `CanGreet` on context `App` never resolves, \
+     because the lookup leads back to itself",
 );
 assert_eq!(
     wiring_overflow_help(&cycle),

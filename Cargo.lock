@@ -1243,6 +1243,7 @@ dependencies = [
  "cargo-cgp-rustc-check-impls",
  "cargo-cgp-rustc-components",
  "cargo-cgp-rustc-handle",
+ "cargo-cgp-rustc-labels",
  "cargo-cgp-rustc-method-calls",
  "cargo-cgp-rustc-method-traits",
  "cargo-cgp-rustc-testing",
@@ -1769,13 +1770,6 @@ dependencies = [
 [[package]]
 name = "cargo-cgp-wiring-overflow"
 version = "0.2.0"
-dependencies = [
- "cargo-cgp-item-names",
- "cargo-cgp-rewrite",
- "cargo-cgp-signals",
- "cargo-cgp-syntax",
- "cgp",
-]
 
 [[package]]
 name = "cargo-cgp-wording-wiring"

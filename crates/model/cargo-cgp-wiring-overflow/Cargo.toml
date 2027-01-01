@@ -11,12 +11,5 @@ authors      = { workspace = true }
 keywords     = { workspace = true }
 categories   = { workspace = true }
 
-[dependencies]
-cargo-cgp-item-names = { workspace = true }
-cargo-cgp-rewrite = { workspace = true }
-cargo-cgp-signals = { workspace = true }
-cargo-cgp-syntax = { workspace = true }
-cgp = { workspace = true }
-
 [lints]
 workspace = true

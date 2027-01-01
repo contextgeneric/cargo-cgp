@@ -3,13 +3,15 @@
 
 use cargo_cgp_rustc_call_seeds::{CallForm, receiver_context, seed_from_call};
 use cargo_cgp_rustc_check_anchors::{check_entry_obligation, provider_entry_obligation};
+use cargo_cgp_rustc_components::is_consumer_trait;
 use cargo_cgp_rustc_handle::{HasTcx, trait_name, trait_ref_outside_binder};
+use cargo_cgp_rustc_labels::trait_generics;
 use cargo_cgp_rustc_method_calls::{MethodCall, method_calls_at};
 use cargo_cgp_rustc_method_traits::traits_with_method;
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_rustc_wired_types::is_context_adt;
-use cargo_cgp_signals::{required_trait_path, required_type};
-use cargo_cgp_wiring_overflow::OverflowReason;
+use cargo_cgp_signals::{required_trait, required_trait_path, required_type};
+use cargo_cgp_wiring_overflow::{OverflowExplanation, OverflowReason};
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 use rustc_span::Span;
@@ -37,26 +39,53 @@ pub trait CanExplainOverflow {
     ///
     /// Precondition: the trait solver may run, as it may not for a diagnostic of the compiler's
     /// type lowering, and the compiler has worked out the shortest paths of its types.
-    fn explain_overflow(&self, primary_span: Span, requirement: &str) -> Option<OverflowReason>;
+    ///
+    /// Postcondition: an [endless](OverflowExplanation::Endless) lookup has a consumer trait
+    /// exactly when the definition of its trait is that of one and the requirement is a bound. At a
+    /// check it is the trait of the entry, whose component the message names by its key alone. At
+    /// any other use it is the trait as the message has it, which can know more of its arguments.
+    fn explain_overflow(
+        &self,
+        primary_span: Span,
+        requirement: &str,
+    ) -> Option<OverflowExplanation>;
 }
 
 /// Walks the obligation for the reason, as [`walk_overflow`](WalkOverflow::walk_overflow) does.
 #[cgp_impl(new WalkFromCaret)]
 #[uses(HasTcx<'tcx>, WalkOverflow<'tcx>)]
 impl<'tcx> OverflowExplainer {
-    fn explain_overflow(&self, primary_span: Span, requirement: &str) -> Option<OverflowReason> {
+    fn explain_overflow(
+        &self,
+        primary_span: Span,
+        requirement: &str,
+    ) -> Option<OverflowExplanation> {
         let tcx = self.tcx();
         // The context of a consumer trait or a blanket trait is the type that implements it.
         let on_context = |obligation| {
             let context = trait_ref_outside_binder(tcx, obligation).self_ty();
             (obligation, context)
         };
-        let (obligation, context) = check_entry_obligation(tcx, primary_span)
+        let checked = check_entry_obligation(tcx, primary_span);
+        let (obligation, context) = checked
             .map(on_context)
             .or_else(|| provider_entry_obligation(tcx, primary_span, requirement))
             .or_else(|| named_obligation(tcx, requirement).map(on_context))
             .or_else(|| call_obligation(tcx, primary_span, requirement).map(on_context))?;
-        self.walk_overflow(obligation, context)
+        let overflow = match self.walk_overflow(obligation, context)? {
+            OverflowReason::NeverResolves(overflow) => overflow,
+            OverflowReason::FollowsFromError => return Some(OverflowExplanation::FollowsFromError),
+        };
+        let trait_ref = trait_ref_outside_binder(tcx, obligation);
+        let consumer = if !is_consumer_trait(tcx, trait_ref.def_id) {
+            None
+        } else if checked.is_some() {
+            let arguments = trait_generics(tcx, trait_ref, 1);
+            Some(format!("{}{arguments}", trait_name(tcx, trait_ref.def_id)))
+        } else {
+            required_trait(requirement).map(str::to_owned)
+        };
+        Some(OverflowExplanation::Endless { overflow, consumer })
     }
 }
 
