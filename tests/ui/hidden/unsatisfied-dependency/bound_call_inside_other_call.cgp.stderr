@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Page`
+  --> src/main.rs:49:22
+   |
+49 |     render(greet_all(&apps[0]))
+   |                      ^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Page`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Page`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Page`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Page`
+
+For more information about this error, try `rustc --explain E0277`.

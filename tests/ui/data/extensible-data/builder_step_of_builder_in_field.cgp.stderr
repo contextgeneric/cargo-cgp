@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E051] the builder step `BuildSize` cannot run on `Setup`: 2 root causes
+  --> src/main.rs:36:35
+   |
+36 |     let _ = BuildSize::build_size(setup.builder);
+   |                                   ^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E117] the trait bound `Setup: UpdateField<Symbol!("size"), IsPresent>` is not satisfied
+             - [CGP-E110] missing field `config` on `Setup`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildSize` for `Setup`
+             ├─ [CGP-E104] trait impl `BuildField<Symbol!("size")>` for `Setup`
+             │ └─ [CGP-E117] the trait bound `Setup: UpdateField<Symbol!("size"), IsPresent>` is not satisfied
+             └─ [CGP-E104] trait impl `SizeOfUrl` for `Setup`
+               └─ [CGP-E110] missing field `config` on `Setup`
+
+For more information about this error, try `rustc --explain E0277`.

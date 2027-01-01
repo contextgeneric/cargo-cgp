@@ -1,0 +1,57 @@
+error[E0277]: the trait bound `GreetHello: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:49:22
+   |
+49 |     render(greet_all(&apps[0]))
+   |            --------- ^^^^^^^^ unsatisfied trait bound
+   |            |
+   |            required by a bound introduced by this call
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetHello`
+  --> src/main.rs:18:16
+   |
+18 | #[cgp_impl(new GreetHello)]
+   |                ^^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetHello`
+  --> src/main.rs:19:1
+   |
+18 |   #[cgp_impl(new GreetHello)]
+   |   ---------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+19 | / impl Greeter {
+20 | |     fn greet(&self, #[implicit] name: &str) -> String {
+21 | |         format!("Hello, {name}!")
+22 | |     }
+23 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:30:1
+   |
+30 | / delegate_components! {
+31 | |     App {
+   | |     ^^^
+32 | |         GreeterComponent: GreetHello,
+33 | |     }
+34 | | }
+   | |_^
+note: required for `App` to implement `Greeter<App>`
+  --> src/main.rs:13:1
+   |
+13 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanGreet`
+  --> src/main.rs:13:1
+   |
+13 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+14 | pub trait CanGreet {
+   |           ^^^^^^^^
+note: required by a bound in `greet_all`
+  --> src/main.rs:36:27
+   |
+36 | pub fn greet_all<Context: CanGreet>(context: &Context) -> String {
+   |                           ^^^^^^^^ required by this bound in `greet_all`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

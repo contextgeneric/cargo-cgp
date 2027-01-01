@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Server`
+  --> src/main.rs:52:15
+   |
+52 |     greet_all(server.app())
+   |               ^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Server`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Server`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Server`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Server`
+
+For more information about this error, try `rustc --explain E0277`.
