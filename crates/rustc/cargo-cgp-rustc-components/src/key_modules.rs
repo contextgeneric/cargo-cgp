@@ -8,8 +8,8 @@ use rustc_middle::ty::TyCtxt;
 use rustc_span::def_id::DefId;
 
 /// The modules that `#[cgp_type]` writes for a key: a private one with the key, and inside it a
-/// public one with the key's short name. The macro re-exports the key and the public module beside
-/// the trait, and a program names neither item through the private one.
+/// public one with the key's short name. A program names neither item through the private module,
+/// since the macro re-exports the key and the public module beside the trait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct KeyModules {
     /// The private module, such as `__has_scalar_type`.
@@ -23,9 +23,9 @@ pub struct KeyModules {
 /// The modules that `#[cgp_type]` wrote for the key `key`, whatever their names, or `None` when
 /// `key` is not the key of an abstract type or stands beside its trait, as with `cgp` 0.8.0.
 ///
-/// Three facts tell such a key: it has the marker `IsTypeComponent`, a module beside it holds an
-/// alias of it, and the module around both re-exports the key and that module, each under its own
-/// name. So `None` is also the answer for a key that the body of a function declares.
+/// Three facts tell such a key. It has the marker `IsTypeComponent`. A module beside it holds an
+/// alias of it. The module around both re-exports the key and that module, each under its own name,
+/// so a key that the body of a function declares gives `None` too.
 pub fn key_modules(tcx: TyCtxt<'_>, key: DefId) -> Option<KeyModules> {
     let private_module = tcx.opt_parent(key)?;
     let around = tcx.opt_parent(private_module)?;

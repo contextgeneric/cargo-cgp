@@ -25,8 +25,8 @@ const IMPORT_PATH_DEPTH: usize = 6;
 /// cannot name the declaration of a local item, though a re-export may lead to it.
 ///
 /// A local key of an abstract type has the path beside its trait, and its short name has the path
-/// through the public module there. Neither path goes through the private module that `#[cgp_type]`
-/// writes around both ([`key_modules_by_name`]).
+/// through the public module there. `#[cgp_type]` declares both in a private module
+/// ([`key_modules_by_name`]), which no path goes through.
 pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     if def_id.is_local() {
         return local_import_path(tcx, def_id, from);

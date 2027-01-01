@@ -63,8 +63,8 @@ fn the_key_of_an_abstract_type_has_its_modules() {
     );
 }
 
-// Property: each fact that tells such a key is needed. A program by hand that has all of them has
-//   its modules, and one that lacks a single fact has none.
+// Property: a key written by hand has its modules where every fact that tells such a key holds, and
+//   none where one fact is missing.
 // Concern: a program's own trait can be called `IsTypeComponent`.
 // Handled: the marker is the trait that `cgp` defines.
 #[test]
