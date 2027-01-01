@@ -1,0 +1,25 @@
+error[E0432]: unresolved import `waving::WaverComponen`
+  --> src/main.rs:28:33
+   |
+28 | use waving::{CanWave, WaveHand, WaverComponen};
+   |                                 ^^^^^^^^^^^^^ no `WaverComponen` in `waving`
+   |
+help: a similar name exists in the module
+   |
+28 | use waving::{CanWave, WaveHand, WaverComponent};
+   |                                              +
+
+error[E0275]: overflow evaluating the requirement `App: CanGreet`
+  --> src/main.rs:53:9
+   |
+53 |     App.greet();
+   |         ^^^^^
+
+error[E0275]: overflow evaluating the requirement `App: CanWave`
+  --> src/main.rs:54:9
+   |
+54 |     App.wave();
+   |         ^^^^
+
+Some errors have detailed explanations: E0275, E0432.
+For more information about an error, try `rustc --explain E0275`.

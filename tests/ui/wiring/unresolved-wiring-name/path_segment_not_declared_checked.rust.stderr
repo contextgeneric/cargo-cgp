@@ -1,0 +1,25 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:46:26
+   |
+46 |         @ShowerComponent.Missing: ShowAny,
+   |                          ^^^^^^^ not found in this scope
+
+error[E0275]: overflow evaluating the requirement `App: CanUseComponent<StarterComponent>`
+  --> src/main.rs:53:9
+   |
+53 |         StarterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     App {
+53 | |         StarterComponent,
+54 | |     }
+55 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

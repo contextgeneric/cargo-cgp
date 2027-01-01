@@ -105,7 +105,9 @@ pub mod select_node_children {
     ///
     /// A look-up on the context whose answer is open ends without a cause. A key of the table that
     /// does not resolve is an error type, which can stand for any key. The solver then finds two
-    /// entries for a key that the context does wire.
+    /// entries for a key that the context does wire. The walk still reaches the provider of that
+    /// key, since the bound beside the look-up names it
+    /// ([`impl_obligations`](CanReadImplObligations::impl_obligations)).
     ///
     /// A provider whose `#[cgp_impl]` header names the consumer trait has no provider-trait impl,
     /// so the obligation would end at "not a provider", a consequence of the header `[CGP-E032]`

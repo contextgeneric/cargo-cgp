@@ -17,7 +17,7 @@ use cargo_cgp_rustc_partial::{partial_value, read_partial};
 use cargo_cgp_rustc_render::render_ty;
 use cargo_cgp_rustc_wired_types::carries_wiring;
 use cargo_cgp_walk::{CanWalk, HasFingerprintType, HasSubResultType, SubResult};
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::OverflowReason;
 use cgp::prelude::*;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeVisitableExt as _};
 
@@ -130,10 +130,15 @@ pub fn resolve_provider_leaves<'tcx>(
     Some(resolved)
 }
 
-/// Why walking `top` was cut short, when a guard cut it: the obligation met again (a cycle in the
-/// wiring), or only ever larger ones (a lookup that grows). `None` when the walk ran to its leaves,
-/// as it does through a type the compiler could not resolve, when it reached a limit without a sign
-/// that the lookup grows, and for a seed holding a type parameter.
+/// Why the compiler reports an overflow on `top`, as the end of its walk shows
+/// ([`overflow_reason`](SubResult::overflow_reason)):
+///
+/// - **The lookup never resolves** when a guard cut the walk. The walk then met the obligation
+///   again (a cycle in the wiring), or only ever larger ones (a lookup that grows).
+/// - **The overflow follows from an error** when the walk found no cause and ended at a type that
+///   the compiler could not resolve.
+/// - **`None`** for any other walk, such as one that reached a limit without a sign that the lookup
+///   grows, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]
@@ -146,7 +151,7 @@ pub fn resolve_provider_leaves<'tcx>(
     HasFingerprintType.Fingerprint,
     HasSubResultType.{open SubResult},
 )]
-pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<WiringOverflow> {
+pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<OverflowReason> {
     let tcx = self.tcx();
     // As in `compute_leaves`: under an empty parameter environment the walk cannot read the
     // wiring of a seed holding a type parameter, so a cut would name a provider it never found.
@@ -155,7 +160,7 @@ pub fn walk_overflow<'tcx>(&self, top: ty::PolyTraitClause<'tcx>) -> Option<Wiri
     }
     let top = tcx.erase_and_anonymize_regions(top);
     let context = trait_ref_outside_binder(tcx, top).self_ty();
-    self.resolve_seed(top, context).end.into_cut()
+    self.resolve_seed(top, context).overflow_reason()
 }
 
 /// Fold the root node's owned sub-causes into a [`Resolved`]: group by leaf into one

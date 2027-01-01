@@ -37,7 +37,7 @@ error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context
 79 |     shop.greet();
    |          ^^^^^
    |
-   = help: wire the component to a provider that does not require the consumer trait it provides
+   = help: wire a provider in place of `GreetAgain`, which provides `Greeter` for `Shop<u32>` by requiring `CanGreet` on `Shop<u32>` again
 
 error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
   --> src/main.rs:92:9
@@ -56,7 +56,7 @@ error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context
 103 |     robot.greet();
     |           ^^^^^
     |
-    = help: wire the component to a provider that does not require the consumer trait it provides
+    = help: wire a provider in place of `GreetAgain`, which provides `Greeter` for `Robot<Vec<u32>>` by requiring `CanGreet` on `Robot<Vec<u32>>` again
 
 Some errors have detailed explanations: E0275, E0425.
 For more information about an error, try `rustc --explain E0275`.

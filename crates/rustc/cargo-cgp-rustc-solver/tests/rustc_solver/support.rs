@@ -70,3 +70,20 @@ pub fn clause<'tcx>(
 ) -> ty::PolyTraitClause<'tcx> {
     ty::Binder::dummy(obligation(cx, name, types)).upcast(cx.tcx)
 }
+
+/// The order of `count` items, by index, in each way that they can be written one after the other.
+pub fn orders(count: usize) -> Vec<Vec<usize>> {
+    let Some(last) = count.checked_sub(1) else {
+        return vec![Vec::new()];
+    };
+    let shorter = orders(last);
+    let insert = |order: &Vec<usize>, place: usize| {
+        let mut order = order.clone();
+        order.insert(place, last);
+        order
+    };
+    let longer = shorter
+        .iter()
+        .flat_map(|order| (0..=last).map(move |place| insert(order, place)));
+    longer.collect()
+}

@@ -15,22 +15,27 @@ mod holds;
 mod impl_choice;
 mod impl_match;
 mod impl_subject;
+mod open_entries;
 mod projected_type;
 mod projection_mismatch;
+mod types_beside_error;
 mod unknowns;
+mod where_obligations;
 mod written_order;
 
 pub use holds::{
     AskSolver, AskSolverForOverflow, AskSolverUnder, holds, holds_in, holds_under,
     may_hold_for_some_unknown, overflows,
 };
-pub use impl_choice::matched_impl;
+pub use impl_choice::{header_unifies, matched_impl, most_special_impl};
 pub use impl_match::{
-    MatchImplHeader, SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts,
-    impl_where_obligations, match_impl, read_where_clause, written_order_clauses,
+    SkipObligationBinder, fresh_impl_ref, has_instance, impl_accepts, match_impl,
+    written_order_clauses,
 };
 pub use impl_subject::ReadImplSubject;
+pub use open_entries::delegate_beside_error;
 pub use projected_type::{NormalizeProjection, normalized_under, projected_type};
 pub use projection_mismatch::{CheckProjectionsOfImpl, projection_mismatch, unmet_projection};
 pub use unknowns::{resolve_fixed_projections, unknowns_to_placeholders};
+pub use where_obligations::{MatchImplHeader, impl_where_obligations, read_where_clause};
 pub use written_order::written_order;

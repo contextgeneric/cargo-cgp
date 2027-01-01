@@ -128,9 +128,10 @@ pub mod walk_nodes {
 
         // An obligation holding a `{type error}` names a type an earlier error left unresolved.
         // Such a type unifies with anything, so walking into it can only invent causes or loops;
-        // the earlier error is the cause, and the branch ends here with nothing to report.
+        // the earlier error is the cause, and the branch ends here with nothing to report. The
+        // result remembers it, since an overflow above can follow from that error.
         if self.holds_type_error(erased) {
-            return SubResult::empty(self_fp);
+            return SubResult::at_type_error(self_fp);
         }
 
         // A `HasField` completes a path directly: a terminal leaf, not cached (its classification
@@ -294,6 +295,7 @@ pub mod walk_nodes {
         let mut reachable: HashSet<Fingerprint> = HashSet::from([self.fingerprint(erased)]);
         let mut end = WalkEnd::Complete;
         let mut growing = None;
+        let mut unresolved = false;
         for child in children {
             // A dispatch walk's step has no hop of its own: it names the variant only for the child
             // that is the variant's own bound.
@@ -316,6 +318,7 @@ pub mod walk_nodes {
             );
             end = end.joined_with(sub.end);
             growing = growing.or(sub.growing);
+            unresolved |= sub.unresolved;
             reachable.extend(sub.reachable);
             for mut sc in sub.causes {
                 if let Some(variant) = &fieldless {
@@ -333,6 +336,7 @@ pub mod walk_nodes {
             reachable,
             end,
             growing,
+            unresolved,
         }
     }
 

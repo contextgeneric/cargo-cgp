@@ -3,13 +3,11 @@
 //!
 //! `Listed` wires one value for two components, and the tool reports it once, for the first.
 //! `Areas`, the nested table of `App`, is keyed by types, which the message names as the program
-//! wrote them. The entry of `Pathed` is keyed by an `@`-path, which the message names too. An entry
-//! keyed by a type leaves no requirement of a component to expect, so the call of `App.area` keeps
-//! rustc's overflow (`E0275`).
+//! wrote them. The entry of `Pathed` is keyed by an `@`-path, which the message names too. The call
+//! of `App.area` overflows (`E0275`) only because `SquareArea` is not declared, so the tool drops
+//! that error.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;

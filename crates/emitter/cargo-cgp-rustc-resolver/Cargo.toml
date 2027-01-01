@@ -13,7 +13,6 @@ categories   = { workspace = true }
 
 [dependencies]
 cgp = { workspace = true }
-cargo-cgp-claim = { workspace = true }
 cargo-cgp-diagnosis-plan = { workspace = true }
 cargo-cgp-emitter = { workspace = true }
 cargo-cgp-facts = { workspace = true }

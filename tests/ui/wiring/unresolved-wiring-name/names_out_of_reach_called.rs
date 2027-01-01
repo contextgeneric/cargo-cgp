@@ -3,13 +3,11 @@
 //! `Person` and `Robot` name a key and a provider through the module `parts`, which has neither.
 //! `Crowd` misspells the provider inside `GreetTwice`. rustc's `E0425` on each has the edit that
 //! repairs it. Each call also overflows (`E0275`), only because the entry has no key or no whole
-//! provider. The tool does not know the entry of these names, so the overflows stay.
+//! provider. The wiring of each context ends at the name, so the tool drops the overflows.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: none
 
 use cgp::prelude::*;

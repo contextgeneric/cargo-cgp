@@ -4,7 +4,7 @@ use cargo_cgp_rustc_solver::matched_impl;
 use rustc_middle::ty::{self, TyCtxt};
 use rustc_span::def_id::DefId;
 
-use crate::rustc_solver::support::{obligation, with_subject};
+use crate::rustc_solver::support::{obligation, orders, with_subject};
 
 /// `Local` is neither `Copy` nor `IsWired`, and has no `Unit`. Nothing is `IsWired`.
 const TYPES: &str = "pub struct Local;\n\
@@ -16,23 +16,6 @@ const TYPES: &str = "pub struct Local;\n\
                      pub trait HasUnit { type Unit; }\n\
                      impl HasUnit for Other { type Unit = Local; }\n\
                      pub trait IsKept<T> {}\n";
-
-/// The order of `impls`, by index, in each way that they can be written one after the other.
-fn orders(count: usize) -> Vec<Vec<usize>> {
-    let Some(last) = count.checked_sub(1) else {
-        return vec![Vec::new()];
-    };
-    let shorter = orders(last);
-    let insert = |order: &Vec<usize>, place: usize| {
-        let mut order = order.clone();
-        order.insert(place, last);
-        order
-    };
-    let longer = shorter
-        .iter()
-        .flat_map(|order| (0..=last).map(move |place| insert(order, place)));
-    longer.collect()
-}
 
 /// The header of an impl, as the program writes it.
 fn header(tcx: TyCtxt<'_>, impl_did: DefId) -> String {

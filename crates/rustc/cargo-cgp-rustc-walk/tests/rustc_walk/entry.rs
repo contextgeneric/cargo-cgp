@@ -9,7 +9,7 @@ use cargo_cgp_rustc_testing::{bound_on, with_subject};
 use cargo_cgp_rustc_walk::{
     ResolveLeaves as _, ResolveProviderLeaves as _, WalkOverflow as _, class_for,
 };
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_middle::ty::{self, Ty, TyCtxt, Upcast as _};
 
@@ -141,7 +141,10 @@ fn a_walk_that_never_ends_says_why() {
             let endless = clause(tcx, "CanShow", &[app, looped]);
             let reason = cx.walk_overflow(endless);
             assert!(
-                matches!(reason, Some(WiringOverflow::Cycle { .. })),
+                matches!(
+                    reason,
+                    Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { .. }))
+                ),
                 "{reason:?}"
             );
             assert_eq!(cx.resolve_leaves(endless), None);

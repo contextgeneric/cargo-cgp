@@ -19,7 +19,6 @@ extern crate rustc_middle;
 extern crate rustc_span;
 
 use cargo_cgp_cause::LeafTypeProviderComponent;
-use cargo_cgp_claim::Claim;
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, ObligationTypeProviderComponent, TyTypeProviderComponent,
 };
@@ -31,7 +30,7 @@ use cargo_cgp_rustc_overflow::{
 use cargo_cgp_rustc_testing::{trait_named, with_tcx};
 use cargo_cgp_rustc_walk::WalkOverflow;
 use cargo_cgp_walk::FingerprintTypeProviderComponent;
-use cargo_cgp_wiring_overflow::WiringOverflow;
+use cargo_cgp_wiring_overflow::{OverflowReason, WiringOverflow};
 use cgp::prelude::*;
 use rustc_data_structures::fingerprint::Fingerprint;
 use rustc_middle::ty::{PolyTraitClause, Ty, TyCtxt};
@@ -55,8 +54,8 @@ delegate_components! {
 }
 
 impl<'tcx> WalkOverflow<'tcx> for Loops<'tcx> {
-    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<WiringOverflow> {
-        Some(WiringOverflow::Cycle { closing: None })
+    fn walk_overflow(&self, _from: PolyTraitClause<'tcx>) -> Option<OverflowReason> {
+        Some(OverflowReason::NeverResolves(WiringOverflow::Cycle { closing: None }))
     }
 }
 
@@ -75,12 +74,15 @@ with_tcx(program, |tcx| {
     let check = tcx.all_impls(trait_named(tcx, "__CheckApp")).next().expect("the entry's impl");
     let entry = impl_self_ty_span(tcx, check).expect("the place of the entry");
     let reason = Loops { tcx }.explain_overflow(entry, "App: CanGreet");
-    assert_eq!(reason, Some(Claim::Take(WiringOverflow::Cycle { closing: None })));
+    let cycle = WiringOverflow::Cycle { closing: None };
+    assert_eq!(reason, Some(OverflowReason::NeverResolves(cycle)));
 });
 ```
 
 The requirement is that of a check's entry, or that of a method call whose trait the compiler's
-message names. A walk that comes to an end shows that the wiring is not the reason.
+message names. A walk that ends at a type with an error of its own shows that the overflow only
+follows from that error. A walk that finds a cause, such as a missing field, gives no reason for the
+overflow.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

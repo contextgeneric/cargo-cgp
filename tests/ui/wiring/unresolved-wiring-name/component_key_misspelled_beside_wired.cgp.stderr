@@ -12,7 +12,7 @@ error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context
 36 |     Person.greet();
    |            ^^^^^
    |
-   = help: wire the component to a provider that does not require the consumer trait it provides
+   = help: wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again
 
 Some errors have detailed explanations: E0275, E0425.
 For more information about an error, try `rustc --explain E0275`.

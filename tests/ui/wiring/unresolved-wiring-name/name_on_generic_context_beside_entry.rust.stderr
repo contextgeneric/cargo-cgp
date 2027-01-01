@@ -1,43 +1,43 @@
 error[E0425]: cannot find type `GreeterComponet` in this scope
-  --> src/main.rs:32:9
+  --> src/main.rs:29:9
    |
-32 |         GreeterComponet: GreetHello,
+29 |         GreeterComponet: GreetHello,
    |         ^^^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:18:17
+  --> src/main.rs:15:17
    |
-18 | #[cgp_component(Greeter)]
+15 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-32 |         GreeterComponent: GreetHello,
+29 |         GreeterComponent: GreetHello,
    |                       +
 help: you might be missing a type parameter
    |
-31 |     <T, GreeterComponet> Shop<T> {
+28 |     <T, GreeterComponet> Shop<T> {
    |       +++++++++++++++++
 
 error[E0425]: cannot find type `GreeterComponet` in this scope
-  --> src/main.rs:32:9
+  --> src/main.rs:29:9
    |
-32 |         GreeterComponet: GreetHello,
+29 |         GreeterComponet: GreetHello,
    |         ^^^^^^^^^^^^^^^ not found in this scope
    |
 note: similarly named struct `GreeterComponent` defined here
-  --> src/main.rs:18:17
+  --> src/main.rs:15:17
    |
-18 | #[cgp_component(Greeter)]
+15 | #[cgp_component(Greeter)]
    |                 ^^^^^^^
 help: a struct with a similar name exists
    |
-32 |         GreeterComponent: GreetHello,
+29 |         GreeterComponent: GreetHello,
    |                       +
 
 error[E0275]: overflow evaluating the requirement `Shop<u8>: CanGreet`
-  --> src/main.rs:44:12
+  --> src/main.rs:41:12
    |
-44 |     second.greet();
+41 |     second.greet();
    |            ^^^^^
 
 Some errors have detailed explanations: E0275, E0425.

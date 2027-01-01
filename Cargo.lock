@@ -1234,7 +1234,6 @@ name = "cargo-cgp-rustc-overflow"
 version = "0.2.0"
 dependencies = [
  "cargo-cgp-cause",
- "cargo-cgp-claim",
  "cargo-cgp-facts",
  "cargo-cgp-leaf",
  "cargo-cgp-rustc-bodies",
@@ -1314,7 +1313,6 @@ version = "0.2.0"
 dependencies = [
  "cargo-cgp-byte-range",
  "cargo-cgp-cause",
- "cargo-cgp-claim",
  "cargo-cgp-diagnosis-plan",
  "cargo-cgp-emitter",
  "cargo-cgp-facts",

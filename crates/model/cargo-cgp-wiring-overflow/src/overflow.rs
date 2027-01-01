@@ -16,6 +16,16 @@ use cgp::prelude::*;
 
 use crate::code::{GROWING_LOOKUP, WIRING_CYCLE};
 
+/// Why the compiler reports an overflow on a lookup in the wiring.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OverflowReason {
+    /// The lookup leads back to itself, or grows.
+    NeverResolves(WiringOverflow),
+    /// The lookup ends at a type that an earlier error is about, so the overflow adds nothing to
+    /// that error.
+    FollowsFromError,
+}
+
 /// Why a wiring lookup never resolves, as the walk to its causes found it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WiringOverflow {

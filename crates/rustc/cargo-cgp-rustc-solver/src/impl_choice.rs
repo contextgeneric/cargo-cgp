@@ -22,21 +22,36 @@ use crate::{fresh_impl_ref, match_impl};
 /// impl of its trait. A provider's own impl therefore comes before it, and it is still chosen for a
 /// type that has no impl of its own.
 ///
-/// Postcondition: the header of no other impl that unifies is more special than that of the result.
+/// Postcondition: the result is the [`most_special_impl`] of the impls that unify.
+pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>) -> Option<DefId> {
+    let impls = tcx.all_impls(obligation.def_id());
+    let matching = impls.filter(|&impl_did| header_unifies(tcx, obligation, impl_did));
+    most_special_impl(tcx, matching)
+}
+
+/// Whether the header of `impl_did` unifies with `obligation` ([`match_impl`]), its bounds aside.
+pub fn header_unifies<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    obligation: ty::PolyTraitRef<'tcx>,
+    impl_did: DefId,
+) -> bool {
+    let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
+    match_impl(&ObligationCtxt::new(&infcx), obligation, impl_did).is_some()
+}
+
+/// The impl with the most special header among `impls`, or `None` when there is none.
+///
+/// Precondition: the impls are of one trait, in the order of their definition.
+/// Postcondition: the header of no other one of `impls` is more special than that of the result.
 /// Where several such impls are left, one with a concrete `Self` comes before a blanket one, and
 /// otherwise the order of definition decides.
-pub fn matched_impl<'tcx>(tcx: TyCtxt<'tcx>, obligation: ty::PolyTraitRef<'tcx>) -> Option<DefId> {
-    let (blanket, concrete): (Vec<DefId>, Vec<DefId>) = tcx
-        .all_impls(obligation.def_id())
+pub fn most_special_impl(tcx: TyCtxt<'_>, impls: impl IntoIterator<Item = DefId>) -> Option<DefId> {
+    let (blanket, concrete): (Vec<DefId>, Vec<DefId>) = impls
+        .into_iter()
         .partition(|&impl_did| is_blanket_impl(tcx, impl_did));
-    let impls = concrete.into_iter().chain(blanket);
-    let matching = impls.filter(|&impl_did| {
-        let infcx = tcx.infer_ctxt().build(TypingMode::non_body_analysis());
-        match_impl(&ObligationCtxt::new(&infcx), obligation, impl_did).is_some()
-    });
     // One pass is enough. An impl that lost to an earlier choice loses to a later one too, since
     // each choice is an instance of the one that it replaces.
-    matching.reduce(|chosen, other| {
+    concrete.into_iter().chain(blanket).reduce(|chosen, other| {
         let replaces = is_instance(tcx, other, chosen) && !is_instance(tcx, chosen, other);
         if replaces { other } else { chosen }
     })
