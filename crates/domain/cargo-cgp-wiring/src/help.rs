@@ -9,6 +9,10 @@ use crate::groups::{bind_helps, wire_help};
 use crate::{MissingRedirectWiring, MissingWiring, RoutingHint, TypeStatement};
 
 /// Helps with a component that the context does not wire.
+///
+/// A component whose entries no lookup reaches gets the statement that leads to them, and no advice
+/// to wire its key. The statement redirects the key, so an entry of the key would conflict with
+/// it.
 #[cgp_impl(new HelpMissingWiring)]
 impl CauseHelper<MissingWiring> {
     fn cause_helps(&self, cause: &MissingWiring) -> Vec<Help> {
@@ -20,9 +24,10 @@ impl CauseHelper<MissingWiring> {
         } = cause;
         let mut helps = Vec::new();
         helps.extend(similar_key_fix(owner, fix.similar.as_deref()));
-        let routing = fix.routing.as_ref();
-        helps.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
-        helps.extend(entry_helps(owner, component, fix.statement.as_ref()));
+        match &fix.routing {
+            Some(hint) => helps.push(Help::Whole(routing_help(owner, component, hint))),
+            None => helps.extend(entry_helps(owner, component, fix.statement.as_ref())),
+        }
         helps
     }
 }

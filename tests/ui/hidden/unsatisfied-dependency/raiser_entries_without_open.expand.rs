@@ -4,7 +4,7 @@
 //! `App` wires `@ErrorRaiserComponent.ParseIntError` and `@ErrorRaiserComponent.String`. The
 //! component reaches these entries only through the redirect that `open` adds, so no lookup reaches
 //! them. Calling `parse_port` fails. The tool reports "missing wiring for `ErrorRaiserComponent` on
-//! `App`", with a help to add `open ErrorRaiserComponent;` before the help to wire the component.
+//! `App`", with a help to add `open ErrorRaiserComponent;`, and with none to wire the component.
 //! The tree starts at the called `ParsePort` and runs through
 //! `CanRaiseErrorWithContext<ParseIntError>` and `RaiseErrorWithoutContext` to
 //! `CanRaiseError<ParseIntError>`, the raiser the call needs.
