@@ -22,9 +22,9 @@ use crate::{
 /// Postcondition: where a table has an entry whose key does not resolve, a clause on the provider
 /// that the table gives names the one of [`delegate_beside_error`](crate::delegate_beside_error),
 /// and not an unknown. The same holds for an associated type that goes through that provider, such
-/// as an abstract type of the context. A provider that is unknown, itself or by the type that a
-/// table looks it up with, would match the delegation blanket, and the walk would take that for a
-/// wiring that leads back to itself.
+/// as an abstract type of the context, since another lookup can depend on it. An unknown provider
+/// would match the delegation blanket, and the walk would take that for a wiring that leads back to
+/// itself.
 pub fn impl_where_obligations<'tcx>(
     tcx: TyCtxt<'tcx>,
     obligation: ty::PolyTraitClause<'tcx>,

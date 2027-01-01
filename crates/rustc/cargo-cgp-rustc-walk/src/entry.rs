@@ -130,12 +130,15 @@ pub fn resolve_provider_leaves<'tcx>(
     Some(resolved)
 }
 
-/// Why the compiler reports an overflow on `top`, as walking it shows
-/// ([`overflow_reason`](SubResult::overflow_reason)). The lookup never resolves when a guard cut
-/// the walk, which met the obligation again (a cycle in the wiring), or only ever larger ones (a
-/// lookup that grows). It follows from an error when the walk found no cause and ended at a type
-/// the compiler could not resolve. `None` for any other walk, as for one that reached a limit
-/// without a sign that the lookup grows, and for a seed holding a type parameter.
+/// Why the compiler reports an overflow on `top`, as the end of its walk shows
+/// ([`overflow_reason`](SubResult::overflow_reason)):
+///
+/// - **The lookup never resolves** when a guard cut the walk. The walk then met the obligation
+///   again (a cycle in the wiring), or only ever larger ones (a lookup that grows).
+/// - **The overflow follows from an error** when the walk found no cause and ended at a type that
+///   the compiler could not resolve.
+/// - **`None`** for any other walk, such as one that reached a limit without a sign that the lookup
+///   grows, and for a seed holding a type parameter.
 ///
 /// Precondition: that of [`resolve_seed`](CanWalk::resolve_seed) on the compiler's paths.
 #[cgp_fn]

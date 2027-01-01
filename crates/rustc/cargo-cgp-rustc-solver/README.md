@@ -53,9 +53,9 @@ resolve could also answer. No answer depends on a lifetime.
 A wiring table is such a case: an entry whose key does not resolve answers the lookup of every key.
 `delegate_beside_error` then gives the provider of the entry that does resolve, which is the one
 that the program has once the name is right. Where no such entry gives a provider, it gives the
-compiler's error type. `impl_where_obligations` names that provider in the requirements that it
-lists, and each associated type that goes through such a lookup, such as an abstract type of a
-context or the output of a handler.
+compiler's error type. The requirements that `impl_where_obligations` lists name that provider. They
+also name the types behind such a lookup, like an abstract type of a context or the output of a
+handler.
 
 A call can leave a type open. `unknowns_to_placeholders` puts a stand-in in its place, so that a
 requirement can be carried from one question to the next. `may_hold_for_some_unknown` asks whether

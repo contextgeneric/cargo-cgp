@@ -95,8 +95,8 @@ pub fn resolve_or_rewrite(
         });
     }
     // A wiring overflow is worded by why its lookup never resolves. One that only follows from a
-    // type with an error of its own is dropped, since that error is reported, and one the walk does
-    // not explain keeps rustc's wording.
+    // type with an error of its own is dropped, since that error is reported. One that the walk
+    // does not explain keeps rustc's wording.
     let overflow = match overflow_reason(cx.as_ref(), diag) {
         Some(OverflowReason::NeverResolves(overflow)) => Some(overflow),
         Some(OverflowReason::FollowsFromError) => return Resolution::Drop,
@@ -256,10 +256,10 @@ pub fn transform_resolved(
     }
 }
 
-/// Why the compiler reports the `E0275` overflow `diag`, when walking the wiring of its check
-/// entry, or of the consumer-method call at its caret, shows it: a cycle, a lookup that grows, or a
-/// type with an error of its own ([`CanExplainOverflow`]). `None` for any other diagnostic, and for
-/// an overflow the walk does not explain, which keeps rustc's wording.
+/// Why the compiler reports the `E0275` overflow `diag`: a cycle, a lookup that grows, or a type
+/// with an error of its own. The walk from its check entry, or from the consumer-method call at its
+/// caret, shows that ([`CanExplainOverflow`]). `None` for any other diagnostic, and for an overflow
+/// that the walk does not explain, which keeps rustc's wording.
 pub fn overflow_reason(
     cx: Option<&impl CanExplainOverflow>,
     diag: &DiagInner,

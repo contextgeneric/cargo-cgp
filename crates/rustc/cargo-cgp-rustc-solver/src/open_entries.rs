@@ -23,9 +23,9 @@ use crate::{header_unifies, match_impl, most_special_impl, written_order_clauses
 /// Precondition: `lookup` holds no inference variable, for which a placeholder can stand, and no
 /// associated type that the program settles.
 /// Postcondition: `None` exactly when no entry with an unresolved type in its header fits the
-/// lookup. Otherwise the type holds no inference variable. It is no associated type itself. An
-/// argument of it is one only where the compiler leaves that open, as the type of a `UseType` which
-/// another lookup beside the unresolved entry decides.
+/// lookup. Otherwise the type holds no inference variable, and is no associated type itself. Its
+/// arguments can hold one that the compiler leaves open. An example is the type of a `UseType` that
+/// goes through another lookup beside the unresolved entry.
 pub fn delegate_beside_error<'tcx>(
     tcx: TyCtxt<'tcx>,
     lookup: ty::TraitRef<'tcx>,
@@ -49,9 +49,10 @@ pub fn delegate_beside_error<'tcx>(
     Some(settled.unwrap_or_else(|| Ty::new_error(tcx, reported)))
 }
 
-/// The error of an unresolved entry of the program, in whichever table, when no entry at all fits
-/// the lookup `lookup`. In a program whose keys all resolve, the compiler reports that the entry is
-/// missing. Beside an unresolved one, it can report an overflow in place of that.
+/// The error of some unresolved entry in the program, when no entry at all fits the lookup
+/// `lookup`. `None` when an entry fits, or when every entry resolves. In a program whose keys all
+/// resolve, the compiler reports the missing entry. Beside an unresolved key, it can report an
+/// overflow instead.
 ///
 /// Precondition: that of [`delegate_beside_error`].
 pub fn missing_entry_beside_error<'tcx>(

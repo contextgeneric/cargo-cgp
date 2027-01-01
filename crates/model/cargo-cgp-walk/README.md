@@ -68,9 +68,9 @@ that is too large to write out. `CanFollowGrowth` stops it long before that dept
 that holds its own earlier steps whole, once the compiler gives up on it or a few steps have made it
 much larger. A lookup that uses up a list does not hold them, so it is followed however much else
 grows. Where it is so long that the walk reaches a limit, it is given up, and nothing is said of it.
-`WalkEnd` tells the ends apart. From the end, `overflow_reason` says why the compiler reports an
-overflow on the requirement. A walk without a cause that ended at a type which does not resolve
-shows that the overflow only follows from the error on that type.
+`WalkEnd` tells the ends apart. `overflow_reason` reads from it why the compiler reports an overflow
+on the requirement. A walk can find no cause and end at a type that does not resolve. The overflow
+then only follows from the error on that type.
 
 A lookup that goes on in two branches would double the walk at each step, so once a guard has
 stopped in one, the walk goes through that loop no third time (`KnownLoops`). `CanNameCut` then

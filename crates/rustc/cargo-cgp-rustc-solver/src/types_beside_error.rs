@@ -29,9 +29,9 @@ struct Projection<'tcx> {
     args: ty::GenericArgs<'tcx>,
 }
 
-/// `clause` with each associated type in it that an unresolved wiring entry keeps open replaced by
-/// the type that the entries which resolve give. Every other type stays, and so does one that holds
-/// a lifetime of a `for<'a>` around it.
+/// Settle the associated types in `clause` that an unresolved wiring entry keeps open. Each one
+/// becomes the type that [`type_beside_error`] gives for it. Every other type stays, and so does
+/// one that holds a lifetime of a `for<'a>` around it.
 ///
 /// Precondition: the variables of `clause` that the context of `ocx` has settled are replaced
 /// already.
@@ -46,11 +46,11 @@ pub fn with_types_beside_error<'tcx>(
     clause.fold_with(&mut BesideError { ocx, above })
 }
 
-/// Register `clauses`, the bounds of an impl, in `ocx`, and solve what can be solved. Then settle
-/// each variable that a bound of the form `Table: Trait<Assoc = T>` binds to a type which an
-/// unresolved wiring entry keeps open. `true` when there was such a variable.
+/// Solve `clauses`, the bounds of an impl, in `ocx`, and settle the variables that an unresolved
+/// wiring entry keeps open. A bound of the form `Table: Trait<Assoc = T>` gives such a variable its
+/// type. `true` when there was one.
 ///
-/// Every bound is registered before one is read, so that those which hold settle the parameters of
+/// Every bound is registered before one is read. The bounds that hold then settle the parameters of
 /// the impl that the others name.
 pub fn settle_bounds<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
@@ -122,14 +122,14 @@ impl<'tcx> TypeFolder<TyCtxt<'tcx>> for BesideError<'_, '_, 'tcx> {
 }
 
 /// The type that the associated type `ty` stands for, where an unresolved wiring entry keeps it
-/// open and the entries that resolve settle it. It is the error type where only the unresolved
-/// entry could settle it. `None` for any other type.
+/// open. It is the error type where no entry that resolves settles it. `None` for a type that no
+/// such entry keeps open, and for one that is below itself, as one of `above`.
 ///
-/// A look-up of a provider, `<Table as DelegateComponent<Key>>::Delegate`, is the one that such an
-/// entry keeps open itself, which [`delegate_beside_error`] answers. One in another table that has
-/// no entry for the key is the error type too, where the program has an unresolved entry. Any other
-/// associated type is read off the impl that gives it, when that leads to such a look-up. A type
-/// that is below itself, one of `above`, stays open.
+/// - **The look-up of a provider,** `<Table as DelegateComponent<Key>>::Delegate`, has the answer
+///   of [`delegate_beside_error`]. In a program with an unresolved entry, a look-up that no entry
+///   fits is the error type too.
+/// - **Any other associated type** is read off the impl that gives it, when that impl leads to such
+///   a look-up.
 fn type_beside_error<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     ty: Ty<'tcx>,
@@ -170,8 +170,8 @@ fn type_beside_error<'tcx>(
 /// of `ocx` that is open, since a question about it is asked in an inference context of its own.
 /// `None` when `ty` is no associated type, or holds a lifetime of a `for<'a>` around it.
 ///
-/// An argument that is not normalized, as the key of a component with parameters is an associated
-/// type, would fit the header of every impl.
+/// The arguments are normalized, since an associated type among them would fit the header of every
+/// impl. The key of a component with parameters is such a type.
 fn closed_projection<'tcx>(
     ocx: &ObligationCtxt<'_, 'tcx>,
     ty: Ty<'tcx>,
@@ -197,8 +197,9 @@ fn closed_projection<'tcx>(
     })
 }
 
-/// The type that the impl for `asked` gives it, when an unresolved wiring entry below keeps it open
-/// and it is settled without that entry. `above` are the types on the way to it, `asked` included.
+/// The type that the impl for `asked` gives it. `None` when no unresolved wiring entry below
+/// decides it, or when it stays open without that entry. `above` are the types on the way to it,
+/// `asked` included.
 fn type_of_impl_beside_error<'tcx>(
     tcx: TyCtxt<'tcx>,
     asked: Projection<'tcx>,

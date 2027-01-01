@@ -81,7 +81,8 @@ with_tcx(program, |tcx| {
 
 The requirement is that of a check's entry, or that of a method call whose trait the compiler's
 message names. A walk that ends at a type with an error of its own shows that the overflow only
-follows from that error. One that comes to any other end gives no reason.
+follows from that error. A walk that finds a cause, such as a missing field, gives no reason for the
+overflow.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses
