@@ -27,6 +27,7 @@ fn a_lookup_is_a_missing_entry_only_below_the_lookup_of_another_table() {
     let cause = MissingDispatchEntry {
         key: "PathCons<DrawerComponent, Thin>".to_owned(),
         table: "Other".to_owned(),
+        abstract_type: None,
     };
     for entries in [vec![], vec![entry(APP, LOOKED_UP)]] {
         let cx = TestFactCx { entries };
@@ -56,6 +57,7 @@ fn a_type_that_a_loop_does_not_take_in_is_missing_from_its_table() {
         let cause = MissingDispatchEntry {
             key: printed.to_owned(),
             table: "Other".to_owned(),
+            abstract_type: None,
         };
         let found = decide(Some(TestBound::TableLookup(key, OTHER)));
         assert_eq!(found, Some(WiringLeaf::MissingDispatchEntry(cause)));

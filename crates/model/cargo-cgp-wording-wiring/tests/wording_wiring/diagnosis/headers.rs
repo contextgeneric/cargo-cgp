@@ -173,6 +173,7 @@ fn a_header_below_the_only_bound_is_kept() {
         Leaf::MissingWiring(MissingWiring {
             component: "CentsStorerComponent".to_owned(),
             owner: "App".to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix::default(),
         })
     };
@@ -214,6 +215,7 @@ fn promotes_a_mid_chain_symptom_bound_to_the_consumer_header() {
     let leaf = Leaf::MissingWiring(MissingWiring {
         component: "CredentialTypeProviderComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix::default(),
     });
     let resolved = cgp_resolved(

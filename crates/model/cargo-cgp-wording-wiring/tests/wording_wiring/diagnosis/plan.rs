@@ -52,6 +52,7 @@ fn plans_a_missing_wiring_check_failure() {
     let leaf = Leaf::MissingWiring(MissingWiring {
         component: "BarProviderComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix::default(),
     });
     let cause = one_path(leaf, vec![consumer("CanUseFoo", "App")]);
@@ -89,6 +90,7 @@ fn plans_a_missing_dispatch_entry_check_failure() {
     let leaf = Leaf::MissingDispatchEntry(MissingDispatchEntry {
         key: "Tagged<Bytes>".to_owned(),
         table: "SinkHandlers".to_owned(),
+        abstract_type: None,
     });
     let cause = one_path(leaf, vec![consumer("CanHandle<Prog, _>", "App")]);
     let path = cause.paths[0].clone();
@@ -147,6 +149,7 @@ fn plans_a_missing_redirect_wiring_check_failure() {
     let leaf = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.finance.types.QuantityTypeProviderComponent".to_owned(),
         context: "App".to_owned(),
+        abstract_type: None,
         fix: MissingRedirectWiringFix::default(),
     });
     let cause = one_path(

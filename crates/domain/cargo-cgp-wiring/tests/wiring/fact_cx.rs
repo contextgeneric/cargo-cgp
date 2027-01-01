@@ -1,15 +1,18 @@
 //! A fact context that answers from lists, in place of the compiler.
 
 use cargo_cgp_facts::{
-    DefIdTypeProviderComponent, HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType,
-    KeyDescriber, KeyDescriberComponent, NilRecognizer, NilRecognizerComponent, PathSplitter,
-    PathSplitterComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    BoundType, BoundTypeFinder, BoundTypeFinderComponent, DefIdTypeProviderComponent,
+    HasBoundTypeType, HasDefIdType, HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamer,
+    ItemNamerComponent, KeyDescriber, KeyDescriberComponent, NilRecognizer, NilRecognizerComponent,
+    PathSplitter, PathSplitterComponent, SymbolDecoder, SymbolDecoderComponent, TraitNamer,
+    TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
     TyTypeProviderComponent, TypeNamer, TypeNamerComponent, WiringEntry, WiringEntryLister,
     WiringEntryListerComponent,
 };
 use cargo_cgp_wiring::{
     HasNamespaceLookupType, NamespaceLookup, NamespaceLookupReader, NamespaceLookupReaderComponent,
     PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
+    ShortNamePlace, ShortNamePlacer, ShortNamePlacerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -83,6 +86,18 @@ pub const DRAWER: TestTy = TestTy::Named("DrawerComponent");
 pub const LOGGER: TestTy = TestTy::Named("LoggerComponent");
 /// The other one, see [`LOGGER`].
 pub const FILTER: TestTy = TestTy::Named("FilterComponent");
+/// The key of the abstract type `Scalar`, whose short name can be imported.
+pub const SCALAR: TestTy = TestTy::Named("ScalarTypeProviderComponent");
+/// The key of `Unit`, whose short name is in scope as `Length`.
+pub const UNIT: TestTy = TestTy::Named("UnitTypeProviderComponent");
+/// The key of `Taken`, whose short name is that of another item in scope.
+pub const TAKEN: TestTy = TestTy::Named("TakenTypeProviderComponent");
+/// The key of `Value` with an argument.
+pub const VALUE: TestTy = TestTy::Named("shop::ValueTypeProviderComponent<NameTag>");
+/// The key of `Hidden`, whose short name cannot be imported.
+pub const HIDDEN: TestTy = TestTy::Named("HiddenTypeProviderComponent");
+/// The key of `Old`, which has no short name.
+pub const OLD: TestTy = TestTy::Named("OldTypeProviderComponent");
 /// CGP's own namespace.
 pub const DEFAULT_NAMESPACE: &str = "DefaultNamespace";
 /// A table with arguments of its own, which a loop reads and no join does.
@@ -182,6 +197,79 @@ impl TyPrinter {
 }
 
 #[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasBoundTypeType.{open BoundType},
+)]
+impl BoundTypeFinder {
+    fn bound_type(&self, key: Ty) -> Option<BoundType> {
+        let (consumer, assoc) = match key {
+            SCALAR => ("HasScalarType", "Scalar"),
+            UNIT => ("HasUnitType", "Unit"),
+            TAKEN => ("HasTakenType", "Taken"),
+            VALUE => ("HasValueType", "Value"),
+            HIDDEN => ("HasHiddenType", "Hidden"),
+            OLD => ("HasOldType", "Old"),
+            _ => return None,
+        };
+        // The alias is known by the name of the type.
+        let short_name = (key != OLD).then_some(assoc);
+        Some(BoundType {
+            consumer,
+            assoc,
+            short_name,
+        })
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ShortNamePlacer {
+    fn short_name_place(&self, short_name: DefId, _table: Ty) -> ShortNamePlace {
+        match short_name {
+            "Unit" => ShortNamePlace::InScope("Length".to_owned()),
+            "Taken" => ShortNamePlace::ByPath("crate::taken::Taken".to_owned()),
+            "Hidden" => ShortNamePlace::OutOfReach,
+            name => ShortNamePlace::Import {
+                name: name.to_owned(),
+                path: format!("crate::keys::{name}"),
+            },
+        }
+    }
+}
+
+/// A segment of a path that starts in lower case is a name, as a macro reads it.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl SymbolDecoder {
+    fn decode_symbol(&self, ty: Ty) -> Option<String> {
+        match ty {
+            TestTy::Named(name) if name.starts_with(char::is_lowercase) && !name.contains("::") => {
+                Some(name.to_owned())
+            }
+            _ => None,
+        }
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
 #[use_type(HasTyType.{Ty = TestTy})]
 impl NilRecognizer {
     fn is_nil(&self, ty: Ty) -> bool {
@@ -230,6 +318,10 @@ delegate_components! {
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
+            BoundTypeFinderComponent,
+            SymbolDecoderComponent,
+            ItemNamerComponent,
+            TraitNamerComponent,
         ]: AnswerFromLists,
     }
 }

@@ -1,44 +1,44 @@
-error[E0599]: [CGP-E003] missing wiring for `ScalarTypeProviderComponent` on `Called`
+error[E0599]: [CGP-E003] the abstract type `Scalar` of `HasScalarType` is not bound on `Called`
   --> src/main.rs:70:16
    |
 70 |         called.double();
    |                ^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Called`
+   = note: root cause: [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Called`
            this is required through the dependency chain:
              [CGP-E104] trait impl `Double` for `Called`
              └─ [CGP-E101] consumer trait impl `HasScalarType` for `Called`
-               └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Called`
-   = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Called`
+               └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Called`
+   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Called`
 
-error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `Checked`
+error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `Checked`
   --> src/main.rs:88:13
    |
 88 |             ScalarTypeProviderComponent,
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Checked`
+   = note: root cause: [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Checked`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `HasScalarType` for `Checked`
-             └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Checked`
-   = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Checked`
+             └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Checked`
+   = help: import `crate::types::scalar_type_provider::Scalar`, and write `type Scalar = ..;` in the wiring of `Checked`
 
-error[E0599]: [CGP-E003] missing wiring for `ScalarTypeProviderComponent` and `UnitTypeProviderComponent` on `TwoTypes`
+error[E0599]: [CGP-E003] the abstract types `Scalar` and `Unit` are not bound on `TwoTypes`
    --> src/main.rs:100:19
     |
 100 |         two_types.measure(1.0, 2);
     |                   ^^^^^^^
     |
     = note: root causes:
-              - [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `TwoTypes`
-              - [CGP-E113] missing wiring for `UnitTypeProviderComponent` on `TwoTypes`
+              - [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `TwoTypes`
+              - [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `TwoTypes`
             this is required through the dependency chain:
               [CGP-E104] trait impl `Measure` for `TwoTypes`
               ├─ [CGP-E101] consumer trait impl `HasScalarType` for `TwoTypes`
-              │ └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `TwoTypes`
+              │ └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `TwoTypes`
               └─ [CGP-E101] consumer trait impl `HasUnitType` for `TwoTypes`
-                └─ [CGP-E113] missing wiring for `UnitTypeProviderComponent` on `TwoTypes`
-    = help: wire `ScalarTypeProviderComponent` and `UnitTypeProviderComponent` to providers in the wiring of `TwoTypes`
+                └─ [CGP-E113] the abstract type `Unit` of `HasUnitType` is not bound on `TwoTypes`
+    = help: import `crate::types::scalar_type_provider::Scalar` and `crate::types::unit_type_provider::Unit`, and write `type Scalar = ..;` and `type Unit = ..;` in the wiring of `TwoTypes`
 
 error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` and `ErrorRaiserComponent` on `Loading`
    --> src/main.rs:120:13
@@ -47,54 +47,55 @@ error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` and `Er
     |             ^^^^^^^^^^^^^^^
     |
     = note: root causes:
-              - [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `Loading`
+              - [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `Loading`
               - [CGP-E113] missing wiring for `ErrorRaiserComponent` on `Loading`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `CanLoad` for context `Loading`
               ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading`
-              │ └─ [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `Loading`
+              │ └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `Loading`
               └─ [CGP-E102] provider trait impl `Loader` with context `Loading` for provider `LoadOrFail`
                 ├─ [CGP-E101] consumer trait impl `CanRaiseError<String>` for context `Loading`
                 │ ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
                 │ └─ [CGP-E113] missing wiring for `ErrorRaiserComponent` on `Loading`
                 └─ [CGP-E101] consumer trait impl `HasErrorType` for context `Loading` (*)
-    = help: wire `ErrorTypeProviderComponent` and `ErrorRaiserComponent` to providers in the wiring of `Loading`
+    = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `Loading`
+    = help: wire `ErrorRaiserComponent` to a provider in the wiring of `Loading`
 
-error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
+error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `NameTaken`
    --> src/main.rs:137:13
     |
 137 |             ScalarTypeProviderComponent,
     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
+    = note: root cause: [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `NameTaken`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasScalarType` for `NameTaken`
-              └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `NameTaken`
-    = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `NameTaken`
+              └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `NameTaken`
+    = help: write `type crate::types::scalar_type_provider::Scalar = ..;` in the wiring of `NameTaken`
 
-error[E0277]: [CGP-E001] missing wiring for `ScalarTypeProviderComponent` on `Imported`
+error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound on `Imported`
    --> src/main.rs:160:13
     |
 160 |             ScalarTypeProviderComponent,
     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Imported`
+    = note: root cause: [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Imported`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasScalarType` for `Imported`
-              └─ [CGP-E113] missing wiring for `ScalarTypeProviderComponent` on `Imported`
-    = help: wire `ScalarTypeProviderComponent` to a provider in the wiring of `Imported`
+              └─ [CGP-E113] the abstract type `Scalar` of `HasScalarType` is not bound on `Imported`
+    = help: write `type Number = ..;` in the wiring of `Imported`
 
-error[E0277]: [CGP-E001] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
+error[E0277]: [CGP-E001] the abstract type `Value<NameTag>` of `HasValueTypeAt` is not bound on `WithArgument`
    --> src/main.rs:176:13
     |
 176 |             ValueTypeAtProviderComponent<NameTag>: NameTag,
     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     |
-    = note: root cause: [CGP-E113] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
+    = note: root cause: [CGP-E113] the abstract type `Value<NameTag>` of `HasValueTypeAt` is not bound on `WithArgument`
             this is required through the dependency chain:
               [CGP-E101] consumer trait impl `HasValueTypeAt<NameTag>` for `WithArgument`
-              └─ [CGP-E113] missing wiring for `ValueTypeAtProviderComponent<NameTag>` on `WithArgument`
-    = help: wire `ValueTypeAtProviderComponent<NameTag>` to a provider in the wiring of `WithArgument`
+              └─ [CGP-E113] the abstract type `Value<NameTag>` of `HasValueTypeAt` is not bound on `WithArgument`
+    = help: import `crate::types::value_type_at_provider::Value`, and write `type Value<NameTag> = ..;` in the wiring of `WithArgument`
 
 Some errors have detailed explanations: E0277, E0599.
 For more information about an error, try `rustc --explain E0277`.

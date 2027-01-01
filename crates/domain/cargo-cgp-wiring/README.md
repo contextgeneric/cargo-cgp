@@ -32,6 +32,7 @@ delegate_components! {
 let cause = MissingWiring {
     component: "GreeterComponent".to_owned(),
     owner: "Person".to_owned(),
+    abstract_type: None,
     fix: MissingWiringFix::default(),
 };
 
@@ -45,6 +46,9 @@ assert_eq!(
     ["wire `GreeterComponent` to a provider in the wiring of `Person`"],
 );
 ```
+
+A missing key can belong to an abstract type, which a context binds. The sentence then names the
+type instead of its key, and the fix is the `type` statement that binds it.
 
 It also finds what a suggested fix names: a similar key that the program wrote, and the statement
 that would route a lookup to entries that nothing reaches. For that, it asks a context about the

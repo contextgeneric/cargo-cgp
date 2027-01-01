@@ -55,6 +55,7 @@ use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_wiring::{
     NamespaceLookupReaderComponent, PathRendererComponent, RegisteredPathFinderComponent,
+    ShortNamePlacerComponent,
 };
 use cgp::prelude::*;
 
@@ -140,6 +141,7 @@ check_components! {
         PathRendererComponent,
         RegisteredPathFinderComponent,
         NamespaceLookupReaderComponent,
+        ShortNamePlacerComponent,
         BoundPrinterComponent,
         DynProviderReaderComponent,
         DynTraitRecognizerComponent,

@@ -7,13 +7,16 @@
 // holds them all is `rustc_driver`, which a test of this crate needs to link.
 extern crate rustc_driver as _;
 extern crate rustc_middle;
+extern crate rustc_span;
 
 mod namespace_lookup;
 mod path;
 mod readers;
 mod routing;
+mod short_name;
 
 pub use namespace_lookup::ReadLookupOfBound;
 pub use path::SpellPathCons;
 pub use readers::WiringReaders;
 pub use routing::SearchRegistrations;
+pub use short_name::ReadScopeOfWiring;

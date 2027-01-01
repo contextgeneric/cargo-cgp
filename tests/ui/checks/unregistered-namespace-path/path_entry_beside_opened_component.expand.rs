@@ -5,7 +5,7 @@
 //! `ErrorTypeProviderComponent` registers a path in `DefaultNamespace`, which `App` does not join,
 //! so no lookup reaches its entry there. Joining the namespace is no fix here:
 //! `ErrorRaiserComponent` registers a path too, so the join would conflict with the `open`
-//! statement, which wires the component by its key. The help therefore names the missing entry
+//! statement, which wires the component by its key. The help therefore binds the error type
 //! alone.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).

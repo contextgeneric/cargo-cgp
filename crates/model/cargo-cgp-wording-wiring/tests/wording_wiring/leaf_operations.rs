@@ -25,7 +25,7 @@ use cargo_cgp_wiring::{
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 
-use super::clear_fix::leaves_with_facts;
+use super::clear_fix::{leaves_with_facts, statement};
 use super::support::{
     LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_leads,
 };
@@ -55,6 +55,7 @@ fn leaves_without_facts() -> Vec<Leaf> {
         Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: owned("u64"),
             table: owned("Handlers"),
+            abstract_type: None,
         }),
         Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
             provider: owned("SayBye"),
@@ -195,6 +196,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
     let wiring = MissingWiringFix {
         similar: some("@app.GreeterComponent"),
         routing: Some(RoutingHint::Open),
+        statement: statement(),
     };
     let redirect = MissingRedirectWiringFix {
         similar: some("@ComputerComponent.Nil"),
@@ -202,6 +204,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             nil_key: true,
             variant: some("Empty"),
         },
+        statement: statement(),
     };
     let provider = NotAProviderFix {
         adapters: vec![Adapter {
@@ -257,6 +260,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                     routing: None,
                     ..wiring.clone()
                 },
+                MissingWiringFix {
+                    statement: None,
+                    ..wiring.clone()
+                },
             ]
             .map(|other| [Facts::Wiring(wiring.clone()), Facts::Wiring(other)])
             .into(),
@@ -274,6 +281,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                         nil_key: true,
                         variant: None,
                     },
+                    ..redirect.clone()
+                },
+                MissingRedirectWiringFix {
+                    statement: None,
                     ..redirect.clone()
                 },
             ]

@@ -82,6 +82,7 @@ fn a_widened_cause_narrows_to_its_domain() {
         InDomain::Wiring(WiringLeaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "Tagged<Bytes>".to_owned(),
             table: "SinkHandlers".to_owned(),
+            abstract_type: None,
         })),
         InDomain::Provider(ProviderLeaf::NotAProvider(NotAProvider {
             provider: "SayBye".to_owned(),

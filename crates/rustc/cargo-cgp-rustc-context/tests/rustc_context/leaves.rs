@@ -45,6 +45,7 @@ fn a_primitive_key_is_named_as_it_prints() {
     let cause = MissingWiring {
         component: "u8".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix::default(),
     };
     check_leaf("DelegateComponent", "App, u8", Leaf::MissingWiring(cause));

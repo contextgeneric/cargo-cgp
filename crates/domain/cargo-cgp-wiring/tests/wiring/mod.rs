@@ -7,3 +7,4 @@ pub mod namespace_lookup;
 pub mod routing;
 pub mod similar_wired_key;
 pub mod support;
+pub mod unbound_type;

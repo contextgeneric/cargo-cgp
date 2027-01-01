@@ -21,6 +21,7 @@ where
         let (mine, theirs) = (&mut cause.fix, &other.fix);
         keep_agreed(&mut mine.similar, &theirs.similar);
         keep_agreed(&mut mine.routing, &theirs.routing);
+        keep_agreed(&mut mine.statement, &theirs.statement);
     }
 }
 
@@ -39,5 +40,6 @@ where
         let (mine, theirs) = (&mut cause.fix, &other.fix);
         keep_agreed(&mut mine.similar, &theirs.similar);
         keep_agreed(&mut mine.nil_payload.variant, &theirs.nil_payload.variant);
+        keep_agreed(&mut mine.statement, &theirs.statement);
     }
 }

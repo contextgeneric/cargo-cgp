@@ -1,17 +1,17 @@
-error[E0277]: [CGP-E001] missing wiring for `CredentialTypeProviderComponent` on `App`
+error[E0277]: [CGP-E001] the abstract type `Credential` of `HasCredentialType` is not bound on `App`
   --> src/main.rs:91:9
    |
 91 |         AuthenticatorComponent: LoginRequest,
    |         ^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `App`
+   = note: root cause: [CGP-E113] the abstract type `Credential` of `HasCredentialType` is not bound on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanAuthenticate<LoginRequest>` for context `App`
              └─ [CGP-E102] provider trait impl `Authenticator<LoginRequest>` with context `App` for provider `RequireCredential<AcceptAll>`
                ├─ [CGP-E104] trait impl `HasCredential<App>` for `LoginRequest`
                │ └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `App`
-               │   └─ [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `App`
+               │   └─ [CGP-E113] the abstract type `Credential` of `HasCredentialType` is not bound on `App`
                └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `App` (*)
-   = help: wire `CredentialTypeProviderComponent` to a provider in the wiring of `App`
+   = help: import `crate::credential_type_provider::Credential`, and write `type Credential = ..;` in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

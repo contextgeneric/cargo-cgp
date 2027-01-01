@@ -60,6 +60,49 @@ pub fn is_in_scope_as(tcx: TyCtxt<'_>, item: DefId, name: Symbol, owner: LocalDe
     search(tcx, item, Some(name), module, from, &mut Vec::new()).is_some()
 }
 
+/// Whether `name` stands for a type, a trait, or a module in `module`, whatever it is: by a
+/// declaration there, by a `use`, or by a glob that brings the name in.
+///
+/// A name of the prelude does not count, since a `use` of another item takes its place. Neither
+/// does one that only the body of a function has, nor a macro's, which has a name of its own kind.
+pub fn is_name_taken(tcx: TyCtxt<'_>, name: Symbol, module: LocalModId) -> bool {
+    gives_name(tcx, name, module, module.to_local_def_id(), &mut Vec::new())
+}
+
+/// Whether `module` gives the name `name` to a glob in the module `from`, or has it itself when the
+/// two are one. `searched` holds the modules that the search went through.
+fn gives_name(
+    tcx: TyCtxt<'_>,
+    name: Symbol,
+    module: LocalModId,
+    from: LocalDefId,
+    searched: &mut Vec<LocalModId>,
+) -> bool {
+    if searched.contains(&module) {
+        return false;
+    }
+    searched.push(module);
+    let names = module_names(tcx, module);
+    let visible = |by: LocalDefId| tcx.local_visibility(by).is_accessible_from(from, tcx);
+    let mut written = names.written.iter();
+    if written.any(|&(other, _, by)| other == name && visible(by)) {
+        return true;
+    }
+    names.globs.iter().any(|&(target, by)| {
+        visible(by)
+            && match target.as_local() {
+                Some(local) => {
+                    gives_name(tcx, name, LocalModId::new_unchecked(local), from, searched)
+                }
+                None => tcx.module_children(target).iter().any(|child| {
+                    child.vis.is_public()
+                        && child.ident.name == name
+                        && child.res.ns() == Some(Namespace::TypeNS)
+                }),
+            }
+    })
+}
+
 /// The name by which `module` gives `item` to a glob in the module `from`, or has it itself when
 /// the two are one. Only the name `wanted` counts where one is given. `searched` holds the modules
 /// that the search went through, since globs can lead back to where they started.

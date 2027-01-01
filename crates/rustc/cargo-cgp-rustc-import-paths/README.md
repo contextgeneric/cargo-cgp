@@ -39,7 +39,8 @@ mean by a name such as `Scalar`.
 A program may also have imported the item already, under a name of its own choice. `name_in_module`
 finds the name that a module has for an item, whether a `use` writes it or a glob brings it in.
 `is_in_scope_as` tells whether a given name stands for the item where a definition is declared, and
-looks at the blocks around the definition too.
+looks at the blocks around the definition too. `is_name_taken` tells whether a module has a name for
+anything at all, since an import under that name would then conflict or hide something.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

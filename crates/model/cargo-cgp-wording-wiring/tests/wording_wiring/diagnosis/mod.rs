@@ -42,7 +42,7 @@ use cargo_cgp_providers::{
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
-    MissingWiringFix,
+    MissingWiringFix, UnboundType,
 };
 
 use super::support::{

@@ -18,17 +18,20 @@ mod path;
 mod reconcile;
 mod routing_hint;
 mod similar_wired_key;
+mod unbound_type;
 
 pub use answer::NameNilPayloadVariant;
 pub use code::{DEP_MISSING_DELEGATE_ENTRY, DEP_MISSING_DISPATCH_ENTRY};
 pub use describe::{
     DescribeMissingDispatchEntry, DescribeMissingRedirectWiring, DescribeMissingWiring,
 };
-pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix};
+pub use fix::{MissingRedirectWiringFix, MissingWiringFix, NilPayloadFix, TypeStatement};
 pub use group_cause::{GroupMissingDispatchEntry, GroupMissingRedirectWiring, GroupMissingWiring};
 pub use help::{HelpMissingRedirectWiring, HelpMissingWiring};
 pub use leaf_cases::ClassifyNamespaceLookup;
-pub use leaves::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring, WiringLeaf};
+pub use leaves::{
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, UnboundType, WiringLeaf,
+};
 pub use missing_entry::{CanNameMissingComponent, CanNameMissingEntry, CanNameMissingPath};
 pub use missing_route::{
     CanDecideMissingRoute, CanFindRegisteredPath, RegisteredPathFinder,
@@ -42,3 +45,7 @@ pub use path::{CanListPathSegments, CanRenderPath, PathRenderer, PathRendererCom
 pub use reconcile::{ReconcileMissingRedirectWiring, ReconcileMissingWiring};
 pub use routing_hint::{RoutingFacts, RoutingHint, is_under_path, routing_hint};
 pub use similar_wired_key::CanFindSimilarWiredKey;
+pub use unbound_type::{
+    CanFindKeyInPath, CanNameUnboundType, CanPlaceShortName, CanWriteTypeStatement, ShortNamePlace,
+    ShortNamePlacer, ShortNamePlacerComponent,
+};

@@ -20,16 +20,16 @@ error[E0277]: [CGP-E001] the consumer trait `CanHandle<Logout>` is not implement
    |
    = note: root causes:
              - [CGP-E110] missing field `credential` on `Logout`
-             - [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+             - [CGP-E113] the abstract type `Credential` of `HasCredentialType` is not bound on `Bare`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanHandle<Logout>` for context `Bare`
              └─ [CGP-E102] provider trait impl `RequestHandler<Logout>` with context `Bare` for provider `HandleWithCredential`
                ├─ [CGP-E104] trait impl `HasCredential<Bare>` for `Logout`
                │ ├─ [CGP-E110] missing field `credential` on `Logout`
                │ └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare`
-               │   └─ [CGP-E113] missing wiring for `CredentialTypeProviderComponent` on `Bare`
+               │   └─ [CGP-E113] the abstract type `Credential` of `HasCredentialType` is not bound on `Bare`
                └─ [CGP-E101] consumer trait impl `HasCredentialType` for context `Bare` (*)
    = help: add the field `credential` to `Logout`
-   = help: wire `CredentialTypeProviderComponent` to a provider in the wiring of `Bare`
+   = help: import `crate::credential_type_provider::Credential`, and write `type Credential = ..;` in the wiring of `Bare`
 
 For more information about this error, try `rustc --explain E0277`.

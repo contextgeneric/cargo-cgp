@@ -4,12 +4,21 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use cargo_cgp_cause::{Group, Grouped, Help};
 use cargo_cgp_dispatch::PayloadFix;
+use cargo_cgp_wiring::TypeStatement;
 
 use super::super::support::{cause_helps, shared_leads};
 use super::*;
 
+/// The abstract type of two of the leaves.
+fn scalar() -> Option<UnboundType> {
+    Some(UnboundType {
+        name: "Scalar".to_owned(),
+        trait_name: "HasScalarType".to_owned(),
+    })
+}
+
 /// One leaf for each group that a help or a headline states, and the two pairs that share one.
-fn leaves_with_groups() -> [Leaf; 9] {
+fn leaves_with_groups() -> [Leaf; 11] {
     [
         Leaf::Field(Field {
             name: "name".to_owned(),
@@ -28,16 +37,36 @@ fn leaves_with_groups() -> [Leaf; 9] {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix::default(),
         }),
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.GreeterComponent".to_owned(),
             context: "App".to_owned(),
+            abstract_type: None,
             fix: MissingRedirectWiringFix::default(),
         }),
         Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: "String".to_owned(),
             table: "Handlers".to_owned(),
+            abstract_type: None,
+        }),
+        Leaf::MissingWiring(MissingWiring {
+            component: "ScalarTypeProviderComponent".to_owned(),
+            owner: "App".to_owned(),
+            abstract_type: scalar(),
+            fix: MissingWiringFix {
+                statement: Some(TypeStatement {
+                    key: "Scalar".to_owned(),
+                    import: None,
+                }),
+                ..MissingWiringFix::default()
+            },
+        }),
+        Leaf::MissingDispatchEntry(MissingDispatchEntry {
+            key: "ScalarTypeProviderComponent".to_owned(),
+            table: "Types".to_owned(),
+            abstract_type: scalar(),
         }),
         Leaf::DataTraitUnimplemented(DataTraitUnimplemented {
             owner: "Shape".to_owned(),
@@ -92,8 +121,8 @@ fn each_kind_of_group_has_a_name_and_a_wording_of_its_own() {
         }
     }
     let texts: BTreeSet<&String> = wordings.values().flatten().collect();
-    assert_eq!(wordings.len(), 11, "each kind is reached: {wordings:?}");
-    assert_eq!(texts.len(), 11, "one wording for each kind: {wordings:?}");
+    assert_eq!(wordings.len(), 14, "each kind is reached: {wordings:?}");
+    assert_eq!(texts.len(), 14, "one wording for each kind: {wordings:?}");
     assert!(
         wordings.values().all(|texts| texts.len() == 1),
         "{wordings:?}"

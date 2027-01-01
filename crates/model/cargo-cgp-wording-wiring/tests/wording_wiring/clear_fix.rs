@@ -20,7 +20,7 @@ use cargo_cgp_providers::{
 };
 use cargo_cgp_wiring::{
     MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
-    NilPayloadFix, RoutingHint,
+    NilPayloadFix, RoutingHint, TypeStatement,
 };
 
 use super::support::{cause_code, describe_cause, identity};
@@ -36,6 +36,14 @@ fn owned(text: &str) -> String {
 
 fn some(text: &str) -> Option<String> {
     Some(text.to_owned())
+}
+
+/// The statement that binds `Scalar`.
+pub fn statement() -> Option<TypeStatement> {
+    Some(TypeStatement {
+        key: owned("Scalar"),
+        import: some("crate::scalar_type_provider::Scalar"),
+    })
 }
 
 /// The two steps that set `port`, before `finalize_build`.
@@ -82,12 +90,14 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 Leaf::MissingWiring(MissingWiring {
                     component: owned("GreeterComponent"),
                     owner: owned("App"),
+                    abstract_type: None,
                     fix,
                 })
             },
             MissingWiringFix {
                 similar: some("@app.GreeterComponent"),
                 routing: Some(RoutingHint::Open),
+                statement: statement(),
             },
         ),
         with_and_without(
@@ -126,6 +136,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 Leaf::MissingRedirectWiring(MissingRedirectWiring {
                     path: owned("@ComputerComponent.Area.Nil"),
                     context: owned("App"),
+                    abstract_type: None,
                     fix,
                 })
             },
@@ -135,6 +146,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     nil_key: true,
                     variant: some("Empty"),
                 },
+                statement: statement(),
             },
         ),
         with_and_without(

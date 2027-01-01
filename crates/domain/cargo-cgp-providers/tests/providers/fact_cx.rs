@@ -3,15 +3,16 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
-    BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
-    ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
-    ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
-    HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    HasWiringEntryType, KeyDescriberComponent, NilRecognizerComponent,
-    ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
-    PathSplitterComponent, TraitNamer, TraitNamerComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    TypeNamerComponent, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, BoundTypeFinderComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
+    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, HasBoundPartsType, HasDefIdType, HasObligationType,
+    HasTraitRefType, HasTyType, HasWiringEntryType, ItemNamerComponent, KeyDescriberComponent,
+    NilRecognizerComponent, ObligationTypeProviderComponent, OwnerImplFinder,
+    OwnerImplFinderComponent, PathSplitterComponent, SymbolDecoderComponent, TraitNamer,
+    TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer,
+    TyRendererComponent, TyTypeProviderComponent, TypeNamerComponent, WiringEntry,
+    WiringEntryLister, WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
@@ -547,6 +548,9 @@ delegate_components! {
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
+            BoundTypeFinderComponent,
+            SymbolDecoderComponent,
+            ItemNamerComponent,
         ]: AnswerFromLists,
     }
 }

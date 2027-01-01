@@ -1,16 +1,16 @@
-error[E0277]: [CGP-E001] missing wiring for `ErrorTypeProviderComponent` on `App`
+error[E0277]: [CGP-E001] the abstract type `Error` of `HasErrorType` is not bound on `App`
   --> src/main.rs:27:9
    |
 27 |         ErrorRaiserComponent: io::Error,
    |         ^^^^^^^^^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
+   = note: root cause: [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanRaiseError<std::io::Error>` for context `App`
              ├─ [CGP-E101] consumer trait impl `HasErrorType` for context `App`
-             │ └─ [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
+             │ └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
              └─ [CGP-E102] provider trait impl `ErrorRaiser<std::io::Error>` with context `App` for provider `RaiseBackendError`
                └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App` (*)
-   = help: wire `ErrorTypeProviderComponent` to a provider in the wiring of `App`
+   = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`
 
 For more information about this error, try `rustc --explain E0277`.

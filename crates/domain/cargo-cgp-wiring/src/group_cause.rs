@@ -3,29 +3,50 @@
 use cargo_cgp_cause::{CauseGrouper, CauseGrouperComponent, Grouped};
 use cgp::prelude::*;
 
-use crate::groups::{missing_entry_lead, missing_wiring_lead};
+use crate::groups::{
+    missing_entry_lead, missing_wiring_lead, unbound_entry_lead, unbound_type_lead,
+};
 use crate::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
 
-/// States a component that a context does not wire with the others that it does not.
+/// States a component that a context does not wire with the others that it does not. An abstract
+/// type is stated with the other types first, and by its key where another component is missing
+/// too.
 #[cgp_impl(new GroupMissingWiring)]
 impl CauseGrouper<MissingWiring> {
     fn shared_leads(&self, cause: &MissingWiring) -> Vec<Grouped> {
-        vec![missing_wiring_lead(&cause.owner, &cause.component)]
+        let unbound = cause.abstract_type.as_ref();
+        unbound
+            .map(|unbound| unbound_type_lead(&cause.owner, &unbound.name))
+            .into_iter()
+            .chain([missing_wiring_lead(&cause.owner, &cause.component)])
+            .collect()
     }
 }
 
-/// States a redirect path that no entry terminates with the other gaps of its context.
+/// States a redirect path that no entry terminates with the other gaps of its context, an abstract
+/// type as [`GroupMissingWiring`] does.
 #[cgp_impl(new GroupMissingRedirectWiring)]
 impl CauseGrouper<MissingRedirectWiring> {
     fn shared_leads(&self, cause: &MissingRedirectWiring) -> Vec<Grouped> {
-        vec![missing_wiring_lead(&cause.context, &cause.path)]
+        let unbound = cause.abstract_type.as_ref();
+        unbound
+            .map(|unbound| unbound_type_lead(&cause.context, &unbound.name))
+            .into_iter()
+            .chain([missing_wiring_lead(&cause.context, &cause.path)])
+            .collect()
     }
 }
 
-/// States an entry that a provider's table lacks with the others that it lacks.
+/// States an entry that a provider's table lacks with the others that it lacks, an abstract type
+/// with the other types first.
 #[cgp_impl(new GroupMissingDispatchEntry)]
 impl CauseGrouper<MissingDispatchEntry> {
     fn shared_leads(&self, cause: &MissingDispatchEntry) -> Vec<Grouped> {
-        vec![missing_entry_lead(&cause.table, &cause.key)]
+        let unbound = cause.abstract_type.as_ref();
+        unbound
+            .map(|unbound| unbound_entry_lead(&cause.table, &unbound.name))
+            .into_iter()
+            .chain([missing_entry_lead(&cause.table, &cause.key)])
+            .collect()
     }
 }

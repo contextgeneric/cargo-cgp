@@ -6,7 +6,7 @@
 //! post-processor folds such a qualified segment to its final identifier, so the redirect path
 //! reads as `Path!(@app.finance.types.QuantityTypeProviderComponent)` rather than a raw
 //! `PathCons<…>` spine. It pins the multi-module case the single-module fixtures do not
-//! exercise, where an unfolded spine would appear three times in the one error.
+//! exercise, where an unfolded spine would appear in the chain.
 //!
 //! `App` joins `DefaultNamespace`, which routes the prefixed `QuantityTypeProviderComponent`
 //! to `@app.finance.types.QuantityTypeProviderComponent`, but nothing ever terminates that

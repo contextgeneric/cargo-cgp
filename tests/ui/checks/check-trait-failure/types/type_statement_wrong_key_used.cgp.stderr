@@ -6,18 +6,18 @@ error[E0277]: [CGP-E063] `std::fmt::Error` is not the key of an abstract type, b
    |
    = help: name the key of `HasErrorType` instead: `cgp::core::error::error_type_provider::Error`
 
-error[E0599]: [CGP-E003] missing wiring for `ErrorTypeProviderComponent` on `App`
+error[E0599]: [CGP-E003] the abstract type `Error` of `HasErrorType` is not bound on `App`
   --> src/main.rs:33:17
    |
 33 |     let _ = App.load();
    |                 ^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
+   = note: root cause: [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
            this is required through the dependency chain:
              [CGP-E104] trait impl `Load` for `App`
              └─ [CGP-E101] consumer trait impl `HasErrorType` for context `App`
-               └─ [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
-   = help: wire `ErrorTypeProviderComponent` to a provider in the wiring of `App`
+               └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
+   = help: write `type cgp::core::error::error_type_provider::Error = ..;` in the wiring of `App`
 
 Some errors have detailed explanations: E0277, E0599.
 For more information about an error, try `rustc --explain E0277`.
