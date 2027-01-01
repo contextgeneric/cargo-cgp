@@ -15,9 +15,9 @@ pub struct RoutingFacts {
     /// Whether the context's wiring has no entry for every key. The join of a namespace is one, and
     /// so is a bare-key `for` loop over a table such as `DefaultImpls1<Component>`.
     pub joins_nothing: bool,
-    /// Whether the context wires, by its key, a component that registers a path in
-    /// `DefaultNamespace`. The namespace redirects that key too, so its join would conflict. An
-    /// `open` statement is such an entry.
+    /// Whether the context wires, by its key, a component that `DefaultNamespace` has an entry for:
+    /// a path, or a default provider. The namespace covers that key too, so its join would
+    /// conflict. An `open` statement is such an entry.
     pub binds_registered_key: bool,
 }
 

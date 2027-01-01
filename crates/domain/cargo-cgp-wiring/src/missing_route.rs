@@ -8,7 +8,7 @@ use cgp::prelude::*;
 
 use crate::{CanListPathSegments, RoutingFacts, RoutingHint, is_under_path, routing_hint};
 
-/// Finding the path that a component is registered under.
+/// Finding what `DefaultNamespace` has for a component.
 #[cgp_component(RegisteredPathFinder)]
 #[prefix(@cargo_cgp.wiring in DefaultNamespace)]
 #[use_type(HasTyType.Ty)]
@@ -20,6 +20,11 @@ pub trait CanFindRegisteredPath {
     /// Precondition: the error that the decision is on names a type, so the compiler has worked out
     /// its shortest paths, by which a type in the path prints.
     fn registered_path(&self, key: Ty) -> Option<String>;
+
+    /// Whether `DefaultNamespace` has an entry for the component whose key is `key`, whatever
+    /// arguments the key has: a path to look it up under, or a default provider. A context that
+    /// joins the namespace can then have no entry for that key.
+    fn is_registered(&self, key: Ty) -> bool;
 }
 
 /// The namespace join or the `open` statement that `table` lacks for the component whose key is
@@ -59,7 +64,7 @@ pub fn missing_route(&self, table: Ty, component: Ty) -> Option<RoutingHint> {
             }
             Some(WiringKey::Blanket(_)) => joins_nothing = false,
             Some(WiringKey::Component(_)) => {
-                binds_registered_key |= self.registered_path(entry.key).is_some();
+                binds_registered_key |= self.is_registered(entry.key);
             }
             _ => {}
         }

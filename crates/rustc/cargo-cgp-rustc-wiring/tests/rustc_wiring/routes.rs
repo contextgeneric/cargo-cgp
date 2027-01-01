@@ -36,6 +36,16 @@ const SHOP: &str = "use cgp::core::component::DefaultImpls1;\n\
                         LogFilterComponent: Any,\n\
                         @app.log.LoggerComponent: Any,\n\
                     } }\n\
+                    #[cgp_component(Greeter)]\n\
+                    pub trait CanGreet { fn greet(&self); }\n\
+                    #[cgp_impl(new GreetHello)]\n\
+                    #[default_impl(GreeterComponent in DefaultNamespace)]\n\
+                    impl Greeter { fn greet(&self) {} }\n\
+                    pub struct Defaulted;\n\
+                    delegate_components! { Defaulted {\n\
+                        GreeterComponent: Any,\n\
+                        @app.log.LoggerComponent: Any,\n\
+                    } }\n\
                     pub struct Opened;\n\
                     delegate_components! { Opened {\n\
                         open LogFilterComponent;\n\
@@ -108,10 +118,12 @@ fn entries_under_the_registered_path_lack_the_namespace() {
 }
 
 // Property: the entry of a registered component by its key, or its `open` statement, leaves out the
-//   join, which would conflict with it.
+//   join, which would conflict with it. A component with a default provider in the namespace counts
+//   as registered.
 #[test]
 fn a_registered_component_wired_by_key_leaves_out_the_join() {
     check_route("ByKey", "LoggerComponent", None);
+    check_route("Defaulted", "LoggerComponent", None);
     check_route("Opened", "LoggerComponent", None);
 }
 

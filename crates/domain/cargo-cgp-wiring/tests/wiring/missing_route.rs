@@ -8,8 +8,8 @@ use cargo_cgp_wiring::{CanDecideMissingRoute as _, RoutingHint};
 
 use crate::wiring::fact_cx::TestTy::{self, Named, Param, Path, Primitive};
 use crate::wiring::fact_cx::{
-    APP, DEFAULT_NAMESPACE, DRAWER, FILTER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx, UNSPELLED,
-    VALUE, blanket_entry, entry,
+    APP, DEFAULT_NAMESPACE, DRAWER, FILTER, GREETER, LOGGER, LOOPED_TABLE, OTHER, TestFactCx,
+    UNSPELLED, VALUE, blanket_entry, entry,
 };
 
 /// A key under the path that `LoggerComponent` registers, and one under `DrawerComponent`'s own.
@@ -41,14 +41,17 @@ fn entries_under_the_registered_path_lack_the_namespace() {
     }
 }
 
-// Property: an entry by the key of a component that registers a path takes the join away from the
-//   entries under another component's path. An entry by any other key leaves the join in place.
-// Concern: `DefaultNamespace` redirects each registered component, so the join would conflict with
-//   an entry that wires one by its key.
+// Property: an entry by the key of a component that `DefaultNamespace` has an entry for takes the
+//   join away from the entries under another component's path. An entry by any other key leaves the
+//   join in place.
+// Concern: the namespace redirects each component that registers a path, and answers for one with a
+//   default provider, so the join would conflict with an entry that wires either by its key.
 #[test]
-fn a_key_that_registers_a_path_leaves_out_the_join() {
+fn a_key_of_the_namespace_leaves_out_the_join() {
     let route_beside = |key| route(vec![entry(APP, REGISTERED), entry(APP, key)], LOGGER);
-    assert_eq!(route_beside(FILTER), None);
+    for registered in [FILTER, GREETER] {
+        assert_eq!(route_beside(registered), None, "beside {registered:?}");
+    }
     let opened = vec![
         entry(APP, REGISTERED),
         entry(APP, FILTER),
