@@ -36,6 +36,46 @@ fn one_cause_is_the_headline() {
     );
 }
 
+/// The cause that `source`, which `context` raises, has no error kind.
+fn no_kind(source: &str, context: &str) -> Cause {
+    one_path(
+        Leaf::SourceWithoutErrorKind(SourceWithoutErrorKind {
+            source: source.to_owned(),
+            context: context.to_owned(),
+            fix: Default::default(),
+        }),
+        vec![consumer("CanRaiseError", context)],
+    )
+}
+
+// Property: causes with the same sentence are stated once, and count as one beside another cause.
+// Concern: one error type that two contexts raise is two causes, since each context can route it in
+//   its own way, and a list of both would repeat one sentence.
+// Handled: the headline and the note go by the sentences. The tree keeps the way to each.
+#[test]
+fn causes_with_one_sentence_are_stated_once() {
+    let twice = vec![no_kind("Mute", "App"), no_kind("Mute", "Backend")];
+    let sentence = "`Mute` has no error kind: it does not implement `core::error::Error`";
+    assert_eq!(merged_cause(&twice).as_deref(), Some(sentence));
+    let note = &cause_notes(&twice, None)[0];
+    let lead = format!("root cause: [CGP-E132] {sentence}\n");
+    assert!(note.starts_with(&lead), "{note}");
+    for context in ["App", "Backend"] {
+        let way = format!("`CanRaiseError` for context `{context}`");
+        assert!(note.contains(&way), "{way}: {note}");
+    }
+
+    let mixed = [twice, vec![missing_field("name", "App", "App")]].concat();
+    assert_eq!(
+        cause_headline("CGP-E001", "unmet", &mixed),
+        "[CGP-E001] unmet: 2 root causes"
+    );
+    let note = &cause_notes(&mixed, None)[0];
+    let (leads, _) = note.split_once("this is required").expect("a chain");
+    assert_eq!(leads.matches(sentence).count(), 1, "{note}");
+    assert!(leads.contains("missing field `name` on `App`"), "{note}");
+}
+
 // Property: a merged statement names up to four causes, and a longer list names the first three and
 //   counts the rest (the error-code catalog's `CGP-E001`).
 #[test]

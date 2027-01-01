@@ -1,12 +1,10 @@
-error[E0277]: [CGP-E001] the consumer trait `CanLoad<ConfigError>` is not implemented for context `App`: 2 root causes
-  --> src/main.rs:60:27
+error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:59:27
    |
-60 | check_components! { App { LoaderComponent: ConfigError, } }
+59 | check_components! { App { LoaderComponent: ConfigError, } }
    |                           ^^^^^^^^^^^^^^^
    |
-   = note: root causes:
-             - [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
-             - [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
            this is required through the dependency chain:
              [CGP-E101] consumer trait impl `CanLoad<ConfigError>` for context `App`
              └─ [CGP-E102] provider trait impl `Loader<ConfigError>` with context `App` for provider `LoadThrough`

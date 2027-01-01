@@ -8,11 +8,12 @@ use crate::failure_class::CanWordFailureClass;
 
 /// The headline a resolved block displays, after its class `code`. One cause is stated as itself;
 /// several causes of one kind on one owner are stated together ([`MergedCause::merged_cause`]);
-/// causes too mixed to state at once fall back to the block's `class_sentence` with their count,
-/// and the note lists each. The class sentence stays the block's internal headline either way, the
-/// one the de-duplication ledger matches a declined re-report on.
+/// causes too mixed to state at once fall back to the block's `class_sentence` with the count of
+/// their distinct sentences, and the note lists each. The class sentence stays the block's
+/// internal headline either way, the one the de-duplication ledger matches a declined re-report
+/// on.
 #[cgp_fn]
-#[uses(MergedCause)]
+#[uses(MergedCause, DistinctSentences)]
 pub fn cause_headline(
     &self,
     code: &str,
@@ -21,25 +22,46 @@ pub fn cause_headline(
 ) -> String {
     match self.merged_cause(causes) {
         Some(cause) => format!("[{code}] {cause}"),
-        None => format!("[{code}] {class_sentence}: {} root causes", causes.len()),
+        None => {
+            let count = self.distinct_sentences(causes).len();
+            format!("[{code}] {class_sentence}: {count} root causes")
+        }
     }
 }
 
-/// One sentence stating every cause, when they can share one: a single cause, or several of one
-/// kind on one owner (fields missing from one struct, wiring missing from one context, entries
-/// missing from one provider's table, data traits one type lacks, dispatched payloads or fieldless
-/// variants that lack one trait). A long list names its first items and counts the rest, which the
-/// note lists in full.
-///
-/// Postcondition: several causes are stated in the first group, in the order of the first cause,
-/// that all of them have and in which each has an item of its own. `None` for no causes, and for
-/// causes without such a group.
+/// The sentence of each cause, in first-seen order, where causes with the same sentence give it
+/// once. Such causes differ in a fact that the sentence leaves out, such as the context that raises
+/// an error type, and a reader could not tell them apart.
 #[cgp_fn]
-#[uses(CanDescribeCause<Leaf>, CanGroupCause<Leaf>)]
+#[uses(CanDescribeCause<Leaf>)]
+fn distinct_sentences(&self, causes: &[Cause<RealLeaf>]) -> Vec<String> {
+    let mut sentences: Vec<String> = Vec::new();
+    for cause in causes {
+        let sentence = self.describe_cause(&cause.leaf);
+        if !sentences.contains(&sentence) {
+            sentences.push(sentence);
+        }
+    }
+    sentences
+}
+
+/// One sentence stating every cause, when they can share one: a single cause, several with the
+/// same sentence, or several of one kind on one owner (fields missing from one struct, wiring
+/// missing from one context, entries missing from one provider's table, data traits one type
+/// lacks, dispatched payloads or fieldless variants that lack one trait). A long list names its
+/// first items and counts the rest, which the note lists in full.
+///
+/// Postcondition: causes with more than one sentence are stated in the first group, in the order of
+/// the first cause, that all of them have and in which each has an item of its own. `None` for no
+/// causes, and for causes without such a group.
+#[cgp_fn]
+#[uses(DistinctSentences, CanGroupCause<Leaf>)]
 pub fn merged_cause(&self, causes: &[Cause<RealLeaf>]) -> Option<String> {
+    if let [only] = &self.distinct_sentences(causes)[..] {
+        return Some(only.clone());
+    }
     match causes {
         [] => None,
-        [only] => Some(self.describe_cause(&only.leaf)),
         [first, ..] => self.shared_leads(&first.leaf).into_iter().find_map(
             |Grouped { group, word, .. }| {
                 let mut items: Vec<String> = Vec::new();

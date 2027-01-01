@@ -2,9 +2,8 @@
 //! One error type without an error kind that a provider raises in two contexts.
 //!
 //! `LoadThrough` raises its error on the context and on `Backend`, and both wire the raiser
-//! `RaiseByKind`, which needs the error's kind. `ConfigError` has none. That is one mistake, and
-//! the tree shows each of the two ways to it. The output counts two root causes, and states the
-//! same sentence for each.
+//! `RaiseByKind`, which needs the error's kind. `ConfigError` has none. That is one mistake, so
+//! the output states it once, and the tree shows each of the two ways to it.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
