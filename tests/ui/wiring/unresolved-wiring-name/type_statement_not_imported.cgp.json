@@ -1,0 +1,344 @@
+[
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "consider importing one of these items",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 51,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 51,
+            "primary": true,
+            "replacement": "use crate::shop::scalar_type_provider::Scalar;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 51,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 51,
+            "primary": true,
+            "replacement": "use crate::units::Scalar;\n"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Scalar` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 57,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "consider importing one of these items",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 63,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 63,
+            "primary": true,
+            "replacement": "use std::error::Error;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 63,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 63,
+            "primary": true,
+            "replacement": "use std::fmt::Error;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 63,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 63,
+            "primary": true,
+            "replacement": "use std::io::Error;\n"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Error` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 69,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "consider importing this type alias",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 75,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 75,
+            "primary": true,
+            "replacement": "use crate::shop::unit_type_provider::Unit;\n"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Unit` in this scope",
+    "spans": [
+      {
+        "column": 30,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 83,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "note",
+        "message": "similarly named type alias `Scalar` defined here",
+        "spans": [
+          {
+            "column": 5,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 19,
+            "primary": true
+          }
+        ]
+      },
+      {
+        "level": "help",
+        "message": "a type alias with a similar name exists",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 18,
+            "end_column": 24,
+            "end_line": 98,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 98,
+            "primary": true,
+            "replacement": "Scalar"
+          }
+        ]
+      },
+      {
+        "level": "help",
+        "message": "you might be missing a type parameter",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 24,
+            "end_column": 24,
+            "end_line": 98,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 98,
+            "primary": true,
+            "replacement": "<Scaler>"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Scaler` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 98,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "you might be missing a type parameter",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 24,
+            "end_column": 24,
+            "end_line": 110,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 110,
+            "primary": true,
+            "replacement": "<Scaler>"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Scaler` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 110,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "note",
+        "message": "similarly named type alias `Scalar` defined here",
+        "spans": [
+          {
+            "column": 5,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 19,
+            "primary": true
+          }
+        ]
+      },
+      {
+        "level": "help",
+        "message": "a type alias with a similar name exists",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 18,
+            "end_column": 24,
+            "end_line": 125,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 125,
+            "primary": true,
+            "replacement": "Scalar"
+          }
+        ]
+      },
+      {
+        "level": "help",
+        "message": "you might be missing a type parameter",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 24,
+            "end_column": 24,
+            "end_line": 125,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 125,
+            "primary": true,
+            "replacement": "<Scaler>"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Scaler` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 125,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "consider importing one of these type aliases",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 131,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 131,
+            "primary": true,
+            "replacement": "use crate::mall::label_type_provider::Label;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 131,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 131,
+            "primary": true,
+            "replacement": "use crate::shop::label_type_provider::Label;\n"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Label` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 137,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [],
+    "code": null,
+    "level": "failure-note",
+    "message": "For more information about this error, try `rustc --explain E0425`.",
+    "spans": []
+  }
+]
