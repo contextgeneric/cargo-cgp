@@ -157,13 +157,14 @@ pub fn walk_overflow<'tcx>(
     context: Ty<'tcx>,
 ) -> Option<OverflowReason> {
     let tcx = self.tcx();
+    // A lifetime parameter, which `has_param` counts as well, does not choose the wiring.
+    let top = tcx.erase_and_anonymize_regions(top);
+    let context = tcx.erase_and_anonymize_regions(context);
     // As in `compute_leaves`: under an empty parameter environment the walk cannot read the
     // wiring of a seed holding a type parameter, so a cut would name a provider it never found.
     if top.has_param() {
         return None;
     }
-    let top = tcx.erase_and_anonymize_regions(top);
-    let context = tcx.erase_and_anonymize_regions(context);
     self.resolve_seed(top, context).overflow_reason()
 }
 
