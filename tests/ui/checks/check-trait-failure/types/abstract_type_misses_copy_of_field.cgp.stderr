@@ -1,0 +1,43 @@
+error[E0277]: [CGP-E001] the consumer trait `CanRead` is not implemented for context `App`: 3 root causes
+  --> src/main.rs:48:9
+   |
+48 |         ReaderComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E131] the field `scalar` of `App` is read by value, and `String` is not `Copy`
+             - [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+             - [CGP-E117] the trait bound `String: Copy` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRead` for context `App`
+             └─ [CGP-E102] provider trait impl `Reader` with context `App` for provider `ReadBoth`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("scalar")>` for `CopyField`
+               │ └─ [CGP-E131] the field `scalar` of `App` is read by value, and `String` is not `Copy`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("name")>` for `CopyField`
+               │ └─ [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+               └─ [CGP-E101] consumer trait impl `HasScalarType` for context `App`
+                 └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `App` for provider `UseType<String>`
+                   └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+   = help: borrow the field, as `scalar: &str`, or clone it, as `#[implicit(CloneField)] scalar: String` with `use cgp::core::field::impls::CloneField;`
+   = help: borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: String` with `use cgp::core::field::impls::CloneField;`
+
+error[E0599]: [CGP-E003] the trait `Double` is not implemented for context `Called`: 2 root causes
+  --> src/main.rs:73:12
+   |
+73 |     called.double();
+   |            ^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E131] the field `scalar` of `Called` is read by value, and `String` is not `Copy`
+             - [CGP-E117] the trait bound `String: Copy` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Double` for `Called`
+             ├─ [CGP-E104] trait impl `ValueGetter<Called, Symbol!("scalar")>` for `CopyField`
+             │ └─ [CGP-E131] the field `scalar` of `Called` is read by value, and `String` is not `Copy`
+             └─ [CGP-E101] consumer trait impl `HasScalarType` for context `Called`
+               └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `Called` for provider `UseType<String>`
+                 └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+   = help: borrow the field, as `scalar: &str`, or clone it, as `#[implicit(CloneField)] scalar: String` with `use cgp::core::field::impls::CloneField;`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

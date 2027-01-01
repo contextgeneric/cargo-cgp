@@ -1,0 +1,89 @@
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:54:18
+   |
+54 |             type Scalar = String;
+   |                  ^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for context `Checked`
+             └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `Checked` for provider `UseType<String>`
+               └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+
+error[E0599]: [CGP-E003] the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:75:16
+   |
+75 |         called.double(String::new());
+   |                ^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `String: Copy` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Double` for `Called`
+             └─ [CGP-E101] consumer trait impl `HasScalarType` for context `Called`
+               └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `Called` for provider `UseType<String>`
+                 └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+
+error[E0277]: `Failure` doesn't implement `std::fmt::Debug`
+  --> src/main.rs:90:18
+   |
+90 |             type Error = Failure;
+   |                  ^^^^^ the trait `std::fmt::Debug` is not implemented for `Failure`
+   |
+   = note: root cause: [CGP-E117] the trait bound `Failure: std::fmt::Debug` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasErrorType` for context `NoDebug`
+             └─ [CGP-E102] provider trait impl `ErrorTypeProvider` with context `NoDebug` for provider `UseType<Failure>`
+               └─ [CGP-E117] the trait bound `Failure: std::fmt::Debug` is not satisfied
+
+error[E0277]: the trait bound `u8: From<f64>` is not satisfied
+   --> src/main.rs:107:18
+    |
+107 |             type Quantity = u8;
+    |                  ^^^^^^^^ the trait `From<f64>` is not implemented for `u8`
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasQuantityType` for context `Converted`
+              └─ [CGP-E102] provider trait impl `QuantityTypeProvider` with context `Converted` for provider `UseType<u8>`
+                └─ [CGP-E117] the trait bound `u8: From<f64>` is not satisfied
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+   --> src/main.rs:123:18
+    |
+123 |             type Label = String;
+    |                  ^^^^^ the trait `Copy` is not implemented for `String`
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasLabelType<u32>` for context `Labeled`
+              └─ [CGP-E102] provider trait impl `LabelTypeProvider<u32>` with context `Labeled` for provider `UseType<String>`
+                └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+
+error[E0277]: `UseType<String>` doesn't implement `std::fmt::Debug`
+   --> src/main.rs:137:18
+    |
+137 |             type Error = UseType<String>;
+    |                  ^^^^^ the trait `std::fmt::Debug` is not implemented for `UseType<String>`
+    |
+    = note: root cause: [CGP-E117] the trait bound `UseType<String>: std::fmt::Debug` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasErrorType` for context `Wrapped`
+              └─ [CGP-E102] provider trait impl `ErrorTypeProvider` with context `Wrapped` for provider `UseType<UseType<String>>`
+                └─ [CGP-E117] the trait bound `UseType<String>: std::fmt::Debug` is not satisfied
+
+error[E0599]: [CGP-E003] the trait `Describe` is not implemented for context `WithoutField`: 2 root causes
+   --> src/main.rs:161:23
+    |
+161 |         without_field.describe(String::new());
+    |                       ^^^^^^^^
+    |
+    = note: root causes:
+              - [CGP-E110] missing field `name` on `WithoutField`
+              - [CGP-E117] the trait bound `String: Copy` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E104] trait impl `Describe` for `WithoutField`
+              ├─ [CGP-E110] missing field `name` on `WithoutField`
+              └─ [CGP-E101] consumer trait impl `HasScalarType` for context `WithoutField`
+                └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `WithoutField` for provider `UseType<String>`
+                  └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+    = help: add the field `name` to `WithoutField`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
