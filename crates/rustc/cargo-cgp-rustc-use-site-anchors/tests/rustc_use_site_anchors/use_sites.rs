@@ -292,3 +292,119 @@ fn argument_of(call: Span, name: &str) -> Span {
     let len = u32::try_from(name.len() + 1).expect("a short name");
     call.with_hi(end).with_lo(end - BytePos(len))
 }
+
+/// `App`, `Item`, and `Holder` lack both traits. `Item` has an entry for the component of `App`.
+const BESIDE: &str = "
+    #[cgp_component(Greeter)]
+    pub trait CanGreet { fn greet(&self); }
+    #[cgp_impl(new Greets)]
+    impl Greeter { fn greet(&self, #[implicit] name: &str) { let _ = name; } }
+    #[cgp_fn]
+    pub fn print_name(&self, #[implicit] name: &str) { let _ = name; }
+    #[derive(HasField)]
+    pub struct App {}
+    #[derive(HasField)]
+    pub struct Item {}
+    pub struct Holder { pub app: App }
+    delegate_components! { App { GreeterComponent: Greets } }
+    delegate_components! { Item { GreeterComponent: Greets } }
+    pub fn needs_both<T: CanGreet + PrintName>(_value: &T) {}
+    pub fn run(holder: Holder) { needs_both(&holder.app) }
+    pub fn pass(holder: Holder) { needs_both(holder_app(&holder)) }
+    pub fn holder_app(holder: &Holder) -> &App { &holder.app }
+";
+
+// Property: a type is the context exactly when a text says that it needs the trait: in a note, in
+//   the headline, in a label, or by the bound on the provider trait that the context itself has to
+//   meet. No type is one where the texts ask for the trait on another type, or for another trait.
+// Concern: rustc marks the definition of a type that fails another bound further down, such as
+//   `Display` of an `Item` that `App` prints. That type lacks the trait as well, like almost every
+//   type, and was blamed for its wiring.
+// Handled: the texts decide, and not the places.
+// Reaches: every case marks the definitions of `App` and of `Item`, and the trait.
+#[test]
+fn the_texts_decide_which_marked_type_is_the_context() {
+    with_program(BESIDE, |program| {
+        let tcx = program.cx.tcx;
+        let trait_at = |name| tcx.def_span(trait_named(tcx, name));
+        let marked = ["pub struct App", "pub struct Item"].map(|text| program.place(text));
+        let places = |name| [&marked[..], &[trait_at(name)]].concat();
+        let caret = program.place("&holder.app)");
+        for (texts, context) in [
+            (
+                &["required for `App` to implement `CanGreet`"][..],
+                Some("App"),
+            ),
+            (
+                &["the trait bound `App: CanGreet` is not satisfied"],
+                Some("App"),
+            ),
+            (
+                &["method not found for this struct because it doesn't satisfy `App: CanGreet`"],
+                Some("App"),
+            ),
+            (
+                &["the trait `CanGreet` is not implemented for `App`"],
+                Some("App"),
+            ),
+            (
+                &["required for `App` to implement `for<'a> CanGreet`"],
+                Some("App"),
+            ),
+            (
+                &["required for `App` to implement `Greeter<App>`"],
+                Some("App"),
+            ),
+            (
+                &["required for `Item` to implement `CanGreet`"],
+                Some("Item"),
+            ),
+            (&["required for `App` to implement `Greeter<Item>`"], None),
+            (&["`Item` doesn't implement `std::fmt::Display`"], None),
+            (
+                &["required for `Greets` to implement `IsProviderFor<GreeterComponent, App>`"],
+                None,
+            ),
+            (&["required for `other::App` to implement `CanGreet`"], None),
+            (&[], None),
+        ] {
+            let expected = context.map(|context| format!("{context}: CanGreet"));
+            let expected = Vec::from_iter(expected);
+            let places = places("CanGreet");
+            let found = program.read_texts::<UseSite>(None, caret, &places, texts);
+            assert_eq!(starts(&found), expected, "by component: {texts:?}");
+            let found = program.read_texts::<UseSiteConsumer>(None, caret, &places, texts);
+            assert_eq!(starts(&found), expected, "by consumer: {texts:?}");
+        }
+        for (context, other) in [("App", "Item"), ("Item", "App")] {
+            let text = format!("required for `{context}` to implement `PrintName`");
+            let beside = format!("required for `{other}` to implement `CanGreet`");
+            let places = places("PrintName");
+            let texts = [text.as_str(), beside.as_str()];
+            let found = program.read_texts::<UseSiteBlanketTrait>(None, caret, &places, &texts);
+            assert_eq!(starts(&found), [format!("{context}: PrintName")]);
+        }
+    });
+}
+
+// Property: of the values at the caret, the one whose type the texts ask for the trait is the
+//   context. Where no value has that type, there is none.
+// Concern: the smallest expression at the caret can be a struct that only leads to the context, as
+//   `holder` does in `holder_app(&holder)`, and it lacks the trait as well.
+#[test]
+fn a_value_beside_the_context_is_passed_over() {
+    with_program(BESIDE, |program| {
+        let tcx = program.cx.tcx;
+        let greet = [tcx.def_span(trait_named(tcx, "CanGreet"))];
+        let texts = ["required for `App` to implement `CanGreet`"];
+        for (argument, expected) in [
+            ("holder_app(&holder))", &["App: CanGreet"][..]),
+            ("&holder.app)", &[]),
+        ] {
+            let caret = program.place(argument);
+            let caret = caret.with_hi(caret.hi() - BytePos(1));
+            let found = program.read_texts::<UseSiteConsumer>(None, caret, &greet, &texts);
+            assert_eq!(starts(&found), expected, "`{argument}`");
+        }
+    });
+}

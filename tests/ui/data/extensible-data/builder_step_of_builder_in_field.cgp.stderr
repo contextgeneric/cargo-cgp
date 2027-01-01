@@ -1,0 +1,73 @@
+error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: BuildSize` is not satisfied
+  --> src/main.rs:36:35
+   |
+36 |     let _ = BuildSize::build_size(setup.builder);
+   |             --------------------- ^^^^^^^^^^^^^ unsatisfied trait bound
+   |             |
+   |             required by a bound introduced by this call
+   |
+help: the trait `HasField<Symbol!("config")>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:20:1
+   |
+20 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol!("config")>` is implemented for `__PartialApp<IsPresent, __F1__>`
+  --> src/main.rs:21:9
+   |
+21 |     pub config: Config,
+   |         ^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `SizeOfUrl`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_fn]
+   | ^^^^^^^^^
+26 | #[builder(size => build_size)]
+27 | pub fn size_of_url(&self, #[implicit] config: &Config) -> usize {
+   |        ^^^^^^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildSize`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_fn]
+   | ^^^^^^^^^
+26 | #[builder(size => build_size)]
+   |                   ^^^^^^^^^^
+27 | pub fn size_of_url(&self, #[implicit] config: &Config) -> usize {
+   |        ----------- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `__PartialApp<IsNothing, IsNothing>: HasField<Symbol!("config")>` is not satisfied
+  --> src/main.rs:36:13
+   |
+36 |     let _ = BuildSize::build_size(setup.builder);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol!("config")>` is not implemented for `__PartialApp<IsNothing, IsNothing>`
+  --> src/main.rs:20:1
+   |
+20 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: the trait `HasField<Symbol!("config")>` is implemented for `__PartialApp<IsPresent, __F1__>`
+  --> src/main.rs:21:9
+   |
+21 |     pub config: Config,
+   |         ^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `SizeOfUrl`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_fn]
+   | ^^^^^^^^^
+26 | #[builder(size => build_size)]
+27 | pub fn size_of_url(&self, #[implicit] config: &Config) -> usize {
+   |        ^^^^^^^^^^^
+note: required for `__PartialApp<IsNothing, IsNothing>` to implement `BuildSize`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_fn]
+   | ^^^^^^^^^
+26 | #[builder(size => build_size)]
+   |                   ^^^^^^^^^^
+27 | pub fn size_of_url(&self, #[implicit] config: &Config) -> usize {
+   |        ----------- unsatisfied trait bound introduced here
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

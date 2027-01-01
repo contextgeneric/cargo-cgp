@@ -76,6 +76,7 @@ impl<'tcx> AnchorResolver {
                     .called_on(tcx, context)
                     .into_iter()
                     .filter(|&did| named.is_noted(tcx, did))
+                    .filter(|&did| named.is_required_of(tcx, did, context))
                     .filter(|&did| TraitKind::Blanket.is_kind_of(tcx, did))
                     .filter(|&did| builder_step_marker(tcx, did).is_none())
                     .find_map(|did| self.resolve_trait_on(did, context))
@@ -133,24 +134,18 @@ fn resolve_from_named_trait<'tcx>(
     let named = NamedTraits::read(tcx, input);
     // The failing context, from a struct-definition span (an `E0599` "method not found for this
     // struct"), unioned with the *expression* whose type fails (a bound's `E0277` on a call
-    // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). A
-    // builder step runs on the value its call passes. A struct-definition span names a struct whose
-    // definition a note or help points at, such as the builder's target. A step therefore tries the
-    // expressions first.
-    let with_called = |contexts: Vec<Ty<'tcx>>| -> Vec<(Ty<'tcx>, Vec<DefId>)> {
-        let called = |context| (context, named.called_on(tcx, context));
-        contexts.into_iter().map(called).collect()
-    };
-    let from_definitions = with_called(context_candidates_from_spans(tcx, &input.spans));
-    let from_expressions = with_called(contexts_at_spans(tcx, input.primary_spans));
+    // argument, whose context sits on no struct-definition span; see [`contexts_at_spans`]). Both
+    // also give types that only stand beside the failure, so the error's text decides which count.
+    let mut contexts = context_candidates_from_spans(tcx, &input.spans);
+    contexts.extend(contexts_at_spans(tcx, input.primary_spans));
+    let called = |context| (context, named.called_on(tcx, context));
+    let contexts: Vec<(Ty<'tcx>, Vec<DefId>)> = contexts.into_iter().map(called).collect();
     for trait_did in local_traits_from_spans(tcx, &named.places, kind) {
-        let (first, second) = if builder_step_marker(tcx, trait_did).is_some() {
-            (&from_expressions, &from_definitions)
-        } else {
-            (&from_definitions, &from_expressions)
-        };
-        for (context, called) in first.iter().chain(second) {
+        for (context, called) in &contexts {
             if !called.is_empty() && !called.contains(&trait_did) {
+                continue;
+            }
+            if !named.is_required_of(tcx, trait_did, *context) {
                 continue;
             }
             if let Some(resolved) = self.resolve_trait_on(trait_did, *context) {

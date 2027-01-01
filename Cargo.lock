@@ -1451,6 +1451,8 @@ dependencies = [
  "cargo-cgp-rustc-walk",
  "cargo-cgp-rustc-wired-types",
  "cargo-cgp-rustc-wiring-entries",
+ "cargo-cgp-signals",
+ "cargo-cgp-syntax",
  "cargo-cgp-wording-wiring",
  "cgp",
 ]

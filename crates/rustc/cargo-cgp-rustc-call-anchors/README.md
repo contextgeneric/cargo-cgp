@@ -29,6 +29,7 @@ let input = |code: ErrCode, data_call_only| AnchorInput {
     primary_spans: &[],
     spans: Vec::new(),
     message: None,
+    texts: Vec::new(),
     data_call_only,
 };
 let not_found = input(codes::E0599, true);

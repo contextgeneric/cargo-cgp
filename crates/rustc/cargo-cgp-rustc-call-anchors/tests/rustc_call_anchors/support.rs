@@ -106,6 +106,7 @@ impl<'tcx> Program<'tcx, '_> {
             primary_spans: &[primary],
             spans: [&[primary], notes].concat(),
             message: None,
+            texts: Vec::new(),
             data_call_only: false,
         };
         with_forced_trimmed_paths!(Anchor::resolve_anchor(&self.cx, &input))

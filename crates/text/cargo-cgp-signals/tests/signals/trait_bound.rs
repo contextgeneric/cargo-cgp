@@ -1,6 +1,8 @@
 //! Tests for parsing rustc's trait-bound header, and its notes on required impls.
 
-use cargo_cgp_signals::{parse_trait_bound, required_impl_in_text, unmet_bound_in_text};
+use cargo_cgp_signals::{
+    parse_trait_bound, quoted_bounds, required_impl_in_text, unmet_bound_in_text,
+};
 
 // Property: for all trait-bound headers, `parse_trait_bound` gives the subject, the whole bound,
 // the trait's last segment, and the raw generic arguments; any other message gives `None`.
@@ -64,5 +66,42 @@ fn reads_the_impl_that_needs_the_bound() {
         ("the trait bound `App: HasName` is not satisfied", None),
     ] {
         assert_eq!(required_impl_in_text(text), expected, "{text}");
+    }
+}
+
+// Property: the doc of `quoted_bounds`, for each form of a text. Any other text gives no bound.
+#[test]
+fn a_text_gives_the_bounds_that_it_quotes() {
+    for (text, bounds) in [
+        (
+            "required for `App` to implement `CanGreet`",
+            &[("App", "CanGreet")][..],
+        ),
+        (
+            "required for `View<'a>` to implement `for<'a> CanGreet`",
+            &[("View<'a>", "CanGreet")],
+        ),
+        (
+            "the trait `for<'a> Greeter<View<'a>>` is not implemented for `View<'a>`",
+            &[("View<'a>", "Greeter<View<'a>>")],
+        ),
+        (
+            "the trait bound `for<'a> View<'a>: CanGreet` is not satisfied",
+            &[("View<'a>", "CanGreet")],
+        ),
+        (
+            "method `greet` not found for this struct because it doesn't satisfy `App: CanGreet` \
+             or `App: Greeter<App>`",
+            &[("App", "CanGreet"), ("App", "Greeter<App>")],
+        ),
+        (
+            "doesn't satisfy `Item: std::fmt::Display`",
+            &[("Item", "std::fmt::Display")],
+        ),
+        ("`Item` doesn't implement `std::fmt::Display`", &[]),
+        ("required by a bound in `greet_all`", &[]),
+        ("unsatisfied trait bound", &[]),
+    ] {
+        assert_eq!(quoted_bounds(text), bounds, "{text}");
     }
 }
