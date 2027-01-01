@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Held<App>`
+  --> src/main.rs:55:10
+   |
+55 |     show(held)
+   |          ^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Held<App>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `Held<App>`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Held<App>`
+   = help: wire `GreeterComponent` to a provider in the wiring of `Held<App>`
+
+For more information about this error, try `rustc --explain E0277`.
