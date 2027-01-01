@@ -3,15 +3,17 @@
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::LeafTypeProviderComponent;
 use cargo_cgp_facts::{
-    BoundParts, BoundPartsReader, BoundPartsReaderComponent, ComponentKeyReader,
-    ComponentKeyReaderComponent, ComponentParamsReader, ComponentParamsReaderComponent,
-    ConsumerTraitFinder, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
-    HasBoundPartsType, HasDefIdType, HasObligationType, HasTraitRefType, HasTyType,
-    HasWiringEntryType, KeyDescriberComponent, NilRecognizerComponent,
+    BoundParts, BoundPartsReader, BoundPartsReaderComponent, BoundType, BoundTypeFinderComponent,
+    ComponentKeyReader, ComponentKeyReaderComponent, ComponentParamsReader,
+    ComponentParamsReaderComponent, ConsumerTraitFinder, ConsumerTraitFinderComponent,
+    DefIdTypeProviderComponent, DelegateReader, DelegateReaderComponent, HasBoundPartsType,
+    HasDefIdType, HasObligationType, HasTraitRefType, HasTyType, HasWiringEntryType,
+    ItemNamerComponent, KeyDescriberComponent, NilRecognizerComponent,
     ObligationTypeProviderComponent, OwnerImplFinder, OwnerImplFinderComponent,
-    PathSplitterComponent, TraitNamer, TraitNamerComponent, TraitRefTypeProviderComponent,
-    TyPrinterComponent, TyRenderer, TyRendererComponent, TyTypeProviderComponent,
-    TypeNamerComponent, WiringEntry, WiringEntryLister, WiringEntryListerComponent,
+    PathSplitterComponent, SymbolDecoderComponent, TraitNamer, TraitNamerComponent,
+    TraitRefTypeProviderComponent, TyPrinterComponent, TyRenderer, TyRendererComponent,
+    TyTypeProviderComponent, TypeNamerComponent, WiringEntry, WiringEntryLister,
+    WiringEntryListerComponent,
 };
 use cargo_cgp_providers::{
     AdapterReader, AdapterReaderComponent, CoreProvider, CoreProviderReader,
@@ -25,7 +27,9 @@ use cargo_cgp_providers::{
     UnmetLookup, UnmetLookupReader, UnmetLookupReaderComponent, WiringWithoutProviderFor,
     WrittenDelegateReader, WrittenDelegateReaderComponent,
 };
-use cargo_cgp_wiring::{MissingDispatchEntry, MissingRedirectWiring, MissingWiring};
+use cargo_cgp_wiring::{
+    MissingDispatchEntry, MissingRedirectWiring, MissingWiring, ShortNamePlace,
+};
 use cgp::prelude::*;
 
 /// A type of a test's program.
@@ -104,6 +108,10 @@ pub struct TestFactCx {
     pub impls: Vec<(&'static str, TestBound)>,
     /// The adapters to each provider trait, one for each impl that makes one.
     pub adapters: Vec<(&'static str, &'static str)>,
+    /// The abstract types, each by its key.
+    pub bound_types: Vec<(TestTy, BoundType<TestFactCx>)>,
+    /// Where a table has the short name of every key. Without one, nothing can write it.
+    pub short_name_place: Option<ShortNamePlace>,
     /// The ordinary traits that take one parameter.
     pub ordinary_traits: Vec<&'static str>,
     /// The types whose impl names a consumer trait, each with the provider trait that it should
@@ -242,6 +250,15 @@ impl WrittenDelegateReader {
     }
 }
 
+/// An entry maps its key to the provider that its impl is named after.
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl DelegateReader {
+    fn delegate_of(&self, impl_did: DefId) -> Option<Ty> {
+        Some(TestTy::Named(impl_did))
+    }
+}
+
 #[cgp_impl(AnswerFromLists)]
 #[use_type(HasDefIdType.{DefId = &'static str})]
 impl TraitNamer {
@@ -355,6 +372,10 @@ impl AdapterReader {
 
     fn is_adapted_by(&self, ty: Ty, adapter: DefId) -> bool {
         matches!(ty, TestTy::Named(name) | TestTy::Applied(name, _) if name == adapter)
+    }
+
+    fn is_use_type(&self, adapter: DefId) -> bool {
+        adapter == "UseType"
     }
 
     fn adapted(&self, adapter: DefId, provider: Ty) -> Ty {
@@ -528,6 +549,7 @@ delegate_components! {
             ProviderForImplFinderComponent,
             KeyMatcherComponent,
             WrittenDelegateReaderComponent,
+            DelegateReaderComponent,
             ComponentKeyReaderComponent,
             ProviderSlotReaderComponent,
             ImplMatcherComponent,
@@ -547,6 +569,9 @@ delegate_components! {
             TypeNamerComponent,
             TyPrinterComponent,
             NilRecognizerComponent,
+            BoundTypeFinderComponent,
+            SymbolDecoderComponent,
+            ItemNamerComponent,
         ]: AnswerFromLists,
     }
 }

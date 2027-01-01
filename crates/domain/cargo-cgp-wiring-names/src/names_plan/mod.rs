@@ -8,6 +8,7 @@ mod name_action;
 mod path_name;
 mod plan;
 mod planner;
+mod short_name;
 mod unprovable;
 mod value_name;
 
@@ -19,5 +20,6 @@ pub use name_action::*;
 pub use path_name::*;
 pub use plan::*;
 pub use planner::*;
+pub use short_name::*;
 pub use unprovable::*;
 pub use value_name::*;

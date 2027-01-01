@@ -43,8 +43,8 @@ assert_eq!(
 ```
 
 The crate also decides whether a failure only follows from a data derive that rejected an enum's
-variant. It words none of the causes: a context does that, and this crate never sees a compiler
-type.
+variant, and leaves out the read of a field by value that a bound of its abstract type explains. It
+words none of the causes: a context does that, and this crate never sees a compiler type.
 
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that the tool's other crates can depend on it. Its API serves those crates alone, so it may change

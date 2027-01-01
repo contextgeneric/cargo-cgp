@@ -1,0 +1,157 @@
+error[E0277]: the trait bound `UseType<u8>: IsProviderFor<PairTypeProviderComponent, Paired>` is not satisfied
+  --> src/main.rs:60:18
+   |
+60 |             type Pair = u8;
+   |                  ^^^^ the trait `IsProviderFor<PairTypeProviderComponent, Paired>` is not implemented for `UseType<u8>`
+   |
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `UseType<Type>` implements `IsProviderFor<TypeProviderComponent, Context, Tag>`
+             `UseType<__Type__>` implements `IsProviderFor<ErrorTypeProviderComponent, __Context__>`
+             `UseType<__Type__>` implements `IsProviderFor<LabelTypeProviderComponent, __Context__, Kind>`
+             `UseType<__Type__>` implements `IsProviderFor<PairTypeProviderComponent, __Context__, (First, Second)>`
+             `UseType<__Type__>` implements `IsProviderFor<RuntimeTypeProviderComponent, __Context__>`
+   = note: required for `Paired` to implement `CanUseComponent<PairTypeProviderComponent>`
+note: required by a bound in `__CanUsePaired`
+  --> src/main.rs:58:5
+   |
+58 | /     delegate_and_check_components! {
+59 | |         Paired {
+60 | |             type Pair = u8;
+61 | |         }
+62 | |     }
+   | |_____^ required by this bound in `__CanUsePaired`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `JoinAny: IsProviderFor<JoinerComponent, Wired>` is not satisfied
+  --> src/main.rs:81:13
+   |
+81 |             JoinerComponent,
+   |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<JoinerComponent, Wired, ()>` is not implemented for `JoinAny`
+      but trait `IsProviderFor<JoinerComponent, Wired, (_, _)>` is implemented for it
+  --> src/main.rs:33:5
+   |
+33 | /     impl<First, Second> Joiner<First, Second> {
+34 | |         fn join(&self, _first: First, _second: Second) {}
+35 | |     }
+   | |_____^
+   = help: for that trait implementation, expected `(_, _)`, found `()`
+   = note: required for `Wired` to implement `CanUseComponent<JoinerComponent>`
+note: required by a bound in `__CheckWired`
+  --> src/main.rs:79:5
+   |
+79 | /     check_components! {
+80 | |         Wired {
+81 | |             JoinerComponent,
+82 | |         }
+83 | |     }
+   | |_____^ required by this bound in `__CheckWired`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ReadAny: IsProviderFor<ReaderComponent, Reading>` is not satisfied
+  --> src/main.rs:96:13
+   |
+96 |             ReaderComponent: ReadAny,
+   |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ReaderComponent, Reading, ()>` is not implemented for `ReadAny`
+      but trait `IsProviderFor<ReaderComponent, Reading, Life<'_>>` is implemented for it
+  --> src/main.rs:43:5
+   |
+43 | /     impl<'a> Reader<'a> {
+44 | |         fn read(&self, text: &'a str) -> &'a str {
+45 | |             text
+46 | |         }
+47 | |     }
+   | |_____^
+   = help: for that trait implementation, expected `Life<'_>`, found `()`
+   = note: required for `Reading` to implement `CanUseComponent<ReaderComponent>`
+note: required by a bound in `__CanUseReading`
+  --> src/main.rs:94:5
+   |
+94 | /     delegate_and_check_components! {
+95 | |         Reading {
+96 | |             ReaderComponent: ReadAny,
+97 | |         }
+98 | |     }
+   | |_____^ required by this bound in `__CanUseReading`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RedirectLookup<Opened, PathCons<_, Nil>>: IsProviderFor<_, Opened>` is not satisfied
+   --> src/main.rs:119:13
+    |
+119 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^ the trait `IsProviderFor<JoinerComponent, Opened>` is not implemented for `RedirectLookup<Opened, PathCons<JoinerComponent, Nil>>`
+    |
+    = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+              IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+              IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+              IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+              IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+              IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+              IsProviderFor<ErrorTypeProviderComponent, __Context__>
+            and 19 others
+    = note: required for `Opened` to implement `CanUseComponent<JoinerComponent>`
+note: required by a bound in `__CheckOpened`
+   --> src/main.rs:117:5
+    |
+117 | /     check_components! {
+118 | |         Opened {
+119 | |             JoinerComponent,
+120 | |         }
+121 | |     }
+    | |_____^ required by this bound in `__CheckOpened`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Unwired: CanUseComponent<JoinerComponent>` is not satisfied
+   --> src/main.rs:134:13
+    |
+134 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<JoinerComponent>` is not implemented for `Unwired`
+   --> src/main.rs:130:5
+    |
+130 |     pub struct Unwired;
+    |     ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckUnwired`
+   --> src/main.rs:132:5
+    |
+132 | /     check_components! {
+133 | |         Unwired {
+134 | |             JoinerComponent,
+135 | |         }
+136 | |     }
+    | |_____^ required by this bound in `__CheckUnwired`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+   --> src/main.rs:149:18
+    |
+149 |             type Label = String;
+    |                  ^^^^^ the trait `Copy` is not implemented for `String`
+    |
+note: required for `UseType<String>` to implement `IsProviderFor<LabelTypeProviderComponent, Labeled>`
+   --> src/main.rs:22:5
+    |
+ 22 |     #[cgp_type]
+    |     ^^^^^^^^^^^
+ 23 |     pub trait HasLabelType<Kind> {
+ 24 |         type Label: Copy;
+    |                     ---- unsatisfied trait bound introduced here
+    = note: required for `Labeled` to implement `CanUseComponent<LabelTypeProviderComponent>`
+note: required by a bound in `__CanUseLabeled`
+   --> src/main.rs:147:5
+    |
+147 | /     delegate_and_check_components! {
+148 | |         Labeled {
+149 | |             type Label = String;
+150 | |         }
+151 | |     }
+    | |_____^ required by this bound in `__CanUseLabeled`
+    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

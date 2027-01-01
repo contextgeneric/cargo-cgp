@@ -43,8 +43,15 @@ where
         ScalarTypeProviderComponent,
     >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
 }
-///Component marker for [`HasScalarType`].
-pub struct ScalarTypeProviderComponent;
+///The key of [`HasScalarType`], and its short name for a `type` statement.
+pub mod scalar_type_provider {
+    ///Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+    ///The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
+    pub type Scalar = ScalarTypeProviderComponent;
+}
+pub use scalar_type_provider::ScalarTypeProviderComponent;
+impl IsTypeComponent for scalar_type_provider::Scalar {}
 impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
 where
     __Context__: HasScalarType,

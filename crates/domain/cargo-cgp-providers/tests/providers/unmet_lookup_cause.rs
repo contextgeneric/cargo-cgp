@@ -82,15 +82,18 @@ fn the_context_lacks_a_component_or_a_path() {
     let component = TestLeaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix {
             similar: Some("GREETERComponent".to_owned()),
             routing: None,
+            statement: None,
         },
     });
     assert_eq!(cause(&cx, lookup(APP, GREETER), parent), Some(component));
     let path = TestLeaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "PathCons<Hi>".to_owned(),
         context: "App".to_owned(),
+        abstract_type: None,
         fix: MissingRedirectWiringFix {
             similar: Some("@hi".to_owned()),
             ..MissingRedirectWiringFix::default()
@@ -109,6 +112,7 @@ fn another_table_lacks_an_entry() {
         Some(TestLeaf::MissingDispatchEntry(MissingDispatchEntry {
             key: key.to_owned(),
             table: "Table".to_owned(),
+            abstract_type: None,
         }))
     };
     let inside = Some(greeter(Applied("Dispatch", "Table"), &[APP]));
@@ -182,6 +186,7 @@ fn any_other_type_is_no_provider() {
             ty: "Wrap<Ada>".to_owned(),
             import: Some("crate::Wrap".to_owned()),
         }],
+        statement: None,
         provides: vec![ProvidedComponent {
             provider_trait: "Farewell".to_owned(),
             component: "FarewellComponent".to_owned(),

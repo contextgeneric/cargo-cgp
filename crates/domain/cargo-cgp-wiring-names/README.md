@@ -52,9 +52,12 @@ chooses the provider that words it.
 
 The crate also decides which of these mistakes a compiler error is about. Most wrong names fail
 while the compiler resolves names, so `PlanUnresolvedNames` takes those errors together, and says
-what to do with each one: reword it, add a fix, or drop it as the result of another. Stages take the
-errors that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each recognize a
+what to do with each one: reword it, add a fix, or drop it as the result of another. In a `type`
+statement, it looks for the name among those of the abstract types first. Stages take the errors
+that come later. `ConsumerTraitAsKeyStage` and `DerivedComponentNameStage` each recognize a
 mistake, and `UnresolvedWiringOverflowStage` drops an error that follows from a wrong name.
+`StatementOnOtherKeyStage` does both for a `type` statement, whose key resolves and is not the key
+of an abstract type.
 `DerivedComponentNameStage` also remembers what the provider lacks for its wrong header, so that a
 check which fails for that alone is known as the same mistake. A decision asks about the program:
 where in the wiring the name is, which components exist, and what a module imports. A test can

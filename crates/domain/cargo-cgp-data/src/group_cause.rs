@@ -9,7 +9,7 @@ use crate::groups::data_trait_lead;
 /// States a data trait that a type lacks with the others that it lacks.
 #[cgp_impl(new GroupDataTraitUnimplemented)]
 impl CauseGrouper<DataTraitUnimplemented> {
-    fn shared_lead(&self, cause: &DataTraitUnimplemented) -> Option<Grouped> {
-        Some(data_trait_lead(&cause.owner, &cause.trait_name))
+    fn shared_leads(&self, cause: &DataTraitUnimplemented) -> Vec<Grouped> {
+        vec![data_trait_lead(&cause.owner, &cause.trait_name)]
     }
 }

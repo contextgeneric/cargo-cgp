@@ -22,6 +22,7 @@ where
         };
         let (mine, theirs) = (&mut cause.fix, &other.fix);
         keep_agreed(&mut mine.adapters, &theirs.adapters);
+        keep_agreed(&mut mine.statement, &theirs.statement);
         keep_agreed(&mut mine.provides, &theirs.provides);
         keep_agreed(&mut mine.core, &theirs.core);
         if theirs.misdirected_impls.is_empty() {

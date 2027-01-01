@@ -3,7 +3,7 @@
 
 use cargo_cgp_bounds::{
     BoundPrinterComponent, DispatchedOwnerFinderComponent, DynProviderReaderComponent,
-    DynTraitRecognizerComponent,
+    DynTraitRecognizerComponent, UseTypeReaderComponent,
 };
 use cargo_cgp_data::{
     DataBoundReaderComponent, FieldStepListerComponent, OnlyMethodNamerComponent,
@@ -26,8 +26,8 @@ use cargo_cgp_facts::{
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
     DerefTargetReaderComponent, FieldOwnerFinderComponent, FieldTypeReaderComponent,
-    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredFieldTypeReaderComponent,
-    TupleIndexNamerComponent,
+    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredAssocTypeReaderComponent,
+    RequiredFieldTypeReaderComponent, TupleIndexNamerComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
 use cargo_cgp_providers::{
@@ -38,7 +38,9 @@ use cargo_cgp_providers::{
     UnmetLookupReaderComponent, WrittenDelegateReaderComponent,
 };
 use cargo_cgp_rustc_borrow_shape::ReadShapeOfTy;
-use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
+use cargo_cgp_rustc_bounds::{
+    PrintFoldedBound, ReadUseDynObligation, ReadUseTypeObligation, SearchAsDynImpl,
+};
 use cargo_cgp_rustc_data::{DataReaders, DecodeTag, ReadDeclaredKind};
 use cargo_cgp_rustc_data_traits::{LookUpDerive, RecognizeByFieldCrates};
 use cargo_cgp_rustc_dispatch::DispatchReaders;
@@ -55,6 +57,7 @@ use cargo_cgp_rustc_render::RenderTyWithMacros;
 use cargo_cgp_rustc_wiring::WiringReaders;
 use cargo_cgp_wiring::{
     NamespaceLookupReaderComponent, PathRendererComponent, RegisteredPathFinderComponent,
+    ShortNamePlacerComponent,
 };
 use cgp::prelude::*;
 
@@ -92,6 +95,7 @@ delegate_components! {
         BoundPrinterComponent: PrintFoldedBound,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
+        UseTypeReaderComponent: ReadUseTypeObligation,
         DispatchedOwnerFinderComponent: SearchDispatchedOwner,
     }
 }
@@ -119,6 +123,7 @@ check_components! {
         FieldOwnerFinderComponent,
         TupleIndexNamerComponent,
         RequiredFieldTypeReaderComponent,
+        RequiredAssocTypeReaderComponent,
         OwnedReadReaderComponent,
         CopiedTypeReaderComponent,
         CloneCheckerComponent,
@@ -140,9 +145,11 @@ check_components! {
         PathRendererComponent,
         RegisteredPathFinderComponent,
         NamespaceLookupReaderComponent,
+        ShortNamePlacerComponent,
         BoundPrinterComponent,
         DynProviderReaderComponent,
         DynTraitRecognizerComponent,
+        UseTypeReaderComponent,
         DispatchedOwnerFinderComponent,
         AutoDispatchRecognizerComponent,
         UseContextRecognizerComponent,

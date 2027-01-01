@@ -38,17 +38,22 @@ pub fn ambiguous_type_names(tcx: TyCtxt<'_>, read_glob_items: bool) -> Option<Am
 }
 
 /// The first segments of a path rustc prints from the crate root or from another crate: the names
-/// of the crate root's children, and the crates' names.
+/// of what the crate root declares, and the crates' names. An item that a `use` brings to the root
+/// prints by the path of its declaration, so its name starts no path there.
 fn root_names(tcx: TyCtxt<'_>) -> Vec<String> {
-    let children = tcx
+    let declared = tcx
         .module_children_local(CRATE_DEF_ID)
         .iter()
+        .filter(|child| {
+            let parent = child.res.opt_def_id().and_then(|did| tcx.opt_parent(did));
+            parent.is_some_and(|parent| parent == CRATE_DEF_ID.to_def_id())
+        })
         .map(|child| child.ident.name.to_string());
     let crates = tcx
         .crates(())
         .iter()
         .map(|&cnum| tcx.crate_name(cnum).to_string());
-    children.chain(crates).collect()
+    declared.chain(crates).collect()
 }
 
 /// The module (or enum, or trait) the glob `use` item `import` imports from, read off its HIR path.

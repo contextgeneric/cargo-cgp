@@ -5,8 +5,8 @@ use cargo_cgp_cause::{CauseHelper, CauseHelperComponent, Help};
 use cargo_cgp_wiring_key::is_typeable_key;
 use cgp::prelude::*;
 
-use crate::groups::wire_help;
-use crate::{MissingRedirectWiring, MissingWiring, RoutingHint};
+use crate::groups::{bind_helps, wire_help};
+use crate::{MissingRedirectWiring, MissingWiring, RoutingHint, TypeStatement};
 
 /// Helps with a component that the context does not wire.
 #[cgp_impl(new HelpMissingWiring)]
@@ -16,14 +16,13 @@ impl CauseHelper<MissingWiring> {
             component,
             owner,
             fix,
+            ..
         } = cause;
         let mut helps = Vec::new();
         helps.extend(similar_key_fix(owner, fix.similar.as_deref()));
         let routing = fix.routing.as_ref();
         helps.extend(routing.map(|hint| Help::Whole(routing_help(owner, component, hint))));
-        if is_typeable_key(component) {
-            helps.push(Help::Grouped(wire_help(owner, component)));
-        }
+        helps.extend(entry_helps(owner, component, fix.statement.as_ref()));
         helps
     }
 }
@@ -32,7 +31,9 @@ impl CauseHelper<MissingWiring> {
 #[cgp_impl(new HelpMissingRedirectWiring)]
 impl CauseHelper<MissingRedirectWiring> {
     fn cause_helps(&self, cause: &MissingRedirectWiring) -> Vec<Help> {
-        let MissingRedirectWiring { path, context, fix } = cause;
+        let MissingRedirectWiring {
+            path, context, fix, ..
+        } = cause;
         let mut helps = Vec::new();
         helps.extend(similar_key_fix(context, fix.similar.as_deref()));
         if let Some(variant) = &fix.nil_payload.variant {
@@ -41,11 +42,21 @@ impl CauseHelper<MissingRedirectWiring> {
                  which `use cgp::core::field::types::Nil;` imports"
             )));
         }
-        if is_typeable_key(path) {
-            helps.push(Help::Grouped(wire_help(context, path)));
-        }
+        helps.extend(entry_helps(context, path, fix.statement.as_ref()));
         helps
     }
+}
+
+/// The `help`s for what the wiring of `context` lacks for `key`: the statement `statement` for an
+/// abstract type, and an entry for any other key. There are none for a key that cannot be written
+/// as it prints.
+fn entry_helps(context: &str, key: &str, statement: Option<&TypeStatement>) -> Vec<Help> {
+    let helps = match statement {
+        Some(statement) if is_typeable_key(&statement.key) => bind_helps(context, statement),
+        None if is_typeable_key(key) => vec![wire_help(context, key)],
+        _ => Vec::new(),
+    };
+    helps.into_iter().map(Help::Grouped).collect()
 }
 
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it

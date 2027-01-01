@@ -1,13 +1,13 @@
 //! The compiler's context for the tests, with the readers that they ask.
 
 use cargo_cgp_facts::{
-    AbstractTypeReaderComponent, ComponentKeyReaderComponent, ComponentParamsReaderComponent,
-    ConsumerTraitFinderComponent, DefIdTypeProviderComponent, KeyedTraitFinderComponent,
-    ProviderTraitFinderComponent, TyTypeProviderComponent,
+    AbstractTypeReaderComponent, BoundTypeFinderComponent, ComponentKeyReaderComponent,
+    ComponentParamsReaderComponent, ConsumerTraitFinderComponent, DefIdTypeProviderComponent,
+    KeyedTraitFinderComponent, ProviderTraitFinderComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_rustc_components::{
-    ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket, ReadProviderGenerics,
-    SearchConsumerBlankets, SearchProviderBlankets,
+    FindBoundTypeByKey, ReadAbstractTypeImpls, ReadConsumerBlanket, ReadProviderBlanket,
+    ReadProviderGenerics, SearchConsumerBlankets, SearchProviderBlankets,
 };
 pub use cargo_cgp_rustc_testing::trait_named;
 use cgp::prelude::*;
@@ -31,6 +31,7 @@ delegate_components! {
         KeyedTraitFinderComponent: SearchProviderBlankets,
         ComponentParamsReaderComponent: ReadProviderGenerics,
         AbstractTypeReaderComponent: ReadAbstractTypeImpls,
+        BoundTypeFinderComponent: FindBoundTypeByKey,
     }
 }
 

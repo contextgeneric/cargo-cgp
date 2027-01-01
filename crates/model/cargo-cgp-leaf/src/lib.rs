@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 
 mod coalesce;
+mod explained_read;
 mod leaf;
 mod one_cause;
 mod real_leaf;
@@ -10,6 +11,7 @@ mod rejected_derive;
 mod resolved;
 
 pub use coalesce::coalesce_underived_fields;
+pub use explained_read::without_explained_reads;
 pub use leaf::Leaf;
 pub use one_cause::{
     NameFieldlessVariantOfLeaf, OmitStepOfLeaf, RecognizeUnimplementedProviderOfLeaf,

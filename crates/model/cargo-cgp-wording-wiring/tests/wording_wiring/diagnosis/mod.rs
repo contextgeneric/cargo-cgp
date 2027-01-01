@@ -17,7 +17,7 @@ mod without_helps;
 
 use std::collections::{HashMap, HashSet};
 
-use cargo_cgp_bounds::{AssocTypeMismatch, Bound};
+use cargo_cgp_bounds::{AbstractTypeBound, AssocTypeMismatch, Bound};
 use cargo_cgp_cause::{CanMergeCauses as _, DepNode, Subject};
 use cargo_cgp_data::{
     DataTraitUnimplemented, FieldNotOptional, MissingVariant, PartialLacksDataTrait,
@@ -42,7 +42,7 @@ use cargo_cgp_providers::{
 use cargo_cgp_rewrite::{ComponentNameMap, ComponentTraitNames};
 use cargo_cgp_wiring::{
     MissingDispatchEntry, MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring,
-    MissingWiringFix,
+    MissingWiringFix, UnboundType,
 };
 
 use super::support::{

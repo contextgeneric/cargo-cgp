@@ -1,13 +1,15 @@
 //! What the test context answers where the causes of `cargo-cgp-wiring` ask. The crate's own tests
-//! hold those causes, so a program here has no namespace and no registered path.
+//! hold those causes, so a program here has no namespace, no registered path, and no abstract type.
 
 use cargo_cgp_facts::{
-    HasDefIdType, HasTyType, KeyDescriber, KeyDescriberComponent, NilRecognizer,
-    NilRecognizerComponent, PathSplitter, PathSplitterComponent, TyPrinter, TyPrinterComponent,
-    TypeNamer, TypeNamerComponent,
+    BoundType, BoundTypeFinder, BoundTypeFinderComponent, HasBoundTypeType, HasDefIdType,
+    HasTyType, ItemNamer, ItemNamerComponent, KeyDescriber, KeyDescriberComponent, NilRecognizer,
+    NilRecognizerComponent, PathSplitter, PathSplitterComponent, SymbolDecoder,
+    SymbolDecoderComponent, TyPrinter, TyPrinterComponent, TypeNamer, TypeNamerComponent,
 };
 use cargo_cgp_wiring::{
     PathRenderer, PathRendererComponent, RegisteredPathFinder, RegisteredPathFinderComponent,
+    ShortNamePlace, ShortNamePlacer, ShortNamePlacerComponent,
 };
 use cargo_cgp_wiring_key::WiringKey;
 use cgp::prelude::*;
@@ -81,5 +83,51 @@ impl NilRecognizer {
 impl RegisteredPathFinder {
     fn registered_path(&self, _key: Ty) -> Option<String> {
         None
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy}, HasBoundTypeType.{open BoundType})]
+impl BoundTypeFinder {
+    fn bound_type(
+        &self,
+        #[implicit] bound_types: &Vec<(TestTy, BoundType)>,
+        key: Ty,
+    ) -> Option<BoundType> {
+        let mut bound_types = bound_types.iter();
+        bound_types
+            .find(|(known, _)| *known == key)
+            .map(|(_, bound)| bound.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasTyType.{Ty = TestTy})]
+impl SymbolDecoder {
+    fn decode_symbol(&self, _ty: Ty) -> Option<String> {
+        None
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str}, HasTyType.{Ty = TestTy})]
+impl ShortNamePlacer {
+    fn short_name_place(
+        &self,
+        #[implicit] short_name_place: &Option<ShortNamePlace>,
+        _short_name: DefId,
+        _table: Ty,
+    ) -> ShortNamePlace {
+        short_name_place
+            .clone()
+            .unwrap_or(ShortNamePlace::OutOfReach)
     }
 }

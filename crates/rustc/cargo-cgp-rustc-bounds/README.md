@@ -48,7 +48,7 @@ with_subject("", "Subject = Vec<Product![]>", |tcx, list, _| {
 
 The other providers serve `UseDyn`, which calls a provider that a field of the context holds. They
 read which component and which field a requirement on it is about, and recognize the trait that the
-field's value has to implement.
+field's value has to implement. One more reads the type that a context chose through `UseType`.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

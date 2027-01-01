@@ -29,15 +29,18 @@ with_subject("", "Subject = UseType<u8>", |tcx, ty, _| {
 ```
 
 The last argument is the module that needs the import. An item of the program itself has the path of
-its declaration, or none where that module cannot see it. The search goes through a few levels of
-modules and stops there, so an item that is public only deeper has no path. `has_one_import_path`
-tells whether the choice is clear, and `public_dependency_path` searches by a condition of the
-caller.
+its declaration, or none where that module cannot see it. The key of an abstract type has the path
+beside its trait, although `#[cgp_type]` declares it in a module of its own. The search goes through
+a few levels of modules and stops there, so an item that is public only deeper has no path.
+`has_one_import_path` tells whether the choice is clear, and `public_dependency_path` searches by a
+condition of the caller. `short_names_called` finds the abstract types that a `type` statement can
+mean by a name such as `Scalar`.
 
 A program may also have imported the item already, under a name of its own choice. `name_in_module`
 finds the name that a module has for an item, whether a `use` writes it or a glob brings it in.
 `is_in_scope_as` tells whether a given name stands for the item where a definition is declared, and
-looks at the blocks around the definition too.
+looks at the blocks around the definition too. `is_name_taken` tells whether a module has a name for
+anything at all, since an import under that name would then conflict or hide something.
 
 The crate links the compiler's own libraries, so it builds only with the nightly toolchain that
 `cargo-cgp` pins, with its `rustc-dev` component. The example above also uses

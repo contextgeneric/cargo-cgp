@@ -4,13 +4,14 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use cargo_cgp_facts::{HasDefIdType, ImportPathFinder, ImportPathFinderComponent};
 use cargo_cgp_item_names::CGP_MACRO_PRELUDE_MODULE;
+use cargo_cgp_rustc_components::{key_module, reexport_of_key};
 use cargo_cgp_rustc_handle::HasTcx;
 use cgp::prelude::*;
 use rustc_hir::def::{DefKind, Res};
-use rustc_middle::ty::TyCtxt;
 use rustc_middle::ty::print::{with_crate_prefix, with_no_trimmed_paths};
+use rustc_middle::ty::{TyCtxt, Visibility};
 use rustc_span::Symbol;
-use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId};
+use rustc_span::def_id::{CRATE_DEF_ID, DefId, LocalDefId, ModId};
 
 /// How deep the public module tree of a dependency is searched for an item's import path.
 const IMPORT_PATH_DEPTH: usize = 6;
@@ -22,30 +23,51 @@ const IMPORT_PATH_DEPTH: usize = 6;
 /// by its crate name (`cgp::cgp_core::…`), which does not compile where the re-export renames it,
 /// so the module tree is walked instead. `None` when no public path is found, and when `from`
 /// cannot name the declaration of a local item, though a re-export may lead to it.
+///
+/// A local key of an abstract type has the path beside its trait, and not the one through the
+/// module that `#[cgp_type]` writes for it ([`key_module`]).
 pub fn import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
     if def_id.is_local() {
-        return is_declaration_visible(tcx, def_id, from)
-            .then(|| with_no_trimmed_paths!(with_crate_prefix!(tcx.def_path_str(def_id))));
+        return local_import_path(tcx, def_id, from);
     }
     let path = public_dependency_path(tcx, |_, child_did, _| child_did == def_id)?;
     let segments: Vec<&str> = path.iter().map(Symbol::as_str).collect();
     Some(segments.join("::"))
 }
 
-/// Whether the module `from` can name the local item `def_id` by the path of its declaration:
-/// modules alone lead to it, and `from` can see each of them and the item. An item in the body of a
-/// function has no such path.
-fn is_declaration_visible(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> bool {
-    let mut item = def_id;
-    while let Some(parent) = tcx.opt_parent(item) {
-        if tcx.def_kind(parent) != DefKind::Mod
-            || !tcx.visibility(item).is_accessible_from(from, tcx)
-        {
-            return false;
-        }
-        item = parent;
+/// The path by which the module `from` imports the local item `def_id`, as [`import_path`] gives
+/// it.
+fn local_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> Option<String> {
+    let path = |item| with_no_trimmed_paths!(with_crate_prefix!(tcx.def_path_str(item)));
+    let Some(own_module) = key_module(tcx, def_id) else {
+        let visible = is_visible_in(tcx, tcx.opt_parent(def_id)?, tcx.visibility(def_id), from);
+        return visible.then(|| path(def_id));
+    };
+    let around = tcx.opt_parent(own_module.module)?;
+    let reexport = reexport_of_key(tcx, def_id, around)?;
+    is_visible_in(tcx, around, reexport.vis, from)
+        .then(|| format!("{}::{}", path(around), reexport.ident))
+}
+
+/// Whether the module `from` can name, by its path, a name of visibility `visibility` that the
+/// local definition `holder` has: modules alone lead to it, and `from` can see each of them and the
+/// name. A name in the body of a function has no such path.
+fn is_visible_in(
+    tcx: TyCtxt<'_>,
+    holder: DefId,
+    visibility: Visibility<ModId>,
+    from: LocalDefId,
+) -> bool {
+    let mut module = holder;
+    let mut visible = visibility.is_accessible_from(from, tcx);
+    while visible && tcx.def_kind(module) == DefKind::Mod {
+        let Some(parent) = tcx.opt_parent(module) else {
+            return true;
+        };
+        visible = tcx.visibility(module).is_accessible_from(from, tcx);
+        module = parent;
     }
-    true
+    false
 }
 
 /// The name of the crate that defines `def_id` when the crate exports it by no path: no module that
@@ -84,6 +106,9 @@ pub fn hiding_crate(tcx: TyCtxt<'_>, def_id: DefId) -> Option<Symbol> {
 /// `from` can see, and the public paths from a direct dependency's root, following re-exports, as
 /// far as [`import_path`] searches. A module two paths reach counts every item below it twice,
 /// which is enough to tell one path from several, so each module is searched at most twice.
+///
+/// The module that `#[cgp_type]` writes for a key ([`key_module`]) gives that key no further path,
+/// since the key stands beside its trait too.
 pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> bool {
     let dependency_roots = tcx
         .crates(())
@@ -97,6 +122,7 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
         .chain(dependency_roots)
         .map(|root| (root, vec![root]))
         .collect();
+    let own_module = key_module(tcx, def_id).map(|own| own.module);
     let mut searched: HashMap<DefId, usize> = HashMap::new();
     let mut found = 0;
     while let Some((module, modules)) = queue.pop_front() {
@@ -125,7 +151,10 @@ pub fn has_one_import_path(tcx: TyCtxt<'_>, def_id: DefId, from: LocalDefId) -> 
                 if found > 1 {
                     return false;
                 }
-            } else if kind == DefKind::Mod && !modules.contains(&child_did) {
+            } else if kind == DefKind::Mod
+                && Some(child_did) != own_module
+                && !modules.contains(&child_did)
+            {
                 let mut child_modules = modules.clone();
                 child_modules.push(child_did);
                 queue.push_back((child_did, child_modules));

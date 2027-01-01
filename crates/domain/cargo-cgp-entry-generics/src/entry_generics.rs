@@ -112,7 +112,8 @@ impl EntryTable {
 /// What in an entry uses the generic parameters its key does not.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParameterUse {
-    /// The provider the entry maps its key to, as written (`GreetWith<T>`).
+    /// The provider the entry maps its key to, as written (`GreetWith<T>`), or the type that a
+    /// `type` statement binds (`Vec<T>`).
     Provider(String),
     /// Another part of the entry's value, such as the table a `->` entry forwards to.
     Value,

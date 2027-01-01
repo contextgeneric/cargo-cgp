@@ -30,7 +30,7 @@ impl AmbiguousNames {
     /// The set implied by the names the crate glob-imports, each with the full paths of the items
     /// its globs bring in (empty when they could not be read, which keeps no qualifier on the
     /// name), and `root_names`, the first segments of a path rustc prints from the crate root or
-    /// from another crate: the crate root's children and the crates' names.
+    /// from another crate: the names of what the crate root declares, and the crates' names.
     pub fn new(
         glob_imported: impl IntoIterator<Item = (String, Vec<String>)>,
         root_names: impl IntoIterator<Item = String>,

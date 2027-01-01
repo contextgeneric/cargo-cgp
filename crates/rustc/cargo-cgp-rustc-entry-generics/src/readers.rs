@@ -3,13 +3,13 @@
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
     OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent,
+    ParamReplacerComponent, StatementTypeReaderComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
     DescribeLookupTraitTrimmed, InstantiateParam, ListImplsDeclaringParam, ReadImplGenerics,
-    ReadParamBounds, RecognizeEntryTraits, WalkForParams,
+    ReadParamBounds, ReadUseTypeOfStatement, RecognizeEntryTraits, WalkForParams,
 };
 
 /// Answers the questions that `cargo-cgp-entry-generics` defines, each with a reader of this crate.
@@ -24,6 +24,7 @@ delegate_components! {
         NamedParamListerComponent: WalkForParams,
         ParamReplacerComponent: InstantiateParam,
         EntryTraitReaderComponent: RecognizeEntryTraits,
+        StatementTypeReaderComponent: ReadUseTypeOfStatement,
         OwnNameNamespaceDescriberComponent: DescribeLookupTraitTrimmed,
     }
 }

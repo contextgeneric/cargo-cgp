@@ -1,6 +1,8 @@
 //! The name by which a module has an item, over the `use` items of a program.
 
 use cargo_cgp_facts::{CanCheckNameInScope as _, CanNameInScope as _};
+use cargo_cgp_rustc_import_paths::is_name_taken;
+use rustc_span::Symbol;
 
 use crate::rustc_import_paths::support::with_subject;
 
@@ -218,4 +220,37 @@ fn the_innermost_scope_that_writes_the_name_decides() {
     }
     let nested = format!("pub fn run() {{ {own} mod inner {{ pub fn owner() {{}} }} }}");
     check_own_name(&nested, "user::run::inner::owner", false);
+}
+
+// Property: a name is taken where the module has a type, a trait, or a module of that name, through
+//   a declaration, a `use`, or a glob whose name the module may see. A function takes none, and
+//   neither does a name of the prelude that no import writes.
+#[test]
+fn a_name_is_taken_by_anything_that_has_it() {
+    for (user, name, expected) in [
+        ("", "Coin", false),
+        ("pub struct Coin;", "Coin", true),
+        ("pub mod Coin {}", "Coin", true),
+        ("pub fn Coin() {}", "Coin", false),
+        ("use crate::shop::Coin as Token;", "Coin", false),
+        ("use crate::shop::Bag as Coin;", "Coin", true),
+        ("use crate::chained::*;", "Token", true),
+        ("use crate::guarded::*;", "Coin", false),
+        ("use crate::round::*;", "Coin", false),
+        ("use cgp::prelude::*;", "UseType", true),
+        ("use cgp::prelude::*;", "Coin", false),
+        ("pub fn run() { use crate::shop::Coin; }", "Coin", false),
+        ("", "String", false),
+    ] {
+        let items = format!(
+            "{MODULES}
+            pub mod user {{ #![allow(unused_imports)] {user} pub type Owner = crate::shop::Bag; }}"
+        );
+        with_subject(&items, "Subject = user::Owner", |cx, _, _| {
+            let owner = cargo_cgp_rustc_testing::definition_of(cx.tcx, "user::Owner");
+            let module = cx.tcx.parent_module_from_def_id(owner.expect_local());
+            let taken = is_name_taken(cx.tcx, Symbol::intern(name), module);
+            assert_eq!(taken, expected, "`{name}` in `{user}`");
+        });
+    }
 }

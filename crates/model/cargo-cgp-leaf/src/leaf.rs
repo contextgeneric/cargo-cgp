@@ -6,7 +6,7 @@
 //! struct of the same name, from the crate of its domain under `crates/domain/`. Each domain has an
 //! enum of its own causes, which widens into [`Leaf`].
 
-use cargo_cgp_bounds::{AssocTypeMismatch, Bound, UnboundedParameter};
+use cargo_cgp_bounds::{AbstractTypeBound, AssocTypeMismatch, Bound, UnboundedParameter};
 use cargo_cgp_data::{
     DataTraitUnimplemented, FieldAlreadySet, FieldNotOptional, FieldsAreOptional, FieldsNotSet,
     MissingVariant, PartialLacksDataTrait, VariantAlreadyExtracted, VariantTypeMismatch,
@@ -44,6 +44,8 @@ pub enum Leaf {
     MissingRedirectWiring(MissingRedirectWiring),
     /// An associated type that is another type than the required one.
     AssocTypeMismatch(AssocTypeMismatch),
+    /// An abstract type that is bound to a type without a bound that it asks for.
+    AbstractTypeBound(AbstractTypeBound),
     /// A builder's field that is set twice.
     FieldAlreadySet(FieldAlreadySet),
     /// Fields that a builder does not hold yet.

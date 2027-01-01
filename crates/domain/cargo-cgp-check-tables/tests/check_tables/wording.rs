@@ -160,6 +160,8 @@ fn tables_of_two_macros_with_a_given_check_trait_name_each_macro() {
     );
 }
 
+// Property: the header names the entry and the context, and the help writes each parameter as the
+//   macro of the table takes it. Without a parameter to offer, there is no help.
 #[test]
 fn a_check_at_unit_parameters_names_the_parameters_to_check() {
     let mistake = |form, parameters: &[&str]| CheckAtUnitParameters {
@@ -174,6 +176,14 @@ fn a_check_at_unit_parameters_names_the_parameters_to_check() {
         "[CGP-E060] the check of `AreaCalculatorComponent` on `App` names no parameters, so it \
          checks the component at the unit parameters `()`",
     );
+    for form in [
+        CheckForm::CheckComponents,
+        CheckForm::DelegateAndCheckComponents,
+    ] {
+        let offers_none = mistake(form, &[]);
+        let helps = HelpCheckAtUnitParameters::class_helps(&(), &offers_none);
+        assert!(helps.is_empty(), "{helps:?}");
+    }
     assert_eq!(
         HelpCheckAtUnitParameters::class_helps(&(), &delegate_and_check),
         ["check it at the parameters its provider implements: `#[check_params(Rectangle)]`"],

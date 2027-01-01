@@ -16,6 +16,7 @@ mod help;
 mod leaf_cases;
 mod leaves;
 mod owned_read;
+mod read_as;
 mod read_source;
 mod reconcile;
 mod required_type;
@@ -48,6 +49,10 @@ pub use owned_read::{
     CanCheckClone, CanReadCopiedType, CanReadOwnedRead, CloneChecker, CloneCheckerComponent,
     CopiedTypeReader, CopiedTypeReaderComponent, HasOwnedReadType, OwnedGetter, OwnedRead,
     OwnedReadReader, OwnedReadReaderComponent,
+};
+pub use read_as::{
+    CanNameReadAs, CanReadRequiredAssocType, HasRequiredAssocTypeType, ReadAs, RequiredAssocType,
+    RequiredAssocTypeReader, RequiredAssocTypeReaderComponent,
 };
 pub use read_source::CanTellReadSource;
 pub use reconcile::{ReconcileCopiedFieldNotCopy, ReconcileField};

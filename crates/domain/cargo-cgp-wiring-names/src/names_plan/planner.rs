@@ -5,13 +5,13 @@
 use cargo_cgp_stage::UnprovableRequirement;
 use cgp::prelude::*;
 
-use crate::{CanFindNamedDefinitions, Component, HasComponentType};
+use crate::{CanFindNamedDefinitions, Component, HasComponentType, HasShortNameType, ShortName};
 
 /// What the names of one plan share, over the context's types.
 #[cgp_module(HasNamesPlannerType)]
-#[use_type(HasComponentType.{open Component})]
+#[use_type(HasComponentType.{open Component}, HasShortNameType.{open ShortName})]
 pub mod names_planner_types {
-    use super::{Component, HasComponentType, UnprovableRequirement};
+    use super::{Component, HasComponentType, HasShortNameType, ShortName, UnprovableRequirement};
 
     /// The answers that several names need, each asked once, and what the plan has seen so far.
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,9 +22,11 @@ pub mod names_planner_types {
         pub declared: Vec<(String, bool)>,
         /// The components of the program, once a name needed them.
         pub components: Option<Vec<Component>>,
+        /// The short names of the program, once a `type` statement needed them.
+        pub short_names: Option<Vec<ShortName>>,
         /// The requirements that the entries leave unprovable.
         pub overflow_requirements: Vec<UnprovableRequirement>,
-        /// The types in paths that are reported.
+        /// The types in paths that are reported, apart from the keys of `type` statements.
         pub reported_in_paths: Vec<String>,
     }
 
@@ -34,6 +36,7 @@ pub mod names_planner_types {
             undeclared_in_cgp_impl: Vec::new(),
             declared: Vec::new(),
             components: None,
+            short_names: None,
             overflow_requirements: Vec::new(),
             reported_in_paths: Vec::new(),
         }

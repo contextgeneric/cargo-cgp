@@ -26,6 +26,8 @@ cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-import-paths = { workspace = true }
 cargo-cgp-rustc-macro-impls = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
+cargo-cgp-rustc-wiring-entries = { workspace = true }
 cargo-cgp-signals = { workspace = true }
 cargo-cgp-stage = { workspace = true }
 cargo-cgp-wiring-names = { workspace = true }

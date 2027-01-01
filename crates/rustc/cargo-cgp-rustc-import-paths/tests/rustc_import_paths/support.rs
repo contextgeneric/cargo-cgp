@@ -2,9 +2,11 @@
 
 use cargo_cgp_facts::{
     DefIdTypeProviderComponent, ImportPathFinderComponent, NameScopeCheckerComponent,
-    ScopeNamerComponent,
+    ScopeNamerComponent, ShortNameFinderComponent,
 };
-use cargo_cgp_rustc_import_paths::{ReadModuleNames, ReadScopesAround, SearchModules};
+use cargo_cgp_rustc_import_paths::{
+    ReadModuleNames, ReadScopesAround, SearchModules, SearchShortNames,
+};
 use cgp::prelude::*;
 use rustc_middle::ty::{Ty, TyCtxt};
 use rustc_span::def_id::DefId;
@@ -21,6 +23,7 @@ delegate_components! {
         DefIdTypeProviderComponent: UseType<DefId>,
         ImportPathFinderComponent: SearchModules,
         ScopeNamerComponent: ReadModuleNames,
+        ShortNameFinderComponent: SearchShortNames,
         NameScopeCheckerComponent: ReadScopesAround,
     }
 }

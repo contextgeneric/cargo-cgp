@@ -2,12 +2,15 @@
 
 use cargo_cgp_bounds::{
     BoundPrinterComponent, DynProviderReaderComponent, DynTraitRecognizerComponent,
+    UseTypeReaderComponent,
 };
 use cargo_cgp_facts::{
     ConsumerTraitFinderComponent, SymbolDecoderComponent, TraitNamerComponent, TyPrinterComponent,
 };
 use cargo_cgp_partial::PartialReaderComponent;
-use cargo_cgp_rustc_bounds::{PrintFoldedBound, ReadUseDynObligation, SearchAsDynImpl};
+use cargo_cgp_rustc_bounds::{
+    PrintFoldedBound, ReadUseDynObligation, ReadUseTypeObligation, SearchAsDynImpl,
+};
 use cargo_cgp_rustc_components::SearchConsumerBlankets;
 use cargo_cgp_rustc_handle::{NameTraitByPath, RustcFactTypes};
 use cargo_cgp_rustc_keys::PrintErasedTy;
@@ -34,6 +37,7 @@ delegate_components! {
         ConsumerTraitFinderComponent: SearchConsumerBlankets,
         DynProviderReaderComponent: ReadUseDynObligation,
         DynTraitRecognizerComponent: SearchAsDynImpl,
+        UseTypeReaderComponent: ReadUseTypeObligation,
         TraitNamerComponent: NameTraitByPath,
         PartialReaderComponent: ReadPresenceMarkers,
         SymbolDecoderComponent: DecodeSymbolFromTy,

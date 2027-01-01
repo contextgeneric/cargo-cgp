@@ -54,9 +54,9 @@ The crate also decides which of these mistakes a compiler error is about. `Dupli
 takes the errors on conflicting impls, and `DuplicateCheckTraitStage` those on a repeated name.
 `CheckAtUnitParametersStage` and `CheckOfNonComponentStage` take those on a requirement that does
 not hold. Each reads the code of an error, and then asks about the program: which macro wrote a
-definition, which checks stand at the place of an error, whether an entry is wired twice, and at
-which parameters a check would pass. A test can answer that from lists, since neither the questions
-nor the answers name a compiler type.
+definition, which checks stand at the place of an error, whether an entry is wired, or wired twice,
+whether `()` can be a component's parameters, and at which parameters a check would pass. A test can
+answer that from lists, since neither the questions nor the answers name a compiler type.
 
 An entry listed twice in a `delegate_and_check_components!` table is also wired twice. Its
 conflicting checks only repeat that mistake, so `DuplicateCheckStage` drops the error on them. It

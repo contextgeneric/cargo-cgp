@@ -1,16 +1,16 @@
-error[E0277]: [CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App`
+error[E0277]: [CGP-E002] the abstract type `Error` of `HasErrorType` is not bound on `App`
   --> src/main.rs:32:13
    |
 32 |     let _ = Add::try_compute(&App, PhantomData::<()>, (1, 2));
    |             ^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
+   = note: root cause: [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
            this is required through the dependency chain:
              [CGP-E102] provider trait impl `TryComputer<(), (_, _)>` with context `App` for provider `Add`
              ├─ [CGP-E101] consumer trait impl `HasErrorType` for `App`
-             │ └─ [CGP-E113] missing wiring for `ErrorTypeProviderComponent` on `App`
+             │ └─ [CGP-E113] the abstract type `Error` of `HasErrorType` is not bound on `App`
              └─ [CGP-E102] provider trait impl `TryComputer<(), (_, _)>` with context `App` for provider `Promote<Add>`
                └─ [CGP-E101] consumer trait impl `HasErrorType` for `App` (*)
-   = help: wire `ErrorTypeProviderComponent` to a provider in the wiring of `App`
+   = help: import `cgp::core::error::error_type_provider::Error`, and write `type Error = ..;` in the wiring of `App`, before its entries
 
 For more information about this error, try `rustc --explain E0277`.

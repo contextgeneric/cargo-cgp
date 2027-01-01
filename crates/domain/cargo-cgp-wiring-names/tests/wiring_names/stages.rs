@@ -8,7 +8,7 @@ use cargo_cgp_facts::{DefIdTypeProviderComponent, SpanTypeProviderComponent};
 use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent};
 use cargo_cgp_stage::{
     CanRunStage, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, EarlyHeaderReader,
-    EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, StageComponent,
+    EarlyHeaderReaderComponent, FactCxBuilder, FactCxBuilderComponent, Stage, StageComponent,
     UnprovableContext, UnprovableRequirement, UnprovableRequirementReader,
     UnprovableRequirementReaderComponent,
 };
@@ -19,12 +19,15 @@ use cargo_cgp_wiring_names::{
     ComponentPrivate, ConsumerTraitAsKey, ConsumerTraitAsKeyStage, DerivedComponentName,
     DerivedComponentNameStage, EntryKey, HelpCgpImplProviderNotDeclared, HelpComponentNotImported,
     HelpComponentNotInModule, HelpComponentPrivate, HelpConsumerTraitAsKey,
-    HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey, HelpPathTypeNotDeclared,
-    HelpProviderNotDeclared, KeyNamesNoComponent, MisspelledKey, NameSlot, PathTypeNotDeclared,
+    HelpDerivedComponentName, HelpKeyNamesNoComponent, HelpMisspelledKey, HelpMisspelledTypeName,
+    HelpPathTypeNotDeclared, HelpProviderNotDeclared, HelpStatementOnOtherKey, HelpTypeNotImported,
+    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameSlot, PathTypeNotDeclared,
     PlanCgpImplProviderNotDeclared, PlanComponentNotImported, PlanComponentNotInModule,
     PlanComponentPrivate, PlanConsumerTraitAsKey, PlanDerivedComponentName,
-    PlanKeyNamesNoComponent, PlanMisspelledKey, PlanPathTypeNotDeclared, PlanProviderNotDeclared,
-    ProviderHeader, ProviderNotDeclared, UnresolvedWiringName, UnresolvedWiringOverflowStage,
+    PlanKeyNamesNoComponent, PlanMisspelledKey, PlanMisspelledTypeName, PlanPathTypeNotDeclared,
+    PlanProviderNotDeclared, PlanStatementOnOtherKey, PlanTypeNotImported, ProviderHeader,
+    ProviderNotDeclared, StatementKey, StatementOnOtherKey, StatementOnOtherKeyStage,
+    TypeNotImported, UnresolvedWiringName, UnresolvedWiringOverflowStage,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -86,6 +89,7 @@ delegate_components! {
         StageComponent: FirstTake<Product![
             DerivedComponentNameStage,
             UnresolvedWiringOverflowStage,
+            StatementOnOtherKeyStage,
             ConsumerTraitAsKeyStage,
         ]>,
 
@@ -93,8 +97,14 @@ delegate_components! {
         @ClassHelperComponent.UnresolvedWiringName: UseDispatch,
         @ClassPlannerComponent.ConsumerTraitAsKey: PlanConsumerTraitAsKey,
         @ClassHelperComponent.ConsumerTraitAsKey: HelpConsumerTraitAsKey,
+        @ClassPlannerComponent.StatementOnOtherKey: PlanStatementOnOtherKey,
+        @ClassHelperComponent.StatementOnOtherKey: HelpStatementOnOtherKey,
         @ClassPlannerComponent.ComponentNotImported: PlanComponentNotImported,
+        @ClassPlannerComponent.TypeNotImported: PlanTypeNotImported,
+        @ClassPlannerComponent.MisspelledTypeName: PlanMisspelledTypeName,
         @ClassHelperComponent.ComponentNotImported: HelpComponentNotImported,
+        @ClassHelperComponent.TypeNotImported: HelpTypeNotImported,
+        @ClassHelperComponent.MisspelledTypeName: HelpMisspelledTypeName,
         @ClassPlannerComponent.ComponentNotInModule: PlanComponentNotInModule,
         @ClassHelperComponent.ComponentNotInModule: HelpComponentNotInModule,
         @ClassPlannerComponent.ComponentPrivate: PlanComponentPrivate,
@@ -195,6 +205,44 @@ fn each_mistake_is_reported_by_its_stage() {
     assert_eq!(private.helps.len(), 1);
 }
 
+// Property: on the key of a statement that names another type, the error of the statement's own
+//   bound is reported, and any other `E0277` is dropped. An `E0782` is about the key as well.
+//   Another code is left, and asks no fact.
+// Relies on: the tests of the decision in `statement_key.rs`.
+#[test]
+fn an_error_on_a_wrong_statement_key_is_claimed_by_its_code() {
+    const GUARD: &str = "`Label` is not the key of an abstract type";
+    const CHECK: &str = "the trait bound `App: CanUseComponent<Label>` is not satisfied";
+    let key = StatementKey::<NamesCx>::OtherType {
+        ty: "Label",
+        name: None,
+        impl_did: "App",
+    };
+    let handle: &'static NamesCx = Box::leak(Box::new(NamesCx {
+        statements: vec![(CARET, key)],
+        ..program(&[])
+    }));
+    for (code, message, expected, built) in [
+        (277, GUARD, "[CGP-E063]", 1),
+        (782, "expected a type, found a trait", "[CGP-E063]", 1),
+        (277, CHECK, "dropped", 1),
+        (425, GUARD, "left", 0),
+    ] {
+        let mut emitter = TestEmitter::default();
+        let outcome = match StatementOnOtherKeyStage::run_stage(
+            &mut emitter,
+            Some(handle),
+            &diag(code, message),
+        ) {
+            Some(Claim::Take(reshape)) => reshape.plan.header,
+            Some(Claim::Drop) => "dropped".to_owned(),
+            None => "left".to_owned(),
+        };
+        assert!(outcome.starts_with(expected), "E0{code}: {outcome}");
+        assert_eq!(emitter.built.get(), built, "E0{code}");
+    }
+}
+
 // Property: of the two errors on one header, the first is reworded and the second dropped, in
 //   either order. An error on the header of another impl is reworded too. Both errors are dropped
 //   on a header that a pass before the analysis reported.
@@ -283,8 +331,8 @@ fn an_error_outside_the_gate_asks_no_fact() {
         (
             handle(""),
             diag(277, UNMARKED),
-            1,
-            "a provider of a right key",
+            2,
+            "a provider of a right key, which two stages ask about",
         ),
     ] {
         let mut emitter = TestEmitter::default();

@@ -1,13 +1,13 @@
 //! A context over the causes of this domain alone, and shorter names for what the tests ask of it.
 
 use cargo_cgp_bounds::{
-    AssocTypeMismatch, Bound, BoundLeaf, DescribeAssocTypeMismatch, DescribeBound,
-    DescribeUnboundedParameter, HelpAssocTypeMismatch, HelpBound, HelpUnboundedParameter,
-    UnboundedParameter,
+    AbstractTypeBound, AssocTypeMismatch, Bound, BoundLeaf, DescribeAbstractTypeBound,
+    DescribeAssocTypeMismatch, DescribeBound, DescribeUnboundedParameter, HelpAssocTypeMismatch,
+    HelpBound, HelpUnboundedParameter, UnboundedParameter,
 };
 use cargo_cgp_cause::{
     CanDescribeCause as _, CanHelpCause as _, CauseDescriberComponent, CauseHelperComponent,
-    DependencyTreeLeaf as _, LeafTypeProviderComponent, merge_helps,
+    DependencyTreeLeaf as _, LeafTypeProviderComponent, NoHelp, merge_helps,
 };
 use cgp::core::component::UseDispatch;
 use cgp::prelude::*;
@@ -26,10 +26,12 @@ delegate_components! {
 
         @CauseDescriberComponent.UnboundedParameter: DescribeUnboundedParameter,
         @CauseDescriberComponent.AssocTypeMismatch: DescribeAssocTypeMismatch,
+        @CauseDescriberComponent.AbstractTypeBound: DescribeAbstractTypeBound,
         @CauseDescriberComponent.Bound: DescribeBound,
         @CauseDescriberComponent.BoundLeaf: UseDispatch,
         @CauseHelperComponent.UnboundedParameter: HelpUnboundedParameter,
         @CauseHelperComponent.AssocTypeMismatch: HelpAssocTypeMismatch,
+        @CauseHelperComponent.AbstractTypeBound: NoHelp,
         @CauseHelperComponent.Bound: HelpBound,
         @CauseHelperComponent.BoundLeaf: UseDispatch,
     }

@@ -3,15 +3,15 @@
 use cargo_cgp_fields::{
     CloneCheckerComponent, CopiedTypeReaderComponent, DeclaredFieldFinderComponent,
     DerefTargetReaderComponent, FieldOwnerFinderComponent, FieldTypeReaderComponent,
-    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredFieldTypeReaderComponent,
-    TupleIndexNamerComponent,
+    NamedFieldsRecognizerComponent, OwnedReadReaderComponent, RequiredAssocTypeReaderComponent,
+    RequiredFieldTypeReaderComponent, TupleIndexNamerComponent,
 };
 use cgp::prelude::*;
 
 use crate::{
-    AskSolverForClone, ReadBuilderTarget, ReadConstraintOfImpl, ReadCopyClause,
-    ReadFieldDeclaration, ReadOwnedGetter, ReadStructKind, ReadTuplePosition, SearchDerefImpls,
-    SearchNamedFields,
+    AskSolverForClone, ReadAssocConstraintOfImpl, ReadBuilderTarget, ReadConstraintOfImpl,
+    ReadCopyClause, ReadFieldDeclaration, ReadOwnedGetter, ReadStructKind, ReadTuplePosition,
+    SearchDerefImpls, SearchNamedFields,
 };
 
 /// Answers the questions that `cargo-cgp-fields` defines, each with a reader of this crate. A
@@ -27,6 +27,7 @@ delegate_components! {
         FieldOwnerFinderComponent: ReadBuilderTarget,
         TupleIndexNamerComponent: ReadTuplePosition,
         RequiredFieldTypeReaderComponent: ReadConstraintOfImpl,
+        RequiredAssocTypeReaderComponent: ReadAssocConstraintOfImpl,
         OwnedReadReaderComponent: ReadOwnedGetter,
         CopiedTypeReaderComponent: ReadCopyClause,
         CloneCheckerComponent: AskSolverForClone,

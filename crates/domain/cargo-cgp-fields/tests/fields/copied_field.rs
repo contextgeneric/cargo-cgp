@@ -3,7 +3,8 @@
 use cargo_cgp_borrow_shape::BorrowShape;
 use cargo_cgp_fields::{
     CanNameCopiedField as _, CanNameCopiedFieldMismatch as _, CanTellReadSource as _,
-    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, OwnedGetter, ReadSource,
+    CopiedFieldFix, CopiedFieldNotCopy, FieldTypeMismatch, OwnedGetter, ReadAs, ReadSource,
+    RequiredAssocType,
 };
 
 use super::fact_cx::TestTy::{self, Builder, Getter, Index, Named, Symbol};
@@ -59,6 +60,7 @@ fn a_copy_of_a_field_names_the_field() {
             borrow: BorrowShape::Str,
             clone: true,
             source: None,
+            read_as: None,
         },
     };
     for context in [Named("App"), Builder("App")] {
@@ -226,4 +228,40 @@ fn another_mismatch_is_no_fields() {
         let mismatch = requiring(bound, Named("u8"));
         assert_eq!(cx.copied_field_type_mismatch(&mismatch), None, "{bound:?}");
     }
+}
+
+// Property: the cause of a copied field names the associated type that the impl above reads the
+//   field as, with the arguments of its trait and the type that it belongs to. It names none for a
+//   field that the impl reads as another type, and none where no impl is known.
+#[test]
+fn a_copy_of_a_field_names_the_type_that_it_is_read_as() {
+    let failing = [requirement(Named("String"), "Copy")];
+    let scalar = |params| RequiredAssocType::<TestFactCx> {
+        owner: Named("App"),
+        trait_did: "HasScalarType",
+        assoc: "Scalar",
+        params,
+    };
+    let reads_as = |tag, params, parent| {
+        let cx = TestFactCx {
+            read_as: vec![("UserName", Symbol(tag), scalar(params))],
+            ..program()
+        };
+        let found = cx.copied_field_not_copy(copy_of_name(), parent, &failing);
+        found.expect("the field is not `Copy`").fix.read_as
+    };
+    let parent = Some(function_on(Named("App"), Named("App")));
+    let named = |trait_name: &str| {
+        Some(ReadAs {
+            name: "Scalar".to_owned(),
+            trait_name: trait_name.to_owned(),
+            context: "App".to_owned(),
+        })
+    };
+    assert_eq!(reads_as("name", vec![], parent), named("HasScalarType"));
+    let params = vec![Named("u8"), Named("u16")];
+    let with_params = named("HasScalarType<u8, u16>");
+    assert_eq!(reads_as("name", params, parent), with_params);
+    assert_eq!(reads_as("title", vec![], parent), None);
+    assert_eq!(reads_as("name", vec![], None), None);
 }

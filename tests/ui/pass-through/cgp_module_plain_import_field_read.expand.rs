@@ -36,8 +36,15 @@ where
         CurrencyTypeProviderComponent,
     >>::Delegate as CurrencyTypeProvider<__Context__>>::Currency;
 }
-///Component marker for [`HasCurrencyType`].
-pub struct CurrencyTypeProviderComponent;
+///The key of [`HasCurrencyType`], and its short name for a `type` statement.
+pub mod currency_type_provider {
+    ///Component marker for [`HasCurrencyType`](super::HasCurrencyType).
+    pub struct CurrencyTypeProviderComponent;
+    ///The short name of [`CurrencyTypeProviderComponent`], for a `type` statement.
+    pub type Currency = CurrencyTypeProviderComponent;
+}
+pub use currency_type_provider::CurrencyTypeProviderComponent;
+impl IsTypeComponent for currency_type_provider::Currency {}
 impl<__Context__> CurrencyTypeProvider<__Context__> for UseContext
 where
     __Context__: HasCurrencyType,

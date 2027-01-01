@@ -14,6 +14,7 @@ fn missing_wiring(component: &str, owner: &str) -> Cause {
         Leaf::MissingWiring(MissingWiring {
             component: component.to_owned(),
             owner: owner.to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix::default(),
         }),
         vec![consumer("CanUseFoo", owner)],
@@ -76,6 +77,7 @@ fn causes_of_one_kind_on_one_owner_merge() {
             Leaf::MissingRedirectWiring(MissingRedirectWiring {
                 path: "@app.Baz".to_owned(),
                 context: "App".to_owned(),
+                abstract_type: None,
                 fix: MissingRedirectWiringFix::default(),
             }),
             vec![consumer("CanUseFoo", "App")],
@@ -93,6 +95,7 @@ fn causes_of_one_kind_on_one_owner_merge() {
                 Leaf::MissingDispatchEntry(MissingDispatchEntry {
                     key: key.to_owned(),
                     table: "Sink".to_owned(),
+                    abstract_type: None,
                 }),
                 vec![consumer("CanHandle", "App")],
             )
@@ -320,5 +323,168 @@ fn causes_that_name_one_payload_twice_keep_the_class_sentence() {
             &causes
         ),
         "[CGP-E003] the trait `HasArea` is not implemented for `Shape`: 2 root causes"
+    );
+}
+
+/// One kind of cause that a list of the model test holds.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Lacks {
+    /// An abstract type, by its name and its context.
+    Type(&'static str, &'static str),
+    /// A component of `App` that is no abstract type.
+    Component,
+    /// A field of `App`.
+    Name,
+}
+
+impl Lacks {
+    fn cause(self) -> Cause {
+        match self {
+            Lacks::Type(name, owner) => one_path(
+                Leaf::MissingWiring(MissingWiring {
+                    component: format!("{name}TypeProviderComponent"),
+                    owner: owner.to_owned(),
+                    abstract_type: Some(UnboundType {
+                        name: name.to_owned(),
+                        trait_name: format!("Has{name}Type"),
+                    }),
+                    fix: MissingWiringFix::default(),
+                }),
+                vec![consumer("CanUseFoo", owner)],
+            ),
+            Lacks::Component => missing_wiring("GreeterComponent", "App"),
+            Lacks::Name => missing_field("name", "App", "App"),
+        }
+    }
+
+    /// The context, for a cause in its wiring.
+    fn wiring_of(self) -> Option<&'static str> {
+        match self {
+            Lacks::Type(_, owner) => Some(owner),
+            Lacks::Component => Some("App"),
+            Lacks::Name => None,
+        }
+    }
+
+    /// The key that an entry for the cause would have.
+    fn key(self) -> String {
+        match self {
+            Lacks::Type(name, _) => format!("{name}TypeProviderComponent"),
+            Lacks::Component => "GreeterComponent".to_owned(),
+            Lacks::Name => String::new(),
+        }
+    }
+}
+
+/// The items `` `a` and `b` `` or `` `a`, `b`, and `c` ``, of two or three.
+fn listed(items: &[String]) -> String {
+    match items {
+        [a, b] => format!("`{a}` and `{b}`"),
+        [a, b, c] => format!("`{a}`, `{b}`, and `{c}`"),
+        _ => panic!("two or three items"),
+    }
+}
+
+/// The sentence for two or three causes on one context, by the rules that the catalog gives: types
+/// alone are stated as types, and anything else in the wiring by its key.
+fn model(lacking: &[Lacks]) -> Option<String> {
+    let owner = lacking[0].wiring_of()?;
+    if lacking.iter().any(|lacks| lacks.wiring_of() != Some(owner)) {
+        return None;
+    }
+    let types: Vec<String> = lacking
+        .iter()
+        .filter_map(|lacks| match lacks {
+            Lacks::Type(name, _) => Some((*name).to_owned()),
+            _ => None,
+        })
+        .collect();
+    Some(if types.len() == lacking.len() {
+        format!(
+            "the abstract types {} are not bound on `{owner}`",
+            listed(&types)
+        )
+    } else {
+        let keys: Vec<String> = lacking.iter().map(|lacks| lacks.key()).collect();
+        format!("missing wiring for {} on `{owner}`", listed(&keys))
+    })
+}
+
+// Property: for all lists of two or three distinct causes, the headline is that of a model. Types
+//   of one context are stated as types, a type beside another component of the context by its key,
+//   and causes of two contexts or of two kinds are not stated at once.
+#[test]
+fn unbound_types_are_stated_in_the_narrowest_group_that_all_causes_have() {
+    let all = [
+        Lacks::Type("Scalar", "App"),
+        Lacks::Type("Unit", "App"),
+        Lacks::Component,
+        Lacks::Type("Scalar", "Other"),
+        Lacks::Name,
+    ];
+    let check = |lacking: &[Lacks]| {
+        let causes: Vec<Cause> = lacking.iter().map(|lacks| lacks.cause()).collect();
+        assert_eq!(merged_cause(&causes), model(lacking), "{lacking:?}");
+    };
+    for first in all {
+        for second in all.into_iter().filter(|&other| other != first) {
+            check(&[first, second]);
+            for third in all
+                .into_iter()
+                .filter(|other| ![first, second].contains(other))
+            {
+                check(&[first, second, third]);
+            }
+        }
+    }
+}
+
+// Concern: two abstract types can have one name, such as the `Label` of two arguments, and a
+//   headline that names `Label` twice says nothing of the difference.
+// Handled: they have no common item in the group of types, so the wider one states their keys.
+#[test]
+fn two_types_of_one_name_are_stated_by_their_keys() {
+    let label = |kind: &str| {
+        one_path(
+            Leaf::MissingRedirectWiring(MissingRedirectWiring {
+                path: format!("@LabelTypeProviderComponent.{kind}"),
+                context: "App".to_owned(),
+                abstract_type: Some(UnboundType {
+                    name: "Label".to_owned(),
+                    trait_name: format!("HasLabelType<{kind}>"),
+                }),
+                fix: MissingRedirectWiringFix::default(),
+            }),
+            vec![consumer("CanUseFoo", "App")],
+        )
+    };
+    assert_eq!(
+        merged_cause(&[label("u32"), label("u64")]).as_deref(),
+        Some(
+            "missing wiring for `@LabelTypeProviderComponent.u32` and \
+             `@LabelTypeProviderComponent.u64` on `App`"
+        )
+    );
+}
+
+// Property: types that one provider's table lacks are stated together as types.
+#[test]
+fn types_missing_from_one_table_merge() {
+    let entry = |name: &str| {
+        one_path(
+            Leaf::MissingDispatchEntry(MissingDispatchEntry {
+                key: format!("{name}TypeProviderComponent"),
+                table: "Types".to_owned(),
+                abstract_type: Some(UnboundType {
+                    name: name.to_owned(),
+                    trait_name: format!("Has{name}Type"),
+                }),
+            }),
+            vec![consumer("CanUseFoo", "App")],
+        )
+    };
+    assert_eq!(
+        merged_cause(&[entry("Scalar"), entry("Unit")]).as_deref(),
+        Some("the abstract types `Scalar` and `Unit` are not bound in provider `Types`")
     );
 }

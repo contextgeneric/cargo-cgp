@@ -47,8 +47,15 @@ where
         UserTypeProviderComponent,
     >>::Delegate as UserTypeProvider<__Context__>>::User;
 }
-///Component marker for [`HasUserType`].
-pub struct UserTypeProviderComponent;
+///The key of [`HasUserType`], and its short name for a `type` statement.
+pub mod user_type_provider {
+    ///Component marker for [`HasUserType`](super::HasUserType).
+    pub struct UserTypeProviderComponent;
+    ///The short name of [`UserTypeProviderComponent`], for a `type` statement.
+    pub type User = UserTypeProviderComponent;
+}
+pub use user_type_provider::UserTypeProviderComponent;
+impl IsTypeComponent for user_type_provider::User {}
 impl<__Context__> UserTypeProvider<__Context__> for UseContext
 where
     __Context__: HasUserType,

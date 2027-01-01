@@ -23,9 +23,11 @@ fn a_missing_component_has_its_near_miss_and_its_route() {
     let cause = MissingWiring {
         component: "DrawerComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix {
             similar: Some("DRAWERComponent".to_owned()),
             routing: Some(RoutingHint::Open),
+            statement: None,
         },
     };
     let cx = TestFactCx { entries };
@@ -39,9 +41,11 @@ fn a_missing_component_is_named_with_its_module() {
     let cause = MissingWiring {
         component: "shop::DrawerComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix {
             similar: Some("DRAWERComponent".to_owned()),
             routing: None,
+            statement: None,
         },
     };
     let cx = TestFactCx {
@@ -59,6 +63,7 @@ fn a_key_that_is_no_struct_reads_as_it_prints() {
     let cause = MissingWiring {
         component: "u8".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix::default(),
     };
     let cx = TestFactCx { entries: vec![] };
@@ -70,6 +75,7 @@ fn unwired(path: &str, fix: MissingRedirectWiringFix) -> MissingRedirectWiring {
     MissingRedirectWiring {
         path: path.to_owned(),
         context: "App".to_owned(),
+        abstract_type: None,
         fix,
     }
 }
@@ -82,6 +88,7 @@ fn a_missing_path_has_its_near_miss() {
     let fix = MissingRedirectWiringFix {
         similar: Some("@DrawerComponent.Circle".to_owned()),
         nil_payload: NilPayloadFix::default(),
+        statement: None,
     };
     assert_eq!(
         cx.missing_path(APP, Path(&[DRAWER, THIN, CIRCLE])),
@@ -131,6 +138,7 @@ fn a_missing_entry_is_named_in_full() {
         let cause = MissingDispatchEntry {
             key: printed.to_owned(),
             table: "Other".to_owned(),
+            abstract_type: None,
         };
         assert_eq!(cx.missing_entry(OTHER, key), cause);
     }

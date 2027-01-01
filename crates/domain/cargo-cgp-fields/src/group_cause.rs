@@ -10,12 +10,12 @@ use crate::{Field, FieldIssue};
 /// derive is stated alone, and so is one of a struct of another crate.
 #[cgp_impl(new GroupField)]
 impl CauseGrouper<Field> {
-    fn shared_lead(&self, cause: &Field) -> Option<Grouped> {
+    fn shared_leads(&self, cause: &Field) -> Vec<Grouped> {
         match cause.issue {
-            FieldIssue::Missing => Some(missing_field_lead(&cause.owner, &cause.name)),
+            FieldIssue::Missing => vec![missing_field_lead(&cause.owner, &cause.name)],
             FieldIssue::Present
             | FieldIssue::PresentViaDeref { .. }
-            | FieldIssue::Foreign { .. } => None,
+            | FieldIssue::Foreign { .. } => Vec::new(),
         }
     }
 }

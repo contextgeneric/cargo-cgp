@@ -6,7 +6,7 @@
 
 use cargo_cgp_item_names::{
     CGP_UMBRELLA_CRATE, CHARS_TYPE, CONS_TYPE, EITHER_TYPE, FIELD_TYPE, HAS_FIELD_TRAIT,
-    INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE, SYMBOL_TYPE, VOID_TYPE,
+    INDEX_TYPE, NIL_TYPE, PATH_CONS_TYPE, SYMBOL_TYPE, VOID_TYPE, is_short_name_path,
 };
 use cargo_cgp_syntax::string_literal_end;
 
@@ -41,9 +41,18 @@ pub const CGP_ENCODING_NAMES: &[&str] = &[
 /// another item (`Error` for `std::io::Error` beside `backend::Error`). A run rooted at the `cgp`
 /// crate always collapses, since rustc qualifies CGP's names by the module that re-exports them,
 /// `cgp::prelude` or `cgp::macro_prelude`, and so does a run ending in one of
-/// [`CGP_ENCODING_NAMES`]. Returns the rewritten text when any run was collapsed, `None` otherwise.
+/// [`CGP_ENCODING_NAMES`].
+///
+/// The path of an abstract type's short name (`cgp::core::error::error_type_provider::Error`) stays
+/// whole, whatever its root. It names the type's key, and the bare name reads as the type. Only a
+/// `help` writes it, for the reader to copy, since the compiler prints the key itself. Returns the
+/// rewritten text when any run was collapsed, `None` otherwise.
 pub fn strip_unambiguous_paths(text: &str, ambiguous: &AmbiguousNames) -> Option<String> {
     collapse_paths(text, |path, first_segment, last_segment| {
+        let module = path.rsplit("::").nth(1);
+        if module.is_some_and(|module| is_short_name_path(module, last_segment)) {
+            return false;
+        }
         first_segment == CGP_UMBRELLA_CRATE
             || CGP_ENCODING_NAMES.contains(&last_segment)
             || !ambiguous.keeps_qualifier(path, last_segment)

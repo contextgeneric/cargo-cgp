@@ -1,0 +1,28 @@
+error[E0425]: cannot find type `ScalarTypeProviderComponent` in this scope
+  --> src/main.rs:38:13
+   |
+38 |             ScalarTypeProviderComponent: UseType<f64>,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+   |
+help: consider importing this struct through its public re-export
+   |
+32 +     use crate::types::ScalarTypeProviderComponent;
+   |
+
+error[E0425]: cannot find type `ScalarTypeProviderComponent` in this scope
+  --> src/main.rs:49:10
+   |
+49 |     impl ScalarTypeProvider {
+   |          ^^^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named trait `ScalarTypeProvider` defined here
+  --> src/main.rs:18:5
+   |
+18 |     pub trait HasScalarType {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+help: consider importing this struct through its public re-export
+   |
+44 +     use crate::types::ScalarTypeProviderComponent;
+   |
+
+For more information about this error, try `rustc --explain E0425`.

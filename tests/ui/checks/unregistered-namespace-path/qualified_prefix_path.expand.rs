@@ -6,7 +6,7 @@
 //! post-processor folds such a qualified segment to its final identifier, so the redirect path
 //! reads as `Path!(@app.finance.types.QuantityTypeProviderComponent)` rather than a raw
 //! `PathCons<…>` spine. It pins the multi-module case the single-module fixtures do not
-//! exercise, where an unfolded spine would appear three times in the one error.
+//! exercise, where an unfolded spine would appear in the chain.
 //!
 //! `App` joins `DefaultNamespace`, which routes the prefixed `QuantityTypeProviderComponent`
 //! to `@app.finance.types.QuantityTypeProviderComponent`, but nothing ever terminates that
@@ -47,8 +47,15 @@ pub mod finance {
             QuantityTypeProviderComponent,
         >>::Delegate as QuantityTypeProvider<__Context__>>::Quantity;
     }
-    ///Component marker for [`HasQuantityType`].
-    pub struct QuantityTypeProviderComponent;
+    ///The key of [`HasQuantityType`], and its short name for a `type` statement.
+    pub mod quantity_type_provider {
+        ///Component marker for [`HasQuantityType`](super::HasQuantityType).
+        pub struct QuantityTypeProviderComponent;
+        ///The short name of [`QuantityTypeProviderComponent`], for a `type` statement.
+        pub type Quantity = QuantityTypeProviderComponent;
+    }
+    pub use quantity_type_provider::QuantityTypeProviderComponent;
+    impl IsTypeComponent for quantity_type_provider::Quantity {}
     impl<__Context__> QuantityTypeProvider<__Context__> for UseContext
     where
         __Context__: HasQuantityType,

@@ -276,6 +276,7 @@ fn copied_field(field: &str, field_ty: &str, borrow: BorrowShape, clone: bool) -
             borrow,
             clone,
             source,
+            read_as: None,
         },
     })
 }
@@ -326,6 +327,7 @@ fn name_read_from(source: Option<ReadSource>) -> Leaf {
             borrow: BorrowShape::Str,
             clone: true,
             source,
+            read_as: None,
         },
     })
 }

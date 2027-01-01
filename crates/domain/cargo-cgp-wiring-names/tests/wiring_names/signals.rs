@@ -1,8 +1,8 @@
 //! The rustc phrasings about a name that does not resolve.
 
 use cargo_cgp_wiring_names::{
-    is_missing_generics_text, is_missing_type_parameter_help_text, is_unmarked_provider_text,
-    unresolved_module_type_in_text,
+    is_missing_generics_text, is_missing_type_parameter_help_text, is_statement_guard_text,
+    is_unmarked_provider_text, unresolved_module_type_in_text,
 };
 
 // Property: `is_missing_type_parameter_help_text` holds for that suggestion and not for rustc's
@@ -73,5 +73,25 @@ fn the_unmarked_provider_signal_matches_only_that_bound() {
         "conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type `App`",
     ] {
         assert!(!is_unmarked_provider_text(text), "{text}");
+    }
+}
+
+// Property: `is_statement_guard_text` holds for the message that CGP gives the bound of a `type`
+//   statement, on any type, and not for one that quotes more, or that names the trait of the bound.
+#[test]
+fn the_statement_guard_signal_matches_only_that_message() {
+    for text in [
+        "`std::fmt::Error` is not the key of an abstract type",
+        "`Slot<T>` is not the key of an abstract type",
+    ] {
+        assert!(is_statement_guard_text(text), "{text}");
+    }
+    for text in [
+        "the trait bound `Label: IsTypeComponent` is not satisfied",
+        "[CGP-E063] `Label` is not the key of an abstract type, but a `type` statement binds one",
+        "Label is not the key of an abstract type",
+        " is not the key of an abstract type",
+    ] {
+        assert!(!is_statement_guard_text(text), "{text}");
     }
 }

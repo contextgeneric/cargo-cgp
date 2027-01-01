@@ -19,9 +19,9 @@ cargo-cgp-item-names = { workspace = true }
 cargo-cgp-rustc-handle = { workspace = true }
 cargo-cgp-rustc-impls = { workspace = true }
 cargo-cgp-rustc-keys = { workspace = true }
+cargo-cgp-rustc-wiring-entries = { workspace = true }
 
 [dev-dependencies]
-cargo-cgp-rustc-wiring-entries = { workspace = true }
 # The compilation that a test of a reader runs.
 cargo-cgp-rustc-testing = { workspace = true }
 

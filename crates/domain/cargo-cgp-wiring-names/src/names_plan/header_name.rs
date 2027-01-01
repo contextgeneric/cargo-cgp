@@ -8,9 +8,10 @@ use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindProviderHeader, CgpImplProviderNotDeclared, HasNamesPlanType, HasNamesPlannerType,
-    HasProviderHeaderType, HeaderComponentMistake, ImportFix, IsNameDeclared, NameAction,
-    NamesPlanner, ProviderHeader, UnresolvedNameCandidate, UnresolvedWiringName,
+    COMPONENT_IMPORT_FIX_MESSAGE, CanFindProviderHeader, CgpImplProviderNotDeclared,
+    HasNamesPlanType, HasNamesPlannerType, HasProviderHeaderType, HeaderComponentMistake,
+    ImportFix, IsNameDeclared, NameAction, NamesPlanner, ProviderHeader, UnresolvedNameCandidate,
+    UnresolvedWiringName,
 };
 
 /// The action for a name in no wiring entry: the component that a provider header derives, or
@@ -36,7 +37,8 @@ pub fn plan_header_name(
     let mistake = self.header_component_mistake(&header, name, module.as_deref())?;
     let fix: Option<Suggestion> = match &mistake {
         UnresolvedWiringName::ComponentNotImported(name) => {
-            self.import_fix(header.impl_did, header.marker, name, *span)
+            let message = COMPONENT_IMPORT_FIX_MESSAGE;
+            self.import_fix(header.impl_did, header.marker, &name.path, message, *span)
         }
         _ => None,
     };

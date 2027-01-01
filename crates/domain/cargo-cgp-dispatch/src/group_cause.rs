@@ -9,15 +9,15 @@ use crate::{FieldlessVariant, PayloadWithoutTrait};
 /// States a payload without the dispatched trait with the others that lack it.
 #[cgp_impl(new GroupPayloadWithoutTrait)]
 impl CauseGrouper<PayloadWithoutTrait> {
-    fn shared_lead(&self, cause: &PayloadWithoutTrait) -> Option<Grouped> {
-        Some(payload_lead(&cause.trait_name, &cause.payload))
+    fn shared_leads(&self, cause: &PayloadWithoutTrait) -> Vec<Grouped> {
+        vec![payload_lead(&cause.trait_name, &cause.payload)]
     }
 }
 
 /// States a fieldless variant under a dispatch walk with the others of the same trait.
 #[cgp_impl(new GroupFieldlessVariant)]
 impl CauseGrouper<FieldlessVariant> {
-    fn shared_lead(&self, cause: &FieldlessVariant) -> Option<Grouped> {
-        Some(fieldless_variant_lead(&cause.trait_name, &cause.variant))
+    fn shared_leads(&self, cause: &FieldlessVariant) -> Vec<Grouped> {
+        vec![fieldless_variant_lead(&cause.trait_name, &cause.variant)]
     }
 }

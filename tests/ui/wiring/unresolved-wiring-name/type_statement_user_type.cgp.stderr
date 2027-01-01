@@ -1,0 +1,23 @@
+error[E0277]: [CGP-E063] `Color` is not the key of an abstract type, but a `type` statement binds one
+  --> src/main.rs:57:14
+   |
+57 |         type Color = u8;
+   |              ^^^^^
+   |
+   = help: name the key of `HasColorType` instead: `crate::types::color_type_provider::Color`
+
+error[E0277]: [CGP-E063] `Scalar` is not the key of an abstract type, but a `type` statement binds one
+  --> src/main.rs:58:14
+   |
+58 |         type Scalar = f64;
+   |              ^^^^^^
+
+error[E0277]: [CGP-E063] `Unit` is not the key of an abstract type, but a `type` statement binds one
+  --> src/main.rs:59:14
+   |
+59 |         type Unit = u16;
+   |              ^^^^
+   |
+   = help: name one of these keys instead: `crate::types::lengths::unit_type_provider::Unit` of `HasUnitType`, `crate::types::prices::unit_type_provider::Unit` of `HasUnitType`
+
+For more information about this error, try `rustc --explain E0277`.

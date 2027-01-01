@@ -13,10 +13,11 @@ pub trait CanFindImportPath {
     ///
     /// An item of this crate has the path of its declaration, `crate::` first. It has none where
     /// the module cannot see a part of that path, or where the body of a function declares the
-    /// item. A re-export that the module can see is not searched for. An item of another crate has
-    /// the shortest public path through a crate that this one depends on directly, with its
-    /// re-exports, as in `cgp::core::error::ErrorTypeProviderComponent`. The search goes six
-    /// modules deep, the crate included, and leaves out the module that CGP's macros import from.
+    /// item. A re-export that the module can see is not searched for, apart from that of an
+    /// abstract type's key, which has the path beside its trait. An item of another crate has the
+    /// shortest public path through a crate that this one depends on directly, with its re-exports,
+    /// as in `cgp::core::error::ErrorTypeProviderComponent`. The search goes six modules deep, the
+    /// crate included, and leaves out the module that CGP's macros import from.
     ///
     /// Precondition: `owner` is a definition of this crate.
     fn import_path(&self, item: DefId, owner: Option<DefId>) -> Option<String>;

@@ -37,8 +37,15 @@ where
         NameTypeProviderComponent,
     >>::Delegate as NameTypeProvider<__Context__>>::Name;
 }
-///Component marker for [`HasNameType`].
-pub struct NameTypeProviderComponent;
+///The key of [`HasNameType`], and its short name for a `type` statement.
+pub mod name_type_provider {
+    ///Component marker for [`HasNameType`](super::HasNameType).
+    pub struct NameTypeProviderComponent;
+    ///The short name of [`NameTypeProviderComponent`], for a `type` statement.
+    pub type Name = NameTypeProviderComponent;
+}
+pub use name_type_provider::NameTypeProviderComponent;
+impl IsTypeComponent for name_type_provider::Name {}
 impl<__Context__> NameTypeProvider<__Context__> for UseContext
 where
     __Context__: HasNameType,
@@ -123,8 +130,15 @@ where
         GreetingTypeProviderComponent,
     >>::Delegate as GreetingTypeProvider<__Context__>>::Greeting;
 }
-///Component marker for [`HasGreetingType`].
-pub struct GreetingTypeProviderComponent;
+///The key of [`HasGreetingType`], and its short name for a `type` statement.
+pub mod greeting_type_provider {
+    ///Component marker for [`HasGreetingType`](super::HasGreetingType).
+    pub struct GreetingTypeProviderComponent;
+    ///The short name of [`GreetingTypeProviderComponent`], for a `type` statement.
+    pub type Greeting = GreetingTypeProviderComponent;
+}
+pub use greeting_type_provider::GreetingTypeProviderComponent;
+impl IsTypeComponent for greeting_type_provider::Greeting {}
 impl<__Context__> GreetingTypeProvider<__Context__> for UseContext
 where
     __Context__: HasGreetingType,

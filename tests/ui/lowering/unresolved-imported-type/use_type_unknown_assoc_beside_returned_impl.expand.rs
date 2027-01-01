@@ -42,8 +42,15 @@ where
         UnitTypeProviderComponent,
     >>::Delegate as UnitTypeProvider<__Context__>>::Unit;
 }
-///Component marker for [`HasUnitType`].
-pub struct UnitTypeProviderComponent;
+///The key of [`HasUnitType`], and its short name for a `type` statement.
+pub mod unit_type_provider {
+    ///Component marker for [`HasUnitType`](super::HasUnitType).
+    pub struct UnitTypeProviderComponent;
+    ///The short name of [`UnitTypeProviderComponent`], for a `type` statement.
+    pub type Unit = UnitTypeProviderComponent;
+}
+pub use unit_type_provider::UnitTypeProviderComponent;
+impl IsTypeComponent for unit_type_provider::Unit {}
 impl<__Context__> UnitTypeProvider<__Context__> for UseContext
 where
     __Context__: HasUnitType,

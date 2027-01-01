@@ -43,7 +43,8 @@ resolves names.
 The decisions are in the crate `cargo-cgp-check-tables`, which uses no compiler. It asks its context
 for each fact, and the providers of this crate answer. They find the check that an entry stands for,
 with the provider in a table that checks providers. They also tell it from a check that the program
-writes itself, and tell whether its component takes parameters and whether its entry is wired twice.
+writes itself, and tell whether its component takes parameters, whether `()` can be those, and
+whether its entry is wired, or wired twice.
 When an entry leaves the parameters out, `MatchProviderImpls` lists those at which the check would
 pass.
 

@@ -5,7 +5,8 @@ use cargo_cgp_check_tables::{
     CheckForm, CheckImpl, CheckImplFinder, CheckImplFinderComponent, CheckImplReader,
     CheckImplReaderComponent, HasCheckImplType, ParameterizedComponentRecognizer,
     ParameterizedComponentRecognizerComponent, PassingParamsLister, PassingParamsListerComponent,
-    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent,
+    RepeatedWiringRecognizer, RepeatedWiringRecognizerComponent, UnitParamsRecognizer,
+    UnitParamsRecognizerComponent, WiredCheckRecognizer, WiredCheckRecognizerComponent,
 };
 use cargo_cgp_facts::{
     ByteRangeReader, ByteRangeReaderComponent, HasDefIdType, HasLocalImplType, HasSpanType,
@@ -48,6 +49,10 @@ pub struct CheckCx {
     pub associated: Vec<(&'static str, Option<&'static str>)>,
     /// The components that take parameters, by their keys.
     pub parameterized: Vec<&'static str>,
+    /// The components whose parameters can be `()`, by their keys.
+    pub unit_accepting: Vec<&'static str>,
+    /// The components that the context of the check has an entry for, by their keys.
+    pub wired: Vec<&'static str>,
     /// The parameters that the context can use the component of the check at.
     pub passing: Vec<&'static str>,
     /// The text at [`ENTRY`].
@@ -111,7 +116,8 @@ pub fn hand_check(
 }
 
 /// A program that checks `shop::ShowerComponent`, a component with a parameter, on `shop::App`
-/// without naming one, where the parameters `passing` would do.
+/// without naming one, where the parameters `passing` would do. The context wires the component,
+/// and its parameter can be `()`.
 pub fn unit_check(passing: &[&'static str]) -> CheckCx {
     CheckCx {
         check: CheckImpl::<CheckCx> {
@@ -128,6 +134,8 @@ pub fn unit_check(passing: &[&'static str]) -> CheckCx {
         keys: vec!["shop::ShowerComponent"],
         associated: Vec::new(),
         parameterized: vec!["shop::ShowerComponent"],
+        unit_accepting: vec!["shop::ShowerComponent"],
+        wired: vec!["shop::ShowerComponent"],
         passing: passing.to_vec(),
         entry_text: Some("ShowerComponent"),
         placed: Vec::new(),
@@ -193,6 +201,22 @@ impl KeyedTraitFinder {
 impl ParameterizedComponentRecognizer {
     fn takes_params(&self, #[implicit] parameterized: &Vec<&'static str>, key: Ty) -> bool {
         parameterized.contains(&key)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str})]
+impl UnitParamsRecognizer {
+    fn accepts_unit_params(&self, #[implicit] unit_accepting: &Vec<&'static str>, key: Ty) -> bool {
+        unit_accepting.contains(&key)
+    }
+}
+
+#[cgp_impl(AnswerFromProgram)]
+#[use_type(HasTyType.{Ty = &'static str}, HasCheckImplType.{open CheckImpl})]
+impl WiredCheckRecognizer {
+    fn is_wired(&self, #[implicit] wired: &Vec<&'static str>, check: &CheckImpl) -> bool {
+        wired.contains(&check.component)
     }
 }
 

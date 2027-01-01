@@ -1,8 +1,9 @@
 //! The questions on a component's traits and key, answered by the compiler's context.
 
 use cargo_cgp_facts::{
-    CanFindConsumerTrait as _, CanFindKeyedTrait as _, CanFindProviderTrait as _,
-    CanReadAbstractType as _, CanReadComponentKey as _, CanReadComponentParams as _,
+    CanFindBoundType as _, CanFindConsumerTrait as _, CanFindKeyedTrait as _,
+    CanFindProviderTrait as _, CanReadAbstractType as _, CanReadComponentKey as _,
+    CanReadComponentParams as _,
 };
 use rustc_middle::ty::print::with_forced_trimmed_paths;
 use rustc_span::def_id::DefId;
@@ -167,4 +168,56 @@ fn only_an_abstract_type_has_its_key() {
             assert_eq!(key(other), None, "the key of `{other}`");
         }
     });
+}
+
+// Property: a key leads to the trait and the associated type of its abstract type, and to its short
+//   name. A key of `HasType` has no short name.
+// Concern: a key with arguments, and one whose arguments are the parameters of an impl, could pass
+//   for another type.
+// Handled: the key is known by its definition, so each of them has the same answer.
+#[test]
+fn a_key_leads_to_its_abstract_type() {
+    let items = "#[cgp_type]\n\
+                 pub trait HasUnitType { type Unit; }\n\
+                 #[cgp_type { name: PriceKey<Tag>, provider: PriceTypeProvider }]\n\
+                 pub trait HasPriceType<Tag> { type Price; }\n\
+                 #[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }";
+    let price = Some(("HasPriceType", "Price", Some("price_type_provider")));
+    for (key, expected) in [
+        (
+            "Subject = UnitTypeProviderComponent",
+            Some(("HasUnitType", "Unit", Some("unit_type_provider"))),
+        ),
+        ("Subject = PriceKey<u8>", price),
+        ("Subject = price_type_provider::Price<String>", price),
+        ("Subject<'a, T> = PriceKey<&'a T>", price),
+        (
+            "Subject = cgp::core::error::ErrorTypeProviderComponent",
+            Some(("HasErrorType", "Error", Some("error_type_provider"))),
+        ),
+        (
+            "Subject = cgp::core::types::TypeProviderComponent",
+            Some(("HasType", "Type", None)),
+        ),
+        ("Subject = GreeterComponent", None),
+        ("Subject = String", None),
+        ("Subject = Path!(@app.UnitTypeProviderComponent)", None),
+    ] {
+        with_subject(items, key, |cx, ty, _| {
+            let name = |item| cx.tcx.item_name(item).to_string();
+            let found = cx.bound_type(ty).map(|bound| {
+                let module = bound.short_name.map(|alias| {
+                    assert_eq!(name(alias), name(bound.assoc), "the short name of `{key}`");
+                    name(cx.tcx.parent(alias))
+                });
+                (name(bound.consumer), name(bound.assoc), module)
+            });
+            let expected = expected.map(|(consumer, assoc, module)| {
+                let module = module.map(str::to_owned);
+                (consumer.to_owned(), assoc.to_owned(), module)
+            });
+            assert_eq!(found, expected, "the abstract type of `{key}`");
+        });
+    }
 }

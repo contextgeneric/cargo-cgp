@@ -2,7 +2,7 @@
 //! of two routes keeps, and the kinds that an operation leaves alone.
 
 use cargo_cgp_borrow_shape::BorrowShape;
-use cargo_cgp_bounds::UnboundedParameter;
+use cargo_cgp_bounds::{AbstractTypeBound, UnboundedParameter};
 use cargo_cgp_byte_range::ByteRange;
 use cargo_cgp_cause::{
     CanClearFix as _, CanOmitStep as _, CanRecognizeUnimplementedProvider as _,
@@ -25,9 +25,9 @@ use cargo_cgp_wiring::{
 use cgp::core::field::traits::{HasFields, StaticString};
 use cgp::core::field::types::{Either, Field, Void};
 
-use super::clear_fix::leaves_with_facts;
+use super::clear_fix::{entry_statement, leaves_with_facts, read_as, statement};
 use super::support::{
-    LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_lead,
+    LeafCx, below_fieldless_variant, cause_helps, help_messages, is_data_state, shared_leads,
 };
 
 fn owned(text: &str) -> String {
@@ -55,6 +55,7 @@ fn leaves_without_facts() -> Vec<Leaf> {
         Leaf::MissingDispatchEntry(MissingDispatchEntry {
             key: owned("u64"),
             table: owned("Handlers"),
+            abstract_type: None,
         }),
         Leaf::ProviderForOtherArguments(ProviderForOtherArguments {
             provider: owned("SayBye"),
@@ -68,6 +69,14 @@ fn leaves_without_facts() -> Vec<Leaf> {
             trait_name: owned("CanGreet"),
             item: owned("run"),
             bound: some("Context: CanGreet"),
+        }),
+        Leaf::AbstractTypeBound(AbstractTypeBound {
+            name: owned("Scalar"),
+            trait_name: owned("HasScalarType"),
+            context: owned("App"),
+            ty: owned("String"),
+            required: owned("Copy"),
+            is_own_key: false,
         }),
         Leaf::VariantAlreadyExtracted(VariantAlreadyExtracted {
             name: owned("Circle"),
@@ -195,6 +204,7 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
     let wiring = MissingWiringFix {
         similar: some("@app.GreeterComponent"),
         routing: Some(RoutingHint::Open),
+        statement: statement(),
     };
     let redirect = MissingRedirectWiringFix {
         similar: some("@ComputerComponent.Nil"),
@@ -202,12 +212,14 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             nil_key: true,
             variant: some("Empty"),
         },
+        statement: statement(),
     };
     let provider = NotAProviderFix {
         adapters: vec![Adapter {
             ty: owned("Promote<SayBye>"),
             import: None,
         }],
+        statement: entry_statement(),
         provides: vec![ProvidedComponent {
             provider_trait: owned("Farewell"),
             component: owned("FarewellComponent"),
@@ -257,6 +269,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                     routing: None,
                     ..wiring.clone()
                 },
+                MissingWiringFix {
+                    statement: None,
+                    ..wiring.clone()
+                },
             ]
             .map(|other| [Facts::Wiring(wiring.clone()), Facts::Wiring(other)])
             .into(),
@@ -276,6 +292,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
                     },
                     ..redirect.clone()
                 },
+                MissingRedirectWiringFix {
+                    statement: None,
+                    ..redirect.clone()
+                },
             ]
             .map(|other| [Facts::Redirect(redirect.clone()), Facts::Redirect(other)])
             .into(),
@@ -285,6 +305,10 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
             [
                 NotAProviderFix {
                     adapters: Vec::new(),
+                    ..provider.clone()
+                },
+                NotAProviderFix {
+                    statement: None,
                     ..provider.clone()
                 },
                 NotAProviderFix {
@@ -306,22 +330,28 @@ fn routes_that_differ_in_one_fact() -> Vec<(&'static str, Vec<[Facts; 2]>)> {
         (
             "CopiedFieldNotCopy",
             // The borrowed form follows from the field's type, so every route gives the same one.
-            [(false, Some(ReadSource::Context)), (true, None)]
-                .map(|(clone, source)| {
-                    let borrow = BorrowShape::Str;
-                    let all = CopiedFieldFix {
-                        borrow,
-                        clone: true,
-                        source: Some(ReadSource::Context),
-                    };
-                    let other = CopiedFieldFix {
-                        borrow,
-                        clone,
-                        source,
-                    };
-                    [Facts::Copied(all), Facts::Copied(other)]
-                })
-                .into(),
+            [
+                (false, Some(ReadSource::Context), read_as()),
+                (true, None, read_as()),
+                (true, Some(ReadSource::Context), None),
+            ]
+            .map(|(clone, source, other_type)| {
+                let borrow = BorrowShape::Str;
+                let all = CopiedFieldFix {
+                    borrow,
+                    clone: true,
+                    source: Some(ReadSource::Context),
+                    read_as: read_as(),
+                };
+                let other = CopiedFieldFix {
+                    borrow,
+                    clone,
+                    source,
+                    read_as: other_type,
+                };
+                [Facts::Copied(all), Facts::Copied(other)]
+            })
+            .into(),
         ),
         (
             "SourceWithoutErrorKind",
@@ -514,6 +544,7 @@ fn these_kinds_of_cause_get_no_help() {
     assert_eq!(
         kinds(&silent),
         [
+            "AbstractTypeBound",
             "FieldTypeMismatch",
             "FieldsAreOptional",
             "MissingDispatchEntry",
@@ -532,7 +563,7 @@ fn these_kinds_of_cause_get_no_help() {
 fn these_kinds_of_cause_share_a_headline() {
     let shared: Vec<Leaf> = every_leaf()
         .into_iter()
-        .filter(|leaf| shared_lead(leaf).is_some())
+        .filter(|leaf| !shared_leads(leaf).is_empty())
         .collect();
     assert_eq!(
         kinds(&shared),
@@ -550,18 +581,25 @@ fn these_kinds_of_cause_share_a_headline() {
 
 // Property: a type that is no provider lists its `help`s in one order: the component it provides,
 //   then the adapter, then what serves the slot in a core provider's place (assumed from the code).
+//   A `type` statement that serves takes the place of the adapter.
 #[test]
 fn a_non_provider_lists_its_helps_in_one_order() {
     let leaves = every_leaf();
     let leaf = leaves.iter().find(|leaf| kind(leaf) == "NotAProvider");
-    let helps = help_messages(leaf.expect("a kind of leaf"));
-    let starts = [
-        "`SayBye` provides",
-        "wire `Promote<SayBye>`",
-        "wire `UseFields`",
-    ];
-    assert_eq!(helps.len(), starts.len(), "{helps:?}");
-    for (help, start) in helps.iter().zip(starts) {
-        assert!(help.starts_with(start), "{helps:?}");
+    let with_statement = leaf.expect("a kind of leaf").clone();
+    let mut with_adapter = with_statement.clone();
+    if let Leaf::NotAProvider(cause) = &mut with_adapter {
+        cause.fix.statement = None;
+    }
+    for (leaf, second) in [
+        (with_adapter, "wire `Promote<SayBye>`"),
+        (with_statement, "import `"),
+    ] {
+        let helps = help_messages(&leaf);
+        let starts = ["`SayBye` provides", second, "wire `UseFields`"];
+        assert_eq!(helps.len(), starts.len(), "{helps:?}");
+        for (help, start) in helps.iter().zip(starts) {
+            assert!(help.starts_with(start), "{helps:?}");
+        }
     }
 }

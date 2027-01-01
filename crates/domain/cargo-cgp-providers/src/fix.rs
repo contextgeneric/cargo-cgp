@@ -2,6 +2,7 @@
 //! for their `help`s.
 
 use cargo_cgp_byte_range::ByteRange;
+use cargo_cgp_wiring::TypeStatement;
 
 /// What a [`NotAProvider`](crate::NotAProvider) is known by beside its identity: what a `help`
 /// names, and the impls that a report of their own may be on.
@@ -10,6 +11,9 @@ pub struct NotAProviderFix {
     /// The adapter types that make the wired type a provider of the slot's trait, each confirmed by
     /// the solver (`WithProvider<ReadName>` for a hand-written getter).
     pub adapters: Vec<Adapter>,
+    /// The `type` statement that serves in place of the entry, where CGP's `UseType` is the one
+    /// adapter and the entry has the plain key of an abstract type.
+    pub statement: Option<EntryStatement>,
     /// The other components the wired type is a provider of, each confirmed by the solver for the
     /// same context: the likely mix-up of a provider wired under the wrong key.
     pub provides: Vec<ProvidedComponent>,
@@ -32,6 +36,15 @@ pub struct Adapter {
     /// The path a `use` imports the adapter by, or `None` when the prelude exports it or no public
     /// path is found.
     pub import: Option<String>,
+}
+
+/// A `type` statement that binds what an entry wires as a provider.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct EntryStatement {
+    /// The statement, by the short name of the entry's key.
+    pub statement: TypeStatement,
+    /// The type that it binds, which the entry wires, e.g. `f64`.
+    pub ty: String,
 }
 
 /// A component a wired type provides.

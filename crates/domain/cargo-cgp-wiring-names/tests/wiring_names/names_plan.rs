@@ -4,9 +4,9 @@ use cargo_cgp_claim::Claim;
 use cargo_cgp_stage::{UnprovableContext, UnprovableRequirement};
 use cargo_cgp_wiring_names::{
     CgpImplProviderNotDeclared, ComponentNotImported, ComponentPrivate, EntryKey,
-    KeyNamesNoComponent, MisspelledKey, NameAction, NameSlot, OtherEntry, PathTypeNotDeclared,
-    PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, UnresolvedNameCandidate,
-    UnresolvedNamesPlan, UnresolvedWiringName,
+    KeyNamesNoComponent, MisspelledKey, MisspelledTypeName, NameAction, NameSlot, OtherEntry,
+    PathTypeNotDeclared, PlanUnresolvedNames as _, ProviderHeader, ProviderNotDeclared, ShortName,
+    TypeNotImported, UnresolvedNameCandidate, UnresolvedNamesPlan, UnresolvedWiringName,
 };
 
 use crate::wiring_names::names_cx::{At, GREETER, NamesCx, Trio, key, last, program};
@@ -334,6 +334,239 @@ fn each_entry_at_a_place_records_its_requirements_once() {
             plan(&cx, &[at, at]).overflow_requirements,
             expected,
             "`{written}`"
+        );
+    }
+}
+
+/// The component of `HasScalarType`, whose key has the short name [`SCALAR`].
+const SCALAR_TYPE: Trio = Trio {
+    consumer: "shop::HasScalarType",
+    provider_trait: "shop::ScalarTypeProvider",
+    marker: "shop::ScalarTypeProviderComponent",
+};
+
+/// The short name of the key of `HasScalarType`.
+const SCALAR: &str = "shop::scalar_type_provider::Scalar";
+
+/// The short name of the key of another abstract type `Scalar`.
+const OTHER_SCALAR: &str = "mall::scalar_type_provider::Scalar";
+
+/// A program with [`SCALAR_TYPE`], where `span` is the key of a `type` statement of `Person`, or a
+/// type in the path of one.
+fn statement(span: At, in_path: bool) -> NamesCx {
+    let slot = if in_path {
+        NameSlot::<NamesCx>::Inside {
+            key: key(None),
+            impl_did: "Person",
+            in_value: false,
+            whole_segment: true,
+        }
+    } else {
+        as_key()
+    };
+    NamesCx {
+        slots: vec![(span, slot)],
+        statement_keys: vec![span],
+        short_names_of_keys: vec![short_name(SCALAR, SCALAR_TYPE.marker)],
+        ..program(&[GREETER, SCALAR_TYPE])
+    }
+}
+
+/// The short name `alias` of the key `marker`.
+fn short_name(alias: &'static str, marker: &'static str) -> ShortName<NamesCx> {
+    ShortName::<NamesCx> { alias, marker }
+}
+
+/// The report on [`SCALAR`] as a name that is not in scope, and as the one that `name` misspells.
+fn scalar_reports(name: &str) -> [UnresolvedWiringName; 2] {
+    [
+        UnresolvedWiringName::TypeNotImported(TypeNotImported {
+            name: "Scalar".to_owned(),
+            path: format!("crate::{SCALAR}"),
+        }),
+        UnresolvedWiringName::MisspelledTypeName(MisspelledTypeName {
+            name: name.to_owned(),
+            similar: "Scalar".to_owned(),
+        }),
+    ]
+}
+
+/// The requirements that an unresolved statement for `Scalar` on `Person` leaves unprovable.
+fn scalar_requirements() -> Vec<UnprovableRequirement> {
+    [
+        "HasScalarType",
+        "CanUseComponent<ScalarTypeProviderComponent",
+    ]
+    .map(|required| UnprovableRequirement {
+        context: UnprovableContext::Exactly("Person".to_owned()),
+        required: required.to_owned(),
+    })
+    .to_vec()
+}
+
+// Property: the name in a statement is the one short name of that name to import, or the closest
+//   one misspelled, plain and in a path. A type of that name elsewhere changes nothing. Two short
+//   names of the name leave it to the compiler, and so does one that no path imports. A plain
+//   statement leaves the component of each short name that it can mean unprovable.
+#[test]
+fn a_name_in_a_statement_means_a_short_name() {
+    let [not_imported, misspelled] = scalar_reports("Scaler");
+    for (written, declared, short_names, unreachable, expected) in [
+        (
+            "Scalar",
+            vec![],
+            vec![SCALAR],
+            vec![],
+            Some((&not_imported, true)),
+        ),
+        (
+            "Scalar",
+            vec!["Scalar"],
+            vec![SCALAR],
+            vec![],
+            Some((&not_imported, true)),
+        ),
+        (
+            "Scaler",
+            vec![],
+            vec![SCALAR],
+            vec![],
+            Some((&misspelled, false)),
+        ),
+        (
+            "Scaler",
+            vec!["Scaler"],
+            vec![SCALAR],
+            vec![],
+            Some((&misspelled, false)),
+        ),
+        (
+            "Scalar",
+            vec!["Scalar"],
+            vec![SCALAR, OTHER_SCALAR],
+            vec![],
+            None,
+        ),
+        (
+            "Scalar",
+            vec!["Scalar"],
+            vec![SCALAR, OTHER_SCALAR],
+            vec![OTHER_SCALAR],
+            Some((&not_imported, true)),
+        ),
+        ("Scalar", vec!["Scalar"], vec![SCALAR], vec![SCALAR], None),
+        ("Zebra", vec!["Zebra"], vec![SCALAR], vec![], None),
+    ] {
+        for in_path in [false, true] {
+            let at = At(10, written);
+            let short_names = short_names.iter();
+            let cx = NamesCx {
+                declared: declared.clone(),
+                short_names_of_keys: short_names
+                    .map(|alias| short_name(alias, SCALAR_TYPE.marker))
+                    .collect(),
+                unreachable: unreachable.clone(),
+                ..statement(at, in_path)
+            };
+            let plan = plan(&cx, &[at]);
+            let found = plan.actions[0].is_some().then(|| mistake(&plan.actions[0]));
+            let case = format!("`{written}` in a path {in_path} without {unreachable:?}");
+            assert_eq!(found, expected, "{case}");
+            let is_meant = !in_path && written != "Zebra" && !unreachable.contains(&SCALAR);
+            let unprovable = if is_meant {
+                scalar_requirements()
+            } else {
+                vec![]
+            };
+            assert_eq!(plan.overflow_requirements, unprovable, "{case}");
+        }
+    }
+}
+
+// Property: the edit to a similar short name is offered exactly when that name is in scope and no
+//   other entry of the same type binds it. Beside such an entry, nothing is left unprovable.
+// Concern: beside the right statement, the edit would bind the type twice.
+#[test]
+fn a_misspelled_short_name_has_an_edit_where_it_can_be_bound() {
+    let at = At(10, "Scaler");
+    for (in_scope, other, offers_edit) in [
+        (true, OtherEntry::None, true),
+        (true, OtherEntry::ForSome, true),
+        (true, OtherEntry::ForSame, false),
+        (false, OtherEntry::None, false),
+    ] {
+        let mut cx = NamesCx {
+            other_entries: vec![("Person", SCALAR_TYPE.marker, other)],
+            ..statement(at, false)
+        };
+        if in_scope {
+            cx.scope.push((SCALAR, true));
+        }
+        let plan = plan(&cx, &[at]);
+        let case = format!("in scope {in_scope}, {other:?}");
+        let [_, misspelled] = scalar_reports("Scaler");
+        assert_eq!(
+            mistake(&plan.actions[0]),
+            (&misspelled, offers_edit),
+            "{case}"
+        );
+        let unprovable = if other == OtherEntry::ForSame {
+            vec![]
+        } else {
+            scalar_requirements()
+        };
+        assert_eq!(plan.overflow_requirements, unprovable, "{case}");
+    }
+}
+
+// Property: each statement with an unresolved short name is reported, plain or in a path, also
+//   after a path that reported the name.
+// Concern: two modules each need an import of their own, so a dropped repeat would hide a mistake.
+#[test]
+fn a_short_name_is_reported_in_each_statement() {
+    for (written, report) in [("Scalar", 0), ("Scaler", 1)] {
+        for in_path in [false, true] {
+            let (first, second) = (At(10, written), At(20, written));
+            let mut cx = statement(first, in_path);
+            cx.slots.extend(statement(second, in_path).slots);
+            cx.statement_keys.push(second);
+            let plan = plan(&cx, &[first, second]);
+            let expected = &scalar_reports(written)[report];
+            for action in &plan.actions {
+                assert_eq!(mistake(action).0, expected, "in a path {in_path}");
+            }
+        }
+    }
+    let (entry, in_statement) = (At(10, "Scaler"), At(20, "Scaler"));
+    let mut cx = statement(in_statement, true);
+    cx.slots.push((entry, in_path(false, true)));
+    let plan = plan(&cx, &[entry, in_statement]);
+    let undeclared = path_type("Scaler", true);
+    assert_eq!(mistake(&plan.actions[0]), (&undeclared, false));
+    let [_, misspelled] = scalar_reports("Scaler");
+    assert_eq!(mistake(&plan.actions[1]), (&misspelled, false));
+}
+
+// Property: a full key in a statement is a component, as in a `:` entry. A short name means nothing
+//   in such an entry, where the name is left to the compiler.
+#[test]
+fn a_short_name_counts_in_a_statement_alone() {
+    let at = At(10, "ScalarTypeProviderComponent");
+    let full_key = plan(&statement(at, false), &[at]);
+    let imported = not_imported(SCALAR_TYPE.marker);
+    assert_eq!(mistake(&full_key.actions[0]), (&imported, true));
+    for written in ["Scalar", "Scaler"] {
+        let at = At(10, written);
+        let entry = NamesCx {
+            statement_keys: vec![],
+            declared: vec!["Scalar"],
+            ..statement(at, false)
+        };
+        assert_eq!(plan(&entry, &[at]).actions, [None], "`{written}`");
+        let searches = entry.searches.borrow();
+        assert!(
+            !searches.contains(&"short names".to_owned()),
+            "{searches:?}"
         );
     }
 }

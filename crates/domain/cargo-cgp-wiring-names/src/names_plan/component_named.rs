@@ -7,9 +7,9 @@ use cargo_cgp_stage::{HasReshapeType, Suggestion};
 use cgp::prelude::*;
 
 use crate::{
-    CanFindKeyedConsumer, CanListComponents, Component, ComponentNotImported, HasComponentType,
-    HasNamesPlanType, HasNamesPlannerType, ImportFix, IsNameDeclared, NameAction, NamesPlanner,
-    PrivateComponent, UnresolvedWiringName,
+    COMPONENT_IMPORT_FIX_MESSAGE, CanFindKeyedConsumer, CanListComponents, Component,
+    ComponentNotImported, HasComponentType, HasNamesPlanType, HasNamesPlannerType, ImportFix,
+    IsNameDeclared, NameAction, NamesPlanner, PrivateComponent, UnresolvedWiringName,
 };
 
 /// The report on the one component named `name`, for a name in the wiring entry `impl_did`, at
@@ -61,11 +61,11 @@ pub fn plan_component_named(
         let mistake = UnresolvedWiringName::ComponentPrivate(private);
         return (!self.is_name_declared(planner, name)).then_some(NameAction::Reword(mistake));
     };
-    let not_imported = ComponentNotImported {
+    let message = COMPONENT_IMPORT_FIX_MESSAGE;
+    let fix: Option<Suggestion> = self.import_fix(impl_did, marker, &path, message, span);
+    let mistake = UnresolvedWiringName::ComponentNotImported(ComponentNotImported {
         component: name.to_owned(),
         path,
-    };
-    let fix: Option<Suggestion> = self.import_fix(impl_did, marker, &not_imported, span);
-    let mistake = UnresolvedWiringName::ComponentNotImported(not_imported);
+    });
     Some(Self::new_name_action(mistake, fix))
 }

@@ -82,6 +82,7 @@ fn causes_without_helps_keep_their_shared_headline() {
     let entry = Leaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix::default(),
     });
     for (leaves, headline) in [

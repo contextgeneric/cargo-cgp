@@ -6,21 +6,22 @@ use cargo_cgp_facts::{
     BoundPartsReaderComponent, CanPrintTy, ComponentKeyReader, ComponentKeyReaderComponent,
     DefIdTypeProviderComponent, FieldBound, FieldBoundReader, FieldBoundReaderComponent,
     HasBoundPartsType, HasDefIdType, HasFieldBoundType, HasObligationType, HasTraitRefType,
-    HasTyType, LocalTypeRecognizer, LocalTypeRecognizerComponent, MemberNamer,
-    MemberNamerComponent, ObligationTypeProviderComponent, OmittedLifetimeChecker,
+    HasTyType, ItemNamer, ItemNamerComponent, LocalTypeRecognizer, LocalTypeRecognizerComponent,
+    MemberNamer, MemberNamerComponent, ObligationTypeProviderComponent, OmittedLifetimeChecker,
     OmittedLifetimeCheckerComponent, OwnerImplFinder, OwnerImplFinderComponent, ProjectionResolver,
     ProjectionResolverComponent, ProviderContextReader, ProviderContextReaderComponent,
     SimilarFieldFinder, SimilarFieldFinderComponent, SymbolDecoder, SymbolDecoderComponent,
-    TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent, TyRenderer, TyRendererComponent,
-    TyTypeProviderComponent,
+    TraitNamer, TraitNamerComponent, TraitRefTypeProviderComponent, TyPrinter, TyPrinterComponent,
+    TyRenderer, TyRendererComponent, TyTypeProviderComponent,
 };
 use cargo_cgp_fields::{
     CanReadFieldType, CloneChecker, CloneCheckerComponent, CopiedTypeReader,
     CopiedTypeReaderComponent, DeclaredFieldFinder, DeclaredFieldFinderComponent,
     DerefTargetReader, DerefTargetReaderComponent, FieldOwnerFinder, FieldOwnerFinderComponent,
-    FieldTypeReader, FieldTypeReaderComponent, HasOwnedReadType, NamedFieldsRecognizer,
-    NamedFieldsRecognizerComponent, OwnedGetter, OwnedRead, OwnedReadReader,
-    OwnedReadReaderComponent, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,
+    FieldTypeReader, FieldTypeReaderComponent, HasOwnedReadType, HasRequiredAssocTypeType,
+    NamedFieldsRecognizer, NamedFieldsRecognizerComponent, OwnedGetter, OwnedRead, OwnedReadReader,
+    OwnedReadReaderComponent, RequiredAssocType, RequiredAssocTypeReader,
+    RequiredAssocTypeReaderComponent, RequiredFieldTypeReader, RequiredFieldTypeReaderComponent,
     TupleIndexNamer, TupleIndexNamerComponent,
 };
 use cgp::prelude::*;
@@ -79,6 +80,9 @@ pub struct TestFactCx {
     pub cloneable: Vec<TestTy>,
     /// The provider traits.
     pub provider_traits: Vec<&'static str>,
+    /// The associated types that an impl reads a field as: the trait of the impl, the field, and
+    /// the type.
+    pub read_as: Vec<(&'static str, TestTy, RequiredAssocType<TestFactCx>)>,
 }
 
 /// Answers each fact from the values above.
@@ -382,6 +386,43 @@ impl ProviderContextReader {
     }
 }
 
+#[cgp_impl(AnswerFromLists)]
+#[use_type(
+    HasDefIdType.{DefId = &'static str},
+    HasTyType.{Ty = TestTy},
+    HasTraitRefType.{TraitRef = TestBound},
+    HasRequiredAssocTypeType.{open RequiredAssocType},
+)]
+impl RequiredAssocTypeReader {
+    fn required_assoc_type(
+        &self,
+        #[implicit] read_as: &Vec<(&'static str, TestTy, RequiredAssocType)>,
+        parent: TraitRef,
+        read: TraitRef,
+    ) -> Option<RequiredAssocType> {
+        let mut read_as = read_as.iter();
+        read_as
+            .find(|(trait_name, tag, _)| *trait_name == parent.trait_name && *tag == read.arg)
+            .map(|(_, _, ty)| ty.clone())
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl ItemNamer {
+    fn item_name(&self, item: DefId) -> String {
+        item.to_owned()
+    }
+}
+
+#[cgp_impl(AnswerFromLists)]
+#[use_type(HasDefIdType.{DefId = &'static str})]
+impl TraitNamer {
+    fn trait_name(&self, trait_did: DefId) -> String {
+        trait_did.to_owned()
+    }
+}
+
 delegate_components! {
     TestFactCx {
         namespace DefaultNamespace;
@@ -406,6 +447,8 @@ delegate_components! {
             ProjectionResolverComponent,
             BorrowShapeReaderComponent,
             TyRendererComponent,
+            ItemNamerComponent,
+            TraitNamerComponent,
         ]: AnswerFromLists,
     }
 }

@@ -20,6 +20,16 @@ pub enum WiringLeaf {
     MissingDispatchEntry(MissingDispatchEntry),
 }
 
+/// An abstract type that a table does not bind, as a message names it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct UnboundType {
+    /// The type's name with the arguments of its key, such as `Scalar` or `Value<NameTag>`.
+    pub name: String,
+    /// The trait that declares the type, with the arguments that the lookup gives it, such as
+    /// `HasLabelType<u64>`.
+    pub trait_name: String,
+}
+
 /// A component the wiring needs but the context does not delegate at all: the
 /// `DelegateComponent<Marker>` bound has no impl, so no provider is chosen for it. Parallel
 /// to a genuinely missing field, but the fix is to wire the component rather than add a
@@ -32,6 +42,9 @@ pub struct MissingWiring {
     pub component: String,
     /// The context that must wire the component, e.g. `App`.
     pub owner: String,
+    /// The abstract type that the key binds, which a message names in place of the key. `None` for
+    /// any other component, and for a type that no `type` statement can bind here.
+    pub abstract_type: Option<UnboundType>,
     /// What a `help` names. It is not part of the leaf's identity.
     pub fix: MissingWiringFix,
 }
@@ -55,6 +68,9 @@ pub struct MissingDispatchEntry {
     /// The provider table that lacks the entry, e.g. `CommonProvider` or
     /// `ToTokioAsyncReadHandlers`.
     pub table: String,
+    /// The abstract type that the key binds, which a message names in place of the key. `None` for
+    /// any other key, and for the key of a type without a short name.
+    pub abstract_type: Option<UnboundType>,
 }
 
 /// A namespace redirect whose target path has no delegate entry in the context. A
@@ -74,6 +90,9 @@ pub struct MissingRedirectWiring {
     /// The context the lookup is forwarded inside, e.g. `MockApp`: the table that carries no
     /// delegate entry for the path.
     pub context: String,
+    /// The abstract type that the path leads to, which a message names in place of the path. `None`
+    /// for any other path, and for a type that no `type` statement can bind here.
+    pub abstract_type: Option<UnboundType>,
     /// What a `help` names. It is not part of the leaf's identity.
     pub fix: MissingRedirectWiringFix,
 }

@@ -210,7 +210,7 @@ fn path_cons<'hir>(
 }
 
 /// The key `ty` of an entry, with what it names.
-fn entry_key<'tcx>(ty: &rustc_hir::Ty<'_>) -> EntryKey<RustcFactTypes<'tcx>> {
+pub fn entry_key<'tcx>(ty: &rustc_hir::Ty<'_>) -> EntryKey<RustcFactTypes<'tcx>> {
     // A bare trait in a type position lowers to a trait object, or to a path in an edition that
     // still accepts one.
     let res = match ty.kind {

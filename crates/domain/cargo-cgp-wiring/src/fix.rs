@@ -13,6 +13,10 @@ pub struct MissingWiringFix {
     /// The statement the context's wiring lacks when no lookup reaches the entries it wires for the
     /// component ([`routing_hint`](fn@crate::routing_hint)).
     pub routing: Option<RoutingHint>,
+    /// The `type` statement that binds the abstract type whose key is missing, in place of an
+    /// entry. `None` where the cause names no abstract type, and where two routes to the cause
+    /// disagree on the statement.
+    pub statement: Option<TypeStatement>,
 }
 
 /// What a `help` names for a [`MissingRedirectWiring`](crate::MissingRedirectWiring). It is carried
@@ -24,6 +28,20 @@ pub struct MissingRedirectWiringFix {
     pub similar: Option<String>,
     /// The fieldless variant whose `Nil` payload a dispatch step looks up at the path.
     pub nil_payload: NilPayloadFix,
+    /// The `type` statement that binds the abstract type whose key is missing, in place of an
+    /// entry. `None` where the cause names no abstract type, and where two routes to the cause
+    /// disagree on the statement.
+    pub statement: Option<TypeStatement>,
+}
+
+/// The `type` statement that binds an abstract type in a table, without the type that it binds.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TypeStatement {
+    /// What stands between `type` and `=`: the short name of the key with its arguments, or a path
+    /// that leads to it, such as `@app.types.Unit`.
+    pub key: String,
+    /// The path that imports the short name, or `None` where `key` resolves already.
+    pub import: Option<String>,
 }
 
 /// The fieldless variant whose payload a dispatch step looks up at a missing redirect path that

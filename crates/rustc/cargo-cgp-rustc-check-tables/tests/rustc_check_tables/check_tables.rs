@@ -5,7 +5,8 @@
 
 use cargo_cgp_check_tables::{
     CanFindCheckImpls as _, CanListPassingParams as _, CanReadCheckImpl as _,
-    CanRecognizeParameterizedComponent as _, CanRecognizeRepeatedWiring as _, CheckForm, CheckImpl,
+    CanRecognizeParameterizedComponent as _, CanRecognizeRepeatedWiring as _,
+    CanRecognizeUnitParams as _, CanRecognizeWiredCheck as _, CheckForm, CheckImpl,
 };
 use cargo_cgp_facts::{CanPrintTyByOwnName as _, CanReadSourceText as _};
 use cargo_cgp_rustc_check_impls::impl_self_ty_span;
@@ -166,6 +167,114 @@ fn a_component_takes_the_parameters_of_its_trait() {
             assert_eq!(cx.takes_params(ty), expected, "`{key}`");
         });
     }
+}
+
+// Property: `()` can be the parameters of a component without any, and of one with a single type
+//   parameter, whatever its bounds. It cannot be two parameters, a lifetime, a lifetime beside a
+//   type, or a parameter that the key fixes to another type. A type that is no key accepts it.
+// Concern: the key of a component can hold its parameter, which a check over a generic context
+//   leaves open.
+// Handled: an open parameter stands for a type of its own, and not for `()`.
+#[test]
+fn a_component_accepts_unit_parameters_by_their_form() {
+    let items = "#[cgp_component(Greeter)]\n\
+                 pub trait CanGreet { fn greet(&self); }\n\
+                 #[cgp_component(Shower)]\n\
+                 pub trait CanShow<T: Clone> { fn show(&self, value: &T); }\n\
+                 #[cgp_component(Joiner)]\n\
+                 pub trait CanJoin<A, B> { fn join(&self, a: &A, b: &B); }\n\
+                 #[cgp_component(Reader)]\n\
+                 pub trait CanRead<'a> { fn read(&self, text: &'a str); }\n\
+                 #[cgp_component(Parser)]\n\
+                 pub trait CanParse<'a, T> { fn parse(&self, text: &'a str) -> T; }\n\
+                 #[cgp_component { name: KeyedComponent<I>, provider: Keyed }]\n\
+                 pub trait CanKey<I> { fn key(&self, value: &I); }\n\
+                 #[cgp_type]\n\
+                 pub trait HasPairType<A, B> { type Pair; }";
+    for (key, expected) in [
+        ("GreeterComponent", true),
+        ("ShowerComponent", true),
+        ("JoinerComponent", false),
+        ("PairTypeProviderComponent", false),
+        ("ReaderComponent", false),
+        ("ParserComponent", false),
+        ("KeyedComponent<()>", true),
+        ("KeyedComponent<u8>", false),
+        ("u8", true),
+    ] {
+        with_subject(items, &format!("Subject = {key}"), |cx, ty, _| {
+            assert_eq!(cx.accepts_unit_params(ty), expected, "`{key}`");
+        });
+    }
+    with_subject(items, "Subject<T> = KeyedComponent<T>", |cx, ty, _| {
+        assert!(!cx.accepts_unit_params(ty), "an open parameter of the key");
+    });
+}
+
+// Property: a check is wired when its context has an entry for the component: a plain one, one
+//   under a bound that the check declares, the redirect of an `open` statement, or that of a joined
+//   namespace. An entry of another context or for another component is none, and neither is an impl
+//   of the consumer trait.
+// Reaches: `with_resolved_tcx` runs the check on programs whose checks fail.
+#[test]
+fn a_check_is_wired_by_an_entry_of_its_context() {
+    let program = format!(
+        "use cgp::prelude::*;\n{SHOWER}\
+         #[cgp_component(Greeter)]\n\
+         #[prefix(@app in DefaultNamespace)]\n\
+         pub trait CanGreet {{ fn greet(&self); }}\n\
+         pub struct App;\n\
+         pub struct Mall;\n\
+         pub struct Shop<T>(pub T);\n"
+    );
+    for (wiring, context, component, expected) in [
+        ("App { ShowerComponent: ShowSome }", "App", "Shower", true),
+        ("App { open ShowerComponent; }", "App", "Shower", true),
+        (
+            "App { namespace DefaultNamespace; }",
+            "App",
+            "Greeter",
+            true,
+        ),
+        (
+            "App { namespace DefaultNamespace; }",
+            "App",
+            "Shower",
+            false,
+        ),
+        (
+            "<T: Clone> Shop<T> { ShowerComponent: ShowSome }",
+            "<T: Clone> Shop<T>",
+            "Shower",
+            true,
+        ),
+        (
+            "<T: Clone> Shop<T> { ShowerComponent: ShowSome }",
+            "<T> Shop<T>",
+            "Shower",
+            false,
+        ),
+        ("Mall { ShowerComponent: ShowSome }", "App", "Shower", false),
+        ("App { GreeterComponent: ShowSome }", "App", "Shower", false),
+    ] {
+        let source = format!(
+            "{program}delegate_components! {{ {wiring} }}\n\
+             check_components! {{ #[check_trait(CheckIt)] {context} {{ {component}Component }} }}"
+        );
+        with_resolved_tcx(&source, |tcx| {
+            let cx = ReaderCx { tcx };
+            let check = check_of(cx, "CheckIt");
+            assert_eq!(cx.is_wired(&check), expected, "`{wiring}` for `{context}`");
+        });
+    }
+    let by_hand = format!(
+        "{program}impl CanShow<u8> for App {{ fn show(&self, _value: &u8) {{}} }}\n\
+         check_components! {{ App {{ ShowerComponent }} }}"
+    );
+    with_resolved_tcx(&by_hand, |tcx| {
+        let cx = ReaderCx { tcx };
+        assert!(!cx.is_wired(&check_of(cx, "__CheckApp")), "an impl by hand");
+    });
 }
 
 /// Check the parameters at which the one check of a program with `items` and `table` would pass.

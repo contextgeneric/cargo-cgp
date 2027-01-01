@@ -2,7 +2,7 @@
 
 use cargo_cgp_providers::{
     Adapter, CanDecideCoreProviderHint as _, CanFindProvidedComponents as _,
-    CanFindWrappingAdapters as _, ProvidedComponent,
+    CanFindWrappingAdapters as _, CanReadAdapters as _, ProvidedComponent,
 };
 use rustc_middle::ty;
 use rustc_middle::ty::print::with_forced_trimmed_paths;
@@ -115,6 +115,27 @@ fn an_adapter_is_confirmed_for_the_wired_type() {
 #[test]
 fn a_type_is_no_adapter_of_itself() {
     check_adapters("Greeter", "Nest<u8>, App", &[]);
+}
+
+// Property: `UseType` is told by its definition, among the adapters of an abstract type with a
+//   bound. A type of the program with its name is another one, and so is CGP's `WithProvider`.
+#[test]
+fn use_type_is_told_by_its_definition() {
+    let items = "use core::marker::PhantomData;
+        #[cgp_type] pub trait HasUnitType { type Unit: Copy; }
+        pub mod own { pub struct UseType<T>(pub core::marker::PhantomData<T>); }
+        #[cgp_impl(own::UseType<T>)]
+        impl<T: Copy> UnitTypeProvider { type Unit = T; }
+        pub struct Marker(pub PhantomData<u8>);";
+    with_subject(items, "Subject = Marker", |cx, _, _| {
+        let adapters = cx.adapters_to(trait_named(cx.tcx, "UnitTypeProvider"));
+        let mut told: Vec<(bool, bool)> = adapters
+            .into_iter()
+            .map(|adapter| (adapter.is_local(), cx.is_use_type(adapter)))
+            .collect();
+        told.sort_unstable();
+        assert_eq!(told, [(false, false), (false, true), (true, false)]);
+    });
 }
 
 // Property: at most three adapters are named, in the order of their impls, and each once, however

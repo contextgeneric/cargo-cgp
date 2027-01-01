@@ -96,6 +96,7 @@ fn mixed_causes_get_one_help_per_kind_in_cause_order() {
         app_cause(Leaf::MissingWiring(MissingWiring {
             component: "FooComponent".to_owned(),
             owner: "App".to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix::default(),
         })),
         app_cause(typed_missing_field("name", "App", Some("String"))),
@@ -148,6 +149,7 @@ fn a_near_miss_is_named_before_the_fix() {
     let path = Leaf::MissingRedirectWiring(MissingRedirectWiring {
         path: "@app.GreeterComponent".to_owned(),
         context: "App".to_owned(),
+        abstract_type: None,
         fix: MissingRedirectWiringFix {
             similar: Some("@App.GreeterComponent".to_owned()),
             ..MissingRedirectWiringFix::default()
@@ -156,6 +158,7 @@ fn a_near_miss_is_named_before_the_fix() {
     let wiring = Leaf::MissingWiring(MissingWiring {
         component: "GreeterComponent".to_owned(),
         owner: "App".to_owned(),
+        abstract_type: None,
         fix: MissingWiringFix {
             similar: Some("@app.GreeterComponent".to_owned()),
             ..MissingWiringFix::default()
@@ -335,6 +338,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix {
                 similar: near(similar),
                 ..MissingWiringFix::default()
@@ -345,6 +349,7 @@ fn routes_that_disagree_on_a_fix_drop_its_help() {
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@app.Greeter&".to_owned(),
             context: "App".to_owned(),
+            abstract_type: None,
             fix: MissingRedirectWiringFix {
                 similar: near(similar),
                 ..MissingRedirectWiringFix::default()
@@ -419,6 +424,7 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         Leaf::MissingWiring(MissingWiring {
             component: "GreeterComponent".to_owned(),
             owner: "App".to_owned(),
+            abstract_type: None,
             fix: MissingWiringFix {
                 routing: hint,
                 ..MissingWiringFix::default()
@@ -430,12 +436,14 @@ fn routes_that_disagree_keep_only_the_help_that_needs_no_agreement() {
         Leaf::MissingRedirectWiring(MissingRedirectWiring {
             path: "@ComputerComponent.&Area.Shape".to_owned(),
             context: "App".to_owned(),
+            abstract_type: None,
             fix: MissingRedirectWiringFix {
                 similar: Some("@ComputerComponent.Shape".to_owned()),
                 nil_payload: NilPayloadFix {
                     nil_key: true,
                     variant: variant.map(str::to_owned),
                 },
+                statement: None,
             },
         })
     };

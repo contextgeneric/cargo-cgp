@@ -1,0 +1,7 @@
+error[E0277]: [CGP-E063] `GreeterComponent` is the component of `CanGreet`, which is not an abstract type
+  --> src/main.rs:26:14
+   |
+26 |         type GreeterComponent = GreetHello;
+   |              ^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0277`.

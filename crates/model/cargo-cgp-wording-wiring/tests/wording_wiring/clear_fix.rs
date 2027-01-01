@@ -10,17 +10,17 @@ use cargo_cgp_data::{
 use cargo_cgp_dispatch::{PayloadFix, PayloadWithoutTrait};
 use cargo_cgp_errors::{ErrorKindFix, ErrorRoute, FormatTrait, SourceWithoutErrorKind};
 use cargo_cgp_fields::{
-    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadSource,
+    CopiedFieldFix, CopiedFieldNotCopy, Field, FieldFix, FieldIssue, ReadAs, ReadSource,
 };
 use cargo_cgp_leaf::Leaf;
 use cargo_cgp_partial::PartialKind;
 use cargo_cgp_providers::{
-    Adapter, CoreProviderHint, NotAProvider, NotAProviderFix, ProvidedComponent,
+    Adapter, CoreProviderHint, EntryStatement, NotAProvider, NotAProviderFix, ProvidedComponent,
     WiringWithoutProviderFor,
 };
 use cargo_cgp_wiring::{
     MissingRedirectWiring, MissingRedirectWiringFix, MissingWiring, MissingWiringFix,
-    NilPayloadFix, RoutingHint,
+    NilPayloadFix, RoutingHint, TypeStatement,
 };
 
 use super::support::{cause_code, describe_cause, identity};
@@ -36,6 +36,31 @@ fn owned(text: &str) -> String {
 
 fn some(text: &str) -> Option<String> {
     Some(text.to_owned())
+}
+
+/// The abstract type `Scalar` of `App`.
+pub fn read_as() -> Option<ReadAs> {
+    Some(ReadAs {
+        name: owned("Scalar"),
+        trait_name: owned("HasScalarType"),
+        context: owned("App"),
+    })
+}
+
+/// The statement that binds `Scalar` in place of an entry.
+pub fn entry_statement() -> Option<EntryStatement> {
+    Some(EntryStatement {
+        statement: statement()?,
+        ty: owned("f64"),
+    })
+}
+
+/// The statement that binds `Scalar`.
+pub fn statement() -> Option<TypeStatement> {
+    Some(TypeStatement {
+        key: owned("Scalar"),
+        import: some("crate::scalar_type_provider::Scalar"),
+    })
 }
 
 /// The two steps that set `port`, before `finalize_build`.
@@ -82,12 +107,14 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 Leaf::MissingWiring(MissingWiring {
                     component: owned("GreeterComponent"),
                     owner: owned("App"),
+                    abstract_type: None,
                     fix,
                 })
             },
             MissingWiringFix {
                 similar: some("@app.GreeterComponent"),
                 routing: Some(RoutingHint::Open),
+                statement: statement(),
             },
         ),
         with_and_without(
@@ -103,6 +130,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     ty: owned("Promote<SayBye>"),
                     import: None,
                 }],
+                statement: entry_statement(),
                 provides: vec![ProvidedComponent {
                     provider_trait: owned("Farewell"),
                     component: owned("FarewellComponent"),
@@ -126,6 +154,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 Leaf::MissingRedirectWiring(MissingRedirectWiring {
                     path: owned("@ComputerComponent.Area.Nil"),
                     context: owned("App"),
+                    abstract_type: None,
                     fix,
                 })
             },
@@ -135,6 +164,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                     nil_key: true,
                     variant: some("Empty"),
                 },
+                statement: statement(),
             },
         ),
         with_and_without(
@@ -226,6 +256,7 @@ pub fn leaves_with_facts() -> Vec<(Leaf, Leaf)> {
                 borrow: BorrowShape::Str,
                 clone: true,
                 source: Some(ReadSource::Context),
+                read_as: read_as(),
             },
         ),
         with_and_without(

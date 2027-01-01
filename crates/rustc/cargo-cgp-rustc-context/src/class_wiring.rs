@@ -11,7 +11,8 @@ use cargo_cgp_body_mistakes::{
 use cargo_cgp_builder_mistakes::{CompositeImplRecognizerComponent, OutputBoundListerComponent};
 use cargo_cgp_check_tables::{
     CheckImplFinderComponent, CheckImplReaderComponent, ParameterizedComponentRecognizerComponent,
-    PassingParamsListerComponent, RepeatedWiringRecognizerComponent,
+    PassingParamsListerComponent, RepeatedWiringRecognizerComponent, UnitParamsRecognizerComponent,
+    WiredCheckRecognizerComponent,
 };
 use cargo_cgp_dispatch_overlaps::{
     AutoDispatchImplRecognizerComponent, BuiltInTypeRecognizerComponent,
@@ -19,7 +20,7 @@ use cargo_cgp_dispatch_overlaps::{
 use cargo_cgp_entry_generics::{
     EntryTraitReaderComponent, ImplParamListerComponent, NamedParamListerComponent,
     OwnNameNamespaceDescriberComponent, ParamBoundListerComponent, ParamImplListerComponent,
-    ParamReplacerComponent,
+    ParamReplacerComponent, StatementTypeReaderComponent,
 };
 use cargo_cgp_facts::MisusedDependencyRecognizerComponent;
 use cargo_cgp_getters::{
@@ -71,6 +72,7 @@ use cargo_cgp_wiring_names::{
     MarkedKeyReaderComponent, NameSlotListerComponent, NamedDefinitionFinderComponent,
     OtherEntryFinderComponent, ParamNameListerComponent, ProviderHeaderFinderComponent,
     ProviderNameListerComponent, RequirementPrinterComponent, ScopeReaderComponent,
+    ShortNameListerComponent, StatementKeyListerComponent, StatementKeyRecognizerComponent,
     UnresolvedWiringName, UsePlaceFinderComponent, WrittenKeyReaderComponent,
 };
 use cgp::prelude::*;
@@ -108,6 +110,8 @@ check_components! {
         MacroCallComparerComponent,
         CheckImplFinderComponent,
         ParameterizedComponentRecognizerComponent,
+        UnitParamsRecognizerComponent,
+        WiredCheckRecognizerComponent,
         PassingParamsListerComponent,
         CheckImplReaderComponent,
         RepeatedWiringRecognizerComponent,
@@ -117,8 +121,12 @@ check_components! {
         NamedParamListerComponent,
         ParamReplacerComponent,
         EntryTraitReaderComponent,
+        StatementTypeReaderComponent,
         OwnNameNamespaceDescriberComponent,
         NameSlotListerComponent,
+        StatementKeyListerComponent,
+        StatementKeyRecognizerComponent,
+        ShortNameListerComponent,
         WrittenKeyReaderComponent,
         OtherEntryFinderComponent,
         ProviderHeaderFinderComponent,

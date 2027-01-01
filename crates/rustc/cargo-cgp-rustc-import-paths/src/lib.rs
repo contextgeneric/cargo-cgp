@@ -12,8 +12,12 @@ extern crate rustc_span;
 
 mod import_path;
 mod name_in_module;
+mod short_names;
 
 pub use import_path::{
     SearchModules, has_one_import_path, hiding_crate, import_path, public_dependency_path,
 };
-pub use name_in_module::{ReadModuleNames, ReadScopesAround, is_in_scope_as, name_in_module};
+pub use name_in_module::{
+    ReadModuleNames, ReadScopesAround, is_in_scope_as, is_name_taken, name_in_module,
+};
+pub use short_names::{SearchShortNames, short_names_called};

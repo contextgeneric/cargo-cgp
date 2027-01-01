@@ -1,0 +1,23 @@
+error[E0425]: [CGP-E041] the component `ScalarTypeProviderComponent` is not in scope
+  --> src/main.rs:38:13
+   |
+38 |             ScalarTypeProviderComponent: UseType<f64>,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+32 +     use crate::types::ScalarTypeProviderComponent;
+   |
+
+error[E0425]: [CGP-E041] the component `ScalarTypeProviderComponent` is not in scope
+  --> src/main.rs:49:10
+   |
+49 |     impl ScalarTypeProvider {
+   |          ^^^^^^^^^^^^^^^^^^
+   |
+help: import the component
+   |
+44 +     use crate::types::ScalarTypeProviderComponent;
+   |
+
+For more information about this error, try `rustc --explain E0425`.
