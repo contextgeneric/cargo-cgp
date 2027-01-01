@@ -29,6 +29,8 @@ cargo-cgp-rustc-spine = { workspace = true }
 cargo-cgp-rustc-walk = { workspace = true }
 cargo-cgp-rustc-wired-types = { workspace = true }
 cargo-cgp-rustc-wiring-entries = { workspace = true }
+cargo-cgp-signals = { workspace = true }
+cargo-cgp-syntax = { workspace = true }
 
 [dev-dependencies]
 cargo-cgp-bounds = { workspace = true }

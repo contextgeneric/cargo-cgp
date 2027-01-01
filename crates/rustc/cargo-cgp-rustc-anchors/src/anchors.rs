@@ -30,6 +30,9 @@ pub struct AnchorInput<'d> {
     /// The diagnostic's main message. The `#[check_providers]` anchor reads it to tell apart the
     /// entries that share one caret, which rustc's message names one component at a time.
     pub message: Option<&'d str>,
+    /// Every text of the diagnostic: the main message, and those of its labels, its notes, and its
+    /// helps. The use-site anchors read there which type has to implement a trait.
+    pub texts: Vec<&'d str>,
     /// Whether the diagnostic's main message states no unmet obligation: a "no method named"
     /// `E0599`, which the data-call and the dispatch-call anchors alone read, or an `E0308` on a
     /// call's argument, which the data-call anchor alone reads.

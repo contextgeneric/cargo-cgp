@@ -87,6 +87,7 @@ fn the_first_open_anchor_that_resolves_decides_and_ends_the_list() {
                 primary_spans: &[],
                 spans: Vec::new(),
                 message: Some(&message),
+                texts: Vec::new(),
                 data_call_only: false,
             },
         );

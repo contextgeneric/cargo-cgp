@@ -1,13 +1,14 @@
-error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `Server`
-  --> src/main.rs:52:15
+error[E0277]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:51:15
    |
-52 |     greet_all(server.app())
+51 |     greet_all(server.app())
    |               ^^^^^^^^^^^^
    |
-   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `Server`
+   = note: root cause: [CGP-E110] missing field `name` on `App`
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanGreet` for `Server`
-             └─ [CGP-E113] missing wiring for `GreeterComponent` on `Server`
-   = help: wire `GreeterComponent` to a provider in the wiring of `Server`
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetHello`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add the field `name` to `App`
 
 For more information about this error, try `rustc --explain E0277`.

@@ -27,9 +27,9 @@ pub fn receiver_context<'tcx>(tcx: TyCtxt<'tcx>, expr: &Expr<'tcx>) -> Option<Ty
 /// failure whose context is *not* on any struct-definition span but is the **value whose type
 /// fails**: the argument of a call bounded on a trait (`greet_all(app)`), where the context
 /// comes from `app`'s binding rather than from a span on `App`'s definition.
-/// Every expression whose ADT `receiver_context` reads contributes, innermost first. The caller
-/// filters them to local ADTs, gates each on actually failing the trait, and takes the first that
-/// resolves.
+/// Every expression whose ADT `receiver_context` reads contributes, innermost first. Some only
+/// stand beside the failing value, as `server` in `greet_all(&server.app)`. The caller therefore
+/// keeps the local ADTs that the error says need the trait, and takes the first that resolves.
 pub fn contexts_at_spans<'tcx>(tcx: TyCtxt<'tcx>, spans: &[Span]) -> Vec<Ty<'tcx>> {
     let mut exprs: Vec<_> = local_body_exprs(tcx)
         .filter(|expr| spans.iter().any(|span| span.overlaps(expr.span)))

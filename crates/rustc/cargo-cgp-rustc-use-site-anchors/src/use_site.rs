@@ -64,7 +64,7 @@ impl<'tcx> AnchorResolver {
                 } else {
                     called.contains(&consumer_did)
                 };
-                if !is_named {
+                if !is_named || !named.is_required_of(tcx, consumer_did, context) {
                     continue;
                 }
                 let Some(top) = consumer_obligation(tcx, context, consumer_did, params) else {

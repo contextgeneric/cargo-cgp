@@ -29,6 +29,7 @@ let input = |code: ErrCode, data_call_only| AnchorInput {
     primary_spans: &[],
     spans: Vec::new(),
     message: None,
+    texts: Vec::new(),
     data_call_only,
 };
 let method_call = input(codes::E0599, false);
@@ -47,6 +48,11 @@ that its entry does not give. `UseSiteConsumer` tries the component traits of th
 places name, and `UseSiteBlanketTrait` the other traits with a blanket impl, such as that of a
 `#[cgp_fn]`. For a method call, the last one also asks that the method is the trait's own. Both
 leave out a trait with parameters, since the places do not say what they are.
+
+Where the error marks a value, these two also take the value's type for the context. The text of the
+error decides which type counts for all three, as the note ``required for `App` to implement
+`CanGreet` `` does. Almost every other type lacks the trait too, and the error can also mark one of
+those, such as a struct that only holds the value.
 
 All three guess, since the places do not say which requirement the code needs. They only take one
 that does not hold and that something at the failure names. The first condition alone is not enough,

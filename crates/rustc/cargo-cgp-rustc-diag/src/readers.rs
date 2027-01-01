@@ -26,6 +26,14 @@ pub fn child_texts(diag: &DiagInner) -> Vec<&str> {
         .collect()
 }
 
+/// Every text of `diag`: the main message, and those of its labels, notes, and helps.
+pub fn diagnostic_texts(diag: &DiagInner) -> Vec<&str> {
+    let labels = diag.span.span_labels_raw().iter();
+    let labels = labels.filter_map(|(_, label)| label.as_str());
+    let message = main_message_text(diag).into_iter();
+    message.chain(labels).chain(child_texts(diag)).collect()
+}
+
 /// Map a diagnostic's `rustc` error code to the rustc-free [`DiagKind`] the diagnosis planner
 /// keys on: `E0271` is a field-type mismatch, `E0599` a consumer-method call, and everything else
 /// (chiefly `E0277`) a plain check/bound failure.

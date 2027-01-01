@@ -16,9 +16,9 @@ use cargo_cgp_providers::NotAProvider;
 use cargo_cgp_rewrite::{RewriteMessage, RewriteRequiredFor};
 use cargo_cgp_rustc_anchors::{AnchorInput, CanResolveFailure};
 use cargo_cgp_rustc_diag::{
-    child_texts, diag_kind, diagnostic_spans, drop_associated_syntax_advice, is_no_matching_item,
-    is_question_mark_cascade, main_message_text, mentions_wiring, rewrite_messages,
-    strip_method_probe_advice, subdiag,
+    child_texts, diag_kind, diagnostic_spans, diagnostic_texts, drop_associated_syntax_advice,
+    is_no_matching_item, is_question_mark_cascade, main_message_text, mentions_wiring,
+    rewrite_messages, strip_method_probe_advice, subdiag,
 };
 use cargo_cgp_rustc_method_calls::CanFindLeftOutContext;
 use cargo_cgp_rustc_overflow::CanExplainOverflow;
@@ -223,6 +223,7 @@ pub fn try_resolve(
         primary_spans: diag.span.primary_spans(),
         spans: diagnostic_spans(diag),
         message: main_message_text(diag),
+        texts: diagnostic_texts(diag),
         data_call_only,
     };
     let (resolved, at_call) = cx?.resolve_failure(&input)?;

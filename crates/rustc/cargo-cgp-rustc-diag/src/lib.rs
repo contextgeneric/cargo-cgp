@@ -22,7 +22,7 @@ pub use children::{
     retain_suggestions, strip_method_probe_advice, subdiag,
 };
 pub use readers::{
-    adds_no_child_text, adds_no_help_text, child_texts, diag_kind, diag_mentions,
+    adds_no_child_text, adds_no_help_text, child_texts, diag_kind, diag_mentions, diagnostic_texts,
     is_no_matching_item, is_question_mark_cascade, main_message_text, mentions_wiring,
     message_signature, primary_labels,
 };

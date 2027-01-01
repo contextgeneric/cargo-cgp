@@ -55,6 +55,7 @@ let input = AnchorInput {
     primary_spans: &[],
     spans: Vec::new(),
     message: Some("App"),
+    texts: Vec::new(),
     data_call_only: false,
 };
 let found = GatedAnchors::<Product![ReadMessage]>::resolve_failure(&(), &input);

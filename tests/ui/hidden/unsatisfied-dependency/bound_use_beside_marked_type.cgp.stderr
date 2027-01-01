@@ -6,27 +6,22 @@ error[E0277]: `Parcel` doesn't implement `std::fmt::Display`
    |     |
    |     required by a bound introduced by this call
    |
-   = note: root cause: [CGP-E113] missing wiring for `DescriberComponent` on `Parcel`
+   = note: root cause: [CGP-E117] the trait bound `Parcel: std::fmt::Display` is not satisfied
            this is required through the dependency chain:
-             [CGP-E101] consumer trait impl `CanDescribe` for `Parcel`
-             └─ [CGP-E113] missing wiring for `DescriberComponent` on `Parcel`
-   = help: wire `DescriberComponent` to a provider in the wiring of `Parcel`
+             [CGP-E101] consumer trait impl `CanDescribe` for context `App`
+             └─ [CGP-E102] provider trait impl `Describer` with context `App` for provider `DescribeItem`
+               └─ [CGP-E117] the trait bound `Parcel: std::fmt::Display` is not satisfied
 
-error[E0599]: [CGP-E003] the trait `PrintItem` is not implemented for `Parcel`: 2 root causes
+error[E0599]: [CGP-E003] the trait bound `Parcel: std::fmt::Display` is not satisfied
   --> src/main.rs:73:16
    |
 73 |     server.app.print_item();
    |                ^^^^^^^^^^
    |
-   = note: root causes:
-             - [CGP-E110] missing field `item` on `Parcel`
-             - [CGP-E113] the abstract type `Item` of `HasItemType` is not bound on `Parcel`
+   = note: root cause: [CGP-E117] the trait bound `Parcel: std::fmt::Display` is not satisfied
            this is required through the dependency chain:
-             [CGP-E104] trait impl `PrintItem` for `Parcel`
-             ├─ [CGP-E110] missing field `item` on `Parcel`
-             └─ [CGP-E101] consumer trait impl `HasItemType` for `Parcel`
-               └─ [CGP-E113] the abstract type `Item` of `HasItemType` is not bound on `Parcel`
-   = help: import `crate::item_type_provider::Item`, and write `type Item = ..;` in the wiring of `Parcel`, before its entries
+             [CGP-E104] trait impl `PrintItem` for `App`
+             └─ [CGP-E117] the trait bound `Parcel: std::fmt::Display` is not satisfied
 
 Some errors have detailed explanations: E0277, E0599.
 For more information about an error, try `rustc --explain E0277`.

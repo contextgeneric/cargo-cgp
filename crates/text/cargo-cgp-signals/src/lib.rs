@@ -17,5 +17,5 @@ pub use phrasings::{
     mentions_wiring_text,
 };
 pub use trait_bound::{
-    ParsedTraitBound, parse_trait_bound, required_impl_in_text, unmet_bound_in_text,
+    ParsedTraitBound, parse_trait_bound, quoted_bounds, required_impl_in_text, unmet_bound_in_text,
 };

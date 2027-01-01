@@ -6,8 +6,8 @@
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: hidden
-//@codes: CGP-E003 CGP-E101 CGP-E104 CGP-E110 CGP-E113
+//@quality: acceptable
+//@codes: CGP-E003 CGP-E101 CGP-E102 CGP-E104 CGP-E117
 
 use core::fmt::Display;
 

@@ -1,8 +1,8 @@
 #![feature(prelude_import)]
 //! A builder step called through its trait path, on a builder that another struct holds.
 //!
-//! The step reads `config`, which the builder in `Setup` does not have yet. `Setup` itself is no
-//! builder. Today the output blames it all the same, and says that the step cannot run on `Setup`.
+//! The step reads `config`, which the builder in `Setup` does not have yet. rustc's two errors
+//! stay. Both name `config`, on the partial record and not on `Setup`, which only holds it.
 //!
 //! CGP error class: extensible data (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/data/extensible-data.md).
 extern crate std;

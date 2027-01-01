@@ -1,12 +1,13 @@
 //! A call with a failing bound inside the call of another function.
 //!
-//! `App` lacks the field `name` that its provider reads. `Page` is only the type of the call
-//! around it. Today the output blames that type, and asks to wire `GreeterComponent` on `Page`.
+//! `App` lacks the field `name` that its provider reads. The output is a `[CGP-E002]` on the
+//! provider of `App`, and a label below it has the field. It does not ask for wiring on `Page`,
+//! which is only the type of the call around it.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: usability
+//@codes: CGP-E002
 
 use cgp::prelude::*;
 

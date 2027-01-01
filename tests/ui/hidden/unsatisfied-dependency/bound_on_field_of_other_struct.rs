@@ -1,13 +1,13 @@
 //! A context in a field of a struct that only holds it, passed to a function with a bound.
 //!
-//! `App` lacks the field `name` that its provider reads. `Server` is no context, so nothing has
-//! to be wired there. Today the output blames it all the same, and asks to wire
-//! `GreeterComponent` on `Server`.
+//! `App` lacks the field `name` that its provider reads. The output is a `[CGP-E002]` on the
+//! provider of `App`, and a label below it has the field. It does not ask for wiring on
+//! `Server`, which is no context.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 
-//@quality: hidden
-//@codes: CGP-E001 CGP-E101 CGP-E113
+//@quality: usability
+//@codes: CGP-E002
 
 use cgp::prelude::*;
 

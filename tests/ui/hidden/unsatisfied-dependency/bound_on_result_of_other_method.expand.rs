@@ -1,9 +1,8 @@
 #![feature(prelude_import)]
 //! A context that a method of another struct returns, passed to a function with a bound.
 //!
-//! `App` lacks the field `name` that its provider reads. `Server` is no context, so nothing has
-//! to be wired there. Today the output blames it all the same, and asks to wire
-//! `GreeterComponent` on `Server`.
+//! `App` lacks the field `name` that its provider reads. The output names that field on `App`,
+//! and does not ask for wiring on `Server`, which is no context.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;

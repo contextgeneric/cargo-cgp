@@ -31,6 +31,7 @@ fn input(code: ErrCode, data_call_only: bool) -> AnchorInput<'static> {
         primary_spans: &[],
         spans: Vec::new(),
         message: None,
+        texts: Vec::new(),
         data_call_only,
     }
 }

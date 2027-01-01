@@ -29,6 +29,7 @@ let input = |code: ErrCode, data_call_only| AnchorInput {
     primary_spans: &[],
     spans: Vec::new(),
     message: None,
+    texts: Vec::new(),
     data_call_only,
 };
 for gate in [ImplSite::RULE.gate, WrapperChain::RULE.gate] {

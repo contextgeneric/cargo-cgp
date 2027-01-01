@@ -78,7 +78,7 @@ impl<'tcx> Program<'tcx, '_> {
     }
 
     /// What the anchor `Anchor` finds for an error with the caret `primary` and further places in
-    /// `notes`.
+    /// `notes`. Its texts ask `App` for every trait of the program, so the places decide.
     pub fn read<Anchor>(&self, primary: Span, notes: &[Span]) -> Option<Resolved>
     where
         Anchor: AnchorResolver<StartCx<'tcx>>,
@@ -96,12 +96,38 @@ impl<'tcx> Program<'tcx, '_> {
     where
         Anchor: AnchorResolver<StartCx<'tcx>>,
     {
+        let tcx = self.cx.tcx;
+        let traits = tcx
+            .all_traits_including_private()
+            .filter(|did| did.is_local());
+        let texts: Vec<String> = traits
+            .map(|did| {
+                let name = tcx.item_name(did);
+                format!("required for `App` to implement `{name}`")
+            })
+            .collect();
+        let texts: Vec<&str> = texts.iter().map(String::as_str).collect();
+        self.read_texts::<Anchor>(code, primary, notes, &texts)
+    }
+
+    /// What [`read_code`](Self::read_code) gives, for an error with the texts `texts`.
+    pub fn read_texts<Anchor>(
+        &self,
+        code: Option<ErrCode>,
+        primary: Span,
+        notes: &[Span],
+        texts: &[&str],
+    ) -> Option<Resolved>
+    where
+        Anchor: AnchorResolver<StartCx<'tcx>>,
+    {
         let input = AnchorInput {
             code,
             primary_span: primary,
             primary_spans: &[primary],
             spans: [&[primary], notes].concat(),
             message: None,
+            texts: texts.to_vec(),
             data_call_only: false,
         };
         with_forced_trimmed_paths!(Anchor::resolve_anchor(&self.cx, &input))
