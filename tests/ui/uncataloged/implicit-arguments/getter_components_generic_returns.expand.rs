@@ -38,14 +38,17 @@ where
         RequestTypeProviderComponent,
     >>::Delegate as RequestTypeProvider<__Context__>>::Request;
 }
-///The key of [`HasRequestType`], and its short name for a `type` statement.
-pub mod request_type_provider {
+mod __has_request_type {
     ///Component marker for [`HasRequestType`](super::HasRequestType).
     pub struct RequestTypeProviderComponent;
-    ///The short name of [`RequestTypeProviderComponent`], for a `type` statement.
-    pub type Request = RequestTypeProviderComponent;
+    ///The short name of the key of [`HasRequestType`](super::HasRequestType), for a `type` statement.
+    pub mod request_type_provider {
+        ///The short name of [`RequestTypeProviderComponent`](super::RequestTypeProviderComponent), for a `type` statement.
+        pub type Request = super::RequestTypeProviderComponent;
+    }
 }
-pub use request_type_provider::RequestTypeProviderComponent;
+pub use __has_request_type::RequestTypeProviderComponent;
+pub use __has_request_type::request_type_provider;
 impl IsTypeComponent for request_type_provider::Request {}
 impl<__Context__> RequestTypeProvider<__Context__> for UseContext
 where

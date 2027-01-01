@@ -1,9 +1,9 @@
 #![feature(prelude_import)]
-//! The import of an abstract type's key, which `#[cgp_type]` declares in a module of its own.
+//! The import of an abstract type's key, which `#[cgp_type]` declares in a private module.
 //!
 //! The macro re-exports `ScalarTypeProviderComponent` beside the trait, so the fix for `App` and
 //! for the header of `UseFloat` imports it from `types`, as it does for any other component, and
-//! not from the module `scalar_type_provider`. One path leads to the key, so an editor can apply
+//! not through the module `__has_scalar_type`. One path leads to the key, so an editor can apply
 //! the fix. `Local` is wired in the trait's own module, where the key needs no import.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
@@ -39,14 +39,17 @@ pub mod types {
             ScalarTypeProviderComponent,
         >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
     }
-    ///The key of [`HasScalarType`], and its short name for a `type` statement.
-    pub mod scalar_type_provider {
+    mod __has_scalar_type {
         ///Component marker for [`HasScalarType`](super::HasScalarType).
         pub struct ScalarTypeProviderComponent;
-        ///The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
-        pub type Scalar = ScalarTypeProviderComponent;
+        ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+        pub mod scalar_type_provider {
+            ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+            pub type Scalar = super::ScalarTypeProviderComponent;
+        }
     }
-    pub use scalar_type_provider::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::scalar_type_provider;
     impl IsTypeComponent for scalar_type_provider::Scalar {}
     impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
     where

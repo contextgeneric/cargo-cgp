@@ -30,7 +30,7 @@ fn names(consumer: &str, provider: &str, params: usize) -> Option<(String, Strin
 
 // Property: a key is listed under its path with its consumer trait, its provider trait, and the
 //   number of its type parameters, among which no lifetime counts. The key of a `#[cgp_type]`
-//   stands in the module that the macro writes for it.
+//   stands in the private module that the macro writes around it.
 #[test]
 fn a_component_is_listed_by_the_path_of_its_key() {
     let items = "
@@ -47,7 +47,7 @@ fn a_component_is_listed_by_the_path_of_its_key() {
             &[
                 "GreeterComponent",
                 "ReaderComponent",
-                "color_type_provider::ColorTypeProviderComponent"
+                "__has_color_type::ColorTypeProviderComponent"
             ]
         ),
         [

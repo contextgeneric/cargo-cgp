@@ -41,8 +41,10 @@ there to the trait that callers use. Both search every trait that the program ca
 `abstract_type_component_marker` gives the key of a component that `#[cgp_type]` wrote, and
 `component_params` the type parameters that a component declares.
 
-The macro `#[cgp_type]` also writes a module for the key, which holds a short name for it.
-`key_module` finds the two, and `reexport_of_key` the key's place beside its trait. `bound_type`
+The macro `#[cgp_type]` also gives the key a short name. The key stands in a private module, and the
+short name in a public module inside it. Beside the trait, the macro exports the key and the public
+module. From the key, `key_modules` finds both modules and the short name, and `key_modules_by_name`
+does so from either name. `reexport` finds the place of an export beside the trait. `bound_type`
 leads from the key to the abstract type that it binds, with that short name.
 
 CGP's own `CanUseComponent` has an impl of the same form as a provider trait, so it reads as one

@@ -68,12 +68,12 @@ fn every_short_name_is_listed_with_its_key() {
             .collect();
         for (alias, marker) in [
             (
-                "unit_type_provider::Unit",
-                "unit_type_provider::UnitTypeProviderComponent",
+                "__has_unit_type::unit_type_provider::Unit",
+                "__has_unit_type::UnitTypeProviderComponent",
             ),
             (
-                "provide_weight::Weight",
-                "provide_weight::ProvideWeightComponent",
+                "__has_weight_type::provide_weight::Weight",
+                "__has_weight_type::ProvideWeightComponent",
             ),
         ] {
             let expected = (alias.to_owned(), marker.to_owned());

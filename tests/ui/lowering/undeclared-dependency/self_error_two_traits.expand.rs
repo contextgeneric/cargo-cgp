@@ -41,14 +41,17 @@ pub mod local {
             ErrorTypeProviderComponent,
         >>::Delegate as ErrorTypeProvider<__Context__>>::Error;
     }
-    ///The key of [`HasErrorType`], and its short name for a `type` statement.
-    pub mod error_type_provider {
+    mod __has_error_type {
         ///Component marker for [`HasErrorType`](super::HasErrorType).
         pub struct ErrorTypeProviderComponent;
-        ///The short name of [`ErrorTypeProviderComponent`], for a `type` statement.
-        pub type Error = ErrorTypeProviderComponent;
+        ///The short name of the key of [`HasErrorType`](super::HasErrorType), for a `type` statement.
+        pub mod error_type_provider {
+            ///The short name of [`ErrorTypeProviderComponent`](super::ErrorTypeProviderComponent), for a `type` statement.
+            pub type Error = super::ErrorTypeProviderComponent;
+        }
     }
-    pub use error_type_provider::ErrorTypeProviderComponent;
+    pub use __has_error_type::ErrorTypeProviderComponent;
+    pub use __has_error_type::error_type_provider;
     impl IsTypeComponent for error_type_provider::Error {}
     impl<__Context__> ErrorTypeProvider<__Context__> for UseContext
     where

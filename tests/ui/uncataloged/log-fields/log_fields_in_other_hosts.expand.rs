@@ -203,14 +203,17 @@ where
         RateTypeProviderComponent,
     >>::Delegate as RateTypeProvider<__Context__>>::Rate;
 }
-///The key of [`HasRateType`], and its short name for a `type` statement.
-pub mod rate_type_provider {
+mod __has_rate_type {
     ///Component marker for [`HasRateType`](super::HasRateType).
     pub struct RateTypeProviderComponent;
-    ///The short name of [`RateTypeProviderComponent`], for a `type` statement.
-    pub type Rate = RateTypeProviderComponent;
+    ///The short name of the key of [`HasRateType`](super::HasRateType), for a `type` statement.
+    pub mod rate_type_provider {
+        ///The short name of [`RateTypeProviderComponent`](super::RateTypeProviderComponent), for a `type` statement.
+        pub type Rate = super::RateTypeProviderComponent;
+    }
 }
-pub use rate_type_provider::RateTypeProviderComponent;
+pub use __has_rate_type::RateTypeProviderComponent;
+pub use __has_rate_type::rate_type_provider;
 impl IsTypeComponent for rate_type_provider::Rate {}
 impl<__Context__> RateTypeProvider<__Context__> for UseContext
 where

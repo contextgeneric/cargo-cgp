@@ -38,14 +38,17 @@ pub mod types {
             ScalarTypeProviderComponent,
         >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
     }
-    ///The key of [`HasScalarType`], and its short name for a `type` statement.
-    pub mod scalar_type_provider {
+    mod __has_scalar_type {
         ///Component marker for [`HasScalarType`](super::HasScalarType).
         pub struct ScalarTypeProviderComponent;
-        ///The short name of [`ScalarTypeProviderComponent`], for a `type` statement.
-        pub type Scalar = ScalarTypeProviderComponent;
+        ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+        pub mod scalar_type_provider {
+            ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+            pub type Scalar = super::ScalarTypeProviderComponent;
+        }
     }
-    pub use scalar_type_provider::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::ScalarTypeProviderComponent;
+    pub use __has_scalar_type::scalar_type_provider;
     impl IsTypeComponent for scalar_type_provider::Scalar {}
     impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
     where
@@ -149,14 +152,17 @@ pub mod types {
             UnitTypeProviderComponent,
         >>::Delegate as UnitTypeProvider<__Context__>>::Unit;
     }
-    ///The key of [`HasUnitType`], and its short name for a `type` statement.
-    pub mod unit_type_provider {
+    mod __has_unit_type {
         ///Component marker for [`HasUnitType`](super::HasUnitType).
         pub struct UnitTypeProviderComponent;
-        ///The short name of [`UnitTypeProviderComponent`], for a `type` statement.
-        pub type Unit = UnitTypeProviderComponent;
+        ///The short name of the key of [`HasUnitType`](super::HasUnitType), for a `type` statement.
+        pub mod unit_type_provider {
+            ///The short name of [`UnitTypeProviderComponent`](super::UnitTypeProviderComponent), for a `type` statement.
+            pub type Unit = super::UnitTypeProviderComponent;
+        }
     }
-    pub use unit_type_provider::UnitTypeProviderComponent;
+    pub use __has_unit_type::UnitTypeProviderComponent;
+    pub use __has_unit_type::unit_type_provider;
     impl IsTypeComponent for unit_type_provider::Unit {}
     impl<__Context__> UnitTypeProvider<__Context__> for UseContext
     where
@@ -252,16 +258,19 @@ pub mod types {
             ValueTypeAtProviderComponent<Tag>,
         >>::Delegate as ValueTypeAtProvider<__Context__, Tag>>::Value;
     }
-    ///The key of [`HasValueTypeAt`], and its short name for a `type` statement.
-    pub mod value_type_at_provider {
+    mod __has_value_type_at {
         ///Component marker for [`HasValueTypeAt`](super::HasValueTypeAt).
         pub struct ValueTypeAtProviderComponent<Tag>(
             pub ::core::marker::PhantomData<Tag>,
         );
-        ///The short name of [`ValueTypeAtProviderComponent`], for a `type` statement.
-        pub type Value<Tag> = ValueTypeAtProviderComponent<Tag>;
+        ///The short name of the key of [`HasValueTypeAt`](super::HasValueTypeAt), for a `type` statement.
+        pub mod value_type_at_provider {
+            ///The short name of [`ValueTypeAtProviderComponent`](super::ValueTypeAtProviderComponent), for a `type` statement.
+            pub type Value<Tag> = super::ValueTypeAtProviderComponent<Tag>;
+        }
     }
-    pub use value_type_at_provider::ValueTypeAtProviderComponent;
+    pub use __has_value_type_at::ValueTypeAtProviderComponent;
+    pub use __has_value_type_at::value_type_at_provider;
     impl<Tag> IsTypeComponent for value_type_at_provider::Value<Tag> {}
     impl<__Context__, Tag> ValueTypeAtProvider<__Context__, Tag> for UseContext
     where
