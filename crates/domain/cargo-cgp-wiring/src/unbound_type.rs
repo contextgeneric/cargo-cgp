@@ -21,7 +21,8 @@ pub enum ShortNamePlace {
         /// The path.
         path: String,
     },
-    /// Its own name stands for another item there, so the statement has to write this path.
+    /// Its own name stands for another item or for a type parameter there, so the statement has to
+    /// write this path.
     ByPath(String),
     /// No path leads to it from there.
     OutOfReach,

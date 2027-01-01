@@ -26,17 +26,22 @@ fn short_name_place<'tcx>(tcx: TyCtxt<'tcx>, short_name: DefId, table: Ty<'tcx>)
         return ShortNamePlace::OutOfReach;
     };
     let own_name = tcx.item_name(short_name);
-    if is_in_scope_as(tcx, short_name, own_name, owner) {
+    // A parameter of the table hides an item of the same name from its statements.
+    let parameters = &tcx.generics_of(owner).own_params;
+    let is_hidden = |name| parameters.iter().any(|parameter| parameter.name == name);
+    if is_in_scope_as(tcx, short_name, own_name, owner) && !is_hidden(own_name) {
         return ShortNamePlace::InScope(own_name.to_ident_string());
     }
     let module = tcx.parent_module_from_def_id(owner);
-    if let Some(name) = name_in_module(tcx, short_name, module) {
+    if let Some(name) = name_in_module(tcx, short_name, module)
+        && !is_hidden(name)
+    {
         return ShortNamePlace::InScope(name.to_ident_string());
     }
     let Some(path) = import_path(tcx, short_name, module.to_local_def_id()) else {
         return ShortNamePlace::OutOfReach;
     };
-    if is_name_taken(tcx, own_name, module) {
+    if is_hidden(own_name) || is_name_taken(tcx, own_name, module) {
         ShortNamePlace::ByPath(path)
     } else {
         ShortNamePlace::Import {

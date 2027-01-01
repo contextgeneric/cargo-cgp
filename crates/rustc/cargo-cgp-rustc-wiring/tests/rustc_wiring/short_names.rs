@@ -98,6 +98,26 @@ fn the_first_entry_decides_before_the_type() {
     check_place(wired_elsewhere, "user::App", SCALAR, in_scope("Number"));
 }
 
+// Property: a type parameter of the table takes its name from the module's, so the short name is
+//   written by its path. One that the module has under another name keeps that name.
+// Concern: a context such as `App<Scalar>` is a common form, and the bare name then means the
+//   parameter, which is no key.
+#[test]
+fn a_parameter_of_the_table_takes_the_name() {
+    let import_it = "use crate::types::scalar_type_provider::Scalar;";
+    let wire_it = "delegate_components! { <Scalar> App<Scalar> { crate::Key: crate::Any } }";
+    let rename_it = "use crate::types::scalar_type_provider::Scalar as Number;";
+    for (context, expected) in [
+        (String::new(), by_path()),
+        (import_it.to_owned(), by_path()),
+        (wire_it.to_owned(), by_path()),
+        (rename_it.to_owned(), in_scope("Number")),
+    ] {
+        let user = format!("pub struct App<Scalar>(pub Scalar); {context}");
+        check_place(&user, "user::App<u8>", SCALAR, expected);
+    }
+}
+
 // Property: a table in the body of a function finds the short name that the body imports.
 #[test]
 fn the_body_of_a_function_has_names_too() {

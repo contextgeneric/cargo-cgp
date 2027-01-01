@@ -17,8 +17,8 @@ pub trait CanReadAdapters {
     ///
     /// Such an impl is for a struct, enum, or union whose only argument is a type parameter, and
     /// bounds that parameter by a trait, as those for `Promote<P>` bound `P` by the trait to
-    /// promote. `Sized` does not count. So a type that only carries another, such as `UseType<T>`,
-    /// is no adapter.
+    /// promote. `Sized` does not count. So `UseType<T>`, which only carries a type, is an adapter
+    /// only to an abstract type with a bound, whose impl asks that bound of `T`.
     fn adapters_to(&self, provider_trait: DefId) -> Vec<DefId>;
 
     /// Whether `ty` is the type `adapter`, whatever its arguments are.
