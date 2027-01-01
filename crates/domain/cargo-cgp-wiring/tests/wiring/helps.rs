@@ -60,7 +60,7 @@ fn a_missing_statement_takes_the_place_of_the_entry() {
     let helps = |leaves: Vec<Leaf>| {
         fix_help_messages(&leaves.into_iter().map(app_cause).collect::<Vec<_>>())
     };
-    let join = "add `namespace DefaultNamespace;` to the wiring of `App`";
+    let join = "add `namespace DefaultNamespace;` to the wiring of `App`, before its entries";
     let open = "add `open ErrorRaiserComponent;` to the wiring of `App`, before its entries";
     let wire = "wire `GreeterComponent` to a provider in the wiring of `App`";
     let filter = || unreached("LogFilterComponent", Some(JoinNamespace));

@@ -66,15 +66,13 @@ fn entry_helps(context: &str, key: &str, statement: Option<&TypeStatement>) -> V
 /// The `help` for a component that `context` does not wire, when no lookup reaches the entries it
 /// wires for the component: the namespace join or the `open` statement that would route the
 /// lookup to them.
+/// The macro accepts either one only before the entries.
 fn routing_help(context: &str, component: &str, hint: &RoutingHint) -> String {
-    match hint {
-        RoutingHint::JoinNamespace => {
-            format!("add `namespace DefaultNamespace;` to the wiring of `{context}`")
-        }
-        RoutingHint::Open => {
-            format!("add `open {component};` to the wiring of `{context}`, before its entries")
-        }
-    }
+    let statement = match hint {
+        RoutingHint::JoinNamespace => "namespace DefaultNamespace;".to_owned(),
+        RoutingHint::Open => format!("open {component};"),
+    };
+    format!("add `{statement}` to the wiring of `{context}`, before its entries")
 }
 
 /// The near-miss `help` for a key missing from `context`'s wiring, when it wires a similar one.
