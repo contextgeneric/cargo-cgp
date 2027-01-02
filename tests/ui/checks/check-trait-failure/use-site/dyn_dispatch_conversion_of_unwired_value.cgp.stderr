@@ -1,0 +1,59 @@
+error[E0277]: [CGP-E002] the provider trait `Encoder<u64>` with context `App` is not implemented for provider `RedirectLookup<App, @EncoderComponent>`
+  --> src/main.rs:44:52
+   |
+44 |     let _value: Box<dyn DynDispatchEncoder<App>> = Box::new(1u64);
+   |                                                    ^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, u64>` is not implemented for `RedirectLookup<App, @EncoderComponent>`
+   |
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<EncoderComponent, __Context__, Value>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+           and 16 others
+note: required for the provider `App` to implement the provider trait `Encoder` for the context `App`
+  --> src/main.rs:34:1
+   |
+34 | / delegate_components! {
+35 | |     App {
+   | |     ^^^
+36 | |         open EncoderComponent;
+...  |
+41 | | }
+   | |_^
+note: required for `App` to implement `Encoder<App, u64>`
+  --> src/main.rs:19:1
+   |
+19 |   #[cgp_component(Encoder)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^^
+20 | | #[derive_dyn_dispatch]
+21 | | pub trait CanEncode<Value> {
+   | |__________________________^
+note: required for `App` to implement `CanEncode<u64>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+20 | #[derive_dyn_dispatch]
+21 | pub trait CanEncode<Value> {
+   |           ^^^^^^^^^^^^^^^^
+note: required for `u64` to implement `DynDispatchEncoder<App>`
+  --> src/main.rs:19:17
+   |
+19 |   #[cgp_component(Encoder)]
+   |  _________________^
+20 | | #[derive_dyn_dispatch]
+21 | | pub trait CanEncode<Value> {
+   | |___________---------------^
+   |             |
+   |             unsatisfied trait bound introduced here
+22 |       fn encode(&self, #[dispatch] value: &Value) -> Vec<u8>;
+   |                                            ^^^^^
+   = note: required because it appears within the type `u64`
+   = note: required for the cast from `Box<u64>` to `Box<dyn DynDispatchEncoder<App>>`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

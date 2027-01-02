@@ -1,0 +1,22 @@
+error[E0277]: the trait bound `Arc<(dyn DynDispatchUpdater<App> + 'static)>: DerefMut` is not satisfied
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { UpdaterComponent: Arc<dyn DynDispatchUpdater<App>> } }
+   |                           ^^^^^^^^^^^^^^^^ the trait `DerefMut` is not implemented for `Arc<(dyn DynDispatchUpdater<App> + 'static)>`
+   |
+note: required for `UseDynDispatch` to implement `IsProviderFor<UpdaterComponent, App, Arc<(dyn DynDispatchUpdater<App> + 'static)>>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_component(Updater)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `RedirectLookup<App, PathCons<UpdaterComponent, Nil>>` to implement `IsProviderFor<UpdaterComponent, App, Arc<(dyn DynDispatchUpdater<App> + 'static)>>`
+   = note: required for `App` to implement `CanUseComponent<UpdaterComponent, Arc<(dyn DynDispatchUpdater<App> + 'static)>>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:33:1
+   |
+33 | check_components! { App { UpdaterComponent: Arc<dyn DynDispatchUpdater<App>> } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

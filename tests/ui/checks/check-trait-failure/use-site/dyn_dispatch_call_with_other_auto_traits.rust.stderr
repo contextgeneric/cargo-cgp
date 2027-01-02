@@ -1,0 +1,48 @@
+error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
+  --> src/main.rs:44:29
+   |
+44 |     let _bytes = App.encode(&value);
+   |                      ------ ^^^^^^ unsatisfied trait bound
+   |                      |
+   |                      required by a bound introduced by this call
+   |
+   = help: the trait `IsProviderFor<EncoderComponent, App, Box<dyn DynDispatchEncoder<App> + Send>>` is not implemented for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<EncoderComponent, __Context__, Value>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+           and 16 others
+note: required for `App` to implement `IsProviderFor<EncoderComponent, App, Box<dyn DynDispatchEncoder<App> + Send>>`
+  --> src/main.rs:33:1
+   |
+33 | / delegate_components! {
+34 | |     App {
+   | |     ^^^
+35 | |         open EncoderComponent;
+...  |
+40 | | }
+   | |_^
+note: required for `App` to implement `Encoder<App, Box<dyn DynDispatchEncoder<App> + Send>>`
+  --> src/main.rs:18:1
+   |
+18 |   #[cgp_component(Encoder)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | | #[derive_dyn_dispatch]
+20 | | pub trait CanEncode<Value> {
+   | |__________________________^
+note: required for `App` to implement `CanEncode<Box<dyn DynDispatchEncoder<App> + Send>>`
+  --> src/main.rs:18:1
+   |
+18 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | #[derive_dyn_dispatch]
+20 | pub trait CanEncode<Value> {
+   |           ^^^^^^^^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
