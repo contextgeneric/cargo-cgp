@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `UseDynDispatch: IsProviderFor<EncoderComponent, App, Box<(dyn AnyValue + 'static)>>` is not satisfied
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { EncoderComponent: Box<dyn AnyValue> } }
+   |                           ^^^^^^^^^^^^^^^^ the trait `IsProviderFor<EncoderComponent, App, Box<(dyn AnyValue + 'static)>>` is not implemented for `UseDynDispatch`
+   |
+help: `UseDynDispatch` implements trait `IsProviderFor<Component, Context, Params>`
+  --> $CGP/crates/extra/cgp-handler/src/components/computer.rs:35:1
+   |
+35 | #[cgp_component(ComputerRef)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>`
+   |
+  ::: $CGP/crates/extra/cgp-handler/src/components/try_compute.rs:39:1
+   |
+39 | #[cgp_component(TryComputerRef)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<TryComputerRefComponent, __Context__, (Code, Input)>`
+note: required for `RedirectLookup<App, PathCons<EncoderComponent, Nil>>` to implement `IsProviderFor<EncoderComponent, App, Box<(dyn AnyValue + 'static)>>`
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_component(Encoder)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<EncoderComponent, Box<(dyn AnyValue + 'static)>>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:33:1
+   |
+33 | check_components! { App { EncoderComponent: Box<dyn AnyValue> } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

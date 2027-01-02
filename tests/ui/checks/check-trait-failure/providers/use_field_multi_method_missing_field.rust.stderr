@@ -22,12 +22,12 @@ help: the following other types implement trait `IsProviderFor<Component, Contex
 60 | |     Context::Value: CanComputeAsync<Code, Input, Output = Output>,
    | |__________________________________________________________________^ `UseField<Tag>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Input)>`
    |
-  ::: $CGP/crates/extra/cgp-handler/src/components/computer.rs:46:1
+  ::: $CGP/crates/extra/cgp-handler/src/components/computer.rs:50:1
    |
-46 | / impl<Context, Code, Input, Tag, Output> Computer<Context, Code, Input> for UseField<Tag>
-47 | | where
-48 | |     Context: HasField<Tag>,
-49 | |     Context::Value: CanCompute<Code, Input, Output = Output>,
+50 | / impl<Context, Code, Input, Tag, Output> Computer<Context, Code, Input> for UseField<Tag>
+51 | | where
+52 | |     Context: HasField<Tag>,
+53 | |     Context::Value: CanCompute<Code, Input, Output = Output>,
    | |_____________________________________________________________^ `UseField<Tag>` implements `IsProviderFor<ComputerComponent, Context, (Code, Input)>`
    |
   ::: $CGP/crates/extra/cgp-runtime/src/traits/has_runtime.rs:9:1

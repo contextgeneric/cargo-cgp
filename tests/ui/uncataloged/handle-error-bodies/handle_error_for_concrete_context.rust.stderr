@@ -10,22 +10,22 @@ help: the trait `ErrorRaiserWithContext<App, _>` is not implemented for `App`
 22 | pub struct App;
    | ^^^^^^^^^^^^^^
 help: the following other types implement trait `ErrorRaiserWithContext<__Context__, SourceError>`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:17:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:18:1
    |
-17 |   #[cgp_component(ErrorRaiserWithContext)]
+18 |   #[cgp_component(ErrorRaiserWithContext)]
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |   |
    |   `RedirectLookup<__Components__, __Path__>`
    |   `UseContext`
    |   `UseDelegate<__Components__>`
    |
-  ::: $CGP/crates/core/cgp-error/src/providers.rs:15:1
+  ::: $CGP/crates/core/cgp-error/src/providers.rs:18:1
    |
-15 | / impl<SourceError> ErrorRaiserWithContext<SourceError> {
-16 | |     fn raise_error_with_context(&self, error: SourceError) -> Error {
-17 | |         Self::raise_error(error)
-18 | |     }
-19 | | }
+18 | / impl<SourceError> ErrorRaiserWithContext<SourceError> {
+19 | |     fn raise_error_with_context(&self, error: SourceError) -> Error {
+20 | |         Self::raise_error(error)
+21 | |     }
+22 | | }
    | |_^ `RaiseErrorWithoutContext`
    = note: required for `App` to implement `CanRaiseErrorWithContext<_>`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
@@ -40,11 +40,11 @@ error[E0308]: mismatched types
    |                           arguments to this function are incorrect
    |
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:26:8
    |
-21 | pub trait CanWrapErrorWithContext<Detail> {
+22 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+26 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 help: try using a conversion method
    |

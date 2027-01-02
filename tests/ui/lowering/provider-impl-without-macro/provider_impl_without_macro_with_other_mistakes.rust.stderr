@@ -18,7 +18,7 @@ help: the trait `IsProviderFor<GreeterComponent, Context>` is not implemented fo
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
 note: required by a bound in `Greeter`
   --> src/main.rs:15:1
    |
@@ -46,7 +46,7 @@ help: the trait `IsProviderFor<RunnerComponent, Context>` is not implemented for
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
 note: required by a bound in `Runner`
   --> src/main.rs:20:1
    |
@@ -74,7 +74,7 @@ help: the trait `IsProviderFor<StopperComponent, Context>` is not implemented fo
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
 note: required by a bound in `Stopper`
   --> src/main.rs:25:1
    |
@@ -102,7 +102,7 @@ help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `G
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
    = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
 note: required by a bound in `__CheckApp`
   --> src/main.rs:65:1
@@ -136,7 +136,7 @@ help: the trait `IsProviderFor<RunnerComponent, App>` is not implemented for `Ru
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
    = note: required for `App` to implement `CanUseComponent<RunnerComponent>`
 note: required by a bound in `__CheckApp`
   --> src/main.rs:65:1
@@ -170,7 +170,7 @@ help: the trait `IsProviderFor<StopperComponent, App>` is not implemented for `S
              `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
              `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
-           and 235 others
+           and 237 others
    = note: required for `App` to implement `CanUseComponent<StopperComponent>`
 note: required by a bound in `__CheckApp`
   --> src/main.rs:65:1

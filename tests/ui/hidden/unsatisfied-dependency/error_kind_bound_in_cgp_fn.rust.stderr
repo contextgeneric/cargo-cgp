@@ -12,9 +12,9 @@ help: the trait `std::error::Error` is not implemented for `ConfigError`
 19 | pub struct ConfigError {
    | ^^^^^^^^^^^^^^^^^^^^^^
 help: the trait `ErrorImplKind` is implemented for `FormattedArguments<'_>`
-  --> $CGP/crates/core/cgp-base-types/src/traits/impl_kind.rs:23:1
+  --> $CGP/crates/core/cgp-base-types/src/traits/impl_kind.rs:25:1
    |
-23 | impl ErrorImplKind for FormattedArguments<'_> {
+25 | impl ErrorImplKind for FormattedArguments<'_> {
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = note: required for `ConfigError` to implement `ErrorImplKind`
 note: required by a bound in `LogFailure::log_failure`

@@ -1,0 +1,13 @@
+error[E0277]: the trait bound `Arc<dyn DynDispatchUpdater<App>>: DerefMut` is not satisfied
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { UpdaterComponent: Arc<dyn DynDispatchUpdater<App>> } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanUpdate<Arc<dyn DynDispatchUpdater<App>>>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@UpdaterComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Updater<Arc<dyn DynDispatchUpdater<App>>>` with context `App` for provider `UseDynDispatch`
+                 └─ [CGP-E117] the trait bound `Arc<dyn DynDispatchUpdater<App>>: DerefMut` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

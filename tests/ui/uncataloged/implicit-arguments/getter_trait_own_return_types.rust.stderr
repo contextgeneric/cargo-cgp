@@ -5,9 +5,9 @@ error[E0277]: the trait bound `Config: Copy` is not satisfied
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Config`
    |
 note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:6:22
    |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+ 6 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider annotating `Config` with `#[derive(Copy)]`
@@ -24,9 +24,9 @@ error[E0277]: the trait bound `Config: Copy` is not satisfied
    |
    = note: required for `Option<Config>` to implement `Copy`
 note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:6:22
    |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+ 6 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider annotating `Config` with `#[derive(Copy)]`
@@ -42,9 +42,9 @@ error[E0277]: the trait bound `Limits<u32>: Copy` is not satisfied
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Limits<u32>`
    |
 note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:6:22
    |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+ 6 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: consider annotating `Limits<u32>` with `#[derive(Copy)]`
@@ -61,9 +61,9 @@ error[E0277]: the trait bound `String: Copy` is not satisfied
    |
    = note: required for `[String; 2]` to implement `Copy`
 note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:6:22
    |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+ 6 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
@@ -74,9 +74,9 @@ error[E0277]: the trait bound `Cow<'_, str>: Copy` is not satisfied
    | ^^^^^^^^^^^^^^^^^^ the trait `Copy` is not implemented for `Cow<'_, str>`
    |
 note: required by a bound in `copy_value`
-  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:4:22
+  --> $CGP/crates/core/cgp-field/src/functions/copy_value.rs:6:22
    |
- 4 | pub fn copy_value<T: Copy>(value: &T) -> T {
+ 6 | pub fn copy_value<T: Copy>(value: &T) -> T {
    |                      ^^^^ required by this bound in `copy_value`
    = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
 
