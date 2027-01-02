@@ -10,8 +10,8 @@
 //! conflicting wiring: `App` redirects component `FooComponent` twice, to `@app.foo` and to
 //! `@app.bar``,
 //! naming both redirect targets, while keeping rustc's two carets on the `FooComponent =>` lines.
-//! If the redirect detection in `detect/conflict/` regresses (counting one redirect instead of
-//! two), the header reverts to the single-redirect `[CGP-E013]` form.
+//! If the conflict decision of `cargo-cgp-wiring-conflicts` regresses (counting one redirect
+//! instead of two), the header reverts to the single-redirect `[CGP-E013]` form.
 //!
 //! See cgp-knowledge-base/cgp/errors/wiring/conflicting-wiring.md and
 //! cgp-knowledge-base/cargo-cgp/error-code.md (CGP-E014).
@@ -27,7 +27,7 @@ where
     __Context__: Foo<__Context__>,
 {
     fn foo(&self) {
-        __Context__::foo(self)
+        <__Context__ as Foo<__Context__>>::foo(self)
     }
 }
 ///Provider trait for [`CanFoo`]. A provider imports this trait's component key, [`FooComponent`], beside it.
@@ -41,7 +41,9 @@ where
     <__Provider__ as DelegateComponent<FooComponent>>::Delegate: Foo<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<FooComponent>>::Delegate::foo(__context__)
+        <<__Provider__ as DelegateComponent<
+            FooComponent,
+        >>::Delegate as Foo<__Context__>>::foo(__context__)
     }
 }
 ///Component marker for [`CanFoo`].
@@ -51,7 +53,7 @@ where
     __Context__: CanFoo,
 {
     fn foo(__context__: &__Context__) {
-        __Context__::foo(__context__)
+        <__Context__ as CanFoo>::foo(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FooComponent, __Context__, ()> for UseContext
@@ -65,7 +67,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Foo<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::foo(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Foo<__Context__>>::foo(__context__)
     }
 }
 impl<__Context__, __Components__, __Path__> IsProviderFor<FooComponent, __Context__, ()>

@@ -1,0 +1,12 @@
+error[E0428]: the name `__CheckApp` is defined multiple times
+  --> src/main.rs:39:1
+   |
+32 | check_components! {
+   | ----------------- previous definition of the trait `__CheckApp` here
+...
+39 | pub trait __CheckApp {}
+   | ^^^^^^^^^^^^^^^^^^^^ `__CheckApp` redefined here
+   |
+   = note: `__CheckApp` must be defined only once in the type namespace of this module
+
+For more information about this error, try `rustc --explain E0428`.

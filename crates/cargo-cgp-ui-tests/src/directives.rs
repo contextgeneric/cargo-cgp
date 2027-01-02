@@ -1,6 +1,6 @@
 //! The `//@` header directives a fixture carries, modeled on Clippy's `//@` annotations, with an
 //! unknown or doubled directive rejected; see
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md` for each directive.
+//! `cgp-knowledge-base/cargo-cgp/implementation/testing/fixtures.md` for each directive.
 
 use std::fs;
 use std::path::Path;
@@ -18,8 +18,9 @@ const NAMES: &[&str] = &[
     "quality",
 ];
 
-/// The values `//@quality:` accepts.
-pub const QUALITIES: &[&str] = &["acceptable", "usability", "hidden"];
+/// The values `//@quality:` accepts. A `local` fixture shows a mistake inside one definition, whose
+/// message stays as it is, so it is no open work.
+pub const QUALITIES: &[&str] = &["acceptable", "usability", "hidden", "local"];
 
 /// The directives one fixture declares.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -37,7 +38,8 @@ pub struct Directives {
     /// The `[CGP-Exxx]` codes the tool's output must carry, exactly (`//@codes:`); `None` when the
     /// fixture does not declare them, and an empty list for `//@codes: none`.
     pub codes: Option<Vec<String>>,
-    /// How well the tool presents the error (`//@quality:`), one of [`QUALITIES`].
+    /// How well the tool presents the error, or that the mistake is local (`//@quality:`), one of
+    /// [`QUALITIES`].
     pub quality: Option<String>,
 }
 

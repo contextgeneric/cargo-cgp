@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
 //! A tuple-struct context reached through an implicit argument that reads a named field.
 //!
-//! The call-site anchor reads `Person` off the tuple-struct constructor and resolves the call to
-//! ``[CGP-E003] missing field `name` on `Person` ``, as it does the named-field form of the same
-//! mistake. No help names a fix: a tuple struct cannot gain a named field, so the help that adds
-//! the field to a struct with named fields does not apply.
+//! `greet` reads the field `name`, which `Person` lacks. rustc says that no method is found. The
+//! output must name the field, without a hint to add it, since a tuple struct cannot gain a named
+//! field.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -18,7 +17,7 @@ pub trait Greet {
 }
 impl<__Context__> Greet for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn greet(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

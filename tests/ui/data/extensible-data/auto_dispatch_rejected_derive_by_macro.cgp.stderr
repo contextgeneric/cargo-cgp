@@ -1,0 +1,13 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:34:13
+   |
+29 |   macro_rules! shapes {
+...
+34 |               Rect { width: f64, height: f64 },
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+39 | / shapes!(
+40 | |     #[derive(CgpData)]
+41 | |     Shape
+42 | | );
+   | |_- in this macro invocation

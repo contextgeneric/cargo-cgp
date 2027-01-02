@@ -1,0 +1,181 @@
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:27:6
+   |
+27 | impl CanGreet {
+   |      ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:19:17
+   |
+19 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+27 - impl CanGreet {
+27 + impl GreeterComponent {
+   |
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:32:15
+   |
+32 | impl<Context> CanGreet for Context {
+   |               ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:19:17
+   |
+19 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+32 - impl<Context> CanGreet for Context {
+32 + impl<Context> GreeterComponent for Context {
+   |
+help: you might be missing a type parameter
+   |
+32 | impl<Context, CanGreetComponent> CanGreet for Context {
+   |             +++++++++++++++++++
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:41:6
+   |
+41 | impl CanGreet {
+   |      ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:19:17
+   |
+19 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+41 - impl CanGreet {
+41 + impl GreeterComponent {
+   |
+
+error[E0425]: cannot find type `GreetMissing` in this scope
+  --> src/main.rs:45:12
+   |
+45 | #[cgp_impl(GreetMissing)]
+   |            ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:46:6
+   |
+46 | impl CanGreet {
+   |      ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:19:17
+   |
+19 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+46 - impl CanGreet {
+46 + impl GreeterComponent {
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:27:6
+   |
+26 |   #[cgp_impl(GreetEnum)]
+   |  _______________________-
+27 | | impl CanGreet {
+   | |      ^^^^^^^-
+   | |______|______|
+   |        |      help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:11
+   |
+20 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:32:15
+   |
+31 |   #[cgp_impl(new GreetExplicit)]
+   |  _______________________________-
+32 | | impl<Context> CanGreet for Context {
+   | |               ^^^^^^^-
+   | |_______________|______|
+   |                 |      help: remove the unnecessary generics
+   |                 expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:11
+   |
+20 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:41:6
+   |
+40 |   #[cgp_impl(GreetAlias)]
+   |  ________________________-
+41 | | impl CanGreet {
+   | |      ^^^^^^^-
+   | |______|______|
+   |        |      help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:11
+   |
+20 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:46:6
+   |
+45 |   #[cgp_impl(GreetMissing)]
+   |  __________________________-
+46 | | impl CanGreet {
+   | |      ^^^^^^^-
+   | |______|______|
+   |        |      help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:11
+   |
+20 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(GreetEnum)]
+   | ^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetEnum` type and use it in the type definition
+   |
+24 ~ pub enum GreetEnum<__Context__> {}
+25 |
+26 ~ #[cgp_impl(GreetEnum<__Context__>)]
+   |
+
+error[E0207]: the type parameter `Context` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:32:6
+   |
+32 | impl<Context> CanGreet for Context {
+   |      ^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Context` in the `GreetExplicit` type and use it in the type definition
+   |
+31 | #[cgp_impl(new GreetExplicit<Context>)]
+   |                             +++++++++
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:40:1
+   |
+40 | #[cgp_impl(GreetAlias)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

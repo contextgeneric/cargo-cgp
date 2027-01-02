@@ -1,0 +1,25 @@
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:17:6
+   |
+17 | impl Sealer {
+   |      ^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside the trait `Sealer`
+
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:25:9
+   |
+25 |         SealerComponent: SealByWax,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside the trait `Sealer`
+
+error[E0425]: [CGP-E041] the component `SealerComponent` is private in `cgp_test_component_library`
+  --> src/main.rs:26:14
+   |
+26 |         @app.SealerComponent: SealByWax,
+   |              ^^^^^^^^^^^^^^^
+   |
+   = help: export `SealerComponent` from `cgp_test_component_library` beside the trait `Sealer`
+
+For more information about this error, try `rustc --explain E0425`.

@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `GreeterComponent` on `View<'_>`
+  --> src/main.rs:27:5
+   |
+27 |     need();
+   |     ^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GreeterComponent` on `View<'_>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `View<'_>`
+             └─ [CGP-E113] missing wiring for `GreeterComponent` on `View<'_>`
+   = help: wire `GreeterComponent` to a provider in the wiring of `View<'_>`
+
+For more information about this error, try `rustc --explain E0277`.

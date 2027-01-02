@@ -1,0 +1,17 @@
+error[E0726]: [CGP-E070] the header derives the component `ScannerComponent` from the trait name `Scanner`, but the component of `Scanner` is `ScannerComponent<'a, Source>`
+  --> src/main.rs:32:10
+   |
+32 | impl<'a> Scanner<'a, u32> {
+   |          ^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ScanNumber: ScannerComponent<'a, u32>)]`
+
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:39:10
+   |
+39 | impl<'a> Reader<'a> {
+   |          ^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ReadText: ReaderComponent<'a>)]`
+
+For more information about this error, try `rustc --explain E0726`.

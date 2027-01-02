@@ -1,0 +1,12 @@
+error[E0277]: the trait bound `@app.Label: DefaultNamespace<Labels>` is not satisfied
+  --> src/main.rs:43:9
+   |
+43 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByLabel<Labels>`
+               └─ [CGP-E117] the trait bound `@app.Label: DefaultNamespace<Labels>` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

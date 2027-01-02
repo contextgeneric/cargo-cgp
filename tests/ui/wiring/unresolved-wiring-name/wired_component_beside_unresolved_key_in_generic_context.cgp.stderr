@@ -1,0 +1,26 @@
+error[E0425]: cannot find type `LostComponent` in this scope
+  --> src/main.rs:33:9
+   |
+33 |         LostComponent: GreetName,
+   |         ^^^^^^^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+32 |     <T, LostComponent> App<T> {
+   |       +++++++++++++++
+
+error[E0599]: [CGP-E001] missing field `name` on `App<u8>`
+  --> src/main.rs:39:23
+   |
+39 |     App { age: 1_u8 }.greet();
+   |                       ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App<u8>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App<u8>`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App<u8>` for provider `GreetName`
+               └─ [CGP-E110] missing field `name` on `App<u8>`
+   = help: add the field `name` to `App<u8>`
+
+Some errors have detailed explanations: E0425, E0599.
+For more information about an error, try `rustc --explain E0425`.

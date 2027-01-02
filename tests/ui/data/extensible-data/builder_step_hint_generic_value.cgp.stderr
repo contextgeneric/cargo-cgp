@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E050] fields `title`, `body`, `notes`, and `size` of `Page` are not set
+  --> src/main.rs:49:39
+   |
+49 |     let _page: Page = Page::builder().finalize_build();
+   |                                       ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E119] fields `title`, `body`, `notes`, and `size` of `Page` are not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `FinalizeBuild` for the builder of `Page` with no field set
+             └─ [CGP-E119] fields `title`, `body`, `notes`, and `size` of `Page` are not set
+   = help: set `body` before `finalize_build`, with `build_body`
+   = help: set `notes` before `finalize_build`, with `build_notes`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E003] `ConfigError` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:26:21
+   |
+26 |     App.log_failure(&ConfigError { line: 1 });
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `LogFailure<ConfigError>` for `App`
+             └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
+
+For more information about this error, try `rustc --explain E0277`.

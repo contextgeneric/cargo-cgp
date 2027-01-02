@@ -1,0 +1,12 @@
+error[E0277]: [CGP-E003] missing wiring for `SpareComponent` on `Bundle`
+  --> src/main.rs:32:5
+   |
+32 |     Bundle: DelegateComponent<SpareComponent>,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `SpareComponent` on `Bundle`
+           this is required through the dependency chain:
+             [CGP-E113] missing wiring for `SpareComponent` on `Bundle`
+   = help: wire `SpareComponent` to a provider in the wiring of `Bundle`
+
+For more information about this error, try `rustc --explain E0277`.

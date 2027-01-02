@@ -40,8 +40,18 @@ where
         ScalarTypeProviderComponent,
     >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
 }
-///Component marker for [`HasScalarType`].
-pub struct ScalarTypeProviderComponent;
+mod __has_scalar_type {
+    ///Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+    ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+    pub mod scalar_type_provider {
+        ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+        pub type Scalar = super::ScalarTypeProviderComponent;
+    }
+}
+pub use __has_scalar_type::ScalarTypeProviderComponent;
+pub use __has_scalar_type::scalar_type_provider;
+impl IsTypeComponent for scalar_type_provider::Scalar {}
 impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
 where
     __Context__: HasScalarType,
@@ -78,26 +88,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 pub trait CanCalculateArea<Types>
 where
@@ -111,7 +129,7 @@ where
     __Context__: AreaCalculator<__Context__, Types>,
 {
     fn area(&self) -> <Types as HasScalarType>::Scalar {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__, Types>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -135,9 +153,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Types>,
 {
     fn area(__context__: &__Context__) -> <Types as HasScalarType>::Scalar {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__, Types>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -148,7 +166,7 @@ where
     __Context__: CanCalculateArea<Types>,
 {
     fn area(__context__: &__Context__) -> <Types as HasScalarType>::Scalar {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea<Types>>::area(__context__)
     }
 }
 impl<__Context__, Types> IsProviderFor<AreaCalculatorComponent, __Context__, (Types)>
@@ -168,9 +186,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Types>,
 {
     fn area(__context__: &__Context__) -> <Types as HasScalarType>::Scalar {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Types)>>::Output,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__, Types>>::area(__context__)
     }
 }
 impl<

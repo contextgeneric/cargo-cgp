@@ -1,0 +1,51 @@
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:35:10
+   |
+35 | impl<'a> parts::Reader<'a> {
+   |          ^^^^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ReadThroughModule: crate::parts::ReaderComponent<'a>)]`
+
+error[E0726]: [CGP-E070] the header derives the component `ReaderComponent` from the trait name `Reader`, but the component of `Reader` is `ReaderComponent<'a>`
+  --> src/main.rs:42:19
+   |
+42 | impl<'a, Context> crate::parts::Reader<'a, Context> for ReadByContext {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_new_provider(crate::parts::ReaderComponent<'a>)]`
+
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:49:10
+   |
+49 | impl<'x> Picker<'x, 'static> {
+   |          ^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new PickFirst: PickerComponent<'x, 'static>)]`
+
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:58:22
+   |
+55 | macro_rules! pick_by {
+...
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^
+...
+66 | pick_by!(PickOnce);
+   | ------------------ in this macro invocation
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: PickerComponent<'a, 'b>)]`
+
+error[E0726]: [CGP-E070] the header derives the component `PickerComponent` from the trait name `Picker`, but the component of `Picker` is `PickerComponent<'a, 'b>`
+  --> src/main.rs:58:22
+   |
+55 | macro_rules! pick_by {
+...
+58 |         impl<'a, 'b> Picker<'a, 'b> {
+   |                      ^^^^^^
+...
+67 | pick_by!(PickAgain);
+   | ------------------- in this macro invocation
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new $provider: PickerComponent<'a, 'b>)]`
+
+For more information about this error, try `rustc --explain E0726`.

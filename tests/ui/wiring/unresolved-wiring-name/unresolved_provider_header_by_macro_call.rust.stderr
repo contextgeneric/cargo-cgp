@@ -1,0 +1,12 @@
+error[E0425]: cannot find type `AreaCalculatorComponent` in this scope
+  --> src/main.rs:24:14
+   |
+21 | macro_rules! provide {
+...
+24 |         impl AreaCalculator {
+   |              ^^^^^^^^^^^^^^ not found in this scope
+...
+33 | provide!(UnitArea);
+   | ------------------ in this macro invocation
+
+For more information about this error, try `rustc --explain E0425`.

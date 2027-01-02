@@ -115,12 +115,12 @@ error[E0599]: the method `inner_greeting` exists for reference `&Box<Person>`, b
  67 |           self.inner_greeting()
     |                ^^^^^^^^^^^^^^ method cannot be called on `&Box<Person>` due to unsatisfied trait bounds
     |
-   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/boxed.rs:308:1
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/boxed.rs:307:1
     |
-308 | / pub struct Box<
-309 | |     #[rustc_assert_variance(covariant)] T: ?Sized,
-310 | |     #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global,
-311 | | >(BoxRaw<T>, A);
+307 | / pub struct Box<
+308 | |     #[rustc_assert_variance(covariant)] T: ?Sized,
+309 | |     #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global,
+310 | | >(BoxRaw<T>, A);
     | |_- doesn't satisfy `Box<Person>: HasInner`
     |
 note: trait bound `Person: cgp::macro_prelude::HasField<Symbol<4, cgp::macro_prelude::Chars<..>>>` was not satisfied

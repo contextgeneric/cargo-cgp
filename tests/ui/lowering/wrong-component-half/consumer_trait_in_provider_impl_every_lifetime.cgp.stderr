@@ -1,0 +1,23 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:30:6
+   |
+30 | impl CanGreet
+   |      ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0277]: [CGP-E001] associated type `Unit` of `HasUnit` on `View<'_>` is `u16`, but `u8` is required
+  --> src/main.rs:56:27
+   |
+56 | check_components! { App { ViewerComponent } }
+   |                           ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E116] associated type `Unit` of `HasUnit` on `View<'_>` is `u16`, but `u8` is required
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanView` for context `App`
+             └─ [CGP-E102] provider trait impl `Viewer` with context `App` for provider `ViewWith<GreetUnit>`
+               └─ [CGP-E102] provider trait impl `Greeter` with context `View<'_>` for provider `GreetUnit`
+                 └─ [CGP-E116] associated type `Unit` of `HasUnit` on `View<'_>` is `u16`, but `u8` is required
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

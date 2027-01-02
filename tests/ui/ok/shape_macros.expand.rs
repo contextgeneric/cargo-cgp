@@ -24,18 +24,27 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(name, Cons(age, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            name: name.value,
-            age: age.value,
+            name: __field_0__.value,
+            age: __field_1__.value,
         }
     }
 }
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.name),
-            Cons(::core::convert::Into::into(self.age), Nil),
+            Field {
+                value: self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -45,8 +54,17 @@ impl ToFieldsRef for Person {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.name),
-            Cons(::core::convert::Into::into(&self.age), Nil),
+            Field {
+                value: &self.name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.age,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -58,15 +76,24 @@ impl HasFieldsRef for Pair {
     type FieldsRef<'__a> = Struct!(&'__a u8, &'__a u16) where Self: '__a;
 }
 impl FromFields for Pair {
-    fn from_fields(Cons(field_1, Cons(field_0, Nil)): Self::Fields) -> Self {
-        Self(field_1.value, field_0.value)
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self(__field_0__.value, __field_1__.value)
     }
 }
 impl ToFields for Pair {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.0),
-            Cons(::core::convert::Into::into(self.1), Nil),
+            Field {
+                value: self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -76,8 +103,17 @@ impl ToFieldsRef for Pair {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.0),
-            Cons(::core::convert::Into::into(&self.1), Nil),
+            Field {
+                value: &self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -96,34 +132,35 @@ impl HasFieldsRef for Shape {
         Self: '__a;
 }
 impl FromFields for Shape {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let Nil = field.value;
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let Nil = __field__.value;
                 Self::Empty
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let Cons(width, Cons(height, Nil)) = field.value;
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let Cons(__field_0__, Cons(__field_1__, Nil)) = __field__.value;
                         Self::Rect {
-                            width: width.value,
-                            height: height.value,
+                            width: __field_0__.value,
+                            height: __field_1__.value,
                         }
                     }
-                    Either::Right(rest) => {
-                        match rest {
-                            Either::Left(field) => {
-                                let Cons(field_1, Cons(field_0, Nil)) = field.value;
-                                Self::Pair(field_1.value, field_0.value)
+                    Either::Right(__rest__) => {
+                        match __rest__ {
+                            Either::Left(__field__) => {
+                                let Cons(__field_0__, Cons(__field_1__, Nil)) = __field__
+                                    .value;
+                                Self::Pair(__field_0__.value, __field_1__.value)
                             }
-                            Either::Right(rest) => {
-                                match rest {
-                                    Either::Left(field) => {
-                                        let field = field.value;
-                                        Self::Circle(field)
+                            Either::Right(__rest__) => {
+                                match __rest__ {
+                                    Either::Left(__field__) => {
+                                        let __field_0__ = __field__.value;
+                                        Self::Circle(__field_0__)
                                     }
-                                    Either::Right(rest) => match rest {}
+                                    Either::Right(__rest__) => match __rest__ {}
                                 }
                             }
                         }
@@ -136,37 +173,63 @@ impl FromFields for Shape {
 impl ToFields for Shape {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
-            Self::Rect { width, height } => {
+            Self::Empty => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
+            Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(width),
-                                Cons(::core::convert::Into::into(height), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
-            Self::Pair(field_0, field_1) => {
+            Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Left(
-                            ::core::convert::Into::into(
+                        Either::Left(Field {
+                            value: Cons(
+                                Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
                                 Cons(
-                                    ::core::convert::Into::into(field_0),
-                                    Cons(::core::convert::Into::into(field_1), Nil),
+                                    Field {
+                                        value: __field_1__,
+                                        phantom: ::core::marker::PhantomData,
+                                    },
+                                    Nil,
                                 ),
                             ),
-                        ),
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
-            Self::Circle(field) => {
+            Self::Circle(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
+                        ),
                     ),
                 )
             }
@@ -179,37 +242,63 @@ impl ToFieldsRef for Shape {
         Self: '__a,
     {
         match self {
-            Self::Empty => Either::Left(::core::convert::Into::into(Nil)),
-            Self::Rect { width, height } => {
+            Self::Empty => {
+                Either::Left(Field {
+                    value: Nil,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
+            Self::Rect { width: __field_0__, height: __field_1__ } => {
                 Either::Right(
-                    Either::Left(
-                        ::core::convert::Into::into(
+                    Either::Left(Field {
+                        value: Cons(
+                            Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            },
                             Cons(
-                                ::core::convert::Into::into(width),
-                                Cons(::core::convert::Into::into(height), Nil),
+                                Field {
+                                    value: __field_1__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
+                                Nil,
                             ),
                         ),
-                    ),
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
-            Self::Pair(field_0, field_1) => {
+            Self::Pair(__field_0__, __field_1__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Left(
-                            ::core::convert::Into::into(
+                        Either::Left(Field {
+                            value: Cons(
+                                Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                },
                                 Cons(
-                                    ::core::convert::Into::into(field_0),
-                                    Cons(::core::convert::Into::into(field_1), Nil),
+                                    Field {
+                                        value: __field_1__,
+                                        phantom: ::core::marker::PhantomData,
+                                    },
+                                    Nil,
                                 ),
                             ),
-                        ),
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
-            Self::Circle(field) => {
+            Self::Circle(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Right(
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
+                        ),
                     ),
                 )
             }
@@ -234,7 +323,7 @@ where
     __Context__: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(&self) -> &'static str {
-        __Context__::describe_shape(self)
+        <__Context__ as ShapeDescriber<__Context__, Shape>>::describe_shape(self)
     }
 }
 ///Provider trait for [`CanDescribeShape`]. A provider imports this trait's component key, [`ShapeDescriberComponent`], beside it.
@@ -254,9 +343,9 @@ where
     >>::Delegate: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShapeDescriberComponent,
-        >>::Delegate::describe_shape(__context__)
+        >>::Delegate as ShapeDescriber<__Context__, Shape>>::describe_shape(__context__)
     }
 }
 ///Component marker for [`CanDescribeShape`].
@@ -266,7 +355,7 @@ where
     __Context__: CanDescribeShape<Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        __Context__::describe_shape(__context__)
+        <__Context__ as CanDescribeShape<Shape>>::describe_shape(__context__)
     }
 }
 impl<__Context__, Shape> IsProviderFor<ShapeDescriberComponent, __Context__, (Shape)>
@@ -284,9 +373,9 @@ where
     >>::Delegate: ShapeDescriber<__Context__, Shape>,
 {
     fn describe_shape(__context__: &__Context__) -> &'static str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::describe_shape(__context__)
+        >>::Delegate as ShapeDescriber<__Context__, Shape>>::describe_shape(__context__)
     }
 }
 impl<

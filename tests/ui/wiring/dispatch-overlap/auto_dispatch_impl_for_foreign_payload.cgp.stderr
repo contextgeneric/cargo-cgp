@@ -1,0 +1,13 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:30:11
+   |
+30 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `String`
+...
+34 | impl HasArea for String {
+   | ----------------------- first implementation here
+   |
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

@@ -71,6 +71,8 @@ help: `Rectangle` implements trait `cgp::macro_prelude::HasField<Tag>`
    |         ^^^^^ `HasField<Symbol<5, Chars<..>>>`
 40 |     pub height: f64,
    |         ^^^^^^ `HasField<Symbol<6, Chars<..>>>`
+   = note: required for `UseContext` to implement `FieldGetter<Rectangle, Symbol<5, Chars<..>>>`
+   = note: required for `CopyField` to implement `ValueGetter<Rectangle, Symbol<5, Chars<..>>>`
 note: required for `ScaledArea<RectangleArea>` to implement `IsProviderFor<AreaCalculatorComponent, Rectangle>`
   --> src/main.rs:29:1
    |

@@ -1,0 +1,59 @@
+error[E0576]: cannot find associated type `Scalr` in trait `ScalarType`
+  --> src/main.rs:37:28
+   |
+37 | pub fn from_glob(&self) -> Scalr {
+   |                            ^^^^^ not found in `ScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:19:9
+   |
+19 |         type Scalar;
+   |         ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:19:9
+   |
+19 |         type Scalar;
+   |         ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+37 | pub fn from_glob(&self) -> Scalar {
+   |                                +
+help: maybe you meant this associated type
+   |
+37 | pub fn from_glob(&self) -> Scalar {
+   |                                +
+
+error[E0576]: cannot find associated type `Weight` in trait `types::public::ScalarType`
+  --> src/main.rs:43:28
+   |
+43 | pub fn from_path(&self) -> Number {
+   |                            ^^^^^^ not found in `types::public::ScalarType`
+   |
+note: associated type `Scalar` defined here
+  --> src/main.rs:19:9
+   |
+19 |         type Scalar;
+   |         ^^^^^^^^^^^^
+help: maybe you meant this associated type
+   |
+43 - pub fn from_path(&self) -> Number {
+43 + pub fn from_path(&self) -> Scalar {
+   |
+
+error[E0576]: cannot find associated type `Outlin` in trait `Shape`
+  --> src/main.rs:49:30
+   |
+49 | pub fn from_import(&self) -> Outlin {
+   |                              ^^^^^^ not found in `Shape`
+   |
+note: similarly named associated type `Outline` defined here
+  --> src/main.rs:23:9
+   |
+23 |         type Outline;
+   |         ^^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+49 | pub fn from_import(&self) -> Outline {
+   |                                    +
+
+For more information about this error, try `rustc --explain E0576`.

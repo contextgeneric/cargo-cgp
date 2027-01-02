@@ -1,0 +1,9 @@
+error[E0599]: [CGP-E072] the builder step `build_config` is called again, after the chain that `#[use_builder]` declares has run it
+  --> src/main.rs:43:17
+   |
+43 |     with_config.build_config()
+   |                 ^^^^^^^^^^^^
+   |
+   = help: remove this call of `build_config`
+
+For more information about this error, try `rustc --explain E0599`.

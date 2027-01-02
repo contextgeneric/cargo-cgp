@@ -1,0 +1,80 @@
+error[E0277]: the trait bound `ShowText: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:54:22
+   |
+54 | impl CheckShower for App {}
+   |                      ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, ()>` is not implemented for `ShowText`
+      but trait `IsProviderFor<ShowerComponent, App, String>` is implemented for it
+  --> src/main.rs:23:1
+   |
+23 | / impl Shower<String> {
+24 | |     fn show(&self, _value: &String) {}
+25 | | }
+   | |_^
+   = help: for that trait implementation, expected `String`, found `()`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `CheckShower`
+  --> src/main.rs:51:24
+   |
+51 | pub trait CheckShower: CanUseComponent<ShowerComponent> {}
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `CheckShower`
+
+error[E0277]: the trait bound `ShowText: IsProviderFor<ShowerComponent, Mall>` is not satisfied
+  --> src/main.rs:63:43
+   |
+63 | impl __CheckMall<ShowerComponent, ()> for Mall {}
+   |                                           ^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, Mall, ()>` is not implemented for `ShowText`
+      but trait `IsProviderFor<ShowerComponent, Mall, String>` is implemented for it
+  --> src/main.rs:23:1
+   |
+23 | / impl Shower<String> {
+24 | |     fn show(&self, _value: &String) {}
+25 | | }
+   | |_^
+   = help: for that trait implementation, expected `String`, found `()`
+   = note: required for `Mall` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckMall`
+  --> src/main.rs:56:1
+   |
+56 | / check_components! {
+57 | |     Mall {
+58 | |         ShowerComponent: String,
+59 | |     }
+60 | | }
+   | |_^ required by this bound in `__CheckMall`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowText: IsProviderFor<ShowerComponent, Shop>` is not satisfied
+  --> src/main.rs:75:38
+   |
+71 |     macro_rules! check_components {
+...
+75 |             impl CheckByOwnMacro for $context {}
+   |                                      ^^^^^^^^ unsatisfied trait bound
+...
+80 |     check_components!(Shop);
+   |     ----------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<ShowerComponent, Shop, ()>` is not implemented for `ShowText`
+      but trait `IsProviderFor<ShowerComponent, Shop, String>` is implemented for it
+  --> src/main.rs:23:1
+   |
+23 | / impl Shower<String> {
+24 | |     fn show(&self, _value: &String) {}
+25 | | }
+   | |_^
+   = help: for that trait implementation, expected `String`, found `()`
+   = note: required for `Shop` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `CheckByOwnMacro`
+  --> src/main.rs:73:40
+   |
+73 |             pub trait CheckByOwnMacro: CanUseComponent<ShowerComponent> {}
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `CheckByOwnMacro`
+...
+80 |     check_components!(Shop);
+   |     ----------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0277`.

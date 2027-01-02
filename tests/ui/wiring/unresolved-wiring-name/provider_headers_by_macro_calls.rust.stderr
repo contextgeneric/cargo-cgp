@@ -1,0 +1,190 @@
+error[E0107]: missing generics for struct `DrawerComponent`
+  --> src/main.rs:68:23
+   |
+65 | macro_rules! for_shape {
+...
+68 |         impl<Context> Drawer<Context, $shape> for Fixed<$shape> {
+   |                       ^^^^^^ expected 1 generic argument
+...
+75 | for_shape!(Square);
+   | ------------------ in this macro invocation
+   |
+note: struct defined here, with 1 generic parameter: `Shape`
+  --> src/main.rs:54:11
+   |
+54 |     name: DrawerComponent<Shape>,
+   |           ^^^^^^^^^^^^^^^ -----
+help: add missing generic argument
+   |
+68 |         impl<Context, Shape> Drawer<Shape><Context, $shape> for Fixed<$shape> {
+   |                     +++++++        +++++++
+
+error[E0107]: missing generics for struct `DrawerComponent`
+  --> src/main.rs:68:23
+   |
+65 | macro_rules! for_shape {
+...
+68 |         impl<Context> Drawer<Context, $shape> for Fixed<$shape> {
+   |                       ^^^^^^ expected 1 generic argument
+...
+76 | for_shape!(Circle);
+   | ------------------ in this macro invocation
+   |
+note: struct defined here, with 1 generic parameter: `Shape`
+  --> src/main.rs:54:11
+   |
+54 |     name: DrawerComponent<Shape>,
+   |           ^^^^^^^^^^^^^^^ -----
+help: add missing generic argument
+   |
+68 |         impl<Context, Shape> Drawer<Shape><Context, $shape> for Fixed<$shape> {
+   |                     +++++++        +++++++
+
+error[E0277]: the trait bound `Fixed<u8>: IsProviderFor<AreaKey, Context>` is not satisfied
+  --> src/main.rs:41:52
+   |
+38 | / macro_rules! area_and_size {
+39 | |     ($provider_trait:ident, $value:ty) => {
+40 | |         #[cgp_provider]
+41 | |         impl<Context> $provider_trait<Context> for Fixed<$value> {
+   | |                                                    ^^^^^^^^^^^^^ unsatisfied trait bound
+...  |
+46 | |     };
+47 | | }
+   | |_- this error originates in the macro `area_and_size` which comes from the expansion of the attribute macro `cgp_component`
+...
+50 |   area_and_size!(AreaCalculator, u8);
+   |   ---------------------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<AreaKey, _, ()>` is not implemented for `Fixed<u8>`
+      but trait `IsProviderFor<AreaCalculatorComponent, _, ()>` is implemented for it
+  --> src/main.rs:41:9
+   |
+41 |         impl<Context> $provider_trait<Context> for Fixed<$value> {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+50 | area_and_size!(AreaCalculator, u8);
+   | ---------------------------------- in this macro invocation
+   = help: for that trait implementation, expected `AreaCalculatorComponent`, found `AreaKey`
+note: required by a bound in `AreaCalculator`
+  --> src/main.rs:16:1
+   |
+16 | / #[cgp_component {
+17 | |     name: AreaKey,
+18 | |     provider: AreaCalculator,
+19 | | }]
+   | |__^ required by this bound in `AreaCalculator`
+
+error[E0277]: the trait bound `Fixed<u16>: IsProviderFor<SizeKey, Context>` is not satisfied
+  --> src/main.rs:41:52
+   |
+38 | / macro_rules! area_and_size {
+39 | |     ($provider_trait:ident, $value:ty) => {
+40 | |         #[cgp_provider]
+41 | |         impl<Context> $provider_trait<Context> for Fixed<$value> {
+   | |                                                    ^^^^^^^^^^^^^ unsatisfied trait bound
+...  |
+46 | |     };
+47 | | }
+   | |_- this error originates in the macro `area_and_size` which comes from the expansion of the attribute macro `cgp_component`
+...
+51 |   area_and_size!(SizeCalculator, u16);
+   |   ----------------------------------- in this macro invocation
+   |
+help: the trait `IsProviderFor<SizeKey, _, ()>` is not implemented for `Fixed<u16>`
+      but trait `IsProviderFor<SizeCalculatorComponent, _, ()>` is implemented for it
+  --> src/main.rs:41:9
+   |
+41 |         impl<Context> $provider_trait<Context> for Fixed<$value> {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+51 | area_and_size!(SizeCalculator, u16);
+   | ----------------------------------- in this macro invocation
+   = help: for that trait implementation, expected `SizeCalculatorComponent`, found `SizeKey`
+note: required by a bound in `SizeCalculator`
+  --> src/main.rs:24:1
+   |
+24 | / #[cgp_component {
+25 | |     name: SizeKey,
+26 | |     provider: SizeCalculator,
+27 | | }]
+   | |__^ required by this bound in `SizeCalculator`
+
+error[E0277]: the trait bound `One: IsProviderFor<AreaKey, __Context__>` is not satisfied
+  --> src/main.rs:90:10
+   |
+78 | / macro_rules! by_impl {
+79 | |     ($provider:ident) => {
+80 | |         #[cgp_impl(new $provider)]
+81 | |         impl AreaCalculator {
+...  |
+86 | |     };
+87 | | }
+   | |_- this error originates in the macro `by_impl` which comes from the expansion of the attribute macro `cgp_component`
+...
+90 |   by_impl!(One);
+   |            ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaKey, _, ()>` is not implemented for `One`
+      but trait `IsProviderFor<AreaCalculatorComponent, _, ()>` is implemented for it
+  --> src/main.rs:81:9
+   |
+81 | /         impl AreaCalculator {
+82 | |             fn compute(&self) -> f64 {
+83 | |                 2.0
+84 | |             }
+85 | |         }
+   | |_________^
+...
+90 |   by_impl!(One);
+   |   ------------- in this macro invocation
+   = help: for that trait implementation, expected `AreaCalculatorComponent`, found `AreaKey`
+note: required by a bound in `AreaCalculator`
+  --> src/main.rs:16:1
+   |
+16 | / #[cgp_component {
+17 | |     name: AreaKey,
+18 | |     provider: AreaCalculator,
+19 | | }]
+   | |__^ required by this bound in `AreaCalculator`
+
+error[E0277]: the trait bound `Two: IsProviderFor<AreaKey, __Context__>` is not satisfied
+  --> src/main.rs:91:10
+   |
+78 | / macro_rules! by_impl {
+79 | |     ($provider:ident) => {
+80 | |         #[cgp_impl(new $provider)]
+81 | |         impl AreaCalculator {
+...  |
+86 | |     };
+87 | | }
+   | |_- this error originates in the macro `by_impl` which comes from the expansion of the attribute macro `cgp_component`
+...
+91 |   by_impl!(Two);
+   |            ^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaKey, _, ()>` is not implemented for `Two`
+      but trait `IsProviderFor<AreaCalculatorComponent, _, ()>` is implemented for it
+  --> src/main.rs:81:9
+   |
+81 | /         impl AreaCalculator {
+82 | |             fn compute(&self) -> f64 {
+83 | |                 2.0
+84 | |             }
+85 | |         }
+   | |_________^
+...
+91 |   by_impl!(Two);
+   |   ------------- in this macro invocation
+   = help: for that trait implementation, expected `AreaCalculatorComponent`, found `AreaKey`
+note: required by a bound in `AreaCalculator`
+  --> src/main.rs:16:1
+   |
+16 | / #[cgp_component {
+17 | |     name: AreaKey,
+18 | |     provider: AreaCalculator,
+19 | | }]
+   | |__^ required by this bound in `AreaCalculator`
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

@@ -1,0 +1,9 @@
+error[E0107]: [CGP-E032] `CanParsePort` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `PortParser`
+  --> src/main.rs:24:6
+   |
+24 | impl CanParsePort {
+   |      ^^^^^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl PortParser` (not `impl CanParsePort`)
+
+For more information about this error, try `rustc --explain E0107`.

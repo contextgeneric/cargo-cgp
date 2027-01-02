@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E070] the header derives the component `AreaCalculatorComponent` from the trait name `AreaCalculator`, but the component of `AreaCalculator` is `AreaKey<Shape>`
+  --> src/main.rs:30:16
+   |
+30 | #[cgp_impl(new SquareArea)]
+   |                ^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new SquareArea: AreaKey<Square>)]`
+
+For more information about this error, try `rustc --explain E0277`.

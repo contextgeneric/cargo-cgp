@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] `UseDynDispatch` is not a provider of `Encoder`
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { EncoderComponent: Box<dyn AnyValue> } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `UseDynDispatch` is not a provider of `Encoder`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<Box<dyn AnyValue>>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait `Encoder<Box<dyn AnyValue>>` required of provider `UseDynDispatch` with context `App`
+                 └─ [CGP-E115] `UseDynDispatch` is not a provider of `Encoder`
+
+For more information about this error, try `rustc --explain E0277`.

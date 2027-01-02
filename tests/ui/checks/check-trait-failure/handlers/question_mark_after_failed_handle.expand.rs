@@ -74,13 +74,19 @@ impl HasFieldsRef for Db {
         Self: '__a;
 }
 impl FromFields for Db {
-    fn from_fields(Cons(db_path, Nil): Self::Fields) -> Self {
-        Self { db_path: db_path.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { db_path: __field_0__.value }
     }
 }
 impl ToFields for Db {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.db_path), Nil)
+        Cons(
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Db {
@@ -88,7 +94,13 @@ impl ToFieldsRef for Db {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.db_path), Nil)
+        Cons(
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Db`].
@@ -125,9 +137,9 @@ for __PartialDb<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialDb { db_path: value })
+        (self.db_path, __PartialDb { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
@@ -139,6 +151,19 @@ impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialDb<__F0__> {
+    type Delegate = Db;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialDb<__F0__>
+where
+    Db: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct Http {
     pub url: String,
 }
@@ -168,13 +193,19 @@ impl HasFieldsRef for Http {
         Self: '__a;
 }
 impl FromFields for Http {
-    fn from_fields(Cons(url, Nil): Self::Fields) -> Self {
-        Self { url: url.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { url: __field_0__.value }
     }
 }
 impl ToFields for Http {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.url), Nil)
+        Cons(
+            Field {
+                value: self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Http {
@@ -182,7 +213,13 @@ impl ToFieldsRef for Http {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.url), Nil)
+        Cons(
+            Field {
+                value: &self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Http`].
@@ -217,9 +254,9 @@ for __PartialHttp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.url, __PartialHttp { url: value })
+        (self.url, __PartialHttp { url: __value__ })
     }
 }
 impl HasField<Symbol!("url")> for __PartialHttp<IsPresent> {
@@ -231,6 +268,19 @@ impl HasField<Symbol!("url")> for __PartialHttp<IsPresent> {
         &self.url
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHttp<__F0__> {
+    type Delegate = Http;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHttp<__F0__>
+where
+    Http: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct App {
     pub db_path: String,
 }
@@ -260,13 +310,19 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(db_path, Nil): Self::Fields) -> Self {
-        Self { db_path: db_path.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { db_path: __field_0__.value }
     }
 }
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.db_path), Nil)
+        Cons(
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for App {
@@ -274,7 +330,13 @@ impl ToFieldsRef for App {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.db_path), Nil)
+        Cons(
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`App`].
@@ -311,9 +373,9 @@ for __PartialApp<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialApp { db_path: value })
+        (self.db_path, __PartialApp { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialApp<IsPresent> {
@@ -325,6 +387,19 @@ impl HasField<Symbol!("db_path")> for __PartialApp<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialApp<__F0__> {
+    type Delegate = App;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__>
+where
+    App: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 impl<__Context__, Code, Input> Handler<__Context__, Code, Input> for BuildDb
 where
     __Context__: HasErrorType,

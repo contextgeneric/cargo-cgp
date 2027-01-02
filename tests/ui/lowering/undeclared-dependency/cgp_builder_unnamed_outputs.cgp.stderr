@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E072] the builder step `build_database` runs on `__Chain0Step0__`, the output of `build_config` in the chain that `#[use_builder]` declares
+  --> src/main.rs:49:10
+   |
+49 |     self.build_database().build_config()
+   |          ^^^^^^^^^^^^^^
+   |
+   = help: call `build_config` first, as the chain declares
+
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `__Chain0Step1__`, the output of `build_database` in the chain that `#[use_builder]` declares
+  --> src/main.rs:62:25
+   |
+62 |     Self::init_config().build_cache().build_database()
+   |                         ^^^^^^^^^^^
+   |
+   = help: call `build_database` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.

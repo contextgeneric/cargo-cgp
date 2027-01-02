@@ -1,0 +1,104 @@
+error[E0038]: the trait `Greeter` is not dyn compatible
+  --> src/main.rs:29:22
+   |
+29 |     pub greeter: Arc<dyn Greeter<App>>,
+   |                      ^^^^^^^^^^^^^^^^ `Greeter` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> src/main.rs:24:8
+   |
+21 | #[cgp_component(Greeter)]
+   |                 ------- this trait is not dyn compatible...
+...
+24 |     fn greet(&self) -> String;
+   |        ^^^^^ ...because associated function `greet` has no `self` parameter
+help: consider turning `greet` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+24 |     fn greet(&self, &self) -> String;
+   |              ++++++
+help: alternatively, consider constraining `greet` so it is explicitly marked as not applying to trait objects
+   |
+24 |     fn greet(&self) -> String where Self: Sized;
+   |                               +++++++++++++++++
+
+error[E0277]: the trait bound `(dyn Greeter<App> + 'static): DynGreeter<App>` is not satisfied
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { GreeterComponent, } }
+   |                           ^^^^^^^^^^^^^^^^ the trait `DynGreeter<App>` is not implemented for `(dyn Greeter<App> + 'static)`
+   |
+help: the trait `DynGreeter<__Context__>` is implemented for `AsDyn<__Provider__>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `UseDyn<Symbol<7, Chars<..>>>` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:33:1
+   |
+33 | check_components! { App { GreeterComponent, } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0038]: the trait `Greeter` is not dyn compatible
+  --> src/main.rs:29:22
+   |
+29 |     pub greeter: Arc<dyn Greeter<App>>,
+   |                      ^^^^^^^^^^^^^^^^ `Greeter` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> src/main.rs:24:8
+   |
+21 | #[cgp_component(Greeter)]
+   |                 ------- this trait is not dyn compatible...
+...
+24 |     fn greet(&self) -> String;
+   |        ^^^^^ ...because associated function `greet` has no `self` parameter
+help: consider turning `greet` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+24 |     fn greet(&self, &self) -> String;
+   |              ++++++
+help: alternatively, consider constraining `greet` so it is explicitly marked as not applying to trait objects
+   |
+24 |     fn greet(&self) -> String where Self: Sized;
+   |                               +++++++++++++++++
+help: you might have meant to use `Self` to refer to the implementing type
+   |
+29 -     pub greeter: Arc<dyn Greeter<App>>,
+29 +     pub greeter: Arc<Self>,
+   |
+
+error[E0038]: the trait `Greeter` is not dyn compatible
+  --> src/main.rs:27:10
+   |
+27 | #[derive(HasField)]
+   |          ^^^^^^^^ `Greeter` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+  --> src/main.rs:24:8
+   |
+21 | #[cgp_component(Greeter)]
+   |                 ------- this trait is not dyn compatible...
+...
+24 |     fn greet(&self) -> String;
+   |        ^^^^^ ...because associated function `greet` has no `self` parameter
+   = note: this error originates in the derive macro `HasField` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider turning `greet` into a method by giving it a `&self` argument, so that it is accessible through the trait object's vtable
+   |
+24 |     fn greet(&self, &self) -> String;
+   |              ++++++
+help: alternatively, consider constraining `greet` so it is explicitly marked as not applying to trait objects
+   |
+24 |     fn greet(&self) -> String where Self: Sized;
+   |                               +++++++++++++++++
+
+Some errors have detailed explanations: E0038, E0277.
+For more information about an error, try `rustc --explain E0038`.

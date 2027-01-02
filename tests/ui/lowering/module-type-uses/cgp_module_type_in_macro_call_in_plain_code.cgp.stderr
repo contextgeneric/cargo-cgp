@@ -1,0 +1,9 @@
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:38:20
+   |
+38 |     matches!(slot, Slot::Inside { .. })
+   |                    ^^^^
+   |
+   = help: write the context after the type's name, as `Slot::<App>`
+
+For more information about this error, try `rustc --explain E0284`.

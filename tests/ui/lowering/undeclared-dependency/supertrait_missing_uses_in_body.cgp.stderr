@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E036] the provider trait `Maker` requires `HasAge` of the context, but the provider `MakeAged` does not declare it
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new MakeAged)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasAge)]`
+
+For more information about this error, try `rustc --explain E0277`.

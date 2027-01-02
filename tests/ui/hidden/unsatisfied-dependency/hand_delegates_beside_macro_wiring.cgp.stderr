@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+  --> src/main.rs:75:9
+   |
+75 |     App.greet();
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { App { GreeterComponent: GreetHello } }`
+
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+  --> src/main.rs:76:33
+   |
+76 |     Service::<u16>(PhantomData).greet();
+   |                                 ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Service<u16>`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `Service<u16>` has no `IsProviderFor` impl
+   = help: replace the hand-written `DelegateComponent` impl with `delegate_components! { Service<u16> { GreeterComponent: GreetHello } }`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -10,12 +10,12 @@
 //! Two things had to line up. The missing `DelegateComponent` key is a redirect *path*
 //! (`PathCons<ItemEncoderComponent, PathCons<Vec<u8>, Nil>>`), not a bare component marker, so the
 //! leaf classifier renders the whole path (as a [missing-redirect-wiring
-//! leaf](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/typed-resolution/overview.md))
+//! leaf](https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/implementation/causes/wiring.md))
 //! rather than reading only its ADT item name (`PathCons`); and the `Path!` resugarer renders the
 //! value segment `Vec<u8>` verbatim rather than declining it for carrying generics, so the path
 //! folds to `@ItemEncoderComponent.Vec<u8>`.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (the
+//! See cgp-knowledge-base/cargo-cgp/implementation/causes/wiring.md (the
 //! missing-redirect-wiring leaf).
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
@@ -31,7 +31,7 @@ where
     __Context__: ItemEncoder<__Context__, Value>,
 {
     fn encode_item(&self, value: &Value) -> String {
-        __Context__::encode_item(self, value)
+        <__Context__ as ItemEncoder<__Context__, Value>>::encode_item(self, value)
     }
 }
 ///Provider trait for [`CanEncodeItem`]. A provider imports this trait's component key, [`ItemEncoderComponent`], beside it.
@@ -50,9 +50,9 @@ where
     >>::Delegate: ItemEncoder<__Context__, Value>,
 {
     fn encode_item(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ItemEncoderComponent,
-        >>::Delegate::encode_item(__context__, value)
+        >>::Delegate as ItemEncoder<__Context__, Value>>::encode_item(__context__, value)
     }
 }
 ///Component marker for [`CanEncodeItem`].
@@ -62,7 +62,7 @@ where
     __Context__: CanEncodeItem<Value>,
 {
     fn encode_item(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode_item(__context__, value)
+        <__Context__ as CanEncodeItem<Value>>::encode_item(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<ItemEncoderComponent, __Context__, (Value)>
@@ -80,9 +80,9 @@ where
     >>::Delegate: ItemEncoder<__Context__, Value>,
 {
     fn encode_item(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode_item(__context__, value)
+        >>::Delegate as ItemEncoder<__Context__, Value>>::encode_item(__context__, value)
     }
 }
 impl<

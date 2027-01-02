@@ -1,7 +1,7 @@
 #![feature(prelude_import)]
-//! A `#[cgp_fn]` trait required by a struct's `where` clause, built with a context missing the field
-//! the trait reads. The root cause is the missing `name` field on `App`, and `Holder` only passes the
-//! requirement on.
+//! A `#[cgp_fn]` trait required by a struct's `where` clause, built with a context missing the
+//! field the trait reads. The output must name the missing field `name` on `App`, since `Holder`
+//! only passes the requirement on.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;
@@ -15,7 +15,7 @@ trait GetName {
 }
 impl<__Context__> GetName for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn get_name(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

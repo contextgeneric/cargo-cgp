@@ -1,7 +1,8 @@
 #![feature(prelude_import)]
 //! `MatchWithValueHandlers` applied to a struct.
 //!
-//! A `[CGP-E117]` leaf on `HasFieldHandlers<…>`; nothing says the matchers need an enum.
+//! The headline names a bound of CGP's own on the struct's shape, and the chain ends at
+//! `Scene: HasFieldHandlers<…>`. Nothing says that the matchers need an enum.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 //!
@@ -42,13 +43,19 @@ impl HasFieldsRef for Scene {
         Self: '__a;
 }
 impl FromFields for Scene {
-    fn from_fields(Cons(width, Nil): Self::Fields) -> Self {
-        Self { width: width.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { width: __field_0__.value }
     }
 }
 impl ToFields for Scene {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.width), Nil)
+        Cons(
+            Field {
+                value: self.width,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Scene {
@@ -56,7 +63,13 @@ impl ToFieldsRef for Scene {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.width), Nil)
+        Cons(
+            Field {
+                value: &self.width,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Scene`].
@@ -93,9 +106,9 @@ for __PartialScene<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("width")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.width, __PartialScene { width: value })
+        (self.width, __PartialScene { width: __value__ })
     }
 }
 impl HasField<Symbol!("width")> for __PartialScene<IsPresent> {
@@ -107,6 +120,19 @@ impl HasField<Symbol!("width")> for __PartialScene<IsPresent> {
         &self.width
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialScene<__F0__> {
+    type Delegate = Scene;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialScene<__F0__>
+where
+    Scene: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct ComputeArea;
 impl<Context, Code> Computer<Context, Code, f64> for ComputeArea {
     type Output = f64;

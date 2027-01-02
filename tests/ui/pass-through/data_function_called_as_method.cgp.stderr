@@ -11,6 +11,8 @@ error[E0599]: no method named `builder` found for struct `Config` in the current
 note: the candidate is defined in the trait `HasBuilder`
   --> $CGP/crates/core/cgp-field/src/traits/has_builder.rs:10:5
    |
+ 5 | pub trait HasBuilder {
+...
 10 |     fn builder() -> Self::Builder;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 help: use associated function syntax instead

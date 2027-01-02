@@ -1,0 +1,13 @@
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:29:27
+   |
+29 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^
+
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:37:27
+   |
+37 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^
+
+For more information about this error, try `rustc --explain E0425`.

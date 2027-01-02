@@ -1,0 +1,45 @@
+error[E0599]: the method `get_count` exists for mutable reference `&mut __Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:27:29
+   |
+27 |         let count = || self.get_count();
+   |                             ^^^^^^^^^ method cannot be called on `&mut __Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&mut __Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_fn]
+   | ^^^^^^^^^
+15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+24 | #[cgp_impl(new GreetCaptured)]: GetCount
+   |                               ++++++++++
+
+error[E0599]: the method `get_count` exists for mutable reference `&mut __Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:35:23
+   |
+35 |         u64::max(self.get_count(), 1)
+   |                       ^^^^^^^^^ method cannot be called on `&mut __Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&mut __Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_fn]
+   | ^^^^^^^^^
+15 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+32 | #[cgp_impl(new GreetNested)]: GetCount
+   |                             ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

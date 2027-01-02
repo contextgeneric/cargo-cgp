@@ -1,0 +1,43 @@
+warning: unused import: `cgp::prelude::*`
+  --> src/main.rs:13:5
+   |
+13 | use cgp::prelude::*;
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `first::HasArea` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:20:19
+   |
+15 | macro_rules! area_of_text {
+...
+20 |         pub trait HasArea {
+   |                   ^^^^^^^ conflicting implementation for `String`
+...
+24 |         impl HasArea for String {
+   |         ----------------------- first implementation here
+...
+33 |     area_of_text!();
+   |     --------------- in this macro invocation
+   |
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `first::HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `second::HasArea` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:20:19
+   |
+15 | macro_rules! area_of_text {
+...
+20 |         pub trait HasArea {
+   |                   ^^^^^^^ conflicting implementation for `String`
+...
+24 |         impl HasArea for String {
+   |         ----------------------- first implementation here
+...
+37 |     area_of_text!();
+   |     --------------- in this macro invocation
+   |
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `second::HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

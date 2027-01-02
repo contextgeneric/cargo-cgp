@@ -1,0 +1,30 @@
+error[E0271]: type mismatch resolving `<Pair as HasField<Index<0>>>::Value == u64`
+  --> src/main.rs:31:9
+   |
+31 |         AgeGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^ type mismatch resolving `<Pair as HasField<Index<0>>>::Value == u64`
+   |
+note: expected this to be `u64`
+  --> src/main.rs:21:21
+   |
+21 | pub struct Pair(pub u32, pub String);
+   |                     ^^^
+note: required for `UseField<cgp::macro_prelude::Index<0>>` to implement `IsProviderFor<AgeGetterComponent, Pair>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+   = note: required for `Pair` to implement `CanUseComponent<AgeGetterComponent>`
+note: required by a bound in `__CheckPair`
+  --> src/main.rs:29:1
+   |
+29 | / check_components! {
+30 | |     Pair {
+31 | |         AgeGetterComponent,
+32 | |     }
+33 | | }
+   | |_^ required by this bound in `__CheckPair`
+   = note: this error originates in the attribute macro `cgp_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

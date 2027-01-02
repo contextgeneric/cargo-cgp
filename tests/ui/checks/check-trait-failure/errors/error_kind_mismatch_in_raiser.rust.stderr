@@ -1,0 +1,23 @@
+error[E0271]: type mismatch resolving `<Failure as ErrorImplKind>::Kind == IsUnimplemented`
+  --> src/main.rs:45:27
+   |
+45 | check_components! { App { ErrorRaiserComponent: Failure } }
+   |                           ^^^^^^^^^^^^^^^^^^^^ expected `IsUnimplemented`, found `IsImplemented`
+   |
+note: required for `RaiseUnimplemented` to implement `IsProviderFor<ErrorRaiserComponent, App, Failure>`
+  --> src/main.rs:17:1
+   |
+17 | #[cgp_impl(new RaiseUnimplemented)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | #[use_type(HasErrorType.{Error = String})]
+19 | impl<Source: ErrorImplKind<Kind = IsUnimplemented>> ErrorRaiser<Source> {
+   |                            ---------------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<ErrorRaiserComponent, Failure>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:45:1
+   |
+45 | check_components! { App { ErrorRaiserComponent: Failure } }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0271`.

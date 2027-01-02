@@ -59,18 +59,27 @@ impl HasFieldsRef for Config {
         Self: '__a;
 }
 impl FromFields for Config {
-    fn from_fields(Cons(host, Cons(port, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            host: host.value,
-            port: port.value,
+            host: __field_0__.value,
+            port: __field_1__.value,
         }
     }
 }
 impl ToFields for Config {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.host),
-            Cons(::core::convert::Into::into(self.port), Nil),
+            Field {
+                value: self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -80,8 +89,17 @@ impl ToFieldsRef for Config {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.host),
-            Cons(::core::convert::Into::into(&self.port), Nil),
+            Field {
+                value: &self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -130,12 +148,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("host")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.host,
             __PartialConfig {
-                host: value,
+                host: __value__,
                 port: self.port,
             },
         )
@@ -152,13 +170,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialConfig {
                 host: self.host,
-                port: value,
+                port: __value__,
             },
         )
     }
@@ -181,6 +199,21 @@ impl<__F0__: MapType> HasField<Symbol!("port")> for __PartialConfig<__F0__, IsPr
         &self.port
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialConfig<__F0__, __F1__> {
+    type Delegate = Config;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialConfig<__F0__, __F1__>
+where
+    Config: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct DefaultHost;
 impl<Context, Code, Builder> Computer<Context, Code, &Builder> for DefaultHost {
     type Output = String;

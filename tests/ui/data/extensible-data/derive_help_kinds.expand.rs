@@ -46,20 +46,25 @@ impl HasFieldsRef for Shape {
         Self: '__a;
 }
 impl FromFields for Shape {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Circle(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Circle(__field_0__)
             }
-            Either::Right(rest) => match rest {}
+            Either::Right(__rest__) => match __rest__ {}
         }
     }
 }
 impl ToFields for Shape {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Circle(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
         }
     }
 }
@@ -69,7 +74,12 @@ impl ToFieldsRef for Shape {
         Self: '__a,
     {
         match self {
-            Self::Circle(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Circle(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
         }
     }
 }
@@ -85,20 +95,25 @@ impl HasFieldsRef for Big {
         Self: '__a;
 }
 impl FromFields for Big {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Foo(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Foo(__field_0__)
             }
-            Either::Right(rest) => match rest {}
+            Either::Right(__rest__) => match __rest__ {}
         }
     }
 }
 impl ToFields for Big {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Foo(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
         }
     }
 }
@@ -108,7 +123,12 @@ impl ToFieldsRef for Big {
         Self: '__a,
     {
         match self {
-            Self::Foo(field) => Either::Left(::core::convert::Into::into(field)),
+            Self::Foo(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
         }
     }
 }
@@ -116,9 +136,9 @@ impl FromVariant<Symbol!("Foo")> for Big {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-        value: <Self as FromVariant<Symbol!("Foo")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Foo")>>::Value,
     ) -> Self {
-        Self::Foo(value)
+        Self::Foo(__value__)
     }
 }
 ///The partial extractor for [`Big`].
@@ -140,12 +160,12 @@ impl HasExtractor for Big {
     type Extractor = __PartialBig<IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Foo(value) => __PartialBig::Foo(value),
+            Self::Foo(__value__) => __PartialBig::Foo(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialBig::Foo(value) => Self::Foo(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialBig::Foo(__value__) => Self::Foo(__value__),
         }
     }
 }
@@ -157,7 +177,7 @@ impl HasExtractorRef for Big {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefBig::Foo(value),
+            Self::Foo(__value__) => __PartialRefBig::Foo(__value__),
         }
     }
 }
@@ -169,7 +189,7 @@ impl HasExtractorMut for Big {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Foo(value) => __PartialRefBig::Foo(value),
+            Self::Foo(__value__) => __PartialRefBig::Foo(__value__),
         }
     }
 }
@@ -190,12 +210,12 @@ impl ExtractField<Symbol!("Foo")> for __PartialBig<IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialBig::Foo(value) => Ok(value),
+            __PartialBig::Foo(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -206,15 +226,48 @@ for __PartialRefBig<'__a__, __R__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Foo")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Foo")>>::Value,
         <Self as ExtractField<Symbol!("Foo")>>::Remainder,
     > {
         match self {
-            __PartialRefBig::Foo(value) => Ok(value),
+            __PartialRefBig::Foo(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialBig<__F0__> {
+    type Delegate = Big;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialBig<__F0__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialRefBig<'__a__, __R__, __F0__> {
+    type Delegate = Big;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefBig<'__a__, __R__, __F0__>
+where
+    Big: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub fn extract_person(person: Person) {
     let _ = person.to_extractor();
 }

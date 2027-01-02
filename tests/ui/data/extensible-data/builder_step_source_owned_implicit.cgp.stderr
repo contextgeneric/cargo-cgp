@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E051] the field `config` of `App` is read by value, and `Config` is not `Copy`
+  --> src/main.rs:49:10
+   |
+49 |         .build_database()
+   |          ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E131] the field `config` of `App` is read by value, and `Config` is not `Copy`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildDatabase` for the builder of `App` with `config` set
+             └─ [CGP-E104] trait impl `ConnectDatabase` for the builder of `App` with `config` set
+               └─ [CGP-E104] trait impl `ValueGetter<__PartialApp<IsPresent, IsNothing>, Symbol!("config")>` for `CopyField`
+                 └─ [CGP-E131] the field `config` of `App` is read by value, and `Config` is not `Copy`
+   = help: borrow the field, as `config: &Config`, or clone it, as `#[implicit(CloneField)] config: Config` with `use cgp::core::field::impls::CloneField;`
+
+For more information about this error, try `rustc --explain E0599`.

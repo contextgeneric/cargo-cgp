@@ -1,0 +1,12 @@
+error[E0599]: [CGP-E001] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+  --> src/main.rs:40:9
+   |
+40 |     App.greet();
+   |         ^^^^^
+   |
+   = note: root cause: [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E128] the wiring of `GreeterComponent` on `App` has no `IsProviderFor` impl
+
+For more information about this error, try `rustc --explain E0599`.

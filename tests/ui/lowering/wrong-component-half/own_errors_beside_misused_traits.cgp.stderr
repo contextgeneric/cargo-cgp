@@ -1,0 +1,79 @@
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:34:6
+   |
+34 | impl CanGreet {
+   |      ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0425]: cannot find value `nmae` in this scope
+  --> src/main.rs:37:24
+   |
+37 |         println!("{}", nmae);
+   |                        ^^^^ not found in this scope
+
+error[E0425]: cannot find function `missing_function` in this scope
+  --> src/main.rs:38:9
+   |
+38 |         missing_function();
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:44:6
+   |
+44 | impl<T> CanGreet {
+   |      ^ unconstrained type parameter
+
+error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
+  --> src/main.rs:44:9
+   |
+44 | impl<T> CanGreet {
+   |         ^^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
+
+error[E0107]: [CGP-E032] `CanLoad` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Loader`
+  --> src/main.rs:49:6
+   |
+49 | impl CanLoad {
+   |      ^^^^^^^
+   |
+   = help: change the impl header to target the provider trait: `impl Loader` (not `impl CanLoad`)
+
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:51:38
+   |
+51 |     fn load(&self) -> Result<String, Error> {
+   |                                      ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+15 + use std::error::Error;
+   |
+15 + use std::fmt::Error;
+   |
+15 + use std::io::Error;
+   |
+
+error[E0107]: [CGP-E034] `CanCalculateArea` is a consumer trait and cannot bound an inner provider; a higher-order provider imports its provider trait `AreaCalculator`
+  --> src/main.rs:57:23
+   |
+57 | #[use_provider(Inner: CanCalculateArea)]
+   |                       ^^^^^^^^^^^^^^^^
+   |
+   = help: name the provider trait in the bound, idiomatically `#[use_provider(… : AreaCalculator)]` (not the consumer trait `CanCalculateArea`)
+
+error[E0425]: cannot find value `bsae` in this scope
+  --> src/main.rs:62:9
+   |
+62 |         bsae * 2.0
+   |         ^^^^ not found in this scope
+   |
+help: a local variable with a similar name exists
+   |
+62 -         bsae * 2.0
+62 +         base * 2.0
+   |
+
+Some errors have detailed explanations: E0107, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

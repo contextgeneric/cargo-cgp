@@ -1,0 +1,33 @@
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:32:19
+   |
+32 |         NotAKey: [u8, String],
+   |                   ^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `T` on `Shop<T>` names no component
+  --> src/main.rs:40:9
+   |
+40 |         T,
+   |         ^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `NotAKey` on `Mall` names no component
+  --> src/main.rs:48:9
+   |
+48 |         NotAKey: GreetHello,
+   |         ^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+error[E0277]: [CGP-E062] the check of `GreetHello` on `Kiosk` names no component
+  --> src/main.rs:62:9
+   |
+62 |         GreetHello,
+   |         ^^^^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,31 @@
+error[E0277]: the trait bound `ScalarTypeProviderComponent: Copy` is not satisfied
+  --> src/main.rs:28:14
+   |
+28 |         type Scalar = Scalar;
+   |              ^^^^^^ the trait `Copy` is not implemented for `ScalarTypeProviderComponent`
+   |
+note: required for `UseType<ScalarTypeProviderComponent>` to implement `IsProviderFor<ScalarTypeProviderComponent, App>`
+  --> src/main.rs:14:5
+   |
+14 |     #[cgp_type]
+   |     ^^^^^^^^^^^
+15 |     pub trait HasScalarType {
+16 |         type Scalar: Copy;
+   |                      ---- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<ScalarTypeProviderComponent>`
+note: required by a bound in `__CanUseApp`
+  --> src/main.rs:26:1
+   |
+26 | / delegate_and_check_components! {
+27 | |     App {
+28 | |         type Scalar = Scalar;
+29 | |     }
+30 | | }
+   | |_^ required by this bound in `__CanUseApp`
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `ScalarTypeProviderComponent` with `#[derive(Copy)]`
+   |
+16 |         type #[derive(Copy)]
+   |              +++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

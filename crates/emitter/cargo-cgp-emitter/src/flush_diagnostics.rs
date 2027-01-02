@@ -1,0 +1,55 @@
+//! The flush of what the emitter's core holds.
+
+use cargo_cgp_buffer::{BufEntry, settle_pending};
+use cargo_cgp_flush::CanRenderBuffer;
+use cargo_cgp_order::Spanless;
+use cgp::prelude::*;
+use rustc_errors::emitter::Emitter;
+
+use crate::{EmitterCore, HasEmitterCoreType, render_or_untransformed, sort_canonically};
+
+/// Emit the buffered diagnostics, in the canonical order ([`sort_canonically`]). If the rendering
+/// panics, the panic is contained and the buffer is emitted as rustc built it. The `Drop` of each
+/// context calls it, since a context that is dropped without it loses its diagnostics.
+///
+/// See `cgp-knowledge-base/cargo-cgp/implementation/emitter/merging.md`.
+#[cgp_fn(CanFlush)]
+#[uses(CanRenderBuffer)]
+#[use_type(HasEmitterCoreType.{open EmitterCore})]
+pub fn flush_diagnostics(&self, #[implicit] emitter_core: &EmitterCore) {
+    let buffer = std::mem::take(&mut emitter_core.output().buffer);
+    let buffer = settle_pending(buffer, &emitter_core.cgp_spans, |header| {
+        emitter_core.dedup.records_header(header)
+    });
+    if buffer.is_empty() {
+        return;
+    }
+    // Emit in the canonical order, so the blocks, each note's elision against the blocks before
+    // it, and the repeats merged into an earlier block are the same whatever order rustc
+    // produced the diagnostics in.
+    let buffer = match emitter_core.source_map.as_deref() {
+        // The diagnostics without a span keep their order: those of the analysis were sorted by
+        // content in their batch, and rustc's closing lines come last in a fixed order.
+        Some(source_map) => {
+            sort_canonically(buffer, BufEntry::diag, source_map, Spanless::InArrivalOrder)
+        }
+        None => buffer,
+    };
+    let to_emit = render_or_untransformed(
+        buffer,
+        emitter_core.bug_report_url,
+        |buffer| {
+            let repeats = if emitter_core.facts.cgp_used.get() == Some(&true) {
+                emitter_core.source_map.as_deref()
+            } else {
+                None
+            };
+            self.render_buffer(buffer, repeats)
+        },
+        |entry, note| entry.untransformed(Some(note)),
+    );
+    let mut output = emitter_core.output();
+    for diag in to_emit {
+        output.inner.emit_diagnostic(diag);
+    }
+}

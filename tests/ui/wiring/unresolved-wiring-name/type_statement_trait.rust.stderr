@@ -1,0 +1,23 @@
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:21:14
+   |
+21 |         type Error = AppError;
+   |              ^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+21 |         type dyn Error = AppError;
+   |              +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:29:14
+   |
+29 |         type HasErrorType = AppError;
+   |              ^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+29 |         type dyn HasErrorType = AppError;
+   |              +++
+
+For more information about this error, try `rustc --explain E0782`.

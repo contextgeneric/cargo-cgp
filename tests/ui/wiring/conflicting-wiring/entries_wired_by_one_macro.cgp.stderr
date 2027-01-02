@@ -1,0 +1,29 @@
+error[E0119]: [CGP-E010] conflicting wiring: `App` wires component `GreeterComponent` twice
+  --> src/main.rs:32:17
+   |
+28 | macro_rules! wire_greeter {
+...
+32 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^
+   |                 |
+   |                 first implementation here
+   |                 conflicting implementation for `App`
+...
+43 | wire_greeter!(App);
+   | ------------------ in this macro invocation
+
+error[E0119]: [CGP-E010] conflicting wiring: `Mall` wires component `GreeterComponent` twice
+  --> src/main.rs:49:17
+   |
+45 | macro_rules! wire_twice {
+...
+49 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `Mall`
+...
+63 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+68 | wire_twice!(Mall);
+   | ----------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,15 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Vec<T>` overlaps it
+  --> src/main.rs:15:11
+   |
+15 |   pub trait HasArea {
+   |             ^^^^^^^ conflicting implementation for `Vec<_>`
+...
+27 | / impl<T> HasArea for Vec<T>
+28 | | where
+29 | |     for<'a> T: __CgpDispatchWalk__HasArea__area<'a, u8>,
+   | |________________________________________________________- first implementation here
+   |
+   = note: `Vec<T>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Vec<T>` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

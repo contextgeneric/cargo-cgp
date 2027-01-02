@@ -1,0 +1,109 @@
+error[E0277]: the trait bound `(u8, String): LogValue` is not satisfied
+  --> src/main.rs:22:13
+   |
+22 |     log_info!(item = item; "tuple");
+   |             ^ the trait `LogValue` is not implemented for `(u8, String)`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&(u8, String)` to implement `LogValue`
+   = note: required because it appears within the type `&(u8, String)`
+   = note: required for the cast from `&&(u8, String)` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Vec<T>: LogValue` is not satisfied
+  --> src/main.rs:28:13
+   |
+28 |     log_info!(items = items; "list");
+   |             ^ the trait `LogValue` is not implemented for `Vec<T>`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&Vec<T>` to implement `LogValue`
+   = note: required because it appears within the type `&Vec<T>`
+   = note: required for the cast from `&&Vec<T>` to `&dyn LogValue`
+
+error[E0277]: the trait bound `<Items as Iterator>::Item: LogValue` is not satisfied
+  --> src/main.rs:34:13
+   |
+34 |     log_info!(item = item; "item");
+   |             ^ the trait `LogValue` is not implemented for `<Items as Iterator>::Item`
+   |
+   = note: required for `&<Items as Iterator>::Item` to implement `LogValue`
+   = note: required because it appears within the type `&<Items as Iterator>::Item`
+   = note: required for the cast from `&&<Items as Iterator>::Item` to `&dyn LogValue`
+help: consider further restricting the associated type
+   |
+33 | pub fn log_item<Items: Iterator>(&self, item: &Items::Item) where <Items as Iterator>::Item: LogValue {
+   |                                                             +++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `impl Debug: LogValue` is not satisfied
+  --> src/main.rs:40:13
+   |
+40 |     log_info!(item = item; "opaque");
+   |             ^ the trait `LogValue` is not implemented for `impl Debug`
+   |
+   = note: required for `&impl Debug` to implement `LogValue`
+   = note: required because it appears within the type `&impl Debug`
+   = note: required for the cast from `&&impl Debug` to `&dyn LogValue`
+help: consider restricting opaque type `impl Debug` with trait `LogValue`
+   |
+39 | pub fn log_opaque(&self, item: &impl Debug + cgp::macro_prelude::LogValue) {
+   |                                            ++++++++++++++++++++++++++++++
+
+error[E0277]: the trait bound `impl std::fmt::Debug: LogValue` is not satisfied in `impl std::fmt::Debug`
+  --> src/main.rs:50:13
+   |
+43 | fn hidden() -> impl Debug {
+   |                ---------- within this `impl std::fmt::Debug`
+...
+50 |     log_info!(item = hidden(); "hidden");
+   |             ^ within `impl std::fmt::Debug`, the trait `LogValue` is not implemented for `impl std::fmt::Debug`
+   |
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `impl std::fmt::Debug`
+  --> src/main.rs:43:16
+   |
+43 | fn hidden() -> impl Debug {
+   |                ^^^^^^^^^^
+   = note: required for the cast from `&impl std::fmt::Debug` to `&dyn LogValue`
+
+error[E0277]: the trait bound `<<__Context__ as HasShopType>::Shop as HasUserType>::User: LogValue` is not satisfied
+  --> src/main.rs:67:13
+   |
+67 |     log_info!(user = user; "nested");
+   |             ^ the trait `LogValue` is not implemented for `<<__Context__ as HasShopType>::Shop as HasUserType>::User`
+   |
+   = note: required for `&<<__Context__ as HasShopType>::Shop as HasUserType>::User` to implement `LogValue`
+   = note: required because it appears within the type `&<<__Context__ as HasShopType>::Shop as HasUserType>::User`
+   = note: required for the cast from `&&<<__Context__ as HasShopType>::Shop as HasUserType>::User` to `&dyn LogValue`
+help: consider further restricting the associated type
+   |
+66 | pub fn log_nested(&self, user: &<Shop as HasUserType>::User) where <<__Context__ as HasShopType>::Shop as HasUserType>::User: LogValue {
+   |                                                              +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

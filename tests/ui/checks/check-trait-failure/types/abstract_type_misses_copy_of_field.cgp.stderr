@@ -1,0 +1,34 @@
+error[E0277]: [CGP-E001] the consumer trait `CanRead` is not implemented for context `App`: 2 root causes
+  --> src/main.rs:48:9
+   |
+48 |         ReaderComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+             - [CGP-E134] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `App`, but it requires `Copy`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRead` for context `App`
+             └─ [CGP-E102] provider trait impl `Reader` with context `App` for provider `ReadBoth`
+               ├─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("name")>` for `CopyField`
+               │ └─ [CGP-E131] the field `name` of `App` is read by value, and `String` is not `Copy`
+               └─ [CGP-E101] consumer trait impl `HasScalarType` for context `App`
+                 └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `App` for provider `UseType<String>`
+                   └─ [CGP-E134] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `App`, but it requires `Copy`
+   = help: borrow the field, as `name: &str`, or clone it, as `#[implicit(CloneField)] name: String` with `use cgp::core::field::impls::CloneField;`
+
+error[E0599]: [CGP-E003] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `Called`, but it requires `Copy`
+  --> src/main.rs:73:12
+   |
+73 |     called.double();
+   |            ^^^^^^
+   |
+   = note: root cause: [CGP-E134] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `Called`, but it requires `Copy`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Double` for `Called`
+             └─ [CGP-E101] consumer trait impl `HasScalarType` for context `Called`
+               └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `Called` for provider `UseType<String>`
+                 └─ [CGP-E134] the abstract type `Scalar` of `HasScalarType` is bound to `String` on `Called`, but it requires `Copy`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

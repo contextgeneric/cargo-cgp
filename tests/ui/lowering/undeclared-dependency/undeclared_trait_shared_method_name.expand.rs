@@ -1,10 +1,9 @@
 #![feature(prelude_import)]
-//! A `#[cgp_fn]` body calls `self.describe()` without `#[uses]`, where two CGP traits declare a
-//! `describe` method: the `#[cgp_fn]` trait `Describe`, imported, and the consumer trait
-//! `CanDescribe` in another module.
+//! Two CGP traits that declare the method `describe`: the consumer trait `CanDescribe`, and the
+//! `#[cgp_fn]` trait `Describe`, which the module imports.
 //!
-//! The tool reports `[CGP-E030]` for `Describe`, the trait rustc's notes point at, rather than the
-//! first candidate by name.
+//! The notes of rustc's error point at neither. The tool names `Describe`, since that trait alone
+//! is in scope.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;
@@ -20,7 +19,7 @@ pub mod named {
     }
     impl<__Context__> Describe for __Context__
     where
-        Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+        Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
     {
         fn describe(&self) -> String {
             let name: &str = ::core::convert::AsRef::as_ref(
@@ -40,7 +39,7 @@ pub mod component {
         __Context__: Describer<__Context__>,
     {
         fn describe(&self) -> String {
-            __Context__::describe(self)
+            <__Context__ as Describer<__Context__>>::describe(self)
         }
     }
     ///Provider trait for [`CanDescribe`]. A provider imports this trait's component key, [`DescriberComponent`], beside it.
@@ -58,9 +57,9 @@ pub mod component {
         >>::Delegate: Describer<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 DescriberComponent,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as Describer<__Context__>>::describe(__context__)
         }
     }
     ///Component marker for [`CanDescribe`].
@@ -70,7 +69,7 @@ pub mod component {
         __Context__: CanDescribe,
     {
         fn describe(__context__: &__Context__) -> String {
-            __Context__::describe(__context__)
+            <__Context__ as CanDescribe>::describe(__context__)
         }
     }
     impl<__Context__> IsProviderFor<DescriberComponent, __Context__, ()> for UseContext
@@ -86,9 +85,9 @@ pub mod component {
         >>::Delegate: Describer<__Context__>,
     {
         fn describe(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::describe(__context__)
+            >>::Delegate as Describer<__Context__>>::describe(__context__)
         }
     }
     impl<

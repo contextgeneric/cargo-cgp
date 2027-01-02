@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+  --> src/main.rs:33:27
+   |
+33 | check_components! { App { GreeterComponent, } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E131] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetNick`
+               └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("nick")>` for `CopyField`
+                 └─ [CGP-E131] the field `nick` of `App` is read by value, and `Option<String>` is not `Copy`
+   = help: borrow the field, as `nick: Option<&str>`, or clone it, as `#[implicit(CloneField)] nick: Option<String>` with `use cgp::core::field::impls::CloneField;`
+
+For more information about this error, try `rustc --explain E0277`.

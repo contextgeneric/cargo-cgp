@@ -1,16 +1,19 @@
 error[E0599]: no method named `greet` found for struct `Person` in the current scope
   --> src/main.rs:31:17
    |
-13 |         fn greet(&self);
-   |            ----- the method is available for `Person` here
-...
 21 |     pub struct Person;
    |     ----------------- method `greet` not found for this struct
 ...
 31 |     lib::Person.greet();
    |                 ^^^^^ method not found in `Person`
    |
+note: the method is available on trait `CanGreet` for `Person`
+  --> src/main.rs:11:5
+   |
+11 |     #[cgp_component(Greeter)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^ the method is available here
    = help: items from traits can only be used if the trait is in scope
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 help: trait `CanGreet` which provides `greet` is implemented but not in scope; perhaps you want to import it
    |
  8 + use crate::lib::CanGreet;

@@ -1,0 +1,9 @@
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:19:6
+   |
+19 | impl G {
+   |      ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetHello: cgp_test_crate_a::GreeterComponent)]`
+
+For more information about this error, try `rustc --explain E0425`.

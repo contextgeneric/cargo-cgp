@@ -1,0 +1,67 @@
+error[E0277]: the trait bound `ShowUnit: IsProviderFor<ShowerComponent, Context>` is not satisfied
+  --> src/main.rs:29:39
+   |
+29 | impl<Context> Shower<Context, ()> for ShowUnit {
+   |                                       ^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, Context>` is not implemented for `ShowUnit`
+  --> src/main.rs:27:1
+   |
+27 | pub struct ShowUnit;
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<PathCons<ShowerComponent, PathCons<(), __Wildcard__>>, __Context__, __Params__>`
+             `App` implements `IsProviderFor<PathCons<ShowerComponent, _>, __Context__, __Params__>`
+             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 234 others
+note: required by a bound in `Shower`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Shower`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowUnit: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:48:9
+   |
+48 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App>` is not implemented for `ShowUnit`
+  --> src/main.rs:27:1
+   |
+27 | pub struct ShowUnit;
+   | ^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `IsProviderFor<Component, Context, Params>`:
+             `AndThen<M, Cont>` implements `IsProviderFor<AsyncComputerComponent, Context, (Code, Result<T1, E>)>`
+             `AndThen<M, Cont>` implements `IsProviderFor<ComputerComponent, Context, (Code, Result<T1, E>)>`
+             `App` implements `IsProviderFor<PathCons<ShowerComponent, PathCons<(), __Wildcard__>>, __Context__, __Params__>`
+             `App` implements `IsProviderFor<PathCons<ShowerComponent, _>, __Context__, __Params__>`
+             `App` implements `IsProviderFor<ShowerComponent, __Context__, __Params__>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<ComputerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<HandlerComponent, Context, (Code, Builder)>`
+             `BuildAndMerge<Provider>` implements `IsProviderFor<TryComputerComponent, Context, (Code, Builder)>`
+           and 234 others
+note: required for `RedirectLookup<App, PathCons<ShowerComponent, Nil>>` to implement `IsProviderFor<ShowerComponent, App>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:46:1
+   |
+46 | / check_components! {
+47 | |     App {
+48 | |         ShowerComponent,
+49 | |     }
+50 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

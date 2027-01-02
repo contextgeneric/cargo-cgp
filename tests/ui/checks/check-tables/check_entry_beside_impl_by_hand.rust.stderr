@@ -1,0 +1,29 @@
+error[E0119]: conflicting implementations of trait `CheckApp<GreeterComponent, ()>` for type `App`
+  --> src/main.rs:39:1
+   |
+37 |   impl CheckApp<GreeterComponent, ()> for App {}
+   |   ------------------------------------------- first implementation here
+38 |
+39 | / check_components! {
+40 | |     #[check_trait(CheckApp)]
+41 | |     App {
+42 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `App`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `CheckShop<GreeterComponent, ()>` for type `Shop`
+  --> src/main.rs:54:1
+   |
+54 | / check_components! {
+55 | |     #[check_trait(CheckShop)]
+56 | |     Shop {
+57 | |         GreeterComponent,
+   | |________________________^ conflicting implementation for `Shop`
+...
+62 |   impl CheckShop<GreeterComponent, ()> for Shop {}
+   |   --------------------------------------------- first implementation here
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

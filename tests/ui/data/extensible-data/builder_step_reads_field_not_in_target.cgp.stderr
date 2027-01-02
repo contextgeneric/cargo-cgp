@@ -1,0 +1,26 @@
+error[E0599]: [CGP-E051] missing field `prot` on `App`
+  --> src/main.rs:36:28
+   |
+36 |     let _ = App::builder().build_url();
+   |                            ^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `prot` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildUrl` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `LocalUrl` for the builder of `App` with no field set
+               └─ [CGP-E110] missing field `prot` on `App`
+   = help: a similar field exists on `App`: `port`
+
+error[E0599]: [CGP-E051] missing field `region` on `App`
+  --> src/main.rs:37:28
+   |
+37 |     let _ = App::builder().build_name();
+   |                            ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `region` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildName` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `RegionalName` for the builder of `App` with no field set
+               └─ [CGP-E110] missing field `region` on `App`
+
+For more information about this error, try `rustc --explain E0599`.

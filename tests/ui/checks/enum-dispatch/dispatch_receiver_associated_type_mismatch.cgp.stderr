@@ -1,0 +1,14 @@
+error[E0271]: [CGP-E005] associated type `Summary` of `CanSummarize` on `Pen` is `u32`, but `String` is required
+  --> src/main.rs:59:9
+   |
+59 |         SummarizerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanSummarize` for context `Item`
+             └─ [CGP-E102] provider trait impl `Summarizer` with context `Item` for provider `UseDispatch`
+               └─ [CGP-E105] the dispatch of `summarize` to the variant `Pen`
+                 └─ [CGP-E116] associated type `Summary` of `CanSummarize` on `Pen` is `u32`, but `String` is required
+   = help: dispatch takes `Summary` from the first variant, so make `Pen`'s impl of `CanSummarize` give `String`
+
+For more information about this error, try `rustc --explain E0271`.

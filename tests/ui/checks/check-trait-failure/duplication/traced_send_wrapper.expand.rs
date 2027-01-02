@@ -33,12 +33,10 @@ where
         )
     }
 }
+#[allow(async_fn_in_trait)]
 pub trait CanHandleApi<Api> {
     type Response;
-    fn handle_api(
-        &self,
-        api: PhantomData<Api>,
-    ) -> impl ::core::future::Future<Output = Self::Response>;
+    async fn handle_api(&self, api: PhantomData<Api>) -> Self::Response;
 }
 impl<__Context__, Api> CanHandleApi<Api> for __Context__
 where
@@ -46,19 +44,20 @@ where
 {
     type Response = <__Context__ as ApiHandler<__Context__, Api>>::Response;
     async fn handle_api(&self, api: PhantomData<Api>) -> Self::Response {
-        __Context__::handle_api(self, api).await
+        <__Context__ as ApiHandler<__Context__, Api>>::handle_api(self, api).await
     }
 }
 ///Provider trait for [`CanHandleApi`]. A provider imports this trait's component key, [`ApiHandlerComponent`], beside it.
+#[allow(async_fn_in_trait)]
 pub trait ApiHandler<
     __Context__,
     Api,
 >: IsProviderFor<ApiHandlerComponent, __Context__, (Api)> {
     type Response;
-    fn handle_api(
+    async fn handle_api(
         __context__: &__Context__,
         api: PhantomData<Api>,
-    ) -> impl ::core::future::Future<Output = Self::Response>;
+    ) -> Self::Response;
 }
 impl<__Provider__, __Context__, Api> ApiHandler<__Context__, Api> for __Provider__
 where
@@ -75,9 +74,9 @@ where
         __context__: &__Context__,
         api: PhantomData<Api>,
     ) -> Self::Response {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ApiHandlerComponent,
-        >>::Delegate::handle_api(__context__, api)
+        >>::Delegate as ApiHandler<__Context__, Api>>::handle_api(__context__, api)
             .await
     }
 }
@@ -92,7 +91,7 @@ where
         __context__: &__Context__,
         api: PhantomData<Api>,
     ) -> Self::Response {
-        __Context__::handle_api(__context__, api).await
+        <__Context__ as CanHandleApi<Api>>::handle_api(__context__, api).await
     }
 }
 impl<__Context__, Api> IsProviderFor<ApiHandlerComponent, __Context__, (Api)>
@@ -116,9 +115,9 @@ where
         __context__: &__Context__,
         api: PhantomData<Api>,
     ) -> Self::Response {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Api)>>::Output,
-        >>::Delegate::handle_api(__context__, api)
+        >>::Delegate as ApiHandler<__Context__, Api>>::handle_api(__context__, api)
             .await
     }
 }

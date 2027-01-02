@@ -1,0 +1,27 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:30:9
+   |
+30 |         Missing: ShowNested,
+   |         ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+30 |         Missing<Missing>: ShowNested,
+   |                +++++++++
+
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:30:9
+   |
+30 |         Missing: ShowNested,
+   |         ^^^^^^^ not found in this scope
+
+error[E0275]: overflow evaluating the requirement `App: CanShow<u8>`
+  --> src/main.rs:35:9
+   |
+35 |     App.show(&1u8);
+   |         ^^^^
+   |
+   = help: consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`ui`)
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

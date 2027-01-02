@@ -1,0 +1,99 @@
+error[E0599]: the method `clone` exists for struct `Vec<App>`, but its trait bounds were not satisfied
+   --> src/main.rs:47:23
+    |
+ 28 | pub struct App {
+    | -------------- doesn't satisfy `App: Clone`
+...
+ 47 |     let _ = vec![app].clone();
+    |                       ^^^^^ method cannot be called on `Vec<App>` due to unsatisfied trait bounds
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:449:1
+    |
+449 | pub struct Vec<T, #[stable(feature = "allocator_api", since = "1.100.0")] A: Allocator = Global> {
+    | ------------------------------------------------------------------------------------------------ doesn't satisfy `Vec<App>: Clone`
+    |
+    = note: the following trait bounds were not satisfied:
+            `App: Clone`
+            which is required by `Vec<App>: Clone`
+help: consider annotating `App` with `#[derive(Clone)]`
+    |
+ 28 + #[derive(Clone)]
+ 29 | pub struct App {
+    |
+
+error[E0277]: `App` doesn't implement `std::fmt::Display`
+  --> src/main.rs:53:10
+   |
+53 |     show(&app);
+   |     ---- ^^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `App`
+  --> src/main.rs:28:1
+   |
+28 | pub struct App {
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `show`
+  --> src/main.rs:50:12
+   |
+50 | fn show<T: Display>(_value: &T) {}
+   |            ^^^^^^^ required by this bound in `show`
+
+error[E0277]: the trait bound `App: Encode` is not satisfied
+  --> src/main.rs:59:16
+   |
+59 |     reply(Json(app));
+   |     -----      ^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `Encode` is not implemented for `App`
+  --> src/main.rs:28:1
+   |
+28 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:38:1
+   |
+38 | pub trait Encode {}
+   | ^^^^^^^^^^^^^^^^
+note: required for `Json<App>` to implement `IntoReply`
+  --> src/main.rs:44:17
+   |
+44 | impl<T: Encode> IntoReply for Json<T> {}
+   |         ------  ^^^^^^^^^     ^^^^^^^
+   |         |
+   |         unsatisfied trait bound introduced here
+note: required by a bound in `reply`
+  --> src/main.rs:56:23
+   |
+56 | fn reply(_value: impl IntoReply) {}
+   |                       ^^^^^^^^^ required by this bound in `reply`
+
+error[E0277]: the trait bound `App: Encode` is not satisfied
+  --> src/main.rs:62:36
+   |
+62 | pub fn returned_value(app: App) -> impl IntoReply {
+   |                                    ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Encode` is not implemented for `App`
+  --> src/main.rs:28:1
+   |
+28 | pub struct App {
+   | ^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> src/main.rs:38:1
+   |
+38 | pub trait Encode {}
+   | ^^^^^^^^^^^^^^^^
+note: required for `Json<App>` to implement `IntoReply`
+  --> src/main.rs:44:17
+   |
+44 | impl<T: Encode> IntoReply for Json<T> {}
+   |         ------  ^^^^^^^^^     ^^^^^^^
+   |         |
+   |         unsatisfied trait bound introduced here
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

@@ -1,0 +1,26 @@
+error[E0308]: mismatched types
+   --> src/main.rs:22:13
+    |
+ 22 |         Err(raise_error!("code {code}"))
+    |         --- ^^^^^^^^^^^^ expected `String`, found associated type
+    |         |
+    |         arguments to this enum variant are incorrect
+    |
+    = note:       expected struct `String`
+            found associated type `<__Context__ as HasErrorType>::Error`
+    = help: consider constraining the associated type `<__Context__ as HasErrorType>::Error` to `String`
+    = note: for more information, visit https://doc.rust-lang.org/book/ch19-03-advanced-traits.html
+help: the type constructed contains `<__Context__ as HasErrorType>::Error` due to the type of the argument passed
+   --> src/main.rs:22:9
+    |
+ 22 |         Err(raise_error!("code {code}"))
+    |         ^^^^------------^^^^^^^^^^^^^^^^
+    |             |
+    |             this argument influences the type of `Err`
+note: tuple variant defined here
+   --> $SYSROOT/lib/rustlib/src/rust/library/core/src/result.rs:567:5
+    |
+567 |     Err(#[stable(feature = "rust1", since = "1.0.0")] E),
+    |     ^^^
+
+For more information about this error, try `rustc --explain E0308`.

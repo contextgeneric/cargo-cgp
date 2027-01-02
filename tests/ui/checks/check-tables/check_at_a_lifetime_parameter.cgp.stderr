@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E060] the check of `ReaderComponent` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:37:9
+   |
+37 |         ReaderComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ReaderComponent: Life<'static>`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,17 @@
+error[E0220]: [CGP-E035] the abstract type `Name` is used but not imported
+  --> src/main.rs:32:33
+   |
+32 |         let _name: Option<Self::Name> = None;
+   |                                 ^^^^
+   |
+   = help: import it with `#[use_type(HasNameType.Name)]`
+
+error[E0220]: [CGP-E035] the abstract type `Greeting` is used but not imported
+  --> src/main.rs:33:37
+   |
+33 |         let _greeting: Option<Self::Greeting> = None;
+   |                                     ^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasGreetingType.Greeting)]`
+
+For more information about this error, try `rustc --explain E0220`.

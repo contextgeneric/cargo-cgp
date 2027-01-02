@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E001] missing wiring for `ErrorRaiserComponent` on `App`
+  --> src/main.rs:29:9
+   |
+29 |         ErrorRaiserComponent: String,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `ErrorRaiserComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRaiseError<String>` for context `App`
+             └─ [CGP-E113] missing wiring for `ErrorRaiserComponent` on `App`
+   = help: wire `ErrorRaiserComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,25 @@
+error[E0117]: [CGP-E022] cannot register the foreign component `GreeterComponent` into the foreign namespace `AppNamespace`
+  --> src/main.rs:16:1
+   |
+16 | impl AppNamespace<()> for GreeterComponent {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+error[E0117]: [CGP-E022] cannot register the foreign component `AnnouncerComponent` into the foreign namespace `AppNamespace`
+  --> src/main.rs:20:1
+   |
+20 | impl AppNamespace<()> for AnnouncerComponent {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+error[E0117]: [CGP-E022] cannot register the foreign type `Vec<T>` into the foreign namespace `AppNamespace`
+  --> src/main.rs:24:1
+   |
+24 | impl<T> AppNamespace<()> for Vec<T> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+For more information about this error, try `rustc --explain E0117`.

@@ -1,0 +1,71 @@
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:23:9
+   |
+23 |         #[cgp_impl(new $provider)]
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+...
+30 | define_greeter!(GreetHello);
+   | --------------------------- in this macro invocation
+   |
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `define_greeter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:24:14
+   |
+21 |   macro_rules! define_greeter {
+22 |       ($provider:ident) => {
+23 |           #[cgp_impl(new $provider)]
+   |  ___________________________________-
+24 | |         impl CanGreet {
+   | |              ^^^^^^^-
+   | |______________|______|
+   |                |      help: remove the unnecessary generics
+   |                expected 0 generic arguments
+...
+30 |   define_greeter!(GreetHello);
+   |   --------------------------- in this macro invocation
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:17:11
+   |
+17 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:24:14
+   |
+21 | macro_rules! define_greeter {
+...
+24 |         impl CanGreet {
+   |              ^^^^^^^^ not found in this scope
+...
+30 | define_greeter!(GreetHello);
+   | --------------------------- in this macro invocation
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:16:17
+   |
+16 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+24 -         impl CanGreet {
+24 +         impl GreeterComponent {
+   |
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:25:13
+   |
+18 |     fn greet(&self);
+   |     ---------------- `&self` used in trait
+...
+21 | macro_rules! define_greeter {
+...
+25 |             fn greet(&self) {}
+   |             ^^^^^^^^^^^^^^^ expected `&self` in impl
+...
+30 | define_greeter!(GreetHello);
+   | --------------------------- in this macro invocation
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

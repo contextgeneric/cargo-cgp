@@ -1,0 +1,20 @@
+error[E0277]: [CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`
+  --> src/main.rs:15:1
+   |
+15 | #[fields]
+   | ^^^^^^^^^
+   |
+   = help: return a reference, as `fn name(&self) -> &str`
+   = note: this error originates in the attribute macro `fields` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E071] the getters `first` and `last` return fields by value whose types are not `Copy`
+  --> src/main.rs:20:1
+   |
+20 | #[cgp_getter]
+   | ^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn first(&self) -> &str`
+   = help: return a reference, as `fn last(&self) -> Option<&str>`
+   = note: this error originates in the attribute macro `cgp_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,26 @@
+[package]
+name         = "cargo-cgp-module-types"
+description  = "The classes of mistake in a use of a `#[cgp_module]`'s type, with their stages and wording, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-phrase = { workspace = true }
+cargo-cgp-plan = { workspace = true }
+cargo-cgp-stage = { workspace = true }
+cgp = { workspace = true }
+
+[dev-dependencies]
+cargo-cgp-stage-testing = { workspace = true }
+
+[lints]
+workspace = true

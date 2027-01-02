@@ -30,7 +30,7 @@ where
     __Context__: Labeler<__Context__>,
 {
     fn label(&self) -> String {
-        __Context__::label(self)
+        <__Context__ as Labeler<__Context__>>::label(self)
     }
 }
 ///Provider trait for [`CanLabel`]. A provider imports this trait's component key, [`LabelerComponent`], beside it.
@@ -46,9 +46,9 @@ where
     >>::Delegate: Labeler<__Context__>,
 {
     fn label(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LabelerComponent,
-        >>::Delegate::label(__context__)
+        >>::Delegate as Labeler<__Context__>>::label(__context__)
     }
 }
 ///Component marker for [`CanLabel`].
@@ -58,7 +58,7 @@ where
     __Context__: CanLabel,
 {
     fn label(__context__: &__Context__) -> String {
-        __Context__::label(__context__)
+        <__Context__ as CanLabel>::label(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LabelerComponent, __Context__, ()> for UseContext
@@ -72,7 +72,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Labeler<__Context__>,
 {
     fn label(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::label(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Labeler<__Context__>>::label(__context__)
     }
 }
 impl<

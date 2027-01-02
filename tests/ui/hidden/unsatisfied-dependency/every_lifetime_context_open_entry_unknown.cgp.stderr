@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] missing wiring for `@ShowerComponent` on `View<'_>`
+  --> src/main.rs:34:10
+   |
+34 |     need(Default::default());
+   |          ^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@ShowerComponent` on `View<'_>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<_>` for context `View<'_>`
+             └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `View<'_>`
+               └─ [CGP-E113] missing wiring for `@ShowerComponent` on `View<'_>`
+   = help: wire `@ShowerComponent` to a provider in the wiring of `View<'_>`
+
+For more information about this error, try `rustc --explain E0277`.

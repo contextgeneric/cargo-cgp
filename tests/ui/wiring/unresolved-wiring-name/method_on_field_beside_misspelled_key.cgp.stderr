@@ -1,0 +1,12 @@
+error[E0425]: [CGP-E042] the wiring key `WaverComponen` names no component
+  --> src/main.rs:41:9
+   |
+41 |         WaverComponen: WaveHand,
+   |         ^^^^^^^^^^^^^
+   |
+help: a component with a similar name exists
+   |
+41 |         WaverComponent: WaveHand,
+   |                      +
+
+For more information about this error, try `rustc --explain E0425`.

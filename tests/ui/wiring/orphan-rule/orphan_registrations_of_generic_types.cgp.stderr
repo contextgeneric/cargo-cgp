@@ -1,0 +1,31 @@
+error[E0210]: [CGP-E022] cannot register the foreign type `Vec<T>` into the foreign namespace `TextNamespace`
+  --> src/main.rs:19:1
+   |
+19 | / cgp_namespace! {
+20 | |     TextNamespace {
+21 | |         <T> Vec<T>: GreetHello,
+22 | |     }
+23 | | }
+   | |_^
+   |
+   = help: to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: TextNamespace { … } }`
+   = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0117]: [CGP-E022] cannot register the foreign type `[T; N]` into the foreign namespace `AppNamespace`
+  --> src/main.rs:26:1
+   |
+26 | impl<T, const N: usize> AppNamespace<()> for [T; N] {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+error[E0117]: [CGP-E022] cannot register the foreign type `&str` into the foreign namespace `AppNamespace`
+  --> src/main.rs:31:1
+   |
+31 | impl<'a> AppNamespace<()> for &'a str {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: own one end of the wiring: key it on a component defined in this crate, or register it from the crate that defines `AppNamespace`
+
+Some errors have detailed explanations: E0117, E0210.
+For more information about an error, try `rustc --explain E0117`.

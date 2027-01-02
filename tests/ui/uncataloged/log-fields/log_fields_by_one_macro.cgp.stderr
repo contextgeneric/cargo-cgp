@@ -1,0 +1,40 @@
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:25:21
+   |
+20 | macro_rules! log_functions {
+...
+25 |             log_info!(user = user; "first");
+   |                     ^
+...
+36 | log_functions!(log_user, log_shop);
+   | ---------------------------------- in this macro invocation
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+error[E0277]: [CGP-E083] the log field `shop` has the type `Shop`, which is not a `LogValue`
+  --> src/main.rs:31:21
+   |
+20 | macro_rules! log_functions {
+...
+31 |             log_info!(shop = shop; "second");
+   |                     ^
+...
+36 | log_functions!(log_user, log_shop);
+   | ---------------------------------- in this macro invocation
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?shop`
+
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:43:21
+   |
+38 | macro_rules! log_function {
+...
+43 |             log_info!(user = user; "one");
+   |                     ^
+...
+48 | log_function!(log_one);
+   | ---------------------- in this macro invocation
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+For more information about this error, try `rustc --explain E0277`.

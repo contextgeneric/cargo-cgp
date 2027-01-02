@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `SealByWax: IsProviderFor<cgp_test_component_library::sealed::SealerComponent, __Context__>` is not satisfied
+  --> src/main.rs:20:16
+   |
+20 | #[cgp_impl(new SealByWax)]
+   |                ^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<cgp_test_component_library::sealed::SealerComponent, _, ()>` is not implemented for `SealByWax`
+      but trait `IsProviderFor<SealerComponent, _, ()>` is implemented for it
+  --> src/main.rs:21:1
+   |
+21 | / impl Sealer {
+22 | |     fn seal(&self) {}
+23 | | }
+   | |_^
+   = help: for that trait implementation, expected `SealerComponent`, found `cgp_test_component_library::sealed::SealerComponent`
+note: required by a bound in `Sealer`
+  --> $AUX/cgp-test-component-library/src/lib.rs:44:5
+   |
+44 |     #[cgp_component(Sealer)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Sealer`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

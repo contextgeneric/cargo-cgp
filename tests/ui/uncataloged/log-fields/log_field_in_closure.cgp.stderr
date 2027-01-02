@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E083] the log field `user` has the type `User`, which is not a `LogValue`
+  --> src/main.rs:23:17
+   |
+23 |         log_info!(user = user; "user");
+   |                 ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?user`
+
+For more information about this error, try `rustc --explain E0277`.

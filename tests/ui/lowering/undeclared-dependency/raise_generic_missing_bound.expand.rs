@@ -4,8 +4,8 @@
 //! `Self` lowers to the provider impl's generated `__Context__` parameter, so rustc reports
 //! `E0599`, no `raise_error` found for the type parameter `__Context__`, leaking the generated name
 //! and suggesting a bound spliced into `#[use_type(…)]`. The tool reshapes it into `[CGP-E030]`,
-//! naming `CanRaiseError`. The argument `"failed".to_owned()` does not write its type, so the help
-//! names `#[uses(CanRaiseError<SourceError>)]` and asks for the type in place of `SourceError`.
+//! naming `CanRaiseError`. The argument `"failed".to_owned()` types as `String`, through `ToOwned`
+//! from the standard prelude, so the help names `#[uses(CanRaiseError<String>)]`.
 //!
 //! CGP error class: undeclared dependency (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/lowering/undeclared-dependency.md).
 extern crate std;
@@ -21,7 +21,7 @@ where
     __Context__: Loader<__Context__>,
 {
     fn load(&self) -> Result<String, <Self as HasErrorType>::Error> {
-        __Context__::load(self)
+        <__Context__ as Loader<__Context__>>::load(self)
     }
 }
 ///Provider trait for [`CanLoad`]. A provider imports this trait's component key, [`LoaderComponent`], beside it.
@@ -43,7 +43,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Provider__ as DelegateComponent<LoaderComponent>>::Delegate::load(__context__)
+        <<__Provider__ as DelegateComponent<
+            LoaderComponent,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 ///Component marker for [`CanLoad`].
@@ -56,7 +58,7 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        __Context__::load(__context__)
+        <__Context__ as CanLoad>::load(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LoaderComponent, __Context__, ()> for UseContext
@@ -74,7 +76,9 @@ where
     fn load(
         __context__: &__Context__,
     ) -> Result<String, <__Context__ as HasErrorType>::Error> {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::load(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Loader<__Context__>>::load(__context__)
     }
 }
 impl<

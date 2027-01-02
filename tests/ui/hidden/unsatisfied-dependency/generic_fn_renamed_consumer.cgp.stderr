@@ -1,0 +1,12 @@
+error[E0599]: [CGP-E001] the type parameter `C` of `run` is not bounded by `CanGreet`
+  --> src/main.rs:25:17
+   |
+25 |         context.greet()
+   |                 ^^^^^
+   |
+   = note: root cause: [CGP-E129] the type parameter `C` of `run` is not bounded by `CanGreet`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for `C`
+             └─ [CGP-E129] the type parameter `C` of `run` is not bounded by `CanGreet`
+
+For more information about this error, try `rustc --explain E0599`.

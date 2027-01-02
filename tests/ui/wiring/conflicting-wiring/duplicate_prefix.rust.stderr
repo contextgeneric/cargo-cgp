@@ -1,12 +1,9 @@
 error[E0119]: conflicting implementations of trait `AppNamespace<_>` for type `GreeterComponent`
-  --> src/main.rs:18:1
+  --> src/main.rs:18:11
    |
-18 | #[cgp_component(Greeter)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^
-   | |
-   | first implementation here
-   | conflicting implementation for `GreeterComponent`
-   |
-   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+17 | #[prefix(@app in AppNamespace)]
+   |           --- first implementation here
+18 | #[prefix(@other in AppNamespace)]
+   |           ^^^^^ conflicting implementation for `GreeterComponent`
 
 For more information about this error, try `rustc --explain E0119`.

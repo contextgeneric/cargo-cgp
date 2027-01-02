@@ -47,7 +47,7 @@ where
     __Context__: SharedProvider<__Context__>,
 {
     fn shared(&self) {
-        __Context__::shared(self)
+        <__Context__ as SharedProvider<__Context__>>::shared(self)
     }
 }
 ///Provider trait for [`CanShared`]. A provider imports this trait's component key, [`SharedProviderComponent`], beside it.
@@ -65,9 +65,9 @@ where
     >>::Delegate: SharedProvider<__Context__>,
 {
     fn shared(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             SharedProviderComponent,
-        >>::Delegate::shared(__context__)
+        >>::Delegate as SharedProvider<__Context__>>::shared(__context__)
     }
 }
 ///Component marker for [`CanShared`].
@@ -77,7 +77,7 @@ where
     __Context__: CanShared,
 {
     fn shared(__context__: &__Context__) {
-        __Context__::shared(__context__)
+        <__Context__ as CanShared>::shared(__context__)
     }
 }
 impl<__Context__> IsProviderFor<SharedProviderComponent, __Context__, ()> for UseContext
@@ -93,7 +93,9 @@ where
     >>::Delegate: SharedProvider<__Context__>,
 {
     fn shared(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::shared(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as SharedProvider<__Context__>>::shared(__context__)
     }
 }
 impl<
@@ -117,7 +119,7 @@ where
     __Context__: LeftProvider<__Context__>,
 {
     fn left(&self) {
-        __Context__::left(self)
+        <__Context__ as LeftProvider<__Context__>>::left(self)
     }
 }
 ///Provider trait for [`CanLeft`]. A provider imports this trait's component key, [`LeftProviderComponent`], beside it.
@@ -135,9 +137,9 @@ where
     >>::Delegate: LeftProvider<__Context__>,
 {
     fn left(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             LeftProviderComponent,
-        >>::Delegate::left(__context__)
+        >>::Delegate as LeftProvider<__Context__>>::left(__context__)
     }
 }
 ///Component marker for [`CanLeft`].
@@ -147,7 +149,7 @@ where
     __Context__: CanLeft,
 {
     fn left(__context__: &__Context__) {
-        __Context__::left(__context__)
+        <__Context__ as CanLeft>::left(__context__)
     }
 }
 impl<__Context__> IsProviderFor<LeftProviderComponent, __Context__, ()> for UseContext
@@ -161,7 +163,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: LeftProvider<__Context__>,
 {
     fn left(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::left(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as LeftProvider<__Context__>>::left(__context__)
     }
 }
 impl<
@@ -185,7 +189,7 @@ where
     __Context__: RightProvider<__Context__>,
 {
     fn right(&self) {
-        __Context__::right(self)
+        <__Context__ as RightProvider<__Context__>>::right(self)
     }
 }
 ///Provider trait for [`CanRight`]. A provider imports this trait's component key, [`RightProviderComponent`], beside it.
@@ -203,9 +207,9 @@ where
     >>::Delegate: RightProvider<__Context__>,
 {
     fn right(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RightProviderComponent,
-        >>::Delegate::right(__context__)
+        >>::Delegate as RightProvider<__Context__>>::right(__context__)
     }
 }
 ///Component marker for [`CanRight`].
@@ -215,7 +219,7 @@ where
     __Context__: CanRight,
 {
     fn right(__context__: &__Context__) {
-        __Context__::right(__context__)
+        <__Context__ as CanRight>::right(__context__)
     }
 }
 impl<__Context__> IsProviderFor<RightProviderComponent, __Context__, ()> for UseContext
@@ -231,7 +235,9 @@ where
     >>::Delegate: RightProvider<__Context__>,
 {
     fn right(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::right(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as RightProvider<__Context__>>::right(__context__)
     }
 }
 impl<
@@ -255,7 +261,7 @@ where
     __Context__: TopProvider<__Context__>,
 {
     fn top(&self) {
-        __Context__::top(self)
+        <__Context__ as TopProvider<__Context__>>::top(self)
     }
 }
 ///Provider trait for [`CanTop`]. A provider imports this trait's component key, [`TopProviderComponent`], beside it.
@@ -273,9 +279,9 @@ where
     >>::Delegate: TopProvider<__Context__>,
 {
     fn top(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TopProviderComponent,
-        >>::Delegate::top(__context__)
+        >>::Delegate as TopProvider<__Context__>>::top(__context__)
     }
 }
 ///Component marker for [`CanTop`].
@@ -285,7 +291,7 @@ where
     __Context__: CanTop,
 {
     fn top(__context__: &__Context__) {
-        __Context__::top(__context__)
+        <__Context__ as CanTop>::top(__context__)
     }
 }
 impl<__Context__> IsProviderFor<TopProviderComponent, __Context__, ()> for UseContext
@@ -299,7 +305,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: TopProvider<__Context__>,
 {
     fn top(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::top(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as TopProvider<__Context__>>::top(__context__)
     }
 }
 impl<

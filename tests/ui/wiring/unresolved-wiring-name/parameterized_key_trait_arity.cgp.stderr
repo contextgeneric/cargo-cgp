@@ -4,10 +4,7 @@ error[E0107]: [CGP-E070] the header derives the component `AreaCalculatorCompone
 26 | impl AreaCalculator {
    |      ^^^^^^^^^^^^^^
    |
-help: name the component in the attribute
-   |
-25 | #[cgp_impl(new AnyArea: AreaCalculatorComponent<Shape>)]
-   |                       ++++++++++++++++++++++++++++++++
+   = help: name the component in the attribute: `#[cgp_impl(new AnyArea: AreaCalculatorComponent<Shape>)]`
 
 error[E0107]: trait takes 2 generic arguments but 1 generic argument was supplied
   --> src/main.rs:26:6

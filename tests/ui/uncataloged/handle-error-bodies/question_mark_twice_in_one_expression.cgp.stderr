@@ -1,0 +1,33 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:17:45
+   |
+17 |     let level = f64::from(raw.parse::<u16>()?) + raw.parse::<f64>()?;
+   |                                             ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseFloatError` into the context's abstract `Error`
+  --> src/main.rs:17:68
+   |
+17 |     let level = f64::from(raw.parse::<u16>()?) + raw.parse::<f64>()?;
+   |                                                                    ^
+   |
+   = help: raise it with `.raise_error::<ParseFloatError>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `String` into the context's abstract `Error`
+  --> src/main.rs:24:11
+   |
+24 |     Ok(raw??)
+   |           ^
+   |
+   = help: raise it with `.raise_error::<String>()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseFloatError` into the context's abstract `Error`
+  --> src/main.rs:24:12
+   |
+24 |     Ok(raw??)
+   |            ^
+   |
+   = help: raise it with `.raise_error::<ParseFloatError>()?`, a magic method of `#[handle_error]`
+
+For more information about this error, try `rustc --explain E0277`.

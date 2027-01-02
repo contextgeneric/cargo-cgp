@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E051] missing field `config` on `App`
+  --> src/main.rs:26:28
+   |
+26 |     let _ = App::builder().build_config();
+   |                            ^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `config` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildConfig` for the builder of `App` with no field set
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("config")>` for the builder of `App` with no field set
+               └─ [CGP-E110] missing field `config` on `App`
+
+For more information about this error, try `rustc --explain E0599`.

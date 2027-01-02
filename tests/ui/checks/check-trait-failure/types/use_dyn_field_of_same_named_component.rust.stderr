@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `(dyn imperial::DynMeasurer<App> + 'static): metric::DynMeasurer<App>` is not satisfied
+  --> src/main.rs:50:9
+   |
+50 |         metric::MeasurerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `metric::DynMeasurer<App>` is not implemented for `(dyn imperial::DynMeasurer<App> + 'static)`
+   |
+   = note: `(dyn imperial::DynMeasurer<App> + 'static)` implements similarly named trait `imperial::DynMeasurer`, but not `metric::DynMeasurer<App>`
+help: the trait `metric::DynMeasurer<__Context__>` is implemented for `AsDyn<__Provider__>`
+  --> src/main.rs:20:5
+   |
+20 |     #[cgp_component(Measurer)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `UseDyn<Symbol<8, Chars<..>>>` to implement `IsProviderFor<metric::MeasurerComponent, App>`
+  --> src/main.rs:20:5
+   |
+20 |     #[cgp_component(Measurer)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: required for `App` to implement `CanUseComponent<metric::MeasurerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:48:1
+   |
+48 | / check_components! {
+49 | |     App {
+50 | |         metric::MeasurerComponent,
+51 | |     }
+52 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

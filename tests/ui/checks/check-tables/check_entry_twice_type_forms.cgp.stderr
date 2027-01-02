@@ -1,0 +1,40 @@
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: &'static str` twice for `App`
+  --> src/main.rs:48:1
+   |
+48 | // check_components! {
+49 | ||     App {
+50 | ||         ShowerComponent: &'static str,
+   | ||_______________________- first implementation here
+51 | |          ShowerComponent: &'static str,
+   | |________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `ShowerComponent: &'static str` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: (BTreeMap<u8, u8>, Product![u8, u16])` twice for `Shop`
+  --> src/main.rs:64:1
+   |
+64 | // check_components! {
+65 | ||     Shop {
+66 | ||         ShowerComponent: (std::collections::BTreeMap<u8, u8>, Product![u8, u16]),
+   | ||_______________________- first implementation here
+67 | |          ShowerComponent: (std::collections::BTreeMap<u8, u8>, Product![u8, u16]),
+   | |________________________^ conflicting implementation for `Shop`
+   |
+   = help: remove one of the two `ShowerComponent: (BTreeMap<u8, u8>, Product![u8, u16])` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ReaderComponent: (Life<'a>, u8)` twice for `Borrowed<'a>`
+  --> src/main.rs:80:1
+   |
+80 | // check_components! {
+81 | ||     <'a> Borrowed<'a> {
+82 | ||         ReaderComponent: (Life<'a>, u8),
+   | ||_______________________- first implementation here
+83 | |          ReaderComponent: (Life<'a>, u8),
+   | |________________________^ conflicting implementation for `Borrowed<'_>`
+   |
+   = help: remove one of the two `ReaderComponent: (Life<'a>, u8)` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

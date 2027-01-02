@@ -1,0 +1,46 @@
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Kiosk<T>` binds `U`, but its key does not use it
+  --> src/main.rs:45:15
+   |
+45 | impl<T, I, J, U> DelegateComponent<GreeterComponent> for Kiosk<T>
+   |               ^
+   |
+   = help: write a concrete type in place of `U` in `Pair<J, U>`, and remove `U` from the entry's generic parameters
+
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the wiring of `Shop` binds `I` and `T`, but its key does not use them
+  --> src/main.rs:56:6
+   |
+56 | impl<I, T> DelegateComponent<GreeterComponent> for Shop
+   |      ^
+   |
+   = help: write concrete types in place of `I` and `T` in `Pair<I, I>`, and remove `I` and `T` from the entry's generic parameters
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:66:20
+   |
+66 | impl<Key: Display, T, Provider> DelegateComponent<Key> for Mall
+   |                    ^--
+   |                    |
+   |                    unconstrained type parameter
+   |                    help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:66:23
+   |
+66 | impl<Key: Display, T, Provider> DelegateComponent<Key> for Mall
+   |                       ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `Mall` type and use it in the type definition
+   |
+63 ~ pub struct Mall<Provider>;
+64 |
+65 | // MISTAKE: the key does not use the variable `T` of the table's bound.
+66 ~ impl<Key: Display, T, Provider> DelegateComponent<Key> for Mall<Provider>
+   |
+
+error[E0207]: the type parameter `U` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:80:20
+   |
+80 | impl<Key: Display, U, Components> Registry<Components> for Key {
+   |                    ^ unconstrained type parameter
+
+For more information about this error, try `rustc --explain E0207`.

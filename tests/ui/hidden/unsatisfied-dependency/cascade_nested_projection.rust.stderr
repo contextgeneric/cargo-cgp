@@ -45,7 +45,7 @@ help: the trait `CanHandle<Sink, Tagged<Bytes>>` is not implemented for `App`
               `HandleAdapt` implements `Handler<__Context__, Code, Input>`
               `HandleFetch` implements `Handler<__Context__, Fetch, Input>`
               `HandleHash` implements `Handler<__Context__, Digest<H>, Input>`
-            and 10 others
+            and 11 others
 note: required for `Call<Sink>` to implement `IsProviderFor<HandlerComponent, App, (Prog, Tagged<Bytes>)>`
    --> src/main.rs:82:1
     |
@@ -65,8 +65,9 @@ note: required by a bound in `<__Context__ as CanHandle<Code, Input>>`
  14 | | #[prefix(@cgp.extra.handler in DefaultNamespace)]
  15 | | #[derive_delegate(UseDelegate<Code>)]
  16 | | #[derive_delegate(UseInputDelegate<Input>)]
- 17 | | #[use_type(HasErrorType.Error)]
- 18 | | pub trait CanHandle<Code, Input> {
+ 17 | | #[derive_dispatch]
+ 18 | | #[use_type(HasErrorType.Error)]
+ 19 | | pub trait CanHandle<Code, Input> {
     | |________________________________^ required by this bound in `<__Context__ as CanHandle<Code, Input>>`
     = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 

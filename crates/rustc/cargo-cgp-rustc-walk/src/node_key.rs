@@ -1,0 +1,45 @@
+//! What a node of the walk is known by: a [`StableHash`] fingerprint of its region-erased
+//! obligation, alone or with its root context.
+//!
+//! See `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
+
+use rustc_data_structures::fingerprint::Fingerprint;
+use rustc_data_structures::stable_hash::{StableHash, StableHasher};
+use rustc_middle::ty::{self, Ty, TyCtxt};
+
+/// A `StableHash` fingerprint of an already region-erased obligation *alone* (no context), used for
+/// the subtree reachable sets and the ancestor-disjointness check. The cycle guard compares
+/// obligations without their contexts too, so both take the same ones for repeats.
+pub fn pred_fingerprint<'tcx>(tcx: TyCtxt<'tcx>, pred: ty::PolyTraitClause<'tcx>) -> Fingerprint {
+    tcx.with_stable_hashing_context(|mut hcx| {
+        let mut hasher = StableHasher::new();
+        pred.stable_hash(&mut hcx, &mut hasher);
+        hasher.finish()
+    })
+}
+
+/// Identity of a resolved node: a `StableHash` fingerprint of the region-erased obligation and its
+/// root context.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct NodeKey {
+    fingerprint: Fingerprint,
+}
+
+impl NodeKey {
+    /// Build a key from an **already region-erased** obligation and its root context. The
+    /// fingerprint is faithful because `StableHash` encodes each `DefId` by its stable path
+    /// identity, so two same-named types from different modules never collide.
+    pub fn new<'tcx>(
+        tcx: TyCtxt<'tcx>,
+        obligation: ty::PolyTraitClause<'tcx>,
+        context: Ty<'tcx>,
+    ) -> Self {
+        let fingerprint = tcx.with_stable_hashing_context(|mut hcx| {
+            let mut hasher = StableHasher::new();
+            obligation.stable_hash(&mut hcx, &mut hasher);
+            context.stable_hash(&mut hcx, &mut hasher);
+            hasher.finish()
+        });
+        Self { fingerprint }
+    }
+}

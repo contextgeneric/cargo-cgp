@@ -1,0 +1,73 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:28:5
+   |
+28 |     Scalr: Clone,
+   |     ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:35:13
+   |
+35 | impl Loader<Scalr> {
+   |             ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:43:5
+   |
+43 |     Scalr: Clone,
+   |     ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:51:23
+   |
+51 |     type Output: From<Scalr>;
+   |                       ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+   = help: rename `Scalr` to `Scalar` in the `#[use_type]` import from `HasScalarType` and in each use of `Scalr`
+
+For more information about this error, try `rustc --explain E0576`.

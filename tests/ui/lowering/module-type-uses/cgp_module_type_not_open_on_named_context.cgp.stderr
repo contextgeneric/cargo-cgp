@@ -1,0 +1,9 @@
+error[E0308]: [CGP-E073] the module type `Label` of `HasShapeTypes` is not open here
+  --> src/main.rs:57:23
+   |
+57 |         self.is_blank(shape.label)
+   |                       ^^^^^^^^^^^
+   |
+   = help: open it in the definition's `#[use_type]`, as `#[use_type(HasShapeTypes.{open Label})]`
+
+For more information about this error, try `rustc --explain E0308`.

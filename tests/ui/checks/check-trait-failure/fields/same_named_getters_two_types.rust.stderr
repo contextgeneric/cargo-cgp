@@ -1,0 +1,39 @@
+error[E0277]: the trait bound `Person: CanUseComponent<HeightDescriberComponent>` is not satisfied
+  --> src/main.rs:64:9
+   |
+64 |         HeightDescriberComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<6, Chars<..>>>` is not implemented for `Person`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for it
+  --> src/main.rs:53:9
+   |
+53 |     pub name: String,
+   |         ^^^^
+note: required for `Person` to implement `metric::HasHeight`
+  --> src/main.rs:19:5
+   |
+19 |     #[cgp_auto_getter]
+   |     ^^^^^^^^^^^^^^^^^^
+20 |     pub trait HasHeight {
+   |               ^^^^^^^^^
+note: required for `DescribeHeight` to implement `IsProviderFor<HeightDescriberComponent, Person>`
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_impl(new DescribeHeight)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 | #[uses(metric::HasHeight, imperial::HasHeight)]
+   |        ----------------- unsatisfied trait bound introduced here
+   = note: required for `Person` to implement `CanUseComponent<HeightDescriberComponent>`
+note: required by a bound in `__CheckPerson`
+  --> src/main.rs:62:1
+   |
+62 | / check_components! {
+63 | |     Person {
+64 | |         HeightDescriberComponent,
+65 | |     }
+66 | | }
+   | |_^ required by this bound in `__CheckPerson`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

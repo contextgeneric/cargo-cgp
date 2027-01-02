@@ -26,7 +26,7 @@ pub mod components {
         __Context__: Welcomer<__Context__>,
     {
         fn welcome(&self) -> String {
-            __Context__::welcome(self)
+            <__Context__ as Welcomer<__Context__>>::welcome(self)
         }
     }
     ///Provider trait for [`CanWelcome`]. A provider imports this trait's component key, [`WelcomerComponent`], beside it.
@@ -42,9 +42,9 @@ pub mod components {
         >>::Delegate: Welcomer<__Context__>,
     {
         fn welcome(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 WelcomerComponent,
-            >>::Delegate::welcome(__context__)
+            >>::Delegate as Welcomer<__Context__>>::welcome(__context__)
         }
     }
     ///Component marker for [`CanWelcome`].
@@ -54,7 +54,7 @@ pub mod components {
         __Context__: CanWelcome,
     {
         fn welcome(__context__: &__Context__) -> String {
-            __Context__::welcome(__context__)
+            <__Context__ as CanWelcome>::welcome(__context__)
         }
     }
     impl<__Context__> IsProviderFor<WelcomerComponent, __Context__, ()> for UseContext
@@ -68,9 +68,9 @@ pub mod components {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Welcomer<__Context__>,
     {
         fn welcome(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::welcome(__context__)
+            >>::Delegate as Welcomer<__Context__>>::welcome(__context__)
         }
     }
     impl<

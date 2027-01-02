@@ -1,0 +1,13 @@
+error[E0277]: the trait bound `u8: IsNamed` is not satisfied
+  --> src/main.rs:40:9
+   |
+40 |         ShowerComponent: u8,
+   |         ^^^^^^^^^^^^^^^ the trait `IsNamed` is not implemented for `u8`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<u8>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<u8>` with context `App` for provider `ShowNested`
+               └─ [CGP-E117] the trait bound `u8: IsNamed` is not satisfied
+   = note: the lookup also grows at every step (`CanShow<Vec<u8>>`, …)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -17,21 +17,21 @@ help: the following other types implement trait `ErrorTypeProvider<__Context__>`
    | |
    | `RedirectLookup<__Components__, __Path__>`
    | `UseContext`
-   | `UseType<Error>`
+   | `UseType<__Type__>`
    | `WithProvider<__Provider__>`
    = note: required for `App` to implement `HasErrorType`
    = note: required for `Promote<Add>` to implement `IsProviderFor<TryComputerComponent, App, (_, (u64, u64))>`
    = note: 1 redundant requirement hidden
    = note: required for `Add` to implement `IsProviderFor<TryComputerComponent, App, (_, (u64, u64))>`
-note: required by a bound in `cgp::macro_prelude::TryComputer::try_compute`
+note: required by a bound in `cgp::cgp_extra::cgp_handler::TryComputer::try_compute`
   --> $CGP/crates/extra/cgp-handler/src/components/try_compute.rs:13:1
    |
 13 | #[cgp_component(TryComputer)]
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `TryComputer::try_compute`
 ...
-18 | pub trait CanTryCompute<Code, Input> {
+19 | pub trait CanTryCompute<Code, Input> {
 ...
-23 |     fn try_compute(&self, _code: PhantomData<Code>, input: Input) -> Result<Self::Output, Error>;
+24 |     fn try_compute(
    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `App: ErrorTypeProvider<App>` is not satisfied
@@ -53,7 +53,7 @@ help: the following other types implement trait `ErrorTypeProvider<__Context__>`
    | |
    | `RedirectLookup<__Components__, __Path__>`
    | `UseContext`
-   | `UseType<Error>`
+   | `UseType<__Type__>`
    | `WithProvider<__Provider__>`
    = note: required for `App` to implement `HasErrorType`
    = note: required for `Add` to implement `TryComputer<App, (), (u64, u64)>`

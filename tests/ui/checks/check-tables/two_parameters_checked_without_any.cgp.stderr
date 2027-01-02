@@ -1,0 +1,58 @@
+error[E0277]: [CGP-E060] the check of `Pair` on `Paired` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:60:18
+   |
+60 |             type Pair = u8;
+   |                  ^^^^
+
+error[E0277]: [CGP-E060] the check of `JoinerComponent` on `Wired` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:81:13
+   |
+81 |             JoinerComponent,
+   |             ^^^^^^^^^^^^^^^
+
+error[E0277]: [CGP-E060] the check of `ReaderComponent` on `Reading` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:96:13
+   |
+96 |             ReaderComponent: ReadAny,
+   |             ^^^^^^^^^^^^^^^
+
+error[E0277]: [CGP-E060] the check of `JoinerComponent` on `Opened` names no parameters, so it checks the component at the unit parameters `()`
+   --> src/main.rs:119:13
+    |
+119 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `Unwired: CanUseComponent<JoinerComponent>` is not satisfied
+   --> src/main.rs:134:13
+    |
+134 |             JoinerComponent,
+    |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<JoinerComponent>` is not implemented for `Unwired`
+   --> src/main.rs:130:5
+    |
+130 |     pub struct Unwired;
+    |     ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckUnwired`
+   --> src/main.rs:132:5
+    |
+132 | /     check_components! {
+133 | |         Unwired {
+134 | |             JoinerComponent,
+135 | |         }
+136 | |     }
+    | |_____^ required by this bound in `__CheckUnwired`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E006] the abstract type `Label` of `HasLabelType<()>` is bound to `String` on `Labeled`, but it requires `Copy`
+   --> src/main.rs:149:18
+    |
+149 |             type Label = String;
+    |                  ^^^^^
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `HasLabelType<()>` for context `Labeled`
+              └─ [CGP-E102] provider trait impl `LabelTypeProvider<()>` with context `Labeled` for provider `UseType<String>`
+                └─ [CGP-E134] the abstract type `Label` of `HasLabelType<()>` is bound to `String` on `Labeled`, but it requires `Copy`
+
+For more information about this error, try `rustc --explain E0277`.

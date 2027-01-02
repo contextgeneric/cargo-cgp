@@ -1,0 +1,110 @@
+error[E0277]: the trait bound `Id: LogValue` is not satisfied in `Id`
+  --> src/main.rs:30:13
+   |
+30 |     log_info!(id = user.id; "field");
+   |             ^ unsatisfied trait bound
+   |
+help: within `Id`, the trait `LogValue` is not implemented for `Id`
+  --> src/main.rs:22:1
+   |
+22 | pub struct Id;
+   | ^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `Id`
+  --> src/main.rs:22:12
+   |
+22 | pub struct Id;
+   |            ^^
+   = note: required for the cast from `&Id` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Shop: LogValue` is not satisfied in `Shop`
+  --> src/main.rs:37:13
+   |
+37 |     log_info!(shop = make(); "unread");
+   |             ^ unsatisfied trait bound
+   |
+help: within `Shop`, the trait `LogValue` is not implemented for `Shop`
+  --> src/main.rs:25:1
+   |
+25 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `Shop`
+  --> src/main.rs:25:12
+   |
+25 | pub struct Shop;
+   |            ^^^^
+   = note: required for the cast from `&Shop` to `&dyn LogValue`
+
+error[E0277]: the trait bound `User: LogValue` is not satisfied
+  --> src/main.rs:44:13
+   |
+44 |     log_info!(user = user, shop = make(); "both");
+   |             ^ unsatisfied trait bound
+   |
+help: the trait `LogValue` is not implemented for `User`
+  --> src/main.rs:17:1
+   |
+17 | pub struct User {
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+   = note: required for `&User` to implement `LogValue`
+   = note: required because it appears within the type `&User`
+   = note: required for the cast from `&&User` to `&dyn LogValue`
+
+error[E0277]: the trait bound `Shop: LogValue` is not satisfied in `Shop`
+  --> src/main.rs:44:13
+   |
+44 |     log_info!(user = user, shop = make(); "both");
+   |             ^ unsatisfied trait bound
+   |
+help: within `Shop`, the trait `LogValue` is not implemented for `Shop`
+  --> src/main.rs:25:1
+   |
+25 | pub struct Shop;
+   | ^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `LogValue`:
+             &T
+             &mut T
+             (dyn std::error::Error + 'static)
+             (dyn std::error::Error + Send + 'static)
+             (dyn std::error::Error + Send + Sync + 'static)
+             (dyn std::error::Error + Sync + 'static)
+             Arguments<'_>
+             Box<T>
+           and 33 others
+note: required because it appears within the type `Shop`
+  --> src/main.rs:25:12
+   |
+25 | pub struct Shop;
+   |            ^^^^
+   = note: required for the cast from `&Shop` to `&dyn LogValue`
+
+For more information about this error, try `rustc --explain E0277`.

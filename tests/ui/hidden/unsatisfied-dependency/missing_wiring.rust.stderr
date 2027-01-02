@@ -11,8 +11,11 @@ error[E0599]: the method `foo` exists for struct `App`, but its trait bounds wer
 note: the candidate is defined in the trait `FooProvider`
   --> src/main.rs:26:5
    |
+25 | pub trait CanUseFoo {
 26 |     fn foo(&self);
    |     ^^^^^^^^^^^^^^
+27 | }
+   |
 note: trait bound `App: BarProvider<App>` was not satisfied
   --> src/main.rs:29:1
    |

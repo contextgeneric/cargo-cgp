@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E071] the getters `first`, `entry`, `tag`, and `all` return fields by value whose types may not be `Copy`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+   |
+   = help: return a reference, as `fn first(&self) -> &Option<Key>`, or declare the bound `Key: Copy` on the trait
+   = help: return a reference, as `fn entry(&self) -> &(Key, [Value; 2])`, or declare the bounds `Key: Copy` and `Value: Copy` on the trait
+   = help: return a reference, as `fn tag(&self) -> &(PhantomData<Key>, Value)`, or declare the bound `Value: Copy` on the trait
+   = help: return a reference, as `fn all(&self) -> &Vec<Value>`
+   = note: this error originates in the attribute macro `cgp_auto_getter` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

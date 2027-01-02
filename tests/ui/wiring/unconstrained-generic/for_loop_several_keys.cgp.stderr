@@ -1,0 +1,25 @@
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Kiosk` binds `T`, but its key `@app.Left` does not use it
+  --> src/main.rs:41:14
+   |
+41 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Shop` binds `T`, but its key `@app.Right` does not use it
+  --> src/main.rs:53:14
+   |
+53 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `Mall` binds `T`, but its key `@app.Left` does not use it
+  --> src/main.rs:65:14
+   |
+65 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

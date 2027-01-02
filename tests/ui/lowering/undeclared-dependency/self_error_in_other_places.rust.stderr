@@ -1,0 +1,55 @@
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:23:19
+   |
+23 | impl Loader<Self::Error> {
+   |                   ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:30:31
+   |
+30 | impl<Item, Target: From<Self::Error>> Loader<Item> {
+   |                               ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:46:11
+   |
+46 |     Self::Error: Clone,
+   |           ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:52:28
+   |
+52 | #[uses(CanRaiseError<Self::Error>)]
+   |                            ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:60:11
+   |
+60 |     Self::Error: Clone,
+   |           ^^^^^ help: `Self` has the following associated type: `Output`
+
+error[E0220]: associated type `Error` not found for `Self`
+  --> src/main.rs:62:29
+   |
+62 |     type Output: From<Self::Error>;
+   |                             ^^^^^ help: `Self` has the following associated type: `Output`
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:62:29
+   |
+62 |     type Output: From<Self::Error>;
+   |                             ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:60:11
+   |
+60 |     Self::Error: Clone,
+   |           ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:38:52
+   |
+38 |     const LIMIT: Option<u8> = Some(size_of::<Self::Error>() as u8);
+   |                                                    ^^^^^ associated type `Error` not found
+
+For more information about this error, try `rustc --explain E0220`.

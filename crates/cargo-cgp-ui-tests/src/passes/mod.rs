@@ -1,7 +1,7 @@
 //! The verification passes and checks each fixture goes through: [`cgp_stderr_pass`],
 //! [`rust_stderr_pass`], and [`expand_pass`] against their snapshots, [`json_pass`] for `//@json`,
-//! and [`status_check`], [`expand_status_check`], [`pass_through_check`], and [`header_check`]. See
-//! `cgp-knowledge-base/cargo-cgp/implementation/testing.md`.
+//! and [`status_check`], [`timeout_check`], [`expand_status_check`], [`pass_through_check`], and
+//! [`header_check`]. See `cgp-knowledge-base/cargo-cgp/implementation/testing/harness.md`.
 
 mod checks;
 mod codes;

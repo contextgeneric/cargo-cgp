@@ -1,0 +1,10 @@
+error[E0091]: type parameter `Context` is never used
+  --> src/main.rs:15:16
+   |
+15 |     pub struct Boxed {
+   |                ^^^^^ unused type parameter
+   |
+   = help: consider removing `Context` or referring to it in the body of the type alias
+   = help: if you intended `Context` to be a const parameter, use `const Context: /* Type */` instead
+
+For more information about this error, try `rustc --explain E0091`.

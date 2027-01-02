@@ -1,0 +1,21 @@
+error[E0277]: [CGP-E001] missing wiring for `@ErrorRaiserComponent.std::io::Error` on `App`
+  --> src/main.rs:68:9
+   |
+68 |         LoaderComponent,
+   |         ^^^^^^^^^^^^^^^
+69 |         SaverComponent,
+   |         -------------- also required here
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@ErrorRaiserComponent.std::io::Error` on `App`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanLoad` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Loader` with context `App` for provider `LoadFile`
+             │   └─ [CGP-E101] consumer trait impl `CanRaiseError<std::io::Error>` for context `App`
+             │     └─ [CGP-E103] redirect lookup to `@ErrorRaiserComponent` in `App`
+             │       └─ [CGP-E113] missing wiring for `@ErrorRaiserComponent.std::io::Error` on `App`
+             └─ [CGP-E101] consumer trait impl `CanSave` for context `App`
+               └─ [CGP-E102] provider trait impl `Saver` with context `App` for provider `SaveFile`
+                 └─ [CGP-E101] consumer trait impl `CanRaiseError<std::io::Error>` for context `App` (*)
+   = help: wire `@ErrorRaiserComponent.std::io::Error` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

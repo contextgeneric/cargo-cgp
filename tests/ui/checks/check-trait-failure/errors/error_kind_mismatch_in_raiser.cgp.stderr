@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E005] associated type `Kind` of `ErrorImplKind` on `Failure` is `IsImplemented`, but `IsUnimplemented` is required
+  --> src/main.rs:45:27
+   |
+45 | check_components! { App { ErrorRaiserComponent: Failure } }
+   |                           ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRaiseError<Failure>` for context `App`
+             └─ [CGP-E102] provider trait impl `ErrorRaiser<Failure>` with context `App` for provider `RaiseUnimplemented`
+               └─ [CGP-E116] associated type `Kind` of `ErrorImplKind` on `Failure` is `IsImplemented`, but `IsUnimplemented` is required
+
+For more information about this error, try `rustc --explain E0271`.

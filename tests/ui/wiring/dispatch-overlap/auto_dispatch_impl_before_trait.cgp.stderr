@@ -1,0 +1,13 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Shape` overlaps it
+  --> src/main.rs:41:11
+   |
+34 | impl HasArea for Shape {
+   | ---------------------- first implementation here
+...
+41 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Shape`
+   |
+   = note: `Shape` is an extensible type, so the macro already implements `HasArea` for it by calling each variant's payload
+   = help: remove the impl for `Shape`, or use `#[derive_dispatch]` on a component for an enum whose behavior differs from its payloads'
+
+For more information about this error, try `rustc --explain E0119`.

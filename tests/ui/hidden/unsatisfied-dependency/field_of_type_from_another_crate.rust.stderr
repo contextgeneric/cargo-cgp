@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `Vec<u8>: HasField<Symbol<3, Chars<..>>>` is not satisfied
+   --> src/main.rs:33:21
+    |
+ 33 |     app.count_items(list);
+    |         ----------- ^^^^ unsatisfied trait bound
+    |         |
+    |         required by a bound introduced by this call
+    |
+    = help: the trait `HasField<Symbol<3, cgp::macro_prelude::Chars<..>>>` is not implemented for `Vec<u8>`
+help: the following other types implement trait `HasField<Tag>`
+   --> $AUX/cgp-test-crate-b/src/lib.rs:37:9
+    |
+ 37 |     pub name: String,
+    |         ^^^^ `Person`
+...
+ 61 |     pub name: String,
+    |         ^^^^ `FormalPerson`
+...
+ 74 |     pub name: String,
+    |         ^^^^ `Broadcaster`
+...
+111 |     pub name: String,
+    |         ^^^^ `Leaver`
+note: required for `App` to implement `CountItems<Vec<u8>>`
+   --> src/main.rs:18:1
+    |
+ 18 | #[cgp_fn]
+    | ^^^^^^^^^
+ 19 | pub fn count_items<List>(&self, list: &List, #[implicit(in list)] len: &usize) -> usize {
+    |        ^^^^^^^^^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: GreetTitled<Person>` is not satisfied
+  --> src/main.rs:34:22
+   |
+34 |     app.greet_titled(guest);
+   |         ------------ ^^^^^ unsatisfied trait bound
+   |         |
+   |         required by a bound introduced by this call
+   |
+help: the trait `GreetTitled<Person>` is not implemented for `App`
+  --> src/main.rs:30:1
+   |
+30 | pub struct App;
+   | ^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0277`.

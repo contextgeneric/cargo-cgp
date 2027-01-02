@@ -35,6 +35,10 @@ impl HasField<Symbol!("name")> for Person {
 It also narrows an expansion to the one module, type, or trait that `cargo cgp expand --item`
 names.
 
+The compiler can print syntax that no parser on stable Rust knows. The standard library's `pin!` and
+`offset_of!`, for example, expand to such syntax. The innermost braces around it then keep the
+compiler's own text, and everything else is still rewritten.
+
 The crate links no compiler internals, so it builds and tests on any toolchain. It is published so
 that `cargo-cgp-driver` can depend on it, and its API serves that driver alone, so it may change in
 any release. To read CGP's generated code this way, install `cargo-cgp` instead.

@@ -1,9 +1,16 @@
 error[E0107]: [CGP-E032] `CanGreet` is a consumer trait, but a `#[cgp_impl]` provider must implement its provider trait `Greeter`
-  --> src/main.rs:24:6
+  --> src/main.rs:21:6
    |
-24 | impl CanGreet {
+21 | impl CanGreet {
    |      ^^^^^^^^
    |
    = help: change the impl header to target the provider trait: `impl Greeter` (not `impl CanGreet`)
 
-For more information about this error, try `rustc --explain E0107`.
+error[E0425]: cannot find value `undefined_name` in this scope
+  --> src/main.rs:23:24
+   |
+23 |         println!("{}", undefined_name);
+   |                        ^^^^^^^^^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0107, E0425.
+For more information about an error, try `rustc --explain E0107`.

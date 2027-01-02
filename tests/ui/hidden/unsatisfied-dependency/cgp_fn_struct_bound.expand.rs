@@ -4,11 +4,11 @@
 //!
 //! `#[cgp_fn]` turns `get_name` into the blanket-impl trait `GetName`, which any type with a `name`
 //! field implements. `Holder<T: GetName>` requires it of what it holds, so building `Holder(app)`
-//! for an `App` without that field fails with an `E0277` on the argument, `required by a bound in
-//! `Holder``. The root cause is the missing `name` field on `App`.
+//! for an `App` without that field fails with an `E0277` on the argument,
+//! `required by a bound in `Holder``.
 //!
-//! rustc's note lands on the bound inside `Holder`'s generics, so `Holder` is only passing the
-//! requirement on, and the context is the argument the caret points at.
+//! The output must name the missing field `name` on `App`. `Holder` is only passing the requirement
+//! on, and the context is the argument that the caret points at.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;
@@ -22,7 +22,7 @@ trait GetName {
 }
 impl<__Context__> GetName for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn get_name(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

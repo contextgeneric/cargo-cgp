@@ -1,0 +1,43 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasName`, `HasAge`, and `HasErrorType` of the context, but the provider `GreetHello` does not declare them
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasName, HasAge)]`
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasName` and `HasAge` of the context, but the provider `GreetOrFail` does not declare them
+  --> src/main.rs:37:1
+   |
+37 | #[cgp_impl(new GreetOrFail)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasName, HasAge)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:40:34
+   |
+40 |         let _error: Option<Self::Error> = None;
+   |                                  ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0277]: [CGP-E036] the provider trait `Loader` requires `HasName` of the context, but the provider `LoadNothing` does not declare it
+  --> src/main.rs:51:1
+   |
+51 | #[cgp_impl(new LoadNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasName)]`
+
+error[E0425]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:53:38
+   |
+53 |     fn load(&self) -> Result<String, Error> {
+   |                                      ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+Some errors have detailed explanations: E0220, E0277, E0425.
+For more information about an error, try `rustc --explain E0220`.

@@ -1,0 +1,39 @@
+error[E0599]: the method `salute` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:64:16
+   |
+22 | #[cgp_impl(new GreetName)]
+   |                --------- doesn't satisfy `GreetName: IsProviderFor<GreeterComponent, App>`
+...
+48 | pub struct App {
+   | -------------- method `salute` not found for this struct because it doesn't satisfy `App: Salute`
+...
+64 |     holder.app.salute()
+   |                ^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+   |
+note: trait bound `GreetName: IsProviderFor<GreeterComponent, App>` was not satisfied
+  --> src/main.rs:52:1
+   |
+52 | / delegate_components! {
+53 | |     App {
+   | |     ---
+54 | |         GreeterComponent: GreetName,
+55 | |         StopperComponent: StopForReason,
+56 | |     }
+57 | | }
+   | | ^ unsatisfied trait bound introduced here
+   | |_|
+   |
+note: the trait `IsProviderFor` must be implemented
+  --> $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+   |
+ 5 | pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Salute` defines an item `salute`, perhaps you need to implement it
+  --> src/main.rs:41:1
+   |
+41 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

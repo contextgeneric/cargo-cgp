@@ -1,0 +1,55 @@
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, App>` is not satisfied
+  --> src/main.rs:39:9
+   |
+39 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, ()>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, App, u8>` is implemented for it
+  --> src/main.rs:24:1
+   |
+24 | / impl Shower<u8> {
+25 | |     fn show(&self, _value: &u8) {}
+26 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `()`
+   = note: required for `App` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:37:1
+   |
+37 | / confirm! {
+38 | |     App {
+39 | |         ShowerComponent,
+40 | |     }
+41 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `ShowByte: IsProviderFor<ShowerComponent, Shop>` is not satisfied
+  --> src/main.rs:48:9
+   |
+48 |         ShowerComponent: ShowByte,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<ShowerComponent, Shop, ()>` is not implemented for `ShowByte`
+      but trait `IsProviderFor<ShowerComponent, Shop, u8>` is implemented for it
+  --> src/main.rs:24:1
+   |
+24 | / impl Shower<u8> {
+25 | |     fn show(&self, _value: &u8) {}
+26 | | }
+   | |_^
+   = help: for that trait implementation, expected `u8`, found `()`
+   = note: required for `Shop` to implement `CanUseComponent<ShowerComponent>`
+note: required by a bound in `__CanUseShop`
+  --> src/main.rs:46:1
+   |
+46 | / wire_and_confirm! {
+47 | |     Shop {
+48 | |         ShowerComponent: ShowByte,
+49 | |     }
+50 | | }
+   | |_^ required by this bound in `__CanUseShop`
+   = note: this error originates in the macro `wire_and_confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

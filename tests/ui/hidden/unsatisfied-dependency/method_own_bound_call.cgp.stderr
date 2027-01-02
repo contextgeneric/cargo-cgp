@@ -17,7 +17,6 @@ help: the trait `IsProviderFor<LoaderComponent, __Context__, T>` is conditionall
    |   |
    |   unsatisfied requirement introduced here: `_: HasField<Symbol!("name")>`
    |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("name")>>::Value: AsRef<str>`
-   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol!("name")>>::Value: 'static`
 22 | / impl<T> Loader<T>
 23 | | where
 24 | |     T: Default,

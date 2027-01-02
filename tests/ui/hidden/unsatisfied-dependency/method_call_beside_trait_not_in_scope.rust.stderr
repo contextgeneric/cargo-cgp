@@ -1,0 +1,63 @@
+error[E0277]: the trait bound `ShowName: IsProviderFor<ShowerComponent, App, u8>` is not satisfied
+  --> src/main.rs:63:14
+   |
+63 |     app.show(&1_u8)
+   |         ---- ^^^^^ unsatisfied trait bound
+   |         |
+   |         required by a bound introduced by this call
+   |
+help: the trait `IsProviderFor<ShowerComponent, App, u8>` is not implemented for `ShowName`
+  --> src/main.rs:30:16
+   |
+30 | #[cgp_impl(new ShowName)]
+   |                ^^^^^^^^
+help: `ShowName` implements trait `IsProviderFor<Component, Context, Params>`
+  --> src/main.rs:31:1
+   |
+31 | / impl Shower<u8> {
+32 | |     fn show(&self, _value: &u8, #[implicit] name: &str) -> String {
+33 | |         name.to_owned()
+34 | |     }
+35 | | }
+   | |_^ `IsProviderFor<ShowerComponent, __Context__, u8>`
+...
+38 | / impl Shower<bool> {
+39 | |     fn show(&self, value: &bool) -> String {
+40 | |         value.to_string()
+41 | |     }
+42 | | }
+   | |_^ `IsProviderFor<ShowerComponent, __Context__, bool>`
+...
+45 | / impl Shower<char> {
+46 | |     fn show(&self, value: &char) -> String {
+47 | |         value.to_string()
+48 | |     }
+49 | | }
+   | |_^ `IsProviderFor<ShowerComponent, __Context__, char>`
+note: required for `App` to implement `IsProviderFor<ShowerComponent, App, u8>`
+  --> src/main.rs:56:1
+   |
+56 | / delegate_components! {
+57 | |     App {
+   | |     ^^^
+58 | |         ShowerComponent: ShowName,
+59 | |     }
+60 | | }
+   | |_^
+note: required for `App` to implement `Shower<App, u8>`
+  --> src/main.rs:25:1
+   |
+25 |   #[cgp_component(Shower)]
+   |  _^^^^^^^^^^^^^^^^^^^^^^^^
+26 | | pub trait CanShow<Value> {
+   | |________________________^
+note: required for `App` to implement `CanShow<u8>`
+  --> src/main.rs:25:1
+   |
+25 | #[cgp_component(Shower)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+26 | pub trait CanShow<Value> {
+   |           ^^^^^^^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

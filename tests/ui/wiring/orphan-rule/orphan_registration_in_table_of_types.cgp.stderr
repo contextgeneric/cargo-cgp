@@ -1,0 +1,14 @@
+error[E0210]: [CGP-E022] cannot register the foreign type `u8` into the foreign namespace `TextNamespace`
+  --> src/main.rs:16:1
+   |
+16 | / cgp_namespace! {
+17 | |     TextNamespace {
+18 | |         u8: GreetHello,
+19 | |     }
+20 | | }
+   | |_^
+   |
+   = help: to extend a foreign namespace, define a new local namespace that inherits it: `cgp_namespace! { new MyNamespace: TextNamespace { … } }`
+   = note: this error originates in the macro `cgp_namespace` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0210`.

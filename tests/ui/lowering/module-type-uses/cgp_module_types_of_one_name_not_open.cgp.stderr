@@ -1,0 +1,9 @@
+error[E0308]: [CGP-E073] the module types `Tagged<u8>` and `Tagged<u32>` of `Tags` are not open here
+  --> src/main.rs:50:20
+   |
+50 |     self.take_pair(pair)
+   |                    ^^^^
+   |
+   = help: open them in the definition's `#[use_type]`, as `#[use_type(Tags.{open Tagged<u8>, open Tagged<u32> as Tagged2})]`
+
+For more information about this error, try `rustc --explain E0308`.

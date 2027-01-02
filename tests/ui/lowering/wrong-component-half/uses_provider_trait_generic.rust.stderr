@@ -29,8 +29,11 @@ error[E0599]: the method `area` exists for reference `&__Context__`, but its tra
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:18:5
    |
+17 | pub trait CanCalculateArea<Shape> {
 18 |     fn area(&self, shape: &Shape) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&__Context__: AreaCalculator<&__Context__, _>`
       `__Context__: AreaCalculator<__Context__, _>`
@@ -45,8 +48,8 @@ note: the following trait bounds were not satisfied:
    = help: items from traits can only be used if the type parameter is bounded by the trait
 help: use associated function syntax instead
    |
-28 - #[cgp_impl(new DoubleArea)]
-28 + __Context__::area(&Rectangle)
+32 -         self.area(&Rectangle) * 2.0
+32 +         __Context__::area(&Rectangle).area(&Rectangle) * 2.0
    |
 help: the following trait defines an item `area`, perhaps you need to restrict type parameter `__Context__` with it:
    |

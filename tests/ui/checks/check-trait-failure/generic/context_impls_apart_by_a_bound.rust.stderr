@@ -1,0 +1,79 @@
+error[E0277]: the trait bound `App<Local, Meter>: CanUseComponent<GreeterComponent>` is not satisfied
+  --> src/main.rs:69:9
+   |
+69 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `RenderOne` is not implemented for `App<Local, Meter>`
+  --> src/main.rs:21:1
+   |
+21 | pub struct App<Value, Unit> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `RenderOne`
+  --> src/main.rs:28:1
+   |
+28 | impl<Value: Copy, Unit> RenderOne for App<Value, Unit> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `App<Value, Unit>`
+29 |
+30 | impl<Unit: Printable> RenderOne for App<Local, Unit> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `App<Local, Unit>`
+note: required for `GreetRendered` to implement `IsProviderFor<GreeterComponent, App<Local, Meter>>`
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_impl(new GreetRendered)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+44 | #[uses(RenderOne)]
+   |        --------- unsatisfied trait bound introduced here
+   = note: required for `App<Local, Meter>` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     App<Local, Meter> {
+69 | |         GreeterComponent,
+70 | |         StopperComponent,
+71 | |     }
+72 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App<Local, Meter>: CanUseComponent<StopperComponent>` is not satisfied
+  --> src/main.rs:70:9
+   |
+70 |         StopperComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `RenderTwo` is not implemented for `App<Local, Meter>`
+  --> src/main.rs:21:1
+   |
+21 | pub struct App<Value, Unit> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `RenderTwo`
+  --> src/main.rs:34:1
+   |
+34 | impl<Unit: Printable> RenderTwo for App<Local, Unit> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `App<Local, Unit>`
+35 |
+36 | impl<Value: Copy, Unit> RenderTwo for App<Value, Unit> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `App<Value, Unit>`
+note: required for `StopRendered` to implement `IsProviderFor<StopperComponent, App<Local, Meter>>`
+  --> src/main.rs:54:1
+   |
+54 | #[cgp_impl(new StopRendered)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 | #[uses(RenderTwo)]
+   |        --------- unsatisfied trait bound introduced here
+   = note: required for `App<Local, Meter>` to implement `CanUseComponent<StopperComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:67:1
+   |
+67 | / check_components! {
+68 | |     App<Local, Meter> {
+69 | |         GreeterComponent,
+70 | |         StopperComponent,
+71 | |     }
+72 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

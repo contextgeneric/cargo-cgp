@@ -2,7 +2,8 @@
 //! A context joining a namespace that does not inherit the namespace its component is prefixed into.
 //!
 //! `[CGP-E113]` on `GreeterComponent`, with a `help` naming the `@app.GreeterComponent` entry the
-//! lookup never reaches, since only `DefaultNamespace` routes the component there.
+//! lookup never reaches, since only `DefaultNamespace` routes the component there. No help says to
+//! join it, because a context joins one namespace.
 //!
 //! CGP error class: unregistered namespace path (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/unregistered-namespace-path.md).
 extern crate std;
@@ -17,7 +18,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> String {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -33,9 +34,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -45,7 +46,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> String {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -59,7 +60,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<

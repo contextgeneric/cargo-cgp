@@ -1,8 +1,8 @@
-//! `PipeMonadic<ErrMonadic, …>` over stages that do not return `Result`.
+//! `PipeMonadic<AndThenMonadic, …>` over stages that do not return `Result`.
 //!
-//! The error monad binds each later stage with `BindErr`, which takes a `Result` input, so the walk
-//! reaches `BindErr<IdentMonadic, Double>` given the first stage's `u64`:
-//! ``[CGP-E127] `BindErr<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64` ``.
+//! The `and_then` monad binds each later stage with `AndThen`, which takes a `Result` input, so the
+//! walk reaches `AndThen<IdentMonadic, Double>` given the first stage's `u64`:
+//! ``[CGP-E127] `AndThen<IdentMonadic, Double>` implements `Computer` only with `Input = Result<_, _>`, not `Input = u64` ``.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 
@@ -25,12 +25,12 @@ impl<Context, Code> Computer<Context, Code, u64> for Double {
 
 pub struct App;
 
-use cgp::extra::monad::monadic::err::ErrMonadic;
+use cgp::extra::monad::monadic::and_then::AndThenMonadic;
 use cgp::extra::monad::providers::PipeMonadic;
 
 delegate_components! {
     App {
-        ComputerComponent: PipeMonadic<ErrMonadic, Product![Double, Double]>,
+        ComputerComponent: PipeMonadic<AndThenMonadic, Product![Double, Double]>,
     }
 }
 

@@ -26,7 +26,7 @@
 //!
 //! Its tree entries also pin the `Cons`/`Nil` to `Struct! { … }` resugaring.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (the walk).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/walk.md.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -43,7 +43,7 @@ where
     __Context__: ValueBuilder<__Context__, Value>,
 {
     fn build_value(&self) -> Value {
-        __Context__::build_value(self)
+        <__Context__ as ValueBuilder<__Context__, Value>>::build_value(self)
     }
 }
 ///Provider trait for [`CanBuildValue`]. A provider imports this trait's component key, [`ValueBuilderComponent`], beside it.
@@ -62,9 +62,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueBuilderComponent,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 ///Component marker for [`CanBuildValue`].
@@ -74,7 +74,7 @@ where
     __Context__: CanBuildValue<Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        __Context__::build_value(__context__)
+        <__Context__ as CanBuildValue<Value>>::build_value(__context__)
     }
 }
 impl<__Context__, Value> IsProviderFor<ValueBuilderComponent, __Context__, (Value)>
@@ -92,9 +92,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 impl<
@@ -173,13 +173,19 @@ impl HasFieldsRef for Inner {
         Self: '__a;
 }
 impl FromFields for Inner {
-    fn from_fields(Cons(value, Nil): Self::Fields) -> Self {
-        Self { value: value.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { value: __field_0__.value }
     }
 }
 impl ToFields for Inner {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.value), Nil)
+        Cons(
+            Field {
+                value: self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Inner {
@@ -187,7 +193,13 @@ impl ToFieldsRef for Inner {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.value), Nil)
+        Cons(
+            Field {
+                value: &self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Outer {
@@ -203,18 +215,27 @@ impl HasFieldsRef for Outer {
         Self: '__a;
 }
 impl FromFields for Outer {
-    fn from_fields(Cons(id, Cons(inner, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            id: id.value,
-            inner: inner.value,
+            id: __field_0__.value,
+            inner: __field_1__.value,
         }
     }
 }
 impl ToFields for Outer {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.id),
-            Cons(::core::convert::Into::into(self.inner), Nil),
+            Field {
+                value: self.id,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.inner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -224,8 +245,17 @@ impl ToFieldsRef for Outer {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.id),
-            Cons(::core::convert::Into::into(&self.inner), Nil),
+            Field {
+                value: &self.id,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.inner,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }

@@ -1,0 +1,10 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `Circle`
+  --> src/main.rs:23:1
+   |
+17 | impl HasArea for Circle {
+   | ----------------------- first implementation here
+...
+23 | impl HasArea for Circle {
+   | ^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Circle`
+
+For more information about this error, try `rustc --explain E0119`.

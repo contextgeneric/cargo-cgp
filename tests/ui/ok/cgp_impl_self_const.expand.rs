@@ -20,7 +20,7 @@ where
 {
     const LIMIT: u32 = <__Context__ as RateLimiter<__Context__>>::LIMIT;
     fn allow(&self, count: u32) -> bool {
-        __Context__::allow(self, count)
+        <__Context__ as RateLimiter<__Context__>>::allow(self, count)
     }
 }
 ///Provider trait for [`CanRateLimit`]. A provider imports this trait's component key, [`RateLimiterComponent`], beside it.
@@ -42,9 +42,9 @@ where
         RateLimiterComponent,
     >>::Delegate as RateLimiter<__Context__>>::LIMIT;
     fn allow(__context__: &__Context__, count: u32) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             RateLimiterComponent,
-        >>::Delegate::allow(__context__, count)
+        >>::Delegate as RateLimiter<__Context__>>::allow(__context__, count)
     }
 }
 ///Component marker for [`CanRateLimit`].
@@ -55,7 +55,7 @@ where
 {
     const LIMIT: u32 = <__Context__ as CanRateLimit>::LIMIT;
     fn allow(__context__: &__Context__, count: u32) -> bool {
-        __Context__::allow(__context__, count)
+        <__Context__ as CanRateLimit>::allow(__context__, count)
     }
 }
 impl<__Context__> IsProviderFor<RateLimiterComponent, __Context__, ()> for UseContext
@@ -72,9 +72,9 @@ where
         __Path__,
     >>::Delegate as RateLimiter<__Context__>>::LIMIT;
     fn allow(__context__: &__Context__, count: u32) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::allow(__context__, count)
+        >>::Delegate as RateLimiter<__Context__>>::allow(__context__, count)
     }
 }
 impl<

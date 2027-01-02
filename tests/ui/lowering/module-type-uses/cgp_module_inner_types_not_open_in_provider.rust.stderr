@@ -1,0 +1,45 @@
+error[E0308]: mismatched types
+  --> src/main.rs:64:35
+   |
+64 |         let blank = self.is_blank(shape.label);
+   |                          -------- ^^^^^^^^^^^ expected associated type, found `Label<_>`
+   |                          |
+   |                          arguments to this method are incorrect
+   |
+   = note: expected associated type `<__Context__ as shape_types::HasShapeTypes>::Label`
+                         found enum `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`
+note: method defined here
+  --> src/main.rs:40:8
+   |
+38 | #[cgp_fn]
+39 | #[use_type(HasShapeTypes.{open Label})]
+40 | pub fn is_blank(&self, label: Label) -> bool {
+   |        ^^^^^^^^        ------------
+help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Label` to `shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>`
+   |
+59 | #[cgp_impl(new DescribeByParts)]<Label = shape_types::shape_types_types::Label<<__Context__ as HasNameType>::Name>>
+   |                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+  --> src/main.rs:65:36
+   |
+65 |         let name = self.color_name(shape.color);
+   |                         ---------- ^^^^^^^^^^^ expected associated type, found `Color<_>`
+   |                         |
+   |                         arguments to this method are incorrect
+   |
+   = note: expected associated type `<__Context__ as shape_types::HasShapeTypes>::Color`
+                       found struct `shape_types::shape_types_types::Color<<__Context__ as HasNameType>::Name>`
+note: method defined here
+  --> src/main.rs:49:8
+   |
+47 | #[cgp_fn]
+48 | #[use_type(HasShapeTypes.{open Color}, HasNameType.Name)]
+49 | pub fn color_name(&self, color: Color) -> Name {
+   |        ^^^^^^^^^^        ------------
+help: consider constraining the associated type `<__Context__ as shape_types::HasShapeTypes>::Color` to `shape_types::shape_types_types::Color<<__Context__ as HasNameType>::Name>`
+   |
+59 | #[cgp_impl(new DescribeByParts)]<Color = shape_types::shape_types_types::Color<<__Context__ as HasNameType>::Name>>
+   |                                 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0308`.

@@ -7,14 +7,12 @@
 //! fills with the context parameter the macro generated, a name no program can write. The tool
 //! drops that second bound and keeps the rest of the error as rustc wrote it: the resolver sends a
 //! "no method named" error only to the data-call anchor, so the call-site anchor does not read it.
-//! The output stays `usability`: the bound left names `CanGreet`, which this module does not
-//! import, and the help still speaks of several traits.
+//! The bound left is the right one. With it, rustc's next error asks for the import of `CanGreet`,
+//! as it does for a trait in plain Rust.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 
-//@quality: usability
+//@quality: acceptable
 //@codes: none
 
 pub mod greeting {

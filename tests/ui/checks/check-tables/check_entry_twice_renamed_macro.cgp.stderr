@@ -1,0 +1,22 @@
+error[E0119]: [CGP-E015] `check_components!` checks `GreeterComponent` twice for `App`
+  --> src/main.rs:37:1
+   |
+37 | // confirm! {
+38 | ||     App {
+39 | ||         GreeterComponent,
+   | ||________________________- first implementation here
+40 | |          GreeterComponent,
+   | |_________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `GreeterComponent` entries
+   = note: this error originates in the macro `confirm` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E010] conflicting wiring: `Shop` wires component `GreeterComponent` twice
+  --> src/main.rs:50:9
+   |
+49 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+50 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+
+For more information about this error, try `rustc --explain E0119`.

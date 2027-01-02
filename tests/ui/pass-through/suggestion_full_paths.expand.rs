@@ -36,13 +36,19 @@ impl HasFieldsRef for Point {
         Self: '__a;
 }
 impl FromFields for Point {
-    fn from_fields(Cons(x, Nil): Self::Fields) -> Self {
-        Self { x: x.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { x: __field_0__.value }
     }
 }
 impl ToFields for Point {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.x), Nil)
+        Cons(
+            Field {
+                value: self.x,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Point {
@@ -50,7 +56,13 @@ impl ToFieldsRef for Point {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.x), Nil)
+        Cons(
+            Field {
+                value: &self.x,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Point`].
@@ -85,9 +97,9 @@ for __PartialPoint<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("x")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.x, __PartialPoint { x: value })
+        (self.x, __PartialPoint { x: __value__ })
     }
 }
 impl HasField<Symbol!("x")> for __PartialPoint<IsPresent> {
@@ -96,6 +108,19 @@ impl HasField<Symbol!("x")> for __PartialPoint<IsPresent> {
         &self.x
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPoint<__F0__> {
+    type Delegate = Point;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialPoint<__F0__>
+where
+    Point: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Point { x: 1 }.into_builder().transform_map_fields();
 }

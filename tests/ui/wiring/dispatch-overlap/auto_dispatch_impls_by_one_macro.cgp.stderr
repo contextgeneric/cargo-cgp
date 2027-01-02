@@ -1,0 +1,52 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:30:13
+   |
+15 | pub trait HasArea {
+   |           ------- first implementation here
+...
+27 | macro_rules! no_area {
+...
+30 |             impl HasArea for $ty {
+   |             ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `String`
+...
+39 | no_area!(String, Vec<u8>);
+   | ------------------------- in this macro invocation
+   |
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Vec<u8>` overlaps it
+  --> src/main.rs:30:13
+   |
+15 | pub trait HasArea {
+   |           ------- first implementation here
+...
+27 | macro_rules! no_area {
+...
+30 |             impl HasArea for $ty {
+   |             ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Vec<u8>`
+...
+39 | no_area!(String, Vec<u8>);
+   | ------------------------- in this macro invocation
+   |
+   = note: `Vec<u8>` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `Vec<u8>` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasSize` for every extensible type, so the impl for `String` overlaps it
+  --> src/main.rs:48:9
+   |
+42 | pub trait HasSize {
+   |           ------- first implementation here
+...
+46 | macro_rules! no_size {
+47 |     ($ty:ty) => {
+48 |         impl HasSize for $ty {
+   |         ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `String`
+...
+56 | no_size!(String);
+   | ---------------- in this macro invocation
+   |
+   = note: `String` belongs to another crate, which may make it an extensible type in a later version
+   = help: hold `String` in a local payload struct, and implement `HasSize` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

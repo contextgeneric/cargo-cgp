@@ -41,8 +41,18 @@ where
         TypesTypeProviderComponent,
     >>::Delegate as TypesTypeProvider<__Context__>>::Types;
 }
-///Component marker for [`HasTypes`].
-pub struct TypesTypeProviderComponent;
+mod __has_types {
+    ///Component marker for [`HasTypes`](super::HasTypes).
+    pub struct TypesTypeProviderComponent;
+    ///The short name of the key of [`HasTypes`](super::HasTypes), for a `type` statement.
+    pub mod types_type_provider {
+        ///The short name of [`TypesTypeProviderComponent`](super::TypesTypeProviderComponent), for a `type` statement.
+        pub type Types = super::TypesTypeProviderComponent;
+    }
+}
+pub use __has_types::TypesTypeProviderComponent;
+pub use __has_types::types_type_provider;
+impl IsTypeComponent for types_type_provider::Types {}
 impl<__Context__> TypesTypeProvider<__Context__> for UseContext
 where
     __Context__: HasTypes,
@@ -79,26 +89,26 @@ where
     >>::Delegate: IsProviderFor<TypesTypeProviderComponent, __Context__, ()>
         + TypesTypeProvider<__Context__>,
 {}
-impl<Types, __Context__> TypesTypeProvider<__Context__> for UseType<Types> {
-    type Types = Types;
+impl<__Type__, __Context__> TypesTypeProvider<__Context__> for UseType<__Type__> {
+    type Types = __Type__;
 }
-impl<Types, __Context__> IsProviderFor<TypesTypeProviderComponent, __Context__, ()>
-for UseType<Types> {}
-impl<__Provider__, Types, __Context__> TypesTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<TypesTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> TypesTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, TypesTypeProviderComponent, Type = Types>,
+    __Provider__: TypeProvider<__Context__, TypesTypeProviderComponent, Type = __Type__>,
 {
-    type Types = Types;
+    type Types = __Type__;
 }
 impl<
     __Provider__,
-    Types,
+    __Type__,
     __Context__,
 > IsProviderFor<TypesTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, TypesTypeProviderComponent, Type = Types>,
+    __Provider__: TypeProvider<__Context__, TypesTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasScalarType {
     type Scalar;
@@ -127,8 +137,18 @@ where
         ScalarTypeProviderComponent,
     >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
 }
-///Component marker for [`HasScalarType`].
-pub struct ScalarTypeProviderComponent;
+mod __has_scalar_type {
+    ///Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+    ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+    pub mod scalar_type_provider {
+        ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+        pub type Scalar = super::ScalarTypeProviderComponent;
+    }
+}
+pub use __has_scalar_type::ScalarTypeProviderComponent;
+pub use __has_scalar_type::scalar_type_provider;
+impl IsTypeComponent for scalar_type_provider::Scalar {}
 impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
 where
     __Context__: HasScalarType,
@@ -165,26 +185,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 ///The trait for the `get_scalar` operation.
 pub trait GetScalar: HasTypes

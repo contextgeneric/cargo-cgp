@@ -1,0 +1,21 @@
+error[E0521]: borrowed data escapes outside of function
+  --> src/main.rs:38:5
+   |
+37 | fn show(text: &str) -> String {
+   |         ----  - let's call the lifetime of this reference `'1`
+   |         |
+   |         `text` is only valid in the function body
+38 |     Tag::Name(Name(text)).label()
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     `text` escapes the function body here
+   |     argument requires that `'1` must outlive `'static`
+   |
+note: due to a current limitation of the type system, this implies a `'static` lifetime
+  --> src/main.rs:16:1
+   |
+16 | #[cgp_auto_dispatch]
+   | ^^^^^^^^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_auto_dispatch` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0521`.

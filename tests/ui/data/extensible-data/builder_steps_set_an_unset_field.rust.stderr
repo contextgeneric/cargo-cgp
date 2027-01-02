@@ -1,0 +1,54 @@
+error[E0599]: the method `build_database` exists for struct `__PartialApp<IsNothing, IsNothing>`, but its trait bounds were not satisfied
+  --> src/main.rs:68:10
+   |
+35 | pub struct App {
+   | -------------- method `build_database` not found for this struct because it doesn't satisfy `_: HasField<Symbol<6, Chars<..>>>` or `__PartialApp<IsNothing, IsNothing>: BuildDatabase`
+...
+67 |     let _: App = App::builder()
+68 |         .build_database()
+   |          ^^^^^^^^^^^^^^ method cannot be called on `__PartialApp<IsNothing, IsNothing>` due to unsatisfied trait bounds
+   |
+note: trait bound `__PartialApp<IsNothing, IsNothing>: HasField<cgp::macro_prelude::Symbol<6, cgp::macro_prelude::Chars<..>>>` was not satisfied
+  --> src/main.rs:58:1
+   |
+58 | #[cgp_fn]
+   | ^^^^^^^^^
+59 | #[builder(database => build_database)]
+60 | pub fn connect_database(&self, #[implicit] config: &Config) -> Database {
+   |        ^^^^^^^^^^^^^^^^
+   = note: the following trait bounds were not satisfied:
+           `&__PartialApp<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<8, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&__PartialApp<IsNothing, IsNothing>: BuildDatabase`
+           `&mut __PartialApp<IsNothing, IsNothing>: UpdateField<cgp::macro_prelude::Symbol<8, cgp::macro_prelude::Chars<..>>, IsPresent>`
+           which is required by `&mut __PartialApp<IsNothing, IsNothing>: BuildDatabase`
+note: the trait `HasField` must be implemented
+  --> $CGP/crates/core/cgp-field/src/traits/has_field.rs:10:1
+   |
+10 | pub trait HasField<Tag> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `BuildDatabase` defines an item `build_database`, perhaps you need to implement it
+  --> src/main.rs:58:1
+   |
+58 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<__PartialApp<IsNothing, _> as UpdateField<_, _>>::Mapper == IsPresent`
+  --> src/main.rs:71:39
+   |
+71 |     let _ = App::builder().take_field(PhantomData::<Symbol!("config")>);
+   |                            ---------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ type mismatch resolving `<__PartialApp<IsNothing, _> as UpdateField<_, _>>::Mapper == IsPresent`
+   |                            |
+   |                            required by a bound introduced by this call
+   |
+note: expected this to be `IsPresent`
+  --> src/main.rs:34:10
+   |
+34 | #[derive(CgpData)]
+   |          ^^^^^^^
+   = note: required for `__PartialApp<IsNothing, IsNothing>` to implement `TakeField<Symbol<6, Chars<..>>>`
+   = note: this error originates in the derive macro `CgpData` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0271, E0599.
+For more information about an error, try `rustc --explain E0271`.

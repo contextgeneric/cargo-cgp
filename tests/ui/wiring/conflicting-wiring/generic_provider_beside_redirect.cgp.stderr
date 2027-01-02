@@ -1,0 +1,10 @@
+error[E0119]: [CGP-E013] conflicting wiring: `Kiosk<T>` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent`
+  --> src/main.rs:37:9
+   |
+35 |         open GreeterComponent;
+   |              ---------------- first implementation here
+36 |
+37 |         GreeterComponent: GreetWith<T>,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Kiosk<_>`
+
+For more information about this error, try `rustc --explain E0119`.

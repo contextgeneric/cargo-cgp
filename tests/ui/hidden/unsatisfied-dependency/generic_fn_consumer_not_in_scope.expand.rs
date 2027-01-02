@@ -8,12 +8,10 @@
 //! fills with the context parameter the macro generated, a name no program can write. The tool
 //! drops that second bound and keeps the rest of the error as rustc wrote it: the resolver sends a
 //! "no method named" error only to the data-call anchor, so the call-site anchor does not read it.
-//! The output stays `usability`: the bound left names `CanGreet`, which this module does not
-//! import, and the help still speaks of several traits.
+//! The bound left is the right one. With it, rustc's next error asks for the import of `CanGreet`,
+//! as it does for a trait in plain Rust.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -27,7 +25,7 @@ pub mod greeting {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -43,9 +41,9 @@ pub mod greeting {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -55,7 +53,7 @@ pub mod greeting {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -69,7 +67,9 @@ pub mod greeting {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<

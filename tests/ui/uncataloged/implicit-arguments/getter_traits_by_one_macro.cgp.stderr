@@ -1,0 +1,27 @@
+error[E0277]: [CGP-E071] the getters `name` and `nick` return fields by value whose types are not `Copy`
+  --> src/main.rs:17:9
+   |
+17 |         #[cgp_auto_getter]
+   |         ^^^^^^^^^^^^^^^^^^
+...
+31 | getters!(HasName, HasNick);
+   | -------------------------- in this macro invocation
+   |
+   = help: return a reference, as `fn name(&self) -> &str`
+   = help: return a reference, as `fn nick(&self) -> &str`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `getters` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: [CGP-E071] the getters `name` and `nick` return fields by value whose types are not `Copy`
+  --> src/main.rs:22:9
+   |
+22 |         #[cgp_auto_getter]
+   |         ^^^^^^^^^^^^^^^^^^
+...
+31 | getters!(HasName, HasNick);
+   | -------------------------- in this macro invocation
+   |
+   = help: return a reference, as `fn name(&self) -> &str`
+   = help: return a reference, as `fn nick(&self) -> &str`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `getters` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

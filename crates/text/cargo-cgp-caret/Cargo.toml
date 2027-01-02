@@ -1,0 +1,18 @@
+[package]
+name         = "cargo-cgp-caret"
+description  = "Where an error's caret sits in a call or an impl, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-byte-range = { workspace = true }
+
+[lints]
+workspace = true

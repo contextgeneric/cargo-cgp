@@ -1,0 +1,28 @@
+error[E0119]: [CGP-E013] conflicting wiring: `App` wires component `GreeterComponent` directly, but it is redirected to `@GreeterComponent`
+  --> src/main.rs:31:14
+   |
+31 |         open GreeterComponent;
+   |              ^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+...
+35 | impl<Key> DelegateComponent<Key> for App {
+   | ---------------------------------------- first implementation here
+
+error[E0119]: conflicting implementations of trait `DelegateComponent<GreeterComponent>` for type `Shop`
+  --> src/main.rs:43:9
+   |
+43 |         GreeterComponent: GreetHello,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `Shop`
+...
+47 | impl<Key> DelegateComponent<Key> for Shop {
+   | ----------------------------------------- first implementation here
+
+error[E0119]: [CGP-E013] conflicting wiring: `AppNamespace` wires component `GreeterComponent` directly, but it is redirected to `@app.greeter`
+  --> src/main.rs:53:9
+   |
+53 |         GreeterComponent => @app.greeter,
+   |         ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
+...
+57 | impl<Key, Table> AppNamespace<Table> for Key {
+   | -------------------------------------------- first implementation here
+
+For more information about this error, try `rustc --explain E0119`.

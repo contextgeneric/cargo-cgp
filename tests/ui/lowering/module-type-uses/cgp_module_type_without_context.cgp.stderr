@@ -1,0 +1,33 @@
+error[E0284]: [CGP-E074] the context of the module type `Amount` cannot be inferred
+  --> src/main.rs:44:19
+   |
+44 |     let doubled = Amount {
+   |                   ^^^^^^
+   |
+   = help: write the context after the type's name, as `Amount::<App>`
+
+error[E0284]: [CGP-E074] the context of the module type `Balance` cannot be inferred
+  --> src/main.rs:51:19
+   |
+51 |     let balance = Balance::Held(quantity);
+   |                   ^^^^^^^
+   |
+   = help: write the context after the type's name, as `Balance::<App>`
+
+error[E0284]: [CGP-E074] the context of the module type `Balance` cannot be inferred
+  --> src/main.rs:56:12
+   |
+56 |     if let Balance::Held(_) = balance {
+   |            ^^^^^^^
+   |
+   = help: write the context after the type's name, as `Balance::<App>`
+
+error[E0284]: [CGP-E074] the context of the module type `Amount` cannot be inferred
+  --> src/main.rs:64:18
+   |
+64 |     let amount = Amount { quantity: 3u64 };
+   |                  ^^^^^^
+   |
+   = help: write the context after the type's name, as `Amount::<…>` with the context in place of `…`
+
+For more information about this error, try `rustc --explain E0284`.

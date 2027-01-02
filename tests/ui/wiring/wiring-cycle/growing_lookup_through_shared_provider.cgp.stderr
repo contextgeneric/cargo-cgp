@@ -1,0 +1,35 @@
+error[E0277]: [CGP-E001] missing field `volume` on `App`
+  --> src/main.rs:76:9
+   |
+76 |         ShowerComponent: (Grow, (u8, (u8, (u8, Loud)))),
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `volume` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<(Grow, (u8, (u8, (u8, Loud))))>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<(Grow, (u8, (u8, (u8, Loud))))>` with context `App` for provider `ShowParts`
+               └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowParts`
+                 └─ [CGP-E102] provider trait impl `Shower<(Grow, (u8, (u8, (u8, Loud))))>` with context `App` for provider `ShowBoth`
+                   └─ [CGP-E101] consumer trait impl `CanShow<(u8, (u8, (u8, Loud)))>` for context `App`
+                     └─ [CGP-E102] provider trait impl `Shower<(u8, (u8, (u8, Loud)))>` with context `App` for provider `ShowParts`
+                       └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowParts`
+                         └─ [CGP-E102] provider trait impl `Shower<(u8, (u8, (u8, Loud)))>` with context `App` for provider `ShowBoth`
+                           └─ [CGP-E101] consumer trait impl `CanShow<(u8, (u8, Loud))>` for context `App`
+                             └─ [CGP-E102] provider trait impl `Shower<(u8, (u8, Loud))>` with context `App` for provider `ShowParts`
+                               └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowParts`
+                                 └─ [CGP-E102] provider trait impl `Shower<(u8, (u8, Loud))>` with context `App` for provider `ShowBoth`
+                                   └─ [CGP-E101] consumer trait impl `CanShow<(u8, Loud)>` for context `App`
+                                     └─ [CGP-E102] provider trait impl `Shower<(u8, Loud)>` with context `App` for provider `ShowParts`
+                                       └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowParts`
+                                         └─ [CGP-E102] provider trait impl `Shower<(u8, Loud)>` with context `App` for provider `ShowBoth`
+                                           └─ [CGP-E101] consumer trait impl `CanShow<Loud>` for context `App`
+                                             └─ [CGP-E102] provider trait impl `Shower<Loud>` with context `App` for provider `ShowParts`
+                                               └─ [CGP-E103] redirect lookup to `@ShowerComponent` in `ShowParts`
+                                                 └─ [CGP-E102] provider trait impl `Shower<Loud>` with context `App` for provider `ShowLoud`
+                                                   └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("volume")>` for `CopyField`
+                                                     └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("volume")>` for `UseContext`
+                                                       └─ [CGP-E110] missing field `volume` on `App`
+   = note: the lookup also grows at every step (`CanShow<Vec<Grow>>`, …)
+   = help: add the field `volume` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

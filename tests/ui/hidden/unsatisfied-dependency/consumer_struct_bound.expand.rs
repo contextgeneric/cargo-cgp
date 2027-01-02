@@ -1,7 +1,10 @@
 #![feature(prelude_import)]
-//! A consumer trait required by a struct's bound, built with a context whose wiring misses the field
-//! the provider reads. The root cause is the missing `name` field on `App`, and `Holder` only passes
-//! the requirement on.
+//! A consumer trait required by a struct's bound, built with a context whose wiring misses the
+//! field the provider reads.
+//!
+//! The root cause is the missing `name` field on `App`, and `Holder` only passes the requirement
+//! on. The by-consumer anchor types both `app` and `Holder(app)` at the error's span, and tries the
+//! innermost, `app`, first. The block leads with ``[CGP-E001] missing field `name` on `App` ``.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 extern crate std;
@@ -16,7 +19,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> String {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -32,9 +35,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -44,7 +47,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> String {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -58,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<
@@ -76,7 +81,7 @@ where
 {}
 impl<__Context__> Greeter<__Context__> for GreetHello
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn greet(__context__: &__Context__) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -92,7 +97,7 @@ where
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for GreetHello
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `GreetHello` for [`Greeter`].
 pub struct GreetHello;

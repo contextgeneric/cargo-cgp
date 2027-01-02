@@ -1,0 +1,12 @@
+error[E0425]: [CGP-E041] the abstract type `Error` is not in scope
+  --> src/main.rs:32:14
+   |
+32 |         type Error = String;
+   |              ^^^^^
+   |
+help: import the abstract type
+   |
+12 + use cgp::core::error::error_type_provider::Error;
+   |
+
+For more information about this error, try `rustc --explain E0425`.

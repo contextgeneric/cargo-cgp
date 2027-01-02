@@ -1,0 +1,24 @@
+error[E0277]: [CGP-E001] `ConfigError` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:56:13
+   |
+56 |             Traced<ConfigError>,
+   |             ^^^^^^^^^^^^^^^^^^^
+57 |             Box<ConfigError>,
+   |             ---------------- also required here
+58 |             &'static ConfigError,
+   |             -------------------- also required here
+   |
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             ├─ [CGP-E101] consumer trait impl `CanClassify<Traced<ConfigError>>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Classifier<Traced<ConfigError>>` with context `App` for provider `ClassifyKind`
+             │   └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+             ├─ [CGP-E101] consumer trait impl `CanClassify<Box<ConfigError>>` for context `App`
+             │ └─ [CGP-E102] provider trait impl `Classifier<Box<ConfigError>>` with context `App` for provider `ClassifyKind`
+             │   └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+             └─ [CGP-E101] consumer trait impl `CanClassify<&ConfigError>` for context `App`
+               └─ [CGP-E102] provider trait impl `Classifier<&ConfigError>` with context `App` for provider `ClassifyKind`
+                 └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
+
+For more information about this error, try `rustc --explain E0277`.

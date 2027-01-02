@@ -58,18 +58,27 @@ impl HasFieldsRef for Person {
         Self: '__a;
 }
 impl FromFields for Person {
-    fn from_fields(Cons(first_name, Cons(last_name, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            first_name: first_name.value,
-            last_name: last_name.value,
+            first_name: __field_0__.value,
+            last_name: __field_1__.value,
         }
     }
 }
 impl ToFields for Person {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.first_name),
-            Cons(::core::convert::Into::into(self.last_name), Nil),
+            Field {
+                value: self.first_name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.last_name,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -79,8 +88,17 @@ impl ToFieldsRef for Person {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.first_name),
-            Cons(::core::convert::Into::into(&self.last_name), Nil),
+            Field {
+                value: &self.first_name,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.last_name,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -129,12 +147,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("first_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.first_name,
             __PartialPerson {
-                first_name: value,
+                first_name: __value__,
                 last_name: self.last_name,
             },
         )
@@ -151,13 +169,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("last_name")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.last_name,
             __PartialPerson {
                 first_name: self.first_name,
-                last_name: value,
+                last_name: __value__,
             },
         )
     }
@@ -182,6 +200,21 @@ for __PartialPerson<__F0__, IsPresent> {
         &self.last_name
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPerson<__F0__, __F1__> {
+    type Delegate = Person;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialPerson<__F0__, __F1__>
+where
+    Person: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Person::builder().build_field(PhantomData::<Symbol!("first_name")>, 42_u32);
 }

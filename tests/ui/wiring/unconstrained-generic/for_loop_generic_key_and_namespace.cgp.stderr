@@ -1,0 +1,17 @@
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `Wrap<U>` does not use it
+  --> src/main.rs:42:14
+   |
+42 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+error[E0207]: [CGP-E017] the `for` loop in the namespace `Child` binds `T`, but its key `GreeterComponent` does not use it
+  --> src/main.rs:51:14
+   |
+51 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

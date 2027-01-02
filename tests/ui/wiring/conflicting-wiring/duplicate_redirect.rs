@@ -9,8 +9,8 @@
 //! conflicting wiring: `App` redirects component `FooComponent` twice, to `@app.foo` and to
 //! `@app.bar``,
 //! naming both redirect targets, while keeping rustc's two carets on the `FooComponent =>` lines.
-//! If the redirect detection in `detect/conflict/` regresses (counting one redirect instead of
-//! two), the header reverts to the single-redirect `[CGP-E013]` form.
+//! If the conflict decision of `cargo-cgp-wiring-conflicts` regresses (counting one redirect
+//! instead of two), the header reverts to the single-redirect `[CGP-E013]` form.
 //!
 //! See cgp-knowledge-base/cgp/errors/wiring/conflicting-wiring.md and
 //! cgp-knowledge-base/cargo-cgp/error-code.md (CGP-E014).

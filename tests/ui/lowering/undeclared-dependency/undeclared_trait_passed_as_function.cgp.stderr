@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E030] the trait `CanRaiseError` is used but not declared as a dependency
+  --> src/main.rs:26:43
+   |
+26 |         text.parse::<u32>().map_err(Self::raise_error)
+   |                                           ^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanRaiseError<SourceError>)]`, with the type the call uses in place of `SourceError`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:38:45
+   |
+38 |         [self, self].into_iter().map(Inner::area).sum()
+   |                                             ^^^^
+   |
+   = help: import it with `#[use_provider(Inner: AreaCalculator)]`
+
+For more information about this error, try `rustc --explain E0599`.

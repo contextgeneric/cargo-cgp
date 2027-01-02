@@ -1,0 +1,443 @@
+error[E0599]: no method named `format` found for struct `&App` in the current scope
+   --> src/main.rs:103:17
+    |
+ 40 | #[cgp_impl(new WithSeparator)]
+    |                ------------- doesn't satisfy `_: IsProviderFor<PlainFormatterComponent, App, _>`
+...
+ 89 | pub struct App {
+    | -------------- doesn't satisfy `App: CanFormatPlain<_>`, `App: CanFormatWide<_>` or `App: WideFormatter<App, _>`
+...
+103 |     let _ = app.format(1_u32);
+    |                 ^^^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: candidate #1 is defined in the trait `PlainFormatter`
+   --> src/main.rs:27:5
+    |
+ 26 | pub trait CanFormatPlain<Value> {
+ 27 |     fn format(&self, value: Value) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 28 | }
+    |
+note: candidate #2 is defined in the trait `WideFormatter`
+   --> src/main.rs:22:5
+    |
+ 21 | pub trait CanFormatWide<Value> {
+ 22 |     fn format(&self, value: Value, width: usize) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 23 | }
+    |
+note: the following trait bounds were not satisfied:
+      `&App: WideFormatter<&App, _>`
+      `App: WideFormatter<App, _>`
+   --> src/main.rs:20:17
+    |
+ 20 |   #[cgp_component(WideFormatter)]
+    |  _----------------^--------------
+ 21 | | pub trait CanFormatWide<Value> {
+    | |           -------------------^
+    | |______________________________|
+    |                                unsatisfied trait bound introduced here
+note: trait bound `&App: PlainFormatter<&App, _>` was not satisfied
+   --> src/main.rs:25:17
+    |
+ 25 |   #[cgp_component(PlainFormatter)]
+    |  _----------------^---------------
+ 26 | | pub trait CanFormatPlain<Value> {
+    | |           --------------------^
+    | |_______________________________|
+    |                                 unsatisfied trait bound introduced here
+note: trait bound `WithSeparator: IsProviderFor<PlainFormatterComponent, App, _>` was not satisfied
+   --> src/main.rs:93:1
+    |
+ 93 | / delegate_components! {
+ 94 | |     App {
+    | |     ---
+ 95 | |         PlainFormatterComponent: WithSeparator,
+ 96 | |         PlainPrinterComponent: WithSeparator,
+...   |
+100 | | }
+    | | ^ unsatisfied trait bound introduced here
+    | |_|
+    |
+note: the traits `IsProviderFor` and `WideFormatter` must be implemented
+   --> src/main.rs:21:1
+    |
+ 21 | / pub trait CanFormatWide<Value> {
+ 22 | |     fn format(&self, value: Value, width: usize) -> String;
+ 23 | | }
+    | |_^
+    |
+   ::: $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+    |
+  5 |   pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `format`, perhaps you need to implement one of them:
+            candidate #1: `CanFormatPlain`
+            candidate #2: `CanFormatWide`
+    = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: disambiguate the associated function for candidate #1
+    |
+103 -     let _ = app.format(1_u32);
+103 +     let _ = <&App as PlainFormatter>::format(&1_u32);
+    |
+help: disambiguate the associated function for candidate #2
+    |
+103 -     let _ = app.format(1_u32);
+103 +     let _ = <&App as WideFormatter>::format(&1_u32);
+    |
+
+error[E0599]: no method named `print` found for struct `&App` in the current scope
+   --> src/main.rs:104:17
+    |
+ 40 | #[cgp_impl(new WithSeparator)]
+    |                ------------- doesn't satisfy `_: IsProviderFor<PlainPrinterComponent, App, _>`
+...
+ 89 | pub struct App {
+    | -------------- doesn't satisfy `App: CanPrintPlain<_>`, `App: CanPrintWide<_>` or `App: WidePrinter<App, _>`
+...
+104 |     let _ = app.print(1_u32);
+    |                 ^^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: candidate #1 is defined in the trait `PlainPrinter`
+   --> src/main.rs:32:5
+    |
+ 31 | pub trait CanPrintPlain<Value> {
+ 32 |     fn print(&self, value: Value) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 33 | }
+    |
+note: candidate #2 is defined in the trait `WidePrinter`
+   --> src/main.rs:37:5
+    |
+ 36 | pub trait CanPrintWide<Value> {
+ 37 |     fn print(&self, value: Value, width: usize) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 38 | }
+    |
+note: trait bound `&App: PlainPrinter<&App, _>` was not satisfied
+   --> src/main.rs:30:17
+    |
+ 30 |   #[cgp_component(PlainPrinter)]
+    |  _----------------^-------------
+ 31 | | pub trait CanPrintPlain<Value> {
+    | |           -------------------^
+    | |______________________________|
+    |                                unsatisfied trait bound introduced here
+note: the following trait bounds were not satisfied:
+      `&App: WidePrinter<&App, _>`
+      `App: WidePrinter<App, _>`
+   --> src/main.rs:35:17
+    |
+ 35 |   #[cgp_component(WidePrinter)]
+    |  _----------------^------------
+ 36 | | pub trait CanPrintWide<Value> {
+    | |           ------------------^
+    | |_____________________________|
+    |                               unsatisfied trait bound introduced here
+note: trait bound `WithSeparator: IsProviderFor<PlainPrinterComponent, App, _>` was not satisfied
+   --> src/main.rs:93:1
+    |
+ 93 | / delegate_components! {
+ 94 | |     App {
+    | |     ---
+ 95 | |         PlainFormatterComponent: WithSeparator,
+ 96 | |         PlainPrinterComponent: WithSeparator,
+...   |
+100 | | }
+    | | ^ unsatisfied trait bound introduced here
+    | |_|
+    |
+note: the traits `IsProviderFor` and `WidePrinter` must be implemented
+   --> src/main.rs:36:1
+    |
+ 36 | / pub trait CanPrintWide<Value> {
+ 37 | |     fn print(&self, value: Value, width: usize) -> String;
+ 38 | | }
+    | |_^
+    |
+   ::: $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+    |
+  5 |   pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `print`, perhaps you need to implement one of them:
+            candidate #1: `CanPrintPlain`
+            candidate #2: `CanPrintWide`
+    = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: disambiguate the associated function for candidate #1
+    |
+104 -     let _ = app.print(1_u32);
+104 +     let _ = <&App as PlainPrinter>::print(&1_u32);
+    |
+help: disambiguate the associated function for candidate #2
+    |
+104 -     let _ = app.print(1_u32);
+104 +     let _ = <&App as WidePrinter>::print(&1_u32);
+    |
+
+error[E0599]: no method named `greet` found for struct `&App` in the current scope
+   --> src/main.rs:108:17
+    |
+ 74 | #[cgp_impl(new WithName)]
+    |                -------- doesn't satisfy `WithName: IsProviderFor<GreeterComponent, App>`
+...
+ 89 | pub struct App {
+    | -------------- doesn't satisfy `App: BellGreeter<App>`, `App: CanGreetByBell` or `App: CanGreet`
+...
+108 |     let _ = app.greet();
+    |                 ^^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: candidate #1 is defined in the trait `BellGreeter`
+   --> src/main.rs:56:5
+    |
+ 55 | pub trait CanGreetByBell {
+ 56 |     fn greet(&self) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 57 | }
+    |
+note: candidate #2 is defined in the trait `Greeter`
+   --> src/main.rs:61:5
+    |
+ 60 | pub trait CanGreet {
+ 61 |     fn greet(&self) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 62 | }
+    |
+note: the following trait bounds were not satisfied:
+      `&App: BellGreeter<&App>`
+      `App: BellGreeter<App>`
+   --> src/main.rs:54:1
+    |
+ 54 | #[cgp_component(BellGreeter)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 55 | pub trait CanGreetByBell {
+    |           ^^^^^^^^^^^^^^
+note: trait bound `&App: Greeter<&App>` was not satisfied
+   --> src/main.rs:59:1
+    |
+ 59 | #[cgp_component(Greeter)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 60 | pub trait CanGreet {
+    |           ^^^^^^^^
+note: trait bound `WithName: IsProviderFor<GreeterComponent, App>` was not satisfied
+   --> src/main.rs:93:1
+    |
+ 93 | / delegate_components! {
+ 94 | |     App {
+    | |     ---
+ 95 | |         PlainFormatterComponent: WithSeparator,
+ 96 | |         PlainPrinterComponent: WithSeparator,
+...   |
+100 | | }
+    | | ^ unsatisfied trait bound introduced here
+    | |_|
+    |
+note: the traits `BellGreeter` and `IsProviderFor` must be implemented
+   --> src/main.rs:55:1
+    |
+ 55 | / pub trait CanGreetByBell {
+ 56 | |     fn greet(&self) -> String;
+ 57 | | }
+    | |_^
+    |
+   ::: $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+    |
+  5 |   pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `greet`, perhaps you need to implement one of them:
+            candidate #1: `CanGreet`
+            candidate #2: `CanGreetByBell`
+    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: disambiguate the associated function for candidate #1
+    |
+108 -     let _ = app.greet();
+108 +     let _ = <&App as BellGreeter>::greet(&);
+    |
+help: disambiguate the associated function for candidate #2
+    |
+108 -     let _ = app.greet();
+108 +     let _ = <&App as Greeter>::greet(&);
+    |
+
+error[E0599]: no method named `wave` found for struct `&App` in the current scope
+   --> src/main.rs:109:17
+    |
+ 74 | #[cgp_impl(new WithName)]
+    |                -------- doesn't satisfy `WithName: IsProviderFor<WaverComponent, App>`
+...
+ 89 | pub struct App {
+    | -------------- doesn't satisfy `App: CanWaveFlag`, `App: CanWave` or `App: FlagWaver<App>`
+...
+109 |     let _ = app.wave();
+    |                 ^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: candidate #1 is defined in the trait `FlagWaver`
+   --> src/main.rs:71:5
+    |
+ 70 | pub trait CanWaveFlag {
+ 71 |     fn wave(&self) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 72 | }
+    |
+note: candidate #2 is defined in the trait `Waver`
+   --> src/main.rs:66:5
+    |
+ 65 | pub trait CanWave {
+ 66 |     fn wave(&self) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 67 | }
+    |
+note: trait bound `&App: Waver<&App>` was not satisfied
+   --> src/main.rs:64:1
+    |
+ 64 | #[cgp_component(Waver)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^
+ 65 | pub trait CanWave {
+    |           ^^^^^^^
+note: the following trait bounds were not satisfied:
+      `&App: FlagWaver<&App>`
+      `App: FlagWaver<App>`
+   --> src/main.rs:69:1
+    |
+ 69 | #[cgp_component(FlagWaver)]
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 70 | pub trait CanWaveFlag {
+    |           ^^^^^^^^^^^
+note: trait bound `WithName: IsProviderFor<WaverComponent, App>` was not satisfied
+   --> src/main.rs:93:1
+    |
+ 93 | / delegate_components! {
+ 94 | |     App {
+    | |     ---
+ 95 | |         PlainFormatterComponent: WithSeparator,
+ 96 | |         PlainPrinterComponent: WithSeparator,
+...   |
+100 | | }
+    | | ^ unsatisfied trait bound introduced here
+    | |_|
+    |
+note: the traits `FlagWaver` and `IsProviderFor` must be implemented
+   --> src/main.rs:70:1
+    |
+ 70 | / pub trait CanWaveFlag {
+ 71 | |     fn wave(&self) -> String;
+ 72 | | }
+    | |_^
+    |
+   ::: $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+    |
+  5 |   pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `wave`, perhaps you need to implement one of them:
+            candidate #1: `CanWave`
+            candidate #2: `CanWaveFlag`
+    = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: disambiguate the associated function for candidate #1
+    |
+109 -     let _ = app.wave();
+109 +     let _ = <&App as FlagWaver>::wave(&);
+    |
+help: disambiguate the associated function for candidate #2
+    |
+109 -     let _ = app.wave();
+109 +     let _ = <&App as Waver>::wave(&);
+    |
+
+error[E0599]: no method named `print` found for struct `&App` in the current scope
+   --> src/main.rs:115:17
+    |
+ 40 | #[cgp_impl(new WithSeparator)]
+    |                ------------- doesn't satisfy `_: IsProviderFor<PlainPrinterComponent, App, _>`
+...
+ 89 | pub struct App {
+    | -------------- doesn't satisfy `App: CanPrintPlain<_>`, `App: CanPrintWide<_>` or `App: WidePrinter<App, _>`
+...
+115 |     let _ = app.print(value);
+    |                 ^^^^^ this is an associated function, not a method
+    |
+    = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: candidate #1 is defined in the trait `PlainPrinter`
+   --> src/main.rs:32:5
+    |
+ 31 | pub trait CanPrintPlain<Value> {
+ 32 |     fn print(&self, value: Value) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 33 | }
+    |
+note: candidate #2 is defined in the trait `WidePrinter`
+   --> src/main.rs:37:5
+    |
+ 36 | pub trait CanPrintWide<Value> {
+ 37 |     fn print(&self, value: Value, width: usize) -> String;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 38 | }
+    |
+note: trait bound `&App: PlainPrinter<&App, _>` was not satisfied
+   --> src/main.rs:30:17
+    |
+ 30 |   #[cgp_component(PlainPrinter)]
+    |  _----------------^-------------
+ 31 | | pub trait CanPrintPlain<Value> {
+    | |           -------------------^
+    | |______________________________|
+    |                                unsatisfied trait bound introduced here
+note: the following trait bounds were not satisfied:
+      `&App: WidePrinter<&App, _>`
+      `App: WidePrinter<App, _>`
+   --> src/main.rs:35:17
+    |
+ 35 |   #[cgp_component(WidePrinter)]
+    |  _----------------^------------
+ 36 | | pub trait CanPrintWide<Value> {
+    | |           ------------------^
+    | |_____________________________|
+    |                               unsatisfied trait bound introduced here
+note: trait bound `WithSeparator: IsProviderFor<PlainPrinterComponent, App, _>` was not satisfied
+   --> src/main.rs:93:1
+    |
+ 93 | / delegate_components! {
+ 94 | |     App {
+    | |     ---
+ 95 | |         PlainFormatterComponent: WithSeparator,
+ 96 | |         PlainPrinterComponent: WithSeparator,
+...   |
+100 | | }
+    | | ^ unsatisfied trait bound introduced here
+    | |_|
+    |
+note: the traits `IsProviderFor` and `WidePrinter` must be implemented
+   --> src/main.rs:36:1
+    |
+ 36 | / pub trait CanPrintWide<Value> {
+ 37 | |     fn print(&self, value: Value, width: usize) -> String;
+ 38 | | }
+    | |_^
+    |
+   ::: $CGP/crates/core/cgp-component/src/traits/is_provider.rs:5:1
+    |
+  5 |   pub trait IsProviderFor<Component: ?Sized, Context, Params: ?Sized = ()> {}
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following traits define an item `print`, perhaps you need to implement one of them:
+            candidate #1: `CanPrintPlain`
+            candidate #2: `CanPrintWide`
+    = note: this error originates in the macro `delegate_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: disambiguate the associated function for candidate #1
+    |
+115 -     let _ = app.print(value);
+115 +     let _ = <&App as PlainPrinter>::print(&value);
+    |
+help: disambiguate the associated function for candidate #2
+    |
+115 -     let _ = app.print(value);
+115 +     let _ = <&App as WidePrinter>::print(&value);
+    |
+
+For more information about this error, try `rustc --explain E0599`.

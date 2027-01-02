@@ -1,0 +1,161 @@
+error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Bare, ConfigError>` is not satisfied
+   --> src/main.rs:64:9
+    |
+ 64 |         ErrorRaiserComponent: ConfigError,
+    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Bare, ConfigError>` is not implemented for `RaiseBoxedStdError`
+    |
+help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
+   --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:82:1
+    |
+ 82 | / impl<E> ErrorRaiser<E>
+ 83 | | where
+ 84 | |     E: ErrorImplKind + IntoBoxedError<E::Kind>,
+...   |
+ 89 | | }
+    | |_^ `IsProviderFor<ErrorRaiserComponent, __Context__, E>`
+...
+ 93 | / impl<Detail> ErrorWrapper<Detail>
+ 94 | | where
+ 95 | |     Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
+...   |
+103 | | }
+    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
+...
+107 |           ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorRaiserWithContextComponent, __Context__, __Params__>`
+108 |           ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorWrapperWithContextComponent, __Context__, __Params__>`
+    = note: required for `Bare` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
+note: required by a bound in `__CheckBare`
+   --> src/main.rs:62:1
+    |
+ 62 | / check_components! {
+ 63 | |     Bare {
+ 64 | |         ErrorRaiserComponent: ConfigError,
+ 65 | |     }
+ 66 | | }
+    | |_^ required by this bound in `__CheckBare`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>` is not satisfied
+   --> src/main.rs:70:9
+    |
+ 70 |         ErrorRaiserComponent: ConfigError,
+    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>` is not implemented for `RaiseBoxedStdError`
+    |
+help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
+   --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:82:1
+    |
+ 82 | / impl<E> ErrorRaiser<E>
+ 83 | | where
+ 84 | |     E: ErrorImplKind + IntoBoxedError<E::Kind>,
+...   |
+ 89 | | }
+    | |_^ `IsProviderFor<ErrorRaiserComponent, __Context__, E>`
+...
+ 93 | / impl<Detail> ErrorWrapper<Detail>
+ 94 | | where
+ 95 | |     Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
+...   |
+103 | | }
+    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
+...
+107 |           ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorRaiserWithContextComponent, __Context__, __Params__>`
+108 |           ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorWrapperWithContextComponent, __Context__, __Params__>`
+    = note: required for `RedirectLookup<Opened, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, Opened, ConfigError>`
+    = note: required for `Opened` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
+note: required by a bound in `__CheckOpened`
+   --> src/main.rs:68:1
+    |
+ 68 | / check_components! {
+ 69 | |     Opened {
+ 70 | |         ErrorRaiserComponent: ConfigError,
+ 71 | |     }
+ 72 | | }
+    | |_^ required by this bound in `__CheckOpened`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Service<u8>, ConfigError>` is not satisfied
+   --> src/main.rs:77:9
+    |
+ 77 |         ErrorRaiserComponent: ConfigError,
+    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Service<u8>, ConfigError>` is not implemented for `RaiseBoxedStdError`
+    |
+help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
+   --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:82:1
+    |
+ 82 | / impl<E> ErrorRaiser<E>
+ 83 | | where
+ 84 | |     E: ErrorImplKind + IntoBoxedError<E::Kind>,
+...   |
+ 89 | | }
+    | |_^ `IsProviderFor<ErrorRaiserComponent, __Context__, E>`
+...
+ 93 | / impl<Detail> ErrorWrapper<Detail>
+ 94 | | where
+ 95 | |     Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
+...   |
+103 | | }
+    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
+...
+107 |           ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorRaiserWithContextComponent, __Context__, __Params__>`
+108 |           ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorWrapperWithContextComponent, __Context__, __Params__>`
+    = note: required for `Service<u8>` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
+note: required by a bound in `CheckBareService`
+   --> src/main.rs:74:1
+    |
+ 74 | / check_components! {
+ 75 | |     #[check_trait(CheckBareService)]
+ 76 | |     Service<u8> {
+ 77 | |         ErrorRaiserComponent: ConfigError,
+ 78 | |     }
+ 79 | | }
+    | |_^ required by this bound in `CheckBareService`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `RaiseBoxedStdError: IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>` is not satisfied
+   --> src/main.rs:84:9
+    |
+ 84 |         ErrorRaiserComponent: ConfigError,
+    |         ^^^^^^^^^^^^^^^^^^^^ the trait `IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>` is not implemented for `RaiseBoxedStdError`
+    |
+help: `RaiseBoxedStdError` implements trait `IsProviderFor<Component, Context, Params>`
+   --> $CGP_CRATES/crates/error/cgp-error-std/src/impls/raise_boxed.rs:82:1
+    |
+ 82 | / impl<E> ErrorRaiser<E>
+ 83 | | where
+ 84 | |     E: ErrorImplKind + IntoBoxedError<E::Kind>,
+...   |
+ 89 | | }
+    | |_^ `IsProviderFor<ErrorRaiserComponent, __Context__, E>`
+...
+ 93 | / impl<Detail> ErrorWrapper<Detail>
+ 94 | | where
+ 95 | |     Detail: DisplayImplKind + IntoBoxedContext<Detail::Kind>,
+...   |
+103 | | }
+    | |_^ `IsProviderFor<ErrorWrapperComponent, __Context__, Detail>`
+...
+107 |           ErrorRaiserWithContextComponent: RaiseErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorRaiserWithContextComponent, __Context__, __Params__>`
+108 |           ErrorWrapperWithContextComponent: WrapErrorWithoutContext,
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `IsProviderFor<ErrorWrapperWithContextComponent, __Context__, __Params__>`
+    = note: required for `RedirectLookup<Service<u16>, PathCons<ErrorRaiserComponent, Nil>>` to implement `IsProviderFor<ErrorRaiserComponent, Service<u16>, ConfigError>`
+    = note: required for `Service<u16>` to implement `CanUseComponent<ErrorRaiserComponent, ConfigError>`
+note: required by a bound in `CheckOpenedService`
+   --> src/main.rs:81:1
+    |
+ 81 | / check_components! {
+ 82 | |     #[check_trait(CheckOpenedService)]
+ 83 | |     Service<u16> {
+ 84 | |         ErrorRaiserComponent: ConfigError,
+ 85 | |     }
+ 86 | | }
+    | |_^ required by this bound in `CheckOpenedService`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

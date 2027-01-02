@@ -1,0 +1,21 @@
+[package]
+name         = "cargo-cgp-rustc-testing"
+description  = "What the tests of cargo-cgp's crates that link the compiler share."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+publish      = false
+
+[dependencies]
+# The library that a test's source can use, which the crate builds and passes to the compiler.
+cgp = { workspace = true }
+# Reading the files that cargo reports for that build.
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

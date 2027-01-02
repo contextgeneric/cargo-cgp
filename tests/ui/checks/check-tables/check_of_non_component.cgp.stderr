@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E062] the check of `NotAKey` on `App` names no component
+  --> src/main.rs:21:9
+   |
+21 |         NotAKey,
+   |         ^^^^^^^
+   |
+   = help: name the key that `#[cgp_component]` defines, such as `GreeterComponent`
+
+For more information about this error, try `rustc --explain E0277`.

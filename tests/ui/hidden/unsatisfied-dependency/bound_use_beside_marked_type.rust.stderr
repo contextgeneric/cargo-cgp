@@ -1,0 +1,80 @@
+error[E0277]: `Parcel` doesn't implement `std::fmt::Display`
+  --> src/main.rs:69:18
+   |
+69 |     describe_all(app)
+   |     ------------ ^^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `std::fmt::Display` is not implemented for `Parcel`
+  --> src/main.rs:46:1
+   |
+46 | pub struct Parcel;
+   | ^^^^^^^^^^^^^^^^^
+note: required for `DescribeItem` to implement `IsProviderFor<DescriberComponent, App>`
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(new DescribeItem)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+30 |     Item: Display,
+   |           ------- unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `App` to implement `IsProviderFor<DescriberComponent, App>`
+note: required for `App` to implement `Describer<App>`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Describer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanDescribe`
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_component(Describer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | pub trait CanDescribe {
+   |           ^^^^^^^^^^^
+note: required by a bound in `describe_all`
+  --> src/main.rs:64:30
+   |
+64 | pub fn describe_all<Context: CanDescribe>(context: &Context) -> String {
+   |                              ^^^^^^^^^^^ required by this bound in `describe_all`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `print_item` exists for struct `App`, but its trait bounds were not satisfied
+    --> src/main.rs:73:16
+     |
+  46 | pub struct Parcel;
+     | ----------------- doesn't satisfy `Parcel: std::fmt::Display`
+...
+  49 | pub struct App {
+     | -------------- method `print_item` not found for this struct because it doesn't satisfy `App: PrintItem`
+...
+  73 |     server.app.print_item();
+     |                ^^^^^^^^^^ method cannot be called on `App` due to unsatisfied trait bounds
+     |
+note: trait bound `Parcel: std::fmt::Display` was not satisfied
+    --> src/main.rs:41:11
+     |
+  37 | #[cgp_fn]
+     | ---------
+  38 | #[use_type(HasItemType.Item)]
+  39 | pub fn print_item(&self, #[implicit] item: &Item)
+     |        ----------
+  40 | where
+  41 |     Item: Display,
+     |           ^^^^^^^ unsatisfied trait bound introduced here
+note: the trait `std::fmt::Display` must be implemented
+    --> $SYSROOT/lib/rustlib/src/rust/library/core/src/fmt/mod.rs:1254:1
+     |
+1254 | pub trait Display: PointeeSized {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: items from traits can only be used if the trait is implemented and in scope
+note: `PrintItem` defines an item `print_item`, perhaps you need to implement it
+    --> src/main.rs:37:1
+     |
+  37 | #[cgp_fn]
+     | ^^^^^^^^^
+     = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

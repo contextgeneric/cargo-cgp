@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E071] the getter `name` returns `String` by value, and `String` is not `Copy`
+  --> src/main.rs:25:20
+   |
+23 | macro_rules! copy_name {
+24 |     ($app:ident) => {
+25 |         copy_value(&$app.name)
+   |                    ^^^^^^^^^^
+...
+32 |         copy_name!(app)
+   |         --------------- in this macro invocation
+   |
+   = help: return a reference, as `fn name(&self) -> &str`
+
+For more information about this error, try `rustc --explain E0277`.

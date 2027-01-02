@@ -1,0 +1,43 @@
+error[E0277]: `__Context__` cannot be sent between threads safely
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new RunNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `__Context__` cannot be sent between threads safely
+   |
+note: required by a bound in `Runner`
+  --> src/main.rs:19:10
+   |
+18 | #[cgp_component(Runner)]
+19 | #[extend(Send)]
+   |          ^^^^ required by this bound in `Runner`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `__Context__` is not an iterator
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new CountNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `__Context__` is not an iterator
+   |
+note: required by a bound in `Counter`
+  --> src/main.rs:30:19
+   |
+29 | #[cgp_component(Counter)]
+30 | #[extend(Iterator<Item = u8>)]
+   |                   ^^^^^^^^^ required by this bound in `Counter`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `__Context__` doesn't implement `std::fmt::Display`
+  --> src/main.rs:46:1
+   |
+46 | #[cgp_impl(new PrintNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Display` is not implemented for `__Context__`
+   |
+note: required by a bound in `Printer`
+  --> src/main.rs:41:10
+   |
+40 | #[cgp_component(Printer)]
+41 | #[extend(Display)]
+   |          ^^^^^^^ required by this bound in `Printer`
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

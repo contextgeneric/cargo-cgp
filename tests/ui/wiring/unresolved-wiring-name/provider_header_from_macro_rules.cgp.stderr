@@ -1,0 +1,31 @@
+error[E0425]: [CGP-E041] the component `GreeterComponent` is not in scope
+  --> src/main.rs:33:18
+   |
+30 |     macro_rules! define_greeter {
+...
+33 |             impl Greeter {
+   |                  ^^^^^^^
+...
+41 |     define_greeter!(GreetHello, "Hello");
+   |     ------------------------------------ in this macro invocation
+   |
+   = help: import it with `use crate::components::GreeterComponent;`
+
+warning: unused import: `GreeterComponent`
+  --> src/main.rs:47:43
+   |
+47 |     use crate::components::{Greeter as G, GreeterComponent};
+   |                                           ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:60:22
+   |
+60 |     define_provider!(G, "Hello");
+   |                      ^
+   |
+   = note: `G` imports `Greeter` under another name, so the import of `GreeterComponent` reads as unused while the header names `G`
+   = help: name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`
+
+For more information about this error, try `rustc --explain E0425`.

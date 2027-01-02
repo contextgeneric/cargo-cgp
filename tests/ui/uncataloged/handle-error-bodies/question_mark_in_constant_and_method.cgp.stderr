@@ -1,0 +1,26 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:18:28
+   |
+16 | macro_rules! port {
+17 |     ($raw:expr) => {
+18 |         $raw.parse::<u16>()?
+   |                            ^
+...
+36 |         Ok(port!(raw))
+   |            ---------- in this macro invocation
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+error[E0572]: return statement outside of function body
+  --> src/main.rs:18:28
+   |
+16 | macro_rules! port {
+17 |     ($raw:expr) => {
+18 |         $raw.parse::<u16>()?
+   |                            ^
+...
+33 |     const PORT: Result<u16, ParseIntError> = Ok(port!("80"));
+   |                                                 ----------- in this macro invocation
+
+Some errors have detailed explanations: E0277, E0572.
+For more information about an error, try `rustc --explain E0277`.

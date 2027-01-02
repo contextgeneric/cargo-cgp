@@ -16,16 +16,21 @@ note: trait defined here, with 0 generic parameters
    |           ^^^^^^^^^^^^^^^^
 
 error[E0308]: mismatched types
-  --> src/main.rs:31:1
+  --> src/main.rs:35:31
    |
 31 | #[cgp_impl(new ScaledArea<InnerCalculator>)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&InnerCalculator`, found `&__Context__`
+   | --------------------------------------------
+   | |
+   | found type parameter
+   | in this attribute macro expansion
 32 | #[use_provider(InnerCalculator: CanCalculateArea)]
 33 | impl<InnerCalculator> AreaCalculator {
    |      --------------- expected type parameter
 34 |     fn area(&self, #[implicit] scale_factor: f64) -> f64 {
 35 |         InnerCalculator::area(self) * scale_factor * scale_factor
-   |         --------------------- arguments to this function are incorrect
+   |         --------------------- ^^^^ expected `&InnerCalculator`, found `&__Context__`
+   |         |
+   |         arguments to this function are incorrect
    |
    = note: expected reference `&InnerCalculator`
               found reference `&__Context__`
@@ -36,7 +41,7 @@ note: method defined here
    |
 16 | pub trait CanCalculateArea {
 17 |     fn area(&self) -> f64;
-   |        ^^^^  ----
+   |        ^^^^ -----
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 Some errors have detailed explanations: E0107, E0308.

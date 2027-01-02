@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `CanDescribeZebra` is used but not declared as a dependency
+  --> src/main.rs:36:14
+   |
+36 |         self.describe()
+   |              ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeZebra)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeApple` is used but not declared as a dependency
+  --> src/main.rs:47:14
+   |
+47 |         self.describe()
+   |              ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeApple)]`
+
+error[E0599]: [CGP-E030] the trait `CanDescribeApple` is used but not declared as a dependency
+  --> src/main.rs:58:15
+   |
+58 |         Self::describe(self)
+   |               ^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanDescribeApple)]`
+
+For more information about this error, try `rustc --explain E0599`.

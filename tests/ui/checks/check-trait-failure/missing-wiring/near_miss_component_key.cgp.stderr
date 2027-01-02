@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] missing wiring for `HttpClientComponent` on `App`
+  --> src/main.rs:41:9
+   |
+41 |         HttpClientComponent,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `HttpClientComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanSendHttp` for context `App`
+             └─ [CGP-E113] missing wiring for `HttpClientComponent` on `App`
+   = help: a similar key exists in the wiring of `App`: `HTTPClientComponent`
+   = help: wire `HttpClientComponent` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

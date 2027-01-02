@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] missing field `name` on `Host`
+  --> src/main.rs:66:9
+   |
+66 |         HostReaderComponent: WebRequest,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `Host`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadHost<WebRequest>` for context `App`
+             └─ [CGP-E102] provider trait impl `HostReader<WebRequest>` with context `App` for provider `ReadHostName`
+               └─ [CGP-E110] missing field `name` on `Host`
+   = help: add the field `name` to `Host`
+
+For more information about this error, try `rustc --explain E0277`.

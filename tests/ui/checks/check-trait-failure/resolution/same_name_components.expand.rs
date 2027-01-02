@@ -13,8 +13,8 @@
 //! cross-over. Under a bare-name key the two `MeasurerComponent` entries would collide and both
 //! failures resolve to whichever entry won; the definitions keep them apart.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (component-name
-//! resolution).
+//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/recognizers.md (a
+//! component's traits).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -31,7 +31,7 @@ pub mod shapes_a {
         __Context__: MeasurerA<__Context__>,
     {
         fn measure(&self) -> f64 {
-            __Context__::measure(self)
+            <__Context__ as MeasurerA<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasureA`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -47,9 +47,9 @@ pub mod shapes_a {
         >>::Delegate: MeasurerA<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerA<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasureA`].
@@ -59,7 +59,7 @@ pub mod shapes_a {
         __Context__: CanMeasureA,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasureA>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -75,9 +75,9 @@ pub mod shapes_a {
         >>::Delegate: MeasurerA<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerA<__Context__>>::measure(__context__)
         }
     }
     impl<
@@ -101,7 +101,7 @@ pub mod shapes_a {
         __Context__: HasField<Symbol!("width_a"), Value = f64>,
     {
         fn width_a(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width_a")>,
@@ -134,7 +134,7 @@ pub mod shapes_b {
         __Context__: MeasurerB<__Context__>,
     {
         fn measure(&self) -> f64 {
-            __Context__::measure(self)
+            <__Context__ as MeasurerB<__Context__>>::measure(self)
         }
     }
     ///Provider trait for [`CanMeasureB`]. A provider imports this trait's component key, [`MeasurerComponent`], beside it.
@@ -150,9 +150,9 @@ pub mod shapes_b {
         >>::Delegate: MeasurerB<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 MeasurerComponent,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerB<__Context__>>::measure(__context__)
         }
     }
     ///Component marker for [`CanMeasureB`].
@@ -162,7 +162,7 @@ pub mod shapes_b {
         __Context__: CanMeasureB,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            __Context__::measure(__context__)
+            <__Context__ as CanMeasureB>::measure(__context__)
         }
     }
     impl<__Context__> IsProviderFor<MeasurerComponent, __Context__, ()> for UseContext
@@ -178,9 +178,9 @@ pub mod shapes_b {
         >>::Delegate: MeasurerB<__Context__>,
     {
         fn measure(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 __Path__,
-            >>::Delegate::measure(__context__)
+            >>::Delegate as MeasurerB<__Context__>>::measure(__context__)
         }
     }
     impl<
@@ -204,7 +204,7 @@ pub mod shapes_b {
         __Context__: HasField<Symbol!("width_b"), Value = f64>,
     {
         fn width_b(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width_b")>,

@@ -50,15 +50,24 @@ impl HasFieldsRef for Pair {
     type FieldsRef<'__a> = Struct!(&'__a u32, &'__a u64) where Self: '__a;
 }
 impl FromFields for Pair {
-    fn from_fields(Cons(field_1, Cons(field_0, Nil)): Self::Fields) -> Self {
-        Self(field_1.value, field_0.value)
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
+        Self(__field_0__.value, __field_1__.value)
     }
 }
 impl ToFields for Pair {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.0),
-            Cons(::core::convert::Into::into(self.1), Nil),
+            Field {
+                value: self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -68,8 +77,17 @@ impl ToFieldsRef for Pair {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.0),
-            Cons(::core::convert::Into::into(&self.1), Nil),
+            Field {
+                value: &self.0,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.1,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -109,12 +127,12 @@ for __PartialPair<__M1__, __F1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<0>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.0,
             __PartialPair {
-                0: value,
+                0: __value__,
                 1: self.1,
             },
         )
@@ -128,13 +146,13 @@ for __PartialPair<__F0__, __M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Index<1>>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.1,
             __PartialPair {
                 0: self.0,
-                1: value,
+                1: __value__,
             },
         )
     }
@@ -151,6 +169,20 @@ impl<__F0__: MapType> HasField<Index<1>> for __PartialPair<__F0__, IsPresent> {
         &self.1
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPair<__F0__, __F1__> {
+    type Delegate = Pair;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialPair<__F0__, __F1__>
+where
+    Pair: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Pair::builder()
         .build_field(PhantomData::<Index<{ 0 }>>, 1)

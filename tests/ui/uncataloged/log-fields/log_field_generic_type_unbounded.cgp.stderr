@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E083] the log field `value` has the generic type `T`, which `show_value` does not bound by `LogValue`
+  --> src/main.rs:18:13
+   |
+18 |     log_info!(value = value; "showing");
+   |             ^
+   |
+   = help: bound it, as `T: LogValue` with `use cgp::core::log::LogValue;`, or as `T: core::fmt::Debug` and log it as `?value`
+
+For more information about this error, try `rustc --explain E0277`.

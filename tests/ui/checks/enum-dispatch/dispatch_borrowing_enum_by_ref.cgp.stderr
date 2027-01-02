@@ -1,0 +1,13 @@
+error[E0477]: the type `Borrowed<'a>` does not fulfill the required lifetime
+  --> src/main.rs:54:9
+   |
+54 |         LengthGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+
+error[E0477]: the type `Word<'a>` does not fulfill the required lifetime
+  --> src/main.rs:54:9
+   |
+54 |         LengthGetterComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0477`.

@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] the payload `Group` of the variant `Group` does not implement `HasArea`
+  --> src/main.rs:41:35
+   |
+41 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `Group` of the variant `Group` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Group`
+               └─ [CGP-E130] the payload `Group` of the variant `Group` does not implement `HasArea`
+   = help: implement `HasArea` for `Group`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
+
+For more information about this error, try `rustc --explain E0599`.

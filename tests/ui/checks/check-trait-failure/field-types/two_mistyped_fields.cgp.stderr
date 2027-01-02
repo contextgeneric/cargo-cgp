@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E004] field `height` on `Rectangle` has type `i32`, but `f64` is required
+  --> src/main.rs:41:9
+   |
+41 |         AreaCalculatorComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCalculateArea` for context `Rectangle`
+             └─ [CGP-E102] provider trait impl `AreaCalculator` with context `Rectangle` for provider `RectangleArea`
+               └─ [CGP-E112] field `height` on `Rectangle` has type `i32`, but `f64` is required
+
+For more information about this error, try `rustc --explain E0271`.

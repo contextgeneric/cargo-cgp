@@ -1,0 +1,18 @@
+error[E0308]: [CGP-E073] the module type `Badge` of `HasBadgeTypes` is not open here
+  --> src/main.rs:21:21
+   |
+21 |     self.read_badge(lanyard.badge)
+   |                     ^^^^^^^^^^^^^
+   |
+   = help: open it in the definition's `#[use_type]`, as `#[use_type(HasBadgeTypes.{open Badge})]`
+
+error[E0284]: [CGP-E074] the context of the module type `Badge` cannot be inferred
+  --> src/main.rs:33:19
+   |
+33 |     let renewed = Badge {
+   |                   ^^^^^
+   |
+   = help: write the context after the type's name, as `Badge::<App>`
+
+Some errors have detailed explanations: E0284, E0308.
+For more information about an error, try `rustc --explain E0284`.

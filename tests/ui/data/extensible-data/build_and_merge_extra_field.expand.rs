@@ -43,13 +43,19 @@ impl HasFieldsRef for Db {
         Self: '__a;
 }
 impl FromFields for Db {
-    fn from_fields(Cons(db_path, Nil): Self::Fields) -> Self {
-        Self { db_path: db_path.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { db_path: __field_0__.value }
     }
 }
 impl ToFields for Db {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.db_path), Nil)
+        Cons(
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Db {
@@ -57,7 +63,13 @@ impl ToFieldsRef for Db {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.db_path), Nil)
+        Cons(
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Db`].
@@ -94,9 +106,9 @@ for __PartialDb<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.db_path, __PartialDb { db_path: value })
+        (self.db_path, __PartialDb { db_path: __value__ })
     }
 }
 impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
@@ -108,6 +120,19 @@ impl HasField<Symbol!("db_path")> for __PartialDb<IsPresent> {
         &self.db_path
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialDb<__F0__> {
+    type Delegate = Db;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialDb<__F0__>
+where
+    Db: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct BuildDb;
 impl<Context, Code, Input> Computer<Context, Code, Input> for BuildDb {
     type Output = Db;
@@ -173,18 +198,27 @@ impl HasFieldsRef for App {
         Self: '__a;
 }
 impl FromFields for App {
-    fn from_fields(Cons(db_path, Cons(url, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            db_path: db_path.value,
-            url: url.value,
+            db_path: __field_0__.value,
+            url: __field_1__.value,
         }
     }
 }
 impl ToFields for App {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.db_path),
-            Cons(::core::convert::Into::into(self.url), Nil),
+            Field {
+                value: self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.url,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -194,8 +228,17 @@ impl ToFieldsRef for App {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.db_path),
-            Cons(::core::convert::Into::into(&self.url), Nil),
+            Field {
+                value: &self.db_path,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.url,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -244,12 +287,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("db_path")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.db_path,
             __PartialApp {
-                db_path: value,
+                db_path: __value__,
                 url: self.url,
             },
         )
@@ -266,13 +309,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.url,
             __PartialApp {
                 db_path: self.db_path,
-                url: value,
+                url: __value__,
             },
         )
     }
@@ -295,6 +338,20 @@ impl<__F0__: MapType> HasField<Symbol!("url")> for __PartialApp<__F0__, IsPresen
         &self.url
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialApp<__F0__, __F1__> {
+    type Delegate = App;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialApp<__F0__, __F1__>
+where
+    App: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct AppBuilder;
 impl DelegateComponent<ComputerComponent> for AppBuilder {
     type Delegate = BuildAndMergeOutputs<App, Product![BuildDb, BuildHttp]>;
@@ -372,18 +429,27 @@ impl HasFieldsRef for Http {
         Self: '__a;
 }
 impl FromFields for Http {
-    fn from_fields(Cons(url, Cons(timeout, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            url: url.value,
-            timeout: timeout.value,
+            url: __field_0__.value,
+            timeout: __field_1__.value,
         }
     }
 }
 impl ToFields for Http {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.url),
-            Cons(::core::convert::Into::into(self.timeout), Nil),
+            Field {
+                value: self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.timeout,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -393,8 +459,17 @@ impl ToFieldsRef for Http {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.url),
-            Cons(::core::convert::Into::into(&self.timeout), Nil),
+            Field {
+                value: &self.url,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.timeout,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -443,12 +518,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("url")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.url,
             __PartialHttp {
-                url: value,
+                url: __value__,
                 timeout: self.timeout,
             },
         )
@@ -465,13 +540,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("timeout")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.timeout,
             __PartialHttp {
                 url: self.url,
-                timeout: value,
+                timeout: __value__,
             },
         )
     }
@@ -494,3 +569,17 @@ impl<__F0__: MapType> HasField<Symbol!("timeout")> for __PartialHttp<__F0__, IsP
         &self.timeout
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHttp<__F0__, __F1__> {
+    type Delegate = Http;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHttp<__F0__, __F1__>
+where
+    Http: IsProviderFor<__Component__, __Context__, __Params__>,
+{}

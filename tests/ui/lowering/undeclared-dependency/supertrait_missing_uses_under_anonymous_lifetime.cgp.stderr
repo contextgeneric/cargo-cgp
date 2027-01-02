@@ -1,0 +1,7 @@
+error[E0277]: [CGP-E036] the provider trait `Keeper` requires `TagFor<&K>` of the context, but the provider `KeepNothing` does not declare it
+  --> src/main.rs:22:1
+   |
+22 | #[cgp_impl(new KeepNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0277`.

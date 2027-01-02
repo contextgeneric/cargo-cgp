@@ -1,0 +1,18 @@
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:32:9
+   |
+32 |         GreeterComponet: GreetHello,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: a component with a similar name exists: `GreeterComponent`
+
+error[E0275]: [CGP-E020] the wiring for the consumer trait `CanGreet` on context `Person` never resolves, because the lookup leads back to itself
+  --> src/main.rs:38:12
+   |
+38 |     Person.greet();
+   |            ^^^^^
+   |
+   = help: wire a provider in place of `UseContext`, which provides `Greeter` for `Person` by requiring `CanGreet` on `Person` again
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

@@ -1,0 +1,15 @@
+error[E0782]: [CGP-E063] `Error` is a trait, but a `type` statement binds the key of an abstract type
+  --> src/main.rs:21:14
+   |
+21 |         type Error = AppError;
+   |              ^^^^^
+   |
+   = help: name the key of `HasErrorType` instead: `cgp::core::error::error_type_provider::Error`
+
+error[E0782]: [CGP-E063] `HasErrorType` is a trait, but a `type` statement binds the key of an abstract type
+  --> src/main.rs:29:14
+   |
+29 |         type HasErrorType = AppError;
+   |              ^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0782`.

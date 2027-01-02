@@ -8,8 +8,11 @@ error[E0599]: the method `show` exists for reference `&Context`, but its trait b
 note: the candidate is defined in the trait `Shower`
   --> src/main.rs:18:5
    |
+17 | pub trait CanShow<T> {
 18 |     fn show(&self, value: T);
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&Context: Shower<&Context, _>`
       `Context: Shower<Context, _>`

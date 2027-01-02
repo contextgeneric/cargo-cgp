@@ -1,0 +1,51 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:29:19
+   |
+29 |     type Output = Scalr;
+   |                   ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+29 |     type Output = Scalar;
+   |                       +
+help: maybe you meant this associated type
+   |
+29 |     type Output = Scalar;
+   |                       +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:32:27
+   |
+32 |         let value: Option<Scalr> = None;
+   |                           ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+32 |         let value: Option<Scalar> = None;
+   |                               +
+help: maybe you meant this associated type
+   |
+32 |         let value: Option<Scalar> = None;
+   |                               +
+
+For more information about this error, try `rustc --explain E0576`.

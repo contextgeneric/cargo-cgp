@@ -1,0 +1,13 @@
+error[E0599]: [CGP-E051] field `port` of `App` is held as optional, but has to be unset
+  --> src/main.rs:29:42
+   |
+29 |     let _ = App::builder().to_optional().build_port();
+   |                                          ^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E133] field `port` of `App` is held as optional, but has to be unset
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildPort` for the builder of `App` with `port` optional
+             └─ [CGP-E104] trait impl `BuildField<Symbol!("port")>` for the builder of `App` with `port` optional
+               └─ [CGP-E133] field `port` of `App` is held as optional, but has to be unset
+
+For more information about this error, try `rustc --explain E0599`.

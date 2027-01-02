@@ -1,0 +1,12 @@
+error[E0425]: cannot find type `Missing` in this scope
+  --> src/main.rs:45:13
+   |
+45 |             Missing: ShowAny,
+   |             ^^^^^^^ not found in this scope
+   |
+help: you might be missing a type parameter
+   |
+45 |             Missing<Missing>: ShowAny,
+   |                    +++++++++
+
+For more information about this error, try `rustc --explain E0425`.

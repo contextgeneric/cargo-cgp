@@ -1,0 +1,34 @@
+error[E0119]: conflicting implementations of trait `DelegateComponent<PathCons<ComputerComponent, PathCons<Shape, PathCons<Square, _>>>>` for type `App`
+  --> src/main.rs:61:10
+   |
+59 |         @ComputerComponent.<Code> Code.Square: SquareArea,
+   |          ------------------------------------ first implementation here
+60 |         @ComputerComponent.<Code> Code.Circle: CircleArea,
+61 |         @ComputerComponent.Shape: UseDispatch,
+   |          ^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0119]: [CGP-E011] conflicting wiring: `App` wires `@ComputerComponent.Draw.Square`, which `@ComputerComponent.Code.Square` already covers
+  --> src/main.rs:62:10
+   |
+59 |         @ComputerComponent.<Code> Code.Square: SquareArea,
+   |          ------------------------------------ first implementation here
+...
+62 |         @ComputerComponent.Draw.<Input> Input: DrawNothing,
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `App`
+
+error[E0277]: [CGP-E001] missing wiring for `@ComputerComponent.Area.Shape` on `App`
+  --> src/main.rs:65:27
+   |
+65 | check_components! { App { ComputerComponent: (Area, Shape), } }
+   |                           ^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@ComputerComponent.Area.Shape` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanCompute<Area, Shape>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@ComputerComponent` in `App`
+               └─ [CGP-E113] missing wiring for `@ComputerComponent.Area.Shape` on `App`
+   = help: a similar key exists in the wiring of `App`: `@ComputerComponent.Shape`
+   = help: wire `@ComputerComponent.Area.Shape` to a provider in the wiring of `App`
+
+Some errors have detailed explanations: E0119, E0277.
+For more information about an error, try `rustc --explain E0119`.

@@ -1,0 +1,61 @@
+error[E0599]: the method `get_count` exists for reference `&Self`, but its trait bounds were not satisfied
+  --> src/main.rs:32:14
+   |
+32 |         self.get_count()
+   |              ^^^^^^^^^ method cannot be called on `&Self` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&Self: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `Self: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_fn]
+   | ^^^^^^^^^
+20 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to add a supertrait for it:
+   |
+30 | pub trait CanGreet: GetCount {
+   |                   ++++++++++
+
+error[E0599]: the method `get_count` exists for reference `&__Context__`, but its trait bounds were not satisfied
+  --> src/main.rs:32:14
+   |
+32 |         self.get_count()
+   |              ^^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+      `__Context__: HasField<Symbol<5, cgp::macro_prelude::Chars<..>>>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_fn]
+   | ^^^^^^^^^
+20 | pub fn get_count(&self, #[implicit] count: &u64) -> u64 {
+   |        ^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+29 | #[cgp_component(Greeter)]: GetCount
+   |                          ++++++++++
+
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:37:12
+   |
+36 | pub fn scaled<Inner>(scale: f64) -> f64 {
+   |               ----- associated function or constant `area` not found for this type parameter
+37 |     Inner::area(&scale) * scale
+   |            ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+36 | pub fn scaled<Inner: AreaCalculator</* __Context__ */>>(scale: f64) -> f64 {
+   |                    +++++++++++++++++++++++++++++++++++
+36 | pub fn scaled<Inner: CanCalculateArea>(scale: f64) -> f64 {
+   |                    ++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

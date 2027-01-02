@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E072] the builder step `build_cache` runs on `WithStorage`, the output of `build_storage` in the chain that `#[use_builder]` declares
+  --> src/main.rs:53:10
+   |
+53 |     self.build_cache().build_storage()
+   |          ^^^^^^^^^^^
+   |
+   = help: call `build_storage` first, as the chain declares
+
+error[E0599]: [CGP-E072] the builder step `build_storage` runs on `WithCache`, the output of `build_cache` in the chain that `#[use_builder]` declares
+  --> src/main.rs:59:10
+   |
+59 |     self.build_storage().build_cache()
+   |          ^^^^^^^^^^^^^
+   |
+   = help: call `build_cache` first, as the chain declares
+
+For more information about this error, try `rustc --explain E0599`.

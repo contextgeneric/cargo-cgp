@@ -1,0 +1,36 @@
+error[E0119]: conflicting implementations of trait `Greeter<_>` for type `GreetHello`
+  --> src/main.rs:24:1
+   |
+18 |   #[cgp_component(Greeter)]
+   |   ------------------------- first implementation here
+...
+24 | / impl Greeter {
+25 | |     fn greet(&self) -> String {
+26 | |         "hello".to_owned()
+27 | |     }
+28 | | }
+   | |_^ conflicting implementation for `GreetHello`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type `Hand`
+  --> src/main.rs:51:1
+   |
+49 | impl<Context> IsProviderFor<GreeterComponent, Context, ()> for Hand {}
+   | ------------------------------------------------------------------- first implementation here
+50 |
+51 | impl<Context> IsProviderFor<GreeterComponent, Context, ()> for Hand {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Hand`
+
+error[E0119]: conflicting implementations of trait `IsProviderFor<GreeterComponent, _>` for type `GreetHello`
+  --> src/main.rs:42:9
+   |
+24 | / impl Greeter {
+25 | |     fn greet(&self) -> String {
+26 | |         "hello".to_owned()
+27 | |     }
+28 | | }
+   | |_- first implementation here
+...
+42 |           GreeterComponent: GreetWith<u8>,
+   |           ^^^^^^^^^^^^^^^^ conflicting implementation for `GreetHello`
+
+For more information about this error, try `rustc --explain E0119`.

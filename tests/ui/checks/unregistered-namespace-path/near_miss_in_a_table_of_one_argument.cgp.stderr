@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] missing wiring for `@app.GreeterComponent` on `Pair<u8, u16>`
+  --> src/main.rs:51:9
+   |
+51 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@app.GreeterComponent` on `Pair<u8, u16>`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Pair<u8, u16>`
+             └─ [CGP-E103] redirect lookup to `@app.GreeterComponent` in `Pair<u8, u16>`
+               └─ [CGP-E113] missing wiring for `@app.GreeterComponent` on `Pair<u8, u16>`
+   = help: a similar key exists in the wiring of `Pair<u8, u16>`: `@App.GreeterComponent`
+   = help: wire `@app.GreeterComponent` to a provider in the wiring of `Pair<u8, u16>`
+
+For more information about this error, try `rustc --explain E0277`.

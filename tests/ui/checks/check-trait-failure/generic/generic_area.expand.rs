@@ -24,7 +24,7 @@ where
     __Context__: AreaCalculator<__Context__, Scalar>,
 {
     fn area(&self) -> Scalar {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__, Scalar>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -44,9 +44,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Scalar>,
 {
     fn area(__context__: &__Context__) -> Scalar {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__, Scalar>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -56,7 +56,7 @@ where
     __Context__: CanCalculateArea<Scalar>,
 {
     fn area(__context__: &__Context__) -> Scalar {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea<Scalar>>::area(__context__)
     }
 }
 impl<__Context__, Scalar> IsProviderFor<AreaCalculatorComponent, __Context__, (Scalar)>
@@ -74,9 +74,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Scalar>,
 {
     fn area(__context__: &__Context__) -> Scalar {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Scalar)>>::Output,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__, Scalar>>::area(__context__)
     }
 }
 impl<
@@ -102,7 +102,7 @@ where
     __Context__: HasField<Symbol!("width"), Value = f64>,
 {
     fn width(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
         )
     }

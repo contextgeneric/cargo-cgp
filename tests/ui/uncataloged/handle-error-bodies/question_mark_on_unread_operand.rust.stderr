@@ -1,0 +1,15 @@
+error[E0277]: `?` couldn't convert the error to `<__Context__ as HasErrorType>::Error`
+  --> src/main.rs:18:18
+   |
+18 |     Ok(parse(raw)?)
+   |        ----------^ the trait `From<ParseIntError>` is not implemented for `<__Context__ as HasErrorType>::Error`
+   |        |
+   |        this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: consider further restricting the associated type
+   |
+16 | pub fn parse_port(&self, raw: &str) -> Result<u16, Error> where <__Context__ as HasErrorType>::Error: From<ParseIntError> {
+   |                                                           +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.

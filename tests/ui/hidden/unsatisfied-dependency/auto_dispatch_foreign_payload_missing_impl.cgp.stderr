@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] the payload `String` of the variant `Named` does not implement `HasArea`
+  --> src/main.rs:32:35
+   |
+32 |     let _ = Shape::Circle(Circle).area();
+   |                                   ^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `String` of the variant `Named` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Named`
+               └─ [CGP-E130] the payload `String` of the variant `Named` does not implement `HasArea`
+   = help: hold `String` in a payload struct, as `Named(Named)` with `pub struct Named(pub String);`, and implement `HasArea` for `Named`; an impl for `String` conflicts with the macro's blanket impl
+
+For more information about this error, try `rustc --explain E0599`.

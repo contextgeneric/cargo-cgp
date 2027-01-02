@@ -1,0 +1,52 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `String`
+  --> src/main.rs:30:13
+   |
+15 | pub trait HasArea {
+   |           ------- first implementation here
+...
+27 | macro_rules! no_area {
+...
+30 |             impl HasArea for $ty {
+   |             ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `String`
+...
+39 | no_area!(String, Vec<u8>);
+   | ------------------------- in this macro invocation
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+error[E0119]: conflicting implementations of trait `HasArea` for type `Vec<u8>`
+  --> src/main.rs:30:13
+   |
+15 | pub trait HasArea {
+   |           ------- first implementation here
+...
+27 | macro_rules! no_area {
+...
+30 |             impl HasArea for $ty {
+   |             ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Vec<u8>`
+...
+39 | no_area!(String, Vec<u8>);
+   | ------------------------- in this macro invocation
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::vec::Vec<u8>` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::vec::Vec<u8>` in future versions
+
+error[E0119]: conflicting implementations of trait `HasSize` for type `String`
+  --> src/main.rs:48:9
+   |
+42 | pub trait HasSize {
+   |           ------- first implementation here
+...
+46 | macro_rules! no_size {
+47 |     ($ty:ty) => {
+48 |         impl HasSize for $ty {
+   |         ^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `String`
+...
+56 | no_size!(String);
+   | ---------------- in this macro invocation
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,19 @@
+error[E0277]: [CGP-E001] the trait bound `@app.EmptyLabel.Product![]: DefaultNamespace<App>` is not satisfied
+  --> src/main.rs:64:9
+   |
+64 |         EncoderComponent: Msg,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `@app.EmptyLabel.Product![]: DefaultNamespace<App>` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<Msg>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<Msg>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `encode` to the variant `Empty`
+                   └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`
+                       └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                         └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `EncodeEmpty`
+                           └─ [CGP-E117] the trait bound `@app.EmptyLabel.Product![]: DefaultNamespace<App>` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

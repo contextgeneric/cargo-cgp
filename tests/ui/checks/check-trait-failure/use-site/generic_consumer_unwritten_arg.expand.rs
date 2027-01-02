@@ -1,19 +1,18 @@
 #![feature(prelude_import)]
-//! A generic consumer failing at a call whose arguments write no types: the resolver
-//! declines, and the fallback strips rustc's misleading method advice.
+//! A generic consumer failing at a call whose arguments write no types: the resolver declines, and
+//! the fallback strips rustc's misleading method advice.
 //!
-//! The dispatch parameter is carried by a plain variable argument, so nothing at the
-//! call names its type: the span-matching anchors cannot recover it (the bare-marker
-//! re-check uses an empty `()` slot, the by-consumer anchor needs a `Self`-only
-//! consumer), and the call-site anchor's signature unification has no written
-//! argument type to consume: typing `pair` would need the typeck results the
-//! emitter can never force. The parameter is seeded as an unknown, every root cause
-//! behind the wiring depends on it, and the resolver declines to the fallback. What
-//! this fixture pins is the fallback's cleanup: the method-probe artifacts of CGP's
-//! `self`-less provider methods (the "this is an associated function, not a method"
-//! framing and the actively wrong "use associated function syntax instead"
-//! suggestion) are dropped, so the unmet `HasField<Symbol!("separator")>` bound the
-//! diagnostic names is the first note a reader meets.
+//! The dispatch parameter is carried by a variable bound to a field access, so nothing at the call
+//! names its type: the span-matching anchors cannot recover it (the bare-marker re-check uses an
+//! empty `()` slot, the by-consumer anchor needs a `Self`-only consumer), and the call-site
+//! anchor's signature unification has no argument type to consume: the expression typer does not
+//! read a field access, whose type only typeck gives, and the emitter can never force typeck. The
+//! parameter is seeded as an unknown, every root cause behind the wiring depends on it, and the
+//! resolver declines to the fallback. What this fixture pins is the fallback's cleanup: the
+//! method-probe artifacts of CGP's `self`-less provider methods (the "this is an associated
+//! function, not a method" framing and the actively wrong "use associated function syntax instead"
+//! suggestion) are dropped, so the unmet `HasField<Symbol!("separator")>` bound the diagnostic
+//! names is the first note a reader meets.
 //!
 //! CGP error class:
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md
@@ -30,7 +29,7 @@ where
     __Context__: PairFormatter<__Context__, T>,
 {
     fn format_pair(&self, value: T) -> String {
-        __Context__::format_pair(self, value)
+        <__Context__ as PairFormatter<__Context__, T>>::format_pair(self, value)
     }
 }
 ///Provider trait for [`CanFormatPair`]. A provider imports this trait's component key, [`PairFormatterComponent`], beside it.
@@ -49,9 +48,9 @@ where
     >>::Delegate: PairFormatter<__Context__, T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             PairFormatterComponent,
-        >>::Delegate::format_pair(__context__, value)
+        >>::Delegate as PairFormatter<__Context__, T>>::format_pair(__context__, value)
     }
 }
 ///Component marker for [`CanFormatPair`].
@@ -61,7 +60,7 @@ where
     __Context__: CanFormatPair<T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        __Context__::format_pair(__context__, value)
+        <__Context__ as CanFormatPair<T>>::format_pair(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<PairFormatterComponent, __Context__, (T)>
@@ -79,9 +78,9 @@ where
     >>::Delegate: PairFormatter<__Context__, T>,
 {
     fn format_pair(__context__: &__Context__, value: T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::format_pair(__context__, value)
+        >>::Delegate as PairFormatter<__Context__, T>>::format_pair(__context__, value)
     }
 }
 impl<
@@ -161,6 +160,7 @@ where
 {}
 fn main() {
     let app = App { dummy: () };
-    let pair = (1_u32, 2_u64);
+    let pairs = ((1_u32, 2_u64),);
+    let pair = pairs.0;
     let _ = app.format_pair(pair);
 }

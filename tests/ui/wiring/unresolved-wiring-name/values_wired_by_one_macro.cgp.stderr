@@ -1,0 +1,23 @@
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:23:35
+   |
+19 | macro_rules! wire_value {
+...
+23 |                 GreeterComponent: GreetHi,
+   |                                   ^^^^^^^
+...
+31 | wire_value!(App);
+   | ---------------- in this macro invocation
+
+error[E0425]: [CGP-E043] the provider `GreetHi` wired for `GreeterComponent` is not declared
+  --> src/main.rs:23:35
+   |
+19 | macro_rules! wire_value {
+...
+23 |                 GreeterComponent: GreetHi,
+   |                                   ^^^^^^^
+...
+35 | wire_value!(Shop);
+   | ----------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0425`.

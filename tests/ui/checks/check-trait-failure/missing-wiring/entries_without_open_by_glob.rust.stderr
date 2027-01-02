@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `App: CanUseComponent<cgp_test_component_library::grades::GraderComponent, Essay>` is not satisfied
+  --> src/main.rs:35:9
+   |
+35 |         GraderComponent: Essay,
+   |         ^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<cgp_test_component_library::grades::GraderComponent, Essay>` is not implemented for `App`
+  --> src/main.rs:26:1
+   |
+26 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         GraderComponent: Essay,
+36 | |         MarkTypeProviderComponent: Essay,
+37 | |     }
+38 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `App: CanUseComponent<cgp_test_component_library::grades::MarkTypeProviderComponent, Essay>` is not satisfied
+  --> src/main.rs:36:9
+   |
+36 |         MarkTypeProviderComponent: Essay,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<cgp_test_component_library::grades::MarkTypeProviderComponent, Essay>` is not implemented for `App`
+  --> src/main.rs:26:1
+   |
+26 | pub struct App;
+   | ^^^^^^^^^^^^^^
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:33:1
+   |
+33 | / check_components! {
+34 | |     App {
+35 | |         GraderComponent: Essay,
+36 | |         MarkTypeProviderComponent: Essay,
+37 | |     }
+38 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

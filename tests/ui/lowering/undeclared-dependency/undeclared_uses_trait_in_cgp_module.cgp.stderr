@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:29:14
+   |
+29 |         self.get_count() * 2
+   |              ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(GetCount)]`
+
+error[E0599]: [CGP-E030] the trait `GetCount` is used but not declared as a dependency
+  --> src/main.rs:37:14
+   |
+37 |         self.get_count() * scale
+   |              ^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(GetCount)]`
+
+error[E0599]: [CGP-E030] the trait `CanCalculateArea` is used but not declared as a dependency
+  --> src/main.rs:41:17
+   |
+41 |         context.area()
+   |                 ^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanCalculateArea)]`
+
+For more information about this error, try `rustc --explain E0599`.

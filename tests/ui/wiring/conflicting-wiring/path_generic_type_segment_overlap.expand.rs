@@ -23,7 +23,7 @@ where
     __Context__: Describer<__Context__, T>,
 {
     fn describe(&self, value: &T) -> String {
-        __Context__::describe(self, value)
+        <__Context__ as Describer<__Context__, T>>::describe(self, value)
     }
 }
 ///Provider trait for [`CanDescribe`]. A provider imports this trait's component key, [`DescriberComponent`], beside it.
@@ -42,9 +42,9 @@ where
     >>::Delegate: Describer<__Context__, T>,
 {
     fn describe(__context__: &__Context__, value: &T) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             DescriberComponent,
-        >>::Delegate::describe(__context__, value)
+        >>::Delegate as Describer<__Context__, T>>::describe(__context__, value)
     }
 }
 ///Component marker for [`CanDescribe`].
@@ -54,7 +54,7 @@ where
     __Context__: CanDescribe<T>,
 {
     fn describe(__context__: &__Context__, value: &T) -> String {
-        __Context__::describe(__context__, value)
+        <__Context__ as CanDescribe<T>>::describe(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<DescriberComponent, __Context__, (T)> for UseContext
@@ -71,9 +71,9 @@ where
     >>::Delegate: Describer<__Context__, T>,
 {
     fn describe(__context__: &__Context__, value: &T) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::describe(__context__, value)
+        >>::Delegate as Describer<__Context__, T>>::describe(__context__, value)
     }
 }
 impl<

@@ -1,0 +1,43 @@
+error[E0119]: conflicting implementations of trait `ShopNamespace<_>` for type `PathCons<Symbol<4, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>`
+  --> src/main.rs:77:21
+   |
+73 | macro_rules! register_twice {
+...
+77 |                 $( @shop.$key: GreetHello, )*
+   |                     ^^^^^^^^^
+   |                     |
+   |                     first implementation here
+   |                     conflicting implementation for `PathCons<Symbol<4, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>`
+...
+84 | register_twice!(two one one);
+   | ---------------------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `MallNamespace<_>` for type `GreeterComponent`
+  --> src/main.rs:42:17
+   |
+38 | macro_rules! register {
+...
+42 |                 GreeterComponent: GreetHello,
+   |                 ^^^^^^^^^^^^^^^^ conflicting implementation for `GreeterComponent`
+...
+65 |         GreeterComponent: GreetHello,
+   |         ---------------- first implementation here
+...
+71 | register!(MallNamespace, two);
+   | ----------------------------- in this macro invocation
+
+error[E0119]: conflicting implementations of trait `MallNamespace<_>` for type `PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>`
+  --> src/main.rs:43:18
+   |
+38 | macro_rules! register {
+...
+43 |                 @app.$key: GreetHello,
+   |                  ^^^^^^^^ conflicting implementation for `PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, PathCons<Symbol<3, cgp::macro_prelude::Chars<..>>, _>>`
+...
+66 |         @app.two: GreetBye,
+   |          ------- first implementation here
+...
+71 | register!(MallNamespace, two);
+   | ----------------------------- in this macro invocation
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,188 @@
+error[E0277]: the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:54:18
+   |
+54 |             type Scalar = String;
+   |                  ^^^^^^ the trait `Copy` is not implemented for `String`
+   |
+note: required for `cgp::prelude::UseType<String>` to implement `IsProviderFor<ScalarTypeProviderComponent, Checked>`
+  --> src/main.rs:15:5
+   |
+15 |     #[cgp_type]
+   |     ^^^^^^^^^^^
+16 |     pub trait HasScalarType {
+17 |         type Scalar: Copy;
+   |                      ---- unsatisfied trait bound introduced here
+   = note: required for `Checked` to implement `CanUseComponent<ScalarTypeProviderComponent>`
+note: required by a bound in `__CanUseChecked`
+  --> src/main.rs:52:5
+   |
+52 | /     delegate_and_check_components! {
+53 | |         Checked {
+54 | |             type Scalar = String;
+55 | |         }
+56 | |     }
+   | |_____^ required by this bound in `__CanUseChecked`
+   = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `Failure` doesn't implement `std::fmt::Debug`
+  --> src/main.rs:90:18
+   |
+90 |             type Error = Failure;
+   |                  ^^^^^ the trait `std::fmt::Debug` is not implemented for `Failure`
+   |
+   = note: required for `cgp::prelude::UseType<Failure>` to implement `IsProviderFor<ErrorTypeProviderComponent, NoDebug>`
+   = note: required for `NoDebug` to implement `CanUseComponent<ErrorTypeProviderComponent>`
+note: required by a bound in `__CanUseNoDebug`
+  --> src/main.rs:88:5
+   |
+88 | /     delegate_and_check_components! {
+89 | |         NoDebug {
+90 | |             type Error = Failure;
+91 | |         }
+92 | |     }
+   | |_____^ required by this bound in `__CanUseNoDebug`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `Failure` with `#[derive(Debug)]`
+   |
+84 +     #[derive(Debug)]
+85 |     pub struct Failure;
+   |
+
+error[E0277]: the trait bound `u8: From<f64>` is not satisfied
+    --> src/main.rs:107:18
+     |
+ 107 |             type Quantity = u8;
+     |                  ^^^^^^^^ the trait `From<f64>` is not implemented for `u8`
+     |
+help: `u8` implements trait `From<T>`
+    --> $SYSROOT/lib/rustlib/src/rust/library/core/src/ascii/ascii_char.rs:1168:13
+     |
+1168 |             const impl From<AsciiChar> for $ty {
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `From<std::ascii::Char>`
+...
+1178 | into_int_impl!(u8 u16 u32 u64 u128 char);
+     | ---------------------------------------- in this macro invocation
+     |
+    ::: $SYSROOT/lib/rustlib/src/rust/library/core/src/convert/num.rs:119:9
+     |
+ 119 |         const impl From<bool> for $int {
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `From<bool>`
+...
+ 140 | impl_from_bool!(u8 u16 u32 u64 u128 usize);
+     | ------------------------------------------ in this macro invocation
+note: required for `cgp::prelude::UseType<u8>` to implement `IsProviderFor<QuantityTypeProviderComponent, Converted>`
+    --> src/main.rs:20:5
+     |
+  20 |     #[cgp_type]
+     |     ^^^^^^^^^^^
+...
+  23 |         type Quantity: From<Scalar>;
+     |                        ------------ unsatisfied trait bound introduced here
+     = note: required for `Converted` to implement `CanUseComponent<QuantityTypeProviderComponent>`
+note: required by a bound in `__CanUseConverted`
+    --> src/main.rs:104:5
+     |
+ 104 | /     delegate_and_check_components! {
+ 105 | |         Converted {
+ 106 | |             type Scalar = f64;
+ 107 | |             type Quantity = u8;
+ 108 | |         }
+ 109 | |     }
+     | |_____^ required by this bound in `__CanUseConverted`
+     = note: this error originates in the macro `into_int_impl` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `String: Copy` is not satisfied
+   --> src/main.rs:123:18
+    |
+123 |             type Label = String;
+    |                  ^^^^^ the trait `Copy` is not implemented for `String`
+    |
+note: required for `cgp::prelude::UseType<String>` to implement `IsProviderFor<LabelTypeProviderComponent, Labeled, u32>`
+   --> src/main.rs:26:5
+    |
+ 26 |     #[cgp_type]
+    |     ^^^^^^^^^^^
+ 27 |     pub trait HasLabelType<Kind> {
+ 28 |         type Label: Copy;
+    |                     ---- unsatisfied trait bound introduced here
+    = note: required for `Labeled` to implement `CanUseComponent<LabelTypeProviderComponent, u32>`
+note: required by a bound in `__CanUseLabeled`
+   --> src/main.rs:120:5
+    |
+120 | /     delegate_and_check_components! {
+121 | |         Labeled {
+122 | |             #[check_params(u32)]
+123 | |             type Label = String;
+124 | |         }
+125 | |     }
+    | |_____^ required by this bound in `__CanUseLabeled`
+    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `cgp::prelude::UseType<String>` doesn't implement `std::fmt::Debug`
+   --> src/main.rs:137:18
+    |
+137 |             type Error = UseType<String>;
+    |                  ^^^^^ the trait `std::fmt::Debug` is not implemented for `cgp::prelude::UseType<String>`
+    |
+    = note: required for `cgp::prelude::UseType<cgp::prelude::UseType<String>>` to implement `IsProviderFor<ErrorTypeProviderComponent, Wrapped>`
+    = note: required for `Wrapped` to implement `CanUseComponent<ErrorTypeProviderComponent>`
+note: required by a bound in `__CanUseWrapped`
+   --> src/main.rs:135:5
+    |
+135 | /     delegate_and_check_components! {
+136 | |         Wrapped {
+137 | |             type Error = UseType<String>;
+138 | |         }
+139 | |     }
+    | |_____^ required by this bound in `__CanUseWrapped`
+    = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `double` exists for reference `&Called`, but its trait bounds were not satisfied
+   --> src/main.rs:75:16
+    |
+ 66 |     pub struct Called;
+    |     ----------------- doesn't satisfy `Called: Double`
+...
+ 75 |         called.double(String::new());
+    |                ^^^^^^ method cannot be called on `&Called` due to unsatisfied trait bounds
+    |
+   ::: $SYSROOT/lib/rustlib/src/rust/library/alloc/src/string.rs:357:1
+    |
+357 | pub struct String {
+    | ----------------- doesn't satisfy `String: Copy`
+    |
+note: the following trait bounds were not satisfied:
+      `&Called: ScalarTypeProvider<&Called>`
+      `String: Copy`
+   --> src/main.rs:15:5
+    |
+ 15 |     #[cgp_type]
+    |     ^^^^^^^^^^^
+ 16 |     pub trait HasScalarType {
+    |               ^^^^^^^^^^^^^
+ 17 |         type Scalar: Copy;
+    |                      ^^^^ unsatisfied trait bound introduced here
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `Double` defines an item `double`, perhaps you need to implement it
+   --> src/main.rs:31:5
+    |
+ 31 |     #[cgp_fn]
+    |     ^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no method named `describe` found for reference `&WithoutField` in the current scope
+   --> src/main.rs:161:23
+    |
+161 |         without_field.describe(String::new());
+    |                       ^^^^^^^^ method not found in `&WithoutField`
+    |
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `Describe` defines an item `describe`, perhaps you need to implement it
+   --> src/main.rs:37:5
+    |
+ 37 |     #[cgp_fn]
+    |     ^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

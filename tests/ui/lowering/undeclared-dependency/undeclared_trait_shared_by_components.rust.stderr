@@ -1,0 +1,78 @@
+error[E0599]: no method named `describe` found for type parameter `&__Context__` in the current scope
+  --> src/main.rs:36:14
+   |
+36 |         self.describe()
+   |              ^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: ZebraDescriber<&__Context__>`
+      `__Context__: ZebraDescriber<__Context__>`
+  --> src/main.rs:14:5
+   |
+14 |     #[cgp_component(ZebraDescriber)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 |     pub trait CanDescribeZebra {
+   |               ^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+34 |     #[cgp_fn]: AppleDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+34 |     #[cgp_fn]: CanDescribeApple
+   |              ++++++++++++++++++
+34 |     #[cgp_fn]: CanDescribeZebra
+   |              ++++++++++++++++++
+34 |     #[cgp_fn]: ZebraDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `&__Context__` in the current scope
+  --> src/main.rs:47:14
+   |
+47 |         self.describe()
+   |              ^^^^^^^^ method cannot be called on `&__Context__` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&__Context__: AppleDescriber<&__Context__>`
+      `__Context__: AppleDescriber<__Context__>`
+  --> src/main.rs:23:5
+   |
+23 |     #[cgp_component(AppleDescriber)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |     pub trait CanDescribeApple {
+   |               ^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+45 |     #[cgp_fn]: AppleDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+45 |     #[cgp_fn]: CanDescribeApple
+   |              ++++++++++++++++++
+45 |     #[cgp_fn]: CanDescribeZebra
+   |              ++++++++++++++++++
+45 |     #[cgp_fn]: ZebraDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+
+error[E0599]: no method named `describe` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:58:15
+   |
+56 |     #[cgp_fn]
+   |     --------- associated function or constant `describe` not found for this type parameter
+57 |     pub fn greet(&self) -> String {
+58 |         Self::describe(self)
+   |               ^^^^^^^^ associated function or constant cannot be called on `__Context__` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `__Context__` with one of them:
+   |
+56 |     #[cgp_fn]: AppleDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+56 |     #[cgp_fn]: CanDescribeApple
+   |              ++++++++++++++++++
+56 |     #[cgp_fn]: CanDescribeZebra
+   |              ++++++++++++++++++
+56 |     #[cgp_fn]: ZebraDescriber</* __Context__ */>
+   |              +++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

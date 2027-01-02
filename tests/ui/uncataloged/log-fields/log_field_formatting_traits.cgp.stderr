@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E083] the log field `version` has the type `Version`, which is not a `LogValue`
+  --> src/main.rs:36:13
+   |
+36 |     log_info!(version = version; "version");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?version`, or through `Display`, as `%version`
+
+error[E0277]: [CGP-E083] the log field `token` has the type `Token`, which is not a `LogValue`
+  --> src/main.rs:42:13
+   |
+42 |     log_info!(token = token; "token");
+   |             ^
+
+For more information about this error, try `rustc --explain E0277`.

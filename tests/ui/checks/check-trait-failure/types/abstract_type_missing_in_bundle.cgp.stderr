@@ -1,0 +1,32 @@
+error[E0277]: [CGP-E001] the abstract type `Scalar` of `HasScalarType` is not bound in provider `Types`
+  --> src/main.rs:49:9
+   |
+49 |         ScalarTypeProviderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E114] the abstract type `Scalar` of `HasScalarType` is not bound in provider `Types`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasScalarType` for context `App`
+             └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `App` for provider `Types`
+               └─ [CGP-E114] the abstract type `Scalar` of `HasScalarType` is not bound in provider `Types`
+
+error[E0599]: [CGP-E003] the abstract types `Scalar` and `Unit` are not bound in provider `OtherTypes`
+  --> src/main.rs:71:14
+   |
+71 |     Measured.measure(1.0, 2);
+   |              ^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E114] the abstract type `Scalar` of `HasScalarType` is not bound in provider `OtherTypes`
+             - [CGP-E114] the abstract type `Unit` of `HasUnitType` is not bound in provider `OtherTypes`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Measure` for `Measured`
+             ├─ [CGP-E101] consumer trait impl `HasScalarType` for context `Measured`
+             │ └─ [CGP-E102] provider trait impl `ScalarTypeProvider` with context `Measured` for provider `OtherTypes`
+             │   └─ [CGP-E114] the abstract type `Scalar` of `HasScalarType` is not bound in provider `OtherTypes`
+             └─ [CGP-E101] consumer trait impl `HasUnitType` for context `Measured`
+               └─ [CGP-E102] provider trait impl `UnitTypeProvider` with context `Measured` for provider `OtherTypes`
+                 └─ [CGP-E114] the abstract type `Unit` of `HasUnitType` is not bound in provider `OtherTypes`
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

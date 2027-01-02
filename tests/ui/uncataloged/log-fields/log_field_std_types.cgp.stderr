@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E083] the log field `names` has the type `Vec<String>`, which is not a `LogValue`
+  --> src/main.rs:19:13
+   |
+19 |     log_info!(names = names; "names");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?names`
+
+error[E0277]: [CGP-E083] the log field `nick` has the type `Option<String>`, which is not a `LogValue`
+  --> src/main.rs:25:13
+   |
+25 |     log_info!(nick = nick; "nick");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?nick`
+
+error[E0277]: [CGP-E083] the log field `path` has the type `PathBuf`, which is not a `LogValue`
+  --> src/main.rs:31:13
+   |
+31 |     log_info!(path = path; "path");
+   |             ^
+   |
+   = help: with `#[handle_log]`'s macros, log it through `Debug`, as `?path`
+
+For more information about this error, try `rustc --explain E0277`.

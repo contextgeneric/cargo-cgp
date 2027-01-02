@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `AnnounceByBell: IsProviderFor<cgp_test_crate_a::AnnouncerComponent, __Context__>` is not satisfied
+  --> src/main.rs:20:16
+   |
+20 | #[cgp_impl(new AnnounceByBell)]
+   |                ^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<cgp_test_crate_a::AnnouncerComponent, _, ()>` is not implemented for `AnnounceByBell`
+      but trait `IsProviderFor<AnnouncerComponent, _, ()>` is implemented for it
+  --> src/main.rs:21:1
+   |
+21 | / impl Announcer {
+22 | |     fn announce(&self) -> String {
+23 | |         "ding".to_owned()
+24 | |     }
+25 | | }
+   | |_^
+   = help: for that trait implementation, expected `AnnouncerComponent`, found `cgp_test_crate_a::AnnouncerComponent`
+note: required by a bound in `Announcer`
+  --> $AUX/cgp-test-crate-a/src/lib.rs:43:1
+   |
+43 | #[cgp_component(Announcer)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Announcer`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

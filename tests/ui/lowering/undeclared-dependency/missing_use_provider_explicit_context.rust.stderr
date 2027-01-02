@@ -1,0 +1,48 @@
+error[E0599]: no method named `area` found for type parameter `Inner` in the current scope
+  --> src/main.rs:33:16
+   |
+31 | impl<Context, Inner> AreaCalculator for Context {
+   |               ----- associated function or constant `area` not found for this type parameter
+32 |     fn area(&self) -> f64 {
+33 |         Inner::area(self) * 2.0
+   |                ^^^^ associated function or constant cannot be called on `Inner` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `area`, perhaps you need to restrict type parameter `Inner` with one of them:
+   |
+31 | impl<Context, Inner: AreaCalculator</* __Context__ */>> AreaCalculator for Context {
+   |                    +++++++++++++++++++++++++++++++++++
+31 | impl<Context, Inner: CanCalculateArea> AreaCalculator for Context {
+   |                    ++++++++++++++++++
+
+error[E0599]: no associated function or constant named `default` found for type parameter `Context` in the current scope
+  --> src/main.rs:40:23
+   |
+38 | impl<Context> Greeter for Context {
+   |      ------- associated function or constant `default` not found for this type parameter
+39 |     fn greet(&self) -> u64 {
+40 |         let _ = Self::default();
+   |                       ^^^^^^^ associated function or constant not found in `Context`
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `default`, perhaps you need to restrict type parameter `Context` with it:
+   |
+38 | impl<Context: Default> Greeter for Context {
+   |             +++++++++
+
+error[E0599]: no associated function or constant named `get_count` found for type parameter `Context` in the current scope
+  --> src/main.rs:41:18
+   |
+38 | impl<Context> Greeter for Context {
+   |      ------- associated function or constant `get_count` not found for this type parameter
+...
+41 |         Context::get_count(self)
+   |                  ^^^^^^^^^ associated function or constant cannot be called on `Context` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `get_count`, perhaps you need to restrict type parameter `Context` with it:
+   |
+38 | impl<Context: GetCount> Greeter for Context {
+   |             ++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

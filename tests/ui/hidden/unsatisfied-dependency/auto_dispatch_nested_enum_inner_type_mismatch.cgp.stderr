@@ -1,0 +1,16 @@
+error[E0599]: [CGP-E003] associated type `Unit` of `HasUnit` on `Dot` is `u32`, but `u64` is required
+  --> src/main.rs:55:19
+   |
+55 |     let _ = shape.unit();
+   |                   ^^^^
+   |
+   = note: root cause: [CGP-E116] associated type `Unit` of `HasUnit` on `Dot` is `u32`, but `u64` is required
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasUnit` for `Shape`
+             └─ [CGP-E105] the dispatch of `unit` to the variant `Group`
+               └─ [CGP-E104] trait impl `HasUnit` for `Group`
+                 └─ [CGP-E105] the dispatch of `unit` to the variant `Dot`
+                   └─ [CGP-E116] associated type `Unit` of `HasUnit` on `Dot` is `u32`, but `u64` is required
+   = help: dispatch takes `Unit` from the first variant, so make `Dot`'s impl of `HasUnit` give `u64`
+
+For more information about this error, try `rustc --explain E0599`.

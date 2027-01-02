@@ -1,0 +1,46 @@
+error[E0119]: [CGP-E015] `delegate_and_check_components!` checks `ShowerComponent: u8` twice for `App`
+  --> src/main.rs:43:1
+   |
+43 | / delegate_and_check_components! {
+44 | |     App {
+45 | |         #[check_params(u8, u8)]
+46 | |         ShowerComponent: ShowNothing,
+   | |                       ^
+   | |                       |
+   | |_______________________first implementation here
+   |                         conflicting implementation for `App`
+   |
+   = help: name each parameter once in `#[check_params(...)]`
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] the check of `ShowerComponent: u8` for `Shop<T>` overlaps another one
+  --> src/main.rs:53:1
+   |
+53 | / delegate_and_check_components! {
+54 | |     <T> Shop<T> {
+55 | |         #[check_params(T, u8)]
+56 | |         ShowerComponent: ShowNothing,
+   | |                       ^
+   | |                       |
+   | |_______________________first implementation here
+   |                         conflicting implementation for `Shop<u8>`
+   |
+   = help: remove `ShowerComponent: u8`, or the check that it overlaps
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] the check of `GreeterComponent` for `Mall` conflicts with an impl that the program writes
+  --> src/main.rs:62:1
+   |
+62 | / delegate_and_check_components! {
+63 | |     #[check_trait(CheckMall)]
+64 | |     Mall {
+65 | |         GreeterComponent: GreetHello,
+   | |________________________^ conflicting implementation for `Mall`
+...
+70 |   impl CheckMall<GreeterComponent, ()> for Mall {}
+   |   --------------------------------------------- first implementation here
+   |
+   = help: remove that impl, since `delegate_and_check_components!` writes each impl of its check trait
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

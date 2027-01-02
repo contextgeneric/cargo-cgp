@@ -49,8 +49,18 @@ where
         CredentialTypeProviderComponent,
     >>::Delegate as CredentialTypeProvider<__Context__>>::Credential;
 }
-///Component marker for [`HasCredentialType`].
-pub struct CredentialTypeProviderComponent;
+mod __has_credential_type {
+    ///Component marker for [`HasCredentialType`](super::HasCredentialType).
+    pub struct CredentialTypeProviderComponent;
+    ///The short name of the key of [`HasCredentialType`](super::HasCredentialType), for a `type` statement.
+    pub mod credential_type_provider {
+        ///The short name of [`CredentialTypeProviderComponent`](super::CredentialTypeProviderComponent), for a `type` statement.
+        pub type Credential = super::CredentialTypeProviderComponent;
+    }
+}
+pub use __has_credential_type::CredentialTypeProviderComponent;
+pub use __has_credential_type::credential_type_provider;
+impl IsTypeComponent for credential_type_provider::Credential {}
 impl<__Context__> CredentialTypeProvider<__Context__> for UseContext
 where
     __Context__: HasCredentialType,
@@ -87,29 +97,27 @@ where
     >>::Delegate: IsProviderFor<CredentialTypeProviderComponent, __Context__, ()>
         + CredentialTypeProvider<__Context__>,
 {}
-impl<Credential, __Context__> CredentialTypeProvider<__Context__>
-for UseType<Credential> {
-    type Credential = Credential;
+impl<__Type__, __Context__> CredentialTypeProvider<__Context__> for UseType<__Type__> {
+    type Credential = __Type__;
 }
 impl<
-    Credential,
+    __Type__,
     __Context__,
-> IsProviderFor<CredentialTypeProviderComponent, __Context__, ()>
-for UseType<Credential> {}
-impl<__Provider__, Credential, __Context__> CredentialTypeProvider<__Context__>
+> IsProviderFor<CredentialTypeProviderComponent, __Context__, ()> for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> CredentialTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         CredentialTypeProviderComponent,
-        Type = Credential,
+        Type = __Type__,
     >,
 {
-    type Credential = Credential;
+    type Credential = __Type__;
 }
 impl<
     __Provider__,
-    Credential,
+    __Type__,
     __Context__,
 > IsProviderFor<CredentialTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -117,7 +125,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         CredentialTypeProviderComponent,
-        Type = Credential,
+        Type = __Type__,
     >,
 {}
 pub trait HasCredential<App>
@@ -143,7 +151,7 @@ where
     __Context__: Authenticator<__Context__, Request>,
 {
     fn authenticate(&self, request: Request) -> bool {
-        __Context__::authenticate(self, request)
+        <__Context__ as Authenticator<__Context__, Request>>::authenticate(self, request)
     }
 }
 ///Provider trait for [`CanAuthenticate`]. A provider imports this trait's component key, [`AuthenticatorComponent`], beside it.
@@ -163,9 +171,12 @@ where
     >>::Delegate: Authenticator<__Context__, Request>,
 {
     fn authenticate(__context__: &__Context__, request: Request) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AuthenticatorComponent,
-        >>::Delegate::authenticate(__context__, request)
+        >>::Delegate as Authenticator<
+            __Context__,
+            Request,
+        >>::authenticate(__context__, request)
     }
 }
 ///Component marker for [`CanAuthenticate`].
@@ -175,7 +186,7 @@ where
     __Context__: CanAuthenticate<Request>,
 {
     fn authenticate(__context__: &__Context__, request: Request) -> bool {
-        __Context__::authenticate(__context__, request)
+        <__Context__ as CanAuthenticate<Request>>::authenticate(__context__, request)
     }
 }
 impl<__Context__, Request> IsProviderFor<AuthenticatorComponent, __Context__, (Request)>
@@ -193,9 +204,12 @@ where
     >>::Delegate: Authenticator<__Context__, Request>,
 {
     fn authenticate(__context__: &__Context__, request: Request) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Request)>>::Output,
-        >>::Delegate::authenticate(__context__, request)
+        >>::Delegate as Authenticator<
+            __Context__,
+            Request,
+        >>::authenticate(__context__, request)
     }
 }
 impl<

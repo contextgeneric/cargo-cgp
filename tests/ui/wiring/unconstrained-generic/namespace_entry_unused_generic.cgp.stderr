@@ -1,0 +1,9 @@
+error[E0207]: [CGP-E019] the entry for `GreeterComponent` in the namespace `AppNamespace` binds `T`, but its key does not use it
+  --> src/main.rs:27:10
+   |
+27 |         <T> GreeterComponent: GreetHello,
+   |          ^
+   |
+   = help: remove `T` from the entry's generic parameters
+
+For more information about this error, try `rustc --explain E0207`.

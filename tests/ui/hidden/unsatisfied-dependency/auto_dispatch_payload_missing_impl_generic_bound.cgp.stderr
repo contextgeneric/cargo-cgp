@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E003] the payload `Square` of the variant `Square` does not implement `HasArea`
+  --> src/main.rs:36:19
+   |
+36 |     let _ = total(&[Shape::Circle(Circle)]);
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Shape`
+             └─ [CGP-E105] the dispatch of `area` to the variant `Square`
+               └─ [CGP-E130] the payload `Square` of the variant `Square` does not implement `HasArea`
+   = help: implement `HasArea` for `Square`: `#[cgp_auto_dispatch]` implements it for `Shape` by calling each variant's payload
+
+For more information about this error, try `rustc --explain E0277`.

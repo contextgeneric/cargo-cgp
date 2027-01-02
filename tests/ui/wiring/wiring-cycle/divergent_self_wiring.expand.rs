@@ -5,7 +5,7 @@
 //! trait solver overflows (`E0275`).
 //!
 //! The tool's walk re-roots at each `Vec<…>`, a context since it carries wiring of its own, so it
-//! descends the growing requirements until its depth cap cuts the lookup. The overflow reads as
+//! descends the growing requirements, and stops after a few of them. The overflow reads as
 //! `[CGP-E021]`, naming the first larger type, `Vec<u32>`, and the help names `ShowWrapped`, the
 //! provider that requires `CanShow` of it.
 //!
@@ -23,7 +23,7 @@ where
     __Context__: Shower<__Context__>,
 {
     fn show(&self) -> String {
-        __Context__::show(self)
+        <__Context__ as Shower<__Context__>>::show(self)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -37,7 +37,9 @@ where
     <__Provider__ as DelegateComponent<ShowerComponent>>::Delegate: Shower<__Context__>,
 {
     fn show(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<ShowerComponent>>::Delegate::show(__context__)
+        <<__Provider__ as DelegateComponent<
+            ShowerComponent,
+        >>::Delegate as Shower<__Context__>>::show(__context__)
     }
 }
 ///Component marker for [`CanShow`].
@@ -47,7 +49,7 @@ where
     __Context__: CanShow,
 {
     fn show(__context__: &__Context__) -> String {
-        __Context__::show(__context__)
+        <__Context__ as CanShow>::show(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ShowerComponent, __Context__, ()> for UseContext
@@ -61,7 +63,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Shower<__Context__>,
 {
     fn show(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::show(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Shower<__Context__>>::show(__context__)
     }
 }
 impl<

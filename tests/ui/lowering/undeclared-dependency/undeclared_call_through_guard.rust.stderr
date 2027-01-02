@@ -1,0 +1,66 @@
+error[E0599]: the method `greet` exists for struct `std::cell::Ref<'_, &__Context__>`, but its trait bounds were not satisfied
+    --> src/main.rs:25:21
+     |
+  25 |     shared.borrow().greet()
+     |            ------   ^^^^^ this is an associated function, not a method
+     |            |
+     |            this method is `std::cell::RefCell::<T>::borrow`
+     |
+    ::: $SYSROOT/lib/rustlib/src/rust/library/core/src/cell.rs:1619:1
+     |
+1619 | pub struct Ref<'b, T: ?Sized + 'b> {
+     | ---------------------------------- doesn't satisfy `_: Greeter<Ref<'_, &__Context__>>` or `std::cell::Ref<'_, &__Context__>: CanGreet`
+     |
+note: this returns `std::cell::Ref<'_, &__Context__>`
+    --> $SYSROOT/lib/rustlib/src/rust/library/core/src/cell.rs:1126:5
+     |
+1089 | impl<T: ?Sized> RefCell<T> {
+...
+1126 |     pub const fn borrow(&self) -> Ref<'_, T> {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: you might have meant to call `std::borrow::Borrow::borrow` instead
+    --> $SYSROOT/lib/rustlib/src/rust/library/core/src/borrow.rs:179:5
+     |
+ 158 | pub const trait Borrow<Borrowed: ?Sized> {
+...
+ 179 |     fn borrow(&self) -> &Borrowed;
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = note: found the following associated functions; to be used as methods, functions must have a `self` parameter
+note: the candidate is defined in the trait `Greeter`
+    --> src/main.rs:20:5
+     |
+  19 | pub trait CanGreet {
+  20 |     fn greet(&self) -> u32;
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+  21 | }
+     |
+note: the following trait bounds were not satisfied:
+      `&__Context__: Greeter<&__Context__>`
+      `__Context__: Greeter<__Context__>`
+      `std::cell::Ref<'_, &__Context__>: Greeter<std::cell::Ref<'_, &__Context__>>`
+    --> src/main.rs:18:1
+     |
+  18 | #[cgp_component(Greeter)]
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+  19 | pub trait CanGreet {
+     |           ^^^^^^^^
+     = help: items from traits can only be used if the trait is implemented and in scope
+note: `CanGreet` defines an item `greet`, perhaps you need to implement it
+    --> src/main.rs:19:1
+     |
+  19 | pub trait CanGreet {
+     | ^^^^^^^^^^^^^^^^^^
+  20 |     fn greet(&self) -> u32;
+     = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider calling `std::borrow::Borrow::borrow` using the fully-qualified path
+     |
+  25 -     shared.borrow().greet()
+  25 +     <_ as Borrow<_>>::borrow(&shared).greet()
+     |
+help: use associated function syntax instead
+     |
+  25 -     shared.borrow().greet()
+  25 +     std::cell::Ref::<'_, &__Context__>::greet()
+     |
+
+For more information about this error, try `rustc --explain E0599`.

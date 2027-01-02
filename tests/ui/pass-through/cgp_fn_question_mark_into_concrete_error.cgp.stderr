@@ -1,0 +1,18 @@
+error[E0277]: `?` couldn't convert the error to `String`
+  --> src/main.rs:14:34
+   |
+14 |     let port = raw.parse::<u16>()?;
+   |                    --------------^ the trait `From<ParseIntError>` is not implemented for `String`
+   |                    |
+   |                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+   = help: `String` implements trait `From<T>`:
+             From<&String>
+             From<&mut str>
+             From<&str>
+             From<Box<str>>
+             From<Cow<'_, str>>
+             From<char>
+
+For more information about this error, try `rustc --explain E0277`.

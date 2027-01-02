@@ -1,0 +1,42 @@
+error[E0277]: the trait bound `Greetings: DelegateComponent<u8>` is not satisfied
+  --> src/main.rs:61:9
+   |
+61 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `DelegateComponent<u8>` is not implemented for `Greetings`
+  --> src/main.rs:45:1
+   |
+45 | pub struct Greetings;
+   | ^^^^^^^^^^^^^^^^^^^^
+   = help: the following other types implement trait `DelegateComponent<Key>`:
+             `App` implements `DelegateComponent<GreeterComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<ComputerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<HandlerComponent>`
+             `BuildAndMergeOutputs<Output, Handlers>` implements `DelegateComponent<TryComputerComponent>`
+             `DebugError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+             `DebugError` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DiscardDetail` implements `DelegateComponent<ErrorWrapperWithContextComponent>`
+             `DisplayError` implements `DelegateComponent<ErrorRaiserWithContextComponent>`
+           and 60 others
+note: required for `Greet` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:31:1
+   |
+31 | #[cgp_impl(new Greet)]
+   | ^^^^^^^^^^^^^^^^^^^^^^
+...
+34 |     Self: HasGreetings<Table: DelegateComponent<u8>>,
+   |                               --------------------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<GreeterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:59:1
+   |
+59 | / check_components! {
+60 | |     App {
+61 | |         GreeterComponent,
+62 | |     }
+63 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

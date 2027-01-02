@@ -1,0 +1,71 @@
+error[E0277]: [CGP-E036] the provider trait `Picker` requires `HasPart` of the context, but the provider `PickCasually` does not declare it
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_impl(new PickCasually)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasPart)]`
+
+error[E0277]: the trait bound `__Context__: casual::HasPart` is not satisfied
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_impl(new PickCasually)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `casual::HasPart` is not implemented for `__Context__`
+
+error: the type `Option<<__Context__ as casual::HasPart>::Part>` is not well-formed
+  --> src/main.rs:46:19
+   |
+46 |         let part: Option<<Self as casual::HasPart>::Part> = None;
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `__Context__: casual::HasPart` is not satisfied
+  --> src/main.rs:46:19
+   |
+46 |         let part: Option<<Self as casual::HasPart>::Part> = None;
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `casual::HasPart` is not implemented for `__Context__`
+
+error[E0277]: [CGP-E036] the provider trait `Picker` requires `HasPart` of the context, but the provider `PickByName` does not declare it
+  --> src/main.rs:51:1
+   |
+51 | #[cgp_impl(new PickByName)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasPart)]`
+
+error[E0276]: impl has stricter requirements than trait
+  --> src/main.rs:55:15
+   |
+40 |     fn pick(&self) -> Option<<Self as polite::HasPart>::Part>;
+   |     ---------------------------------------------------------- definition of `pick` from trait
+...
+55 |         Self: HasName,
+   |               ^^^^^^^ impl has extra requirement `__Context__: HasName`
+
+error[E0277]: [CGP-E036] the provider trait `Picker` requires `HasPart` of the context, but the provider `PickNamed` does not declare it
+  --> src/main.rs:61:1
+   |
+61 | #[cgp_impl(new PickNamed)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasPart)]`
+
+error: the type `Option<(Named<__Context__>, <__Context__ as polite::HasPart>::Part)>` is not well-formed
+  --> src/main.rs:64:20
+   |
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: the trait bound `__Context__: HasName` is not satisfied
+  --> src/main.rs:64:77
+   |
+64 |         let named: Option<(Named<Self>, <Self as polite::HasPart>::Part)> = None;
+   |                                                                             ^^^^ the trait `HasName` is not implemented for `__Context__`
+   |
+note: required by a bound in `Named`
+  --> src/main.rs:35:21
+   |
+35 | pub struct Named<T: HasName>(pub T);
+   |                     ^^^^^^^ required by this bound in `Named`
+
+Some errors have detailed explanations: E0276, E0277.
+For more information about an error, try `rustc --explain E0276`.

@@ -1,0 +1,49 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `f64` overlaps it
+  --> src/main.rs:15:11
+   |
+15 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `f64`
+...
+19 | impl HasArea for f64 {
+   | -------------------- first implementation here
+   |
+   = note: `f64` is a built-in type, which another crate may make an extensible type
+   = help: hold `f64` in a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasSize` for every extensible type, so the impl for `(f64, f64)` overlaps it
+  --> src/main.rs:26:11
+   |
+26 | pub trait HasSize {
+   |           ^^^^^^^ conflicting implementation for `(f64, f64)`
+...
+30 | impl HasSize for (f64, f64) {
+   | --------------------------- first implementation here
+   |
+   = note: `(f64, f64)` is a built-in type, which another crate may make an extensible type
+   = help: hold `(f64, f64)` in a local payload struct, and implement `HasSize` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasWeight` for every extensible type, so the impl for `&str` overlaps it
+  --> src/main.rs:37:11
+   |
+37 | pub trait HasWeight {
+   |           ^^^^^^^^^ conflicting implementation for `&'static str`
+...
+41 | impl HasWeight for &'static str {
+   | ------------------------------- first implementation here
+   |
+   = note: `&str` is a built-in type, which another crate may make an extensible type
+   = help: hold `&str` in a local payload struct, and implement `HasWeight` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasDepth` for every extensible type, so the impl for `&T` overlaps it
+  --> src/main.rs:48:11
+   |
+48 | pub trait HasDepth {
+   |           ^^^^^^^^ conflicting implementation for `&_`
+...
+52 | impl<T> HasDepth for &T {
+   | ----------------------- first implementation here
+   |
+   = note: `&T` is a built-in type, which another crate may make an extensible type
+   = help: hold `&T` in a local payload struct, and implement `HasDepth` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

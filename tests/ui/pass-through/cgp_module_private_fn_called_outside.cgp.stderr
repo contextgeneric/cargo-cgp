@@ -1,0 +1,18 @@
+error[E0599]: no method named `limit` found for struct `App` in the current scope
+  --> src/main.rs:25:28
+   |
+20 | pub struct App {
+   | -------------- method `limit` not found for this struct
+...
+25 |     let _ = App { max: 3 }.limit();
+   |                            ^^^^^ method not found in `App`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+help: trait `crate::limits::__LimitsPrivate` which provides `limit` is implemented but not reachable
+  --> src/main.rs:12:1
+   |
+12 | #[cgp_module]
+   | ^^^^^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_module` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

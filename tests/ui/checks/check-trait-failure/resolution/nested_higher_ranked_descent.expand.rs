@@ -34,7 +34,7 @@ where
     __Context__: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(&self, value: &Value) -> String {
-        __Context__::encode_value(self, value)
+        <__Context__ as ValueEncoder<__Context__, Value>>::encode_value(self, value)
     }
 }
 ///Provider trait for [`CanEncodeValue`]. A provider imports this trait's component key, [`ValueEncoderComponent`], beside it.
@@ -54,9 +54,12 @@ where
     >>::Delegate: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueEncoderComponent,
-        >>::Delegate::encode_value(__context__, value)
+        >>::Delegate as ValueEncoder<
+            __Context__,
+            Value,
+        >>::encode_value(__context__, value)
     }
 }
 ///Component marker for [`CanEncodeValue`].
@@ -66,7 +69,7 @@ where
     __Context__: CanEncodeValue<Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode_value(__context__, value)
+        <__Context__ as CanEncodeValue<Value>>::encode_value(__context__, value)
     }
 }
 impl<
@@ -90,9 +93,12 @@ where
     >>::Delegate: ValueEncoder<__Context__, Value>,
 {
     fn encode_value(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode_value(__context__, value)
+        >>::Delegate as ValueEncoder<
+            __Context__,
+            Value,
+        >>::encode_value(__context__, value)
     }
 }
 impl<
@@ -201,13 +207,19 @@ impl HasFieldsRef for Inner {
         Self: '__a;
 }
 impl FromFields for Inner {
-    fn from_fields(Cons(value, Nil): Self::Fields) -> Self {
-        Self { value: value.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { value: __field_0__.value }
     }
 }
 impl ToFields for Inner {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.value), Nil)
+        Cons(
+            Field {
+                value: self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Inner {
@@ -215,7 +227,13 @@ impl ToFieldsRef for Inner {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.value), Nil)
+        Cons(
+            Field {
+                value: &self.value,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Mid {
@@ -230,13 +248,19 @@ impl HasFieldsRef for Mid {
         Self: '__a;
 }
 impl FromFields for Mid {
-    fn from_fields(Cons(inners, Nil): Self::Fields) -> Self {
-        Self { inners: inners.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { inners: __field_0__.value }
     }
 }
 impl ToFields for Mid {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.inners), Nil)
+        Cons(
+            Field {
+                value: self.inners,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Mid {
@@ -244,7 +268,13 @@ impl ToFieldsRef for Mid {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.inners), Nil)
+        Cons(
+            Field {
+                value: &self.inners,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct Outer {
@@ -259,13 +289,19 @@ impl HasFieldsRef for Outer {
         Self: '__a;
 }
 impl FromFields for Outer {
-    fn from_fields(Cons(mids, Nil): Self::Fields) -> Self {
-        Self { mids: mids.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { mids: __field_0__.value }
     }
 }
 impl ToFields for Outer {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.mids), Nil)
+        Cons(
+            Field {
+                value: self.mids,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Outer {
@@ -273,7 +309,13 @@ impl ToFieldsRef for Outer {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.mids), Nil)
+        Cons(
+            Field {
+                value: &self.mids,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 pub struct App;

@@ -17,7 +17,7 @@ where
     __Context__: ProviderA<__Context__>,
 {
     fn a(&self) {
-        __Context__::a(self)
+        <__Context__ as ProviderA<__Context__>>::a(self)
     }
 }
 ///Provider trait for [`CanA`]. A provider imports this trait's component key, [`ProviderAComponent`], beside it.
@@ -33,7 +33,9 @@ where
     >>::Delegate: ProviderA<__Context__>,
 {
     fn a(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ProviderAComponent>>::Delegate::a(__context__)
+        <<__Provider__ as DelegateComponent<
+            ProviderAComponent,
+        >>::Delegate as ProviderA<__Context__>>::a(__context__)
     }
 }
 ///Component marker for [`CanA`].
@@ -43,7 +45,7 @@ where
     __Context__: CanA,
 {
     fn a(__context__: &__Context__) {
-        __Context__::a(__context__)
+        <__Context__ as CanA>::a(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ProviderAComponent, __Context__, ()> for UseContext
@@ -57,7 +59,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: ProviderA<__Context__>,
 {
     fn a(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::a(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as ProviderA<__Context__>>::a(__context__)
     }
 }
 impl<
@@ -81,7 +85,7 @@ where
     __Context__: ProviderB<__Context__>,
 {
     fn b(&self) {
-        __Context__::b(self)
+        <__Context__ as ProviderB<__Context__>>::b(self)
     }
 }
 ///Provider trait for [`CanB`]. A provider imports this trait's component key, [`ProviderBComponent`], beside it.
@@ -97,7 +101,9 @@ where
     >>::Delegate: ProviderB<__Context__>,
 {
     fn b(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<ProviderBComponent>>::Delegate::b(__context__)
+        <<__Provider__ as DelegateComponent<
+            ProviderBComponent,
+        >>::Delegate as ProviderB<__Context__>>::b(__context__)
     }
 }
 ///Component marker for [`CanB`].
@@ -107,7 +113,7 @@ where
     __Context__: CanB,
 {
     fn b(__context__: &__Context__) {
-        __Context__::b(__context__)
+        <__Context__ as CanB>::b(__context__)
     }
 }
 impl<__Context__> IsProviderFor<ProviderBComponent, __Context__, ()> for UseContext
@@ -121,7 +127,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: ProviderB<__Context__>,
 {
     fn b(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::b(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as ProviderB<__Context__>>::b(__context__)
     }
 }
 impl<
@@ -145,7 +153,7 @@ where
     __Context__: HasField<Symbol!("width"), Value = f64>,
 {
     fn width(&self) -> f64 {
-        ::core::clone::Clone::clone(
+        copy_value(
             HasField::get_field(self, ::core::marker::PhantomData::<Symbol!("width")>),
         )
     }

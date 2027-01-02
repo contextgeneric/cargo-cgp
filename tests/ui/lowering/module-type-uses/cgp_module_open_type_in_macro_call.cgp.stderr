@@ -1,0 +1,28 @@
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:33:20
+   |
+33 |     matches!(slot, Slot::Inside { .. })
+   |                    ^^^^
+   |
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `matches!`
+   = help: write the context after the type's name, as `Slot::<Self>`
+
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:39:10
+   |
+39 |     vec![Slot::Inside { unit }]
+   |          ^^^^
+   |
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `vec!`
+   = help: write the context after the type's name, as `Slot::<Self>`
+
+error[E0284]: [CGP-E074] the context of the module type `Slot` cannot be inferred
+  --> src/main.rs:52:24
+   |
+52 |         matches!(slot, Slot::Inside { .. })
+   |                        ^^^^
+   |
+   = note: CGP's macros write the context of a module type into a body, but not inside the call of another macro, such as this `matches!`
+   = help: write the context after the type's name, as `Slot::<Self>`
+
+For more information about this error, try `rustc --explain E0284`.

@@ -1,0 +1,35 @@
+error[E0277]: `?` couldn't convert the error to `AppError`
+  --> src/main.rs:27:15
+   |
+26 | fn load() -> Result<(u16, String), AppError> {
+   |              ------------------------------- expected `AppError` because of this
+27 |     Ok((port()?, text()?))
+   |         ------^ the trait `From<ParseIntError>` is not implemented for `AppError`
+   |         |
+   |         this can't be annotated with `?` because it has type `Result<_, ParseIntError>`
+   |
+note: `AppError` needs to implement `From<ParseIntError>`
+  --> src/main.rs:16:1
+   |
+16 | pub struct AppError;
+   | ^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+error[E0277]: `?` couldn't convert the error to `AppError`
+  --> src/main.rs:27:24
+   |
+26 | fn load() -> Result<(u16, String), AppError> {
+   |              ------------------------------- expected `AppError` because of this
+27 |     Ok((port()?, text()?))
+   |                  ------^ the trait `From<std::fmt::Error>` is not implemented for `AppError`
+   |                  |
+   |                  this can't be annotated with `?` because it has type `Result<_, std::fmt::Error>`
+   |
+note: `AppError` needs to implement `From<std::fmt::Error>`
+  --> src/main.rs:16:1
+   |
+16 | pub struct AppError;
+   | ^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+For more information about this error, try `rustc --explain E0277`.

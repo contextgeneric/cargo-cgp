@@ -1,12 +1,12 @@
 #![feature(prelude_import)]
 //! A generic consumer called on a field access. The use-site anchor reaches a component only with
 //! the parameter its key carries, and this one rides in the call, whose receiver the call-site
-//! anchor cannot type. So the resolver declines and the cause stays under rustc's headline.
+//! anchor cannot type. So the resolver declines, and rustc's error never names the missing field.
 //!
 //! CGP error class:
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md.
 //!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -19,7 +19,7 @@ where
     __Context__: Encoder<__Context__, Value>,
 {
     fn encode(&self, value: &Value) -> String {
-        __Context__::encode(self, value)
+        <__Context__ as Encoder<__Context__, Value>>::encode(self, value)
     }
 }
 ///Provider trait for [`CanEncode`]. A provider imports this trait's component key, [`EncoderComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: Encoder<__Context__, Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             EncoderComponent,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, Value>>::encode(__context__, value)
     }
 }
 ///Component marker for [`CanEncode`].
@@ -50,7 +50,7 @@ where
     __Context__: CanEncode<Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        __Context__::encode(__context__, value)
+        <__Context__ as CanEncode<Value>>::encode(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<EncoderComponent, __Context__, (Value)>
@@ -68,9 +68,9 @@ where
     >>::Delegate: Encoder<__Context__, Value>,
 {
     fn encode(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::encode(__context__, value)
+        >>::Delegate as Encoder<__Context__, Value>>::encode(__context__, value)
     }
 }
 impl<
@@ -90,7 +90,7 @@ where
 {}
 impl<__Context__, Value> Encoder<__Context__, Value> for EncodeNamed
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn encode(__context__: &__Context__, _value: &Value) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -105,7 +105,7 @@ where
 impl<__Context__, Value> IsProviderFor<EncoderComponent, __Context__, (Value)>
 for EncodeNamed
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `EncodeNamed` for [`Encoder`].
 pub struct EncodeNamed;

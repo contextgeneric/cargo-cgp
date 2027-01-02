@@ -1,0 +1,24 @@
+[package]
+name         = "cargo-cgp-buffer"
+description  = "The diagnostics that cargo-cgp holds until a compilation ends."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-diagnosis-plan = { workspace = true }
+cargo-cgp-leaf = { workspace = true }
+cargo-cgp-rustc-diag = { workspace = true }
+
+[dev-dependencies]
+# The source map that the tests build spans over.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

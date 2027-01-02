@@ -1,0 +1,15 @@
+[package]
+name         = "cargo-cgp-item-names"
+description  = "The names of CGP's crates, items, and macros, as cargo-cgp looks for them."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[lints]
+workspace = true

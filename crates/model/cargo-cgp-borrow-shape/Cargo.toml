@@ -1,0 +1,15 @@
+[package]
+name         = "cargo-cgp-borrow-shape"
+description  = "How a type is borrowed in place of a copy, as the fixes that cargo-cgp suggests write it."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[lints]
+workspace = true

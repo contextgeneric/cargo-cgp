@@ -1,0 +1,30 @@
+error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` from the trait name `Greeter`, but the component of `Greeter` is `GreetKey`
+  --> src/main.rs:41:16
+   |
+41 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetWith<T>: GreetKey)]`
+
+error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from the trait name `Shower`, but the component of `Shower` is `ShowKey`
+  --> src/main.rs:46:16
+   |
+46 | #[cgp_impl(new ShowAs<Value>)]
+   |                ^^^^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ShowAs<Value>: ShowKey)]`
+
+error[E0277]: [CGP-E001] `GreetWith<u8>` is not a provider of `Runner`
+  --> src/main.rs:65:9
+   |
+65 |         RunnerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E115] `GreetWith<u8>` is not a provider of `Runner`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRun` for context `App`
+             └─ [CGP-E102] provider trait `Runner` required of provider `GreetWith<u8>` with context `App`
+               └─ [CGP-E115] `GreetWith<u8>` is not a provider of `Runner`
+   = help: `GreetWith<u8>` provides `Greeter`: wire it under `GreetKey`, or wire a provider of `Runner` here
+
+For more information about this error, try `rustc --explain E0277`.

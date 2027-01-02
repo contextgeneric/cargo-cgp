@@ -67,18 +67,27 @@ impl HasFieldsRef for Config {
         Self: '__a;
 }
 impl FromFields for Config {
-    fn from_fields(Cons(port, Cons(verbose, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            port: port.value,
-            verbose: verbose.value,
+            port: __field_0__.value,
+            verbose: __field_1__.value,
         }
     }
 }
 impl ToFields for Config {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.port),
-            Cons(::core::convert::Into::into(self.verbose), Nil),
+            Field {
+                value: self.port,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.verbose,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -88,8 +97,17 @@ impl ToFieldsRef for Config {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.port),
-            Cons(::core::convert::Into::into(&self.verbose), Nil),
+            Field {
+                value: &self.port,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.verbose,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -138,12 +156,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialConfig {
-                port: value,
+                port: __value__,
                 verbose: self.verbose,
             },
         )
@@ -160,13 +178,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("verbose")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.verbose,
             __PartialConfig {
                 port: self.port,
-                verbose: value,
+                verbose: __value__,
             },
         )
     }
@@ -190,6 +208,21 @@ for __PartialConfig<__F0__, IsPresent> {
         &self.verbose
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialConfig<__F0__, __F1__> {
+    type Delegate = Config;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialConfig<__F0__, __F1__>
+where
+    Config: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let partial = Config::builder().build_field(PhantomData::<Symbol!("port")>, 8080);
     let _ = TransformMapFields::<OnlyAbsent, IsPresent>::transform_map_fields(partial)

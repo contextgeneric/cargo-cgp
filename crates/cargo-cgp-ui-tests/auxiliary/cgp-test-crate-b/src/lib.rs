@@ -11,6 +11,9 @@
 //! 4. registering a *local* component into an upstream namespace with
 //!    `#[default_impl]` (orphan-safe because the crate owns the component key).
 //!
+//! It also re-exports the provider trait `Announcer` without its key, so a crate that depends on
+//! this one alone can name the trait, and not the key.
+//!
 //! This is the orphan-*safe* counterpart to the failing orphan-rule fixtures: all of it must
 //! compile. Building the positive `ok/cross_crate_wiring.rs` fixture, which depends on this crate
 //! through a `//@aux-build: cgp-test-crate-b` directive, compile-checks every impl below. (The
@@ -113,3 +116,5 @@ delegate_components! {
         namespace AppNamespace;
     }
 }
+
+pub use cgp_test_crate_a::Announcer;

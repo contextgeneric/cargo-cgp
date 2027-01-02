@@ -1,0 +1,41 @@
+error[E0599]: no method named `build_database` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:47:18
+   |
+45 | macro_rules! open {
+46 |     ($builder:expr) => {
+47 |         $builder.build_database()
+   |                  ^^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+...
+51 | #[cgp_builder]
+   | -------------- method `build_database` not found for this type parameter
+...
+54 |     open!(self).build_config()
+   |     ----------- in this macro invocation
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+51 | #[cgp_builder]: BuildDatabase
+   |               +++++++++++++++
+
+error[E0599]: no method named `build_database` found for type parameter `__Context__` in the current scope
+  --> src/main.rs:47:18
+   |
+45 | macro_rules! open {
+46 |     ($builder:expr) => {
+47 |         $builder.build_database()
+   |                  ^^^^^^^^^^^^^^ method cannot be called on `__Context__` due to unsatisfied trait bounds
+...
+57 | #[cgp_builder]
+   | -------------- method `build_database` not found for this type parameter
+...
+60 |     open!(self).build_cache()
+   |     ----------- in this macro invocation
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `__Context__` with it:
+   |
+57 | #[cgp_builder]: BuildDatabase
+   |               +++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

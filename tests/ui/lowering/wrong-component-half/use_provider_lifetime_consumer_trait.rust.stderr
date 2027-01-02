@@ -11,16 +11,21 @@ note: trait defined here, with 1 generic parameter: `Source`
    |           ^^^^^^^     ------
 
 error[E0308]: mismatched types
-  --> src/main.rs:23:1
+  --> src/main.rs:27:21
    |
 23 | #[cgp_impl(new ReadThrough<Inner>)]
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&Inner`, found `&__Context__`
+   | -----------------------------------
+   | |
+   | found type parameter
+   | in this attribute macro expansion
 24 | #[use_provider(Inner: CanRead<'a, Source>)]
 25 | impl<'a, Inner, Source> Reader<'a, Source> {
    |          ----- expected type parameter
 26 |     fn read(&self, source: &'a Source) -> &'a str {
 27 |         Inner::read(self, source)
-   |         ----------- arguments to this function are incorrect
+   |         ----------- ^^^^ expected `&Inner`, found `&__Context__`
+   |         |
+   |         arguments to this function are incorrect
    |
    = note: expected reference `&Inner`
               found reference `&__Context__`
@@ -31,7 +36,7 @@ note: method defined here
    |
 17 | pub trait CanRead<'a, Source> {
 18 |     fn read(&self, source: &'a Source) -> &'a str;
-   |        ^^^^  ----
+   |        ^^^^ -----
    = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 Some errors have detailed explanations: E0107, E0308.

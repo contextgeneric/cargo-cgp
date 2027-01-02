@@ -1,0 +1,19 @@
+error[E0119]: [CGP-E010] conflicting wiring: `Repeated` wires every key forwarded through `TableA` twice
+  --> src/main.rs:48:13
+   |
+44 |             Key: Value,
+   |             --- first implementation here
+...
+48 |             Key: Value,
+   |             ^^^ conflicting implementation
+
+error[E0119]: [CGP-E011] conflicting wiring: `Merged` wires a key through `TableA`, which `TableB` already covers
+  --> src/main.rs:61:13
+   |
+57 |             Key: Value,
+   |             --- first implementation here
+...
+61 |             Key: Value,
+   |             ^^^ conflicting implementation
+
+For more information about this error, try `rustc --explain E0119`.

@@ -1,0 +1,15 @@
+[package]
+name         = "cargo-cgp-claim"
+description  = "What a handler of cargo-cgp makes of an input: whether it is its own, and what comes of it."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[lints]
+workspace = true

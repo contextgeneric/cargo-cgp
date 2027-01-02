@@ -1,0 +1,25 @@
+error[E0277]: [CGP-E001] missing wiring for `GraderComponent` on `App`
+  --> src/main.rs:35:9
+   |
+35 |         GraderComponent: Essay,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `GraderComponent` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGrade<Essay>` for context `App`
+             └─ [CGP-E113] missing wiring for `GraderComponent` on `App`
+   = help: add `open GraderComponent;` to the wiring of `App`, before its entries
+
+error[E0277]: [CGP-E001] the abstract type `Mark` of `HasMarkType` is not bound on `App`
+  --> src/main.rs:36:9
+   |
+36 |         MarkTypeProviderComponent: Essay,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] the abstract type `Mark` of `HasMarkType` is not bound on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `HasMarkType<Essay>` for context `App`
+             └─ [CGP-E113] the abstract type `Mark` of `HasMarkType` is not bound on `App`
+   = help: add `open MarkTypeProviderComponent;` to the wiring of `App`, before its entries
+
+For more information about this error, try `rustc --explain E0277`.

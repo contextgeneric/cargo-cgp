@@ -1,0 +1,13 @@
+error[E0425]: cannot find type `GreeterComponent` in module `parts`
+  --> src/main.rs:36:16
+   |
+36 |         parts::GreeterComponent: GreetHello,
+   |                ^^^^^^^^^^^^^^^^ not found in `parts`
+
+error[E0425]: cannot find type `LeaveNow` in module `parts`
+  --> src/main.rs:37:35
+   |
+37 |         FarewellComponent: parts::LeaveNow,
+   |                                   ^^^^^^^^ not found in `parts`
+
+For more information about this error, try `rustc --explain E0425`.

@@ -1,0 +1,17 @@
+error[E0599]: no method named `describe` found for type parameter `Value` in the current scope
+  --> src/main.rs:24:30
+   |
+23 | pub fn describe_all<Value>(&self, values: &[Value]) -> u32 {
+   |                     ----- associated function or constant `describe` not found for this type parameter
+24 |     values.iter().map(Value::describe).sum()
+   |                              ^^^^^^^^ associated function or constant cannot be called on `Value` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following traits define an item `describe`, perhaps you need to restrict type parameter `Value` with one of them:
+   |
+23 | pub fn describe_all<Value: CanDescribe>(&self, values: &[Value]) -> u32 {
+   |                          +++++++++++++
+23 | pub fn describe_all<Value: Describer</* __Context__ */>>(&self, values: &[Value]) -> u32 {
+   |                          ++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

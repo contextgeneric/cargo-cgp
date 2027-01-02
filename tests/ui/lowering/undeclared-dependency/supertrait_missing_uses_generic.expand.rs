@@ -38,7 +38,7 @@ where
     __Context__: Tagger<__Context__>,
 {
     fn tag(&self) -> u64 {
-        __Context__::tag(self)
+        <__Context__ as Tagger<__Context__>>::tag(self)
     }
 }
 ///Provider trait for [`CanTag`]. A provider imports this trait's component key, [`TaggerComponent`], beside it.
@@ -56,7 +56,9 @@ where
     <__Provider__ as DelegateComponent<TaggerComponent>>::Delegate: Tagger<__Context__>,
 {
     fn tag(__context__: &__Context__) -> u64 {
-        <__Provider__ as DelegateComponent<TaggerComponent>>::Delegate::tag(__context__)
+        <<__Provider__ as DelegateComponent<
+            TaggerComponent,
+        >>::Delegate as Tagger<__Context__>>::tag(__context__)
     }
 }
 ///Component marker for [`CanTag`].
@@ -67,7 +69,7 @@ where
     __Context__: CanTag,
 {
     fn tag(__context__: &__Context__) -> u64 {
-        __Context__::tag(__context__)
+        <__Context__ as CanTag>::tag(__context__)
     }
 }
 impl<__Context__> IsProviderFor<TaggerComponent, __Context__, ()> for UseContext
@@ -83,7 +85,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Tagger<__Context__>,
 {
     fn tag(__context__: &__Context__) -> u64 {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::tag(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Tagger<__Context__>>::tag(__context__)
     }
 }
 impl<

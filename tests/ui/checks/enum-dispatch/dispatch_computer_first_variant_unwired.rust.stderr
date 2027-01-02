@@ -1,0 +1,47 @@
+error[E0277]: the trait bound `RedirectLookup<App, PathCons<_, Nil>>: IsProviderFor<_, App, _>` is not satisfied
+  --> src/main.rs:54:9
+   |
+54 |         ComputerComponent: (Area, Shape),
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = help: the trait `IsProviderFor<ComputerComponent, App, (Area, Circle)>` is not implemented for `RedirectLookup<App, PathCons<ComputerComponent, Nil>>`
+   = help: `RedirectLookup<__Components__, __Path__>` implements trait `IsProviderFor<Component, Context, Params>`:
+             IsProviderFor<AsyncComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<AsyncComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<CommonLogFieldsGetterComponent, __Context__>
+             IsProviderFor<ComputerComponent, __Context__, (Code, Input)>
+             IsProviderFor<ComputerRefComponent, __Context__, (Code, Input)>
+             IsProviderFor<ErrorRaiserComponent, __Context__, SourceError>
+             IsProviderFor<ErrorRaiserWithContextComponent, __Context__, SourceError>
+             IsProviderFor<ErrorTypeProviderComponent, __Context__>
+           and 15 others
+note: required for `App` to implement `IsProviderFor<ComputerComponent, App, (Area, Circle)>`
+  --> src/main.rs:43:1
+   |
+43 | / delegate_components! {
+44 | |     App {
+   | |     ^^^
+45 | |         open ComputerComponent;
+...  |
+50 | | }
+   | |_^
+   = note: required for `App` to implement `Computer<App, Area, Circle>`
+   = note: required for `App` to implement `CanCompute<Area, Circle>`
+   = note: 1 redundant requirement hidden
+   = note: required for `UseContext` to implement `Computer<App, Area, Circle>`
+   = note: required for `Either<Field<Symbol<6, Chars<..>>, Circle>, _>` to implement `cgp::cgp_extra::cgp_handler::__CgpDispatchType__Computer__Output<App, Area, UseContext>`
+   = note: 2 redundant requirements hidden
+   = note: required for `RedirectLookup<App, PathCons<ComputerComponent, Nil>>` to implement `IsProviderFor<ComputerComponent, App, (Area, Shape)>`
+   = note: required for `App` to implement `CanUseComponent<ComputerComponent, (Area, Shape)>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:52:1
+   |
+52 | / check_components! {
+53 | |     App {
+54 | |         ComputerComponent: (Area, Shape),
+55 | |     }
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

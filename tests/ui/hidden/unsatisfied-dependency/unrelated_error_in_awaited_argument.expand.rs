@@ -13,24 +13,25 @@ extern crate std;
 use std::prelude::rust_2024::*;
 use std::rc::Rc;
 use cgp::prelude::*;
+#[allow(async_fn_in_trait)]
 pub trait CanGreet {
-    fn greet(&self, times: u32) -> impl ::core::future::Future<Output = String>;
+    async fn greet(&self, times: u32) -> String;
 }
+#[allow(async_fn_in_trait)]
 impl<__Context__> CanGreet for __Context__
 where
     __Context__: Greeter<__Context__>,
 {
-    fn greet(&self, times: u32) -> impl ::core::future::Future<Output = String> {
-        __Context__::greet(self, times)
+    async fn greet(&self, times: u32) -> String {
+        <__Context__ as Greeter<__Context__>>::greet(self, times).await
     }
 }
+#[allow(async_fn_in_trait)]
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
 pub trait Greeter<__Context__>: IsProviderFor<GreeterComponent, __Context__, ()> {
-    fn greet(
-        __context__: &__Context__,
-        times: u32,
-    ) -> impl ::core::future::Future<Output = String>;
+    async fn greet(__context__: &__Context__, times: u32) -> String;
 }
+#[allow(async_fn_in_trait)]
 impl<__Provider__, __Context__> Greeter<__Context__> for __Provider__
 where
     __Provider__: DelegateComponent<GreeterComponent>
@@ -39,45 +40,40 @@ where
         GreeterComponent,
     >>::Delegate: Greeter<__Context__>,
 {
-    fn greet(
-        __context__: &__Context__,
-        times: u32,
-    ) -> impl ::core::future::Future<Output = String> {
-        <__Provider__ as DelegateComponent<
+    async fn greet(__context__: &__Context__, times: u32) -> String {
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__, times)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__, times)
+            .await
     }
 }
 ///Component marker for [`CanGreet`].
 pub struct GreeterComponent;
+#[allow(async_fn_in_trait)]
 impl<__Context__> Greeter<__Context__> for UseContext
 where
     __Context__: CanGreet,
 {
-    fn greet(
-        __context__: &__Context__,
-        times: u32,
-    ) -> impl ::core::future::Future<Output = String> {
-        __Context__::greet(__context__, times)
+    async fn greet(__context__: &__Context__, times: u32) -> String {
+        <__Context__ as CanGreet>::greet(__context__, times).await
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
 where
     __Context__: CanGreet,
 {}
+#[allow(async_fn_in_trait)]
 impl<__Context__, __Components__, __Path__> Greeter<__Context__>
 for RedirectLookup<__Components__, __Path__>
 where
     __Components__: DelegateComponent<__Path__>,
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
-    fn greet(
-        __context__: &__Context__,
-        times: u32,
-    ) -> impl ::core::future::Future<Output = String> {
-        <__Components__ as DelegateComponent<
+    async fn greet(__context__: &__Context__, times: u32) -> String {
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::greet(__context__, times)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__, times)
+            .await
     }
 }
 impl<
@@ -95,7 +91,7 @@ where
 {}
 impl<__Context__> Greeter<__Context__> for GreetHello
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     async fn greet(__context__: &__Context__, times: u32) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -111,7 +107,7 @@ where
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for GreetHello
 where
-    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    __Context__: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {}
 ///Provider `GreetHello` for [`Greeter`].
 pub struct GreetHello;

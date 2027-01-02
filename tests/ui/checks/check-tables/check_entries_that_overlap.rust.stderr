@@ -1,0 +1,37 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<ShowerComponent, u8>` for type `App<u8>`
+  --> src/main.rs:36:1
+   |
+36 | // check_components! {
+37 | ||     <T> App<T> {
+38 | ||         ShowerComponent: T,
+   | ||_______________________- first implementation here
+39 | |          ShowerComponent: u8,
+   | |________________________^ conflicting implementation for `App<u8>`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckShop<ShowerComponent, u8>` for type `Shop<u8>`
+  --> src/main.rs:52:1
+   |
+52 | // check_components! {
+53 | ||     <T> Shop<T> {
+54 | ||         ShowerComponent: u8,
+   | ||_______________________- first implementation here
+55 | |          ShowerComponent: T,
+   | |________________________^ conflicting implementation for `Shop<u8>`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: conflicting implementations of trait `__CheckMall<ShowerComponent, &str>` for type `Mall`
+  --> src/main.rs:68:1
+   |
+68 | // check_components! {
+69 | ||     <'a> Mall {
+70 | ||         ShowerComponent: &'a str,
+   | ||_______________________- first implementation here
+71 | |          ShowerComponent: &'static str,
+   | |________________________^ conflicting implementation for `Mall`
+   |
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

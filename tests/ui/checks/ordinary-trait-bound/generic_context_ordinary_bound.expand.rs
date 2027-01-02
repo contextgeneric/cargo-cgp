@@ -43,8 +43,18 @@ where
         ScalarTypeProviderComponent,
     >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
 }
-///Component marker for [`HasScalarType`].
-pub struct ScalarTypeProviderComponent;
+mod __has_scalar_type {
+    ///Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+    ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+    pub mod scalar_type_provider {
+        ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+        pub type Scalar = super::ScalarTypeProviderComponent;
+    }
+}
+pub use __has_scalar_type::ScalarTypeProviderComponent;
+pub use __has_scalar_type::scalar_type_provider;
+impl IsTypeComponent for scalar_type_provider::Scalar {}
 impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
 where
     __Context__: HasScalarType,
@@ -81,26 +91,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 pub trait CanCompareScalars: HasScalarType {
     fn scalars_equal(
@@ -119,7 +137,7 @@ where
         a: &<Self as HasScalarType>::Scalar,
         b: &<Self as HasScalarType>::Scalar,
     ) -> bool {
-        __Context__::scalars_equal(self, a, b)
+        <__Context__ as ScalarEquality<__Context__>>::scalars_equal(self, a, b)
     }
 }
 ///Provider trait for [`CanCompareScalars`]. A provider imports this trait's component key, [`ScalarEqualityComponent`], beside it.
@@ -149,9 +167,9 @@ where
         a: &<__Context__ as HasScalarType>::Scalar,
         b: &<__Context__ as HasScalarType>::Scalar,
     ) -> bool {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ScalarEqualityComponent,
-        >>::Delegate::scalars_equal(__context__, a, b)
+        >>::Delegate as ScalarEquality<__Context__>>::scalars_equal(__context__, a, b)
     }
 }
 ///Component marker for [`CanCompareScalars`].
@@ -166,7 +184,7 @@ where
         a: &<__Context__ as HasScalarType>::Scalar,
         b: &<__Context__ as HasScalarType>::Scalar,
     ) -> bool {
-        __Context__::scalars_equal(__context__, a, b)
+        <__Context__ as CanCompareScalars>::scalars_equal(__context__, a, b)
     }
 }
 impl<__Context__> IsProviderFor<ScalarEqualityComponent, __Context__, ()> for UseContext
@@ -188,9 +206,9 @@ where
         a: &<__Context__ as HasScalarType>::Scalar,
         b: &<__Context__ as HasScalarType>::Scalar,
     ) -> bool {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::scalars_equal(__context__, a, b)
+        >>::Delegate as ScalarEquality<__Context__>>::scalars_equal(__context__, a, b)
     }
 }
 impl<

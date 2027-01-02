@@ -1,0 +1,131 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:55:18
+   |
+55 |             for <T, Provider> in Units {
+   |                  ^--
+   |                  |
+   |                  unconstrained type parameter
+   |                  help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:55:21
+   |
+55 |             for <T, Provider> in Units {
+   |                     ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `first::App` type and use it in the type definition
+   |
+48 ~     pub struct App<Provider>;
+49 |
+50 |     // MISTAKE: neither key uses the parameter that its entry declares.
+51 |     delegate_components! {
+52 ~         App<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:55:21
+   |
+51 | /     delegate_components! {
+52 | |         App {
+53 | |             open ShowerComponent;
+54 | |
+55 | |             for <T, Provider> in Units {
+   | |                     ^^^^^^^^ unconstrained type parameter
+...  |
+61 | |     }
+   | |_____- help: remove the unused type parameter `Provider`
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:59:14
+   |
+59 |             <T> GreeterComponent: GreetWith<T>,
+   |              ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `first::App` type and use it in the type definition
+   |
+48 ~     pub struct App<T>;
+49 |
+50 |     // MISTAKE: neither key uses the parameter that its entry declares.
+51 |     delegate_components! {
+52 ~         App<T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:59:14
+   |
+51 | /     delegate_components! {
+52 | |         App {
+53 | |             open ShowerComponent;
+...  |
+59 | |             <T> GreeterComponent: GreetWith<T>,
+   | |              ^ unconstrained type parameter
+60 | |         }
+61 | |     }
+   | |_____- help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:74:18
+   |
+74 |             for <T, Provider> in Units {
+   |                  ^--
+   |                  |
+   |                  unconstrained type parameter
+   |                  help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:74:21
+   |
+74 |             for <T, Provider> in Units {
+   |                     ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `second::App` type and use it in the type definition
+   |
+67 ~     pub struct App<Provider>;
+68 |
+69 |     // MISTAKE: the same as in `first`.
+70 |     delegate_components! {
+71 ~         App<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:74:21
+   |
+70 | /     delegate_components! {
+71 | |         App {
+72 | |             open ShowerComponent;
+73 | |
+74 | |             for <T, Provider> in Units {
+   | |                     ^^^^^^^^ unconstrained type parameter
+...  |
+80 | |     }
+   | |_____- help: remove the unused type parameter `Provider`
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:78:14
+   |
+78 |             <T> GreeterComponent: GreetWith<T>,
+   |              ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `second::App` type and use it in the type definition
+   |
+67 ~     pub struct App<T>;
+68 |
+69 |     // MISTAKE: the same as in `first`.
+70 |     delegate_components! {
+71 ~         App<T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:78:14
+   |
+70 | /     delegate_components! {
+71 | |         App {
+72 | |             open ShowerComponent;
+...  |
+78 | |             <T> GreeterComponent: GreetWith<T>,
+   | |              ^ unconstrained type parameter
+79 | |         }
+80 | |     }
+   | |_____- help: remove the unused type parameter `T`
+
+For more information about this error, try `rustc --explain E0207`.

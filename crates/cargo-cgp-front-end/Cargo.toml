@@ -1,0 +1,30 @@
+[package]
+name         = "cargo-cgp-front-end"
+description  = "The subcommands of cargo-cgp: launching cargo with its driver, and installing and updating the tool."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+# The names and the version record that the front end shares with its driver.
+cargo-cgp-handshake = { workspace = true }
+# The subcommands are functions over a context, which chooses how each effect is done.
+cgp = { workspace = true }
+semver = { workspace = true }
+serde_json = { workspace = true }
+ureq = { workspace = true }
+# The error that `ReportAnyhowChain` words. Beside it, only the tests name `anyhow`.
+anyhow = { workspace = true }
+
+[dev-dependencies]
+# The backend for the errors of the contexts that the tests and the README's example run on.
+cgp-error-anyhow = { workspace = true }
+
+[lints]
+workspace = true

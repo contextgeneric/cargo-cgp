@@ -1,11 +1,9 @@
 #![feature(prelude_import)]
 //! Two `#[prefix]` attributes registering one component into one namespace.
 //!
-//! `[CGP-E014]` names the namespace and both redirect paths, with both carets on `#[cgp_component]`.
+//! `[CGP-E014]` names the namespace and both redirect paths, with a caret on each path.
 //!
 //! CGP error class: conflicting wiring (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/conflicting-wiring.md).
-//!
-//! `cgp` gives both generated registrations the attribute's span, so the carets cannot split.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -25,7 +23,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) -> String {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -41,9 +39,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -53,7 +51,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) -> String {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -67,7 +65,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<

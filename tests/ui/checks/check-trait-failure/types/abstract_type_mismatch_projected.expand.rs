@@ -17,8 +17,6 @@
 //! the reader compares against. A pin to a concrete type normalizes to itself and gets no
 //! parenthetical, which the sibling fixture pins.
 //!
-//! The `help` uses the reduced form alone, since it names an edit the reader types.
-//!
 //! See cgp-knowledge-base/cgp/errors/checks/check-trait-failure.md and
 //! cgp-knowledge-base/cargo-cgp/error-code.md.
 extern crate std;
@@ -64,8 +62,18 @@ where
         DbTypeProviderComponent,
     >>::Delegate as DbTypeProvider<__Context__>>::Db;
 }
-///Component marker for [`HasDbType`].
-pub struct DbTypeProviderComponent;
+mod __has_db_type {
+    ///Component marker for [`HasDbType`](super::HasDbType).
+    pub struct DbTypeProviderComponent;
+    ///The short name of the key of [`HasDbType`](super::HasDbType), for a `type` statement.
+    pub mod db_type_provider {
+        ///The short name of [`DbTypeProviderComponent`](super::DbTypeProviderComponent), for a `type` statement.
+        pub type Db = super::DbTypeProviderComponent;
+    }
+}
+pub use __has_db_type::DbTypeProviderComponent;
+pub use __has_db_type::db_type_provider;
+impl IsTypeComponent for db_type_provider::Db {}
 impl<__Context__> DbTypeProvider<__Context__> for UseContext
 where
     __Context__: HasDbType,
@@ -101,33 +109,33 @@ where
     >>::Delegate: IsProviderFor<DbTypeProviderComponent, __Context__, ()>
         + DbTypeProvider<__Context__>,
 {}
-impl<Db, __Context__> DbTypeProvider<__Context__> for UseType<Db>
+impl<__Type__, __Context__> DbTypeProvider<__Context__> for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
-impl<Db, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
-for UseType<Db>
+impl<__Type__, __Context__> IsProviderFor<DbTypeProviderComponent, __Context__, ()>
+for UseType<__Type__>
 where
-    Db: Database,
+    __Type__: Database,
 {}
-impl<__Provider__, Db, __Context__> DbTypeProvider<__Context__>
+impl<__Provider__, __Type__, __Context__> DbTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {
-    type Db = Db;
+    type Db = __Type__;
 }
 impl<
     __Provider__,
-    Db,
+    __Type__,
     __Context__,
 > IsProviderFor<DbTypeProviderComponent, __Context__, ()> for WithProvider<__Provider__>
 where
-    Db: Database,
-    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = Db>,
+    __Type__: Database,
+    __Provider__: TypeProvider<__Context__, DbTypeProviderComponent, Type = __Type__>,
 {}
 pub trait HasTransactionType {
     type Transaction;
@@ -158,8 +166,18 @@ where
         TransactionTypeProviderComponent,
     >>::Delegate as TransactionTypeProvider<__Context__>>::Transaction;
 }
-///Component marker for [`HasTransactionType`].
-pub struct TransactionTypeProviderComponent;
+mod __has_transaction_type {
+    ///Component marker for [`HasTransactionType`](super::HasTransactionType).
+    pub struct TransactionTypeProviderComponent;
+    ///The short name of the key of [`HasTransactionType`](super::HasTransactionType), for a `type` statement.
+    pub mod transaction_type_provider {
+        ///The short name of [`TransactionTypeProviderComponent`](super::TransactionTypeProviderComponent), for a `type` statement.
+        pub type Transaction = super::TransactionTypeProviderComponent;
+    }
+}
+pub use __has_transaction_type::TransactionTypeProviderComponent;
+pub use __has_transaction_type::transaction_type_provider;
+impl IsTypeComponent for transaction_type_provider::Transaction {}
 impl<__Context__> TransactionTypeProvider<__Context__> for UseContext
 where
     __Context__: HasTransactionType,
@@ -196,29 +214,28 @@ where
     >>::Delegate: IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
         + TransactionTypeProvider<__Context__>,
 {}
-impl<Transaction, __Context__> TransactionTypeProvider<__Context__>
-for UseType<Transaction> {
-    type Transaction = Transaction;
+impl<__Type__, __Context__> TransactionTypeProvider<__Context__> for UseType<__Type__> {
+    type Transaction = __Type__;
 }
 impl<
-    Transaction,
+    __Type__,
     __Context__,
 > IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
-for UseType<Transaction> {}
-impl<__Provider__, Transaction, __Context__> TransactionTypeProvider<__Context__>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> TransactionTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
     __Provider__: TypeProvider<
         __Context__,
         TransactionTypeProviderComponent,
-        Type = Transaction,
+        Type = __Type__,
     >,
 {
-    type Transaction = Transaction;
+    type Transaction = __Type__;
 }
 impl<
     __Provider__,
-    Transaction,
+    __Type__,
     __Context__,
 > IsProviderFor<TransactionTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
@@ -226,7 +243,7 @@ where
     __Provider__: TypeProvider<
         __Context__,
         TransactionTypeProviderComponent,
-        Type = Transaction,
+        Type = __Type__,
     >,
 {}
 pub trait CanNameTransaction: HasTransactionType {
@@ -244,7 +261,9 @@ where
         &self,
         transaction: <Self as HasTransactionType>::Transaction,
     ) -> &'static str {
-        __Context__::name_transaction(self, transaction)
+        <__Context__ as TransactionNamer<
+            __Context__,
+        >>::name_transaction(self, transaction)
     }
 }
 ///Provider trait for [`CanNameTransaction`]. A provider imports this trait's component key, [`TransactionNamerComponent`], beside it.
@@ -272,9 +291,11 @@ where
         __context__: &__Context__,
         transaction: <__Context__ as HasTransactionType>::Transaction,
     ) -> &'static str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             TransactionNamerComponent,
-        >>::Delegate::name_transaction(__context__, transaction)
+        >>::Delegate as TransactionNamer<
+            __Context__,
+        >>::name_transaction(__context__, transaction)
     }
 }
 ///Component marker for [`CanNameTransaction`].
@@ -288,7 +309,7 @@ where
         __context__: &__Context__,
         transaction: <__Context__ as HasTransactionType>::Transaction,
     ) -> &'static str {
-        __Context__::name_transaction(__context__, transaction)
+        <__Context__ as CanNameTransaction>::name_transaction(__context__, transaction)
     }
 }
 impl<__Context__> IsProviderFor<TransactionNamerComponent, __Context__, ()>
@@ -310,9 +331,11 @@ where
         __context__: &__Context__,
         transaction: <__Context__ as HasTransactionType>::Transaction,
     ) -> &'static str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::name_transaction(__context__, transaction)
+        >>::Delegate as TransactionNamer<
+            __Context__,
+        >>::name_transaction(__context__, transaction)
     }
 }
 impl<

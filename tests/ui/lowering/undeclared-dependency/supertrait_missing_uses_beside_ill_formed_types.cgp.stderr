@@ -1,0 +1,26 @@
+error[E0277]: [CGP-E036] the provider trait `Loader` requires `HasErrorType` of the context, but the provider `LoadLast` does not declare it
+  --> src/main.rs:35:1
+   |
+35 | #[cgp_impl(new LoadLast)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+error[E0277]: [CGP-E036] the provider trait `Picker` requires `HasItem<u8>` and `CanFail` of the context, but the provider `PickNothing` does not declare them
+  --> src/main.rs:46:1
+   |
+46 | #[cgp_impl(new PickNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare them as dependencies with `#[uses(HasItem<u8>, CanFail)]`
+
+error[E0220]: [CGP-E035] the abstract type `Error` is used but not imported
+  --> src/main.rs:59:33
+   |
+59 |         let first: Option<Self::Error> = last;
+   |                                 ^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+Some errors have detailed explanations: E0220, E0277.
+For more information about an error, try `rustc --explain E0220`.

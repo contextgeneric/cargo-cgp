@@ -1,0 +1,22 @@
+error[E0277]: [CGP-E001] missing wiring for `@TaggerComponent.u8` on `App`
+  --> src/main.rs:60:27
+   |
+60 | check_components! { App { EncoderComponent: Msg, } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@TaggerComponent.u8` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanEncode<Msg>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+               └─ [CGP-E102] provider trait impl `Encoder<Msg>` with context `App` for provider `UseDispatch`
+                 └─ [CGP-E105] the dispatch of `encode` to the variant `Empty`
+                   └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `UseContext`
+                     └─ [CGP-E101] consumer trait impl `CanEncode<Nil>` for context `App`
+                       └─ [CGP-E103] redirect lookup to `@EncoderComponent` in `App`
+                         └─ [CGP-E102] provider trait impl `Encoder<Nil>` with context `App` for provider `EncodeEmpty`
+                           └─ [CGP-E101] consumer trait impl `CanTag<u8>` for context `App`
+                             └─ [CGP-E103] redirect lookup to `@TaggerComponent` in `App`
+                               └─ [CGP-E113] missing wiring for `@TaggerComponent.u8` on `App`
+   = help: wire `@TaggerComponent.u8` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

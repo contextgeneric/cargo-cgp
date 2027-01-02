@@ -1,0 +1,25 @@
+error[E0599]: no method named `greet` found for type parameter `&C` in the current scope
+  --> src/main.rs:25:17
+   |
+25 |         context.greet()
+   |                 ^^^^^ method cannot be called on `&C` due to unsatisfied trait bounds
+   |
+note: the following trait bounds were not satisfied:
+      `&C: Greeter<&C>`
+      `C: Greeter<C>`
+  --> src/main.rs:15:5
+   |
+15 |     #[cgp_component(Greeter)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |     pub trait CanGreet {
+   |               ^^^^^^^^
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: the following traits define an item `greet`, perhaps you need to restrict type parameter `C` with one of them:
+   |
+24 |     pub fn run<C: CanGreet>(context: &C) -> bool {
+   |                 ++++++++++
+24 |     pub fn run<C: Greeter</* __Context__ */>>(context: &C) -> bool {
+   |                 ++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

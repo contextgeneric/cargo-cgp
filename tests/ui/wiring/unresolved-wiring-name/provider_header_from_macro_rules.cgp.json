@@ -1,0 +1,116 @@
+[
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import it with `use crate::components::GreeterComponent;`",
+        "spans": []
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the component `GreeterComponent` is not in scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 33,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "note",
+        "message": "`#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default",
+        "spans": []
+      },
+      {
+        "level": "help",
+        "message": "remove the unused import",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 41,
+            "end_column": 59,
+            "end_line": 47,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 47,
+            "primary": true,
+            "replacement": ""
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 28,
+            "end_column": 29,
+            "end_line": 47,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 47,
+            "primary": true,
+            "replacement": ""
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 59,
+            "end_column": 60,
+            "end_line": 47,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 47,
+            "primary": true,
+            "replacement": ""
+          }
+        ]
+      }
+    ],
+    "code": "unused_imports",
+    "level": "warning",
+    "message": "unused import: `GreeterComponent`",
+    "spans": [
+      {
+        "column": 43,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 47,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "note",
+        "message": "`G` imports `Greeter` under another name, so the import of `GreeterComponent` reads as unused while the header names `G`",
+        "spans": []
+      },
+      {
+        "level": "help",
+        "message": "name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`",
+        "spans": []
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`",
+    "spans": [
+      {
+        "column": 22,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 60,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [],
+    "code": null,
+    "level": "failure-note",
+    "message": "For more information about this error, try `rustc --explain E0425`.",
+    "spans": []
+  }
+]

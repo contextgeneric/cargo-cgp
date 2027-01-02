@@ -1,0 +1,13 @@
+error[E0277]: [CGP-E002] missing field `smtp_relay` on `App`
+  --> src/main.rs:52:23
+   |
+52 |     #[check_providers(NotifyByEmail, NotifyBySlack)]
+   |                       ^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `smtp_relay` on `App`
+           this is required through the dependency chain:
+             [CGP-E102] provider trait impl `Notifier` with context `App` for provider `NotifyByEmail`
+             └─ [CGP-E110] missing field `smtp_relay` on `App`
+   = help: add the field `smtp_relay` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

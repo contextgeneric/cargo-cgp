@@ -6,23 +6,23 @@ error[E0277]: the trait bound `Either<Field<Symbol<3, _>, char>, Void>: FieldsEx
    |                            |
    |                            required by a bound introduced by this call
    |
-   = help: the trait `FieldsExtractor<__PartialFooBar<IsVoid, IsPresent>, FooQux>` is not implemented for `Either<Field<Symbol<3, Chars<..>>, char>, Void>`
-help: the trait `FieldsExtractor<Source, Target>` is conditionally implemented for `Either<cgp::macro_prelude::Field<Tag, Value>, RestFields>`
-  --> $CGP/crates/core/cgp-field/src/impls/cast.rs:88:1
+   = help: the trait `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<__PartialFooBar<IsVoid, IsPresent>, FooQux>` is not implemented for `Either<Field<Symbol<3, Chars<..>>, char>, Void>`
+help: the trait `cgp::cgp_core::cgp_field::impls::cast::FieldsExtractor<Source, Target>` is conditionally implemented for `Either<cgp::macro_prelude::Field<Tag, Value>, RestFields>`
+  --> $CGP/crates/core/cgp-field/src/impls/cast.rs:84:1
    |
-88 | / impl<Source, Target, Tag, Value, RestFields, Remainder> FieldsExtractor<Source, Target>
-89 | |     for Either<Field<Tag, Value>, RestFields>
-90 | | where
-91 | |     Source: ExtractField<Tag, Value = Value>,
+84 | / impl<Source, Target, Tag, Value, RestFields, Remainder> FieldsExtractor<Source, Target>
+85 | |     for Either<Field<Tag, Value>, RestFields>
+86 | | where
+87 | |     Source: ExtractField<Tag, Value = Value>,
    | |             --------------------------------
    | |             |                 |
    | |             |                 unsatisfied requirement introduced here: `<_ as ExtractField<_>>::Value == _`
    | |             unsatisfied requirement introduced here: `_: ExtractField<_>`
-92 | |     Target: FromVariant<Tag, Value = Value>,
-93 | |     RestFields: FieldsExtractor<Source::Remainder, Target, Remainder = Remainder>,
+88 | |     Target: FromVariant<Tag, Value = Value>,
+89 | |     RestFields: FieldsExtractor<Source::Remainder, Target, Remainder = Remainder>,
    | |_________________-----------------------------------------------------------------^
    |                   |                                          |
-   |                   |                                          unsatisfied requirement introduced here: `<_ as FieldsExtractor<<_ as ExtractField<_>>::Remainder, _>>::Remainder == _`
+   |                   |                                          unsatisfied requirement introduced here: `<_ as FieldsExtractor<_, _>>::Remainder == _`
    |                   unsatisfied requirement introduced here: `_: FieldsExtractor<<_ as ExtractField<_>>::Remainder, _>`
    = note: required for `Either<Field<Symbol<3, Chars<..>>, u64>, _>` to implement `FieldsExtractor<__PartialFooBar<IsPresent, IsPresent>, FooQux>`
    = note: required for `FooBar` to implement `CanDowncast<FooQux>`

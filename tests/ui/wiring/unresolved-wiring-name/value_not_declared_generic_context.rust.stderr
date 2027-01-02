@@ -1,0 +1,26 @@
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:29:27
+   |
+29 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find type `GreetHi` in this scope
+  --> src/main.rs:37:27
+   |
+37 |         GreeterComponent: GreetHi,
+   |                           ^^^^^^^ not found in this scope
+
+error[E0275]: overflow evaluating the requirement `App<u32>: CanGreet`
+  --> src/main.rs:48:16
+   |
+48 |     App(1_u32).greet();
+   |                ^^^^^
+
+error[E0275]: overflow evaluating the requirement `Shop: CanGreet`
+  --> src/main.rs:49:10
+   |
+49 |     Shop.greet();
+   |          ^^^^^
+
+Some errors have detailed explanations: E0275, E0425.
+For more information about an error, try `rustc --explain E0275`.

@@ -1,0 +1,13 @@
+error[E0220]: associated type `Name` not found for `__Context__`
+  --> src/main.rs:32:33
+   |
+32 |         let _name: Option<Self::Name> = None;
+   |                                 ^^^^ associated type `Name` not found
+
+error[E0220]: associated type `Greeting` not found for `__Context__`
+  --> src/main.rs:33:37
+   |
+33 |         let _greeting: Option<Self::Greeting> = None;
+   |                                     ^^^^^^^^ associated type `Greeting` not found
+
+For more information about this error, try `rustc --explain E0220`.

@@ -1,0 +1,25 @@
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:32:1
+   |
+32 | #[cgp_impl(new ReadLength)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0726]: implicit elided lifetime not allowed here
+  --> src/main.rs:39:1
+   |
+39 | #[cgp_impl(new ScanLength)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected lifetime parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0726]: [CGP-E070] the header derives the component `ScannerComponent` from the trait name `Scanner`, but the component of `Scanner` is `ScannerComponent<'a>`
+  --> src/main.rs:40:6
+   |
+40 | impl Scanner {
+   |      ^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ScanLength: ScannerComponent<'a>)]`
+
+For more information about this error, try `rustc --explain E0726`.

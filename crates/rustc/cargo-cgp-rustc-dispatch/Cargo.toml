@@ -1,0 +1,27 @@
+[package]
+name         = "cargo-cgp-rustc-dispatch"
+description  = "Answers from the compiler what cargo-cgp asks about a variant that a CGP trait is dispatched to."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cgp = { workspace = true }
+cargo-cgp-dispatch = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-item-names = { workspace = true }
+cargo-cgp-rustc-dispatch-walks = { workspace = true }
+cargo-cgp-rustc-handle = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

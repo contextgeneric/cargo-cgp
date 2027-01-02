@@ -1,0 +1,83 @@
+warning: unused import: `crate::components::*`
+  --> src/main.rs:32:9
+   |
+32 |     use crate::components::*;
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:35:10
+   |
+35 |     impl G {
+   |          ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`
+
+warning: unused import: `crate::facade::*`
+  --> src/main.rs:44:9
+   |
+44 |     use crate::facade::*;
+   |         ^^^^^^^^^^^^^^^^
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:47:10
+   |
+47 |     impl G {
+   |          ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetHello: GreeterComponent)]`
+
+warning: unused import: `cgp::core::error::*`
+  --> src/main.rs:54:9
+   |
+54 |     use cgp::core::error::*;
+   |         ^^^^^^^^^^^^^^^^^^^
+
+error[E0425]: [CGP-E070] the header derives the component `EComponent` from the trait name `E`, but the component of `ErrorTypeProvider` is `ErrorTypeProviderComponent`
+  --> src/main.rs:58:10
+   |
+58 |     impl E {
+   |          ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new UseStringError: ErrorTypeProviderComponent)]`
+
+warning: unused import: `GreeterComponent as Key`
+  --> src/main.rs:66:43
+   |
+66 |     use crate::components::{Greeter as G, GreeterComponent as Key};
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:69:10
+   |
+69 |     impl G {
+   |          ^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetHello: crate::components::GreeterComponent)]`
+
+warning: unused import: `GreeterComponent`
+  --> src/main.rs:75:43
+   |
+75 |     use crate::components::{Greeter as G, GreeterComponent};
+   |                                           ^^^^^^^^^^^^^^^^
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:80:19
+   |
+80 |     impl<Context> G<Context> for GreetHello {
+   |                   ^
+   |
+   = note: `G` imports `Greeter` under another name, so the import of `GreeterComponent` reads as unused while the header names `G`
+   = help: name the component in the attribute: `#[cgp::prelude::cgp_provider(GreeterComponent)]`
+
+error[E0425]: [CGP-E070] the header derives the component `GComponent` from the trait name `G`, but the component of `Greeter` is `GreeterComponent`
+  --> src/main.rs:87:19
+   |
+87 |     impl<Context> G<Context> for GreetBye {
+   |                   ^
+   |
+   = note: `G` imports `Greeter` under another name, so the import of `GreeterComponent` reads as unused while the header names `G`
+   = help: name the component in the attribute: `#[cgp::prelude::cgp_provider(GreeterComponent)]`
+
+For more information about this error, try `rustc --explain E0425`.

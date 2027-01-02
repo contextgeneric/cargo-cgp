@@ -1,0 +1,15 @@
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:26:12
+   |
+26 |     Inner::area(self) * 2.0
+   |            ^^^^
+   |
+   = help: import it with `#[use_provider(Inner: AreaCalculator)]`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:31:12
+   |
+31 |     Inner::shape_area(self, shape) * 2.0
+   |            ^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.

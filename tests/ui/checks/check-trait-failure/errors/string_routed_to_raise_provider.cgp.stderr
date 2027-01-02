@@ -1,0 +1,14 @@
+error[E0277]: [CGP-E001] `String` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:33:9
+   |
+33 |         ErrorRaiserComponent: String,
+   |         ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E132] `String` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanRaiseError<String>` for context `App`
+             └─ [CGP-E102] provider trait impl `ErrorRaiser<String>` with context `App` for provider `RaiseBoxedStdError`
+               └─ [CGP-E132] `String` has no error kind: it does not implement `core::error::Error`
+   = help: replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `String`'s routed to a raiser that formats it through `Display`
+
+For more information about this error, try `rustc --explain E0277`.

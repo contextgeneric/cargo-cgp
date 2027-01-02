@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasErrorType` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:21:1
+   |
+21 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: import it with `#[use_type(HasErrorType.Error)]`
+
+For more information about this error, try `rustc --explain E0277`.

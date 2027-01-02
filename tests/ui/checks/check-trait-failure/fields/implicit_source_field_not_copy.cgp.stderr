@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+  --> src/main.rs:46:9
+   |
+46 |         RequestReaderComponent: LoginRequest,
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E131] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadRequest<LoginRequest>` for context `App`
+             └─ [CGP-E102] provider trait impl `RequestReader<LoginRequest>` with context `App` for provider `ReadUserName`
+               └─ [CGP-E104] trait impl `ValueGetter<LoginRequest, Symbol!("name")>` for `CopyField`
+                 └─ [CGP-E131] the field `name` of `LoginRequest` is read by value, and `String` is not `Copy`
+   = help: borrow the field, as `name: &str`, or clone it and keep the `in`, as `#[implicit(CloneField in ...)] name: String` with `use cgp::core::field::impls::CloneField;`
+
+For more information about this error, try `rustc --explain E0277`.

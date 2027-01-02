@@ -1,0 +1,246 @@
+//! Tests for the duplicate-key wiring-conflict wording.
+//!
+//! The provider of each shape's header words its rustc-free model, here over hand-built conflicts.
+//! The decision fills the same models in from the facts of a program. Each shape carries its own
+//! `[CGP-E0xx]` code, and an `@`-path renders in bare notation (no `Path!(…)` wrapper).
+
+use cargo_cgp_plan::ClassPlanner as _;
+use cargo_cgp_wiring_conflicts::{
+    DuplicateRedirect, DuplicateWiring, MultipleNamespaces, OverlappingWiring,
+    PlanDuplicateRedirect, PlanDuplicateWiring, PlanMultipleNamespaces, PlanOverlappingWiring,
+    PlanRedirectCollision, RedirectCollision,
+};
+use cargo_cgp_wiring_key::WiringKey;
+
+#[test]
+fn duplicate_component_key() {
+    let conflict = DuplicateWiring {
+        context: "Person".to_owned(),
+        key: WiringKey::Component("GreeterComponent".to_owned()),
+    };
+    assert_eq!(
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
+        "[CGP-E010] conflicting wiring: `Person` wires component `GreeterComponent` twice",
+    );
+}
+
+#[test]
+fn duplicate_path_key() {
+    let conflict = DuplicateWiring {
+        context: "App".to_owned(),
+        key: WiringKey::Path("@cgp.core.error.ErrorTypeProviderComponent".to_owned()),
+    };
+    assert_eq!(
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
+        "[CGP-E010] conflicting wiring: `App` wires `@cgp.core.error.ErrorTypeProviderComponent` twice",
+    );
+}
+
+#[test]
+fn duplicate_type_key() {
+    // A per-type default's key names a type, not a component, so it is worded as one.
+    let conflict = DuplicateWiring {
+        context: "DefaultImpls1<ShowImplComponent>".to_owned(),
+        key: WiringKey::Type("String".to_owned()),
+    };
+    assert_eq!(
+        PlanDuplicateWiring::plan_class(&(), &conflict).header,
+        "[CGP-E010] conflicting wiring: `DefaultImpls1<ShowImplComponent>` wires type `String` twice",
+    );
+}
+
+#[test]
+fn overlap_bare_component_over_namespace() {
+    let conflict = OverlappingWiring {
+        context: "App".to_owned(),
+        conflicting: WiringKey::Component("ErrorTypeProviderComponent".to_owned()),
+        first: WiringKey::Blanket("DefaultNamespace".to_owned()),
+    };
+    assert_eq!(
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
+        "[CGP-E011] conflicting wiring: `App` wires component `ErrorTypeProviderComponent`, which `DefaultNamespace` already covers",
+    );
+}
+
+#[test]
+fn overlap_path_over_namespace() {
+    let conflict = OverlappingWiring {
+        context: "App".to_owned(),
+        conflicting: WiringKey::Path("@app.GreeterComponent".to_owned()),
+        first: WiringKey::Blanket("AppNamespace".to_owned()),
+    };
+    assert_eq!(
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
+        "[CGP-E011] conflicting wiring: `App` wires `@app.GreeterComponent`, which `AppNamespace` already covers",
+    );
+}
+
+#[test]
+fn overlap_path_prefix_of_path() {
+    let conflict = OverlappingWiring {
+        context: "App".to_owned(),
+        conflicting: WiringKey::Path(
+            "@cgp.core.error.ErrorTypeProviderComponent.String".to_owned(),
+        ),
+        first: WiringKey::Path("@cgp.core.error.ErrorTypeProviderComponent".to_owned()),
+    };
+    assert_eq!(
+        PlanOverlappingWiring::plan_class(&(), &conflict).header,
+        "[CGP-E011] conflicting wiring: `App` wires `@cgp.core.error.ErrorTypeProviderComponent.String`, which `@cgp.core.error.ErrorTypeProviderComponent` already covers",
+    );
+}
+
+#[test]
+fn multiple_namespaces() {
+    // A namespace join plus a bare-key `for` loop, or two namespace joins: two blanket forwardings
+    // over every key. `namespace` desugars to a bare-key `for`, so the two shapes coincide.
+    let conflict = MultipleNamespaces {
+        context: "App".to_owned(),
+        first: "DefaultNamespace".to_owned(),
+        second: "GreeterTable".to_owned(),
+    };
+    assert_eq!(
+        PlanMultipleNamespaces::plan_class(&(), &conflict).header,
+        "[CGP-E012] conflicting wiring: `App` joins both `DefaultNamespace` and `GreeterTable`, but a target type in `delegate_components!` can join only one namespace",
+    );
+}
+
+/// The collision of the direct entry for `component` with a redirect to its own path, where the
+/// component takes `params`.
+fn collision(component: &str, params: &[&str]) -> RedirectCollision {
+    RedirectCollision {
+        context: "App".to_owned(),
+        key: WiringKey::Component(component.to_owned()),
+        path: format!("@{component}"),
+        params: params.iter().map(|&param| param.to_owned()).collect(),
+    }
+}
+
+// Property: a redirect collision names its subject, the key that is wired directly, and the key
+//   that the redirect looks up: its path, with a generic segment for each type parameter of the
+//   component in order (the error-code catalog's `CGP-E013`). The subject may be a context or a
+//   namespace binding a key its parent redirects; the wording is the same for both.
+#[test]
+fn a_redirect_collision_names_the_key_that_is_looked_up() {
+    for (component, params, looked_up) in [
+        ("GreeterComponent", &[][..], "@GreeterComponent"),
+        (
+            "AreaCalculatorComponent",
+            &["Shape"],
+            "@AreaCalculatorComponent.<Shape> Shape",
+        ),
+        ("PairComponent", &["A", "B"], "@PairComponent.<A, B> A.B"),
+    ] {
+        let conflict = collision(component, params);
+        assert_eq!(
+            PlanRedirectCollision::plan_class(&(), &conflict).header,
+            format!(
+                "[CGP-E013] conflicting wiring: `App` wires component `{component}` directly, but \
+                 it is redirected to `{looked_up}`"
+            ),
+        );
+    }
+}
+
+#[test]
+fn duplicate_redirect_to_different_paths() {
+    let conflict = DuplicateRedirect {
+        context: "App".to_owned(),
+        key: WiringKey::Component("FooComponent".to_owned()),
+        first_path: "@app.foo".to_owned(),
+        second_path: "@app.bar".to_owned(),
+    };
+    assert_eq!(
+        PlanDuplicateRedirect::plan_class(&(), &conflict).header,
+        "[CGP-E014] conflicting wiring: `App` redirects component `FooComponent` twice, to `@app.foo` and to `@app.bar`",
+    );
+}
+
+#[test]
+fn duplicate_redirect_to_same_path() {
+    let conflict = DuplicateRedirect {
+        context: "Person".to_owned(),
+        key: WiringKey::Component("GreeterComponent".to_owned()),
+        first_path: "@GreeterComponent".to_owned(),
+        second_path: "@GreeterComponent".to_owned(),
+    };
+    assert_eq!(
+        PlanDuplicateRedirect::plan_class(&(), &conflict).header,
+        "[CGP-E014] conflicting wiring: `Person` redirects component `GreeterComponent` twice, both times to `@GreeterComponent`",
+    );
+}
+
+/// Each kind of key.
+fn keys() -> [WiringKey; 4] {
+    [
+        WiringKey::Component("GreeterComponent".to_owned()),
+        WiringKey::Type("String".to_owned()),
+        WiringKey::Path("@app.greeter".to_owned()),
+        WiringKey::Blanket("AppNamespace".to_owned()),
+    ]
+}
+
+// Property: a key wired twice is worded by its kind: a component and a type with their noun, a path
+//   by its notation alone, and a blanket forwarding as every key that it covers (`WiringKey`'s
+//   doc).
+#[test]
+fn a_key_wired_twice_is_worded_by_its_kind() {
+    let headers = keys().map(|key| {
+        PlanDuplicateWiring::plan_class(
+            &(),
+            &DuplicateWiring {
+                context: "App".to_owned(),
+                key,
+            },
+        )
+        .header
+    });
+    let wired = |key: &str| format!("[CGP-E010] conflicting wiring: `App` wires {key} twice");
+    assert_eq!(
+        headers,
+        [
+            wired("component `GreeterComponent`"),
+            wired("type `String`"),
+            wired("`@app.greeter`"),
+            wired("every key forwarded through `AppNamespace`"),
+        ]
+    );
+}
+
+// Property: for all pairs of overlapping keys, the entry that collides and the entry that covers it
+//   are each worded by the kind of their own key. A blanket forwarding collides at one key that
+//   goes through it, and covers as the namespace itself.
+#[test]
+fn each_overlapping_key_is_worded_by_its_own_kind() {
+    let conflicting = [
+        "component `GreeterComponent`",
+        "type `String`",
+        "`@app.greeter`",
+        "a key through `AppNamespace`",
+    ];
+    let first = [
+        "component `GreeterComponent`",
+        "type `String`",
+        "`@app.greeter`",
+        "`AppNamespace`",
+    ];
+    for (key, collides) in keys().into_iter().zip(conflicting) {
+        for (other, covers) in keys().into_iter().zip(first) {
+            assert_eq!(
+                PlanOverlappingWiring::plan_class(
+                    &(),
+                    &OverlappingWiring {
+                        context: "App".to_owned(),
+                        conflicting: key.clone(),
+                        first: other,
+                    }
+                )
+                .header,
+                format!(
+                    "[CGP-E011] conflicting wiring: `App` wires {collides}, which {covers} already \
+                     covers"
+                )
+            );
+        }
+    }
+}

@@ -1,0 +1,99 @@
+error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:45:10
+   |
+45 |         <const N: usize> GreeterComponent: GreetTimes<N>,
+   |          ^^^^^^^^^^^^^^ unconstrained const parameter
+   |
+   = note: expressions using a const parameter must map each value to a distinct output value
+   = note: proving the result of expressions other than the parameter are unique is not supported
+help: use the type parameter `N` in the `App` type and use it in the type definition
+   |
+40 ~ pub struct App<N>;
+41 |
+42 | // MISTAKE: the key does not use `N`.
+43 | delegate_components! {
+44 ~     App<N> {
+   |
+
+error[E0207]: the const parameter `N` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:45:10
+   |
+43 | / delegate_components! {
+44 | |     App {
+45 | |         <const N: usize> GreeterComponent: GreetTimes<N>,
+   | |          ^^^^^^^^^^^^^^ unconstrained const parameter
+46 | |     }
+47 | | }
+   | |_- help: remove the unused type parameter `N`
+   |
+   = note: expressions using a const parameter must map each value to a distinct output value
+   = note: proving the result of expressions other than the parameter are unique is not supported
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:54:10
+   |
+54 |         <T> String: GreetWith<T>,
+   |          ^ unconstrained type parameter
+   |
+help: use the type parameter `T` in the `Shop` type and use it in the type definition
+   |
+49 ~ pub struct Shop<T>;
+50 |
+51 | // MISTAKE: the key does not use `T`.
+52 | delegate_components! {
+53 ~     Shop<T> {
+   |
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:54:10
+   |
+52 | / delegate_components! {
+53 | |     Shop {
+54 | |         <T> String: GreetWith<T>,
+   | |          ^ unconstrained type parameter
+55 | |     }
+56 | | }
+   | |_- help: remove the unused type parameter `T`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:63:10
+   |
+63 |         <Provider> GreeterComponent: Provider,
+   |          ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `Kiosk` type and use it in the type definition
+   |
+58 ~ pub struct Kiosk<Provider>;
+59 |
+60 | // MISTAKE: the key does not use `Provider`.
+61 | delegate_components! {
+62 ~     Kiosk<Provider> {
+   |
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:63:10
+   |
+61 | / delegate_components! {
+62 | |     Kiosk {
+63 | |         <Provider> GreeterComponent: Provider,
+   | |          ^^^^^^^^ unconstrained type parameter
+64 | |     }
+65 | | }
+   | |_- help: remove the unused type parameter `Provider`
+
+error[E0207]: the type parameter `Provider` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:70:10
+   |
+70 |         <Provider> GreeterComponent: Provider,
+   |          ^^^^^^^^ unconstrained type parameter
+   |
+help: use the type parameter `Provider` in the `GreeterComponent` type and use it in the type definition
+   |
+17 ~ #[cgp_component(Greeter<Provider>)]
+18 | pub trait CanGreet {
+...
+69 |     new Table {
+70 ~         <Provider> GreeterComponent<Provider>: Provider,
+   |
+
+For more information about this error, try `rustc --explain E0207`.

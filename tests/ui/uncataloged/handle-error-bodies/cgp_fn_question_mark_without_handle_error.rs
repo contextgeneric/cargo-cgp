@@ -1,0 +1,23 @@
+//! A `#[cgp_fn]` body, without `#[handle_error]`, that applies `?` to a foreign error.
+//!
+//! `parse_port` imports the context's `Error` with `#[use_type]` and applies `?` to
+//! `parse::<u16>()`, whose `ParseIntError` has no conversion into the abstract `Error`. The
+//! function declares no raise bound for the source. rustc reports `E0277` on the `?`, naming the
+//! generated `__Context__`. The tool rewords it as `[CGP-E080]`, with the help to raise it with
+//! the typed `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`.
+//!
+//! CGP error class: none yet; a body mistake that `#[handle_error]` and its magic methods fix.
+
+//@quality: acceptable
+//@codes: CGP-E080
+
+use cgp::prelude::*;
+
+#[cgp_fn]
+#[use_type(HasErrorType.Error)]
+pub fn parse_port(&self, raw: &str) -> Result<u16, Error> {
+    let port = raw.parse::<u16>()?;
+    Ok(port)
+}
+
+fn main() {}

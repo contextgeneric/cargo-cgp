@@ -1,6 +1,6 @@
 #![feature(prelude_import)]
 //! A higher-order provider calls its inner provider without `#[use_provider]`, passing an argument
-//! whose type the tool cannot read without type checking (`&Some(make_square()).unwrap()`).
+//! whose type the tool cannot read without type checking: `&(make_square(),).0`, a field access.
 //!
 //! The tool reports `[CGP-E031]`, and since the call does not give the component's parameter away,
 //! the help writes the provider trait with the trait's own parameter name, `AreaCalculator<Shape>`,
@@ -19,7 +19,7 @@ where
     __Context__: AreaCalculator<__Context__, Shape>,
 {
     fn area(&self, shape: &Shape) -> f64 {
-        __Context__::area(self, shape)
+        <__Context__ as AreaCalculator<__Context__, Shape>>::area(self, shape)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -39,9 +39,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -51,7 +51,7 @@ where
     __Context__: CanCalculateArea<Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        __Context__::area(__context__, shape)
+        <__Context__ as CanCalculateArea<Shape>>::area(__context__, shape)
     }
 }
 impl<__Context__, Shape> IsProviderFor<AreaCalculatorComponent, __Context__, (Shape)>
@@ -69,9 +69,9 @@ where
     >>::Delegate: AreaCalculator<__Context__, Shape>,
 {
     fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-        >>::Delegate::area(__context__, shape)
+        >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
     }
 }
 impl<
@@ -95,7 +95,7 @@ fn make_square() -> Square {
 }
 impl<__Context__, Inner> AreaCalculator<__Context__, Square> for SquareArea<Inner> {
     fn area(__context__: &__Context__, _shape: &Square) -> f64 {
-        Inner::area(__context__, &Some(make_square()).unwrap())
+        Inner::area(__context__, &(make_square(),).0)
     }
 }
 impl<__Context__, Inner> IsProviderFor<AreaCalculatorComponent, __Context__, (Square)>

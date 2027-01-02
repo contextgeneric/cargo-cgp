@@ -32,7 +32,7 @@ where
     __Context__: ValueBuilder<__Context__, Value>,
 {
     fn build_value(&self) -> Value {
-        __Context__::build_value(self)
+        <__Context__ as ValueBuilder<__Context__, Value>>::build_value(self)
     }
 }
 ///Provider trait for [`CanBuildValue`]. A provider imports this trait's component key, [`ValueBuilderComponent`], beside it.
@@ -51,9 +51,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ValueBuilderComponent,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 ///Component marker for [`CanBuildValue`].
@@ -63,7 +63,7 @@ where
     __Context__: CanBuildValue<Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        __Context__::build_value(__context__)
+        <__Context__ as CanBuildValue<Value>>::build_value(__context__)
     }
 }
 impl<__Context__, Value> IsProviderFor<ValueBuilderComponent, __Context__, (Value)>
@@ -81,9 +81,9 @@ where
     >>::Delegate: ValueBuilder<__Context__, Value>,
 {
     fn build_value(__context__: &__Context__) -> Value {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::build_value(__context__)
+        >>::Delegate as ValueBuilder<__Context__, Value>>::build_value(__context__)
     }
 }
 impl<
@@ -119,7 +119,7 @@ where
     __Context__: Assembler<__Context__>,
 {
     fn assemble(&self) {
-        __Context__::assemble(self)
+        <__Context__ as Assembler<__Context__>>::assemble(self)
     }
 }
 ///Provider trait for [`CanAssemble`]. A provider imports this trait's component key, [`AssemblerComponent`], beside it.
@@ -135,9 +135,9 @@ where
     >>::Delegate: Assembler<__Context__>,
 {
     fn assemble(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AssemblerComponent,
-        >>::Delegate::assemble(__context__)
+        >>::Delegate as Assembler<__Context__>>::assemble(__context__)
     }
 }
 ///Component marker for [`CanAssemble`].
@@ -147,7 +147,7 @@ where
     __Context__: CanAssemble,
 {
     fn assemble(__context__: &__Context__) {
-        __Context__::assemble(__context__)
+        <__Context__ as CanAssemble>::assemble(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AssemblerComponent, __Context__, ()> for UseContext
@@ -161,7 +161,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Assembler<__Context__>,
 {
     fn assemble(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::assemble(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Assembler<__Context__>>::assemble(__context__)
     }
 }
 impl<

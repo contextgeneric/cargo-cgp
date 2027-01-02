@@ -1,0 +1,17 @@
+error[E0277]: [CGP-E036] the provider trait `Greeter` requires `HasErrorTypeFor<Network>` of the context, but the provider `GreetHello` does not declare it
+  --> src/main.rs:29:1
+   |
+29 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasErrorTypeFor<Network>)]`
+
+error[E0277]: [CGP-E036] the provider trait `Waver` requires `HasName` of the context, but the provider `WaveWith<Inner, Circle>` does not declare it
+  --> src/main.rs:51:1
+   |
+51 | #[cgp_impl(WaveWith<Inner, shapes::Circle>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(HasName)]`
+
+For more information about this error, try `rustc --explain E0277`.

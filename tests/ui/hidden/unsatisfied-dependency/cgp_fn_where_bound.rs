@@ -10,18 +10,18 @@
 //!
 //! This is the by-bound counterpart of `cgp_fn_use_site.rs` (the direct-call shape). No method call
 //! on a local context sits at the failure, so the call-site anchor does not apply; the handle is the
-//! blanket trait the diagnostic names in its spans.
+//! call of `greet_all`, a generic function called by its path.
 //!
-//! The by-blanket-trait use-site anchor recovers it: it finds the local `#[cgp_fn]`/`#[blanket_trait]`
-//! trait `GetName` named in the diagnostic's spans and the context `App` from the failing
-//! expression (`app`, whose type is read off its binding: rustc puts the "not implemented for
-//! `App`" span on the `#[derive(HasField)]` attribute, outside `App`'s item span, so it cannot be
-//! recovered from a struct-definition span). Walking `App: GetName` reaches the missing field, and
-//! because `GetName` is not a CGP component the block takes the `[CGP-E003]` code and states the
-//! cause, ``missing field `name` on `App` ``, over its tree. This anchor is gated to the `E0277`
-//! (trait-used-as-a-bound) shape and tried after the call-site anchor, so a direct method call
-//! still leads with the trait the programmer invoked. Left to raw rustc the field name is
-//! mangled to an unreadable `Symbol<4, Chars<..>>` buried in a `help`.
+//! The bound-call anchor recovers it: it reads the `where` clause of `greet_all`, and takes the
+//! context `App` from the argument `app`, whose type its binding gives. Walking `App: GetName`
+//! reaches the missing field, and because `GetName` is not a CGP component the block takes the
+//! `[CGP-E003]` code and states the cause, ``missing field `name` on `App` ``, over its tree. The
+//! by-blanket-trait use-site anchor, which reads a trait that the diagnostic names in its spans, is
+//! tried after it.
+//!
+//! Left to raw rustc, the error says that `App: GetName` is not satisfied, and its help that
+//! `GetName` is not implemented for `App`. Neither names the field, or the `HasField` bound that
+//! `GetName` needs.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 

@@ -1,0 +1,21 @@
+[package]
+name         = "cargo-cgp-facts"
+description  = "What cargo-cgp's decisions ask of the compiler, as traits that a test can answer without one."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-borrow-shape = { workspace = true }
+cargo-cgp-byte-range = { workspace = true }
+cargo-cgp-wiring-key = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

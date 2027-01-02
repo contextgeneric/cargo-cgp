@@ -43,7 +43,7 @@
         };
 
         # The OS variable that lists directories searched for dynamic libraries, matching
-        # the driver's own `dylib` module: macOS uses the DYLD fallback path, everywhere
+        # the front-end's `dylib` module: macOS uses the DYLD fallback path, everywhere
         # else `LD_LIBRARY_PATH`. (Windows is not a Nix target, so it is not handled here.)
         dylibPathVar = if pkgs.stdenv.isDarwin then "DYLD_FALLBACK_LIBRARY_PATH" else "LD_LIBRARY_PATH";
 
@@ -73,18 +73,27 @@
 
         cargo-cgp = rustPlatform.buildRustPackage {
           pname = "cargo-cgp";
-          version = "0.1.0";
+          # The one version that every crate of the workspace takes.
+          version = (lib.importTOML ./Cargo.toml).workspace.package.version;
           inherit src;
-          cargoLock.lockFile = ./Cargo.lock;
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+            # `cgp` and its `anyhow` backend come from Git until their versions for `cgp` 0.9.0 are
+            # published, and Nix needs the hash of each Git source. One entry covers every crate of
+            # a source. Update it with the revision in `Cargo.lock`: `nix build` prints the new
+            # hash when one is stale.
+            outputHashes."cgp-0.8.0" = "sha256-g/GhhG/ZadDMc0QlXAL1zY7LzEubpeEtvd4uDDdp8Lc=";
+            outputHashes."cgp-error-anyhow-0.8.0" = "sha256-MFiE3zNPYVva07n/jn7+6jpqaRvls+DAKw1/Oo1djok=";
+          };
 
-          # Build only the two shipped binaries. `cargo-cgp-error-processing` builds as a
-          # dependency of the driver; `cargo-cgp-ui-tests` (the snapshot harness) is left
-          # out, since it drives a live toolchain and expects a sibling `cgp` checkout.
+          # Build only the two shipped binaries, with the workspace's other published crates
+          # as their dependencies. The crates that are never published, which serve the
+          # tests alone, are left out.
           cargoBuildFlags = [ "-p" "cargo-cgp" "-p" "cargo-cgp-driver" ];
 
-          # For the same reason the UI suite is out of scope, the package build does not
-          # run the tests: they need the pinned toolchain at run time and the `../cgp`
-          # checkout that a sandboxed build does not have.
+          # The package build does not run the tests: the UI suite drives a live toolchain,
+          # and needs the sibling `cgp` and `cgp-crates` checkouts, which a sandboxed build
+          # does not have.
           doCheck = false;
 
           nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -107,18 +116,10 @@
             # whose `lib` holds the matching `librustc_driver`. The driver stays reachable
             # as the front-end's sibling in this same `bin/` directory.
             #
-            # The dylib prefix is the same protection the driver gets above, and the
-            # front-end needs it for the toolchain binaries *it* spawns. Invoked as `cargo
-            # cgp check`, the entry point is rustup's `cargo` shim, which exports
-            # `${dylibPathVar}=<the project's active toolchain>/lib` to its children, so a
-            # foreign toolchain's library directory is searched ahead of this one's own
-            # RUNPATH. That is harmless while the two Rust versions differ, but a rustc
-            # shared library is named for its Rust version rather than by content hash
-            # (`libLLVM.so.<n>-rust-<version>`), so a project pinning the *same* version as
-            # the toolchain below collides on the SONAME: the Nix `rustc` loads rustup's
-            # copy, which then wants a system library the Nix loader cannot resolve, and
-            # dies with a bare exit 127. Prefixing this toolchain's `lib` makes its own
-            # libraries win that lookup while leaving the caller's entries in place.
+            # The dylib prefix makes this toolchain's own libraries win over those of the
+            # project's toolchain, which rustup's `cargo` shim puts first. The knowledge base
+            # has the case that fails without it, in
+            # `cargo-cgp/implementation/distribution/nix-package.md`.
             wrapProgram $out/bin/cargo-cgp \
               --set CARGO_CGP_NO_MANAGE 1 \
               --set RUSTC "${rustToolchain}/bin/rustc" \

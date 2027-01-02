@@ -4,20 +4,16 @@
 //! `cgp-test-dispatch-traits` declares the `#[cgp_auto_dispatch]` traits and
 //! nothing implementing them. This crate defines the payloads, implements the
 //! foreign traits for them alongside the foreign enum-level blanket impl, derives
-//! the enum, and calls every dispatched method on it. It also runs the foreign
-//! per-variant provider `ComputeArea` through a matcher by name, and calls the
-//! foreign `#[cgp_computer]` and `#[cgp_producer]` providers. The program compiles
+//! the enum, and calls every dispatched method on it. It also calls the foreign
+//! `#[cgp_computer]` and `#[cgp_producer]` providers. The program compiles
 //! clean, so the snapshot of cargo-cgp's output is empty.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
 use cgp::core::error::ErrorTypeProviderComponent;
-use cgp::extra::dispatch::MatchWithValueHandlersRef;
 use cgp::extra::handler::{Computer, Producer, TryComputer};
 use cgp::prelude::*;
-use cgp_test_dispatch_traits::{
-    CanDescribe, CheckedHalve, ComputeArea, Double, HasShape, UnitScale,
-};
+use cgp_test_dispatch_traits::{CanDescribe, CheckedHalve, Double, HasShape, UnitScale};
 pub struct Triangle {
     pub base: f64,
     pub height: f64,
@@ -38,19 +34,19 @@ impl HasFieldsRef for Polygon {
         Self: '__a;
 }
 impl FromFields for Polygon {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Triangle(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Triangle(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Hexagon(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Hexagon(__field_0__)
                     }
-                    Either::Right(rest) => match rest {}
+                    Either::Right(__rest__) => match __rest__ {}
                 }
             }
         }
@@ -59,9 +55,19 @@ impl FromFields for Polygon {
 impl ToFields for Polygon {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Triangle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Hexagon(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Triangle(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
+            Self::Hexagon(__field_0__) => {
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -72,9 +78,19 @@ impl ToFieldsRef for Polygon {
         Self: '__a,
     {
         match self {
-            Self::Triangle(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Hexagon(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Triangle(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
+            }
+            Self::Hexagon(__field_0__) => {
+                Either::Right(
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
+                )
             }
         }
     }
@@ -83,18 +99,18 @@ impl FromVariant<Symbol!("Triangle")> for Polygon {
     type Value = Triangle;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-        value: <Self as FromVariant<Symbol!("Triangle")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Triangle")>>::Value,
     ) -> Self {
-        Self::Triangle(value)
+        Self::Triangle(__value__)
     }
 }
 impl FromVariant<Symbol!("Hexagon")> for Polygon {
     type Value = Hexagon;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-        value: <Self as FromVariant<Symbol!("Hexagon")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Hexagon")>>::Value,
     ) -> Self {
-        Self::Hexagon(value)
+        Self::Hexagon(__value__)
     }
 }
 ///The partial extractor for [`Polygon`].
@@ -123,14 +139,14 @@ impl HasExtractor for Polygon {
     type Extractor = __PartialPolygon<IsPresent, IsPresent>;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Triangle(value) => __PartialPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialPolygon::Hexagon(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialPolygon::Triangle(value) => Self::Triangle(value),
-            __PartialPolygon::Hexagon(value) => Self::Hexagon(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialPolygon::Triangle(__value__) => Self::Triangle(__value__),
+            __PartialPolygon::Hexagon(__value__) => Self::Hexagon(__value__),
         }
     }
 }
@@ -142,8 +158,8 @@ impl HasExtractorRef for Polygon {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Triangle(value) => __PartialRefPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialRefPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialRefPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialRefPolygon::Hexagon(__value__),
         }
     }
 }
@@ -155,8 +171,8 @@ impl HasExtractorMut for Polygon {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Triangle(value) => __PartialRefPolygon::Triangle(value),
-            Self::Hexagon(value) => __PartialRefPolygon::Hexagon(value),
+            Self::Triangle(__value__) => __PartialRefPolygon::Triangle(__value__),
+            Self::Hexagon(__value__) => __PartialRefPolygon::Hexagon(__value__),
         }
     }
 }
@@ -178,13 +194,17 @@ for __PartialPolygon<IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialPolygon::Triangle(value) => Ok(value),
-            __PartialPolygon::Hexagon(value) => Err(__PartialPolygon::Hexagon(value)),
+            __PartialPolygon::Triangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Err(__PartialPolygon::Hexagon(__value__))
+            }
         }
     }
 }
@@ -195,13 +215,15 @@ for __PartialPolygon<__F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Hexagon")>>::Value,
         <Self as ExtractField<Symbol!("Hexagon")>>::Remainder,
     > {
         match self {
-            __PartialPolygon::Triangle(value) => Err(__PartialPolygon::Triangle(value)),
-            __PartialPolygon::Hexagon(value) => Ok(value),
+            __PartialPolygon::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialPolygon::Triangle(__value__))
+            }
+            __PartialPolygon::Hexagon(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -212,14 +234,16 @@ for __PartialRefPolygon<'__a__, __R__, IsPresent, __F1__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Triangle")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Triangle")>>::Value,
         <Self as ExtractField<Symbol!("Triangle")>>::Remainder,
     > {
         match self {
-            __PartialRefPolygon::Triangle(value) => Ok(value),
-            __PartialRefPolygon::Hexagon(value) => {
-                Err(__PartialRefPolygon::Hexagon(value))
+            __PartialRefPolygon::Triangle(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Err(__PartialRefPolygon::Hexagon(__value__))
             }
         }
     }
@@ -231,18 +255,58 @@ for __PartialRefPolygon<'__a__, __R__, __F0__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Hexagon")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Hexagon")>>::Value,
         <Self as ExtractField<Symbol!("Hexagon")>>::Remainder,
     > {
         match self {
-            __PartialRefPolygon::Triangle(value) => {
-                Err(__PartialRefPolygon::Triangle(value))
+            __PartialRefPolygon::Triangle(__value__) => {
+                ::core::result::Result::Err(__PartialRefPolygon::Triangle(__value__))
             }
-            __PartialRefPolygon::Hexagon(value) => Ok(value),
+            __PartialRefPolygon::Hexagon(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialPolygon<__F0__, __F1__> {
+    type Delegate = Polygon;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialPolygon<__F0__, __F1__>
+where
+    Polygon: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefPolygon<'__a__, __R__, __F0__, __F1__> {
+    type Delegate = Polygon;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefPolygon<'__a__, __R__, __F0__, __F1__>
+where
+    Polygon: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 impl HasShape for Triangle {
     fn area(&self) -> f64 {
         self.base * self.height / 2.0
@@ -331,26 +395,6 @@ fn main() {
         }
     };
     let _ = polygon.describe();
-    {
-        match (
-            &<MatchWithValueHandlersRef<
-                ComputeArea,
-            > as Computer<(), (), &Polygon>>::compute(&(), PhantomData, &polygon),
-            &12.0,
-        ) {
-            (left_val, right_val) => {
-                if !(*left_val == *right_val) {
-                    let kind = ::core::panicking::AssertKind::Eq;
-                    ::core::panicking::assert_failed(
-                        kind,
-                        &*left_val,
-                        &*right_val,
-                        ::core::option::Option::None,
-                    );
-                }
-            }
-        }
-    };
     {
         match (&polygon.into_name(), &"triangle") {
             (left_val, right_val) => {

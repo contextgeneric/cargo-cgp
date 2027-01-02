@@ -1,0 +1,14 @@
+error[E0425]: [CGP-E044] the type `Missing` in a wiring path is not declared
+  --> src/main.rs:29:42
+   |
+25 | macro_rules! wire_path {
+...
+29 |                 GreeterComponent => @app.Missing,
+   |                                          ^^^^^^^ not found in this scope
+...
+38 | wire_path!(Mall);
+   | ---------------- in this macro invocation
+   |
+   = help: declare or import the type `Missing`, or write the segment in lowercase to make it a symbol
+
+For more information about this error, try `rustc --explain E0425`.

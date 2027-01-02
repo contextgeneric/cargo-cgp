@@ -1,0 +1,20 @@
+error[E0119]: conflicting implementations of trait `__CheckApp<GreeterComponent, App, ()>` for type `GreetHello`
+  --> src/main.rs:34:9
+   |
+34 | /         check_components! {
+35 | |             #[check_providers($provider, $provider)]
+36 | |             App {
+37 | |                 GreeterComponent,
+38 | |             }
+39 | |         }
+   | |         ^
+   | |         |
+   | |_________first implementation here
+   |           conflicting implementation for `GreetHello`
+...
+43 |   check_both!(GreetHello);
+   |   ----------------------- in this macro invocation
+   |
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `check_both` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

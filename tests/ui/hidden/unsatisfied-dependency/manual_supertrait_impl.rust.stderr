@@ -59,8 +59,11 @@ error[E0599]: the method `area` exists for reference `&App`, but its trait bound
 note: the candidate is defined in the trait `AreaCalculator`
   --> src/main.rs:34:5
    |
+33 | pub trait CanCalculateArea<Shape> {
 34 |     fn area(&self, shape: PhantomData<Shape>) -> f64;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 | }
+   |
 note: trait bound `&App: AreaCalculator<&App, _>` was not satisfied
   --> src/main.rs:32:17
    |

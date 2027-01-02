@@ -1,0 +1,47 @@
+//! The compiler's context for the tests, with the readers that they ask.
+
+use cargo_cgp_facts::{CallTypeProviderComponent, ItemNamerComponent};
+use cargo_cgp_rustc_body_mistakes::BodyMistakeReaders;
+use cargo_cgp_rustc_handle::{NameItemByDefId, RustcFactTypes};
+pub use cargo_cgp_rustc_testing::trait_named;
+use cargo_cgp_rustc_testing::with_tcx;
+use cgp::prelude::*;
+use rustc_hir::HirId;
+use rustc_middle::ty::{Ty, TyCtxt};
+use rustc_span::def_id::DefId;
+
+/// The compiler handle, as the context that the readers take it from.
+#[derive(Clone, Copy, HasField)]
+pub struct ReaderCx<'tcx> {
+    /// The compiler handle.
+    pub tcx: TyCtxt<'tcx>,
+}
+
+delegate_components! {
+    <'tcx> ReaderCx<'tcx> {
+        namespace DefaultNamespace;
+
+        @cargo_cgp.facts.types: RustcFactTypes<'tcx>,
+        @cargo_cgp.body_mistakes: BodyMistakeReaders,
+        CallTypeProviderComponent: UseType<HirId>,
+        ItemNamerComponent: NameItemByDefId,
+    }
+}
+
+/// Compile `items` with `alias`, the rest of a `pub type` item that is named `Subject`, and run
+/// `check` with the compiler's context, the type that the alias stands for, and the alias itself.
+pub fn with_subject(
+    items: &str,
+    alias: &str,
+    check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, Ty<'tcx>, DefId) + Send,
+) {
+    cargo_cgp_rustc_testing::with_subject(items, alias, |tcx, ty, subject| {
+        check(ReaderCx { tcx }, ty, subject);
+    });
+}
+
+/// Compile `items` and run `check` with the compiler's context and the whole source.
+pub fn with_items(items: &str, check: impl for<'tcx> FnOnce(ReaderCx<'tcx>, &str) + Send) {
+    let source = format!("use cgp::prelude::*;\n{items}\n");
+    with_tcx(&source, |tcx| check(ReaderCx { tcx }, &source));
+}

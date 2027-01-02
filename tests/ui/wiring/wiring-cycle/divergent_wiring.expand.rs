@@ -2,16 +2,17 @@
 //! A wiring whose lookup grows without repeating: `ShowNested` implements `Shower<T>` by requiring
 //! `CanShow<Vec<T>>` of the context, so checking `CanShow<u32>` asks for `CanShow<Vec<u32>>`, then
 //! `CanShow<Vec<Vec<u32>>>`, and so on. The trait solver overflows (`E0275`). No obligation
-//! repeats, so the resolver's cycle guard never fires; its walk stops at the depth cap, and the tool
-//! words the overflow as a lookup that grows (`[CGP-E021]`), naming the first larger requirement,
-//! and a help naming `ShowNested` as the provider whose requirement grows.
+//! repeats, so the resolver's cycle guard never fires; its walk stops after a few steps, since each
+//! asks for more than the last and the solver overflows on it. The tool words the overflow as a
+//! lookup that grows (`[CGP-E021]`), naming the first larger requirement, and a help naming
+//! `ShowNested` as the provider whose requirement grows.
 //!
 //! rustc's advice to raise the recursion limit is dropped, since no limit ends this lookup; the
 //! output is `acceptable`.
 //!
-//! The error class is the wiring cycle
-//! (`cgp-knowledge-base/cgp/errors/wiring/wiring-cycle.md`); the depth cap is in
-//! `cgp-knowledge-base/cargo-cgp/implementation/cached-dependency-resolution.md`.
+//! The error class is the wiring cycle (`cgp-knowledge-base/cgp/errors/wiring/wiring-cycle.md`);
+//! the guard on growth is in
+//! `cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/endless-lookups.md`.
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -24,7 +25,7 @@ where
     __Context__: Shower<__Context__, T>,
 {
     fn show(&self, value: T) {
-        __Context__::show(self, value)
+        <__Context__ as Shower<__Context__, T>>::show(self, value)
     }
 }
 ///Provider trait for [`CanShow`]. A provider imports this trait's component key, [`ShowerComponent`], beside it.
@@ -40,9 +41,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__, value: T) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ShowerComponent,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, T>>::show(__context__, value)
     }
 }
 ///Component marker for [`CanShow`].
@@ -52,7 +53,7 @@ where
     __Context__: CanShow<T>,
 {
     fn show(__context__: &__Context__, value: T) {
-        __Context__::show(__context__, value)
+        <__Context__ as CanShow<T>>::show(__context__, value)
     }
 }
 impl<__Context__, T> IsProviderFor<ShowerComponent, __Context__, (T)> for UseContext
@@ -69,9 +70,9 @@ where
     >>::Delegate: Shower<__Context__, T>,
 {
     fn show(__context__: &__Context__, value: T) {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::show(__context__, value)
+        >>::Delegate as Shower<__Context__, T>>::show(__context__, value)
     }
 }
 impl<

@@ -1,0 +1,14 @@
+error[E0599]: [CGP-E003] missing field `max` on `App`
+  --> src/main.rs:24:17
+   |
+24 |     let _ = App.limit();
+   |                 ^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `max` on `App`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `Limits` for `App`
+             └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("max")>` for `CopyField`
+               └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("max")>` for `UseContext`
+                 └─ [CGP-E110] missing field `max` on `App`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -27,49 +27,49 @@ impl HasFieldsRef for Token {
         Self: '__a;
 }
 impl FromFields for Token {
-    fn from_fields(rest: <Self as HasFields>::Fields) -> Self {
-        match rest {
-            Either::Left(field) => {
-                let field = field.value;
-                Self::Value(field)
+    fn from_fields(__rest__: <Self as HasFields>::Fields) -> Self {
+        match __rest__ {
+            Either::Left(__field__) => {
+                let __field_0__ = __field__.value;
+                Self::Value(__field_0__)
             }
-            Either::Right(rest) => {
-                match rest {
-                    Either::Left(field) => {
-                        let field = field.value;
-                        Self::Remainder(field)
+            Either::Right(__rest__) => {
+                match __rest__ {
+                    Either::Left(__field__) => {
+                        let __field_0__ = __field__.value;
+                        Self::Remainder(__field_0__)
                     }
-                    Either::Right(rest) => {
-                        match rest {
-                            Either::Left(field) => {
-                                let field = field.value;
-                                Self::Extractor(field)
+                    Either::Right(__rest__) => {
+                        match __rest__ {
+                            Either::Left(__field__) => {
+                                let __field_0__ = __field__.value;
+                                Self::Extractor(__field_0__)
                             }
-                            Either::Right(rest) => {
-                                match rest {
-                                    Either::Left(field) => {
-                                        let field = field.value;
-                                        Self::ExtractorRef(field)
+                            Either::Right(__rest__) => {
+                                match __rest__ {
+                                    Either::Left(__field__) => {
+                                        let __field_0__ = __field__.value;
+                                        Self::ExtractorRef(__field_0__)
                                     }
-                                    Either::Right(rest) => {
-                                        match rest {
-                                            Either::Left(field) => {
-                                                let field = field.value;
-                                                Self::ExtractorMut(field)
+                                    Either::Right(__rest__) => {
+                                        match __rest__ {
+                                            Either::Left(__field__) => {
+                                                let __field_0__ = __field__.value;
+                                                Self::ExtractorMut(__field_0__)
                                             }
-                                            Either::Right(rest) => {
-                                                match rest {
-                                                    Either::Left(field) => {
-                                                        let field = field.value;
-                                                        Self::Fields(field)
+                                            Either::Right(__rest__) => {
+                                                match __rest__ {
+                                                    Either::Left(__field__) => {
+                                                        let __field_0__ = __field__.value;
+                                                        Self::Fields(__field_0__)
                                                     }
-                                                    Either::Right(rest) => {
-                                                        match rest {
-                                                            Either::Left(field) => {
-                                                                let field = field.value;
-                                                                Self::FieldsRef(field)
+                                                    Either::Right(__rest__) => {
+                                                        match __rest__ {
+                                                            Either::Left(__field__) => {
+                                                                let __field_0__ = __field__.value;
+                                                                Self::FieldsRef(__field_0__)
                                                             }
-                                                            Either::Right(rest) => match rest {}
+                                                            Either::Right(__rest__) => match __rest__ {}
                                                         }
                                                     }
                                                 }
@@ -88,54 +88,83 @@ impl FromFields for Token {
 impl ToFields for Token {
     fn to_fields(self) -> <Self as HasFields>::Fields {
         match self {
-            Self::Value(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Remainder(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Value(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
-            Self::Extractor(field) => {
+            Self::Remainder(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(field))),
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
-            Self::ExtractorRef(field) => {
+            Self::Extractor(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
-            Self::ExtractorMut(field) => {
+            Self::ExtractorRef(__field_0__) => {
+                Either::Right(
+                    Either::Right(
+                        Either::Right(
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
+                        ),
+                    ),
+                )
+            }
+            Self::ExtractorMut(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(field)),
+                                Either::Left(Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                }),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Fields(field) => {
+            Self::Fields(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(field)),
+                                    Either::Left(Field {
+                                        value: __field_0__,
+                                        phantom: ::core::marker::PhantomData,
+                                    }),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::FieldsRef(field) => {
+            Self::FieldsRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(field)),
+                                        Either::Left(Field {
+                                            value: __field_0__,
+                                            phantom: ::core::marker::PhantomData,
+                                        }),
                                     ),
                                 ),
                             ),
@@ -152,54 +181,83 @@ impl ToFieldsRef for Token {
         Self: '__a,
     {
         match self {
-            Self::Value(field) => Either::Left(::core::convert::Into::into(field)),
-            Self::Remainder(field) => {
-                Either::Right(Either::Left(::core::convert::Into::into(field)))
+            Self::Value(__field_0__) => {
+                Either::Left(Field {
+                    value: __field_0__,
+                    phantom: ::core::marker::PhantomData,
+                })
             }
-            Self::Extractor(field) => {
+            Self::Remainder(__field_0__) => {
                 Either::Right(
-                    Either::Right(Either::Left(::core::convert::Into::into(field))),
+                    Either::Left(Field {
+                        value: __field_0__,
+                        phantom: ::core::marker::PhantomData,
+                    }),
                 )
             }
-            Self::ExtractorRef(field) => {
+            Self::Extractor(__field_0__) => {
                 Either::Right(
                     Either::Right(
-                        Either::Right(Either::Left(::core::convert::Into::into(field))),
+                        Either::Left(Field {
+                            value: __field_0__,
+                            phantom: ::core::marker::PhantomData,
+                        }),
                     ),
                 )
             }
-            Self::ExtractorMut(field) => {
+            Self::ExtractorRef(__field_0__) => {
+                Either::Right(
+                    Either::Right(
+                        Either::Right(
+                            Either::Left(Field {
+                                value: __field_0__,
+                                phantom: ::core::marker::PhantomData,
+                            }),
+                        ),
+                    ),
+                )
+            }
+            Self::ExtractorMut(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
-                                Either::Left(::core::convert::Into::into(field)),
+                                Either::Left(Field {
+                                    value: __field_0__,
+                                    phantom: ::core::marker::PhantomData,
+                                }),
                             ),
                         ),
                     ),
                 )
             }
-            Self::Fields(field) => {
+            Self::Fields(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
-                                    Either::Left(::core::convert::Into::into(field)),
+                                    Either::Left(Field {
+                                        value: __field_0__,
+                                        phantom: ::core::marker::PhantomData,
+                                    }),
                                 ),
                             ),
                         ),
                     ),
                 )
             }
-            Self::FieldsRef(field) => {
+            Self::FieldsRef(__field_0__) => {
                 Either::Right(
                     Either::Right(
                         Either::Right(
                             Either::Right(
                                 Either::Right(
                                     Either::Right(
-                                        Either::Left(::core::convert::Into::into(field)),
+                                        Either::Left(Field {
+                                            value: __field_0__,
+                                            phantom: ::core::marker::PhantomData,
+                                        }),
                                     ),
                                 ),
                             ),
@@ -214,63 +272,63 @@ impl FromVariant<Symbol!("Value")> for Token {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Value")>,
-        value: <Self as FromVariant<Symbol!("Value")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Value")>>::Value,
     ) -> Self {
-        Self::Value(value)
+        Self::Value(__value__)
     }
 }
 impl FromVariant<Symbol!("Remainder")> for Token {
     type Value = u64;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Remainder")>,
-        value: <Self as FromVariant<Symbol!("Remainder")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Remainder")>>::Value,
     ) -> Self {
-        Self::Remainder(value)
+        Self::Remainder(__value__)
     }
 }
 impl FromVariant<Symbol!("Extractor")> for Token {
     type Value = String;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Extractor")>,
-        value: <Self as FromVariant<Symbol!("Extractor")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Extractor")>>::Value,
     ) -> Self {
-        Self::Extractor(value)
+        Self::Extractor(__value__)
     }
 }
 impl FromVariant<Symbol!("ExtractorRef")> for Token {
     type Value = String;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorRef")>,
-        value: <Self as FromVariant<Symbol!("ExtractorRef")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("ExtractorRef")>>::Value,
     ) -> Self {
-        Self::ExtractorRef(value)
+        Self::ExtractorRef(__value__)
     }
 }
 impl FromVariant<Symbol!("ExtractorMut")> for Token {
     type Value = String;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorMut")>,
-        value: <Self as FromVariant<Symbol!("ExtractorMut")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("ExtractorMut")>>::Value,
     ) -> Self {
-        Self::ExtractorMut(value)
+        Self::ExtractorMut(__value__)
     }
 }
 impl FromVariant<Symbol!("Fields")> for Token {
     type Value = bool;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("Fields")>,
-        value: <Self as FromVariant<Symbol!("Fields")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("Fields")>>::Value,
     ) -> Self {
-        Self::Fields(value)
+        Self::Fields(__value__)
     }
 }
 impl FromVariant<Symbol!("FieldsRef")> for Token {
     type Value = char;
     fn from_variant(
         _tag: ::core::marker::PhantomData<Symbol!("FieldsRef")>,
-        value: <Self as FromVariant<Symbol!("FieldsRef")>>::Value,
+        __value__: <Self as FromVariant<Symbol!("FieldsRef")>>::Value,
     ) -> Self {
-        Self::FieldsRef(value)
+        Self::FieldsRef(__value__)
     }
 }
 ///The partial extractor for [`Token`].
@@ -359,24 +417,24 @@ impl HasExtractor for Token {
     >;
     fn to_extractor(self) -> <Self as HasExtractor>::Extractor {
         match self {
-            Self::Value(value) => __PartialToken::Value(value),
-            Self::Remainder(value) => __PartialToken::Remainder(value),
-            Self::Extractor(value) => __PartialToken::Extractor(value),
-            Self::ExtractorRef(value) => __PartialToken::ExtractorRef(value),
-            Self::ExtractorMut(value) => __PartialToken::ExtractorMut(value),
-            Self::Fields(value) => __PartialToken::Fields(value),
-            Self::FieldsRef(value) => __PartialToken::FieldsRef(value),
+            Self::Value(__value__) => __PartialToken::Value(__value__),
+            Self::Remainder(__value__) => __PartialToken::Remainder(__value__),
+            Self::Extractor(__value__) => __PartialToken::Extractor(__value__),
+            Self::ExtractorRef(__value__) => __PartialToken::ExtractorRef(__value__),
+            Self::ExtractorMut(__value__) => __PartialToken::ExtractorMut(__value__),
+            Self::Fields(__value__) => __PartialToken::Fields(__value__),
+            Self::FieldsRef(__value__) => __PartialToken::FieldsRef(__value__),
         }
     }
-    fn from_extractor(extractor: <Self as HasExtractor>::Extractor) -> Self {
-        match extractor {
-            __PartialToken::Value(value) => Self::Value(value),
-            __PartialToken::Remainder(value) => Self::Remainder(value),
-            __PartialToken::Extractor(value) => Self::Extractor(value),
-            __PartialToken::ExtractorRef(value) => Self::ExtractorRef(value),
-            __PartialToken::ExtractorMut(value) => Self::ExtractorMut(value),
-            __PartialToken::Fields(value) => Self::Fields(value),
-            __PartialToken::FieldsRef(value) => Self::FieldsRef(value),
+    fn from_extractor(__extractor__: <Self as HasExtractor>::Extractor) -> Self {
+        match __extractor__ {
+            __PartialToken::Value(__value__) => Self::Value(__value__),
+            __PartialToken::Remainder(__value__) => Self::Remainder(__value__),
+            __PartialToken::Extractor(__value__) => Self::Extractor(__value__),
+            __PartialToken::ExtractorRef(__value__) => Self::ExtractorRef(__value__),
+            __PartialToken::ExtractorMut(__value__) => Self::ExtractorMut(__value__),
+            __PartialToken::Fields(__value__) => Self::Fields(__value__),
+            __PartialToken::FieldsRef(__value__) => Self::FieldsRef(__value__),
         }
     }
 }
@@ -398,13 +456,13 @@ impl HasExtractorRef for Token {
         &'__a__ self,
     ) -> <Self as HasExtractorRef>::ExtractorRef<'__a__> {
         match self {
-            Self::Value(value) => __PartialRefToken::Value(value),
-            Self::Remainder(value) => __PartialRefToken::Remainder(value),
-            Self::Extractor(value) => __PartialRefToken::Extractor(value),
-            Self::ExtractorRef(value) => __PartialRefToken::ExtractorRef(value),
-            Self::ExtractorMut(value) => __PartialRefToken::ExtractorMut(value),
-            Self::Fields(value) => __PartialRefToken::Fields(value),
-            Self::FieldsRef(value) => __PartialRefToken::FieldsRef(value),
+            Self::Value(__value__) => __PartialRefToken::Value(__value__),
+            Self::Remainder(__value__) => __PartialRefToken::Remainder(__value__),
+            Self::Extractor(__value__) => __PartialRefToken::Extractor(__value__),
+            Self::ExtractorRef(__value__) => __PartialRefToken::ExtractorRef(__value__),
+            Self::ExtractorMut(__value__) => __PartialRefToken::ExtractorMut(__value__),
+            Self::Fields(__value__) => __PartialRefToken::Fields(__value__),
+            Self::FieldsRef(__value__) => __PartialRefToken::FieldsRef(__value__),
         }
     }
 }
@@ -426,13 +484,13 @@ impl HasExtractorMut for Token {
         &'__a__ mut self,
     ) -> <Self as HasExtractorMut>::ExtractorMut<'__a__> {
         match self {
-            Self::Value(value) => __PartialRefToken::Value(value),
-            Self::Remainder(value) => __PartialRefToken::Remainder(value),
-            Self::Extractor(value) => __PartialRefToken::Extractor(value),
-            Self::ExtractorRef(value) => __PartialRefToken::ExtractorRef(value),
-            Self::ExtractorMut(value) => __PartialRefToken::ExtractorMut(value),
-            Self::Fields(value) => __PartialRefToken::Fields(value),
-            Self::FieldsRef(value) => __PartialRefToken::FieldsRef(value),
+            Self::Value(__value__) => __PartialRefToken::Value(__value__),
+            Self::Remainder(__value__) => __PartialRefToken::Remainder(__value__),
+            Self::Extractor(__value__) => __PartialRefToken::Extractor(__value__),
+            Self::ExtractorRef(__value__) => __PartialRefToken::ExtractorRef(__value__),
+            Self::ExtractorMut(__value__) => __PartialRefToken::ExtractorMut(__value__),
+            Self::Fields(__value__) => __PartialRefToken::Fields(__value__),
+            Self::FieldsRef(__value__) => __PartialRefToken::FieldsRef(__value__),
         }
     }
 }
@@ -480,22 +538,30 @@ for __PartialToken<IsPresent, __F1__, __F2__, __F3__, __F4__, __F5__, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Value")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Value")>>::Value,
         <Self as ExtractField<Symbol!("Value")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Ok(value),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
             }
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
             }
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -521,22 +587,30 @@ for __PartialToken<__F0__, IsPresent, __F2__, __F3__, __F4__, __F5__, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Remainder")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Remainder")>>::Value,
         <Self as ExtractField<Symbol!("Remainder")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Ok(value),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Remainder(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
             }
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -562,22 +636,30 @@ for __PartialToken<__F0__, __F1__, IsPresent, __F3__, __F4__, __F5__, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Extractor")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Extractor")>>::Value,
         <Self as ExtractField<Symbol!("Extractor")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Ok(value),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
             }
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::Extractor(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -603,20 +685,32 @@ for __PartialToken<__F0__, __F1__, __F2__, IsPresent, __F4__, __F5__, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorRef")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("ExtractorRef")>>::Value,
         <Self as ExtractField<Symbol!("ExtractorRef")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => Ok(value),
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
+            }
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
+            }
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -642,20 +736,32 @@ for __PartialToken<__F0__, __F1__, __F2__, __F3__, IsPresent, __F5__, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorMut")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("ExtractorMut")>>::Value,
         <Self as ExtractField<Symbol!("ExtractorMut")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::ExtractorMut(value) => Ok(value),
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
+            }
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
+            }
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -681,22 +787,30 @@ for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, IsPresent, __F6__> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Fields")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Fields")>>::Value,
         <Self as ExtractField<Symbol!("Fields")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
             }
-            __PartialToken::Fields(value) => Ok(value),
-            __PartialToken::FieldsRef(value) => Err(__PartialToken::FieldsRef(value)),
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
+            }
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::FieldsRef(__value__))
+            }
         }
     }
 }
@@ -722,22 +836,30 @@ for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, __F5__, IsPresent> {
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("FieldsRef")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("FieldsRef")>>::Value,
         <Self as ExtractField<Symbol!("FieldsRef")>>::Remainder,
     > {
         match self {
-            __PartialToken::Value(value) => Err(__PartialToken::Value(value)),
-            __PartialToken::Remainder(value) => Err(__PartialToken::Remainder(value)),
-            __PartialToken::Extractor(value) => Err(__PartialToken::Extractor(value)),
-            __PartialToken::ExtractorRef(value) => {
-                Err(__PartialToken::ExtractorRef(value))
+            __PartialToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Value(__value__))
             }
-            __PartialToken::ExtractorMut(value) => {
-                Err(__PartialToken::ExtractorMut(value))
+            __PartialToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Remainder(__value__))
             }
-            __PartialToken::Fields(value) => Err(__PartialToken::Fields(value)),
-            __PartialToken::FieldsRef(value) => Ok(value),
+            __PartialToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Extractor(__value__))
+            }
+            __PartialToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorRef(__value__))
+            }
+            __PartialToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialToken::ExtractorMut(__value__))
+            }
+            __PartialToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialToken::Fields(__value__))
+            }
+            __PartialToken::FieldsRef(__value__) => ::core::result::Result::Ok(__value__),
         }
     }
 }
@@ -777,27 +899,29 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Value")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Value")>>::Value,
         <Self as ExtractField<Symbol!("Value")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Ok(value),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
             }
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
             }
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -838,25 +962,31 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Remainder")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Remainder")>>::Value,
         <Self as ExtractField<Symbol!("Remainder")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => Ok(value),
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Ok(__value__)
             }
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
+            }
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
+            }
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -897,25 +1027,31 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Extractor")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Extractor")>>::Value,
         <Self as ExtractField<Symbol!("Extractor")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::Extractor(value) => Ok(value),
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Ok(__value__)
             }
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
+            }
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
+            }
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -956,25 +1092,31 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorRef")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("ExtractorRef")>>::Value,
         <Self as ExtractField<Symbol!("ExtractorRef")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => Ok(value),
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
+            }
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -1015,25 +1157,31 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("ExtractorMut")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("ExtractorMut")>>::Value,
         <Self as ExtractField<Symbol!("ExtractorMut")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::ExtractorMut(value) => Ok(value),
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
+            }
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -1074,27 +1222,29 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("Fields")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("Fields")>>::Value,
         <Self as ExtractField<Symbol!("Fields")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
             }
-            __PartialRefToken::Fields(value) => Ok(value),
-            __PartialRefToken::FieldsRef(value) => {
-                Err(__PartialRefToken::FieldsRef(value))
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
+            }
+            __PartialRefToken::Fields(__value__) => ::core::result::Result::Ok(__value__),
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::FieldsRef(__value__))
             }
         }
     }
@@ -1135,27 +1285,115 @@ for __PartialRefToken<
     fn extract_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("FieldsRef")>,
-    ) -> Result<
+    ) -> ::core::result::Result<
         <Self as ExtractField<Symbol!("FieldsRef")>>::Value,
         <Self as ExtractField<Symbol!("FieldsRef")>>::Remainder,
     > {
         match self {
-            __PartialRefToken::Value(value) => Err(__PartialRefToken::Value(value)),
-            __PartialRefToken::Remainder(value) => {
-                Err(__PartialRefToken::Remainder(value))
+            __PartialRefToken::Value(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Value(__value__))
             }
-            __PartialRefToken::Extractor(value) => {
-                Err(__PartialRefToken::Extractor(value))
+            __PartialRefToken::Remainder(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Remainder(__value__))
             }
-            __PartialRefToken::ExtractorRef(value) => {
-                Err(__PartialRefToken::ExtractorRef(value))
+            __PartialRefToken::Extractor(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Extractor(__value__))
             }
-            __PartialRefToken::ExtractorMut(value) => {
-                Err(__PartialRefToken::ExtractorMut(value))
+            __PartialRefToken::ExtractorRef(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorRef(__value__))
             }
-            __PartialRefToken::Fields(value) => Err(__PartialRefToken::Fields(value)),
-            __PartialRefToken::FieldsRef(value) => Ok(value),
+            __PartialRefToken::ExtractorMut(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::ExtractorMut(__value__))
+            }
+            __PartialRefToken::Fields(__value__) => {
+                ::core::result::Result::Err(__PartialRefToken::Fields(__value__))
+            }
+            __PartialRefToken::FieldsRef(__value__) => {
+                ::core::result::Result::Ok(__value__)
+            }
         }
     }
 }
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, __F5__, __F6__> {
+    type Delegate = Token;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialToken<__F0__, __F1__, __F2__, __F3__, __F4__, __F5__, __F6__>
+where
+    Token: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+> DelegateComponent<__Component__>
+for __PartialRefToken<
+    '__a__,
+    __R__,
+    __F0__,
+    __F1__,
+    __F2__,
+    __F3__,
+    __F4__,
+    __F5__,
+    __F6__,
+> {
+    type Delegate = Token;
+}
+impl<
+    '__a__,
+    __R__: MapTypeRef,
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __F3__: MapType,
+    __F4__: MapType,
+    __F5__: MapType,
+    __F6__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialRefToken<
+    '__a__,
+    __R__,
+    __F0__,
+    __F1__,
+    __F2__,
+    __F3__,
+    __F4__,
+    __F5__,
+    __F6__,
+>
+where
+    Token: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {}

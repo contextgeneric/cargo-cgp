@@ -7,7 +7,7 @@
 //! undeclared trait on the context (compare
 //! [`undeclared_uses_trait_in_cgp_impl`](undeclared_uses_trait_in_cgp_impl.rs)), but the fix is a
 //! bound on `Value`, which `#[uses(…)]` cannot express, since it bounds the context. So
-//! `detect::detect_undeclared_trait` requires the failing call's receiver to be the impl's generic
+//! `classify_undeclared_trait` requires the failing call's receiver to be the impl's generic
 //! context, and this error passes through as rustc wrote it. A `[CGP-E030]` here would be a
 //! regression that hands the reader a wrong fix.
 //!
@@ -23,7 +23,7 @@ trait Describe {
 }
 impl<__Context__> Describe for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn describe(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(
@@ -40,7 +40,7 @@ where
     __Context__: Reporter<__Context__, Value>,
 {
     fn report(&self, value: &Value) -> String {
-        __Context__::report(self, value)
+        <__Context__ as Reporter<__Context__, Value>>::report(self, value)
     }
 }
 ///Provider trait for [`CanReport`]. A provider imports this trait's component key, [`ReporterComponent`], beside it.
@@ -59,9 +59,9 @@ where
     >>::Delegate: Reporter<__Context__, Value>,
 {
     fn report(__context__: &__Context__, value: &Value) -> String {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReporterComponent,
-        >>::Delegate::report(__context__, value)
+        >>::Delegate as Reporter<__Context__, Value>>::report(__context__, value)
     }
 }
 ///Component marker for [`CanReport`].
@@ -71,7 +71,7 @@ where
     __Context__: CanReport<Value>,
 {
     fn report(__context__: &__Context__, value: &Value) -> String {
-        __Context__::report(__context__, value)
+        <__Context__ as CanReport<Value>>::report(__context__, value)
     }
 }
 impl<__Context__, Value> IsProviderFor<ReporterComponent, __Context__, (Value)>
@@ -89,9 +89,9 @@ where
     >>::Delegate: Reporter<__Context__, Value>,
 {
     fn report(__context__: &__Context__, value: &Value) -> String {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@Value)>>::Output,
-        >>::Delegate::report(__context__, value)
+        >>::Delegate as Reporter<__Context__, Value>>::report(__context__, value)
     }
 }
 impl<

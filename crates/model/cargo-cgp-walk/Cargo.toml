@@ -1,0 +1,24 @@
+[package]
+name         = "cargo-cgp-walk"
+description  = "The search from an unmet requirement down to its causes, over traits that a test can answer, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-cause = { workspace = true }
+cargo-cgp-claim = { workspace = true }
+cargo-cgp-facts = { workspace = true }
+cargo-cgp-leaf-case = { workspace = true }
+cargo-cgp-partial = { workspace = true }
+cargo-cgp-wiring-overflow = { workspace = true }
+cgp = { workspace = true }
+
+[lints]
+workspace = true

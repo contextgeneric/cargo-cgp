@@ -1,0 +1,13 @@
+error[E0119]: [CGP-E023] `#[cgp_auto_dispatch]` implements `HasArea` for every extensible type, so the impl for `Nil` overlaps it
+  --> src/main.rs:32:11
+   |
+32 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Nil`
+...
+36 | impl HasArea for Nil {
+   | -------------------- first implementation here
+   |
+   = note: `Nil` belongs to another crate, which may make it an extensible type in a later version
+   = help: give each fieldless variant a local payload struct, and implement `HasArea` for that struct, or dispatch the enum with `#[derive_dispatch]`
+
+For more information about this error, try `rustc --explain E0119`.

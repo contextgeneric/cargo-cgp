@@ -1,0 +1,25 @@
+error[E0277]: the trait bound `Login: HasField<Symbol!("user")>` is not satisfied
+  --> src/main.rs:80:13
+   |
+80 |             Login,
+   |             ^^^^^ unsatisfied trait bound
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Login>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@RequestHandlerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `RequestHandler<Login>` with context `App` for provider `HandleForOwner`
+                 └─ [CGP-E117] the trait bound `Login: HasOwner` is not satisfied
+
+error[E0277]: the trait bound `u64: AsRef<str>` is not satisfied
+  --> src/main.rs:81:13
+   |
+81 |             Logout,
+   |             ^^^^^^ the trait `AsRef<str>` is not implemented for `u64`
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanHandle<Logout>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@RequestHandlerComponent` in `App`
+               └─ [CGP-E102] provider trait impl `RequestHandler<Logout>` with context `App` for provider `HandleWithHello`
+                 └─ [CGP-E117] the trait bound `Logout: Hello` is not satisfied
+
+For more information about this error, try `rustc --explain E0277`.

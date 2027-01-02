@@ -1,0 +1,24 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:26:5
+   |
+26 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: [CGP-E001] the consumer trait `CanDraw<Shape>` is not implemented for context `App`: 2 root causes
+  --> src/main.rs:65:9
+   |
+65 |         DrawerComponent: Shape,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `Shape` does not implement `HasFields`
+             - [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanDraw<Shape>` for context `App`
+             └─ [CGP-E102] provider trait impl `Drawer<Shape>` with context `App` for provider `DrawWithName`
+               ├─ [CGP-E123] `Shape` does not implement `HasFields`
+               └─ [CGP-E110] missing field `name` on `App`
+   = help: add `#[derive(HasFields)]` to `Shape`
+   = help: add the field `name` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

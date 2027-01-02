@@ -1,0 +1,76 @@
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:22:28
+   |
+22 |     fn scale(&self, value: Scalr) -> Scalr;
+   |                            ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+22 |     fn scale(&self, value: Scalar) -> Scalr;
+   |                                +
+help: maybe you meant this associated type
+   |
+22 |     fn scale(&self, value: Scalar) -> Scalr;
+   |                                +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:22:38
+   |
+22 |     fn scale(&self, value: Scalr) -> Scalr;
+   |                                      ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+22 |     fn scale(&self, value: Scalr) -> Scalar;
+   |                                          +
+help: maybe you meant this associated type
+   |
+22 |     fn scale(&self, value: Scalr) -> Scalar;
+   |                                          +
+
+error[E0576]: cannot find associated type `Scalr` in trait `HasScalarType`
+  --> src/main.rs:28:25
+   |
+28 |     fn scale(&self) -> &Scalr;
+   |                         ^^^^^ not found in `HasScalarType`
+   |
+note: similarly named associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+note: associated type `Scalar` defined here
+  --> src/main.rs:16:5
+   |
+16 |     type Scalar;
+   |     ^^^^^^^^^^^^
+help: an associated type with a similar name exists
+   |
+28 |     fn scale(&self) -> &Scalar;
+   |                             +
+help: maybe you meant this associated type
+   |
+28 |     fn scale(&self) -> &Scalar;
+   |                             +
+
+For more information about this error, try `rustc --explain E0576`.

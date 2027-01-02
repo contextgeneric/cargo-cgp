@@ -1,0 +1,62 @@
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:40:9
+   |
+40 |         CanCalculateArea<u32>: GreetHello,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+40 |         dyn CanCalculateArea<u32>: GreetHello,
+   |         +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:41:9
+   |
+41 |         Greeter: GreetHello,
+   |         ^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+41 |         dyn Greeter: GreetHello,
+   |         +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:42:9
+   |
+42 |         Wave: GreetHello,
+   |         ^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+42 |         dyn Wave: GreetHello,
+   |         +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:43:27
+   |
+43 |         GreeterComponent: CanGreet,
+   |                           ^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+43 |         GreeterComponent: dyn CanGreet,
+   |                           +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:44:14
+   |
+44 |         @app.CanGreet: GreetHello,
+   |              ^^^^^^^^
+   |
+help: you can add the `dyn` keyword if you want a trait object
+   |
+44 |         @app.dyn CanGreet: GreetHello,
+   |              +++
+
+error[E0782]: expected a type, found a trait
+  --> src/main.rs:43:27
+   |
+43 |         GreeterComponent: CanGreet,
+   |                           ^^^^^^^^
+
+For more information about this error, try `rustc --explain E0782`.

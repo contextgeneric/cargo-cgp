@@ -1,0 +1,65 @@
+error[E0425]: cannot find type `CanCalculateAreaComponent` in this scope
+  --> src/main.rs:20:6
+   |
+20 | impl CanCalculateArea {
+   |      ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `AreaCalculatorComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(AreaCalculator)]
+   |                 ^^^^^^^^^^^^^^
+help: a struct with a similar name exists
+   |
+20 - impl CanCalculateArea {
+20 + impl AreaCalculatorComponent {
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:20:6
+   |
+19 |   #[cgp_impl(new UnitArea)]
+   |  __________________________-
+20 | | impl CanCalculateArea {
+   | |      ^^^^^^^^^^^^^^^-
+   | |______|______________|
+   |        |              help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:15:11
+   |
+15 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+
+error[E0186]: method `area` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:21:5
+   |
+16 |     fn area(&self) -> f64;
+   |     ---------------------- `&self` used in trait
+...
+21 |     fn area(&self) -> f64 {
+   |     ^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_impl(new UnitArea)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `UnitArea` type and use it in the type definition
+   |
+19 | #[cgp_impl(new UnitArea<__Context__>)]
+   |                        +++++++++++++
+
+error[E0308]: mismatched types
+  --> src/main.rs:22:25
+   |
+22 |         let side: f64 = "one";
+   |                   ---   ^^^^^ expected `f64`, found `&str`
+   |                   |
+   |                   expected due to this
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0308, E0425.
+For more information about an error, try `rustc --explain E0107`.

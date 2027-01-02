@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E083] the log field `user` has the abstract type `User`, which `greet_user` does not bound by `LogValue`
+  --> src/main.rs:25:13
+   |
+25 |     log_info!(user = user; "greeting");
+   |             ^
+   |
+   = help: bound it, as `#[uses(HasUserType<User: LogValue>)]` with `use cgp::core::log::LogValue;`, or as `#[uses(HasUserType<User: core::fmt::Debug>)]` and log it as `?user`
+
+For more information about this error, try `rustc --explain E0277`.

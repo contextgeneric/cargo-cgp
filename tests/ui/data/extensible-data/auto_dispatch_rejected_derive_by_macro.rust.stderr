@@ -1,0 +1,67 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:34:13
+   |
+29 |   macro_rules! shapes {
+...
+34 |               Rect { width: f64, height: f64 },
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+39 | / shapes!(
+40 | |     #[derive(CgpData)]
+41 | |     Shape
+42 | | );
+   | |_- in this macro invocation
+
+error[E0599]: no method named `area` found for enum `Shape` in the current scope
+  --> src/main.rs:46:35
+   |
+32 | /         pub enum $name {
+33 | |             Circle(Circle),
+34 | |             Rect { width: f64, height: f64 },
+35 | |         }
+   | |_________- method `area` not found for this enum
+...
+46 |       let _ = Shape::Circle(Circle).area();
+   |                                     ^^^^ method not found in `Shape`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+error[E0599]: no method named `area` found for enum `Tile` in the current scope
+  --> src/main.rs:47:34
+   |
+32 | /         pub enum $name {
+33 | |             Circle(Circle),
+34 | |             Rect { width: f64, height: f64 },
+35 | |         }
+   | |_________- method `area` not found for this enum
+...
+47 |       let _ = Tile::Circle(Circle).area();
+   |                                    ^^^^ method not found in `Tile`
+   |
+note: the method `area` exists on the type `Circle`
+  --> src/main.rs:17:5
+   |
+17 |     fn area(&self) -> f64;
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `HasArea` defines an item `area`, perhaps you need to implement it
+  --> src/main.rs:16:1
+   |
+16 | pub trait HasArea {
+   | ^^^^^^^^^^^^^^^^^
+17 |     fn area(&self) -> f64;
+   |
+
+For more information about this error, try `rustc --explain E0599`.

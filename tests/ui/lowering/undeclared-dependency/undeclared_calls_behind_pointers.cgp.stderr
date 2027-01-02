@@ -1,0 +1,25 @@
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:30:28
+   |
+30 |     Arc::new(self.clone()).greet()
+   |                            ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:35:10
+   |
+35 |     self.greet()
+   |          ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+error[E0599]: [CGP-E030] the trait `CanGreet` is used but not declared as a dependency
+  --> src/main.rs:43:19
+   |
+43 |         (&shared).greet()
+   |                   ^^^^^
+   |
+   = help: declare it as a dependency with `#[uses(CanGreet)]`
+
+For more information about this error, try `rustc --explain E0599`.

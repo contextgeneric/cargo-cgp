@@ -1,0 +1,19 @@
+error[E0119]: conflicting implementations of trait `Repeated<_>`
+  --> src/main.rs:48:13
+   |
+44 |             Key: Value,
+   |             --- first implementation here
+...
+48 |             Key: Value,
+   |             ^^^ conflicting implementation
+
+error[E0119]: conflicting implementations of trait `Merged<_>`
+  --> src/main.rs:61:13
+   |
+57 |             Key: Value,
+   |             --- first implementation here
+...
+61 |             Key: Value,
+   |             ^^^ conflicting implementation
+
+For more information about this error, try `rustc --explain E0119`.

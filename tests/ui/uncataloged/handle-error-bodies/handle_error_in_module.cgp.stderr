@@ -1,0 +1,26 @@
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise` does not declare
+  --> src/main.rs:18:28
+   |
+18 |         raw.parse::<u16>().raise_error()
+   |                            ^^^^^^^^^^^
+   |
+   = help: list the type in the attribute, as `#[handle_error(ParseIntError)]`, or name it at the call, as `.raise_error::<ParseIntError>()`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `ParseIntError`
+  --> src/main.rs:22:27
+   |
+22 |         raw.parse::<u16>().wrap_error("port")
+   |                           ^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error::<ParseIntError>(…)`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `ParseIntError` into the context's abstract `Error`
+  --> src/main.rs:26:30
+   |
+26 |         Ok(raw.parse::<u16>()?)
+   |                              ^
+   |
+   = help: raise it with `.raise_error::<ParseIntError>()?`, a magic method of `#[handle_error]`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.

@@ -6,8 +6,10 @@ pub mod options;
 pub mod resugar;
 pub mod select;
 pub mod source;
+pub mod unknown_syntax;
 
 pub use options::ExpandOptions;
 pub use resugar::resugar_file;
 pub use select::{ItemPath, select_items};
 pub use source::resugar_expanded_source;
+pub use unknown_syntax::{KnownSource, parse_known};

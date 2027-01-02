@@ -43,13 +43,19 @@ impl HasFieldsRef for Host {
         Self: '__a;
 }
 impl FromFields for Host {
-    fn from_fields(Cons(host, Nil): Self::Fields) -> Self {
-        Self { host: host.value }
+    fn from_fields(Cons(__field_0__, Nil): Self::Fields) -> Self {
+        Self { host: __field_0__.value }
     }
 }
 impl ToFields for Host {
     fn to_fields(self) -> Self::Fields {
-        Cons(::core::convert::Into::into(self.host), Nil)
+        Cons(
+            Field {
+                value: self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 impl ToFieldsRef for Host {
@@ -57,7 +63,13 @@ impl ToFieldsRef for Host {
     where
         Self: '__a,
     {
-        Cons(::core::convert::Into::into(&self.host), Nil)
+        Cons(
+            Field {
+                value: &self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Nil,
+        )
     }
 }
 ///The partial builder for [`Host`].
@@ -92,9 +104,9 @@ for __PartialHost<__M1__> {
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("host")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
-        (self.host, __PartialHost { host: value })
+        (self.host, __PartialHost { host: __value__ })
     }
 }
 impl HasField<Symbol!("host")> for __PartialHost<IsPresent> {
@@ -106,6 +118,19 @@ impl HasField<Symbol!("host")> for __PartialHost<IsPresent> {
         &self.host
     }
 }
+impl<__F0__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialHost<__F0__> {
+    type Delegate = Host;
+}
+impl<
+    __F0__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__> for __PartialHost<__F0__>
+where
+    Host: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct Server {
     pub host: String,
     pub port: Port,
@@ -153,18 +178,27 @@ impl HasFieldsRef for Server {
         Self: '__a;
 }
 impl FromFields for Server {
-    fn from_fields(Cons(host, Cons(port, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            host: host.value,
-            port: port.value,
+            host: __field_0__.value,
+            port: __field_1__.value,
         }
     }
 }
 impl ToFields for Server {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.host),
-            Cons(::core::convert::Into::into(self.port), Nil),
+            Field {
+                value: self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -174,8 +208,17 @@ impl ToFieldsRef for Server {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.host),
-            Cons(::core::convert::Into::into(&self.port), Nil),
+            Field {
+                value: &self.host,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.port,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -224,12 +267,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("host")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.host,
             __PartialServer {
-                host: value,
+                host: __value__,
                 port: self.port,
             },
         )
@@ -246,13 +289,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("port")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.port,
             __PartialServer {
                 host: self.host,
-                port: value,
+                port: __value__,
             },
         )
     }
@@ -275,6 +318,21 @@ impl<__F0__: MapType> HasField<Symbol!("port")> for __PartialServer<__F0__, IsPr
         &self.port
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialServer<__F0__, __F1__> {
+    type Delegate = Server;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialServer<__F0__, __F1__>
+where
+    Server: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Server::build_with_default(Host { host: "h".into() });
 }

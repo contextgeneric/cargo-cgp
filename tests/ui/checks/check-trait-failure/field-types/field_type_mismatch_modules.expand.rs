@@ -15,8 +15,8 @@
 //! The sibling of [`same_name_components`](../resolution/same_name_components.rs), which proves the *component*
 //! name map is full-path keyed; this proves the *struct* field query is `DefId`-anchored.
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md (field-type
-//! mismatch, and its `DefId`-anchored struct query).
+//! See cgp-knowledge-base/cargo-cgp/implementation/causes/fields.md (a field of
+//! another type).
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -32,7 +32,7 @@ pub mod shape_a {
         __Context__: AreaCalculatorA<__Context__>,
     {
         fn area(&self) -> f64 {
-            __Context__::area(self)
+            <__Context__ as AreaCalculatorA<__Context__>>::area(self)
         }
     }
     ///Provider trait for [`CanCalculateAreaA`]. A provider imports this trait's component key, [`AreaCalculatorAComponent`], beside it.
@@ -50,9 +50,9 @@ pub mod shape_a {
         >>::Delegate: AreaCalculatorA<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorAComponent,
-            >>::Delegate::area(__context__)
+            >>::Delegate as AreaCalculatorA<__Context__>>::area(__context__)
         }
     }
     ///Component marker for [`CanCalculateAreaA`].
@@ -62,7 +62,7 @@ pub mod shape_a {
         __Context__: CanCalculateAreaA,
     {
         fn area(__context__: &__Context__) -> f64 {
-            __Context__::area(__context__)
+            <__Context__ as CanCalculateAreaA>::area(__context__)
         }
     }
     impl<__Context__> IsProviderFor<AreaCalculatorAComponent, __Context__, ()>
@@ -79,7 +79,9 @@ pub mod shape_a {
         >>::Delegate: AreaCalculatorA<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as AreaCalculatorA<__Context__>>::area(__context__)
         }
     }
     impl<
@@ -105,7 +107,7 @@ pub mod shape_a {
         __Context__: HasField<Symbol!("height"), Value = f64>,
     {
         fn width(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width")>,
@@ -113,7 +115,7 @@ pub mod shape_a {
             )
         }
         fn height(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("height")>,
@@ -200,7 +202,7 @@ pub mod shape_b {
         __Context__: AreaCalculatorB<__Context__>,
     {
         fn area(&self) -> f64 {
-            __Context__::area(self)
+            <__Context__ as AreaCalculatorB<__Context__>>::area(self)
         }
     }
     ///Provider trait for [`CanCalculateAreaB`]. A provider imports this trait's component key, [`AreaCalculatorBComponent`], beside it.
@@ -218,9 +220,9 @@ pub mod shape_b {
         >>::Delegate: AreaCalculatorB<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorBComponent,
-            >>::Delegate::area(__context__)
+            >>::Delegate as AreaCalculatorB<__Context__>>::area(__context__)
         }
     }
     ///Component marker for [`CanCalculateAreaB`].
@@ -230,7 +232,7 @@ pub mod shape_b {
         __Context__: CanCalculateAreaB,
     {
         fn area(__context__: &__Context__) -> f64 {
-            __Context__::area(__context__)
+            <__Context__ as CanCalculateAreaB>::area(__context__)
         }
     }
     impl<__Context__> IsProviderFor<AreaCalculatorBComponent, __Context__, ()>
@@ -247,7 +249,9 @@ pub mod shape_b {
         >>::Delegate: AreaCalculatorB<__Context__>,
     {
         fn area(__context__: &__Context__) -> f64 {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as AreaCalculatorB<__Context__>>::area(__context__)
         }
     }
     impl<
@@ -273,7 +277,7 @@ pub mod shape_b {
         __Context__: HasField<Symbol!("height"), Value = f64>,
     {
         fn width(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("width")>,
@@ -281,7 +285,7 @@ pub mod shape_b {
             )
         }
         fn height(&self) -> f64 {
-            ::core::clone::Clone::clone(
+            copy_value(
                 HasField::get_field(
                     self,
                     ::core::marker::PhantomData::<Symbol!("height")>,

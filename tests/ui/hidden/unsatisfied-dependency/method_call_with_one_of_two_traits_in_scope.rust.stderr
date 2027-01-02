@@ -1,0 +1,16 @@
+error[E0599]: no method named `greet` found for struct `App` in the current scope
+  --> src/main.rs:54:20
+   |
+41 | pub struct App {
+   | -------------- method `greet` not found for this struct
+...
+54 |     App { age: 1 }.greet();
+   |                    ^^^^^ method not found in `App`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following traits define an item `greet`, perhaps you need to implement one of them:
+           candidate #1: `CanGreet`
+           candidate #2: `Greet`
+           candidate #3: `Greeter`
+
+For more information about this error, try `rustc --explain E0599`.

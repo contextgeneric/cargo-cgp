@@ -1,0 +1,174 @@
+//! Tests for the two stages: their gates and what they make of the decisions, over a diagnostic and
+//! a fact context of the test's own.
+
+use std::cell::Cell;
+
+use cargo_cgp_claim::{Claim, FirstTake};
+use cargo_cgp_facts::SpanTypeProviderComponent;
+use cargo_cgp_module_types::{
+    AliasUse, HelpModuleTypeNotOpen, HelpModuleTypeWithoutContext, ModuleAlias, ModuleTypeNotOpen,
+    ModuleTypeNotOpenStage, ModuleTypeWithoutContext, ModuleTypeWithoutContextStage,
+    PlanModuleTypeNotOpen, PlanModuleTypeWithoutContext,
+};
+use cargo_cgp_plan::{ClassHelperComponent, ClassPlannerComponent, SpanPolicy};
+use cargo_cgp_stage::{
+    CanRunStage as _, DiagnosticReaderComponent, DiagnosticTypeProviderComponent, FactCxBuilder,
+    FactCxBuilderComponent, MessageSearcherComponent, NoteReaderComponent, StageComponent,
+};
+use cargo_cgp_stage_testing::{ReadTestDiag, TestDiag};
+use cgp::prelude::*;
+
+use crate::module_types::program_cx::{ProgramCx, contexts, shapes_and_tags};
+
+/// A context that runs the stages over one program, and counts the fact contexts that it builds.
+#[derive(HasField)]
+struct TestEmitter {
+    program: ProgramCx,
+    built: Cell<usize>,
+}
+
+/// Gives the program of the emitter, over a handle that stands for the compiler's.
+#[cgp_impl(new CountProgramCx)]
+impl<'a> FactCxBuilder<'a, ()> for TestEmitter {
+    type FactCx = ProgramCx;
+
+    fn fact_cx(&'a self, _handle: ()) -> ProgramCx {
+        self.built.set(self.built.get() + 1);
+        self.program.clone()
+    }
+}
+
+delegate_components! {
+    TestEmitter {
+        open { ClassHelperComponent, ClassPlannerComponent };
+
+        DiagnosticTypeProviderComponent: UseType<TestDiag<&'static str>>,
+        SpanTypeProviderComponent: UseType<&'static str>,
+        [DiagnosticReaderComponent, MessageSearcherComponent, NoteReaderComponent]: ReadTestDiag,
+        FactCxBuilderComponent: CountProgramCx,
+        StageComponent: FirstTake<Product![ModuleTypeNotOpenStage, ModuleTypeWithoutContextStage]>,
+        @ClassPlannerComponent.ModuleTypeNotOpen: PlanModuleTypeNotOpen,
+        @ClassHelperComponent.ModuleTypeNotOpen: HelpModuleTypeNotOpen,
+        @ClassPlannerComponent.ModuleTypeWithoutContext: PlanModuleTypeWithoutContext,
+        @ClassHelperComponent.ModuleTypeWithoutContext: HelpModuleTypeWithoutContext,
+    }
+}
+
+/// The place that names the alias of `Slot`.
+const SLOT: &str = "Slot in the body";
+
+/// An emitter over a program with a module of shapes, and one path to the alias of `Slot`.
+fn emitter() -> TestEmitter {
+    let slot = ModuleAlias {
+        name: "Slot".to_owned(),
+        params_after_context: 0,
+    };
+    let used = AliasUse::<ProgramCx> {
+        alias: "Slot",
+        written: "Slot".to_owned(),
+        impl_did: None,
+        contexts_around: vec!["App".to_owned()],
+        macro_call: None,
+    };
+    TestEmitter {
+        program: ProgramCx {
+            definition_contexts: contexts(Some("__Context__"), &[]),
+            module_types: shapes_and_tags(),
+            aliases: vec![("Slot", slot)],
+            uses: vec![(SLOT, used)],
+        },
+        built: Cell::new(0),
+    }
+}
+
+/// A note that comes before the one that a stage reads.
+const DEFINED_HERE: &str = "method defined here";
+
+/// The error on a `Label` that is not open.
+fn not_open() -> TestDiag<&'static str> {
+    TestDiag {
+        code: Some(308),
+        labels: vec!["expected associated type, found `shapes_types::Label<_>`"],
+        notes: vec![
+            DEFINED_HERE,
+            "expected associated type `<__Context__ as shapes::HasShapeTypes>::Label`\n              \
+           found enum `shapes::shapes_types::Label<<__Context__ as HasName>::Name>`",
+        ],
+        caret: Some("shape.label"),
+        ..TestDiag::default()
+    }
+}
+
+/// The error on a `Slot` without its context.
+fn without_context() -> TestDiag<&'static str> {
+    TestDiag {
+        code: Some(284),
+        labels: vec![
+            "cannot infer type for type parameter `Context` declared on the type alias `Slot`",
+        ],
+        notes: vec![DEFINED_HERE, "cannot satisfy `<_ as HasUnit>::Unit == _`"],
+        caret: Some(SLOT),
+        ..TestDiag::default()
+    }
+}
+
+// Property: each error is reshaped at its caret, with its own code.
+// Relies on: the decisions' tests in `not_open_decision.rs` and `without_context_decision.rs`.
+#[test]
+fn each_mistake_is_reshaped() {
+    for (diag, header) in [
+        (
+            not_open(),
+            "[CGP-E073] the module type `Label` of `HasShapeTypes` is not open here",
+        ),
+        (
+            without_context(),
+            "[CGP-E074] the context of the module type `Slot` cannot be inferred",
+        ),
+    ] {
+        let Some(Claim::Take(reshape)) = emitter().run_stage(Some(()), &diag) else {
+            panic!("a stage takes {diag:?}");
+        };
+        assert_eq!(reshape.plan.header, header);
+        assert_eq!(reshape.span, SpanPolicy::Primary);
+    }
+}
+
+// Property: a diagnostic without the code, the text, a caret, or a handle is left, and no fact is
+//   asked about it.
+// Concern: every ordinary mismatch is an `E0308`, and the types of the modules are listed from
+//   every trait of every crate.
+// Handled: the stage builds the fact context only for a note with an associated type.
+#[test]
+fn a_failure_outside_the_gates_asks_no_fact() {
+    let mut ordinary = not_open();
+    ordinary.notes = vec![DEFINED_HERE, "expected `u8`\n   found `u16`"];
+    let mut no_types = not_open();
+    no_types.notes = vec![DEFINED_HERE, "arguments to this method are incorrect"];
+    let mut other_code = not_open();
+    other_code.code = Some(271);
+    let mut no_code = not_open();
+    no_code.code = None;
+    let mut not_open_nowhere = not_open();
+    not_open_nowhere.caret = None;
+    let mut other_param = without_context();
+    other_param.labels =
+        vec!["cannot infer type for type parameter `T` declared on the type alias `Tag`"];
+    let mut no_caret = without_context();
+    no_caret.caret = None;
+    for (handle, diag) in [
+        (None, not_open()),
+        (None, without_context()),
+        (Some(()), ordinary),
+        (Some(()), no_types),
+        (Some(()), other_code),
+        (Some(()), no_code),
+        (Some(()), not_open_nowhere),
+        (Some(()), other_param),
+        (Some(()), no_caret),
+    ] {
+        let mut emitter = emitter();
+        assert!(emitter.run_stage(handle, &diag).is_none(), "{diag:?}");
+        assert_eq!(emitter.built.get(), 0, "{diag:?}");
+    }
+}

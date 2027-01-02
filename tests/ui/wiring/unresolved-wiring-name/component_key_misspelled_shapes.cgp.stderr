@@ -1,0 +1,42 @@
+error[E0425]: [CGP-E042] the wiring key `GreeterComponet` names no component
+  --> src/main.rs:46:9
+   |
+46 |         GreeterComponet: parts::GreetHello,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: a component with a similar name exists: `GreeterComponent`
+
+error[E0425]: [CGP-E042] the wiring key `WelcomerComponet` names no component
+  --> src/main.rs:54:17
+   |
+50 | macro_rules! wire_welcome {
+...
+54 |                 WelcomerComponet: WelcomeAll,
+   |                 ^^^^^^^^^^^^^^^^
+...
+62 | wire_welcome!(Robot);
+   | -------------------- in this macro invocation
+   |
+   = help: a component with a similar name exists: `WelcomerComponent`
+
+error[E0425]: cannot find type `WelcomeComponent` in this scope
+  --> src/main.rs:68:9
+   |
+68 |         WelcomeComponent: WelcomeAll,
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `WelcomerComponent` defined here
+  --> src/main.rs:32:17
+   |
+32 | #[cgp_component(Welcomer)]
+   |                 ^^^^^^^^
+help: a struct with a similar name exists
+   |
+68 |         WelcomerComponent: WelcomeAll,
+   |                +
+help: consider importing this struct
+   |
+14 + use crate::parts::WelcomeComponent;
+   |
+
+For more information about this error, try `rustc --explain E0425`.

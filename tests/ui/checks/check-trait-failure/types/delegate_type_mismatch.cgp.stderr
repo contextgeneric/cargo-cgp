@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
+  --> src/main.rs:84:9
+   |
+84 |         GreeterComponent,
+   |         ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetPolitely`
+               └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `App` is `NameBob`, but `NameAda` is required
+
+error[E0271]: [CGP-E005] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
+  --> src/main.rs:85:9
+   |
+85 |         SignerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanSign` for context `App`
+             └─ [CGP-E102] provider trait impl `Signer` with context `App` for provider `SignWith<Polite>`
+               └─ [CGP-E116] associated type `Delegate` of `DelegateComponent` on `SignWith<Polite>` is `NameBob`, but `NameAda` is required
+
+For more information about this error, try `rustc --explain E0271`.

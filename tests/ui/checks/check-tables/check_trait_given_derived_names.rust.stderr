@@ -1,0 +1,25 @@
+error[E0428]: the name `__Check` is defined multiple times
+  --> src/main.rs:47:5
+   |
+39 |     check_components! {
+   |     ----------------- previous definition of the trait `__Check` here
+...
+47 |     check_components! {
+   |     ^^^^^^^^^^^^^^^^^ `__Check` redefined here
+   |
+   = note: `__Check` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0428]: the name `__CanUseShop` is defined multiple times
+  --> src/main.rs:68:5
+   |
+60 |     check_components! {
+   |     ----------------- previous definition of the trait `__CanUseShop` here
+...
+68 |     delegate_and_check_components! {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `__CanUseShop` redefined here
+   |
+   = note: `__CanUseShop` must be defined only once in the type namespace of this module
+   = note: this error originates in the macro `delegate_and_check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0428`.

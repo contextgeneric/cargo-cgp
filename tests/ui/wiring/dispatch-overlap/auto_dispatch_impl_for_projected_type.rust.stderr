@@ -1,0 +1,22 @@
+error[E0119]: conflicting implementations of trait `HasArea` for type `Shape`
+  --> src/main.rs:16:11
+   |
+16 | pub trait HasArea {
+   |           ^^^^^^^ conflicting implementation for `Shape`
+...
+45 | impl HasArea for <App as HasShapeType>::Shape {
+   | --------------------------------------------- first implementation here
+
+error[E0119]: conflicting implementations of trait `HasSize` for type `String`
+  --> src/main.rs:52:11
+   |
+52 | pub trait HasSize {
+   |           ^^^^^^^ conflicting implementation for `String`
+...
+56 | impl HasSize for <App as HasShapeType>::Label {
+   | --------------------------------------------- first implementation here
+   |
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasFields` for type `std::string::String` in future versions
+   = note: upstream crates may add a new impl of trait `cgp::macro_prelude::HasExtractorRef` for type `std::string::String` in future versions
+
+For more information about this error, try `rustc --explain E0119`.

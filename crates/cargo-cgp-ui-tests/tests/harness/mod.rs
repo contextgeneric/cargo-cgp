@@ -1,4 +1,4 @@
-pub mod aux;
+pub mod auxiliary;
 pub mod baseline;
 pub mod capture;
 pub mod cgp_code;

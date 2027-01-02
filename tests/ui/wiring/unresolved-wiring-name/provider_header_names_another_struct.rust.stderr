@@ -1,0 +1,40 @@
+error[E0107]: missing generics for struct `AreaCalculatorComponent`
+  --> src/main.rs:31:6
+   |
+31 | impl AreaCalculator<Square> {
+   |      ^^^^^^^^^^^^^^ expected 1 generic argument
+   |
+note: struct defined here, with 1 generic parameter: `Unit`
+  --> src/main.rs:24:12
+   |
+24 | pub struct AreaCalculatorComponent<Unit>(pub PhantomData<Unit>);
+   |            ^^^^^^^^^^^^^^^^^^^^^^^ ----
+help: add missing generic argument
+   |
+30 ~ #[cgp_impl(new SquareArea), Unit]
+31 ~ impl AreaCalculator<Unit><Square> {
+   |
+
+error[E0277]: the trait bound `SquareArea: IsProviderFor<AreaKey<Square>, __Context__, Square>` is not satisfied
+  --> src/main.rs:30:16
+   |
+30 | #[cgp_impl(new SquareArea)]
+   |                ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<AreaKey<Square>, __Context__, Square>` is not implemented for `SquareArea`
+  --> src/main.rs:30:16
+   |
+30 | #[cgp_impl(new SquareArea)]
+   |                ^^^^^^^^^^
+note: required by a bound in `AreaCalculator`
+  --> src/main.rs:16:1
+   |
+16 | / #[cgp_component {
+17 | |     name: AreaKey<Shape>,
+18 | |     provider: AreaCalculator,
+19 | | }]
+   | |__^ required by this bound in `AreaCalculator`
+   = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0107, E0277.
+For more information about an error, try `rustc --explain E0107`.

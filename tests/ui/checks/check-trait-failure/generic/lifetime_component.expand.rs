@@ -23,7 +23,7 @@ where
     __Context__: ReferenceGetter<'a, __Context__, T>,
 {
     fn get_reference(&self) -> &'a T {
-        __Context__::get_reference(self)
+        <__Context__ as ReferenceGetter<'a, __Context__, T>>::get_reference(self)
     }
 }
 ///Provider trait for [`HasReference`]. A provider imports this trait's component key, [`ReferenceGetterComponent`], beside it.
@@ -44,9 +44,9 @@ where
     >>::Delegate: ReferenceGetter<'a, __Context__, T>,
 {
     fn get_reference(__context__: &__Context__) -> &'a T {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             ReferenceGetterComponent,
-        >>::Delegate::get_reference(__context__)
+        >>::Delegate as ReferenceGetter<'a, __Context__, T>>::get_reference(__context__)
     }
 }
 ///Component marker for [`HasReference`].
@@ -56,7 +56,7 @@ where
     __Context__: HasReference<'a, T>,
 {
     fn get_reference(__context__: &__Context__) -> &'a T {
-        __Context__::get_reference(__context__)
+        <__Context__ as HasReference<'a, T>>::get_reference(__context__)
     }
 }
 impl<
@@ -82,9 +82,9 @@ where
     >>::Delegate: ReferenceGetter<'a, __Context__, T>,
 {
     fn get_reference(__context__: &__Context__) -> &'a T {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             <__Path__ as ConcatPath<Path!(@T)>>::Output,
-        >>::Delegate::get_reference(__context__)
+        >>::Delegate as ReferenceGetter<'a, __Context__, T>>::get_reference(__context__)
     }
 }
 impl<

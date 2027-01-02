@@ -19,7 +19,7 @@ where
     __Context__: NameGetter<'a, __Context__>,
 {
     fn name(&self, prefix: &'a str) -> &'a str {
-        __Context__::name(self, prefix)
+        <__Context__ as NameGetter<'a, __Context__>>::name(self, prefix)
     }
 }
 ///Provider trait for [`CanGetName`]. A provider imports this trait's component key, [`NameGetterComponent`], beside it.
@@ -38,9 +38,9 @@ where
     >>::Delegate: NameGetter<'a, __Context__>,
 {
     fn name(__context__: &__Context__, prefix: &'a str) -> &'a str {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             NameGetterComponent,
-        >>::Delegate::name(__context__, prefix)
+        >>::Delegate as NameGetter<'a, __Context__>>::name(__context__, prefix)
     }
 }
 ///Component marker for [`CanGetName`].
@@ -50,7 +50,7 @@ where
     __Context__: CanGetName<'a>,
 {
     fn name(__context__: &__Context__, prefix: &'a str) -> &'a str {
-        __Context__::name(__context__, prefix)
+        <__Context__ as CanGetName<'a>>::name(__context__, prefix)
     }
 }
 impl<'a, __Context__> IsProviderFor<NameGetterComponent, __Context__, (Life<'a>)>
@@ -67,9 +67,9 @@ where
     >>::Delegate: NameGetter<'a, __Context__>,
 {
     fn name(__context__: &__Context__, prefix: &'a str) -> &'a str {
-        <__Components__ as DelegateComponent<
+        <<__Components__ as DelegateComponent<
             __Path__,
-        >>::Delegate::name(__context__, prefix)
+        >>::Delegate as NameGetter<'a, __Context__>>::name(__context__, prefix)
     }
 }
 impl<

@@ -8,8 +8,11 @@ error[E0599]: the method `greet` exists for reference `&Context`, but its trait 
 note: the candidate is defined in the trait `Greeter`
   --> src/main.rs:18:5
    |
+17 | pub trait CanGreet {
 18 |     fn greet(&self);
    |     ^^^^^^^^^^^^^^^^
+19 | }
+   |
 note: the following trait bounds were not satisfied:
       `&Context: Greeter<&Context>`
       `Context: Greeter<Context>`

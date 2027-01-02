@@ -1,0 +1,15 @@
+error[E0277]: [CGP-E001] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+  --> src/main.rs:44:9
+   |
+44 |         DrawerComponent: (Thin, Circle),
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanDraw<Thin, Circle>` for context `App`
+             └─ [CGP-E103] redirect lookup to `@DrawerComponent` in `App`
+               └─ [CGP-E113] missing wiring for `@DrawerComponent.Thin.Circle` on `App`
+   = help: a similar key exists in the wiring of `App`: `@DrawerComponent.Circle`
+   = help: wire `@DrawerComponent.Thin.Circle` to a provider in the wiring of `App`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,15 +1,11 @@
 #![feature(prelude_import)]
-//! A per-entry lifetime that only the provider uses: `<'a> GreeterComponent: GreetRef<'a>`. The
-//! entry lowers to an impl whose associated `Delegate` names `'a`, so the lifetime is unconstrained
-//! (E0207).
+//! A per-entry lifetime that only the provider uses: `<'a> GreeterComponent: GreetRef<'a>`.
 //!
-//! The tool leaves rustc's error and its suggestion to add the lifetime to `Person`, which does not
-//! compile. `[CGP-E019]` lists only type and const parameters, since a lifetime the key leaves out is
-//! legal unless an associated type uses it; the shape is an open issue of the class.
+//! The entry lowers to an impl whose associated `Delegate` names `'a`, so rustc rejects the
+//! lifetime as unconstrained, with an `E0207` whose suggestion adds it to `Person`. The tool's
+//! `[CGP-E019]` asks for one lifetime in the entry instead.
 //!
-//! See cgp-knowledge-base/cgp/errors/wiring/unconstrained-generic.md.
-//!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! CGP error class: unconstrained generic (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unconstrained-generic.md).
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -23,7 +19,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn greet(&self) {
-        __Context__::greet(self)
+        <__Context__ as Greeter<__Context__>>::greet(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -39,9 +35,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             GreeterComponent,
-        >>::Delegate::greet(__context__)
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -51,7 +47,7 @@ where
     __Context__: CanGreet,
 {
     fn greet(__context__: &__Context__) {
-        __Context__::greet(__context__)
+        <__Context__ as CanGreet>::greet(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -65,7 +61,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn greet(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::greet(__context__)
     }
 }
 impl<

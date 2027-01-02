@@ -1,0 +1,54 @@
+error[E0277]: [CGP-E070] the header derives the component `GreeterComponent` from the trait name `Greeter`, but the component of `Greeter` is `GreetKey`
+  --> src/main.rs:35:16
+   |
+35 | #[cgp_impl(new GreetWith<T>)]
+   |                ^^^^^^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new GreetWith<T>: GreetKey)]`
+
+error[E0277]: [CGP-E070] the header derives the component `ShowerComponent` from the trait name `Shower`, but the component of `Shower` is `ShowKey`
+  --> src/main.rs:51:16
+   |
+51 | #[cgp_impl(new ShowAny)]
+   |                ^^^^^^^
+   |
+   = help: name the component in the attribute: `#[cgp_impl(new ShowAny: ShowKey)]`
+
+error[E0277]: [CGP-E001] missing field `name` on `App`
+  --> src/main.rs:75:9
+   |
+75 |         GreetKey,
+   |         ^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetWith<u8>`
+               └─ [CGP-E110] missing field `name` on `App`
+
+error[E0277]: [CGP-E001] the trait bound `String: Copy` is not satisfied
+  --> src/main.rs:76:23
+   |
+76 |         ShowKey: [u8, String],
+   |                       ^^^^^^
+   |
+   = note: root cause: [CGP-E117] the trait bound `String: Copy` is not satisfied
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<String>` for context `App`
+             └─ [CGP-E102] provider trait impl `Shower<String>` with context `App` for provider `ShowAny`
+               └─ [CGP-E117] the trait bound `String: Copy` is not satisfied
+
+error[E0277]: [CGP-E001] missing field `name` on `Shop`
+  --> src/main.rs:81:9
+   |
+81 |         GreetKey,
+   |         ^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `Shop`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `Shop`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetTwice<GreetWith<u8>>`
+               └─ [CGP-E102] provider trait impl `Greeter` with context `Shop` for provider `GreetWith<u8>`
+                 └─ [CGP-E110] missing field `name` on `Shop`
+
+For more information about this error, try `rustc --explain E0277`.

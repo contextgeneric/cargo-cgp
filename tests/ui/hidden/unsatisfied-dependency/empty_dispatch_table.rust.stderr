@@ -45,7 +45,7 @@ help: the trait `Handler<App, Sink, ByteStream>` is not implemented for `App`
               `HandleFetch` implements `Handler<__Context__, Fetch, Input>`
               `Promote<Provider>` implements `Handler<Context, Code, Input>`
               `PromoteAsync<Provider>` implements `Handler<Context, Code, Input>`
-            and 7 others
+            and 8 others
     = note: required for `App` to implement `CanHandle<Sink, ByteStream>`
 note: required for `Call<Sink>` to implement `IsProviderFor<HandlerComponent, App, (Prog, ByteStream)>`
    --> src/main.rs:41:1

@@ -3,8 +3,8 @@
 //!
 //! The provider-call anchor seeds `Add: TryComputer<App, (), (_, _)>` from the call, and the walk
 //! reaches `App: HasErrorType` through `Add` and its `Promote<Add>` promotion:
-//! ``[CGP-E002] missing wiring for `ErrorTypeProviderComponent` on `App` ``, with the wiring
-//! `help`. rustc reports it twice on the call, and the repeat resolves to the same cause and is
+//! `[CGP-E002]` says that the abstract type `Error` is not bound on `App`, with the `help` to bind
+//! it. rustc reports it twice on the call, and the repeat resolves to the same cause and is
 //! dropped.
 //!
 //! The knowledge base's `cgp-knowledge-base/cgp/reference/macros/cgp_computer.md`, *Common

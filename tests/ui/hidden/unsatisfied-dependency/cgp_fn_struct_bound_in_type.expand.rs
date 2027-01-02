@@ -1,14 +1,14 @@
 #![feature(prelude_import)]
-//! A `#[cgp_fn]` trait required by a struct's bound, where the struct is only named in a type, so no
-//! expression carries the context. The root cause is the missing `name` field on `App`.
+//! A `#[cgp_fn]` trait required by a struct's bound, where the struct is only named in a type, so
+//! no expression carries the context. The root cause is the missing `name` field on `App`.
 //!
 //! The anchors read a context from an expression or from a struct definition, and neither names
-//! `App` here, so rustc's diagnostic stays, with its `HasField` clause reworded. It states the cause
-//! truly but leads with the bound.
+//! `App` here, so rustc's diagnostic stays. It says that `App` lacks `GetName`, and never names the
+//! field.
 //!
 //! CGP error class: unsatisfied dependency, hidden (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/hidden/unsatisfied-dependency.md).
 //!
-//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/usability.md
+//! Issue: https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cargo-cgp/issues/hidden-root-cause.md
 extern crate std;
 #[prelude_import]
 use std::prelude::rust_2024::*;
@@ -20,7 +20,7 @@ trait GetName {
 }
 impl<__Context__> GetName for __Context__
 where
-    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str> + 'static>,
+    Self: HasField<Symbol!("name"), Value: ::core::convert::AsRef<str>>,
 {
     fn get_name(&self) -> String {
         let name: &str = ::core::convert::AsRef::as_ref(

@@ -1,0 +1,17 @@
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:26:16
+   |
+26 |         Inner::combine(self, vec![left], &shapes::Circle)
+   |                ^^^^^^^
+   |
+   = help: import it with `#[use_provider(Inner: Combiner<Left, Circle>)]`, with the type the call uses in place of `Left`
+
+error[E0599]: [CGP-E031] the inner provider `Inner` is used but not imported
+  --> src/main.rs:33:16
+   |
+33 |         Inner::combine(self, "text", right)
+   |                ^^^^^^^
+   |
+   = help: import it with `#[use_provider(Inner: Combiner<Left, u8>)]`, with the type the call uses in place of `Left`
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,80 @@
+error[E0277]: the trait bound `Login: HasField<Symbol<4, Chars<..>>>` is not satisfied
+  --> src/main.rs:52:13
+   |
+52 |             Login,
+   |             ^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<4, Chars<..>>>` is not implemented for `Login`
+      but trait `HasField<Symbol<8, Chars<..>>>` is implemented for it
+  --> src/main.rs:33:9
+   |
+33 |     pub password: String,
+   |         ^^^^^^^^
+note: required for `Login` to implement `HasUser`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+15 | pub trait HasUser {
+   |           ^^^^^^^
+note: required for `HandleForUser` to implement `IsProviderFor<RequestHandlerComponent, App, Login>`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new HandleForUser)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | impl<Request: HasUser> RequestHandler<Request> {
+   |               ------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<RequestHandlerComponent, Login>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         RequestHandlerComponent: [
+52 | |             Login,
+...  |
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0271]: type mismatch resolving `<Logout as HasField<Symbol<4, Chars<..>>>>::Value == String`
+  --> src/main.rs:53:13
+   |
+53 |             Logout,
+   |             ^^^^^^ type mismatch resolving `<Logout as HasField<Symbol<4, Chars<..>>>>::Value == String`
+   |
+note: expected this to be `String`
+  --> src/main.rs:38:15
+   |
+38 |     pub user: u64,
+   |               ^^^
+note: required for `Logout` to implement `HasUser`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_auto_getter]
+   | ^^^^^^^^^^^^^^^^^^
+15 | pub trait HasUser {
+   |           ^^^^^^^
+   = note: associated types for the current `impl` cannot be restricted in `where` clauses
+note: required for `HandleForUser` to implement `IsProviderFor<RequestHandlerComponent, App, Logout>`
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new HandleForUser)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | impl<Request: HasUser> RequestHandler<Request> {
+   |               ------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<RequestHandlerComponent, Logout>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:49:1
+   |
+49 | / check_components! {
+50 | |     App {
+51 | |         RequestHandlerComponent: [
+52 | |             Login,
+...  |
+56 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_auto_getter` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.

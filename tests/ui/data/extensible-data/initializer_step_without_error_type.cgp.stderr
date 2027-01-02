@@ -1,0 +1,29 @@
+error[E0599]: the associated function or constant `init_config` exists for struct `App`, but its trait bounds were not satisfied
+  --> src/main.rs:41:18
+   |
+24 | pub struct App {
+   | -------------- associated function or constant `init_config` not found for this struct because it doesn't satisfy `App: ErrorTypeProvider<App>` or `App: InitConfig`
+...
+41 |     let _ = App::init_config(" 4").map(|builder| -> App { builder.finalize_build() });
+   |                  ^^^^^^^^^^^ associated function or constant cannot be called on `App` due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `App: ErrorTypeProvider<App>`
+           which is required by `App: InitConfig`
+note: the trait `ErrorTypeProvider` must be implemented
+  --> $CGP/crates/core/cgp-error/src/traits/has_error_type.rs:12:1
+   |
+12 | / pub trait HasErrorType {
+13 | |     /// The context's error type.
+14 | |     type Error: Debug;
+15 | | }
+   | |_^
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `InitConfig` defines an item `init_config`, perhaps you need to implement it
+  --> src/main.rs:28:1
+   |
+28 | #[cgp_fn]
+   | ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0599`.

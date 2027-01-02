@@ -59,18 +59,27 @@ impl HasFieldsRef for FooBar {
         Self: '__a;
 }
 impl FromFields for FooBar {
-    fn from_fields(Cons(foo, Cons(bar, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
         }
     }
 }
 impl ToFields for FooBar {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
-            Cons(::core::convert::Into::into(self.bar), Nil),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -80,8 +89,17 @@ impl ToFieldsRef for FooBar {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
-            Cons(::core::convert::Into::into(&self.bar), Nil),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -130,12 +148,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialFooBar {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
             },
         )
@@ -152,13 +170,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialFooBar {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
             },
         )
     }
@@ -181,6 +199,21 @@ impl<__F0__: MapType> HasField<Symbol!("bar")> for __PartialFooBar<__F0__, IsPre
         &self.bar
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialFooBar<__F0__, __F1__> {
+    type Delegate = FooBar;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooBar<__F0__, __F1__>
+where
+    FooBar: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct BarBaz {
     pub bar: String,
     pub baz: bool,
@@ -228,18 +261,27 @@ impl HasFieldsRef for BarBaz {
         Self: '__a;
 }
 impl FromFields for BarBaz {
-    fn from_fields(Cons(bar, Cons(baz, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            bar: bar.value,
-            baz: baz.value,
+            bar: __field_0__.value,
+            baz: __field_1__.value,
         }
     }
 }
 impl ToFields for BarBaz {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.bar),
-            Cons(::core::convert::Into::into(self.baz), Nil),
+            Field {
+                value: self.bar,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.baz,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -249,8 +291,17 @@ impl ToFieldsRef for BarBaz {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.bar),
-            Cons(::core::convert::Into::into(&self.baz), Nil),
+            Field {
+                value: &self.bar,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.baz,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -299,12 +350,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialBarBaz {
-                bar: value,
+                bar: __value__,
                 baz: self.baz,
             },
         )
@@ -321,13 +372,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("baz")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.baz,
             __PartialBarBaz {
                 bar: self.bar,
-                baz: value,
+                baz: __value__,
             },
         )
     }
@@ -350,6 +401,21 @@ impl<__F0__: MapType> HasField<Symbol!("baz")> for __PartialBarBaz<__F0__, IsPre
         &self.baz
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialBarBaz<__F0__, __F1__> {
+    type Delegate = BarBaz;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialBarBaz<__F0__, __F1__>
+where
+    BarBaz: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 pub struct FooBarBaz {
     pub foo: u64,
     pub bar: String,
@@ -415,21 +481,35 @@ impl HasFieldsRef for FooBarBaz {
         Self: '__a;
 }
 impl FromFields for FooBarBaz {
-    fn from_fields(Cons(foo, Cons(bar, Cons(baz, Nil))): Self::Fields) -> Self {
+    fn from_fields(
+        Cons(__field_0__, Cons(__field_1__, Cons(__field_2__, Nil))): Self::Fields,
+    ) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
-            baz: baz.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
+            baz: __field_2__.value,
         }
     }
 }
 impl ToFields for FooBarBaz {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(self.bar),
-                Cons(::core::convert::Into::into(self.baz), Nil),
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: self.baz,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }
@@ -440,10 +520,22 @@ impl ToFieldsRef for FooBarBaz {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
             Cons(
-                ::core::convert::Into::into(&self.bar),
-                Cons(::core::convert::Into::into(&self.baz), Nil),
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Cons(
+                    Field {
+                        value: &self.baz,
+                        phantom: ::core::marker::PhantomData,
+                    },
+                    Nil,
+                ),
             ),
         )
     }
@@ -499,12 +591,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialFooBarBaz {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
                 baz: self.baz,
             },
@@ -523,13 +615,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialFooBarBaz {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
                 baz: self.baz,
             },
         )
@@ -547,14 +639,14 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("baz")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.baz,
             __PartialFooBarBaz {
                 foo: self.foo,
                 bar: self.bar,
-                baz: value,
+                baz: __value__,
             },
         )
     }
@@ -589,6 +681,26 @@ for __PartialFooBarBaz<__F0__, __F1__, IsPresent> {
         &self.baz
     }
 }
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __Component__,
+> DelegateComponent<__Component__> for __PartialFooBarBaz<__F0__, __F1__, __F2__> {
+    type Delegate = FooBarBaz;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __F2__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialFooBarBaz<__F0__, __F1__, __F2__>
+where
+    FooBarBaz: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _: FooBarBaz = FooBarBaz::builder()
         .build_from(FooBar {

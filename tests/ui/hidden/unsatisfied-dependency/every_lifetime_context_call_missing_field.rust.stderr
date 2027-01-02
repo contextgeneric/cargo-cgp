@@ -1,0 +1,41 @@
+error[E0277]: the trait bound `View<'a>: HasField<Symbol<5, Chars<..>>>` is not satisfied
+  --> src/main.rs:40:5
+   |
+40 |     need(1_u8);
+   |     ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `HasField<Symbol<5, Chars<..>>>` is not implemented for `View<'a>`
+      but trait `HasField<Symbol<4, Chars<..>>>` is implemented for `View<'_>`
+  --> src/main.rs:28:9
+   |
+28 |     pub text: &'a str,
+   |         ^^^^
+note: required for `GreetCount` to implement `for<'a> IsProviderFor<GreeterComponent, View<'a>>`
+  --> src/main.rs:19:1
+   |
+19 | #[cgp_impl(new GreetCount)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: 1 redundant requirement hidden
+   = note: required for `View<'a>` to implement `for<'a> IsProviderFor<GreeterComponent, View<'a>>`
+note: required for `View<'a>` to implement `for<'a> Greeter<View<'a>>`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `View<'a>` to implement `for<'a> CanGreet`
+  --> src/main.rs:14:1
+   |
+14 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+15 | pub trait CanGreet {
+   |           ^^^^^^^^
+note: required by a bound in `need`
+  --> src/main.rs:35:23
+   |
+33 | pub fn need<T>(_value: T)
+34 | where
+35 |     for<'a> View<'a>: CanGreet,
+   |                       ^^^^^^^^ required by this bound in `need`
+   = note: this error originates in the attribute macro `cgp_impl` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

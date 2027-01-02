@@ -1,0 +1,260 @@
+[
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the abstract type",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 51,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 51,
+            "primary": true,
+            "replacement": "    use crate::shop::scalar_type_provider::Scalar;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 18,
+            "end_column": 24,
+            "end_line": 57,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 57,
+            "primary": true,
+            "replacement": "Scalar"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the abstract type `Scalar` is not in scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 57,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the abstract type",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 63,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 63,
+            "primary": true,
+            "replacement": "    use cgp::core::error::error_type_provider::Error;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 18,
+            "end_column": 23,
+            "end_line": 69,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 69,
+            "primary": true,
+            "replacement": "Error"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the abstract type `Error` is not in scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 69,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the abstract type",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 75,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 75,
+            "primary": true,
+            "replacement": "    use crate::shop::unit_type_provider::Unit;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 30,
+            "end_column": 34,
+            "end_line": 83,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 83,
+            "primary": true,
+            "replacement": "Unit"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the abstract type `Unit` is not in scope",
+    "spans": [
+      {
+        "column": 30,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 83,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "an abstract type with a similar name exists",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 18,
+            "end_column": 24,
+            "end_line": 98,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 98,
+            "primary": true,
+            "replacement": "Scalar"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 98,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "an abstract type with a similar name exists: `Scalar`",
+        "spans": []
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 110,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "an abstract type with a similar name exists: `Scalar`",
+        "spans": []
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E042] the name `Scaler` in a `type` statement names no abstract type",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 125,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "consider importing one of these type aliases",
+        "spans": [
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 131,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 131,
+            "primary": true,
+            "replacement": "use crate::mall::label_type_provider::Label;\n"
+          },
+          {
+            "applicability": "MaybeIncorrect",
+            "column": 5,
+            "end_column": 5,
+            "end_line": 131,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 131,
+            "primary": true,
+            "replacement": "use crate::shop::label_type_provider::Label;\n"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "cannot find type `Label` in this scope",
+    "spans": [
+      {
+        "column": 18,
+        "file": "src/main.rs",
+        "label": "not found in this scope",
+        "line": 137,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [],
+    "code": null,
+    "level": "failure-note",
+    "message": "For more information about this error, try `rustc --explain E0425`.",
+    "spans": []
+  }
+]

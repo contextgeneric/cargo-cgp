@@ -16,11 +16,10 @@
 //! trait-clause dependency holds, finds the unmet projection it carries, normalizes
 //! `<Rectangle as HasScalarType>::Scalar` to read the type the context actually supplies (`u32`),
 //! and rewrites the main message into the `[CGP-E005]` abstract-type form over the dependency
-//! chain. Because the trait is a `#[cgp_type]` component (recognized structurally, by its provider
-//! carrying the `UseType` blanket), a `help` names the wiring entry to change. Where rustc's raw
-//! output aims `expected this to be `f64`` at the `#[cgp_type]` attribute and never states the type
-//! the context supplies at all, the reshaped message names both sides and the fix. The `E0271` Rust
-//! code is kept.
+//! chain. The trait is a `#[cgp_type]` component (recognized structurally, by its provider carrying
+//! the `UseType` blanket), so the message says "abstract type". Where rustc's raw output aims
+//! `expected this to be `f64`` at the `#[cgp_type]` attribute and never states the type the context
+//! supplies at all, the reshaped message names both sides. The `E0271` Rust code is kept.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -54,8 +53,18 @@ where
         ScalarTypeProviderComponent,
     >>::Delegate as ScalarTypeProvider<__Context__>>::Scalar;
 }
-///Component marker for [`HasScalarType`].
-pub struct ScalarTypeProviderComponent;
+mod __has_scalar_type {
+    ///Component marker for [`HasScalarType`](super::HasScalarType).
+    pub struct ScalarTypeProviderComponent;
+    ///The short name of the key of [`HasScalarType`](super::HasScalarType), for a `type` statement.
+    pub mod scalar_type_provider {
+        ///The short name of [`ScalarTypeProviderComponent`](super::ScalarTypeProviderComponent), for a `type` statement.
+        pub type Scalar = super::ScalarTypeProviderComponent;
+    }
+}
+pub use __has_scalar_type::ScalarTypeProviderComponent;
+pub use __has_scalar_type::scalar_type_provider;
+impl IsTypeComponent for scalar_type_provider::Scalar {}
 impl<__Context__> ScalarTypeProvider<__Context__> for UseContext
 where
     __Context__: HasScalarType,
@@ -92,26 +101,34 @@ where
     >>::Delegate: IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
         + ScalarTypeProvider<__Context__>,
 {}
-impl<Scalar, __Context__> ScalarTypeProvider<__Context__> for UseType<Scalar> {
-    type Scalar = Scalar;
+impl<__Type__, __Context__> ScalarTypeProvider<__Context__> for UseType<__Type__> {
+    type Scalar = __Type__;
 }
-impl<Scalar, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
-for UseType<Scalar> {}
-impl<__Provider__, Scalar, __Context__> ScalarTypeProvider<__Context__>
+impl<__Type__, __Context__> IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
+for UseType<__Type__> {}
+impl<__Provider__, __Type__, __Context__> ScalarTypeProvider<__Context__>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {
-    type Scalar = Scalar;
+    type Scalar = __Type__;
 }
 impl<
     __Provider__,
-    Scalar,
+    __Type__,
     __Context__,
 > IsProviderFor<ScalarTypeProviderComponent, __Context__, ()>
 for WithProvider<__Provider__>
 where
-    __Provider__: TypeProvider<__Context__, ScalarTypeProviderComponent, Type = Scalar>,
+    __Provider__: TypeProvider<
+        __Context__,
+        ScalarTypeProviderComponent,
+        Type = __Type__,
+    >,
 {}
 pub trait CanCalculateArea: HasScalarType {
     fn area(&self) -> <Self as HasScalarType>::Scalar;
@@ -122,7 +139,7 @@ where
     __Context__: AreaCalculator<__Context__>,
 {
     fn area(&self) -> <Self as HasScalarType>::Scalar {
-        __Context__::area(self)
+        <__Context__ as AreaCalculator<__Context__>>::area(self)
     }
 }
 ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -144,9 +161,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> <__Context__ as HasScalarType>::Scalar {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             AreaCalculatorComponent,
-        >>::Delegate::area(__context__)
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 ///Component marker for [`CanCalculateArea`].
@@ -157,7 +174,7 @@ where
     __Context__: CanCalculateArea,
 {
     fn area(__context__: &__Context__) -> <__Context__ as HasScalarType>::Scalar {
-        __Context__::area(__context__)
+        <__Context__ as CanCalculateArea>::area(__context__)
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()> for UseContext
@@ -175,7 +192,9 @@ where
     >>::Delegate: AreaCalculator<__Context__>,
 {
     fn area(__context__: &__Context__) -> <__Context__ as HasScalarType>::Scalar {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::area(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as AreaCalculator<__Context__>>::area(__context__)
     }
 }
 impl<
@@ -194,31 +213,27 @@ where
 {}
 impl<__Context__> AreaCalculator<__Context__> for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
     __Context__: HasScalarType<Scalar = f64>,
 {
     fn area(__context__: &__Context__) -> f64 {
-        let width: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("width")>,
-            ),
-        );
-        let height: f64 = ::core::clone::Clone::clone(
-            HasField::get_field(
-                __context__,
-                ::core::marker::PhantomData::<Symbol!("height")>,
-            ),
-        );
+        let width: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("width"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
+        let height: f64 = <CopyField as ValueGetter<
+            __Context__,
+            Symbol!("height"),
+        >>::get_value(__context__, ::core::marker::PhantomData);
         width * height
     }
 }
 impl<__Context__> IsProviderFor<AreaCalculatorComponent, __Context__, ()>
 for RectangleArea
 where
-    __Context__: HasField<Symbol!("width"), Value = f64>
-        + HasField<Symbol!("height"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("width"), Value = f64>,
+    CopyField: ValueGetter<__Context__, Symbol!("height"), Value = f64>,
     __Context__: HasScalarType<Scalar = f64>,
 {}
 ///Provider `RectangleArea` for [`AreaCalculator`].

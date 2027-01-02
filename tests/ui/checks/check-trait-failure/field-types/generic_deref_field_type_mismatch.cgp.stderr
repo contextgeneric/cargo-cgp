@@ -1,0 +1,23 @@
+error[E0271]: [CGP-E004] field `height` on `Shared<Size>` has type `i32`, but `f64` is required
+  --> src/main.rs:76:9
+   |
+76 |         LengthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadLength` for context `Shared<Size>`
+             └─ [CGP-E102] provider trait impl `LengthReader` with context `Shared<Size>` for provider `ReadHeight`
+               └─ [CGP-E112] field `height` on `Shared<Size>` has type `i32`, but `f64` is required
+
+error[E0271]: [CGP-E004] field `0` on `Shared<Pair>` has type `i32`, but `f64` is required
+  --> src/main.rs:83:9
+   |
+83 |         LengthReaderComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanReadLength` for context `Shared<Pair>`
+             └─ [CGP-E102] provider trait impl `LengthReader` with context `Shared<Pair>` for provider `ReadFirst`
+               └─ [CGP-E112] field `0` on `Shared<Pair>` has type `i32`, but `f64` is required
+
+For more information about this error, try `rustc --explain E0271`.

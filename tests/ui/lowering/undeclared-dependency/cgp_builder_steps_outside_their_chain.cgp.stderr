@@ -1,0 +1,60 @@
+error[E0599]: no method named `build_log` found for type parameter `WithConfig` in the current scope
+  --> src/main.rs:62:29
+   |
+58 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+   |                              ---------- method `build_log` not found for this type parameter
+...
+62 |         self.build_config().build_log()
+   |                             ^^^^^^^^^
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_log`, perhaps you need to restrict type parameter `WithConfig` with it:
+   |
+58 | #[use_builder(BuildConfig => WithConfig: BuildLog, BuildDatabase => Built)]
+   |                                        ++++++++++
+
+error[E0599]: no method named `build_log` found for type parameter `Built` in the current scope
+  --> src/main.rs:73:46
+   |
+69 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+   |                                                           ----- method `build_log` not found for this type parameter
+...
+73 |         self.build_config().build_database().build_log()
+   |                                              ^^^^^^^^^
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_log`, perhaps you need to restrict type parameter `Built` with it:
+   |
+69 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => Built: BuildLog)]
+   |                                                                ++++++++++
+
+error[E0599]: no method named `build_database` found for type parameter `Extra` in the current scope
+  --> src/main.rs:82:11
+   |
+81 | pub fn build_beside<Extra>(self, extra: Extra) -> Built {
+   |                     ----- method `build_database` not found for this type parameter
+82 |     extra.build_database();
+   |           ^^^^^^^^^^^^^^ method cannot be called on `Extra` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `Extra` with it:
+   |
+81 | pub fn build_beside<Extra: BuildDatabase>(self, extra: Extra) -> Built {
+   |                          +++++++++++++++
+
+error[E0599]: no associated function or constant named `build_config` found for type parameter `WithConfig` in the current scope
+  --> src/main.rs:89:17
+   |
+87 | #[use_builder(BuildConfig => WithConfig, BuildDatabase => Built)]
+   |                              ---------- associated function or constant `build_config` not found for this type parameter
+88 | pub fn build_through_its_output(self) -> Built {
+89 |     WithConfig::build_config(self).build_database()
+   |                 ^^^^^^^^^^^^ associated function or constant cannot be called on `WithConfig` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_config`, perhaps you need to restrict type parameter `WithConfig` with it:
+   |
+87 | #[use_builder(BuildConfig => WithConfig: BuildConfig, BuildDatabase => Built)]
+   |                                        +++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

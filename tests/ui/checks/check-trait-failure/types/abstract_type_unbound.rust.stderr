@@ -1,0 +1,179 @@
+error[E0277]: the trait bound `Checked: CanUseComponent<ScalarTypeProviderComponent>` is not satisfied
+  --> src/main.rs:88:13
+   |
+88 |             ScalarTypeProviderComponent,
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `CanUseComponent<ScalarTypeProviderComponent>` is not implemented for `Checked`
+  --> src/main.rs:80:5
+   |
+80 |     pub struct Checked;
+   |     ^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckChecked`
+  --> src/main.rs:86:5
+   |
+86 | /     check_components! {
+87 | |         Checked {
+88 | |             ScalarTypeProviderComponent,
+89 | |         }
+90 | |     }
+   | |_____^ required by this bound in `__CheckChecked`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Loading: CanUseComponent<LoaderComponent>` is not satisfied
+   --> src/main.rs:120:13
+    |
+120 |             LoaderComponent,
+    |             ^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `ErrorTypeProvider<Loading>` is not implemented for `Loading`
+   --> src/main.rs:110:5
+    |
+110 |     pub struct Loading;
+    |     ^^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `ErrorTypeProvider<__Context__>`
+   --> $CGP/crates/core/cgp-error/src/traits/has_error_type.rs:10:1
+    |
+ 10 | #[cgp_type]
+    | ^^^^^^^^^^^
+    | |
+    | `RedirectLookup<__Components__, __Path__>`
+    | `UseContext`
+    | `UseType<__Type__>`
+    | `WithProvider<__Provider__>`
+    = note: required for `Loading` to implement `cgp::prelude::HasErrorType`
+    = note: required for `Loading` to implement `cgp::prelude::CanRaiseError<String>`
+note: required for `LoadOrFail` to implement `IsProviderFor<LoaderComponent, Loading>`
+   --> src/main.rs:48:5
+    |
+ 48 |     #[cgp_impl(new LoadOrFail)]
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 49 |     #[uses(CanRaiseError<String>)]
+    |            --------------------- unsatisfied trait bound introduced here
+    = note: required for `Loading` to implement `CanUseComponent<LoaderComponent>`
+note: required by a bound in `__CheckLoading`
+   --> src/main.rs:118:5
+    |
+118 | /     check_components! {
+119 | |         Loading {
+120 | |             LoaderComponent,
+121 | |         }
+122 | |     }
+    | |_____^ required by this bound in `__CheckLoading`
+    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `NameTaken: CanUseComponent<ScalarTypeProviderComponent>` is not satisfied
+   --> src/main.rs:137:13
+    |
+137 |             ScalarTypeProviderComponent,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<ScalarTypeProviderComponent>` is not implemented for `NameTaken`
+   --> src/main.rs:133:5
+    |
+133 |     pub struct NameTaken;
+    |     ^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckNameTaken`
+   --> src/main.rs:135:5
+    |
+135 | /     check_components! {
+136 | |         NameTaken {
+137 | |             ScalarTypeProviderComponent,
+138 | |         }
+139 | |     }
+    | |_____^ required by this bound in `__CheckNameTaken`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Imported: CanUseComponent<ScalarTypeProviderComponent>` is not satisfied
+   --> src/main.rs:160:13
+    |
+160 |             ScalarTypeProviderComponent,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<ScalarTypeProviderComponent>` is not implemented for `Imported`
+   --> src/main.rs:150:5
+    |
+150 |     pub struct Imported;
+    |     ^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckImported`
+   --> src/main.rs:158:5
+    |
+158 | /     check_components! {
+159 | |         Imported {
+160 | |             ScalarTypeProviderComponent,
+161 | |         }
+162 | |     }
+    | |_____^ required by this bound in `__CheckImported`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `WithArgument: CanUseComponent<ValueTypeAtProviderComponent<NameTag>, NameTag>` is not satisfied
+   --> src/main.rs:176:13
+    |
+176 |             ValueTypeAtProviderComponent<NameTag>: NameTag,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+    |
+help: the trait `CanUseComponent<ValueTypeAtProviderComponent<NameTag>, NameTag>` is not implemented for `WithArgument`
+   --> src/main.rs:172:5
+    |
+172 |     pub struct WithArgument;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `__CheckWithArgument`
+   --> src/main.rs:174:5
+    |
+174 | /     check_components! {
+175 | |         WithArgument {
+176 | |             ValueTypeAtProviderComponent<NameTag>: NameTag,
+177 | |         }
+178 | |     }
+    | |_____^ required by this bound in `__CheckWithArgument`
+    = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no method named `double` found for reference `&Called` in the current scope
+  --> src/main.rs:70:16
+   |
+70 |         called.double();
+   |                ^^^^^^ method not found in `&Called`
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+note: `Double` defines an item `double`, perhaps you need to implement it
+  --> src/main.rs:30:5
+   |
+30 |     #[cgp_fn]
+   |     ^^^^^^^^^
+   = note: this error originates in the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `measure` exists for reference `&TwoTypes`, but its trait bounds were not satisfied
+   --> src/main.rs:100:19
+    |
+ 97 |     pub struct TwoTypes;
+    |     ------------------- doesn't satisfy `TwoTypes: Measure` or `TwoTypes: ScalarTypeProvider<TwoTypes>`
+...
+100 |         two_types.measure(1.0, 2);
+    |                   ^^^^^^^ method cannot be called on `&TwoTypes` due to unsatisfied trait bounds
+    |
+note: the following trait bounds were not satisfied:
+      `&TwoTypes: ScalarTypeProvider<&TwoTypes>`
+      `TwoTypes: ScalarTypeProvider<TwoTypes>`
+   --> src/main.rs:15:5
+    |
+ 15 |     #[cgp_type]
+    |     ^^^^^^^^^^^
+ 16 |     pub trait HasScalarType {
+    |               ^^^^^^^^^^^^^
+note: the trait `ScalarTypeProvider` must be implemented
+   --> src/main.rs:16:5
+    |
+ 16 | /     pub trait HasScalarType {
+ 17 | |         type Scalar: Copy;
+ 18 | |     }
+    | |_____^
+    = help: items from traits can only be used if the trait is implemented and in scope
+note: `Measure` defines an item `measure`, perhaps you need to implement it
+   --> src/main.rs:36:5
+    |
+ 36 |     #[cgp_fn]
+    |     ^^^^^^^^^
+    = note: this error originates in the attribute macro `cgp_type` which comes from the expansion of the attribute macro `cgp_fn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

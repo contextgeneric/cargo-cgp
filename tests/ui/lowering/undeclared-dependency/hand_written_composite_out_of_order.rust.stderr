@@ -1,0 +1,16 @@
+error[E0599]: no method named `build_database` found for type parameter `Context` in the current scope
+  --> src/main.rs:51:14
+   |
+43 | impl<Context, WithConfig, Built> BuildBackwards for Context
+   |      ------- method `build_database` not found for this type parameter
+...
+51 |         self.build_database().build_config()
+   |              ^^^^^^^^^^^^^^ method cannot be called on `Context` due to unsatisfied trait bounds
+   |
+   = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `build_database`, perhaps you need to restrict type parameter `Context` with it:
+   |
+45 |     Context: BuildConfig<Output = WithConfig> + BuildDatabase,
+   |                                               +++++++++++++++
+
+For more information about this error, try `rustc --explain E0599`.

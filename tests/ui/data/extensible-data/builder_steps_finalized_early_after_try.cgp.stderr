@@ -1,0 +1,12 @@
+error[E0599]: [CGP-E050] field `database` of `App` is not set
+  --> src/main.rs:52:50
+   |
+52 |     let app = App::builder().build_config(text)?.finalize_build();
+   |                                                  ^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E119] field `database` of `App` is not set
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `FinalizeBuild` for the builder of `App` with `config` set
+             └─ [CGP-E119] field `database` of `App` is not set
+
+For more information about this error, try `rustc --explain E0599`.

@@ -1,0 +1,46 @@
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `App`
+  --> src/main.rs:50:1
+   |
+50 | // check_components! {
+51 | ||     App {
+52 | ||         ShowerComponent: u8,
+   | ||_______________________- first implementation here
+53 | |          [ShowerComponent, PricerComponent]: [String, u8],
+   | |_________________________^ conflicting implementation for `App`
+   |
+   = help: remove one of the two `ShowerComponent: u8` entries
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `Mall`
+  --> src/main.rs:68:13
+   |
+68 | //             check_components! {
+69 | ||                 $context {
+70 | ||                     ShowerComponent: u8,
+   | ||___________________________________- first implementation here
+71 | |                      ShowerComponent: u8,
+   | |____________________________________^ conflicting implementation for `Mall`
+...
+79 |    show_and_check!(Shop, Mall);
+   |    --------------------------- in this macro invocation
+   |
+   = help: remove one of the two `ShowerComponent: u8` entries
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0119]: [CGP-E015] `check_components!` checks `ShowerComponent: u8` twice for `Shop`
+  --> src/main.rs:68:13
+   |
+68 | //             check_components! {
+69 | ||                 $context {
+70 | ||                     ShowerComponent: u8,
+   | ||___________________________________- first implementation here
+71 | |                      ShowerComponent: u8,
+   | |____________________________________^ conflicting implementation for `Shop`
+...
+79 |    show_and_check!(Shop, Mall);
+   |    --------------------------- in this macro invocation
+   |
+   = help: remove one of the two `ShowerComponent: u8` entries
+   = note: this error originates in the macro `check_components` which comes from the expansion of the macro `show_and_check` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0119`.

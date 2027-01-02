@@ -1,0 +1,79 @@
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:26:13
+   |
+26 | impl<Inner> CanGreet {
+   |             ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:14:17
+   |
+14 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+26 - impl<Inner> CanGreet {
+26 + impl<Inner> GreeterComponent {
+   |
+help: you might be missing a type parameter
+   |
+26 | impl<Inner, CanGreetComponent> CanGreet {
+   |           +++++++++++++++++++
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:26:13
+   |
+24 |   #[cgp_impl(new GreetAndLeave<Inner>)]
+   |  ______________________________________-
+25 | | #[use_provider(Inner: CanLeave)]
+26 | | impl<Inner> CanGreet {
+   | |             ^^^^^^^-
+   | |_____________|______|
+   |               |      help: remove the unnecessary generics
+   |               expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:15:11
+   |
+15 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:25:23
+   |
+24 |   #[cgp_impl(new GreetAndLeave<Inner>)]
+   |  ______________________________________-
+25 | | #[use_provider(Inner: CanLeave)]
+   | |                       ^^^^^^^-
+   | |_______________________|______|
+   |                         |      help: remove the unnecessary generics
+   |                         expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:20:11
+   |
+20 | pub trait CanLeave {
+   |           ^^^^^^^^
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:27:5
+   |
+16 |     fn greet(&self);
+   |     ---------------- `&self` used in trait
+...
+27 |     fn greet(&self) {}
+   |     ^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:24:1
+   |
+24 | #[cgp_impl(new GreetAndLeave<Inner>)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetAndLeave` type and use it in the type definition
+   |
+24 | #[cgp_impl(new GreetAndLeave<Inner, __Context__>)]
+   |                                   +++++++++++++
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

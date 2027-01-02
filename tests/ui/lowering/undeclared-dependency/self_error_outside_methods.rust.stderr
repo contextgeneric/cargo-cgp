@@ -1,0 +1,13 @@
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:31:11
+   |
+31 |     Self::Error: Clone,
+   |           ^^^^^ associated type `Error` not found
+
+error[E0220]: associated type `Error` not found for `__Context__`
+  --> src/main.rs:21:25
+   |
+21 |     type Output = Self::Error;
+   |                         ^^^^^ associated type `Error` not found
+
+For more information about this error, try `rustc --explain E0220`.

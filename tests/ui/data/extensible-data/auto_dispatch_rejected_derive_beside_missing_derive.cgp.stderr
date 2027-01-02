@@ -1,0 +1,22 @@
+error: the variant `Rect` holds named fields, but a variant holds one unnamed field or none; move the fields into a payload struct, as `Rect(Rect)`
+  --> src/main.rs:29:5
+   |
+29 |     Rect { width: f64, height: f64 },
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: [CGP-E003] `Tile` does not implement `HasFields` and `HasExtractorRef`
+  --> src/main.rs:35:34
+   |
+35 |     let _ = Tile::Circle(Circle).area();
+   |                                  ^^^^
+   |
+   = note: root causes:
+             - [CGP-E123] `Tile` does not implement `HasFields`
+             - [CGP-E123] `Tile` does not implement `HasExtractorRef`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `HasArea` for `Tile`
+             ├─ [CGP-E123] `Tile` does not implement `HasFields`
+             └─ [CGP-E123] `Tile` does not implement `HasExtractorRef`
+   = help: add `#[derive(HasFields, ExtractField)]` to `Tile`
+
+For more information about this error, try `rustc --explain E0599`.

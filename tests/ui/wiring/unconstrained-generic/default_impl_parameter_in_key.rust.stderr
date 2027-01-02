@@ -1,0 +1,10 @@
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:25:6
+   |
+23 | #[cgp_impl(new GreetAll)]
+   |                          - help: remove the unused type parameter `T`
+24 | #[default_impl(Wrap<T> in DefaultImpls1<GreeterComponent>)]
+25 | impl<T> Greeter {
+   |      ^ unconstrained type parameter
+
+For more information about this error, try `rustc --explain E0207`.

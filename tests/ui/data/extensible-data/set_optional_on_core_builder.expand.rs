@@ -60,18 +60,27 @@ impl HasFieldsRef for Context {
         Self: '__a;
 }
 impl FromFields for Context {
-    fn from_fields(Cons(foo, Cons(bar, Nil)): Self::Fields) -> Self {
+    fn from_fields(Cons(__field_0__, Cons(__field_1__, Nil)): Self::Fields) -> Self {
         Self {
-            foo: foo.value,
-            bar: bar.value,
+            foo: __field_0__.value,
+            bar: __field_1__.value,
         }
     }
 }
 impl ToFields for Context {
     fn to_fields(self) -> Self::Fields {
         Cons(
-            ::core::convert::Into::into(self.foo),
-            Cons(::core::convert::Into::into(self.bar), Nil),
+            Field {
+                value: self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -81,8 +90,17 @@ impl ToFieldsRef for Context {
         Self: '__a,
     {
         Cons(
-            ::core::convert::Into::into(&self.foo),
-            Cons(::core::convert::Into::into(&self.bar), Nil),
+            Field {
+                value: &self.foo,
+                phantom: ::core::marker::PhantomData,
+            },
+            Cons(
+                Field {
+                    value: &self.bar,
+                    phantom: ::core::marker::PhantomData,
+                },
+                Nil,
+            ),
         )
     }
 }
@@ -131,12 +149,12 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("foo")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.foo,
             __PartialContext {
-                foo: value,
+                foo: __value__,
                 bar: self.bar,
             },
         )
@@ -153,13 +171,13 @@ impl<
     fn update_field(
         self,
         _tag: ::core::marker::PhantomData<Symbol!("bar")>,
-        value: __M2__::Map<Self::Value>,
+        __value__: __M2__::Map<Self::Value>,
     ) -> (__M1__::Map<Self::Value>, Self::Output) {
         (
             self.bar,
             __PartialContext {
                 foo: self.foo,
-                bar: value,
+                bar: __value__,
             },
         )
     }
@@ -182,6 +200,21 @@ impl<__F0__: MapType> HasField<Symbol!("bar")> for __PartialContext<__F0__, IsPr
         &self.bar
     }
 }
+impl<__F0__: MapType, __F1__: MapType, __Component__> DelegateComponent<__Component__>
+for __PartialContext<__F0__, __F1__> {
+    type Delegate = Context;
+}
+impl<
+    __F0__: MapType,
+    __F1__: MapType,
+    __Component__,
+    __Context__,
+    __Params__: ?Sized,
+> IsProviderFor<__Component__, __Context__, __Params__>
+for __PartialContext<__F0__, __F1__>
+where
+    Context: IsProviderFor<__Component__, __Context__, __Params__>,
+{}
 fn main() {
     let _ = Context::builder().set(PhantomData::<Symbol!("foo")>, "foo".to_owned());
 }

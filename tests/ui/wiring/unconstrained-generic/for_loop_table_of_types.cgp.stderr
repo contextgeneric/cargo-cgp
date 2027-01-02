@@ -1,0 +1,9 @@
+error[E0207]: [CGP-E017] the `for` loop in the wiring of `App` binds `T`, but its key `@app.ShowImplComponent` does not use it
+  --> src/main.rs:37:14
+   |
+37 |         for <T, Provider> in TableA {
+   |              ^
+   |
+   = help: write `T` in the key where the type the loop covers goes
+
+For more information about this error, try `rustc --explain E0207`.

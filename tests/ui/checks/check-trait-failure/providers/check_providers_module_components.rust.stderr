@@ -1,0 +1,79 @@
+error[E0277]: the trait bound `GreetAndBye: IsProviderFor<greeting::GreeterComponent, App>` is not satisfied
+  --> src/main.rs:52:23
+   |
+52 |     #[check_providers(GreetAndBye)]
+   |                       ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<greeting::GreeterComponent, App>` is not implemented for `GreetAndBye`
+  --> src/main.rs:35:16
+   |
+35 | #[cgp_impl(new GreetAndBye)]
+   |                ^^^^^^^^^^^
+help: `GreetAndBye` implements trait `IsProviderFor<Component, Context, Params>`
+  --> src/main.rs:36:1
+   |
+36 | / impl greeting::Greeter {
+37 | |     fn greet(&self, #[implicit] name: &str) -> String {
+38 | |         format!("hello {name}")
+39 | |     }
+40 | | }
+   | |_^ `IsProviderFor<greeting::GreeterComponent, __Context__>`
+...
+43 | / impl greeting::Farewell {
+44 | |     fn bye(&self, #[implicit] title: &str) -> String {
+45 | |         format!("bye {title}")
+46 | |     }
+47 | | }
+   | |_^ `IsProviderFor<greeting::FarewellComponent, __Context__>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     #[check_providers(GreetAndBye)]
+53 | |     App {
+54 | |         greeting::GreeterComponent,
+...  |
+57 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `GreetAndBye: IsProviderFor<greeting::FarewellComponent, App>` is not satisfied
+  --> src/main.rs:52:23
+   |
+52 |     #[check_providers(GreetAndBye)]
+   |                       ^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<greeting::FarewellComponent, App>` is not implemented for `GreetAndBye`
+  --> src/main.rs:35:16
+   |
+35 | #[cgp_impl(new GreetAndBye)]
+   |                ^^^^^^^^^^^
+help: `GreetAndBye` implements trait `IsProviderFor<Component, Context, Params>`
+  --> src/main.rs:36:1
+   |
+36 | / impl greeting::Greeter {
+37 | |     fn greet(&self, #[implicit] name: &str) -> String {
+38 | |         format!("hello {name}")
+39 | |     }
+40 | | }
+   | |_^ `IsProviderFor<greeting::GreeterComponent, __Context__>`
+...
+43 | / impl greeting::Farewell {
+44 | |     fn bye(&self, #[implicit] title: &str) -> String {
+45 | |         format!("bye {title}")
+46 | |     }
+47 | | }
+   | |_^ `IsProviderFor<greeting::FarewellComponent, __Context__>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:51:1
+   |
+51 | / check_components! {
+52 | |     #[check_providers(GreetAndBye)]
+53 | |     App {
+54 | |         greeting::GreeterComponent,
+...  |
+57 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

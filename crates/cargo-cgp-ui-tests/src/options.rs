@@ -5,7 +5,7 @@ use std::time::Duration;
 
 /// How long one command may run before the harness kills it and fails the fixture, unless
 /// `--timeout` says otherwise. A worker's first command also builds `cgp`, and under threads each
-/// of up to eight workers runs a multi-threaded rustc, so the limit leaves room for both.
+/// of up to sixteen workers runs a multi-threaded rustc, so the limit leaves room for both.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Options controlling a suite run, parsed from the arguments cargo passes after `--`.

@@ -1,0 +1,24 @@
+[package]
+name         = "cargo-cgp-rustc-call-seeds"
+description  = "Reads the context and the requirement of a call from its source, for cargo-cgp."
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+repository   = { workspace = true }
+homepage     = { workspace = true }
+authors      = { workspace = true }
+keywords     = { workspace = true }
+categories   = { workspace = true }
+
+[dependencies]
+cargo-cgp-rustc-bodies = { workspace = true }
+cargo-cgp-rustc-exprs = { workspace = true }
+cargo-cgp-rustc-solver = { workspace = true }
+
+[dev-dependencies]
+# The compilation that a test of a reader runs.
+cargo-cgp-rustc-testing = { workspace = true }
+
+[lints]
+workspace = true

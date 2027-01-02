@@ -6,28 +6,23 @@
 // The compiler's internal libraries come from the sysroot through `rustc_private`, which needs a
 // nightly with the `rustc-dev` component. Add an `extern crate rustc_*;` line here when a module
 // needs a further compiler crate.
-extern crate rustc_ast;
 extern crate rustc_ast_pretty;
-extern crate rustc_data_structures;
 extern crate rustc_driver;
 extern crate rustc_errors;
-extern crate rustc_hir;
-extern crate rustc_infer;
 extern crate rustc_interface;
-extern crate rustc_lint_defs;
 extern crate rustc_middle;
 extern crate rustc_session;
 extern crate rustc_span;
-extern crate rustc_trait_selection;
 
-pub mod args;
-pub mod callbacks;
-pub mod component_map;
-pub mod config;
-pub mod detect;
-pub mod emitter;
-pub mod expand;
-pub mod help;
-pub mod resolve;
-pub mod run;
-pub mod version;
+mod args;
+mod callbacks;
+mod config;
+mod expand;
+mod help;
+mod run;
+mod version;
+
+pub use args::{expand_arg_files, rustc_args};
+pub use expand::{ExpandRequest, take_expand_request};
+pub use help::{help_text, wants_help};
+pub use run::run;

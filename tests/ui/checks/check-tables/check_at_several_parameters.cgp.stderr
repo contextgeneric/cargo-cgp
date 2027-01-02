@@ -1,0 +1,9 @@
+error[E0277]: [CGP-E060] the check of `ShowerComponent` on `App` names no parameters, so it checks the component at the unit parameters `()`
+  --> src/main.rs:60:9
+   |
+60 |         ShowerComponent,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = help: check it at the parameters its provider implements: `ShowerComponent: [String, u8]`
+
+For more information about this error, try `rustc --explain E0277`.

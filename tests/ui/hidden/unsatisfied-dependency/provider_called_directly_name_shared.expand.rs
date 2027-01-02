@@ -22,7 +22,7 @@ pub mod other {
         __Context__: Runner<__Context__>,
     {
         fn run(&self) -> u8 {
-            __Context__::run(self)
+            <__Context__ as Runner<__Context__>>::run(self)
         }
     }
     ///Provider trait for [`CanRun`]. A provider imports this trait's component key, [`RunnerComponent`], beside it.
@@ -38,9 +38,9 @@ pub mod other {
         >>::Delegate: Runner<__Context__>,
     {
         fn run(__context__: &__Context__) -> u8 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 RunnerComponent,
-            >>::Delegate::run(__context__)
+            >>::Delegate as Runner<__Context__>>::run(__context__)
         }
     }
     ///Component marker for [`CanRun`].
@@ -50,7 +50,7 @@ pub mod other {
         __Context__: CanRun,
     {
         fn run(__context__: &__Context__) -> u8 {
-            __Context__::run(__context__)
+            <__Context__ as CanRun>::run(__context__)
         }
     }
     impl<__Context__> IsProviderFor<RunnerComponent, __Context__, ()> for UseContext
@@ -64,7 +64,9 @@ pub mod other {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Runner<__Context__>,
     {
         fn run(__context__: &__Context__) -> u8 {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Runner<__Context__>>::run(__context__)
         }
     }
     impl<
@@ -90,7 +92,7 @@ where
     __Context__: Greeter<__Context__>,
 {
     fn run(&self) -> String {
-        __Context__::run(self)
+        <__Context__ as Greeter<__Context__>>::run(self)
     }
 }
 ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -106,7 +108,9 @@ where
     >>::Delegate: Greeter<__Context__>,
 {
     fn run(__context__: &__Context__) -> String {
-        <__Provider__ as DelegateComponent<GreeterComponent>>::Delegate::run(__context__)
+        <<__Provider__ as DelegateComponent<
+            GreeterComponent,
+        >>::Delegate as Greeter<__Context__>>::run(__context__)
     }
 }
 ///Component marker for [`CanGreet`].
@@ -116,7 +120,7 @@ where
     __Context__: CanGreet,
 {
     fn run(__context__: &__Context__) -> String {
-        __Context__::run(__context__)
+        <__Context__ as CanGreet>::run(__context__)
     }
 }
 impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -130,7 +134,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
 {
     fn run(__context__: &__Context__) -> String {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::run(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as Greeter<__Context__>>::run(__context__)
     }
 }
 impl<

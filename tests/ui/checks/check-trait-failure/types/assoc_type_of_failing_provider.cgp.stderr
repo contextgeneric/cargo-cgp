@@ -1,0 +1,18 @@
+error[E0277]: [CGP-E001] missing field `seed` on `App`
+  --> src/main.rs:69:9
+   |
+69 |         FinisherComponent,
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `seed` on `App`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanFinish` for context `App`
+             └─ [CGP-E102] provider trait impl `Finisher` with context `App` for provider `UseMade`
+               └─ [CGP-E101] consumer trait impl `CanMake` for context `App`
+                 └─ [CGP-E102] provider trait impl `Maker` with context `App` for provider `MakeFromSeed`
+                   └─ [CGP-E104] trait impl `ValueGetter<App, Symbol!("seed")>` for `CopyField`
+                     └─ [CGP-E104] trait impl `FieldGetter<App, Symbol!("seed")>` for `UseContext`
+                       └─ [CGP-E110] missing field `seed` on `App`
+   = help: add the field `seed` to `App`
+
+For more information about this error, try `rustc --explain E0277`.

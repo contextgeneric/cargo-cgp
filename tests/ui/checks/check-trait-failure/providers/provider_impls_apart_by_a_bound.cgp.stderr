@@ -1,0 +1,27 @@
+error[E0277]: [CGP-E001] missing field `name` on `AppOne`
+  --> src/main.rs:78:9
+   |
+78 |         ShowerComponent: Local,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `AppOne`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<Local>` for context `AppOne`
+             └─ [CGP-E102] provider trait impl `Shower<Local>` with context `AppOne` for provider `ShowGeneralFirst`
+               └─ [CGP-E110] missing field `name` on `AppOne`
+   = help: add the field `name` to `AppOne`
+
+error[E0277]: [CGP-E001] missing field `name` on `AppTwo`
+  --> src/main.rs:84:9
+   |
+84 |         ShowerComponent: Local,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `name` on `AppTwo`
+           this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanShow<Local>` for context `AppTwo`
+             └─ [CGP-E102] provider trait impl `Shower<Local>` with context `AppTwo` for provider `ShowLocalFirst`
+               └─ [CGP-E110] missing field `name` on `AppTwo`
+   = help: add the field `name` to `AppTwo`
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,0 +1,12 @@
+error[E0271]: [CGP-E005] associated type `Delegate` of `ShopNs` on `@app.Label` is `Given`, but `Wanted` is required
+  --> src/main.rs:42:27
+   |
+42 | check_components! { App { GreeterComponent } }
+   |                           ^^^^^^^^^^^^^^^^
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanGreet` for context `App`
+             └─ [CGP-E102] provider trait impl `Greeter` with context `App` for provider `GreetByLabel`
+               └─ [CGP-E116] associated type `Delegate` of `ShopNs` on `@app.Label` is `Given`, but `Wanted` is required
+
+For more information about this error, try `rustc --explain E0271`.

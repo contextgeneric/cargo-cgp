@@ -1,0 +1,9 @@
+error[E0119]: [CGP-E010] conflicting wiring: `TableA` wires type `String` twice
+  --> src/main.rs:36:9
+   |
+35 |         String: ShowText,
+   |         ------ first implementation here
+36 |         String: ShowUpper,
+   |         ^^^^^^ conflicting implementation for `String`
+
+For more information about this error, try `rustc --explain E0119`.

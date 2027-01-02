@@ -1,0 +1,55 @@
+error[E0277]: the trait bound `Cents: From<Dollars>` is not satisfied
+  --> src/main.rs:95:9
+   |
+95 |         AmountStorerComponent: Dollars,
+   |         ^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+   = note: this is required through the dependency chain:
+             [CGP-E101] consumer trait impl `CanStore<Dollars>` for context `Checked`
+             └─ [CGP-E102] provider trait impl `AmountStorer<Dollars>` with context `Checked` for provider `StoreAsCents`
+               └─ [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+
+error[E0277]: [CGP-E001] the consumer trait `CanStore<Dollars>` is not implemented for context `Ledger`: 2 root causes
+   --> src/main.rs:101:9
+    |
+101 |         AmountStorerComponent: Dollars,
+    |         ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: root causes:
+              - [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+              - [CGP-E113] missing wiring for `CentsStorerComponent` on `Ledger`
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanStore<Dollars>` for context `Ledger`
+              └─ [CGP-E102] provider trait impl `AmountStorer<Dollars>` with context `Ledger` for provider `StoreAsCents`
+                ├─ [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+                └─ [CGP-E101] consumer trait impl `CanStoreCents` for context `Ledger`
+                  └─ [CGP-E113] missing wiring for `CentsStorerComponent` on `Ledger`
+    = help: wire `CentsStorerComponent` to a provider in the wiring of `Ledger`
+
+error[E0277]: the trait bound `Cents: From<Dollars>` is not satisfied
+   --> src/main.rs:106:18
+    |
+106 |     called.store(Dollars(1));
+    |            ----- ^^^^^^^^^^ unsatisfied trait bound
+    |            |
+    |            required by a bound introduced by this call
+    |
+    = note: this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanStore<Dollars>` for context `Called`
+              └─ [CGP-E102] provider trait impl `AmountStorer<Dollars>` with context `Called` for provider `StoreAsCents`
+                └─ [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+
+error[E0599]: [CGP-E001] the trait bound `Dollars: Into<Cents>` is not satisfied
+   --> src/main.rs:110:12
+    |
+110 |     biller.charge_fee();
+    |            ^^^^^^^^^^
+    |
+    = note: root cause: [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+            this is required through the dependency chain:
+              [CGP-E101] consumer trait impl `CanChargeFee` for context `Biller`
+              └─ [CGP-E102] provider trait impl `FeeCharger` with context `Biller` for provider `ChargeFee<Dollars>`
+                └─ [CGP-E117] the trait bound `Dollars: Into<Cents>` is not satisfied
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.

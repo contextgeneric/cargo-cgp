@@ -1,0 +1,52 @@
+error[E0277]: the trait bound `App: CanUseComponent<ReporterComponent>` is not satisfied
+  --> src/main.rs:44:9
+   |
+44 |         ReporterComponent,
+   |         ^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `Shower<App, u8>` is not implemented for `App`
+  --> src/main.rs:34:1
+   |
+34 | pub struct App;
+   | ^^^^^^^^^^^^^^
+help: the following other types implement trait `Shower<__Context__, T>`
+  --> src/main.rs:13:1
+   |
+13 | / #[cgp_component {
+14 | |     name: ShowerComponent<T>,
+15 | |     provider: Shower,
+16 | | }]
+   | |  ^
+   | |  |
+   | |__`RedirectLookup<__Components__, __Path__>`
+   |    `UseContext`
+note: required for `App` to implement `CanShow<u8>`
+  --> src/main.rs:13:1
+   |
+13 | / #[cgp_component {
+14 | |     name: ShowerComponent<T>,
+15 | |     provider: Shower,
+16 | | }]
+   | |__^
+17 |   pub trait CanShow<T> {
+   |             ^^^^^^^^^^
+note: required for `ReportNumbers` to implement `IsProviderFor<ReporterComponent, App>`
+  --> src/main.rs:26:1
+   |
+26 | #[cgp_impl(new ReportNumbers)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 | #[uses(CanShow<u8>, CanShow<u16>)]
+   |        ----------- unsatisfied trait bound introduced here
+   = note: required for `App` to implement `CanUseComponent<ReporterComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:42:1
+   |
+42 | / check_components! {
+43 | |     App {
+44 | |         ReporterComponent,
+45 | |     }
+46 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the attribute macro `cgp_component` which comes from the expansion of the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

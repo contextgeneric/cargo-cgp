@@ -1,6 +1,7 @@
 //! Dropping the `cgp::macro_prelude::` qualifier the CGP macros emit, while other qualifiers stay;
 //! see `cgp-knowledge-base/cargo-cgp/implementation/resugaring.md`.
 
+use cargo_cgp_item_names::{CGP_MACRO_PRELUDE_MODULE, CGP_UMBRELLA_CRATE};
 use syn::visit_mut::{self, VisitMut};
 use syn::{ExprPath, Path, TypePath};
 
@@ -45,7 +46,9 @@ fn strip_prelude(path: &mut Path) {
         .map(|segment| segment.ident.to_string())
         .collect();
 
-    if leading == ["cgp", "macro_prelude"] && path.segments.len() > PRELUDE_SEGMENTS {
+    if leading == [CGP_UMBRELLA_CRATE, CGP_MACRO_PRELUDE_MODULE]
+        && path.segments.len() > PRELUDE_SEGMENTS
+    {
         path.segments = path
             .segments
             .iter()

@@ -1,0 +1,97 @@
+[
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the component",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 32,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 32,
+            "primary": true,
+            "replacement": "    use crate::types::ScalarTypeProviderComponent;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 13,
+            "end_column": 40,
+            "end_line": 38,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 38,
+            "primary": true,
+            "replacement": "ScalarTypeProviderComponent"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the component `ScalarTypeProviderComponent` is not in scope",
+    "spans": [
+      {
+        "column": 13,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 38,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [
+      {
+        "level": "help",
+        "message": "import the component",
+        "spans": [
+          {
+            "applicability": "MachineApplicable",
+            "column": 1,
+            "end_column": 1,
+            "end_line": 44,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 44,
+            "primary": true,
+            "replacement": "    use crate::types::ScalarTypeProviderComponent;\n"
+          },
+          {
+            "applicability": "MachineApplicable",
+            "column": 10,
+            "end_column": 28,
+            "end_line": 49,
+            "file": "src/main.rs",
+            "label": null,
+            "line": 49,
+            "primary": true,
+            "replacement": "ScalarTypeProvider"
+          }
+        ]
+      }
+    ],
+    "code": "E0425",
+    "level": "error",
+    "message": "[CGP-E041] the component `ScalarTypeProviderComponent` is not in scope",
+    "spans": [
+      {
+        "column": 10,
+        "file": "src/main.rs",
+        "label": null,
+        "line": 49,
+        "primary": true
+      }
+    ]
+  },
+  {
+    "children": [],
+    "code": null,
+    "level": "failure-note",
+    "message": "For more information about this error, try `rustc --explain E0425`.",
+    "spans": []
+  }
+]

@@ -1,17 +1,14 @@
 #![feature(prelude_import)]
-//! The attribute `[CGP-E070]` offers for a provider header whose derived component name is not
-//! its component's, as the fix an editor or `cargo fix` applies.
+//! The attribute that `[CGP-E070]` gives for a provider header whose derived component name is not
+//! its component's.
 //!
-//! The macro derives the component from the trait name the header writes, so a trait imported
-//! under another name, `impl G`, names no component, and the fix binds the real one explicitly.
-//! It adds the component to the header's attribute: `: Key` after the provider of
-//! `#[cgp_impl(...)]`, and `(Key)` after `#[cgp_provider]`. A key the module does not import is
-//! imported by the same fix, with the `use` line a missing component's import inserts, as in
-//! `renamed_without_key`. A last, unchanged part spans the trait's name, where the error points,
-//! so an editor offers the fix there. The fix is machine-applicable when the header writes an
-//! argument for each of the key's parameters, and only maybe correct when it does not, as for
-//! `AreaCalculatorComponent<Shape>` under `impl AreaCalculator`, where the parameter's name stands
-//! in for the argument.
+//! The macro derives the component from the trait name the header writes, so a trait imported under
+//! another name, `impl G`, names no component, and the `help` binds the real one explicitly. It
+//! writes the header's attribute with the component: `: Key` after the provider of
+//! `#[cgp_impl(...)]`, and `(Key)` after `#[cgp_provider]`. A key that the module does not import
+//! goes by its path, as in `renamed_without_key`. A key's parameters take the header's arguments.
+//! Where the header writes none, as `impl AreaCalculator` for `AreaCalculatorComponent<Shape>`, the
+//! parameter's name stands in for the argument. The `help` is text alone, so no editor applies it.
 //!
 //! CGP error class: unresolved wiring name (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/wiring/unresolved-wiring-name.md).
 extern crate std;
@@ -27,7 +24,7 @@ pub mod components {
         __Context__: Greeter<__Context__>,
     {
         fn greet(&self) -> String {
-            __Context__::greet(self)
+            <__Context__ as Greeter<__Context__>>::greet(self)
         }
     }
     ///Provider trait for [`CanGreet`]. A provider imports this trait's component key, [`GreeterComponent`], beside it.
@@ -43,9 +40,9 @@ pub mod components {
         >>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 GreeterComponent,
-            >>::Delegate::greet(__context__)
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     ///Component marker for [`CanGreet`].
@@ -55,7 +52,7 @@ pub mod components {
         __Context__: CanGreet,
     {
         fn greet(__context__: &__Context__) -> String {
-            __Context__::greet(__context__)
+            <__Context__ as CanGreet>::greet(__context__)
         }
     }
     impl<__Context__> IsProviderFor<GreeterComponent, __Context__, ()> for UseContext
@@ -69,7 +66,9 @@ pub mod components {
         <__Components__ as DelegateComponent<__Path__>>::Delegate: Greeter<__Context__>,
     {
         fn greet(__context__: &__Context__) -> String {
-            <__Components__ as DelegateComponent<__Path__>>::Delegate::greet(__context__)
+            <<__Components__ as DelegateComponent<
+                __Path__,
+            >>::Delegate as Greeter<__Context__>>::greet(__context__)
         }
     }
     impl<
@@ -93,7 +92,7 @@ pub mod components {
         __Context__: AreaCalculator<__Context__, Shape>,
     {
         fn area(&self, shape: &Shape) -> f64 {
-            __Context__::area(self, shape)
+            <__Context__ as AreaCalculator<__Context__, Shape>>::area(self, shape)
         }
     }
     ///Provider trait for [`CanCalculateArea`]. A provider imports this trait's component key, [`AreaCalculatorComponent`], beside it.
@@ -113,9 +112,9 @@ pub mod components {
         >>::Delegate: AreaCalculator<__Context__, Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            <__Provider__ as DelegateComponent<
+            <<__Provider__ as DelegateComponent<
                 AreaCalculatorComponent<Shape>,
-            >>::Delegate::area(__context__, shape)
+            >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
         }
     }
     ///Component marker for [`CanCalculateArea`].
@@ -125,7 +124,7 @@ pub mod components {
         __Context__: CanCalculateArea<Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            __Context__::area(__context__, shape)
+            <__Context__ as CanCalculateArea<Shape>>::area(__context__, shape)
         }
     }
     impl<
@@ -147,9 +146,9 @@ pub mod components {
         >>::Delegate: AreaCalculator<__Context__, Shape>,
     {
         fn area(__context__: &__Context__, shape: &Shape) -> f64 {
-            <__Components__ as DelegateComponent<
+            <<__Components__ as DelegateComponent<
                 <__Path__ as ConcatPath<Path!(@Shape)>>::Output,
-            >>::Delegate::area(__context__, shape)
+            >>::Delegate as AreaCalculator<__Context__, Shape>>::area(__context__, shape)
         }
     }
     impl<

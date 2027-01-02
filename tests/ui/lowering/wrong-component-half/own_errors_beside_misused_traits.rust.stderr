@@ -1,0 +1,235 @@
+error[E0425]: cannot find value `nmae` in this scope
+  --> src/main.rs:37:24
+   |
+37 |         println!("{}", nmae);
+   |                        ^^^^ not found in this scope
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:34:6
+   |
+34 | impl CanGreet {
+   |      ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:17:17
+   |
+17 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+34 - impl CanGreet {
+34 + impl GreeterComponent {
+   |
+
+error[E0425]: cannot find type `CanGreetComponent` in this scope
+  --> src/main.rs:44:9
+   |
+44 | impl<T> CanGreet {
+   |         ^^^^^^^^ not found in this scope
+   |
+note: similarly named struct `GreeterComponent` defined here
+  --> src/main.rs:17:17
+   |
+17 | #[cgp_component(Greeter)]
+   |                 ^^^^^^^
+help: a struct with a similar name exists
+   |
+44 - impl<T> CanGreet {
+44 + impl<T> GreeterComponent {
+   |
+help: you might be missing a type parameter
+   |
+44 | impl<T, CanGreetComponent> CanGreet {
+   |       +++++++++++++++++++
+
+error[E0425]: cannot find type `Error` in this scope
+  --> src/main.rs:51:38
+   |
+51 |     fn load(&self) -> Result<String, Error> {
+   |                                      ^^^^^ not found in this scope
+   |
+help: consider importing one of these items
+   |
+15 + use std::error::Error;
+   |
+15 + use std::fmt::Error;
+   |
+15 + use std::io::Error;
+   |
+
+error[E0425]: cannot find type `CanLoadComponent` in this scope
+  --> src/main.rs:49:6
+   |
+49 | impl CanLoad {
+   |      ^^^^^^^ not found in this scope
+   |
+note: similarly named struct `LoaderComponent` defined here
+  --> src/main.rs:22:17
+   |
+22 | #[cgp_component(Loader)]
+   |                 ^^^^^^
+help: a struct with a similar name exists
+   |
+49 - impl CanLoad {
+49 + impl LoaderComponent {
+   |
+
+error[E0425]: cannot find value `bsae` in this scope
+  --> src/main.rs:62:9
+   |
+62 |         bsae * 2.0
+   |         ^^^^ not found in this scope
+   |
+help: a local variable with a similar name exists
+   |
+62 -         bsae * 2.0
+62 +         base * 2.0
+   |
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:34:6
+   |
+33 |   #[cgp_impl(new GreetHello)]
+   |  ____________________________-
+34 | | impl CanGreet {
+   | |      ^^^^^^^-
+   | |______|______|
+   |        |      help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:18:11
+   |
+18 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:44:9
+   |
+43 |   #[cgp_impl(new GreetGeneric)]
+   |  ______________________________-
+44 | | impl<T> CanGreet {
+   | |         ^^^^^^^-
+   | |_________|______|
+   |           |      help: remove the unnecessary generics
+   |           expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:18:11
+   |
+18 | pub trait CanGreet {
+   |           ^^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:49:6
+   |
+48 |   #[cgp_impl(new LoadNothing)]
+   |  _____________________________-
+49 | | impl CanLoad {
+   | |      ^^^^^^-
+   | |______|_____|
+   |        |     help: remove the unnecessary generics
+   |        expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:24:11
+   |
+24 | pub trait CanLoad {
+   |           ^^^^^^^
+
+error[E0107]: trait takes 0 generic arguments but 1 generic argument was supplied
+  --> src/main.rs:57:23
+   |
+56 |   #[cgp_impl(new ScaledArea<Inner>)]
+   |  ___________________________________-
+57 | | #[use_provider(Inner: CanCalculateArea)]
+   | |                       ^^^^^^^^^^^^^^^-
+   | |_______________________|______________|
+   |                         |              help: remove the unnecessary generics
+   |                         expected 0 generic arguments
+   |
+note: trait defined here, with 0 generic parameters
+  --> src/main.rs:29:11
+   |
+29 | pub trait CanCalculateArea {
+   |           ^^^^^^^^^^^^^^^^
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:35:5
+   |
+19 |     fn greet(&self);
+   |     ---------------- `&self` used in trait
+...
+35 |     fn greet(&self) {
+   |     ^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:33:1
+   |
+33 | #[cgp_impl(new GreetHello)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetHello` type and use it in the type definition
+   |
+33 | #[cgp_impl(new GreetHello<__Context__>)]
+   |                          +++++++++++++
+
+error[E0186]: method `greet` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:45:5
+   |
+19 |     fn greet(&self);
+   |     ---------------- `&self` used in trait
+...
+45 |     fn greet(&self) {}
+   |     ^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:43:1
+   |
+43 | #[cgp_impl(new GreetGeneric)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `GreetGeneric` type and use it in the type definition
+   |
+43 | #[cgp_impl(new GreetGeneric<__Context__>)]
+   |                            +++++++++++++
+
+error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:44:6
+   |
+43 | #[cgp_impl(new GreetGeneric)]
+   |                              - help: remove the unused type parameter `T`
+44 | impl<T> CanGreet {
+   |      ^ unconstrained type parameter
+
+error[E0186]: method `load` has a `&self` declaration in the trait, but not in the impl
+  --> src/main.rs:51:5
+   |
+25 |     fn load(&self) -> Result<String, Error>;
+   |     ---------------------------------------- `&self` used in trait
+...
+51 |     fn load(&self) -> Result<String, Error> {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&self` in impl
+
+error[E0207]: the type parameter `__Context__` is not constrained by the impl trait, self type, or predicates
+  --> src/main.rs:48:1
+   |
+48 | #[cgp_impl(new LoadNothing)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unconstrained type parameter
+   |
+   = note: this error originates in the attribute macro `cgp_impl` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: use the type parameter `__Context__` in the `LoadNothing` type and use it in the type definition
+   |
+48 | #[cgp_impl(new LoadNothing<__Context__>)]
+   |                           +++++++++++++
+
+error[E0425]: cannot find function `missing_function` in this scope
+  --> src/main.rs:38:9
+   |
+38 |         missing_function();
+   |         ^^^^^^^^^^^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0107, E0186, E0207, E0425.
+For more information about an error, try `rustc --explain E0107`.

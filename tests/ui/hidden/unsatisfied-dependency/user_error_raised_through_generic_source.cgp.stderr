@@ -1,0 +1,18 @@
+error[E0277]: [CGP-E003] `ConfigError` has no error kind: it does not implement `core::error::Error`
+  --> src/main.rs:45:28
+   |
+45 |     let _ = App.load_value(Err::<u32, _>(ConfigError { line: 3 }));
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `LoadValue<ConfigError>` for `App`
+             └─ [CGP-E101] consumer trait impl `CanRaiseErrorWithContext<ConfigError>` for context `App`
+               └─ [CGP-E102] provider trait impl `ErrorRaiserWithContext<ConfigError>` with context `App` for provider `RaiseErrorWithoutContext`
+                 └─ [CGP-E101] consumer trait impl `CanRaiseError<ConfigError>` for context `App`
+                   └─ [CGP-E102] provider trait impl `ErrorRaiser<ConfigError>` with context `App` for provider `RaiseBoxedStdError`
+                     └─ [CGP-E132] `ConfigError` has no error kind: it does not implement `core::error::Error`
+   = help: implement `core::error::Error` for `ConfigError`
+   = help: or replace `ErrorRaiserComponent: RaiseBoxedStdError` with `open ErrorRaiserComponent;` and one entry for each source type the context raises, with `ConfigError`'s routed to a raiser that formats it through `Debug`
+
+For more information about this error, try `rustc --explain E0277`.

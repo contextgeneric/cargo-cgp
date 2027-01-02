@@ -1,0 +1,30 @@
+error[E0277]: the trait bound `MeasureFeet: IsProviderFor<metric::MeasurerComponent, App>` is not satisfied
+  --> src/main.rs:49:9
+   |
+49 |         metric::MeasurerComponent,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<metric::MeasurerComponent, App, ()>` is not implemented for `MeasureFeet`
+      but trait `IsProviderFor<imperial::MeasurerComponent, App, ()>` is implemented for it
+  --> src/main.rs:33:1
+   |
+33 | / impl imperial::Measurer {
+34 | |     fn measure(&self) -> u32 {
+35 | |         6
+36 | |     }
+37 | | }
+   | |_^
+   = help: for that trait implementation, expected `imperial::MeasurerComponent`, found `metric::MeasurerComponent`
+   = note: required for `App` to implement `CanUseComponent<metric::MeasurerComponent>`
+note: required by a bound in `__CheckApp`
+  --> src/main.rs:47:1
+   |
+47 | / check_components! {
+48 | |     App {
+49 | |         metric::MeasurerComponent,
+50 | |     }
+51 | | }
+   | |_^ required by this bound in `__CheckApp`
+   = note: this error originates in the macro `check_components` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

@@ -1,12 +1,14 @@
-//! A missing field read *directly* by a provider: the shorter-chain counterpart of
-//! [`base_area_1`](base_area_1.rs). The repository README quotes this program and its output.
+//! A missing field read *directly* by a provider through the owned `#[implicit]` default getter:
+//! the counterpart of [`base_area_1`](base_area_1.rs). The repository README quotes this program
+//! and its output.
 //!
 //! Where `base_area_1` reads its fields through a `#[cgp_auto_getter]` getter trait
-//! (`HasRectangleFields`), `RectangleArea` here takes the `width`/`height` values as `#[implicit]`
-//! arguments, so the unmet `HasField<Symbol!("height")>` bound sits *directly* on the provider's
-//! `IsProviderFor` rather than one hop behind a getter trait. The resolved dependency chain is thus
-//! one node shorter (`CanCalculateArea → AreaCalculator/RectangleArea → HasField height`, with no
-//! intervening `trait impl` for the getter), which is exactly the distinction this fixture pins
+//! (`HasRectangleFields`), `RectangleArea` here takes the `width`/`height` values as bare owned
+//! `#[implicit]` arguments, so the unmet `HasField<Symbol!("height")>` bound sits behind the
+//! default `CopyField` and `UseContext` getter chain on the provider's `IsProviderFor` rather than
+//! behind a getter trait. The resolved dependency chain thus runs
+//! `CanCalculateArea → AreaCalculator/RectangleArea → CopyField → UseContext → HasField height`,
+//! with no `#[cgp_auto_getter]` trait in between, which is the distinction this fixture pins
 //! against `base_area_1`.
 //!
 //! `Rectangle` derives `HasField` but carries only `width`, so the one near-miss field makes rustc
@@ -19,7 +21,7 @@
 //! https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md.
 
 //@quality: acceptable
-//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E110
+//@codes: CGP-E001 CGP-E101 CGP-E102 CGP-E104 CGP-E110
 
 use cgp::prelude::*;
 

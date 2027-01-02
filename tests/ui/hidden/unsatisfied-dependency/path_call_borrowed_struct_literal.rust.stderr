@@ -1,0 +1,56 @@
+error[E0277]: the trait bound `GreetName: IsProviderFor<GreeterComponent, App>` is not satisfied
+  --> src/main.rs:40:29
+   |
+40 |       let _ = CanGreet::greet(&App {
+   |  _____________---------------_^
+   | |             |
+   | |             required by a bound introduced by this call
+41 | |         nmae: "Alice".to_owned(),
+42 | |     });
+   | |_____^ unsatisfied trait bound
+   |
+help: the trait `IsProviderFor<GreeterComponent, App>` is not implemented for `GreetName`
+  --> src/main.rs:20:16
+   |
+20 | #[cgp_impl(new GreetName)]
+   |                ^^^^^^^^^
+help: the trait `IsProviderFor<GreeterComponent, __Context__>` is conditionally implemented for `GreetName`
+  --> src/main.rs:21:1
+   |
+20 |   #[cgp_impl(new GreetName)]
+   |   --------------------------
+   |   |
+   |   unsatisfied requirement introduced here: `_: HasField<Symbol<4, Chars<..>>>`
+   |   unsatisfied requirement introduced here: `<_ as HasField<Symbol<4, Chars<..>>>>::Value: AsRef<str>`
+21 | / impl Greeter {
+22 | |     fn greet(&self, #[implicit] name: &str) -> Mark {
+23 | |         println!("Hello, {name}!");
+24 | |         Mark
+25 | |     }
+26 | | }
+   | |_^
+note: required for `App` to implement `IsProviderFor<GreeterComponent, App>`
+  --> src/main.rs:33:1
+   |
+33 | / delegate_components! {
+34 | |     App {
+   | |     ^^^
+35 | |         GreeterComponent: GreetName,
+36 | |     }
+37 | | }
+   | |_^
+note: required for `App` to implement `Greeter<App>`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required for `App` to implement `CanGreet`
+  --> src/main.rs:15:1
+   |
+15 | #[cgp_component(Greeter)]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^
+16 | pub trait CanGreet {
+   |           ^^^^^^^^
+   = note: this error originates in the macro `delegate_components` which comes from the expansion of the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.

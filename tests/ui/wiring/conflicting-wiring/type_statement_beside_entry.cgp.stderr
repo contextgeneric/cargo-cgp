@@ -1,0 +1,19 @@
+error[E0119]: [CGP-E010] conflicting wiring: `Both` wires component `ErrorTypeProviderComponent` twice
+  --> src/main.rs:24:9
+   |
+22 |         type Error = AppError;
+   |              ----- first implementation here
+23 |
+24 |         ErrorTypeProviderComponent: UseType<String>,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ conflicting implementation for `Both`
+
+error[E0119]: [CGP-E013] conflicting wiring: `Joined` wires component `ErrorTypeProviderComponent` directly, but it is redirected to `@cgp.core.error.ErrorTypeProviderComponent`
+  --> src/main.rs:34:14
+   |
+32 |         namespace DefaultNamespace;
+   |                   ---------------- first implementation here
+33 |
+34 |         type Error = AppError;
+   |              ^^^^^ conflicting implementation for `Joined`
+
+For more information about this error, try `rustc --explain E0119`.

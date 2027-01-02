@@ -10,7 +10,7 @@
 //! that the resolver reports a bare unwired component, not only one reached through a
 //! provider's impl-side dependency (that transitive case is basic_missing_wiring.rs).
 //!
-//! See cgp-knowledge-base/cargo-cgp/implementation/typed-resolution/overview.md.
+//! See cgp-knowledge-base/cargo-cgp/implementation/causes/wiring.md.
 //!
 //! CGP error class: check-trait failure (https://github.com/contextgeneric/cgp-knowledge-base/blob/main/cgp/errors/checks/check-trait-failure.md).
 extern crate std;
@@ -25,7 +25,7 @@ where
     __Context__: FooProvider<__Context__>,
 {
     fn foo(&self) {
-        __Context__::foo(self)
+        <__Context__ as FooProvider<__Context__>>::foo(self)
     }
 }
 ///Provider trait for [`CanUseFoo`]. A provider imports this trait's component key, [`FooProviderComponent`], beside it.
@@ -43,9 +43,9 @@ where
     >>::Delegate: FooProvider<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Provider__ as DelegateComponent<
+        <<__Provider__ as DelegateComponent<
             FooProviderComponent,
-        >>::Delegate::foo(__context__)
+        >>::Delegate as FooProvider<__Context__>>::foo(__context__)
     }
 }
 ///Component marker for [`CanUseFoo`].
@@ -55,7 +55,7 @@ where
     __Context__: CanUseFoo,
 {
     fn foo(__context__: &__Context__) {
-        __Context__::foo(__context__)
+        <__Context__ as CanUseFoo>::foo(__context__)
     }
 }
 impl<__Context__> IsProviderFor<FooProviderComponent, __Context__, ()> for UseContext
@@ -69,7 +69,9 @@ where
     <__Components__ as DelegateComponent<__Path__>>::Delegate: FooProvider<__Context__>,
 {
     fn foo(__context__: &__Context__) {
-        <__Components__ as DelegateComponent<__Path__>>::Delegate::foo(__context__)
+        <<__Components__ as DelegateComponent<
+            __Path__,
+        >>::Delegate as FooProvider<__Context__>>::foo(__context__)
     }
 }
 impl<

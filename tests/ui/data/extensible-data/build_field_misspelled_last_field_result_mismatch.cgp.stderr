@@ -1,0 +1,24 @@
+error[E0308]: [CGP-E050] missing field `nmae` on `Person`
+  --> src/main.rs:21:48
+   |
+21 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: root cause: [CGP-E110] missing field `nmae` on `Person`
+           this is required through the dependency chain:
+             [CGP-E104] trait impl `BuildField<Symbol!("nmae")>` for the builder of `Person` with no field set
+             └─ [CGP-E110] missing field `nmae` on `Person`
+   = help: a similar field exists on `Person`: `name`
+
+error[E0308]: mismatched types
+  --> src/main.rs:21:18
+   |
+21 |     let _: u32 = Person::builder().build_field(PhantomData::<Symbol!("nmae")>, "Alice".to_owned());
+   |            ---   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `u32`, found `__PartialPerson<IsPresent>`
+   |            |
+   |            expected due to this
+   |
+   = note: expected type `u32`
+            found struct `__PartialPerson<IsPresent>`
+
+For more information about this error, try `rustc --explain E0308`.

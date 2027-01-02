@@ -1,0 +1,34 @@
+error[E0277]: [CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`
+  --> src/main.rs:23:17
+   |
+23 |     Ok(read(raw)?)
+   |                 ^
+   |
+   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`, and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
+
+error[E0277]: [CGP-E080] `?` cannot convert a `Misread<'_>` into the context's abstract `Error`
+  --> src/main.rs:32:17
+   |
+32 |     Ok(read(raw)?)
+   |                 ^
+   |
+   = help: raise it with `.raise_error()?`, a magic method of `#[handle_error]`
+
+error[E0277]: [CGP-E081] `.raise_error()` raises a source error type that `raise` does not declare
+  --> src/main.rs:38:15
+   |
+38 |     read(raw).raise_error()
+   |               ^^^^^^^^^^^
+   |
+   = help: declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
+
+error[E0308]: [CGP-E082] `.wrap_error()` wraps the context's abstract `Error`, but this `Result` holds a `Misread<'_>`
+  --> src/main.rs:44:14
+   |
+44 |     read(raw).wrap_error("raw")
+   |              ^
+   |
+   = help: raise and wrap it in one call: replace `.wrap_error(…)` with `.raise_and_wrap_error(…)`, and declare the type for every lifetime, as `#[uses(for<'a> CanRaiseErrorWithContext<Misread<'a>>)]`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
