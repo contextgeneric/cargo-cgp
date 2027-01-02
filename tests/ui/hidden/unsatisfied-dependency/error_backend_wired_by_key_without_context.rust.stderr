@@ -11,14 +11,14 @@ error[E0599]: the method `check_code` exists for struct `App`, but its trait bou
            `App: ErrorRaiserWithContext<App, FormattedArguments<'__message>>`
            which is required by `App: CheckCode`
 note: the trait `ErrorRaiserWithContext` must be implemented
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:21:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:22:1
    |
-21 | / pub trait CanRaiseErrorWithContext<SourceError> {
-22 | |     /// `#[track_caller]` here applies to every provider impl and to the generated forwarding
-23 | |     /// impls, so an error library that records `Location::caller()` sees the caller's line.
-24 | |     #[track_caller]
-25 | |     fn raise_error_with_context(&self, error: SourceError) -> Error;
-26 | | }
+22 | / pub trait CanRaiseErrorWithContext<SourceError> {
+23 | |     /// `#[track_caller]` here applies to every provider impl and to the generated forwarding
+24 | |     /// impls, so an error library that records `Location::caller()` sees the caller's line.
+25 | |     #[track_caller]
+26 | |     fn raise_error_with_context(&self, error: SourceError) -> Error;
+27 | | }
    | |_^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `CheckCode` defines an item `check_code`, perhaps you need to implement it

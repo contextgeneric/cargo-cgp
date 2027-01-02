@@ -99,9 +99,9 @@ error[E0277]: the trait bound `dyn std::fmt::Debug: LogValue` is not satisfied
     |             ^ the trait `LogValue` is not implemented for `dyn std::fmt::Debug`
     |
 help: the following other types implement trait `LogValue`
-   --> $CGP/crates/core/cgp-log-extra/src/value.rs:165:11
+   --> $CGP/crates/core/cgp-log-extra/src/value.rs:171:11
     |
-165 |           $(impl LogValue for $ty {
+171 |           $(impl LogValue for $ty {
     |             ^^^^^^^^^^^^^^^^^^^^^
     |             |
     |             `dyn std::error::Error + Send + Sync`
@@ -109,12 +109,12 @@ help: the following other types implement trait `LogValue`
     |             `dyn std::error::Error + Sync`
     |             `dyn std::error::Error`
 ...
-173 | / error!(
-174 | |     dyn Error + 'static,
-175 | |     dyn Error + Send + 'static,
-176 | |     dyn Error + Sync + 'static,
-177 | |     dyn Error + Send + Sync + 'static
-178 | | );
+179 | / error!(
+180 | |     dyn Error + 'static,
+181 | |     dyn Error + Send + 'static,
+182 | |     dyn Error + Sync + 'static,
+183 | |     dyn Error + Send + Sync + 'static
+184 | | );
     | |_- in this macro invocation
     = note: required for `&dyn std::fmt::Debug` to implement `LogValue`
     = note: required because it appears within the type `&dyn std::fmt::Debug`

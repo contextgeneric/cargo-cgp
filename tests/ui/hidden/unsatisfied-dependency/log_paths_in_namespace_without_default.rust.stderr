@@ -11,14 +11,14 @@ error[E0599]: the method `serve` exists for struct `App`, but its trait bounds w
            `App: LogFilter<App, LevelInfo>`
            which is required by `App: Serve`
 note: the trait `LogFilter` must be implemented
-  --> $CGP/crates/core/cgp-log-extra/src/components.rs:16:1
+  --> $CGP/crates/core/cgp-log-extra/src/components.rs:18:1
    |
-16 | / pub trait CanFilterLog<Level> {
-17 | |     /// Answers whether a call at `level` and `site`, with the field keys `keys`, is wanted.
-18 | |     ///
-19 | |     /// Precondition: every call at `site` passes the same `keys`, as the magic macros do.
-20 | |     fn log_enabled(level: &Level, site: &'static LogSite, keys: &[&'static str]) -> bool;
-21 | | }
+18 | / pub trait CanFilterLog<Level> {
+19 | |     /// Answers whether a call at `level` and `site`, with the field keys `keys`, is wanted.
+20 | |     ///
+21 | |     /// Precondition: every call at `site` passes the same `keys`, as the magic macros do.
+22 | |     fn log_enabled(level: &Level, site: &'static LogSite, keys: &[&'static str]) -> bool;
+23 | | }
    | |_^
    = help: items from traits can only be used if the trait is implemented and in scope
 note: `Serve` defines an item `serve`, perhaps you need to implement it

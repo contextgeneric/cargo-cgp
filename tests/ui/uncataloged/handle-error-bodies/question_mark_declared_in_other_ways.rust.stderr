@@ -61,17 +61,17 @@ error[E0277]: the trait bound `__Context__: cgp::prelude::CanRaiseErrorWithConte
    |                      ^^^^^^^^^^^ the trait `ErrorRaiserWithContext<__Context__, _>` is not implemented for `__Context__`
    |
 help: the trait `ErrorRaiserWithContext<__Context__, SourceError>` is conditionally implemented for `__Provider__`
-  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:17:1
+  --> $CGP/crates/core/cgp-error/src/traits/can_raise_error_with_context.rs:18:1
    |
-17 |   #[cgp_component(ErrorRaiserWithContext)]
+18 |   #[cgp_component(ErrorRaiserWithContext)]
    |  _^^^^^^^^^^^^^^^^-^^^^^^^^^^^^^^^^^^^^^^^
    | | |
    | | unsatisfied requirement introduced here: `_: DelegateComponent<ErrorRaiserWithContextComponent>`
    | | unsatisfied requirement introduced here: `_: IsProviderFor<ErrorRaiserWithContextComponent, _, _>`
-18 | | #[prefix(@cgp.core.error.raiser in DefaultNamespace)]
-19 | | #[derive_delegate(UseDelegate<SourceError>)]
-20 | | #[use_type(HasErrorType.Error)]
-21 | | pub trait CanRaiseErrorWithContext<SourceError> {
+19 | | #[prefix(@cgp.core.error.raiser in DefaultNamespace)]
+20 | | #[derive_delegate(UseDelegate<SourceError>)]
+21 | | #[use_type(HasErrorType.Error)]
+22 | | pub trait CanRaiseErrorWithContext<SourceError> {
    | |_______________________________________________- unsatisfied requirement introduced here: `<_ as DelegateComponent<_>>::Delegate: ErrorRaiserWithContext<_, _>`
    = note: required for `__Context__` to implement `cgp::prelude::CanRaiseErrorWithContext<_>`
    = note: this error originates in the attribute macro `cgp_component` (in Nightly builds, run with -Z macro-backtrace for more info)
@@ -89,11 +89,11 @@ error[E0308]: mismatched types
               found associated type `<T as FromStr>::Err`
    = note: an associated type was expected, but a different one was found
 note: method defined here
-  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:25:8
+  --> $CGP/crates/core/cgp-error/src/traits/can_wrap_error_with_context.rs:26:8
    |
-21 | pub trait CanWrapErrorWithContext<Detail> {
+22 | pub trait CanWrapErrorWithContext<Detail> {
 ...
-25 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
+26 |     fn wrap_error_with_context(&self, error: Error, detail: Detail) -> Error;
    |        ^^^^^^^^^^^^^^^^^^^^^^^
 
 Some errors have detailed explanations: E0277, E0308.
